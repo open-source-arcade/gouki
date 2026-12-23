@@ -190,7 +190,7 @@ def _performed(c, runs, m, plays):
                   ("travel", "%d pixels %s, at most %d pixels off the ground" % (abs(far), "back" if far < 0 else "forward", max(0, r.height + max(p[1] for p in r.path))))]
         if r.touched:
             facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
-        where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block"}[r.where]
+        where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
         out.append(Performance("%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else ""),
                                at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts))
         for path in [r.path[:-1]] + [o.path for o in r.things]:

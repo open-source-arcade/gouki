@@ -10,7 +10,7 @@ const SpriteViewer = (() => {
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
-    run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false };
+    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -235,8 +235,16 @@ const SpriteViewer = (() => {
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
   function runEnd(r) { return Math.max(lengthOf(r.path), ...r.things.map(t => t[0] - 1 + lengthOf(t[1]))); }
   function renderTravel() {
-    const m = theMove(), has = !!(m && m.performed.length);
-    $("travel").hidden = !has; if (!has) return;
+    const can = S.ch.moves.filter(m => m.performed.length);
+    $("views").hidden = !can.length;
+    if (S.onstage && !can.length) S.onstage = false;
+    if (S.onstage && !can.includes(theMove())) { S.move = can[0].id; S.run = S.tick = 0; renderMoves(); renderList(); }
+    $("app").classList.toggle("onstage", S.onstage);
+    $("views").querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", (b.dataset.view === "stage") === S.onstage));
+    $("travel").hidden = !S.onstage; if (!S.onstage) return;
+    const m = theMove();
+    $("tmove").innerHTML = can.map(m => '<option value="' + m.id + '">' + esc(m.name) + "</option>").join(""); $("tmove").value = m.id;
+    $("title").textContent = S.ch.name + ": " + m.name; $("sub").textContent = "As performed in the running game"; document.title = S.ch.name + " " + m.name + " - Gouki viewer";
     if (S.run >= m.performed.length) S.run = 0;
     const r = theRun();
     if (S.backdrop === null) backdrop(S.game.stages.length ? S.game.stages[0].id : "");
@@ -461,12 +469,12 @@ const SpriteViewer = (() => {
 
   /* ---- state ---- */
   const link = (a, k, move = S.move) => {
-    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", move && S.run ? "version=" + (S.run + 1) : "", move && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
+    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", S.onstage ? "view=stage" : "", S.onstage && move && S.run ? "version=" + (S.run + 1) : "", S.onstage && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
     return "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (more ? "?" + more : "");
   };
   function pickMove(id) {
     S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && S.ch.anims.find(a => m.anims.some(x => x[0] === a.id));
-    renderMoves(); renderList(); renderTravel(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember());
+    renderMoves(); renderList(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember()); renderTravel();
   }
   const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
   function setFrame(k) { S.k = k; S.left = S.anim.frames[k] ? Math.max(1, S.anim.frames[k][4] ? 60 : S.anim.frames[k][1]) : 0; S.hot = -1; renderFrame(); draw(); }
@@ -485,11 +493,11 @@ const SpriteViewer = (() => {
   let then = 0, owed = 0, late = 0;
   function clock(now) {
     const dt = Math.min(100, now - then); then = now;
-    if (S.playing && S.anim && S.anim.frames.length && S.game) {
+    if (!S.onstage && S.playing && S.anim && S.anim.frames.length && S.game) {
       owed += dt / 1000 * S.game.tickHz * S.speed;
       while (owed >= 1 && S.playing) { owed--; if (--S.left <= 0) advance(); }
     }
-    const r = S.moving && S.game && theRun();
+    const r = S.onstage && S.moving && S.game && theRun();
     if (r && r.spots) {
       late += dt / 1000 * S.game.tickHz * S.speed;
       if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; if (S.tick < runEnd(r)) drawTravel(); }
@@ -544,11 +552,12 @@ const SpriteViewer = (() => {
         const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
         S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderPalettes(); S.anim = null; renderMoves(); renderList();
       } else if (query && move !== S.move) { S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderMoves(); renderList(); }
-      const want = asked.get("stage"); if (want && G.stages.some(p => p.id === want) && want !== S.backdrop) backdrop(want); renderTravel();
+      const want = asked.get("stage"); if (want && G.stages.some(p => p.id === want) && want !== S.backdrop) backdrop(want);
+      if (query || a) S.onstage = asked.get("view") === "stage" || asked.has("version");
       if (k) S.playing = false;
       $("fail").hidden = true;
       setAnim(a || (S.move && theMove().anims[0] || [S.ch.start])[0], k ? Math.max(0, k - 1) : 0);
-      setPlaying(S.playing);
+      setPlaying(S.playing); renderTravel(); remember();
     } catch (e) { if (mine === ticket) fail("This could not be shown: " + e.message); }
   }
 
@@ -562,6 +571,9 @@ const SpriteViewer = (() => {
     on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); drawTravel(); remember(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); drawTravel(); } });
     on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
+    const view = stage => { S.onstage = stage; if (stage) renderTravel(); setAnim(S.anim.id, S.k); renderTravel(); if (!stage) draw(); remember(); };
+    on("views", "click", e => { const b = e.target.closest("[data-view]"); if (b) view(b.dataset.view === "stage"); });
+    on("tmove", "change", e => pickMove(e.target.value));
     const stop = () => { S.moving = false; $("tplay").textContent = "Play"; };
     on("tplay", "click", () => { S.moving = !S.moving; $("tplay").textContent = S.moving ? "Pause" : "Play"; });
     on("trun", "change", e => { S.run = +e.target.value; S.tick = 0; renderTravel(); remember(); });
@@ -572,7 +584,7 @@ const SpriteViewer = (() => {
     on("search", "input", e => { S.q = e.target.value; renderList(); });
     const pick = f => { S.filter = f; document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === f)); if (S.ch) renderList(); };
     on("filters", "click", e => { const b = e.target.closest("[data-filter]"); if (b) pick(b.dataset.filter); }); pick("all");
-    on("list", "click", e => { const b = e.target.closest(".item"); if (b) setAnim(b.dataset.a); });
+    on("list", "click", e => { const b = e.target.closest(".item"); if (b) { if (S.onstage) view(false); setAnim(b.dataset.a); } });
     on("roster", "click", e => { const b = e.target.closest(".face"); if (b) go("#" + S.game.id + "/" + (S.section === STAGES ? "stages/" : "") + b.dataset.c); });
     on("sections", "click", e => { const b = e.target.closest("[data-s]"); if (b) go(home(S.game, b.dataset.s)); });
     on("sceneviews", "click", e => { const b = e.target.closest("[data-view]"); if (b) { S.sceneView = b.dataset.view; drawPlace(); history.replaceState(null, "", placeLink()); } });
@@ -594,7 +606,8 @@ const SpriteViewer = (() => {
     addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName) || !S.anim) return;
       const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };
-      const act = { " ": () => setPlaying(!S.playing), ArrowLeft: () => step(-1), ArrowRight: () => step(1), ArrowUp: () => near(-1), ArrowDown: () => near(1),
+      const tick = d => { stop(); S.tick = mod(S.tick + d, runEnd(theRun())); drawTravel(); };
+      const act = { " ": () => S.onstage ? $("tplay").click() : setPlaying(!S.playing), ArrowLeft: () => S.onstage ? tick(-1) : step(-1), ArrowRight: () => S.onstage ? tick(1) : step(1), ArrowUp: () => S.onstage || near(-1), ArrowDown: () => S.onstage || near(1),
         f: () => $("flip").click(), g: () => $("grid").click(), p: () => $("outline").click() }[e.key];
       if (act) { e.preventDefault(); act(); }
     });

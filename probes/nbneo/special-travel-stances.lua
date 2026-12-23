@@ -108,6 +108,7 @@ return {
   ['sasquatch 360+K'] = 'ground',
   ['sasquatch 4123+KK'] = 'ground',
   ['sasquatch 4123+PP'] = 'ground',
+  ['sasquatch 41236+Start'] = 'ground',
   ['sasquatch 623+K'] = 'ground+guard',
   ['sasquatch 623+P'] = 'ground',
   ['sasquatch 6324+P'] = 'ground',

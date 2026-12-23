@@ -55,6 +55,10 @@
     <div id="list" class="list" tabindex="-1"></div>
   </aside>
   <main class="main">
+    <div class="row tabs" id="views" hidden>
+      <button class="btn" data-view="sprites">Animations</button>
+      <button class="btn" data-view="stage">Moves on a stage</button>
+    </div>
     <div class="head">
       <div>
         <h1 id="title"></h1>
@@ -63,20 +67,34 @@
       <button id="copy" class="btn">Copy link</button>
     </div>
     <div id="charnote" class="note" hidden></div>
-    <div class="stage"><canvas id="stage" aria-label="Animation"></canvas><div id="stagenote" class="stagenote" hidden></div></div>
-    <div id="timeline" class="timeline" aria-label="Frames, width = time shown"></div>
+    <section class="card travel" id="travel" hidden>
+      <div class="row controls">
+        <label>Move <select id="tmove"></select></label>
+        <label>Version <select id="trun"></select></label>
+        <label>Stage <select id="tstage"></select></label>
+        <button id="tplay" class="btn" title="Space">Play</button>
+        <button id="tpath" class="btn on">Path</button>
+        <button id="tposes" class="btn">Every pose</button>
+      </div>
+      <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
+      <input id="tick" type="range" min="1" value="1" aria-label="Tick">
+      <div id="tnow" class="faint"></div>
+      <div id="tfacts"></div>
+    </section>
+    <div class="stage sprites"><canvas id="stage" aria-label="Animation"></canvas><div id="stagenote" class="stagenote" hidden></div></div>
+    <div id="timeline" class="timeline sprites" aria-label="Frames, width = time shown"></div>
     <div class="row controls">
-      <button id="prev" class="btn" title="Left arrow">Prev frame</button>
-      <button id="play" class="btn" title="Space">Pause</button>
-      <button id="next" class="btn" title="Right arrow">Next frame</button>
+      <button id="prev" class="btn sprites" title="Left arrow">Prev frame</button>
+      <button id="play" class="btn sprites" title="Space">Pause</button>
+      <button id="next" class="btn sprites" title="Right arrow">Next frame</button>
       <label>Speed <select id="speed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
-      <label>Zoom <select id="zoom"><option value="0">Fit</option><option value="1">1x</option><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="6">6x</option></select></label>
-      <button id="loop" class="btn on">Repeat</button>
+      <label class="sprites">Zoom <select id="zoom"><option value="0">Fit</option><option value="1">1x</option><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="6">6x</option></select></label>
+      <button id="loop" class="btn on sprites">Repeat</button>
       <button id="flip" class="btn" title="F">Flip</button>
       <button id="grid" class="btn on" title="G">Grid</button>
-      <button id="outline" class="btn" title="P">Pieces</button>
+      <button id="outline" class="btn sprites" title="P">Pieces</button>
     </div>
-    <div class="row controls">
+    <div class="row controls sprites">
       <span class="faint">Save</span>
       <button id="savepng" class="btn">This frame as PNG</button>
       <button id="savegif" class="btn">Animation as GIF</button>
@@ -92,21 +110,7 @@
       <label>Colours <select id="palette"></select></label>
       <div id="swatches" class="swatches"></div>
     </div>
-    <section class="card travel" id="travel" hidden>
-      <h2>On a stage</h2>
-      <div class="row controls">
-        <button id="tplay" class="btn">Play</button>
-        <label>Version <select id="trun"></select></label>
-        <label>Stage <select id="tstage"></select></label>
-        <button id="tpath" class="btn on">Path</button>
-        <button id="tposes" class="btn">Every pose</button>
-      </div>
-      <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
-      <input id="tick" type="range" min="1" value="1" aria-label="Tick">
-      <div id="tnow" class="faint"></div>
-      <div id="tfacts"></div>
-    </section>
-    <div class="cards">
+    <div class="cards sprites">
       <section class="card"><h2>Animation</h2><div id="about"></div></section>
       <section class="card"><h2>Frame</h2><div id="frame"></div></section>
       <section class="card wide"><h2>Pieces in this frame</h2>

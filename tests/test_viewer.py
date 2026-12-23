@@ -197,7 +197,7 @@ class TestRom(unittest.TestCase):
         for r in vsav_travel.load()[0]:
             allowed = rows[r.slug, r.move].get("from")
             if allowed:
-                self.assertIn(r.where, allowed, (r.slug, r.input, r.move))
+                self.assertIn({"down": "ground"}.get(r.where, r.where), allowed, (r.slug, r.input, r.move))
 
     def test_a_light_medium_heavy_and_es_fireball(self):
         """phobos's LP_ / MP_ / HP_ / ES_ labels on projectile animations 0..3 (move-index.lua), which the trace never reads."""

@@ -27,7 +27,7 @@ class Run:
     slug: str
     input: str
     button: str
-    where: str                      # ground, air or guard
+    where: str                      # ground, air, guard, or down: the opponent was knocked down first
     close: bool                     # the opponent stood in throw range and could be hit
     move: int
     strength: str

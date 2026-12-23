@@ -18,7 +18,7 @@
 -- P2 IS OUT OF THE WAY: its INVULN_TIMER (+0x147) is held at 0x7F and its x at P1 + GAP, every tick. So these are
 -- WHIFFS: no hitstop, no victim, and a move that only goes on after a hit stops where it whiffs. `c=1` = P2 was touched
 -- all the same. `gap` = the smallest and largest distance seen: a wall shows as a gap that is not GAP.
--- LEG LINE  leg <slug> <input> <button> <ground|air|guard, -close = P2 in throw range and not protected> move=<id> str=<n> R=<press tick> S=<start> F=<free|-> land=<tick|-> h=<height it began at>
+-- LEG LINE  leg <slug> <input> <button> <ground|air|guard|down (P2 knocked down first), -close = P2 in throw range and not protected> move=<id> str=<n> R=<press tick> S=<start> F=<free|-> land=<tick|-> h=<height it began at>
 --   then  p=<runs of dx:dy:record:box*ticks from S, dx positive = forward, dy positive = up, relative to S-1>
 --   and   o<slot>=<type>.<subtype>@<first tick from S>/<runs as p, relative to P1 at S-1>
 local vsav = require 'lua.game.vsav'
@@ -27,12 +27,18 @@ local DIR = os.getenv('PROBE_DIR') or '/home/nbee/dev/gouki/probes/nbneo'
 local Rom, CASES = dofile(DIR .. '/lib/cps2-rom.lua'), dofile(DIR .. '/move-census-cases.lua')
 local STANCES = dofile(DIR .. '/special-travel-stances.lua')     -- ground / air, read from the handlers' own airborne tests
 local PLAYER = dofile(DIR .. '/vsav-names.lua').PLAYER
+CASES[#CASES + 1] = { slug = 'sasquatch', input = '41236+Start', kind = 'motion', motion = '41236', btn = 'START' }
 CASES[#CASES + 1] = { slug = 'qbee', input = '623+PP', kind = 'motion', motion = '623', btn = 'PP' }
 CASES[#CASES + 1] = { slug = 'qbee', input = '4123+KK', kind = 'motion', motion = '4123', btn = 'KK' }
+for _, slug in ipairs({ 'bulleta', 'demitri', 'gallon', 'victor', 'zabel', 'morrigan', 'anakaris', 'felicia', 'bishamon', 'aulbath', 'sasquatch', 'qbee', 'leilei', 'lilith', 'jedah' }) do
+  CASES[#CASES + 1] = { slug = slug, input = '8+P', kind = 'motion', motion = '8', btn = 'P', down = true }       -- the pursuit
+  CASES[#CASES + 1] = { slug = slug, input = 'Taunt', kind = 'start', btn = '' }
+end
+for _, C in ipairs(CASES) do if C.input:sub(1, 3) == '22+' and (C.slug == 'felicia' and C.btn == 'P' or C.slug == 'bishamon') then C.down = true end end   -- both test +0x18A and the opponent's +0x11F
 local TICK, SPEED_MENU, SPEED_BYTE = 0x008E0C, 0xFF80A3, 0xFF8116
 local POOL, SLOTS, GAP, LIMIT = 0xFF9400, 32, 176, 420
 local NEAR, NEAR_GUARD, HIGH = 44, 60, 60               -- HIGH: Demitri's air Chaos Flare refuses below 56 pixels (0x030068)
-local INVULN = 0x147
+local INVULN, TAUNTS = 0x147, 0x179
 local ONLY, INPUT = os.getenv('PROBE_ONLY'), os.getenv('PROBE_INPUT')
 local E = io.stderr
 local function say(s) E:write('st| ' .. s .. '\n'); E:flush() end
@@ -43,6 +49,7 @@ local function u16(b, o) return nb.mem.u16(W, b - BASE + o) end
 local function u32(b, o) return nb.mem.u32(W, b - BASE + o) end
 local function s16(b, o) local v = u16(b, o); return v >= 0x8000 and v - 0x10000 or v end
 local tr = Tour.new(1)
+local START = 'p1 start'
 local P2_HP = assert(require('lua.run.phase-driver').slug('hp', 2))
 for _, C in ipairs(CASES) do if C.input == 'KKK' then C.motion = '2' end end   -- `btst #2,+0x123`: these need DOWN held (0x02E0C0, 0x031EC2, 0x0345C8)
 
@@ -56,15 +63,16 @@ local function step(keys)
 end
 local function cat(a, b) local t = {} for _, v in ipairs(a or {}) do t[#t + 1] = v end for _, v in ipairs(b or {}) do t[#t + 1] = v end return t end
 local PRESS = { P = { { 'lp' }, { 'mp' }, { 'hp' }, { 'lp', 'mp' } }, K = { { 'lk' }, { 'mk' }, { 'hk' }, { 'lk', 'mk' } },
-  PP = { { 'lp', 'mp' } }, KK = { { 'lk', 'mk' } }, KKK = { { 'lk', 'mk', 'hk' } }, [''] = { {} } }
+  PP = { { 'lp', 'mp' } }, KK = { { 'lk', 'mk' } }, KKK = { { 'lk', 'mk', 'hk' } }, START = { { 'start' } }, [''] = { {} } }
 
 -- the input as a list of frames; its last entry is the press
 local function frames(C, btn)
   local out, b = {}, {}
-  for _, n in ipairs(btn) do b[#b + 1] = tr.S[n] end
+  for _, n in ipairs(btn) do b[#b + 1] = n == 'start' and START or tr.S[n] end
   local function put(keys, n) for _ = 1, n or 1 do out[#out + 1] = keys end end
   local function dir(d) return d == '5' and {} or tr:sticks(d) end
-  if C.kind == 'charge' then put(dir(C.hold), 72); put(cat(dir(C.rel), b))
+  if C.kind == 'start' then put({ START })
+  elseif C.kind == 'charge' then put(dir(C.hold), 72); put(cat(dir(C.rel), b))
   elseif C.kind == 'ring' then
     for _ = 1, C.laps do for _, d in ipairs({ '6', '3', '2', '1', '4', '7', '8', '9' }) do put(dir(d)) end end
     put(b)
@@ -93,16 +101,19 @@ local function record(b)
   return a, Rom.u8(a + 0x0A)
 end
 
+local KNOCK = { { '2', 'hk' }, { '6', 'hp' }, { '6', 'hk' } }      -- the sweep, else a throw
 local GROUND_F = {}
 local function leg(C, btn, mode, close)
   local air, guard, ring = mode == 'air', mode == 'guard', C.kind == 'ring'
-  close = close or ring or guard
+  local down = mode == 'down'
+  close = close or ring or guard or down
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
   nb.input.commit()
   local ok, err = nb.state.load((ring and 'fixtures/vsavj/vsavj_kd_%s_down.nbs' or 'fixtures/vsavj/vsavj_p1_%s.nbs'):format(C.slug))
   if not ok then error('load ' .. C.slug .. ': ' .. tostring(err)) end
   nb.mem.set_u8(W, SPEED_MENU - BASE, 0); nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
   nb.mem.set_u8(W, B1 - BASE + PLAYER.METER_STOCKS, 3)
+  if C.kind == 'start' then nb.mem.set_u8(W, B1 - BASE + TAUNTS, 1) end
   for _ = 1, ring and 2 or 8 do step({}) end
   if ring then                                            -- a full circle passes through up: enter it while getting up
     if not GROUND_F[C.slug] then
@@ -134,7 +145,7 @@ local function leg(C, btn, mode, close)
     if S and not F and k > S and s.st == 0 and s.sub == 0 then F = k end
     if S and not land and k > S and s.air == 0 and rows[k - 1].air ~= 0 then land = k end
     if not close then nb.mem.set_u8(W, B2 - BASE + INVULN, 0x7F); vsav.poke(W, B2, 'x_pos', x + GAP)
-    elseif not pressed then vsav.poke(W, B2, 'x_pos', x + (guard and NEAR_GUARD or NEAR)) end
+    elseif not pressed and not (down and u8(B2, 5) ~= 0) then vsav.poke(W, B2, 'x_pos', x + (guard and NEAR_GUARD or NEAR)) end
   end)
   local n = 0
   local function go(k) step(k); n = n + 1 end
@@ -149,6 +160,17 @@ local function leg(C, btn, mode, close)
       go(k); if u8(B1, 0x158) ~= 0 then break end
     end
     if u8(B1, 0x158) == 0 then error('no block: ' .. C.slug) end
+  elseif down then                                                             -- a real knockdown, then wait until the game allows it
+    local ok = false
+    for _, how in ipairs(KNOCK) do
+      for f = 1, 140 do
+        go(f >= 6 and f <= 9 and cat(tr:sticks(how[1]), f >= 8 and { tr.S[how[2]] } or {}) or {})
+        local a = u32(B2, 0x1C)
+        if f > 12 and u8(B1, 5) == 0 and u8(B1, 6) == 0 and u8(B2, 5) == 2 and Rom.is_data_ptr(a) and Rom.u8(a + 0x0B) >= 0x80 then ok = true; break end
+      end
+      if ok then break end
+    end
+    if not ok then nb.dbg.off_exec(hook); return say(('leg %s %s %s down none no-knockdown'):format(C.slug, C.input, table.concat(btn, '+'))) end
   end
   local list = frames(C, btn)
   for i, k in ipairs(list) do
@@ -169,7 +191,7 @@ local function leg(C, btn, mode, close)
   end
   nb.dbg.off_exec(hook)
   if #rows ~= n then error(('NOT NORMAL SPEED %s: %d ticks over %d frames'):format(C.slug, #rows, n)) end
-  local head = ('leg %s %s %s %s'):format(C.slug, C.input:gsub(' ', '_'), #btn > 0 and table.concat(btn, '+') or '-', mode .. (close and not guard and '-close' or ''))
+  local head = ('leg %s %s %s %s'):format(C.slug, C.input:gsub(' ', '_'), #btn > 0 and table.concat(btn, '+') or '-', mode .. (close and not guard and not down and '-close' or ''))
   if not S then return say(head .. ' none') end
   local s0 = rows[S - 1] or rows[S]
   local sign = s0.face == 1 and 1 or -1
@@ -207,9 +229,10 @@ nb.task(function()
       if want and (not INPUT or INPUT == C.input) and not seen[k] then
         seen[k] = true
         for _, btn in ipairs(PRESS[C.btn or ''] or { {} }) do
+          if C.down then leg(C, btn, 'down'); legs = legs + 1 end
           local from = STANCES[C.slug .. ' ' .. C.input] or 'ground'
           for _, w in ipairs({ 'ground', 'air', 'guard' }) do
-            if from:find(w, 1, true) and not (w ~= 'ground' and (C.kind == 'charge' or C.kind == 'ring')) then
+            if not C.down and from:find(w, 1, true) and not (w ~= 'ground' and (C.kind == 'charge' or C.kind == 'ring')) then
               leg(C, C.kind == 'seq' and {} or btn, w, false); legs = legs + 1
               if from:find('close', 1, true) and C.kind ~= 'ring' and w ~= 'guard' then leg(C, btn, w, true); legs = legs + 1 end
             end
