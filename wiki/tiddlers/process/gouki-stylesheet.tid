@@ -53,8 +53,10 @@ type: text/css
   padding: 0.5em 0.9em;
   border-left: 3px solid #94a3b8;
   background: #f6f7f9;
+  color: #1f2937;            /* the box is pale in every palette, so its text cannot follow a dark one */
   border-radius: 0 0.3em 0.3em 0;
 }
+.gk-callout a.tc-tiddlylink, .gk-callout a.tc-tiddlylink-external { color: #1746a2; }
 .gk-callout > :first-child { margin-top: 0; }
 .gk-callout > :last-child  { margin-bottom: 0; }
 .gk-callout-open        { border-left-color:#a11340; background:#fdeaf1; }

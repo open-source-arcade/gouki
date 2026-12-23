@@ -7,10 +7,12 @@ modified: 20261005150000000
 !! In one minute
 
 * <<evd MEASURED 2026-10-05>> ''Every normal of the 15 characters was measured on the game's own tick clock at normal speed'': 233 ground normals (startup, active, recovery, on-hit and on-block advantage, hitstun, blockstun, hitstop, guard height) and 174 air normals (startup and active). 301 of the wiki seed file's 335 moves map to a measured row; the other 34 are 33 throws and one air command normal (Aulbath J.2HK), which this probe does not perform.
-* <<evd MEASURED 2026-10-05>> ''The community wiki is right far more often than not'': startup agrees on 291 of 292 numeric comparisons, on-hit advantage on 181 of 183, on-block advantage on 202 of 211, recovery on 203 of 212, active on 264 of 268. The 25 disagreements are tabled below; none was "fixed".
+* <<evd MEASURED 2026-10-05>> ''The community wiki is right far more often than not'': startup agrees on 291 of 292 numeric comparisons, on-hit advantage on 181 of 183, on-block advantage on 202 of 211, recovery on 204 of 212, active on all 268. The 20 disagreements are tabled below; none was "fixed".
 * <<evd MEASURED 2026-10-05>> ''The free tick is the first tick of neutral, but not the first tick a normal can start.'' A normal (or a jump) read on the free tick is lost; it starts one tick later on all 233 ground moves. That is why the wiki's recovery counts the free tick, and the defender's free tick follows the free−1 signature `0x02020400` in all 459 hit and guard legs that reached it.
 * <<evd MEASURED 2026-10-05>> ''Hit stun or block stun: `+0x54` = `0xFF` on the contact tick, then `+0x140` ∈ {`0x02`, `0x12`} for the rest of the stun'' (phobos's phase-strip rule) separates the two on all 434 stun ticks of ten scenarios; `+0x140` alone fails only on the 6 contact ticks, where it still holds its old value. `+0x144` (the defender's hit count) is the one single byte of the 1,024 that separates them on every tick. Section below.
 * <<evd MEASURED 2026-10-05>> ''In order, when an attack connects'': the collision on tick N registers the hit (`0x0182D8`) and writes both hitstops; the defender reacts on tick N+1 (`0x02383C` picks hit or guard); both players stop animating for the next 11 ticks while both keep reading input; the defender's pushback curve walks from the tick after its hitstop runs out. Timeline below, against the July FBNeo traces.
+
+<<callout correction "2026-12-23: eight normals had a hit freeze in their whiff numbers, and the wiki was right about seven of them (Jedah 2HP is now one tick below it, like his other crouching normals). The probe moved P2 to 176 pixels, and nine normals reach that far, so their whiff leg was a hit. Now P2 cannot be hit there, and the generator refuses a whiff that touched. Changed: active of Anakaris 5HP 22 to 11, Felicia far 5HK 17 to 6, Bishamon 2HP 15 to 4, Lei-Lei far 5HP 24 to 12 and 2HP 25 to 14; recovery of Anakaris 2MK 28 to 20 and 2HK 32 to 25, Jedah 2HP 44 to 43. The ninth, Jedah 5HP, kept its numbers. Every other line of the new recording is the old one.">>
 
 Data: `games/vsav/frame-data-measured.json` (generated, tracked), in the fact database as `normal_measured` and `move_measured`; the view `move_compare` now prefers the measured value and shows the wiki seed and the measured value side by side. The seeds in `games/vsav/frames/*.json` are untouched. Context: [[VSAV Frame-Data DB — Seeded from the Wiki, Verified on the Tick Clock]], [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]], [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]], [[Jump Timing, Per Character — Measured at Normal Speed]], [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]].
 
@@ -20,10 +22,10 @@ Data: `games/vsav/frame-data-measured.json` (generated, tracked), in the fact da
 <!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_hit_adv", verdict="disagree") == 2 -->
 <!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_block_adv", verdict="agree") == 202 -->
 <!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_block_adv", verdict="disagree") == 9 -->
-<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="agree") == 203 -->
-<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="disagree") == 9 -->
-<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="agree") == 264 -->
-<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="disagree") == 4 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="agree") == 204 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="disagree") == 8 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="agree") == 268 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="disagree") == 0 -->
 <!-- docs-check: cps2.claims.frame_data_meta(key="seed_moves_measured") == 301 -->
 <!-- docs-check: cps2.claims.frame_data_validation(key="again_read_on_F_plus_1_started_at", value="1") == 233 -->
 
@@ -48,7 +50,7 @@ python3 tools/vsav_frame_data.py --check                # in check_all; --check 
 
 |!leg |!what it does |!what it yields |h
 |probe |press at d 176 and at point blank; read the animation the move starts with (`+0x1C`) |near / far: a button whose two animations differ has two variants; the scan then walks d down from 176 in 4 px steps to the closest distance that still plays the far one |
-|whiff |P2 at the leg's distance, ''teleported'' to P1.x + 176 inside the tick hook on the move's first tick (the variant is already chosen, so the animation is the one the hit leg plays) |startup, active, recovery, the free tick |
+|whiff |P2 at the leg's distance, ''teleported'' to P1.x + 176 inside the tick hook on the move's first tick, and unhittable from then on (the variant is already chosen, so the animation is the one the hit leg plays) |startup, active, recovery, the free tick |
 |whiffj |as whiff, UP held from the tick after the move starts |the attacker's first jump tick (actionability check) |
 |again |the same button again, read on the free tick −1, the free tick, and +1 |which read starts a new move (actionability check) |
 |hit |P2 idle |contact, hitstop, both free ticks, the hit kind |
@@ -98,13 +100,428 @@ This is the upstream rule (//VSAV_REFERENCE.md// §8.5, "only specials and guard
 
 <<evd MEASURED 2026-10-05>> Ticks; advantage signed. "5" standing, "2" crouching; "close" / "far" where the button has two animations, nothing where it has one. "—" is ABSENT (the JSON's `absent` says why per cell): knockdowns and launches have no on-hit advantage or hitstun (the defender's free tick is then the end of a get-up); Bulleta 5HK and Q-Bee 5HP / 2HP show no attack box on the player's own animation at all <<ev OPEN>> (the hit, if any, likely comes from a separate object, which this probe does not read).
 
-GROUND
+<!-- GROUND table: written by tools/vsav_frame_data.py -->
+
+|!character |!normal |!startup |!active |!recovery |!on hit |!on block |!hitstun |!blockstun |!guard |h
+|Bulleta |5LP close |4 |4 |10 |+6 |+5 |15 |14 |— |
+|Bulleta |5LP far |4 |4 |8 |+10 |+9 |15 |14 |— |
+|Bulleta |2LP |4 |4 |10 |+6 |+5 |15 |14 |mid |
+|Bulleta |5MP close |9 |4 |17 |+6 |+5 |20 |19 |— |
+|Bulleta |5MP far |6 |3 |18 |+6 |+5 |20 |19 |mid |
+|Bulleta |2MP |6 |3 |16 |+7 |+6 |20 |19 |low |
+|Bulleta |5HP |9 |21 (3,3,3,3,3,3,3) |27 |-16 |-17 |24 |23 |mid |
+|Bulleta |2HP |9 |21 (3,3,3,3,3,3,3) |27 |-16 |-17 |24 |23 |mid |
+|Bulleta |5LK close |5 |5 |9 |+2 |+1 |15 |14 |mid |
+|Bulleta |5LK far |6 |4 |8 |+4 |+3 |15 |14 |mid |
+|Bulleta |2LK |4 |4 |10 |+6 |+5 |15 |14 |low |
+|Bulleta |5MK |8 |6 |11 |+4 |+3 |20 |19 |mid |
+|Bulleta |2MK |6 |3 |16 |+5 |+4 |20 |19 |low |
+|Bulleta |5HK |— |— |— |— |— |— |— |mid |
+|Bulleta |2HK |7 |3 |23 |— |-3 |— |19 |low |
+|Demitri |5LP close |4 |3 |7 |+6 |+5 |15 |14 |— |
+|Demitri |5LP far |4 |3 |7 |+6 |+5 |15 |14 |— |
+|Demitri |2LP |5 |3 |7 |+6 |+5 |15 |14 |mid |
+|Demitri |5MP close |6 |3 |19 |+2 |+1 |20 |19 |mid |
+|Demitri |5MP far |7 |3 |20 |+1 |+0 |20 |19 |— |
+|Demitri |2MP |7 |3 |18 |+3 |+2 |20 |19 |mid |
+|Demitri |5HP close |8 |5 (2,3) |26 |-6 |-7 |24 |23 |mid |
+|Demitri |5HP far |9 |3 |26 |-1 |-2 |24 |23 |— |
+|Demitri |2HP |8 |4 |30 |-9 |-10 |24 |23 |low |
+|Demitri |5LK close |5 |3 |8 |+5 |+4 |15 |14 |mid |
+|Demitri |5LK far |5 |3 |8 |+5 |+4 |15 |14 |mid |
+|Demitri |2LK |5 |3 |8 |+5 |+4 |15 |14 |low |
+|Demitri |5MK close |6 |3 |22 |-1 |-2 |20 |19 |mid |
+|Demitri |5MK far |7 |4 |24 |-3 |-4 |20 |19 |— |
+|Demitri |2MK |8 |3 |22 |-4 |-5 |20 |19 |low |
+|Demitri |5HK close |10 |3 |28 |-3 |-4 |24 |23 |mid |
+|Demitri |5HK far |10 |3 |28 |-3 |-4 |24 |23 |mid |
+|Demitri |2HK |10 |4 |25 |— |-1 |— |23 |mid |
+|Gallon |5LP |4 |3 |7 |+6 |+5 |15 |14 |— |
+|Gallon |2LP |5 |3 |8 |+5 |+4 |15 |14 |low |
+|Gallon |5MP close |6 |3 |15 |+3 |+2 |20 |19 |mid |
+|Gallon |5MP far |7 |2 |17 |+4 |+3 |20 |19 |mid |
+|Gallon |2MP |8 |3 |20 |+1 |+0 |20 |19 |mid |
+|Gallon |5HP close |8 |3 |22 |+3 |+2 |24 |23 |mid |
+|Gallon |5HP far |9 |3 |19 |+6 |+5 |24 |23 |mid |
+|Gallon |2HP |9 |5 (2,3) |28 |-8 |-9 |24 |23 |mid |
+|Gallon |5LK close |5 |3 |10 |+3 |+2 |15 |14 |— |
+|Gallon |5LK far |5 |3 |8 |+5 |+4 |15 |14 |mid |
+|Gallon |2LK |5 |3 |8 |+5 |+4 |15 |14 |low |
+|Gallon |5MK |6 |3 |16 |+2 |+1 |20 |19 |mid |
+|Gallon |2MK |7 |3 |18 |+3 |+2 |20 |19 |mid |
+|Gallon |5HK close |7 |4 |28 |-3 |-4 |24 |23 |— |
+|Gallon |5HK far |9 |9 (3,3,3) |22 |+0 |-1 |24 |23 |mid |
+|Gallon |2HK |9 |3 |27 |— |-6 |— |23 |low |
+|Victor |5LP |5 |2 |15 |+4 |+3 |15 |14 |— |
+|Victor |2LP |5 |3 |9 |+7 |+6 |15 |14 |mid |
+|Victor |5MP close |9 |3 |22 |-4 |-5 |20 |19 |mid |
+|Victor |5MP far |9 |3 |21 |+0 |-1 |20 |19 |mid |
+|Victor |2MP |9 |3 |19 |+2 |+1 |20 |19 |mid |
+|Victor |5HP close |11 |4 |33 |— |-9 |— |23 |mid |
+|Victor |5HP far |13 |3 |27 |— |-3 |— |23 |— |
+|Victor |2HP |11 |6 (3,3) |31 |— |-7 |— |23 |mid |
+|Victor |5LK close |5 |3 |11 |+5 |+4 |15 |14 |— |
+|Victor |5LK far |6 |3 |8 |+8 |+7 |15 |14 |mid |
+|Victor |2LK |6 |3 |7 |+9 |+8 |15 |14 |low |
+|Victor |5MK close |11 |3 |24 |-3 |-4 |20 |19 |mid |
+|Victor |5MK far |9 |3 |21 |+0 |-1 |20 |19 |mid |
+|Victor |2MK |10 |2 |18 |+3 |+2 |20 |19 |low |
+|Victor |5HK close |16 |3 |25 |+0 |-1 |24 |23 |mid |
+|Victor |5HK far |13 |6 |32 |— |— |— |— |— |
+|Victor |2HK |14 |2 |24 |— |-2 |— |23 |low |
+|Zabel |5LP |5 |3 |10 |+3 |+2 |15 |14 |— |
+|Zabel |2LP |5 |3 |7 |+6 |+5 |15 |14 |mid |
+|Zabel |5MP |6 |3 |19 |-1 |-2 |20 |19 |mid |
+|Zabel |2MP |6 |3 |18 |+0 |-1 |20 |19 |mid |
+|Zabel |5HP |7 |7 (2,2,3) |24 |-4 |-5 |24 |23 |mid |
+|Zabel |2HP |10 |5 |26 |-6 |-7 |24 |23 |— |
+|Zabel |5LK |5 |3 |9 |+4 |+3 |15 |14 |mid |
+|Zabel |2LK |5 |3 |8 |+5 |+4 |15 |14 |low |
+|Zabel |5MK |7 |3 |19 |-1 |-2 |20 |19 |mid |
+|Zabel |2MK |7 |4 |20 |-3 |-4 |20 |19 |low |
+|Zabel |5HK |10 |16 (6,10) |21 |-6 |-7 |24 |23 |— |
+|Zabel |2HK |8 |10 |21 |— |-7 |— |23 |low |
+|Morrigan |5LP close |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Morrigan |5LP far |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Morrigan |2LP |5 |6 (3,3) |6 |+7 |+6 |15 |14 |mid |
+|Morrigan |5MP close |6 |4 |22 |-3 |-4 |20 |19 |— |
+|Morrigan |5MP far |8 |3 |17 |+4 |+3 |20 |19 |mid |
+|Morrigan |2MP |6 |3 |18 |+3 |+2 |20 |19 |mid |
+|Morrigan |5HP close |9 |3 |22 |+3 |+2 |24 |23 |mid |
+|Morrigan |5HP far |9 |4 |26 |-1 |-2 |24 |23 |mid |
+|Morrigan |2HP |9 |3 |24 |+1 |+0 |24 |23 |mid |
+|Morrigan |5LK close |6 |3 |7 |+6 |+5 |15 |14 |mid |
+|Morrigan |5LK far |6 |3 |7 |+6 |+5 |15 |14 |mid |
+|Morrigan |2LK |5 |3 |7 |+6 |+5 |15 |14 |low |
+|Morrigan |5MK close |6 |3 |16 |+5 |+4 |20 |19 |mid |
+|Morrigan |5MK far |6 |3 |16 |+5 |+4 |20 |19 |mid |
+|Morrigan |2MK |6 |3 |16 |+5 |+4 |20 |19 |low |
+|Morrigan |5HK close |8 |12 (3,3,3,3) |27 |-5 |-6 |24 |23 |mid |
+|Morrigan |5HK far |11 |5 (3,2) |26 |-3 |-4 |24 |23 |mid |
+|Morrigan |2HK |8 |4 |25 |— |-5 |— |23 |low |
+|Anakaris |5LP |5 |3 |8 |+8 |+7 |15 |14 |mid |
+|Anakaris |2LP |5 |3 |9 |+7 |+6 |15 |14 |mid |
+|Anakaris |5MP |6 |5 (2,3) |18 |+3 |+2 |20 |19 |— |
+|Anakaris |2MP |5 |12 (3,3,3,3) |25 |— |-17 |— |19 |— |
+|Anakaris |5HP |11 |11 (4,7) |21 |-3 |-4 |24 |23 |— |
+|Anakaris |2HP |7 |21 (3,3,3,3,3,3,3) |32 |— |-29 |— |23 |mid |
+|Anakaris |5LK |5 |3 |8 |+8 |+7 |15 |14 |mid |
+|Anakaris |2LK |6 |3 |11 |+8 |+7 |15 |14 |low |
+|Anakaris |5MK |7 |4 |24 |-3 |-4 |20 |19 |mid |
+|Anakaris |2MK |13 |3 |20 |+1 |+0 |20 |19 |low |
+|Anakaris |5HK |11 |6 |37 |-12 |-13 |24 |23 |— |
+|Anakaris |2HK |13 |4 |25 |— |-1 |— |23 |low |
+|Felicia |5LP close |5 |3 |7 |+9 |+8 |15 |14 |mid |
+|Felicia |5LP far |5 |3 |8 |+5 |+4 |15 |14 |— |
+|Felicia |2LP |5 |3 |6 |+7 |+6 |15 |14 |low |
+|Felicia |5MP close |7 |3 |15 |+3 |+2 |20 |19 |mid |
+|Felicia |5MP far |6 |3 |18 |+0 |-1 |20 |19 |— |
+|Felicia |2MP |5 |4 |14 |+3 |+2 |20 |19 |mid |
+|Felicia |5HP close |9 |9 (3,2,4) |24 |-5 |-6 |24 |23 |mid |
+|Felicia |5HP far |7 |7 (2,3,2) |22 |+3 |+2 |24 |23 |mid |
+|Felicia |2HP |8 |6 |12 |— |+6 |— |23 |— |
+|Felicia |5LK close |5 |3 |8 |+5 |+4 |15 |14 |mid |
+|Felicia |5LK far |5 |4 |7 |+5 |+4 |15 |14 |— |
+|Felicia |2LK |5 |3 |7 |+6 |+5 |15 |14 |low |
+|Felicia |5MK close |6 |3 |16 |+2 |+1 |20 |19 |mid |
+|Felicia |5MK far |7 |3 |19 |+2 |+1 |20 |19 |mid |
+|Felicia |2MK |6 |3 |18 |+0 |-1 |20 |19 |mid |
+|Felicia |5HK close |7 |5 |12 |— |+12 |— |23 |— |
+|Felicia |5HK far |8 |6 (3,3) |24 |-2 |-3 |24 |23 |mid |
+|Felicia |2HK |8 |2 |21 |— |+3 |— |23 |low |
+|Bishamon |5LP |5 |3 |7 |+6 |+5 |15 |14 |mid |
+|Bishamon |2LP |5 |3 |5 |+8 |+7 |15 |14 |mid |
+|Bishamon |5MP |10 |12 (2,2,8) |11 |+2 |+1 |20 |19 |mid |
+|Bishamon |2MP |6 |3 |14 |+4 |+3 |20 |19 |mid |
+|Bishamon |5HP |8 |9 (3,3,3) |29 |-7 |-8 |24 |23 |mid |
+|Bishamon |2HP |9 |4 |25 |-4 |-5 |24 |23 |mid |
+|Bishamon |5LK |5 |3 |9 |+7 |+6 |15 |14 |mid |
+|Bishamon |2LK |5 |3 |5 |+8 |+7 |15 |14 |low |
+|Bishamon |5MK |6 |1 |14 |+6 |+5 |20 |19 |mid |
+|Bishamon |2MK |6 |6 (3,3) |12 |+6 |+5 |20 |19 |low |
+|Bishamon |5HK |7 |3 |16 |+6 |+5 |24 |23 |mid |
+|Bishamon |2HK |11 |8 (4,4) |15 |— |+5 |— |23 |low |
+|Aulbath |5LP close |5 |3 |8 |+8 |+7 |15 |14 |— |
+|Aulbath |5LP far |5 |3 |8 |+8 |+7 |15 |14 |— |
+|Aulbath |2LP |5 |3 |7 |+9 |+8 |15 |14 |mid |
+|Aulbath |5MP close |6 |9 (6,3) |21 |+0 |-1 |20 |19 |mid |
+|Aulbath |5MP far |6 |9 (6,3) |21 |+0 |-1 |20 |19 |mid |
+|Aulbath |2MP |6 |6 (3,3) |12 |+6 |+5 |20 |19 |mid |
+|Aulbath |5HP |11 |17 (3,14) |26 |— |-19 |— |23 |mid |
+|Aulbath |2HP |7 |6 (3,3) |25 |— |-1 |— |23 |mid |
+|Aulbath |5LK close |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Aulbath |5LK far |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Aulbath |2LK |5 |3 |9 |+7 |+6 |15 |14 |low |
+|Aulbath |5MK close |6 |3 |23 |-2 |-3 |20 |19 |mid |
+|Aulbath |5MK far |6 |3 |23 |-2 |-3 |20 |19 |mid |
+|Aulbath |2MK |7 |6 (3,3) |17 |+1 |+0 |20 |19 |low |
+|Aulbath |5HK close |7 |4 |21 |+4 |+3 |24 |23 |mid |
+|Aulbath |5HK far |8 |4 |32 |-7 |-8 |24 |23 |— |
+|Aulbath |2HK |8 |4 |25 |— |-1 |— |23 |low |
+|Sasquatch |5LP close |5 |3 |8 |+8 |+7 |15 |14 |— |
+|Sasquatch |5LP far |5 |3 |8 |+5 |+4 |15 |14 |— |
+|Sasquatch |2LP |5 |3 |7 |+6 |+5 |15 |14 |mid |
+|Sasquatch |5MP close |6 |3 |16 |+5 |+4 |20 |19 |mid |
+|Sasquatch |5MP far |6 |3 |16 |+5 |+4 |20 |19 |mid |
+|Sasquatch |2MP |6 |3 |14 |+4 |+3 |20 |19 |mid |
+|Sasquatch |5HP close |8 |5 (3,2) |26 |— |-7 |— |23 |mid |
+|Sasquatch |5HP far |8 |5 (3,2) |26 |— |-7 |— |23 |mid |
+|Sasquatch |2HP |7 |5 (2,3) |27 |— |-6 |— |23 |mid |
+|Sasquatch |5LK close |5 |3 |9 |+7 |+6 |15 |14 |mid |
+|Sasquatch |5LK far |5 |3 |11 |+5 |+4 |15 |14 |mid |
+|Sasquatch |2LK |5 |3 |11 |+5 |+4 |15 |14 |low |
+|Sasquatch |5MK close |7 |3 |21 |+0 |-1 |20 |19 |— |
+|Sasquatch |5MK far |7 |3 |21 |+0 |-1 |20 |19 |— |
+|Sasquatch |2MK |6 |3 |16 |+5 |+4 |20 |19 |low |
+|Sasquatch |5HK close |8 |5 (2,3) |21 |— |+0 |— |23 |— |
+|Sasquatch |5HK far |8 |5 (2,3) |21 |— |+0 |— |23 |— |
+|Sasquatch |2HK |10 |4 |30 |— |-6 |— |23 |low |
+|Q-Bee |5LP |6 |3 |8 |+8 |+7 |15 |14 |— |
+|Q-Bee |2LP |6 |3 |9 |+4 |+3 |15 |14 |low |
+|Q-Bee |5MP |7 |3 |16 |+5 |+4 |20 |19 |— |
+|Q-Bee |2MP |7 |4 |14 |+3 |+2 |20 |19 |low |
+|Q-Bee |5HP |— |— |— |— |— |— |— |— |
+|Q-Bee |2HP |— |— |— |+10 |+9 |— |— |mid |
+|Q-Bee |5LK |5 |4 |8 |+4 |+3 |15 |14 |mid |
+|Q-Bee |2LK |5 |2 |10 |+6 |+5 |15 |14 |low |
+|Q-Bee |5MK |6 |4 |17 |+4 |+3 |20 |19 |— |
+|Q-Bee |2MK |7 |3 |16 |+5 |+4 |20 |19 |mid |
+|Q-Bee |5HK |9 |9 (2,2,3,2) |23 |+0 |-1 |24 |23 |mid |
+|Q-Bee |2HK |8 |13 (4,9) |22 |— |-7 |— |23 |low |
+|Lei-Lei |5LP close |5 |3 |8 |+5 |+4 |15 |14 |mid |
+|Lei-Lei |5LP far |5 |3 |9 |+4 |+3 |15 |14 |mid |
+|Lei-Lei |2LP |5 |3 |9 |+4 |+3 |15 |14 |mid |
+|Lei-Lei |5MP close |6 |3 |18 |+3 |+2 |20 |19 |— |
+|Lei-Lei |5MP far |6 |3 |18 |+3 |+2 |20 |19 |— |
+|Lei-Lei |2MP |7 |6 (3,3) |22 |-7 |-8 |20 |19 |mid |
+|Lei-Lei |5HP close |7 |3 |23 |+2 |+1 |24 |23 |mid |
+|Lei-Lei |5HP far |11 |12 (4,4,4) |24 |-3 |-4 |24 |23 |mid |
+|Lei-Lei |2HP |9 |14 |21 |— |-11 |— |23 |low |
+|Lei-Lei |5LK close |5 |3 |11 |+5 |+4 |15 |14 |mid |
+|Lei-Lei |5LK far |5 |3 |11 |+5 |+4 |15 |14 |mid |
+|Lei-Lei |2LK |5 |3 |7 |+6 |+5 |15 |14 |low |
+|Lei-Lei |5MK close |11 |8 |31 |-14 |-15 |20 |19 |mid |
+|Lei-Lei |5MK far |11 |8 |31 |-14 |-15 |20 |19 |mid |
+|Lei-Lei |2MK |6 |3 |17 |+1 |+0 |20 |19 |low |
+|Lei-Lei |5HK close |8 |4 |26 |-5 |-6 |24 |23 |mid |
+|Lei-Lei |5HK far |8 |4 |26 |-5 |-6 |24 |23 |mid |
+|Lei-Lei |2HK |11 |6 |38 |— |-20 |— |23 |— |
+|Lilith |5LP close |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Lilith |5LP far |5 |3 |7 |+6 |+5 |15 |14 |— |
+|Lilith |2LP |4 |3 |8 |+8 |+7 |15 |14 |mid |
+|Lilith |5MP close |6 |4 |22 |-5 |-6 |20 |19 |— |
+|Lilith |5MP far |8 |3 |17 |+4 |+3 |20 |19 |mid |
+|Lilith |2MP |6 |3 |18 |+3 |+2 |20 |19 |mid |
+|Lilith |5HP close |9 |3 |22 |+3 |+2 |24 |23 |mid |
+|Lilith |5HP far |9 |4 |26 |-1 |-2 |24 |23 |mid |
+|Lilith |2HP |9 |3 |24 |-2 |-3 |24 |23 |mid |
+|Lilith |5LK close |6 |3 |10 |+3 |+2 |15 |14 |mid |
+|Lilith |5LK far |6 |3 |8 |+5 |+4 |15 |14 |mid |
+|Lilith |2LK |4 |3 |10 |+6 |+5 |15 |14 |low |
+|Lilith |5MK close |6 |3 |16 |+2 |+1 |20 |19 |mid |
+|Lilith |5MK far |6 |3 |16 |+2 |+1 |20 |19 |mid |
+|Lilith |2MK |4 |3 |23 |-2 |-3 |20 |19 |low |
+|Lilith |5HK close |8 |12 (3,3,3,3) |27 |-5 |-6 |24 |23 |mid |
+|Lilith |5HK far |20 |5 (3,2) |30 |-5 |-6 |24 |23 |mid |
+|Lilith |2HK |14 |8 |27 |— |-20 |— |14 |low |
+|Jedah |5LP |4 |3 |10 |+6 |+5 |15 |14 |— |
+|Jedah |2LP |5 |2 |9 |+7 |+6 |15 |14 |mid |
+|Jedah |5MP |10 |3 |19 |-1 |-2 |20 |19 |— |
+|Jedah |2MP |12 |5 |15 |— |+0 |— |19 |— |
+|Jedah |5HP |9 |6 (2,2,2) |38 |-13 |-14 |24 |23 |mid |
+|Jedah |2HP |10 |6 (2,2,2) |43 |-18 |-19 |24 |23 |mid |
+|Jedah |5LK |5 |3 |7 |+6 |+5 |15 |14 |mid |
+|Jedah |2LK |6 |3 |7 |+6 |+5 |15 |14 |low |
+|Jedah |5MK |7 |5 (3,2) |26 |+1 |+0 |20 |19 |mid |
+|Jedah |2MK |12 |7 (4,3) |13 |+1 |+0 |20 |19 |low |
+|Jedah |5HK |35 |6 (2,2,2) |36 |— |-6 |— |23 |high |
+|Jedah |2HK |18 |9 |33 |-6 |-7 |24 |23 |low |
+
+<!-- end GROUND -->
 
 !! The air table
 
 <<evd MEASURED 2026-10-05>> Startup and active only. Recovery is ABSENT for every air normal: the air attack's state (`+0x06`/`+0x07` = `0x0606`, IS_ATTACKING `+0x105`) holds until landing and the animation runs into a falling loop, so no game byte marks the attack's end in the air (Morrigan J.LP: active ticks 18–23, then cells of 4 and 3 ticks, then a 3-cell loop until landing). On-hit and on-block are not measured for air normals (they depend on the height of contact). "no attack box": the button was read and the air attack began, but no box appeared on the player's own animation before landing <<ev OPEN>>.
 
-AIR
+<!-- AIR table: written by tools/vsav_frame_data.py -->
+
+|!character |!normal |!jump |!startup |!active |h
+|Bulleta |J.LP |neutral |5 |6 |
+|Bulleta |J.LP |back |5 |6 |
+|Bulleta |J.MP |neutral |7 |3 |
+|Bulleta |J.MP |back |5 |4 |
+|Bulleta |J.HP |neutral |13 |6 (3,3) |
+|Bulleta |J.HP |back |13 |6 (3,3) |
+|Bulleta |J.LK |neutral |5 |2 |
+|Bulleta |J.LK |back |5 |2 |
+|Bulleta |J.MK |neutral |7 |6 |
+|Bulleta |J.MK |back |7 |7 |
+|Bulleta |J.HK |neutral |no attack box |— |
+|Bulleta |J.HK |back |no attack box |— |
+|Demitri |J.LP |neutral |5 |6 |
+|Demitri |J.LP |back |5 |6 |
+|Demitri |J.MP |neutral |8 |6 |
+|Demitri |J.MP |back |8 |6 |
+|Demitri |J.HP |neutral |7 |3 |
+|Demitri |J.HP |back |7 |3 |
+|Demitri |J.LK |neutral |5 |6 |
+|Demitri |J.LK |back |5 |6 |
+|Demitri |J.MK |neutral |8 |8 |
+|Demitri |J.MK |back |8 |8 |
+|Demitri |J.HK |neutral |10 |3 |
+|Demitri |J.HK |back |10 |3 |
+|Gallon |J.LP |neutral |5 |6 |
+|Gallon |J.LP |back |5 |6 |
+|Gallon |J.MP |neutral |6 |6 |
+|Gallon |J.MP |back |6 |6 |
+|Gallon |J.HP |neutral |7 |5 |
+|Gallon |J.HP |back |7 |5 |
+|Gallon |J.LK |neutral |5 |6 |
+|Gallon |J.LK |back |5 |6 |
+|Gallon |J.MK |neutral |6 |6 |
+|Gallon |J.MK |back |6 |6 |
+|Gallon |J.HK |neutral |7 |6 |
+|Gallon |J.HK |back |7 |6 |
+|Victor |J.LP |neutral |9 |5 |
+|Victor |J.LP |back |9 |5 |
+|Victor |J.MP |neutral |10 |5 |
+|Victor |J.MP |back |10 |5 |
+|Victor |J.HP |neutral |9 |5 |
+|Victor |J.HP |back |12 |6 |
+|Victor |J.LK |neutral |6 |5 |
+|Victor |J.LK |back |6 |5 |
+|Victor |J.MK |neutral |9 |4 |
+|Victor |J.MK |back |9 |4 |
+|Victor |J.HK |neutral |15 |2 |
+|Victor |J.HK |back |15 |2 |
+|Zabel |J.LP |neutral |5 |6 |
+|Zabel |J.LP |back |5 |6 |
+|Zabel |J.MP |neutral |5 |6 |
+|Zabel |J.MP |back |5 |6 |
+|Zabel |J.HP |neutral |7 |4 |
+|Zabel |J.HP |back |7 |4 |
+|Zabel |J.LK |neutral |4 |6 |
+|Zabel |J.LK |back |4 |6 |
+|Zabel |J.MK |neutral |5 |6 |
+|Zabel |J.MK |back |5 |6 |
+|Zabel |J.HK |neutral |7 |6 (2,2,2) |
+|Zabel |J.HK |back |7 |6 (2,2,2) |
+|Morrigan |J.LP |neutral |5 |6 |
+|Morrigan |J.LP |back |5 |6 |
+|Morrigan |J.MP |neutral |6 |3 |
+|Morrigan |J.MP |back |6 |3 |
+|Morrigan |J.HP |neutral |8 |3 |
+|Morrigan |J.HP |back |8 |3 |
+|Morrigan |J.LK |neutral |5 |6 |
+|Morrigan |J.LK |back |5 |6 |
+|Morrigan |J.MK |neutral |6 |7 |
+|Morrigan |J.MK |back |6 |7 |
+|Morrigan |J.HK |neutral |7 |3 |
+|Morrigan |J.HK |back |7 |3 |
+|Anakaris |J.LP |back |7 |3 |
+|Anakaris |J.MP |back |9 |4 |
+|Anakaris |J.HP |back |10 |6 (3,3) |
+|Anakaris |J.LK |back |no attack box |— |
+|Anakaris |J.MK |back |no attack box |— |
+|Anakaris |J.HK |back |no attack box |— |
+|Felicia |J.LP |neutral |5 |6 |
+|Felicia |J.LP |back |5 |6 |
+|Felicia |J.MP |neutral |7 |8 (4,4) |
+|Felicia |J.MP |back |7 |8 (4,4) |
+|Felicia |J.HP |neutral |8 |6 |
+|Felicia |J.HP |back |8 |6 |
+|Felicia |J.LK |neutral |5 |5 |
+|Felicia |J.LK |back |5 |4 |
+|Felicia |J.MK |neutral |6 |6 |
+|Felicia |J.MK |back |6 |6 |
+|Felicia |J.HK |neutral |8 |4 |
+|Felicia |J.HK |back |8 |6 |
+|Bishamon |J.LP |neutral |6 |12 (3,3,3,3) |
+|Bishamon |J.LP |back |7 |3 |
+|Bishamon |J.MP |neutral |6 |6 (3,3) |
+|Bishamon |J.MP |back |6 |6 (3,3) |
+|Bishamon |J.HP |neutral |7 |6 (3,3) |
+|Bishamon |J.HP |back |11 |3 |
+|Bishamon |J.LK |neutral |5 |6 |
+|Bishamon |J.LK |back |5 |6 |
+|Bishamon |J.MK |neutral |6 |6 |
+|Bishamon |J.MK |back |6 |6 |
+|Bishamon |J.HK |neutral |8 |5 |
+|Bishamon |J.HK |back |8 |5 |
+|Aulbath |J.LP |neutral |5 |6 (2,4) |
+|Aulbath |J.LP |back |5 |6 (2,4) |
+|Aulbath |J.MP |neutral |6 |5 |
+|Aulbath |J.MP |back |6 |5 |
+|Aulbath |J.HP |neutral |8 |6 |
+|Aulbath |J.HP |back |8 |6 |
+|Aulbath |J.LK |neutral |5 |6 |
+|Aulbath |J.LK |back |5 |6 |
+|Aulbath |J.MK |neutral |7 |6 |
+|Aulbath |J.MK |back |7 |6 |
+|Aulbath |J.HK |neutral |9 |6 |
+|Aulbath |J.HK |back |9 |6 |
+|Sasquatch |J.LP |neutral |5 |6 |
+|Sasquatch |J.LP |back |5 |6 |
+|Sasquatch |J.MP |neutral |6 |6 |
+|Sasquatch |J.MP |back |6 |6 |
+|Sasquatch |J.HP |neutral |10 |4 |
+|Sasquatch |J.HP |back |10 |4 |
+|Sasquatch |J.LK |neutral |5 |6 |
+|Sasquatch |J.LK |back |5 |6 |
+|Sasquatch |J.MK |neutral |6 |6 |
+|Sasquatch |J.MK |back |6 |6 |
+|Sasquatch |J.HK |neutral |8 |6 (3,3) |
+|Sasquatch |J.HK |back |8 |6 (3,3) |
+|Q-Bee |J.LP |neutral |5 |3 |
+|Q-Bee |J.LP |back |5 |3 |
+|Q-Bee |J.MP |neutral |8 |5 |
+|Q-Bee |J.MP |back |8 |5 |
+|Q-Bee |J.HP |neutral |no attack box |— |
+|Q-Bee |J.HP |back |no attack box |— |
+|Q-Bee |J.LK |neutral |5 |4 |
+|Q-Bee |J.LK |back |5 |4 |
+|Q-Bee |J.MK |neutral |8 |5 (1,4) |
+|Q-Bee |J.MK |back |8 |5 (1,4) |
+|Q-Bee |J.HK |neutral |10 |4 |
+|Q-Bee |J.HK |back |10 |4 |
+|Lei-Lei |J.LP |neutral |5 |6 |
+|Lei-Lei |J.LP |back |5 |6 |
+|Lei-Lei |J.MP |neutral |7 |10 |
+|Lei-Lei |J.MP |back |7 |10 |
+|Lei-Lei |J.HP |neutral |10 |11 (2,2,2,2,2,1) |
+|Lei-Lei |J.HP |back |10 |11 (2,2,2,2,2,1) |
+|Lei-Lei |J.LK |neutral |5 |6 |
+|Lei-Lei |J.LK |back |5 |6 |
+|Lei-Lei |J.MK |neutral |9 |6 |
+|Lei-Lei |J.MK |back |9 |6 |
+|Lei-Lei |J.HK |neutral |8 |5 |
+|Lei-Lei |J.HK |back |8 |5 |
+|Lilith |J.LP |neutral |5 |6 |
+|Lilith |J.LP |back |5 |6 |
+|Lilith |J.MP |neutral |6 |3 |
+|Lilith |J.MP |back |6 |3 |
+|Lilith |J.HP |neutral |7 |9 |
+|Lilith |J.HP |back |7 |9 |
+|Lilith |J.LK |neutral |6 |7 (2,5) |
+|Lilith |J.LK |back |6 |7 (2,5) |
+|Lilith |J.MK |neutral |6 |7 |
+|Lilith |J.MK |back |6 |7 |
+|Lilith |J.HK |neutral |8 |6 (3,3) |
+|Lilith |J.HK |back |10 |10 (5,5) |
+|Jedah |J.LP |neutral |6 |4 |
+|Jedah |J.LP |back |6 |4 |
+|Jedah |J.MP |neutral |9 |3 |
+|Jedah |J.MP |back |9 |3 |
+|Jedah |J.HP |neutral |9 |6 (2,2,2) |
+|Jedah |J.HP |back |9 |6 (2,2,2) |
+|Jedah |J.LK |neutral |5 |6 |
+|Jedah |J.LK |back |5 |6 |
+|Jedah |J.MK |neutral |7 |4 |
+|Jedah |J.MK |back |7 |4 |
+|Jedah |J.HK |neutral |11 |6 (2,4) |
+|Jedah |J.HK |back |11 |6 (2,4) |
+
+<!-- end AIR -->
 
 !! Against the wiki seeds
 
@@ -112,22 +529,45 @@ AIR
 
 |!cell |!agree |!disagree |!wiki has no number |!measured ABSENT |!not measured |h
 |startup |291 |1 |1 |8 |34 |
-|active |264 |4 |25 |8 |34 |
-|recovery |203 |9 |0 |89 |34 |
+|active |268 |0 |25 |8 |34 |
+|recovery |204 |8 |0 |89 |34 |
 |on-hit advantage |181 |2 |0 |118 |34 |
 |on-block advantage |202 |9 |1 |89 |34 |
 
 "not measured": 33 throws (`6MP or 6HP` …: no hitbox) and Aulbath's J.2HK (an air command normal). "measured ABSENT" for recovery and advantage is mostly the 84 air seeds (recovery and advantage are not measured in the air) plus knockdowns.
 
-!!! The 25 disagreements
+!!! The 20 disagreements
 
-DIS
+<!-- DISAGREE table: written by tools/vsav_frame_data.py -->
+
+|!character |!move |!what |!wiki |!measured |h
+|Anakaris |2MP |on block |-11 |-17 |
+|Anakaris |5MP |on hit |-2 |+3 |
+|Anakaris |5MP |on block |-3 |+2 |
+|Bishamon |5MK |startup |5 |6 |
+|Felicia |2MK |on block |1 |-1 |
+|Felicia |5MP |on block |1 |-1 |
+|Felicia |CL.5LK |recovery |7 |8 |
+|Felicia |CL.5LK |on hit |9 |+5 |
+|Felicia |CL.5LK |on block |8 |+4 |
+|Gallon |5HP |on block |4 |+5 |
+|Jedah |2LP |recovery |10 |9 |
+|Jedah |2MP |recovery |16 |15 |
+|Jedah |2HP |recovery |44 |43 |
+|Jedah |2LK |recovery |8 |7 |
+|Jedah |2MK |recovery |14 |13 |
+|Jedah |2HK |recovery |34 |33 |
+|Jedah |5HK |on block |-7 |-6 |
+|Lilith |2MK |recovery |24 |23 |
+|Sasquatch |2HP |on block |-10 |-6 |
+|Sasquatch |5HK |on block |-2 |+0 |
+
+<!-- end DISAGREE -->
 
 Notable:
 
-* ''Jedah's crouching recovery is one tick shorter than the wiki on all five of his crouching normals that have a seed'' (2LP, 2MP, 2LK, 2MK, 2HK), while his standing ones agree: a systematic offset in one character's crouch, which suggests the wiki counted his crouch return differently. <<ev OPEN>> which.
-* ''Anakaris 5MP is +3 on hit and +2 on block here, the wiki says −2 / −3''; his 2MK and 2HK recover 7–8 ticks later than the wiki says. He has only one animation per standing button at every distance, so this is not a near/far mix-up. <<ev OPEN>>.
-* ''Multi-hit active lengths differ in kind, not just number'': Lei-Lei 5HP is three boxes of 8 ticks here (ids `06`,`07`,`06`; 3 hits on the hit leg), the wiki's `4,4,4`; Lei-Lei 2HP and Bishamon 2HP hold one box for 25 and 15 ticks against the wiki's 14 and 4. The measurement counts every tick the game's own collision gate is open.
+* ''Jedah's crouching recovery is one tick shorter than the wiki on all six of his crouching normals'' (2LP, 2MP, 2HP, 2LK, 2MK, 2HK), while his standing ones agree: a systematic offset in one character's crouch, which suggests the wiki counted his crouch return differently. <<ev OPEN>> which.
+* ''Anakaris 5MP is +3 on hit and +2 on block here, the wiki says −2 / −3''. He has only one animation per standing button at every distance, so this is not a near/far mix-up. <<ev OPEN>>.
 * ''Felicia has two seeds for her close LK'' (`CL.LK` and `CL.5LK`) that both map to the one close-LK animation; `CL.LK` agrees in every cell and `CL.5LK` disagrees in three, so the second is probably another move. <<ev OPEN>>.
 * ''Bishamon 5MK starts on tick 6, the wiki says 5'' — the single startup disagreement.
 

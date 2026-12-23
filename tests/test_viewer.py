@@ -190,14 +190,11 @@ class TestRom(unittest.TestCase):
         self.assertEqual({r.strength for r in runs if r.slug == "demitri" and r.things and r.input == "236+P"}, {"light", "medium", "heavy", "ES"})
 
     def test_the_recorded_normals_repeat_the_measured_frame_data(self):
-        """every normal against frame-data.lua's separate measurement: same opening record, startup, attack ticks and (on the ground)
-        recovery. That probe moved P2 only 176 pixels off, so a few of its whiffs touched (`C=` in its census) and hold a freeze."""
+        """every normal against frame-data.lua's separate measurement: same opening record, startup, attack ticks and (on the ground) recovery."""
         from cps2.viewer import vsav_travel
         rows = {(r["slug"], r["stance"], r["variant"], r["button"].lower()): r for r in json.loads((ROOT / "games/vsav/frame-data-measured.json").read_text())["rows"]}
-        census = (ROOT / "games/vsav/sources/frame-data-census.txt").read_text()
-        froze = {tuple(m) for m in re.findall(r"^fd\| whiff (\S+) (\S+) (\S+) (\S+) .* C=", census, re.M)}
         known = {"far": ("standing", "far"), "near": ("standing", "near"), "crouch": ("crouching", "one"), "jump-up": ("jumping", "neutral"), "jump-back": ("jumping", "back")}
-        same, skipped = 0, 0
+        same = 0
         for r in vsav_travel.load_normals():
             self.assertFalse(r.touched, (r.slug, r.input, r.button))
             if r.input not in known:
@@ -209,16 +206,12 @@ class TestRom(unittest.TestCase):
             self.assertEqual("%06X" % r.path[0][2], m["anim"], what)
             t = r.timing()
             self.assertEqual(t and t[0], m["startup"], what)
-            if (r.slug, r.button, stance, m["variant"]) in froze:
-                skipped += 1
-                continue
             if t:
                 self.assertEqual(sum(1 for p in r.path if p[3]), m["active"], what)
                 if r.where == "ground":
                     self.assertEqual(t[2], m["recovery"], what)
             same += 1
         self.assertGreater(same, 400)
-        self.assertLess(skipped, 12)
 
     def test_what_was_seen_agrees_with_where_the_code_allows_it(self):
         """no move came out in the air or on the ground against its handler's own airborne test (+0x38)."""

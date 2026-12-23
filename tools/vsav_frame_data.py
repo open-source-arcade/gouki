@@ -4,7 +4,7 @@ on-block advantage, hitstun, blockstun and hitstop of every normal of the 15 cha
 speed on the tick clock -- and compare it, cell by cell, with the community-wiki seeds in games/vsav/frames/.
 
     python3 tools/vsav_frame_data.py --write [--in <probe output>]   # (re)copy the census, regenerate the JSON
-    python3 tools/vsav_frame_data.py --check                          # the JSON must equal a fresh parse (check_all)
+    python3 tools/vsav_frame_data.py --check                          # the JSON and the wiki tables must equal a fresh parse (check_all)
     python3 tools/vsav_frame_data.py --check --sabotage               # one startup +1: must exit 1
 
 INPUT. probes/nbneo/frame-data.lua, copied verbatim to games/vsav/sources/frame-data-census.txt. Every tick number in
@@ -37,7 +37,7 @@ Air normals: startup and active only (jump, button 5 ticks after take-off; Anaka
 the air attack's state (+0x06/+0x07 = 0x0606, IS_ATTACKING +0x105) holds until landing, and its animation runs into a
 falling loop, so no game byte marks an end of the attack in the air.
 
-REFUSES (exit 1, naming the row) rather than writing a partial file: a character missing, the two halves of a leg
+REFUSES (exit 1, naming the row) rather than writing a partial file: a whiff that touched the opponent, a character missing, the two halves of a leg
 pair disagreeing (whiff vs hit startup), a char_id outside the 15, a P2 that is not the defender the census names.
 Stdlib only.
 """
@@ -52,6 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CENSUS = ROOT / "games" / "vsav" / "sources" / "frame-data-census.txt"
 OUT = ROOT / "games" / "vsav" / "frame-data-measured.json"
 FRAMES = ROOT / "games" / "vsav" / "frames"
+WIKI = ROOT / "wiki" / "tiddlers" / "vsav" / "vsav-frame-data-measured-at-normal-speed.tid"
 BUTTONS = ("lp", "mp", "hp", "lk", "mk", "hk")
 SLUG_FILE = {"qbee": "q-bee", "leilei": "lei-lei"}
 CELLS = ("startup", "active", "recovery", "on_hit_adv", "on_block_adv")
@@ -147,6 +148,9 @@ def ground_row(slug, cid, btn, stance, variant, legs, again, dist_note):
     wh, hit, bs, bc = get("whiff"), get("hit"), get("blocks"), get("blockc")
     if wh is None:
         raise Refuse("%s %s %s %s: no whiff leg" % (slug, btn, stance, variant))
+    for kind in ("whiff", "whiffj"):
+        if "C" in (get(kind) or {}):                        # its active and recovery would hold the freeze of that hit
+            raise Refuse("%s %s %s %s: the %s leg touched the opponent" % (slug, btn, stance, variant, kind))
     absent = {}
     R, F = _int(wh.get("R")), _int(wh.get("F"))
     runs = _runs(wh.get("act"))
@@ -420,6 +424,44 @@ def build(lines):
             "validation": val, "seed_comparison": summary, "rows": rows, "comparison": comp}
 
 
+CHAR_ORDER = ("bulleta", "demitri", "gallon", "victor", "zabel", "morrigan", "anakaris", "felicia", "bishamon", "aulbath", "sasquatch",
+              "qbee", "leilei", "lilith", "jedah")
+NAMES = {"qbee": "Q-Bee", "leilei": "Lei-Lei"}
+
+
+def tables(data):
+    """{marker: wikitext}: the three tables of the wiki page, from the same rows as the JSON."""
+    name = lambda s: NAMES.get(s, s.capitalize())
+    val = lambda v, plus=False: "—" if v is None else ("%+d" % v if plus else str(v))
+    active = lambda r: val(r["active"]) if r["active"] is None or "," not in r["active_runs"] else "%d (%s)" % (r["active"], r["active_runs"])
+    rows = sorted(data["rows"], key=lambda r: CHAR_ORDER.index(r["slug"]))
+    ground = ["|!character |!normal |!startup |!active |!recovery |!on hit |!on block |!hitstun |!blockstun |!guard |h"]
+    air = ["|!character |!normal |!jump |!startup |!active |h"]
+    for r in rows:
+        if r["kind"] == "ground":
+            what = {"standing": "5", "crouching": "2"}[r["stance"]] + r["button"] + {"near": " close", "far": " far"}.get(r["variant"], "")
+            ground.append("|%s |%s |%s |%s |%s |%s |%s |%s |%s |%s |" % (
+                name(r["slug"]), what, val(r["startup"]), active(r), val(r["recovery"]), val(r["on_hit_adv"], True), val(r["on_block_adv"], True),
+                val(r["hitstun"]), val(r["blockstun"]), val(r["guard"])))
+        else:
+            none = r["startup"] is None
+            air.append("|%s |J.%s |%s |%s |%s |" % (name(r["slug"]), r["button"], r["variant"], "no attack box" if none else r["startup"], "—" if none else active(r)))
+    of = {r["char_id"]: r["slug"] for r in rows}
+    dis = ["|!character |!move |!what |!wiki |!measured |h"] + ["|%s |%s |%s |%s |%s |" % (
+        name(of[o["char_id"]]), o["notation"], {"on_hit_adv": "on hit", "on_block_adv": "on block"}.get(o["cell"], o["cell"]), o["wiki"],
+        val(o["measured"], o["cell"].startswith("on_"))) for o in data["comparison"] if o["verdict"] == "disagree"]
+    return {"GROUND": "\n".join(ground), "AIR": "\n".join(air), "DISAGREE": "\n".join(dis)}
+
+
+def page_with(text, data):
+    for mark, table in tables(data).items():
+        a, b = "<!-- %s table: written by tools/vsav_frame_data.py -->" % mark, "<!-- end %s -->" % mark
+        if text.count(a) != 1 or text.count(b) != 1:
+            raise Refuse("%s has no place for the %s table" % (WIKI.name, mark))
+        text = text[:text.index(a) + len(a)] + "\n\n" + table + "\n\n" + text[text.index(b):]
+    return text
+
+
 def _tally(values):
     out = {}
     for v in values:
@@ -447,10 +489,15 @@ def main():
         data["rows"][0]["startup"] += 1
     text = json.dumps(data, indent=1) + "\n"
     if a.write:
+        page = page_with(WIKI.read_text(), data)
         OUT.write_text(text)
+        WIKI.write_text(page)
         print(json.dumps({"meta": data["meta"], "seed_comparison": data["seed_comparison"],
                           "validation": data["validation"]}, indent=1))
         return 0
+    if OUT.exists() and OUT.read_text() == text and page_with(WIKI.read_text(), data) != WIKI.read_text():
+        print("vsav_frame_data FAIL -- the tables in %s are not the measured ones" % WIKI.relative_to(ROOT))
+        return 1
     ok = OUT.exists() and OUT.read_text() == text
     print("vsav_frame_data %s" % ("ok" if ok else "FAIL -- %s differs from a fresh parse of %s"
                                   % (OUT.relative_to(ROOT), CENSUS.relative_to(ROOT))))

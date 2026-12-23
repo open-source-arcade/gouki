@@ -51,7 +51,8 @@
 --   probe   ground only: press at distance d, report the animation the move started (+0x1C at S). Used to find the
 --           near / far boundary: far at d 176, near at point blank; when they differ the button has two variants and
 --           the scan walks d down from 176 until the animation changes (the closest distance that still plays far).
---   whiff   P2 at the leg's distance, TELEPORTED to P1.x + 176 inside the tick hook on S (the variant is chosen on
+--   whiff   P2 at the leg's distance, TELEPORTED to P1.x + 176 inside the tick hook on S and invulnerable from then on (nine
+--           normals reach 176 pixels; a whiff line with a C= is refused by the tool) (the variant is chosen on
 --           the read tick, so the animation is the one the hit leg plays) -- startup, active, recovery, F.
 --   whiffj  as whiff, UP held from the frame after S: js (attacker actionability check).
 --   hit     P2 idle at the leg's distance: C, hs, F, F2, kind.        hitj   + P2 holds UP from the frame after C.
@@ -129,6 +130,8 @@ local function leg(spec)
     if spec.teleport and ev.S and not ev.tele then
       vsav.poke(W, B2, 'x_pos', s.x1 + FAR); ev.tele = k
     end
+    -- 176 pixels is not out of reach for every normal: from S on P2 cannot be hit either (INVULN_TIMER +0x147, tested at 0x018064)
+    if spec.teleport and ev.S then nb.mem.set_u8(W, B2 - vsav.WORK_BASE + 0x147, 0x7F) end
     if not ev.C and st1(s.s2) == 2 then ev.C = k end
     if s.air1 ~= 0 and not ev.airborne then ev.airborne = k end
   end)

@@ -52,9 +52,7 @@ TABLE_DIFFER = set()
 # (slug, stance, button, variant). OPEN, not chased: held / looping animations (the export walks one pass) and one
 # startup off by one. See the wiki tiddler.
 MEASURED_DIFFER = {
-    ("anakaris", "standing", "HP", "one"), ("felicia", "standing", "HK", "far"),
-    ("bishamon", "crouching", "HP", "one"), ("bishamon", "jumping", "LP", "neutral"),
-    ("aulbath", "standing", "HP", "one"), ("leilei", "standing", "HP", "far"), ("leilei", "crouching", "HP", "one"),
+    ("bishamon", "jumping", "LP", "neutral"), ("aulbath", "standing", "HP", "one"),
     # [MEASURED 2026-12-22 probes/nbneo/anim-pointer-trace.lua] the game switches to 0x21AA92 before this animation's
     # last record (0x219E66 is the last shown), so one active tick fewer than the animation holds.
     ("leilei", "jumping", "HP", "neutral"), ("leilei", "jumping", "HP", "back"),

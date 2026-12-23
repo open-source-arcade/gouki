@@ -59,18 +59,15 @@ Each field is named only as far as an instruction that reads it supports. The re
 
 <<callout correction "2026-12-22: the export dropped the last frame of every looping or chaining animation (1,147 of 3,134). The record that carries the jump flag is shown for its full time before the jump: 0x027F70, and seen live with probes/nbneo/anim-pointer-trace.lua. Now 22,600 exported frames, 16,811 distinct records, 1,079 attack records. Two rows moved from agree to differ, so 393 agree and 9 are pinned: Lei-Lei's jump HP (neutral, back). The game leaves that animation one record before its end, and the missing frame had hidden it.">>
 
-<<evd MEASURED 2026-10-05>> ''Attack id against measured active frames'': for each of the 402 rows of `games/vsav/frame-data-measured.json` whose animation was exported, `python3 tools/move_boxes.py --check` walks the animation's frames and compares three things with the measurement. It checks the startup (ticks before the first frame with an attack id, plus 1), the active runs (consecutive frames with the same id merged), and the ids. ''395 agree on all three; 7 do not'', and the 7 are pinned by name, so a change in either direction fails:
+<<evd MEASURED 2026-10-05>> ''Attack id against measured active frames'': for each of the 402 rows of `games/vsav/frame-data-measured.json` whose animation was exported, `python3 tools/move_boxes.py --check` walks the animation's frames and compares three things with the measurement. It checks the startup (ticks before the first frame with an attack id, plus 1), the active runs (consecutive frames with the same id merged), and the ids. ''398 agree on all three; 4 do not'', and the 4 are pinned by name, so a change in either direction fails:
 
 |!row |!measured |!from the exported animation |
-|Anakaris standing HP |runs 4,18 |4,7 |
-|Felicia far standing HK |3,14 |3,3 |
-|Bishamon crouching HP |15 |4 |
 |Bishamon neutral jump LP |ids 13,14,13,14 |13,14 |
 |Aulbath standing HP |startup 11, runs 3,14 |startup 10, runs 3,15 |
-|Lei-Lei far standing HP |8,8,8 |4,4,4 |
-|Lei-Lei crouching HP |25 |14 |
 
-<<ev OPEN>> These look like animations that loop or wait while a button is held, which a one-pass export cannot show, and one startup that differs by a tick. Not chased.
+The other two are Lei-Lei's jump HP, neutral and back (see the correction above). <<ev OPEN>> why the two in the table differ.
+
+<<callout correction "2026-12-23: five more rows were listed here (Anakaris 5HP, Felicia far 5HK, Bishamon 2HP, Lei-Lei far 5HP and 2HP). The animations were right; the measurement held a hit freeze. See VSAV Frame Data — Measured at Normal Speed.">>
 
 <<ev MEASURED>> ''The decode reproduces phobos's worked example'': Demitri's near standing HP (`0x12D40A`) has attack ids `0 0 5 6 0 0 0` and hurt sets `1 1 8 9 9 9 1` per frame, as [[phobos: The VSAV animation pipeline, decoded]] published them. Attack box 5 is centred at (-34, 60) with radii 18 × 14, damage bytes `0x0E` / `0x07`. Both are known answers in `cps2/db/known.py`.
 

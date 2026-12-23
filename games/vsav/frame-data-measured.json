@@ -55,15 +55,14 @@
    "not measured": 34
   },
   "active": {
-   "agree": 264,
-   "disagree": 4,
+   "agree": 268,
    "measured absent": 8,
    "no wiki number": 25,
    "not measured": 34
   },
   "recovery": {
-   "agree": 203,
-   "disagree": 9,
+   "agree": 204,
+   "disagree": 8,
    "measured absent": 89,
    "not measured": 34
   },
@@ -11353,15 +11352,15 @@
    "distance": 43,
    "distance_rule": "point blank; the button has one animation at 176 and at point blank",
    "startup": 11,
-   "active": 22,
-   "active_runs": "4,18",
+   "active": 11,
+   "active_runs": "4,7",
    "box_ids": "04,05",
    "recovery": 21,
    "ticks": {
     "read": 4,
     "state": 4,
-    "active": "14-17:04,18-35:05",
-    "free": 56
+    "active": "14-17:04,18-24:05",
+    "free": 45
    },
    "free_writer": "26D54",
    "hit_outcome": "hit",
@@ -11822,12 +11821,12 @@
    "active": 3,
    "active_runs": "3",
    "box_ids": "16",
-   "recovery": 28,
+   "recovery": 20,
    "ticks": {
     "read": 7,
     "state": 7,
     "active": "19-21:16",
-    "free": 49
+    "free": 41
    },
    "free_writer": "26D72",
    "hit_outcome": "hit",
@@ -12008,12 +12007,12 @@
    "active": 4,
    "active_runs": "4",
    "box_ids": "17",
-   "recovery": 32,
+   "recovery": 25,
    "ticks": {
     "read": 7,
     "state": 7,
     "active": "19-22:17",
-    "free": 54
+    "free": 47
    },
    "free_writer": "26D72",
    "hit_outcome": "hit",
@@ -13755,15 +13754,15 @@
    "distance": 56,
    "distance_rule": "the closest distance that still plays the far animation (56, 4 px steps down from 176)",
    "startup": 8,
-   "active": 17,
-   "active_runs": "3,14",
+   "active": 6,
+   "active_runs": "3,3",
    "box_ids": "10,11",
    "recovery": 24,
    "ticks": {
     "read": 4,
     "state": 4,
-    "active": "11-13:10,18-31:11",
-    "free": 55
+    "active": "11-13:10,18-20:11",
+    "free": 44
    },
    "free_writer": "26D54",
    "hit_outcome": "hit",
@@ -14739,15 +14738,15 @@
    "distance": 44,
    "distance_rule": "point blank",
    "startup": 9,
-   "active": 15,
-   "active_runs": "15",
+   "active": 4,
+   "active_runs": "4",
    "box_ids": "0D",
    "recovery": 25,
    "ticks": {
     "read": 7,
     "state": 7,
-    "active": "15-29:0D",
-    "free": 54
+    "active": "15-18:0D",
+    "free": 43
    },
    "free_writer": "26D72",
    "hit_outcome": "hit",
@@ -21743,15 +21742,15 @@
    "distance": 68,
    "distance_rule": "the closest distance that still plays the far animation (68, 4 px steps down from 176)",
    "startup": 11,
-   "active": 24,
-   "active_runs": "8,8,8",
+   "active": 12,
+   "active_runs": "4,4,4",
    "box_ids": "06,07,06",
    "recovery": 24,
    "ticks": {
     "read": 4,
     "state": 4,
-    "active": "14-21:06,22-29:07,30-37:06",
-    "free": 61
+    "active": "14-17:06,18-21:07,22-25:06",
+    "free": 49
    },
    "free_writer": "26D54",
    "hit_outcome": "hit",
@@ -21835,15 +21834,15 @@
    "distance": 38,
    "distance_rule": "point blank",
    "startup": 9,
-   "active": 25,
-   "active_runs": "25",
+   "active": 14,
+   "active_runs": "14",
    "box_ids": "11",
    "recovery": 21,
    "ticks": {
     "read": 7,
     "state": 7,
-    "active": "15-39:11",
-    "free": 60
+    "active": "15-28:11",
+    "free": 49
    },
    "free_writer": "26D72",
    "hit_outcome": "hit",
@@ -25471,8 +25470,8 @@
    "ticks": {
     "read": 4,
     "state": 4,
-    "active": "12-13:03,19-20:04,27-28:05",
-    "free": 66
+    "active": "12-13:03,19-20:04,26-27:05",
+    "free": 65
    },
    "free_writer": "26D54",
    "hit_outcome": "hit",
@@ -25559,12 +25558,12 @@
    "active": 6,
    "active_runs": "2,2,2",
    "box_ids": "0C,0D,0E",
-   "recovery": 44,
+   "recovery": 43,
    "ticks": {
     "read": 7,
     "state": 7,
-    "active": "16-17:0C,23-24:0D,31-32:0E",
-    "free": 76
+    "active": "16-17:0C,23-24:0D,30-31:0E",
+    "free": 74
    },
    "free_writer": "26D72",
    "hit_outcome": "hit",
@@ -26756,8 +26755,8 @@
    "notation": "2MK",
    "cell": "recovery",
    "wiki": "20",
-   "measured": 28,
-   "verdict": "disagree",
+   "measured": 20,
+   "verdict": "agree",
    "measured_row": "MK/crouching/one",
    "why": null
   },
@@ -26806,8 +26805,8 @@
    "notation": "2HK",
    "cell": "recovery",
    "wiki": "25",
-   "measured": 32,
-   "verdict": "disagree",
+   "measured": 25,
+   "verdict": "agree",
    "measured_row": "HK/crouching/one",
    "why": null
   },
@@ -27246,8 +27245,8 @@
    "notation": "5HP",
    "cell": "active",
    "wiki": "11",
-   "measured": 22,
-   "verdict": "disagree",
+   "measured": 11,
+   "verdict": "agree",
    "measured_row": "HP/standing/one",
    "why": null
   },
@@ -28646,8 +28645,8 @@
    "notation": "2HP",
    "cell": "active",
    "wiki": "4",
-   "measured": 15,
-   "verdict": "disagree",
+   "measured": 4,
+   "verdict": "agree",
    "measured_row": "HP/crouching/one",
    "why": null
   },
@@ -32846,7 +32845,7 @@
    "notation": "5HK",
    "cell": "active",
    "wiki": "3(4)3",
-   "measured": 17,
+   "measured": 6,
    "verdict": "no wiki number",
    "measured_row": "HK/standing/far",
    "why": null
@@ -34306,8 +34305,8 @@
    "notation": "2HP",
    "cell": "recovery",
    "wiki": "44",
-   "measured": 44,
-   "verdict": "agree",
+   "measured": 43,
+   "verdict": "disagree",
    "measured_row": "HP/crouching/one",
    "why": null
   },
@@ -35196,8 +35195,8 @@
    "notation": "2HP",
    "cell": "active",
    "wiki": "14",
-   "measured": 25,
-   "verdict": "disagree",
+   "measured": 14,
+   "verdict": "agree",
    "measured_row": "HP/crouching/one",
    "why": null
   },
@@ -35946,8 +35945,8 @@
    "notation": "5HP",
    "cell": "active",
    "wiki": "4,4,4",
-   "measured": 24,
-   "verdict": "disagree",
+   "measured": 12,
+   "verdict": "agree",
    "measured_row": "HP/standing/far",
    "why": null
   },

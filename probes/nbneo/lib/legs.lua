@@ -13,7 +13,7 @@
 -- THE LEGS (frame-data.lua's header says why each one): fixture fixtures/vsavj/vsavj_p1_<slug>.nbs, P2 poked to
 -- P1.x + d, six settle frames, then one frame per advance, the button held two frames (press frame 3 standing, 6
 -- crouching, P1 holding DOWN throughout):
---   whiff   P2 teleported to P1.x + 176 inside the tick hook on S (the move's state), until the attacker is free.
+--   whiff   P2 teleported to P1.x + 176 inside the tick hook on S (the move's state) and unhittable from then on, until the attacker is free.
 --   hit     P2 idle, until both players are free (or the attacker, if nothing connected).
 --   blocks  P2 holds BACK from the press frame.      blockc  P2 holds DOWN-BACK from the press frame.
 --   air     jump (neutral 8 / back 7) from frame 3, the button 5 frames after AIR_STATE (Anakaris 20), until landed.
@@ -123,6 +123,7 @@ function M.run(rec, name, spec, opts)
       if (not spec.air and sub(p1.state) == 0x0A) or (spec.air and ev.R and p1.attacking ~= 0) then ev.S = k end
     end
     if spec.teleport and ev.S and not ev.tele then vsav.poke(W, B2, 'x_pos', p1.x + M.FAR); ev.tele = k end
+    if spec.teleport and ev.S then nb.mem.set_u8(W, B2 - vsav.WORK_BASE + 0x147, 0x7F) end      -- some normals reach 176 pixels
     if not ev.C and st1(p2.state) == 2 then ev.C = k end
     if p1.air ~= 0 and not ev.airborne then ev.airborne = k end
   end
