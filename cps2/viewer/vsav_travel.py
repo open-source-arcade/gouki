@@ -12,6 +12,7 @@ from pathlib import Path
 
 CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "special-travel-census.txt"
 NORMALS = CENSUS.with_name("normal-travel-census.txt")     # PROBE_NORMALS=1: `input` is far, near, crouch, toward or jump-*
+MOVEMENTS = CENSUS.with_name("movement-travel-census.txt")  # PROBE_MOVES=1: `input` is dash-forward, dash-forward-held, air-dash-forward, leap-up ...
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
 
 
@@ -20,7 +21,7 @@ class Thing:
     """a projectile (or other object) made during the move"""
     kind: str                       # "type.subtype", hexadecimal
     first: int                      # tick it is first there
-    path: list                      # [(dx, dy, record, attack box, why it cannot be hit)], one per tick
+    path: list                      # [(dx, dy, record, attack box, why it cannot be hit, it faces the other way than the character did at first)], one per tick
 
 
 @dataclass
@@ -53,7 +54,7 @@ def _ticks(text):
     for part in text.split(","):
         what, _, n = part.partition("*")
         x, y, record, box, *safe = what.split(":")
-        out += [(int(x), int(y), int(record, 16), int(box, 16), "".join(safe))] * int(n or 1)
+        out += [(int(x), int(y), int(record.lstrip("~"), 16), int(box, 16), "".join(safe), record[0] == "~")] * int(n or 1)
     return out
 
 
@@ -71,7 +72,7 @@ def parse(text):
         kv = dict(x.split("=", 1) for x in w[5:] if not x.startswith("o="))
         ids = [x.split("*")[0].split("/") for x in kv["move"].split(",")]
         num = lambda k: None if kv[k] == "-" else int(kv[k])
-        r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS[int(ids[0][1])], num("len"), num("land"),
+        r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
                 kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]))
         for x in w[5:]:
             m = re.fullmatch(r"o=([0-9A-F]+\.[0-9A-F]+)\??@(\d+)/(.*)", x)
@@ -87,3 +88,7 @@ def load():
 
 def load_normals():
     return parse(NORMALS.read_text())[0]
+
+
+def load_movements():
+    return parse(MOVEMENTS.read_text())[0]

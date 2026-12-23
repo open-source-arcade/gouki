@@ -85,3 +85,11 @@ tbody tr:hover,tbody tr.on{background:var(--raised)}
 .verdict{margin:12px 0;padding:12px 16px;border:1px solid var(--strong);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface)}.verdict b{font-size:17px}.verdict p{margin:4px 0 0;color:var(--muted)}
 .outcome{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:20px;font:600 12px var(--sans);border:1px solid var(--strong);color:var(--muted)}.outcome:empty{display:none}
 .sides .hurt{border-color:var(--attack);box-shadow:inset 4px 0 0 var(--attack)}.sides .hurt .outcome{background:var(--attack);border-color:var(--attack);color:#fff}
+.fold > summary { display: flex; align-items: center; gap: .5em; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; border: .32em solid transparent; border-left-color: currentColor; margin-right: -.2em; transition: transform .15s; transform-origin: 25% 50%; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold > summary h2 { margin: 0; }
+.fold[open] > summary { margin-bottom: .6em; }
+.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::before { transition: none; } }

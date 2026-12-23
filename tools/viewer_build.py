@@ -110,21 +110,28 @@ def character_doc(i):
         probes.append([t, at % 16, at // 16, block[at]])
     index["probes"] = probes
     shows = {f[3]: [f[0], f[2]] for a in anims for f in a["frames"]}
+    if () not in box_keys:                               # a tick whose frame nobody knows: no picture and no box
+        box_keys[()] = len(sets)
+        sets.append([])
 
-    def runs(path):                                      # [x, y, sprite list or -1, box set, ticks, cannot be hit]: equal ticks together
+    def runs(path):                                      # [x, y, sprite list or -1, box set, ticks, cannot be hit, faces the other way]: equal ticks together
         out = []
-        for x, y, addr, safe in path:
-            now = [x, y] + (shows[addr] if addr is not None else [-1, 0]), int(safe)
-            if out and (out[-1][:4], out[-1][5]) == now:
+        for x, y, addr, safe, turned in path:
+            now = [x, y] + (shows[addr] if addr is not None else [-1, box_keys[()]]), [int(safe), int(turned)]
+            if out and (out[-1][:4], out[-1][5:]) == now:
                 out[-1][4] += 1
             else:
-                out.append(now[0] + [1, now[1]])
+                out.append(now[0] + [1] + now[1])
         return out
+
+    def roam(w):                                         # the same with [sprite list, box set] for every record
+        return {**w, "fly": [shows[a] for a in w["fly"]], **{k: [[out] + shows[a] for out, a in w[k]] for k in ("side", "top")}}
     doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
            "moves": [{"id": m.id, "name": m.name, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
                       "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "apart": p.apart, "path": runs(p.path),
-                                     "things": [[first, runs(path)] for first, path in p.things]} for p in m.performed]} for m in c.moves],
+                                     "things": [[first, runs(path)] + ([roam(p.roams[k])] if k in p.roams else []) for k, (first, path) in enumerate(p.things)],
+                                     **({"edge": p.to_edge} if p.to_edge else {}), **({"harmless": True} if p.harmless else {})} for p in m.performed]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
 
@@ -176,7 +183,7 @@ def write(game, jobs):
         for s, (sid, text, thumb) in zip(game.stages, ex.map(stage_doc, range(len(game.stages)))):
             (out / STAGE_DIR / (sid + ".js")).write_text("SpriteViewer.stage(%s);\n" % text)
             places.append({"id": sid, "name": s.name, "thumb": thumb})
-    doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "groups": [list(g) for g in game.groups],
+    doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "groups": [list(g) for g in game.groups],
            "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
 
@@ -205,7 +212,7 @@ def sabotage(game):
     m = next((m for m in c.moves if m.performed), None)
     if m:
         p = m.performed[0]
-        p.path.append((0, 0, 1, False))
+        p.path.append((0, 0, 1, False, False))
         missed += [] if verdict(game)[0] else ["a performance showing a frame that does not exist"]
         p.path.pop()
     if game.stages:

@@ -12,6 +12,10 @@
 --     recovery every line must repeat (tests/test_viewer.py). near = P2 point blank until S, then away; toward = 6 held (Zabel only
 --     has versions for it: normal-variants.json). DOWN stays held through a crouching normal. A jumping one is pressed when the
 --     character is 60 pixels up, or on the way down from a lower jump.
+--   PROBE_MOVES=1  dashes and plain jumps instead: `leg <slug> <dash-forward|dash-back|..-held|air-dash-..|leap-up|leap-forward|leap-back> - ...`.
+--     A dash starts on the tick with +0x115 (IS_DASHING) set, a jump on the one with +0x06 == 6 (its crouch before leaving the ground
+--     is in it). `-held` = the second press of the direction stays down, for at most 90 ticks. move= holds +0x06/+0x07 instead. `none` = no such move.
+--     Airborne ticks must repeat games/vsav/jump-timing.json (tests/test_viewer.py).
 --
 -- PASS: one `leg` line per input, strength and stance; `st| done` last; no `SCRIPT ERROR`. Demitri 623+P light from
 -- the ground must read move=2/0-family with its attack box out on tick 5 (the community wiki's startup for Demon Cradle).
@@ -27,6 +31,7 @@
 --   then a fifth field on ticks the character cannot be hit, one letter per reason the collision pass refuses the defender
 --   [ROM 0x01805C..0x01809E]: i +0x147, h +0x134, e +0x11E, p +0x145, f the frame's own byte +0x0B (0x80..0xFE)
 --   then  p=<runs of dx:dy:record:box*ticks from S, dx positive = forward, dy positive = up, relative to S-1>
+--   ~ before the record: it faces the other way than P1 did at S-1 (+0x0B, the byte the drawing and the boxes are mirrored by)
 --   and   o<slot>=<type>.<subtype>@<first tick from S>/<runs as p, relative to P1 at S-1>
 local vsav = require 'lua.game.vsav'
 local Tour = require 'lua.run.tour'
@@ -45,7 +50,8 @@ for _, C in ipairs(CASES) do if C.input:sub(1, 3) == '22+' and (C.slug == 'felic
 local TICK, SPEED_MENU, SPEED_BYTE = 0x008E0C, 0xFF80A3, 0xFF8116
 local POOL, SLOTS, GAP, LIMIT = 0xFF9400, 32, 176, 420
 local NEAR, NEAR_GUARD, HIGH = 44, 60, 60               -- HIGH: Demitri's air Chaos Flare refuses below 56 pixels (0x030068)
-local INVULN, TAUNTS = 0x147, 0x179
+local INVULN, TAUNTS, DASHING = 0x147, 0x179, 0x115
+local HELD = 90                                          -- a direction that is held is let go after this many ticks
 local ONLY, INPUT = os.getenv('PROBE_ONLY'), os.getenv('PROBE_INPUT')
 local E = io.stderr
 local function say(s) E:write('st| ' .. s .. '\n'); E:flush() end
@@ -119,6 +125,7 @@ local function shield(b, a)
   return f >= 0x80 and f ~= 0xFF and s .. 'f' or s
 end
 local function leg(C, btn, mode, close)
+  local go_by = C.move                                    -- 'dash' or 'jump': a movement, not an attack
   local air, guard, ring = mode == 'air', mode == 'guard', C.kind == 'ring'
   local down, normal = mode == 'down', C.normal
   close = close or ring or guard or down
@@ -145,21 +152,22 @@ local function leg(C, btn, mode, close)
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
     local a, box = record(B1)
     local x = u16(B1, 0x10)
-    local s = { v = shield(B1, a), st = u8(B1, 5), sub = u8(B1, 6), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
+    local s = { v = shield(B1, a), st = u8(B1, 5), sub = u8(B1, 6), st7 = u8(B1, 7), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
       att = u8(B1, 0x105), air = u8(B1, 0x38), face = u8(B1, 0x0B), gap = u16(B2, 0x10) - x, hurt = u8(B2, 5) == 2, o = {} }
     for i = 0, SLOTS - 1 do
       local b = POOL + i * 0x100
       if u8(b, 0) == 0 then old[i] = false
       elseif not old[i] then
         local oa, ob = record(b)
-        s.o[i] = { ty = u8(b, 2), sb = u8(b, 3), x = u16(b, 0x10), y = s16(b, 0x14), a = oa, box = ob, own = u16(b, 0x30) == B1 % 0x10000 }
+        s.o[i] = { face = u8(b, 0x0B), ty = u8(b, 2), sb = u8(b, 3), x = u16(b, 0x10), y = s16(b, 0x14), a = oa, box = ob, own = u16(b, 0x30) == B1 % 0x10000 }
       end
     end
     rows[#rows + 1] = s
     local k = #rows
-    if normal then if pressed and not S and s.st == 0 and (air and s.att ~= 0 or not air and s.sub == 0x0A) then S = k end
+    if go_by then if pressed and not S and s.st == 0 and (go_by == 'dash' and u8(B1, DASHING) ~= 0 or go_by == 'jump' and s.sub == 6) then S = k end
+    elseif normal then if pressed and not S and s.st == 0 and (air and s.att ~= 0 or not air and s.sub == 0x0A) then S = k end
     elseif pressed and not S and s.st == 0 and (s.sub == 0x0E or s.sub == 0x10 or s.sub == 0x12) then S = k end
-    if S and not F and k > S and s.st == 0 and s.sub == 0 then F = k end
+    if S and not F and k > S and s.st == 0 and (s.sub == 0 or go_by and s.sub <= 4) then F = k end      -- 2 and 4: a held dash that ends in a walk
     if S and not land and k > S and s.air == 0 and rows[k - 1].air ~= 0 then land = k end
     if normal == 'near' and not S then nb.mem.set_u8(W, B2 - BASE + INVULN, 0x7F)
     elseif not close then nb.mem.set_u8(W, B2 - BASE + INVULN, 0x7F); vsav.poke(W, B2, 'x_pos', x + GAP)
@@ -195,11 +203,12 @@ local function leg(C, btn, mode, close)
     if i == #list then pressed = #rows + 1 end
     go(k)
   end
-  if #btn > 0 then go(list[#list]) end
-  local rest = normal == 'crouch' and tr:sticks('2') or {}
+  if #btn > 0 or go_by then go(list[#list]) end
+  local rest = (normal == 'crouch' and tr:sticks('2')) or (C.hold_on and list[#list]) or {}
+  if go_by == 'jump' then for _ = 1, 20 do if u8(B1, 0x38) ~= 0 then break end; go(list[#list]) end end
   local stop
   for f = 1, LIMIT do
-    go(F and {} or rest)
+    go((F or C.hold_on and f > HELD) and {} or rest)
     if not S and f > 14 then break end
     if F and not stop then stop = f + 2 end
     if stop and f >= stop then                            -- free: stay while something it made is still there
@@ -218,9 +227,9 @@ local function leg(C, btn, mode, close)
   local ids = {}
   for k = S, last do
     local s = rows[k]
-    p[#p + 1] = ('%d:%d:%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.a, s.box) .. (s.v ~= '' and ':' .. s.v or '')
+    p[#p + 1] = ('%d:%d:%s%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.face ~= s0.face and '~' or '', s.a, s.box) .. (s.v ~= '' and ':' .. s.v or '')
     lo, hi = math.min(lo, s.gap), math.max(hi, s.gap); if s.hurt then touched = 1 end
-    if k < last then ids[#ids + 1] = ('%d/%d'):format(s.id, s.str) end
+    if k < last then ids[#ids + 1] = go_by and ('%X/%X'):format(s.sub, s.st7) or ('%d/%d'):format(s.id, s.str) end
   end
   local obj, seq = {}, {}
   for k = S, #rows do
@@ -230,7 +239,7 @@ local function leg(C, btn, mode, close)
         was = { ty = o.ty, sb = o.sb, first = k - S + 1, slot = i, p = {} }; obj[i] = was; seq[#seq + 1] = was
       end
       was.last = k; was.own = was.own or o.own
-      was.p[#was.p + 1] = ('%d:%d:%X:%X'):format((o.x - s0.x) * sign, o.y - s0.y, o.a, o.box)
+      was.p[#was.p + 1] = ('%d:%d:%s%X:%X'):format((o.x - s0.x) * sign, o.y - s0.y, o.face ~= s0.face and '~' or '', o.a, o.box)
     end
   end
   local t = { head, 'move=' .. runs(ids), 'R=' .. (S - pressed), 'len=' .. (F and F - S + 1 or '-'), 'land=' .. (land and (not F or land <= F) and land - S + 1 or '-'),
@@ -242,10 +251,12 @@ end
 -- MATCHUPS (PROBE_CLASH=1): P1 performs a move and P2, who is Morrigan in every vsavj_p1_* fixture, performs one of hers or stands still. One line each:
 --   clash <slug> <input A> <button A> <input B|-> <button B|-> d=<P2's x on the tick before its move starts less P1's on the tick before A starts: where the leg lines measure from> S=<tick A starts>,<tick B starts|->
 --     hit=<first tick P1 is hit or blocks|->,<the same for P2>      ticks as in the leg lines: tick 1 = the first tick of A's move
---     h=<how high A was when it started> a=<animation record A started with> b=<B's|->   (they tell a near normal from a far one)
+--     h=<how high A was when it started> cam=<the left side of the screen less P1's x>,<how far up the screen is>, on that same tick
+--     a=<animation record A started with> b=<B's|->   (they tell a near normal from a far one)
+--   PROBE_CLASH=moves: her attacks against P1's tapped dashes and plain jumps.
 --   PROBE_CLASH=normals: the normals, `stand` = whichever version the distance gives; the jumping ones only against a standing P2.
 -- The prediction made from the leg lines (docs/viewer/compare.js) is scored against these: tests/test_compare.py.
-local CLASH = os.getenv('PROBE_CLASH')
+local CLASH, CAM = os.getenv('PROBE_CLASH'), 0xFF8280                       -- CAM: the camera the players are drawn by [ROM 0x0155AA]
 local NORMALS = { { 'far', '5' }, { 'near', '5' }, { 'crouch', '2' }, { 'toward', '6' }, { 'jump-up', '5', '8' }, { 'jump-forward', '5', '9' }, { 'jump-back', '5', '7' } }
 local function normals()
   local n, seen = 0, {}
@@ -263,6 +274,20 @@ local function normals()
   end
   say('done ' .. n .. ' normals')
 end
+local MOVEMENTS = { { 'dash-forward', '66', 'dash' }, { 'dash-forward-held', '66', 'dash', held = true }, { 'dash-back', '44', 'dash' }, { 'dash-back-held', '44', 'dash', held = true },
+  { 'air-dash-forward', '66', 'dash', air = true }, { 'air-dash-back', '44', 'dash', air = true }, { 'leap-up', '8', 'jump' }, { 'leap-forward', '9', 'jump' }, { 'leap-back', '7', 'jump' } }
+local function movements()
+  local n, seen = 0, {}
+  for _, C in ipairs(CASES) do
+    if not seen[C.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true)) then
+      seen[C.slug] = true
+      for _, v in ipairs(MOVEMENTS) do
+        leg({ slug = C.slug, input = v[1], kind = 'motion', motion = v[2], move = v[3], hold_on = v.held }, {}, v.air and 'air' or 'ground', false); n = n + 1
+      end
+    end
+  end
+  say('done ' .. n .. ' movements')
+end
 local function clash(A, ab, B, bb, dist, delay)
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
   nb.input.commit()
@@ -271,24 +296,25 @@ local function clash(A, ab, B, bb, dist, delay)
   for _, b in ipairs({ B1, B2 }) do nb.mem.set_u8(W, b - BASE + PLAYER.METER_STOCKS, 3) end
   step({}); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + dist)
   for _ = 1, 7 do step({}) end
-  local rows, sa, sb, ha, hb, xa, xb, up, ra, rb = 0
+  local rows, sa, sb, ha, hb, xa, xb, up, ra, rb, cam = 0
   local floor, was = s16(B1, 0x14), {}
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); rows = rows + 1
     local function started(b, C)
       local s = u8(b, 6)
+      if C and C.move then return u8(b, 5) == 0 and (C.move == 'dash' and u8(b, DASHING) ~= 0 or C.move == 'jump' and s == 6) end
       if C and C.normal then return u8(b, 5) == 0 and (C.jump and u8(b, 0x105) ~= 0 or not C.jump and s == 0x0A) end
       return u8(b, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)
     end
-    if not sa and started(B1, A) then sa, xa, up, ra = rows, was[1] or u16(B1, 0x10), (was[2] or s16(B1, 0x14)) - floor, u32(B1, 0x1C); if not B then xb = u16(B2, 0x10) end end
+    if not sa and started(B1, A) then sa, xa, up, ra = rows, was[1] or u16(B1, 0x10), (was[2] or s16(B1, 0x14)) - floor, u32(B1, 0x1C); cam = was[4] or { s16(CAM, 0x20), s16(CAM, 0x24) }; if not B then xb = u16(B2, 0x10) end end
     if not sb and started(B2, B) then sb, xb, rb = rows, was[3] or u16(B2, 0x10), u32(B2, 0x1C) end
-    was = { u16(B1, 0x10), s16(B1, 0x14), u16(B2, 0x10) }
+    was = { u16(B1, 0x10), s16(B1, 0x14), u16(B2, 0x10), { s16(CAM, 0x20), s16(CAM, 0x24) } }
     if not ha and u8(B1, 5) == 2 then ha = rows end
     if not hb and u8(B2, 5) == 2 then hb = rows end
   end)
   local la, lb = frames(A, ab, TR), B and frames(B, bb, TR2) or {}
   local press = math.max(#la, #lb - delay) + 1                               -- the frame A presses on
-  local n, last = 0, press + 200
+  local n, last, up_once = 0, press + 200, false
   if A.jump then                                                              -- the same jump and height as in leg()
     local y = floor
     for _ = 1, 40 do step(TR:sticks(A.jump)); n = n + 1; if u8(B1, 0x38) ~= 0 then break end end
@@ -296,7 +322,8 @@ local function clash(A, ab, B, bb, dist, delay)
   end
   for f = 1, last do
     local ka, kb = la[f - press + #la], lb[f - press - delay + #lb]
-    if f == press + 1 then ka = la[#la] end
+    if f == press + 1 or f > press and A.move == 'jump' and u8(B1, 0x38) == 0 and not up_once then ka = la[#la] end
+    if u8(B1, 0x38) ~= 0 then up_once = true end
     if B and f == press + delay + 1 then kb = lb[#lb] end
     step(cat(ka, kb)); n = n + 1
     if (ha or hb) and n > math.max(ha or 0, hb or 0) + 3 then break end
@@ -304,8 +331,8 @@ local function clash(A, ab, B, bb, dist, delay)
   nb.dbg.off_exec(hook)
   if rows ~= n then error('NOT NORMAL SPEED ' .. A.slug) end
   local function rel(k) return k and sa and tostring(k - sa + 1) or '-' end
-  say(('clash %s %s %s %s %s d=%s S=%s,%s hit=%s,%s h=%s a=%s b=%s'):format(A.slug, A.input:gsub(' ', '_'), #ab > 0 and table.concat(ab, '+') or '-', B and B.input:gsub(' ', '_') or '-',
-    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), up or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-'))
+  say(('clash %s %s %s %s %s d=%s S=%s,%s hit=%s,%s h=%s cam=%s a=%s b=%s'):format(A.slug, A.input:gsub(' ', '_'), #ab > 0 and table.concat(ab, '+') or '-', B and B.input:gsub(' ', '_') or '-',
+    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-'))
 end
 local function normal_clashes()
   local function pick(kinds) local t = {}
@@ -321,6 +348,21 @@ local function normal_clashes()
       for _, m in ipairs(jumps) do if not (m[1].jump == '8' and X.slug == 'anakaris') then
         for _, d in ipairs(m[1].jump == '8' and { 50 } or { 110, 150 }) do clash(with(m, X.slug), m[2], nil, nil, d, 0) end end end
       for _ = 1, 40 do local a, b = ground[rnd(#ground)], ground[rnd(#ground)]; clash(with(a, X.slug), a[2], b[1], b[2], 40 + 5 * rnd(14), rnd(13) - 7) end
+    end
+  end
+end
+local function movement_clashes()                          -- dashes and jumps against Morrigan's normals and specials
+  local seen, seed, hers = {}, 7, {}
+  local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
+  for _, k in ipairs({ { 'stand', '5' }, { 'crouch', '2' } }) do for _, b in ipairs({ 'mp', 'hp', 'mk', 'hk' }) do hers[#hers + 1] = { { slug = 'morrigan', input = k[1], kind = 'motion', motion = k[2], normal = k[1] }, { b } } end end
+  for _, C in ipairs(CASES) do if C.slug == 'morrigan' and C.input == '236+P' then for i, b in ipairs(PRESS.P) do if i ~= 2 then hers[#hers + 1] = { C, b } end end end end
+  for _, X in ipairs(CASES) do
+    if not seen[X.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. X.slug .. ',', 1, true)) then
+      seen[X.slug] = true; seed = 7
+      for _, v in ipairs(MOVEMENTS) do if not v.held and not v.air then for _ = 1, 9 do
+        local b = hers[rnd(#hers)]
+        clash({ slug = X.slug, input = v[1], kind = 'motion', motion = v[2], move = v[3] }, {}, b[1], b[2], 50 + 10 * rnd(12), rnd(31) - 6)
+      end end end
     end
   end
 end
@@ -345,7 +387,8 @@ end
 nb.task(function()
   local ok, err = pcall(function()
     if os.getenv('PROBE_NORMALS') then normals(); return end
-    if CLASH then (CLASH == 'normals' and normal_clashes or clashes)(); say('done clashes'); return end
+    if os.getenv('PROBE_MOVES') then movements(); return end
+    if CLASH then (({ normals = normal_clashes, moves = movement_clashes })[CLASH] or clashes)(); say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input

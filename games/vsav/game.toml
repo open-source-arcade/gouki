@@ -314,7 +314,7 @@ floor         = 200     # [MEASURED] screen row of a standing character's positi
 palette_lines = 4       # [ROM][MEASURED] a colour set is 0x80 bytes = 4 lines; pieces pick one (tools/piece_attr_check.py)
 groups        = [["index", "Main table"], ["attacks", "Attacks"], ["hurt", "Getting hit"], ["throw", "Throws"], ["projectile", "Projectiles"],
                  ["anita", "Anita"], ["anita-aura", "Anita with an aura (colours guessed)"], ["cecil", "Cecil"], ["effects", "Effects"], ["effects-2", "More effects"],
-                 ["found", "Also stored with this character"], ["found-stills", "Also stored: single pictures"], ["runs", "Animations"], ["stills", "Single pictures"]]
+                 ["played", "Only seen in play"], ["found", "Also stored with this character"], ["found-stills", "Also stored: single pictures"], ["runs", "Animations"], ["stills", "Single pictures"]]
 # attacks 0..29, in table order [MEASURED: every row of frame-data-measured.json, 15 characters, agrees]
 normals = [
   "Standing LP (near)", "Standing LP (far)", "Standing MP (near)", "Standing MP (far)", "Standing HP (near)", "Standing HP (far)",

@@ -83,12 +83,16 @@ class Performance:
     """one time a move was performed in the running game: where everything was on every tick, in the space above, from
     the ground below or at where the character was when it began. The page plays it on a stage."""
     label: str
-    path: list[tuple[int, int, int | None, bool]]                # (x, y, Frame.addr or None, cannot be hit), one per tick
-    things: list[tuple[int, list[tuple[int, int, int | None, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles
+    path: list[tuple[int, int, int | None, bool, bool]]          # (x, y, Frame.addr or None, cannot be hit, faces the other way than at first), one per tick
+    things: list[tuple[int, list[tuple[int, int, int | None, bool, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles
     facts: list[tuple[str, str]] = field(default_factory=list)
     where: str = "ground"           # ground, air, guard or down
     apart: tuple[int, int] | None = None     # the distances at which the game picks this version; None = any
     touched: bool = False           # it hit somebody: its times hold a freeze, so it is not compared with other moves
+    harmless: bool = False          # a dash or a jump: no attack, so nothing is missing when it has no attack box
+    # what of this depends on where the screen was, so that a comparison can work it out again for another place:
+    to_edge: tuple[int, int, int] | None = None     # path indexes (a, b) between which it flies to the edge behind it, planned over so many ticks
+    roams: dict[int, dict] = field(default_factory=dict)     # {things index: how it bounces around the screen}; see vsav.py's _roam
 
 
 @dataclass
@@ -171,6 +175,7 @@ class Game:
     pixels: bytes                   # cps2/gfx.py pixel nibbles
     stages: list[Stage] = field(default_factory=list)
     floor: int = 200                # screen row a standing character's position is on
+    screen: dict | None = None      # how the camera follows two characters (docs/viewer/compare.js); None = not known
 
 
 def slug(text: str) -> str:

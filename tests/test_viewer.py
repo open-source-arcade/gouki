@@ -213,6 +213,42 @@ class TestRom(unittest.TestCase):
             same += 1
         self.assertGreater(same, 400)
 
+    def test_the_recorded_jumps_and_dashes(self):
+        """jumps against jump-timing.lua's separate measurement; air dashes against the two masks of characters that have one [ROM 0x022AF2, 0x022B0A]."""
+        from cps2.viewer import vsav_travel
+        rows = {(r["slug"], r["direction"]): r for r in json.loads((ROOT / "games/vsav/jump-timing.json").read_text())["rows"]}
+        runs, ids = vsav_travel.load_movements(), {r["slug"]: r["char_id"] for r in rows.values()}
+        jumps = [r for r in runs if r.input.startswith("leap-")]
+        self.assertEqual(len(jumps), 45)
+        for r in jumps:
+            m = rows[r.slug, {"up": "neutral"}.get(r.input[5:], r.input[5:])]
+            self.assertEqual(r.land - 1, m["prejump_ticks"] + m["airtime_ticks"], (r.slug, r.input))
+            self.assertEqual(r.length - r.land, m["landing_ticks"], (r.slug, r.input))
+        self.assertEqual({r.slug for r in runs if r.input.startswith("air-dash")}, {s for s, i in ids.items() if (0x28102810 | 0x90009000) >> i & 1})
+        self.assertEqual(sum(r.input in ("dash-forward", "dash-back") for r in runs), 30)
+        self.assertEqual([r.slug for r in runs if r.touched], [])
+
+    def test_a_frame_that_cannot_be_hit_shows_no_hurt_box(self):
+        """Demitri vanishes in his dash: record 0x13333C, which no table entry reaches, has hurt set 0 [ROM 0x018078 refuses it]."""
+        from cps2.viewer import vsav
+        g = vsav.load(load_pack("vsav"))
+        c = next(c for c in g.characters if c.name == "Demitri")
+        frames = {f.addr: f for a in c.anims for f in a.frames}
+        dash = next(m for m in c.moves if m.name == "Dash forward").performed[0]
+        gone = [p for p in dash.path if p[2] == 0x13333C]
+        self.assertEqual(len(gone), 16)
+        self.assertEqual([b.role for b in frames[0x13333C].boxes if b.role == "hurt"], [])
+        self.assertIn("hurt", [b.role for b in frames[dash.path[0][2]].boxes])
+        lost = {(c.name, m.name) for c in g.characters for m in c.moves for p in m.performed for q in p.path if q[2] is None}
+        self.assertEqual(lost, set())                           # every tick of every character's own body has its frame
+
+    def test_a_move_that_turns_round_is_recorded_as_turned(self):
+        """Q-Bee's 214+K flips her facing (0x04948A) and flips it back for the dive's landing (0x049666)."""
+        from cps2.viewer import vsav_travel
+        r = next(r for r in vsav_travel.load()[0] if (r.slug, r.input, r.strength, r.where) == ("qbee", "214+K", "heavy", "ground"))
+        self.assertTrue(all(p[5] for p in r.path if p[3]))
+        self.assertFalse(any(p[5] for r in vsav_travel.load_normals() for p in r.path))
+
     def test_what_was_seen_agrees_with_where_the_code_allows_it(self):
         """no move came out in the air or on the ground against its handler's own airborne test (+0x38)."""
         from cps2.viewer import vsav_travel

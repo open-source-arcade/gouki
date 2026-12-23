@@ -4,17 +4,87 @@
 
    A side: { ch: a character's data, run: one of its performances or null for standing still, still: the frame it stands in,
              x, y: where it starts (y grows down, 0 = the ground), start: the tick its move begins on, right: it faces right }
+   Some moves go by the screen: they fly to its edge (run.edge) or bounce around inside it (the third part of a thing). For those
+   pair() works the camera out tick by tick and replaces the recorded path. How the camera moves is data: Game.screen.
    Data faces left as stored, so a side that faces right is mirrored. Positions and boxes: cps2/viewer/__init__.py. */
 const Matchup = (() => {
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
+  const start = side => { const q = ready(side); q.base = q.body.length ? q.body[0][1] : 0; return q; };
+  /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
+     before the first move, { x: its left side, y }, or nothing: centred on the two. .screened: a path depended on it */
+  function pair(a, b, screen, from) {
+    const s = [start(a), start(b)], floor = screen && screen.floor;
+    if (!screen || !s.some(q => q.run)) return s;
+    const ahead = q => q.right ? 1 : -1, first = Math.min(...s.filter(q => q.run).map(q => q.start)), flights = [];
+    let cam = from ? { x: from.x, y: from.y } : { x: Math.round((a.x + b.x) / 2) - screen.width / 2, y: 0 }, was = cam;
+    for (const q of s) if (q.run) {
+      q.body = q.body.map(p => p.slice()); q.recorded = spots(q.run.path); q.off = 0;
+      q.run.things.forEach(([begins, , roam], i) => {
+        if (!roam) return;
+        const path = q.things[i][1] = q.things[i][1].slice(0, roam.at + 1), p = path[roam.at], tick = q.start + begins - 1 + roam.at;
+        flights.push({ q, path, roam, tick, x: q.x + ahead(q) * p[0] * -1, y: floor - (q.y + p[1] - q.base), vx: roam.speed[0] * ahead(q), vy: roam.speed[1], left: roam.ticks, next: 0, turn: null, flip: 0 });
+      });
+    }
+    const end = Math.max(...s.map(q => q.start + q.body.length), ...flights.map(f => f.tick + f.roam.ticks + 100));
+    for (let t = first; t <= end; t++) {
+      for (const q of s) {
+        const n = t - q.start; if (!q.run || !q.body[n]) continue;
+        const e = q.run.edge, p = q.body[n], way = ahead(q);
+        if (!e || n < e[0]) {                                              /* nobody leaves the screen: its edge stops a move, and the rest of it goes on from there */
+          const x = q.x - way * (p[0] + q.off), kept = Math.max(cam.x + screen.body, Math.min(cam.x + screen.width - screen.body, x));
+          if (kept !== x) { q.off += (x - kept) * way; s.screened = true; }
+          p[0] += q.off;
+          q.run.things.forEach(([begins, , roam], i) => { if (q.off && !roam && begins === n + 1) q.things[i][1] = q.things[i][1].map(o => [o[0] + q.off, ...o.slice(1)]); });
+          continue;
+        }
+        s.screened = true;
+        const X = x => q.x - ahead(q) * x, back = q.right ? cam.x : cam.x + screen.width, stop = back + ahead(q) * screen.body;
+        if (n > e[1]) { p[0] += q.body[e[1]][0] - q.recorded[e[1]][0]; continue; }
+        if (n === e[0]) { q.at = X(q.body[Math.max(0, n - 1)][0]); q.speed = ((q.right ? was.x : was.x + screen.width) - q.at) / e[2]; q.seen = was.x; }
+        q.at += q.speed + cam.x - q.seen; q.seen = cam.x;
+        if ((q.at - stop) * ahead(q) < 0) q.at = stop;
+        p[0] = (q.x - Math.floor(q.at)) * ahead(q);
+      }
+      for (const f of flights) if (t > f.tick) fly(f, cam, floor);
+      was = cam; cam = follow(cam, s.map(q => at(q, t)[0]), screen);
+    }
+    if (flights.length) s.screened = true;
+    return s;
+  }
+  function follow(cam, who, k) {
+    const l = Math.min(...who.map(p => p.x)) - k.body, r = Math.max(...who.map(p => p.x)) + k.body, high = k.floor - Math.min(...who.map(p => p.y));
+    const want = r - l >= k.centre ? ((l + r) >> 1) - k.width / 2 - cam.x : r - cam.x > k.hold[1] ? r - cam.x - k.hold[1] : Math.min(0, l - cam.x - k.hold[0]);
+    const step = (d, most) => Math.max(-most, Math.min(most, d));
+    return { x: cam.x + step(want, k.step[0]), y: Math.max(0, Math.min(k.top, cam.y + step(high - k.above - cam.y, k.step[1]))) };
+  }
+  /* one tick of a thing that bounces around the screen */
+  function fly(f, cam, floor) {
+    const w = f.roam, whole = Math.floor, bound = (v, [lo, hi]) => v > 0 ? hi : lo;
+    const put = (x, y, look) => f.path.push([(f.q.x - x) * (f.q.right ? 1 : -1), floor - whole(y) - f.q.y + f.q.base, look[0], look[1], 1, 0, f.flip]);
+    const across = () => { f.x += f.vx; const at = whole(f.x) - cam.x, [lo, hi] = w.across;
+      if (f.vx > 0 ? at < lo : at > hi) f.x = cam.x + (f.vx > 0 ? lo : hi);
+      else if ((f.vx > 0 ? at >= hi : at <= lo) && f.left >= 0) { f.turn = { look: w.side, n: 0, x: bound(f.vx, w.across), dx: Math.sign(f.vx), y: whole(f.y) - cam.y, dy: 0 }; f.vx = -f.vx; } };
+    const upward = () => { f.y += f.vy; const at = whole(f.y) - cam.y, [lo, hi] = w.up;
+      if (f.vy > 0 ? at < lo : at > hi) f.y = cam.y + (f.vy > 0 ? lo : hi);
+      else if ((f.vy > 0 ? at >= hi : at <= lo) && f.left >= 0) { f.turn = { look: w.top, n: 0, y: bound(f.vy, w.up), dy: Math.sign(f.vy), x: whole(f.x) - cam.x, dx: 0 }; f.vy = -f.vy; } };
+    f.left--;
+    if (f.turn && f.turn.n === f.turn.look.length) {                       /* the turn is over: it stands where it turned for a tick */
+      const { x, y, dx } = f.turn, old = f.turn; f.turn = null; f.next = 0;
+      if (dx) { f.flip ^= 1; upward(); } else across();
+      f.turn = f.turn && f.turn !== old ? f.turn : null; f.x = cam.x + x + f.x - whole(f.x); f.y = cam.y + y + f.y - whole(f.y);
+    } else if (f.turn) {
+      const g = f.turn, [out, ...look] = g.look[g.n++]; f.x = cam.x + g.x + g.dx * out + f.x - whole(f.x); f.y = cam.y + g.y + g.dy * out + f.y - whole(f.y); put(whole(f.x), f.y, look); return;
+    } else { across(); upward(); }
+    if (f.turn) put(whole(f.x), f.y, f.turn.look[f.turn.n++].slice(1)); else put(whole(f.x), f.y, w.fly[1 - f.next++ % 2]);
+  }
   function ready(side) {
     const r = side.run, body = r ? spots(r.path) : [], idle = side.still;
-    return Object.assign({}, side, { body, things: r ? r.things.map(([first, path]) => [first, spots(path)]) : [], idle: [0, 0, idle[0], idle[2], 1, 0] });
+    return Object.assign({}, side, { body, things: r ? r.things.map(([begins, path]) => [begins, spots(path)]) : [], idle: [0, 0, idle[0], idle[2], 1, 0] });
   }
   /* where a side's body and things are on tick t: [{ x, y, list, set, safe, thing }] , body first */
   function at(s, t) {                      /* base: the height its recording began at, so another start height moves the whole path */
     const n = t - s.start, dir = s.right ? -1 : 1, end = s.body[s.body.length - 1];
-    const put = (p, thing) => ({ x: s.x + dir * p[0], y: thing ? s.y + p[1] - s.base : Math.min(s.y + p[1] - s.base, 0), list: p[2], set: p[3], safe: !!p[5], thing, right: s.right });
+    const put = (p, thing) => ({ x: s.x + dir * p[0], y: thing ? s.y + p[1] - s.base : Math.min(s.y + p[1] - s.base, 0), list: p[2], set: p[3], safe: !!p[5], thing, right: s.right !== !!p[6] });
     const wait = (x, y) => ({ x: s.x + dir * x, y, list: s.idle[2], set: s.idle[3], safe: false, thing: 0, right: s.right, waiting: true });
     const out = [s.body[n] ? put(s.body[n], 0) : n < 0 || !end ? wait(0, s.y) : wait(end[0], 0)];
     s.things.forEach(([first, path], i) => { const q = path[n + 1 - first]; if (q) out.push(put(q, i + 1)); });
@@ -28,10 +98,10 @@ const Matchup = (() => {
           "grab" a move without an attack box, "projectiles" they met, "push" the bodies press on each other,
           "waiting" someone was touched in the air before their move began, hits: [first side hits second, second hits first], push: first tick the bodies press on each other,
           clash: first tick two projectiles touch, begin and last: the ticks looked at }; tick null = never */
-  function first(a, b) {
-    const s = [ready(a), ready(b)]; for (const q of s) q.base = q.body.length ? q.body[0][1] : 0;
+  function first(a, b, screen, from) {
+    const s = pair(a, b, screen, from);
     const last = Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f - 1 + p.length))), 1);
-    const begin = Math.min(...s.filter(q => q.run).map(q => q.start), 1), out = { tick: null, winner: "none", doubts: [], hits: [null, null], push: null, clash: null, begin, last };
+    const begin = Math.min(...s.filter(q => q.run).map(q => q.start), 1), out = { tick: null, winner: "none", doubts: [], hits: [null, null], push: null, clash: null, begin, last, sides: s };
     for (let t = begin; t <= last; t++) {
       const now = s.map(q => at(q, t));
       if (out.push === null && any(boxes(s[0], now[0][0], "push"), boxes(s[1], now[1][0], "push"))) out.push = t;
@@ -43,11 +113,11 @@ const Matchup = (() => {
       if (out.hits[0] || out.hits[1]) { out.tick = t; break; }
     }
     if (out.tick !== null) out.winner = !out.hits[1] ? "first" : !out.hits[0] ? "second" : "both";
-    if (s.some(q => q.run && !strikes(q))) out.doubts.push("grab");
+    if (s.some(q => q.run && !q.run.harmless && !strikes(q))) out.doubts.push("grab");
     if (out.clash !== null) out.doubts.push("projectiles");
     if (out.push !== null && out.push !== out.tick) out.doubts.push("push");
     return out;
   }
-  return { first, at, ready };
+  return { first, at };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

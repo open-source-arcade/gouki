@@ -1,11 +1,11 @@
-"""The move comparison (docs/viewer/compare.js) against 1,239 matchups of specials and 1,404 of normals played in the emulator.
+"""The move comparison (docs/viewer/compare.js) against 1,239 matchups of specials, 1,404 of normals and 675 of dashes and jumps played in the emulator.
 
     python3 -m unittest tests.test_compare      # PASS = OK. Needs node and a built docs/viewer/data (tools/viewer_build.py); SKIPS by name without
 
-games/vsav/sources/matchup-census.txt and normal-matchup-census.txt are what `PROBE_CLASH=1` and `PROBE_CLASH=normals`
-of probes/nbneo/special-travel.lua printed: the start
+games/vsav/sources/matchup-census.txt, normal-matchup-census.txt and movement-matchup-census.txt are what `PROBE_CLASH=1`,
+`PROBE_CLASH=normals` and `PROBE_CLASH=moves` of probes/nbneo/special-travel.lua printed: the start
 positions and ticks, and the first tick each player was hit. A pass: where the page gives a plain answer, it names the right
-winner (or no contact) on the right tick, give or take one, in at least 95 of 100 matchups of specials and 99 of 100 of normals. Where it says it cannot tell
+winner (or no contact) on the right tick, give or take one, in at least 95 of 100 matchups of specials, 99 of 100 of normals and 97 of 100 of dashes and jumps. Where it says it cannot tell
 (grabs, projectiles that met, bodies pressing on each other) nothing is claimed, and nothing is scored. Contact before
 the later move began is not scored either, right or wrong: that player was crouching through the input, not standing.
 """
@@ -40,6 +40,10 @@ def questions(census="matchup-census.txt"):
         jump = {"jump-up": "jumping straight up", "jump-forward": "jumping forward"}.get(what)
         if jump:
             return [page, "jumping-" + button, jump]
+        glide = {"dash-forward": ("dash-forward", "from the ground"), "dash-back": ("dash-back", "from the ground"), "leap-up": ("jump", "straight up"),
+                 "leap-forward": ("jump", "forward"), "leap-back": ("jump", "back")}.get(what)
+        if glide:
+            return [page, *glide]
         if what == "crouch":
             return [page, "crouching-" + button, "crouching"]
         if what == "stand":                                 # near or far: the record it began with says which
@@ -58,7 +62,7 @@ def questions(census="matchup-census.txt"):
             continue                                        # a move that was hit before it began
         a, b = (side(slug, *x, int(kv[r], 16) if kv[r] != "-" else None) for slug, x, r in ((w[1], w[2:4], "a"), ("morrigan", w[4:6], "b")))
         if a and b:
-            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "line": line})
+            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "cam": [int(x) for x in kv["cam"].split(",")], "line": line})
     return out
 
 
@@ -87,6 +91,24 @@ class TestCompare(unittest.TestCase):
             share, n = self.share(s, kind)
             self.assertGreater(n, 400, s)
             self.assertGreaterEqual(share, .99, "\n".join(s["wrong"]))
+
+    def test_the_game_agrees_on_dashes_and_jumps(self):
+        s = score(census="movement-matchup-census.txt")
+        share, n = self.share(s, "both move")
+        self.assertGreater(n, 400, s)
+        self.assertGreaterEqual(share, .97, "\n".join(s["wrong"]))
+
+    def test_without_the_camera_the_screen_moves_go_wrong(self):
+        """Q-Bee's 214+K and 623+PP go by the edges of the screen: every one of their matchups is right, and is not when the camera is ignored."""
+        with tempfile.TemporaryDirectory() as t:
+            text = (PAGE / "compare.js").read_text()
+            old = "if (!screen ||"
+            self.assertEqual(text.count(old), 1)
+            Path(t, "compare.js").write_text(text.replace(old, "if (true ||"))
+            Path(t, "data").symlink_to(PAGE / "data")
+            hers = lambda s: [w for w in s["wrong"] if w.startswith("clash qbee")]
+            self.assertEqual(hers(score()), [])
+            self.assertGreater(len(hers(score(t))), 5)
 
     def test_the_score_can_fail(self):
         for old, new in (("a[2] + b[2]", "a[2] + b[2] + 12"), ("if (now[j][0].safe) return;", "")):

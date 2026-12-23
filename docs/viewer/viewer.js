@@ -283,7 +283,7 @@ const SpriteViewer = (() => {
   /* one sprite list with its boxes, the character's position at canvas (px, py) */
   function sprite(cx, ch, pics, pal, flip, px, py, z, listNo, setNo, solid, boxes, struck) {
     const list = ch.lists[listNo]; if (!list || !list.p.length) return;
-    const pic = pics.get(list, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(ch, list, pal, b, flip).cv }; });
+    const pic = pics.get(flip ? list : list.p, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(ch, list, pal, b, flip).cv }; });
     cx.globalAlpha = solid; cx.drawImage(pic.cv, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z); cx.globalAlpha = 1;
     if (struck) {                                                          /* the side that is hit turns red */
       if (!pic.red) { pic.red = document.createElement("canvas"); pic.red.width = pic.cv.width; pic.red.height = pic.cv.height; const r = pic.red.getContext("2d"); r.drawImage(pic.cv, 0, 0); r.globalCompositeOperation = "source-atop"; r.fillStyle = "rgba(255,40,40,.6)"; r.fillRect(0, 0, pic.red.width, pic.red.height); }
@@ -311,7 +311,7 @@ const SpriteViewer = (() => {
     const cx = cv.getContext("2d"), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, vw, h * z); cx.drawImage(r.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
-    const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip, X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
+    const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip !== !!p[6], X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
     if (S.poses) r.path.forEach((p, i) => { if (!i || r.path[i - 1][2] !== p[2]) put(p, .3, false); });
     if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [first, path, "--violet"])].forEach(([first, path, colour]) => {
       cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
@@ -358,7 +358,7 @@ const SpriteViewer = (() => {
     const V = S.vs, [a, b] = V.sides, half = V.apart / 2;
     const side = (s, x, start, right) => ({ ch: s.ch, run: runOf(s), still: s.ch.anims.find(q => q.id === s.ch.start).frames[0], x, y: -(s.up || 0), start, right });
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
-    const r = V.r = Matchup.first(...V.at); V.ready = V.at.map(Matchup.ready); V.ready.forEach(q => { q.base = q.body.length ? q.body[0][1] : 0; });
+    const r = V.r = Matchup.first(...V.at, S.game.screen); V.ready = r.sides;
     V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
     V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
@@ -379,6 +379,7 @@ const SpriteViewer = (() => {
     const why = { grab: "At least one side's move has no attack box. Grabs work by distance instead, so the real result can differ.", projectiles: "Their projectiles meet on tick " + r.clash + ". What that does is not worked out here, so the real result can differ.",
       push: "The characters press against each other from tick " + r.push + ". The game pushes them apart and this does not, so the real result can differ.", waiting: "A side is touched in the air before its move starts, while this holds it there." };
     V.sides.forEach((s, i) => { const q = runOf(s); if (s.up !== null && s.up !== -q.path[0][1]) more.push(names[i] + " was recorded from height " + -q.path[0][1] + ", so its landing is approximate."); });
+    if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two and leaves out the walls of the stage.");
     $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>" + more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";

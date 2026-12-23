@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+import itertools
 import json
 
 from cps2 import boxes, gfx
@@ -52,14 +53,15 @@ def _measured(rows):
     return out
 
 
-def _boxes(t, bt, record):
-    """(boxes, what to print about the attack box) of one frame record."""
+def _boxes(t, bt, record, player=True):
+    """(boxes, what to print about the attack box) of one frame record. A character whose record has 0 at +0x08 is refused as a target
+    before any box is read [ROM 0x018078], so the boxes that set 0 would give are not shown."""
     hurt_set, attack = boxes.frame_ids(t.rom, t.boxes, record)
     ids = boxes.scheme(t.rom, t.boxes, bt, hurt_set)
-    out = []
+    untouchable, out = player and not t.rom[record + 8] | t.rom[record + 9], []
     for role, base, bid in zip(("hurt", "hurt", "hurt", "push"), (*bt.hurt, bt.push), ids):
         x, y, rx, ry = boxes.box(t.rom, base + t.boxes.hurt_stride * bid)
-        if bid and (rx or ry):
+        if bid and (rx or ry) and not (untouchable and role == "hurt"):
             out.append(Box(role, x, -y, rx, ry))
     if not attack:
         return tuple(out), None
@@ -69,8 +71,9 @@ def _boxes(t, bt, record):
     return tuple(out), "box 0x%02X, red damage %d, white damage %d" % (attack, t.u8(at + 8), t.u8(at + 9))
 
 
-def _anims(t, cid, projectiles, name_of):
-    """every animation of one character. projectiles: the table indexes to keep, None = all."""
+def _anims(t, cid, projectiles, name_of, played=()):
+    """every animation of one character. projectiles: the table indexes to keep, None = all. played: runs recorded in the game;
+    frames of the character's own body that they show and no table entry reaches are added, in the order they were played."""
     page, made, out = t.page(cid), {}, []
     player, thrown = (boxes.tables(t.rom, t.boxes, cid, r) for r in ("player", "projectile"))
 
@@ -88,13 +91,24 @@ def _anims(t, cid, projectiles, name_of):
             records, end = t.walk(start)
             frames = []
             for record, ticks, sl in records:
-                bx, text = _boxes(t, thrown if group == "projectile" else player, record)
+                bx, text = _boxes(t, thrown if group == "projectile" else player, record, group != "projectile")
                 ps = pieces(sl)
                 frames.append(Frame(record, ticks, ps or (), bx, text, note=None if ps is not None else
                                     "sprite list 0x%06X has another format, not decoded" % sl))
             an = Anim(group, index, start, frames, end)
             an.names, an.facts = name_of(an)
             out.append(an)
+    have, more = {f.addr for a in out for f in a.frames}, {}
+    for r in played:
+        for new, part in itertools.groupby(r.path, lambda p: p[2] not in have):
+            if new:
+                line = [(a, len(list(same))) for a, same in itertools.groupby(p[2] for p in part)]
+                if len(line) > len(more.get(line[0][0], (0, []))[1]):
+                    more[line[0][0]] = r.input, line
+    for start, (_, line) in sorted(more.items()):
+        frames = [Frame(a, ticks, pieces(t.u32(a + 4) & 0xFFFFFF) or (), *_boxes(t, player, a)) for a, ticks in line]
+        out.append(Anim("played", sum(a.group == "played" for a in out), start, frames, ("hold",),
+                        facts=[("found by", "performing moves in the game; no table entry starts it"), ("ticks", "as played")]))
     by_addr = {a.addr: a.names for a in out if a.names}      # several entries may hold one animation: one name
     for a in out:
         a.names = a.names or list(by_addr.get(a.addr, []))
@@ -166,8 +180,51 @@ def _timing(a):
     return sum(ticks[:hits[0]]) + 1, sum(ticks[hits[0]:hits[-1] + 1]), sum(ticks[hits[-1] + 1:])
 
 
+# [ROM] the camera of a match. 0x01E36E: it stays while both players' x -+ their +0x132 (24, [MEASURED] in play) are within 96..288 of its left
+# side; past that it follows, and centres on them once they are 192 or more apart; at most +0x5C a tick (5, set at 0x01DA72).
+# 0x01E3F2: upwards it keeps the higher player at most 96 above its bottom line, 1 a tick, up to 16. The ground is y 40.
+# [OPEN] the walls of the stage, and the +0x136 flag that lets some moves leave the screen, are not in here.
+SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16}
+EDGE_STOP = 0x200F7A                 # [ROM] the record she turns round with (0x0495D8 animation 56): from here the screen no longer moves her
+EDGE_TICKS = 32                      # [ROM] 0x0494BE: Q-Bee's Delta-A, speed = (edge of the screen behind her - x) / 32
+TO_EDGE = {("qbee", "214+K")}        # (character, input)
+ROAMING = "2B.0"                     # [ROM] 0x05A922: the bee of Q-Bee's QJ
+TURN = 17                            # [MEASURED] ticks a turn takes, the one it is decided on included
+
+
+def _to_edge(r):
+    """(first index that moves, first index at the edge, ticks) of a flight to the edge of the screen."""
+    if (r.slug, r.input) not in TO_EDGE:
+        return None
+    xs = [p[0] for p in r.path]
+    return next(k for k, x in enumerate(xs) if x), next(k for k, p in enumerate(r.path) if p[2] == EDGE_STOP), EDGE_TICKS
+
+
+def _roam(o):
+    """how the bee flies once it is let go: [ROM] 0x05AA62 and 0x05AA5C 3 pixels across and 1.5 up or down a tick, 0x05AC80 and
+    0x05AD18 it turns at x 63 and 321, y 88 and 192 of the screen, for 240 ticks (0x05AA56). The pictures are the recording's:
+    fly = the two it alternates between, side and top = [pixels outwards, record] for every tick of a turn."""
+    k = next((k for k, p in enumerate(o.path) if p[3]), None)
+    if o.kind != ROAMING or k is None:
+        return None
+    turns, j = {}, k
+    while j < len(o.path):
+        if o.path[j][3]:
+            j += 1
+            continue
+        turn = o.path[j:j + TURN]
+        if len(turn) == TURN and not any(p[3] for p in turn):
+            axis = 1 if len({p[0] for p in turn}) == 1 else 0
+            turns.setdefault(axis, [[0 if n == 0 else abs(p[axis] - turn[1][axis]), p[2]] for n, p in enumerate(turn)])
+        j += TURN
+    if len(turns) < 2:
+        return None
+    return {"at": k, "speed": [3, 1.5], "ticks": 240, "across": [63, 321], "up": [88, 192], "fly": [o.path[k][2], next(p[2] for p in o.path[k:] if p[3] and p[2] != o.path[k][2])],
+            "side": turns[0], "top": turns[1]}
+
+
 def _performance(r, holds, label, apart=None):
-    at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe)) for x, y, a, _, safe in path]    # stored sprites face left
+    at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe), turned) for x, y, a, _, safe, turned in path]    # stored sprites face left
     facts, t = [], r.timing()
     if t:
         facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
@@ -180,7 +237,9 @@ def _performance(r, holds, label, apart=None):
               ("travel", "%d pixels %s, at most %d pixels off the ground" % (abs(far), "back" if far < 0 else "forward", max(0, r.height + max(p[1] for p in r.path))))]
     if r.touched:
         facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
-    return Performance(label, at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts, r.where, apart, r.touched)
+    things = [o for o in r.things if any(p[2] in holds for p in o.path)]
+    return Performance(label, at(r.path), [(o.first, at(o.path)) for o in things], facts, r.where, apart, r.touched,
+                       to_edge=_to_edge(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v})
 
 
 def _normals(c, runs, rows):
@@ -205,6 +264,28 @@ def _normals(c, runs, rows):
                     plays.append((a.id, ""))
             c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
                                 [_performance(r, holds, label, span.get(k)) for k, label, r in got]))
+
+
+def _movements(c, runs):
+    """the dashes and plain jumps, each with the versions that exist. A held one is listed when it differs from the tapped one."""
+    holds = {f.addr: a for a in c.anims for f in a.frames}
+    by = {r.input: r for r in runs}
+    for name, versions in (("Dash forward", (("dash-forward", "from the ground"), ("dash-forward-held", "from the ground, direction held"), ("air-dash-forward", "from the air"))),
+                           ("Dash back", (("dash-back", "from the ground"), ("dash-back-held", "from the ground, direction held"), ("air-dash-back", "from the air"))),
+                           ("Jump", (("leap-up", "straight up"), ("leap-forward", "forward"), ("leap-back", "back")))):
+        got = [(label, by[k]) for k, label in versions if k in by and not (k.endswith("-held") and by[k].path == by[k[:-5]].path)]
+        plays = []
+        for _, r in got:
+            for p in r.path[:-1]:
+                a = holds.get(p[2])
+                if a and a.frames[0].addr == p[2] and (a.id, "") not in plays:
+                    plays.append((a.id, ""))
+        shown = [_performance(r, holds, label) for label, r in got]
+        for p in shown:
+            p.harmless = True
+            if "held" in p.label:
+                p.facts.append(("held for", "at most 90 ticks"))
+        c.moves.append(Move(name, plays, [], shown))
 
 
 def _performed(c, runs, m, plays):
@@ -306,6 +387,7 @@ def load(pack) -> Game:
                 for i, b in enumerate(names)]
 
     chars, specials, runs, normals = [], read("special-anims.json")["characters"], vsav_travel.load()[0], vsav_travel.load_normals()
+    moving = vsav_travel.load_movements()
     rows = read("frame-data-measured.json")["rows"]
     for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
         keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"} | {
@@ -315,7 +397,8 @@ def load(pack) -> Game:
             if p["owner"] == name and p["kind"] == "effect-on-character":
                 one = rom_palette_hex(home.rom, int(p["cpu_address"], 16))
                 palettes.append(Palette(p["palmod_name"], effect_label, {n: one for n in range(span)}))
-        chars.append(Character(name, _anims(home, c["char_id"], keep, name_known), palettes, "index-0"))
+        own = name.lower().replace("-", "")
+        chars.append(Character(name, _anims(home, c["char_id"], keep, name_known, [r for r in runs + normals + moving if r.slug == own]), palettes, "index-0"))
     ids = {n: c["char_id"] for n, c in known.items()}
     kept = {n: {a.index for a in c.anims if a.group == "projectile"} for n, c in zip(known, chars)}
     shared_at = pack.get("viewer.shared_lines")
@@ -345,6 +428,7 @@ def load(pack) -> Game:
         _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")])
         slug_of = c.name.lower().replace("-", "")
         _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of])
+        _movements(c, [r for r in moving if r.slug == slug_of])
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}
@@ -363,4 +447,4 @@ def load(pack) -> Game:
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"))
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), SCREEN)

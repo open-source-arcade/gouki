@@ -2,7 +2,8 @@
 //   node tests/compare_score.js <docs/viewer> < questions.json  ->  {"<kind> | <result>": count, ..., "wrong": [lines]}
 "use strict";
 const fs = require("fs"), page = process.argv[2], Matchup = require(page + "/compare.js"), chars = {};
-global.SpriteViewer = { character(c) { chars[c.id] = c; } };
+let screen; global.SpriteViewer = { character(c) { chars[c.id] = c; }, game(g) { screen = g.screen; } };
+(0, eval)(fs.readFileSync(page + "/data/vsav/game.js", "utf8"));
 const character = id => { if (!chars[id]) (0, eval)(fs.readFileSync(page + "/data/vsav/" + id + ".js", "utf8")); return chars[id]; };
 const count = {}, wrong = [], add = k => { count[k] = (count[k] || 0) + 1; };
 for (const q of JSON.parse(fs.readFileSync(0))) {
@@ -12,7 +13,7 @@ for (const q of JSON.parse(fs.readFileSync(0))) {
   };
   const a = side(q.a[0], q.a[1], q.a[2], { x: 0, y: -q.up, start: 1, right: true }), b = side(q.b[0], q.b[1], q.b[2], { x: q.apart, start: q.start || 0, right: false });
   if (!a || !b) { add("not recorded"); continue; }
-  const r = Matchup.first(a, b), [hitA, hitB] = q.hit;                       // the first tick each was hit, or null
+  const r = Matchup.first(a, b, screen, { x: q.cam[0], y: q.cam[1] }), [hitA, hitB] = q.hit;                       // the first tick each was hit, or null
   const seen = Math.min(r.tick ?? 1e9, hitA ?? 1e9, hitB ?? 1e9);
   if (seen < 1e9 && seen < Math.max(1, q.start || 0)) { add("during the input"); continue; }     // that player crouches through the motion, the page has them standing
   const won = hitA === null ? hitB === null ? "none" : "first" : hitB === null || hitA < hitB ? "second" : hitA === hitB ? "both" : "first";
