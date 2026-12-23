@@ -5,12 +5,12 @@
 const SpriteViewer = (() => {
   const $ = id => document.getElementById(id);
   const TILE = 16, FLIP_X = 1, FLIP_Y = 2;
-  const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages";
+  const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages", COMPARE = "Compare";
   const games = {}, chars = {}, places = {}, waiting = {};
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
-    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false };
+    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -257,10 +257,10 @@ const SpriteViewer = (() => {
   }
   async function backdrop(id) {
     const at = S.game.id + "/stages/" + id;
-    S.backdrop = id; S.back = null; drawTravel(); if (!id) return;
+    S.backdrop = id; S.back = null; drawTravel(); drawVersus(); if (!id) return;
     try {
       waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
-      if (S.backdrop === id) { S.back = places[at]; drawTravel(); }
+      if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); }
     } catch (e) { fail("This stage could not be shown: " + e.message); }
   }
   function drawBackdrop(cx, p, left, width, top, height) {                 /* the layers where the captured screen had them, continued sideways */
@@ -271,6 +271,23 @@ const SpriteViewer = (() => {
         let sx = mod(px + left + (y.shift ? y.shift[row] : 0), pic.width), x = 0;
         while (x < width) { const n = Math.min(width - x, pic.width - sx); cx.drawImage(pic, sx, mod(py + row, pic.height), n, 1, x, r, n, 1); x += n; sx = 0; }
       }
+    }
+  }
+  function ruler(cx, x0, x1, y0, h, z) {                                   /* pixels sideways from 0 and up from the floor, every 50 */
+    cx.font = "11px " + css("--mono"); cx.lineWidth = 1;
+    const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--accent") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
+    const say = (t, x, y) => { cx.lineWidth = 3; cx.strokeStyle = "#000"; cx.strokeText(t, x, y); cx.fillStyle = "#fff"; cx.fillText(t, x, y); cx.lineWidth = 1; };
+    for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); say(String(Math.abs(v)), px + 3, h * z - 5); }
+    for (let v = 0; v > y0; v -= 50) { const py = (v - y0) * z; line(0, py, (x1 - x0) * z, py, !v); if (v) say(String(-v), 3, py - 3); }
+  }
+  /* one sprite list with its boxes, the character's position at canvas (px, py) */
+  function sprite(cx, ch, pics, pal, flip, px, py, z, listNo, setNo, solid, boxes) {
+    const list = ch.lists[listNo]; if (!list || !list.p.length) return;
+    const pic = pics.get(list, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(ch, list, pal, b, flip).cv }; });
+    cx.globalAlpha = solid; cx.drawImage(pic.cv, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z); cx.globalAlpha = 1;
+    if (boxes) for (const [role, bx, by, rx, ry] of ch.boxes[setNo]) {
+      if (!S.roles[role]) continue;
+      cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(px + ((flip ? -bx : bx) - rx) * z, py + (by - ry) * z, 2 * rx * z, 2 * ry * z);
     }
   }
   function drawTravel() {
@@ -289,22 +306,8 @@ const SpriteViewer = (() => {
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
     const cx = cv.getContext("2d"), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, vw, h * z); cx.drawImage(r.still, 0, 0, vw, h * z);
-    if (S.grid) {
-      cx.font = "11px " + css("--mono"); cx.lineWidth = 1;
-      const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--accent") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
-      const say = (t, x, y) => { cx.lineWidth = 3; cx.strokeStyle = "#000"; cx.strokeText(t, x, y); cx.fillStyle = "#fff"; cx.fillText(t, x, y); cx.lineWidth = 1; };
-      for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); say(String(Math.abs(v)), px + 3, h * z - 5); }
-      for (let v = 0; v > y0; v -= 50) { line(0, Y(v), vw, Y(v), !v); if (v) say(String(-v), 3, Y(v) - 3); }
-    }
-    const put = (p, solid, boxes) => {
-      const list = S.ch.lists[p[2]]; if (!list || !list.p.length) return;
-      const pic = S.pics.get(list, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, S.flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(S.ch, list, pal, b, S.flip).cv }; });
-      cx.globalAlpha = solid; cx.drawImage(pic.cv, X(p[0]) + pic.b[0] * z, Y(p[1]) + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z); cx.globalAlpha = 1;
-      if (boxes) for (const [role, bx, by, rx, ry] of S.ch.boxes[p[3]]) {
-        if (!S.roles[role]) continue;
-        cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(X(p[0]) + (bx * side - rx) * z, Y(p[1]) + (by - ry) * z, 2 * rx * z, 2 * ry * z);
-      }
-    };
+    if (S.grid) ruler(cx, x0, x1, y0, h, z);
+    const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip, X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
     if (S.poses) r.path.forEach((p, i) => { if (!i || r.path[i - 1][2] !== p[2]) put(p, .3, false); });
     if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [first, path, "--violet"])].forEach(([first, path, colour]) => {
       cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
@@ -315,6 +318,87 @@ const SpriteViewer = (() => {
     $("tick").value = S.tick + 1;
     const away = -now[0];
     $("tnow").textContent = "Tick " + Math.min(S.tick + 1, runEnd(r)) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length && runEnd(r) > r.spots.length ? " (free again, the projectile goes on)" : "");
+  }
+
+  /* ---- two moves against each other. The rule is compare.js; this only picks the sides and shows the answer.
+     V: { sides: [{ ch, move, run, up }], apart, late, tick, playing, speed, r: the answer } ---- */
+  const fit = p => !p.touched && (p.where === "ground" || p.where === "air");
+  const usable = ch => ch.moves.filter(m => m.performed.some(fit));
+  const cache = () => { const kept = new Map(); return { get(k, make) { if (!kept.has(k)) kept.set(k, make()); return kept.get(k); } }; };
+  const runOf = s => s.move ? s.ch.moves.find(m => m.id === s.move).performed[s.run] : null;
+  const titleOf = s => s.ch.name + (s.move ? " " + s.ch.moves.find(m => m.id === s.move).name : " standing still");
+  const ticksOf = n => n + (Math.abs(n) === 1 ? " tick" : " ticks");
+  function settle(s) {                                                     /* a side whose move or version does not exist gets the first that does */
+    const m = s.move && (usable(s.ch).find(m => m.id === s.move) || usable(s.ch)[0]); s.move = m ? m.id : "";
+    if (m && !(m.performed[s.run] && fit(m.performed[s.run]))) s.run = m.performed.findIndex(fit);
+    const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = -r.path[0][1];
+  }
+  const compareLink = V => "#" + S.game.id + "/compare?" + V.sides.map((s, i) => "ab"[i] + "=" + [s.ch.id, ...(s.move ? [s.move, s.run + 1] : [])].join("/") + (s.up === null ? "" : "&" + "ab"[i] + "up=" + s.up)).join("&") +
+    "&apart=" + V.apart + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
+  function renderVersus() {
+    const V = S.vs, able = S.game.characters.filter(c => c.performed), opt = (v, t, on) => '<option value="' + v + '"' + (on ? " selected" : "") + ">" + esc(t) + "</option>";
+    V.sides.forEach((s, i) => {
+      settle(s); const m = s.move && s.ch.moves.find(m => m.id === s.move);
+      document.querySelector('[data-side="' + i + '"] .row').innerHTML = '<label>Character <select data-pick="ch">' + able.map(c => opt(c.id, c.name, c.id === s.ch.id)).join("") + "</select></label>" +
+        '<label>Move <select data-pick="move">' + opt("", "Stand still", !m) + usable(s.ch).map(x => opt(x.id, x.name, x === m)).join("") + "</select></label>" +
+        (m ? '<label>Version <select data-pick="run">' + m.performed.map((p, n) => fit(p) ? opt(n, p.label, n === s.run) : "").join("") + "</select></label>" : "") +
+        (s.up === null ? "" : '<label>Start height <input data-pick="up" type="number" min="0" max="200" value="' + s.up + '"></label>');
+    });
+    V.pics = V.sides.map(cache);
+    V.pals = V.sides.map((s, i) => colours(s.ch, i && s.ch === V.sides[0].ch && s.ch.palettes.length > 1 ? 1 : 0));
+    $("vstage").innerHTML = opt("", "None") + S.game.stages.map(p => opt(p.id, p.name)).join(""); $("vstage").value = S.backdrop || "";
+    $("vtitle").textContent = titleOf(V.sides[0]) + " against " + titleOf(V.sides[1]); document.title = $("vtitle").textContent + " - Gouki viewer";
+    judge();
+  }
+  function judge() {
+    const V = S.vs, [a, b] = V.sides, half = V.apart / 2;
+    const side = (s, x, start, right) => ({ ch: s.ch, run: runOf(s), still: s.ch.anims.find(q => q.id === s.ch.start).frames[0], x, y: -(s.up || 0), start, right });
+    V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
+    const r = V.r = Matchup.first(...V.at); V.ready = V.at.map(Matchup.ready); V.ready.forEach(q => { q.base = q.body.length ? q.body[0][1] : 0; });
+    V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
+    const names = V.sides.map(titleOf), when = i => "tick " + (r.tick - V.at[i].start + 1), of = r.hits.map((h, i) => h && (h.thing ? "its projectile" : "it") + " connects on " + when(i) + " of the move");
+    const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
+      r.winner === "both" ? "Both connect on the same tick, a trade." : names[r.winner === "first" ? 0 : 1] + " connects first.";
+    const more = [];
+    r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push(names[i] + ": " + of[i] + (runOf(V.sides[other]) ? late < 1 ? ", before the other side's move starts" : ", " + ticksOf(late) + " into the other side's move" : "") + "."); } });
+    const why = { grab: "At least one side's move has no attack box. Grabs work by distance instead, so the real result can differ.", projectiles: "Their projectiles meet on tick " + r.clash + ". What that does is not worked out here, so the real result can differ.",
+      push: "The characters press against each other from tick " + r.push + ". The game pushes them apart and this does not, so the real result can differ.", waiting: "A side is touched in the air before its move starts, while this holds it there." };
+    V.sides.forEach((s, i) => { const q = runOf(s); if (s.up !== null && s.up !== -q.path[0][1]) more.push(names[i] + " was recorded from height " + -q.path[0][1] + ", so its landing is approximate."); });
+    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>" + more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
+    $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
+    $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
+    $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
+    history.replaceState(null, "", compareLink(V)); drawVersus();
+  }
+  function drawVersus() {
+    const V = S.vs; if (!V || !V.r || $("versus").hidden) return;
+    const end = V.r.tick ?? V.r.last, cv = $("vcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth;
+    if (!V.still || V.still.back !== S.back) {                             /* the view holds everything that happens up to the end */
+      const all = []; for (let t = V.r.begin; t <= end; t++) for (const q of V.ready) all.push(...Matchup.at(q, t));
+      const xs = all.map(p => p.x); let x0 = Math.max(-700, Math.min(...xs) - 90), x1 = Math.min(700, Math.max(...xs) + 90);
+      if (x1 - x0 < SCREEN_W) { const mid = Math.round((x0 + x1) / 2); x0 = mid - SCREEN_W / 2; x1 = x0 + SCREEN_W; }
+      const y0 = Math.min(-S.game.floor, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas");
+      still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0 });
+      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0, still.width, S.game.floor + y0, still.height);
+      V.still = still;
+    }
+    const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d");
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
+    if (S.grid) ruler(cx, x0, x1, y0, h, z);
+    V.ready.forEach((q, i) => Matchup.at(q, V.tick).forEach(p => sprite(cx, q.ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true)));
+    if (V.tick === V.r.tick) for (const hit of V.r.hits) if (hit) {        /* where the two boxes overlap */
+      const [a, b] = hit.boxes, l = Math.max(a[0] - a[2], b[0] - b[2]), r = Math.min(a[0] + a[2], b[0] + b[2]), t = Math.max(a[1] - a[3], b[1] - b[3]), u = Math.min(a[1] + a[3], b[1] + b[3]);
+      cx.fillStyle = css("--attack"); cx.globalAlpha = .55; cx.fillRect((l - x0) * z, (t - y0) * z, Math.max(2, (r - l) * z), Math.max(2, (u - t) * z)); cx.globalAlpha = 1;
+    }
+    $("vtick").value = V.tick;
+    const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
+    $("vnow").textContent = "Tick " + V.tick + " of " + end + (V.tick === V.r.tick ? ", contact" : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+  }
+  async function person(G, id) {                                           /* a character's data, loaded and decoded once */
+    const key = G.id + "/" + id;
+    if (!chars[key]) waiting[key] ||= load("data/" + key + ".js").then(() => decode(chars[key]));
+    await waiting[key]; return chars[key];
   }
 
   /* ---- saving pictures: the sprite alone, no boxes or grid, at the chosen zoom ---- */
@@ -502,11 +586,19 @@ const SpriteViewer = (() => {
       late += dt / 1000 * S.game.tickHz * S.speed;
       if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; if (S.tick < runEnd(r)) drawTravel(); }
     }
+    const V = S.section === COMPARE && S.vs;
+    if (V && V.playing && V.r) {
+      late += dt / 1000 * S.game.tickHz * V.speed;
+      if (late >= 1) {                                                     /* stay on the contact for a moment, then start over */
+        const end = V.r.tick ?? V.r.last, n = Math.floor(late); late %= 1;
+        if (V.tick >= end) { V.wait += n; if (V.wait > 60 * V.speed) { V.wait = 0; V.tick = V.r.begin; drawVersus(); } } else { V.tick = Math.min(end, V.tick + n); drawVersus(); }
+      }
+    }
     requestAnimationFrame(clock);
   }
 
   /* ---- sections: characters, art nobody owns, stages ---- */
-  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : [])];
+  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.characters.some(c => c.performed) ? [COMPARE] : [])];
   function renderRoster(G, section, id) {
     document.querySelectorAll("#games .btn").forEach(b => b.classList.toggle("on", b.dataset.g === G.id));
     $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");
@@ -514,10 +606,10 @@ const SpriteViewer = (() => {
       (x.thumb ? '<img alt="" src="' + x.thumb + '">' : '<div class="none"></div>') + "<span>" + esc(x.name) + "</span></button>";
     $("roster").innerHTML = section === STAGES ? G.stages.map(x => face(x, " place", x.name)).join("") :
       G.characters.filter(x => x.section === section).map(x => face(x, section === G.characters[0].section ? "" : " place", x.name + ": " + x.anims + " animations, " + x.named + " named")).join("");
-    const on = $("roster").querySelector('[data-c="' + id + '"]'); on.classList.add("on"); reveal($("roster"), on);
-    S.section = section; $("app").hidden = section === STAGES; $("scene").hidden = section !== STAGES;
+    const on = $("roster").querySelector('[data-c="' + id + '"]'); if (on) { on.classList.add("on"); reveal($("roster"), on); }
+    S.section = section; $("roster").hidden = section === COMPARE; $("app").hidden = section === STAGES || section === COMPARE; $("scene").hidden = section !== STAGES; $("versus").hidden = section !== COMPARE;
   }
-  const home = (G, s) => "#" + G.id + "/" + (s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
+  const home = (G, s) => "#" + G.id + "/" + (s === COMPARE ? "compare" : s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
 
   let ticket = 0;
   async function go(hash) {
@@ -535,6 +627,22 @@ const SpriteViewer = (() => {
         if (query || S.section !== STAGES) S.sceneView = want.get("view") === "whole" ? "whole" : "screen";
         renderRoster(G, STAGES, pid); showPlace(+want.get("colours") || 0);
         history.replaceState(null, "", placeLink());
+        return;
+      }
+      if (c === "compare" && sections(games[gid]).includes(COMPARE)) {
+        const G = games[gid], want = new URLSearchParams(query || ""), able = G.characters.filter(x => x.performed), old = S.vs && S.vs.game === G && !query ? S.vs : null;
+        const sides = old ? old.sides : await Promise.all(["a", "b"].map(async (n, i) => {
+          const [id, move, version] = (want.get(n) || "").split("/"), known = able.find(x => x.id === id), ch = await person(G, (known || able[Math.min(i + 1, able.length - 1)]).id), up = want.get(n + "up");
+          return { ch, move: known ? move || "" : usable(ch)[0].id, run: Math.max(0, +version - 1 || 0), up: up === null ? null : Math.max(0, Math.min(200, +up || 0)) };
+        }));
+        if (mine !== ticket) return;
+        const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
+        if (S.game !== G) S.backdrop = S.back = null;
+        S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
+        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), tick: 0, wait: 0, playing: true, speed: 1 };
+        renderVersus();
+        const place = want.get("stage"); if (G.stages.some(p => p.id === place)) { if (place !== S.backdrop) backdrop(place); } else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
+        $("vstage").value = S.backdrop; history.replaceState(null, "", compareLink(S.vs));
         return;
       }
       const G = games[gid], cid = (G.characters.find(x => x.id === c) || G.characters[0]).id, key = gid + "/" + cid;
@@ -595,16 +703,32 @@ const SpriteViewer = (() => {
     on("timeline", "click", e => { const b = e.target.closest("[data-k]"); if (b) { setPlaying(false); setFrame(+b.dataset.k); remember(); } });
     on("pieces", "mouseover", e => { const r = e.target.closest("[data-p]"); if (r && S.hot !== +r.dataset.p) { S.hot = +r.dataset.p; draw(); } });
     on("pieces", "mouseleave", () => { S.hot = -1; draw(); });
+    const rest = (tick = S.vs.tick) => { const V = S.vs; V.playing = false; V.tick = Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, tick)); $("vplay").textContent = "Play"; drawVersus(); };
+    on("versus", "change", async e => {
+      const what = e.target.dataset.pick; if (!what) return;
+      const s = S.vs.sides[e.target.closest("[data-side]").dataset.side], v = e.target.value;
+      if (what === "ch") { try { const ch = await person(S.game, v); s.ch = ch; s.move = s.move && usable(ch)[0].id; s.run = 0; s.up = null; } catch (x) { return fail("This could not be shown: " + x.message); } }
+      else if (what === "move") { s.move = v; s.run = 0; s.up = null; } else if (what === "run") { s.run = +v; s.up = null; } else s.up = Math.max(0, Math.min(200, +v || 0));
+      S.vs.tick = 0; renderVersus();
+    });
+    on("vapart", "input", e => { S.vs.apart = +e.target.value; judge(); }); on("vlate", "input", e => { S.vs.late = +e.target.value; judge(); });
+    on("vswap", "click", () => { S.vs.sides.reverse(); S.vs.late = -S.vs.late; S.vs.tick = 0; renderVersus(); });
+    on("vplay", "click", () => { S.vs.playing = !S.vs.playing; $("vplay").textContent = S.vs.playing ? "Pause" : "Play"; });
+    on("vcontact", "click", () => rest(S.vs.r.tick)); on("vtick", "input", e => rest(+e.target.value));
+    on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", compareLink(S.vs)); });
     const copy = id => on(id, "click", async () => {
       if (S.anim) remember();
       try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }
       setTimeout(() => { $(id).textContent = "Copy link"; }, 1600);
     });
-    copy("copy"); copy("scenecopy");
-    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; S.section === STAGES ? drawPlace() : draw(); });
-    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.anim && (draw(), drawTravel()));
+    copy("copy"); copy("scenecopy"); copy("vcopy");
+    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : draw(); });
+    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
-      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName) || !S.anim) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+      const duel = S.section === COMPARE && S.vs && { " ": () => $("vplay").click(), ArrowLeft: () => rest(S.vs.tick - 1), ArrowRight: () => rest(S.vs.tick + 1) }[e.key];
+      if (duel) { e.preventDefault(); return duel(); }
+      if (!S.anim) return;
       const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };
       const tick = d => { stop(); S.tick = mod(S.tick + d, runEnd(theRun())); drawTravel(); };
       const act = { " ": () => S.onstage ? $("tplay").click() : setPlaying(!S.playing), ArrowLeft: () => S.onstage ? tick(-1) : step(-1), ArrowRight: () => S.onstage ? tick(1) : step(1), ArrowUp: () => S.onstage || near(-1), ArrowDown: () => S.onstage || near(1),

@@ -7,7 +7,10 @@ from tools import palette_anchors as pa
 class TestPaletteAnchors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        game_dir = palmod.find_palmod() / "palmod" / "Game"
+        try:
+            game_dir = palmod.find_palmod() / "palmod" / "Game"
+        except FileNotFoundError as e:
+            raise unittest.SkipTest("no PalMod here: %s" % e)
         cls.sfa3_entries = palmod.parse_def(game_dir / "SFA3_A_DEF.h")
         cls.vsav_entries = palmod.parse_def(game_dir / "VSAV_A_DEF.h")
 

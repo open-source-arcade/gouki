@@ -111,19 +111,19 @@ def character_doc(i):
     index["probes"] = probes
     shows = {f[3]: [f[0], f[2]] for a in anims for f in a["frames"]}
 
-    def runs(path):                                      # [x, y, sprite list or -1, box set, ticks]: equal ticks together
+    def runs(path):                                      # [x, y, sprite list or -1, box set, ticks, cannot be hit]: equal ticks together
         out = []
-        for x, y, addr in path:
-            now = [x, y] + (shows[addr] if addr is not None else [-1, 0])
-            if out and out[-1][:4] == now:
+        for x, y, addr, safe in path:
+            now = [x, y] + (shows[addr] if addr is not None else [-1, 0]), int(safe)
+            if out and (out[-1][:4], out[-1][5]) == now:
                 out[-1][4] += 1
             else:
-                out.append(now + [1])
+                out.append(now[0] + [1, now[1]])
         return out
     doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
            "moves": [{"id": m.id, "name": m.name, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
-                      "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "path": runs(p.path),
+                      "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "path": runs(p.path),
                                      "things": [[first, runs(path)] for first, path in p.things]} for p in m.performed]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
@@ -171,7 +171,8 @@ def write(game, jobs):
         for c, (cid, text, thumb) in zip(game.characters, ex.map(character_doc, range(len(game.characters)))):
             (out / (cid + ".js")).write_text("SpriteViewer.character(%s);\n" % text)
             roster.append({"id": cid, "name": c.name, "anims": len(c.anims), "named": sum(bool(a.names) for a in c.anims),
-                           "thumb": thumb, "identified": c.note is None, "section": c.section})
+                           "thumb": thumb, "identified": c.note is None, "section": c.section,
+                           "performed": sum(any(not p.touched and p.where in ("ground", "air") for p in m.performed) for m in c.moves)})
         for s, (sid, text, thumb) in zip(game.stages, ex.map(stage_doc, range(len(game.stages)))):
             (out / STAGE_DIR / (sid + ".js")).write_text("SpriteViewer.stage(%s);\n" % text)
             places.append({"id": sid, "name": s.name, "thumb": thumb})
@@ -204,7 +205,7 @@ def sabotage(game):
     m = next((m for m in c.moves if m.performed), None)
     if m:
         p = m.performed[0]
-        p.path.append((0, 0, 1))
+        p.path.append((0, 0, 1, False))
         missed += [] if verdict(game)[0] else ["a performance showing a frame that does not exist"]
         p.path.pop()
     if game.stages:

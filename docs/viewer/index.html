@@ -40,6 +40,41 @@
       </ol></section>
   </div>
 </div>
+<div class="main" id="versus" hidden>
+  <div class="head">
+    <div><h1 id="vtitle"></h1><div class="faint">Two recorded moves, played against each other box by box</div></div>
+    <button id="vcopy" class="btn">Copy link</button>
+  </div>
+  <div class="cards sides">
+    <section class="card" data-side="0"><h2>Left side</h2><div class="row controls"></div></section>
+    <section class="card" data-side="1"><h2>Right side</h2><div class="row controls"></div></section>
+  </div>
+  <div class="row controls">
+    <label>Distance <input id="vapart" type="range" min="30" max="320" aria-label="Distance apart"><output id="vapartnow"></output></label>
+    <label>Right side starts <input id="vlate" type="range" min="-60" max="60" aria-label="Right side starts later or earlier"><output id="vlatenow"></output></label>
+    <button id="vswap" class="btn">Swap sides</button>
+  </div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <section class="card travel">
+    <canvas id="vcanvas" aria-label="Both moves on a stage"></canvas>
+    <input id="vtick" type="range" min="0" value="0" aria-label="Tick">
+    <div class="row controls">
+      <button id="vplay" class="btn" title="Space">Pause</button>
+      <button id="vcontact" class="btn">Show contact</button>
+      <label>Speed <select id="vspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select></label>
+      <label>Stage <select id="vstage"></select></label>
+      <span id="vnow" class="faint"></span>
+    </div>
+  </section>
+  <section class="card"><h2>What this can and cannot tell</h2>
+    <ul class="plain">
+      <li>It stops at the first contact. What a hit or a block does to either side afterwards was not recorded.</li>
+      <li>Contact is an attack box touching a hurt box while the other side can be hit. It does not say whether the other side would have blocked.</li>
+      <li>Until its move starts, a side stands still. In a real match it would be entering the input, often crouching.</li>
+      <li>There are no walls. Distance is between the two characters' positions.</li>
+      <li>Moves used on a fallen opponent or out of a block are left out, because their timing includes a freeze.</li>
+    </ul></section>
+</div>
 <div class="app" id="app">
   <aside class="side">
     <input id="search" type="search" placeholder="Search name, number or address" aria-label="Search animations">
@@ -128,6 +163,7 @@
   </main>
 </div>
 <script src="gif.js"></script>
+<script src="compare.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

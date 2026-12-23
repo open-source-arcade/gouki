@@ -14,7 +14,7 @@ from cps2 import viewer  # noqa: E402
 from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import Anim, Box, Character, Frame, Game, Layer, Move, Palette, Piece, Stage, stages  # noqa: E402
 
-PAGE = ("index.html", "viewer.js", "gif.js", "viewer.css")
+PAGE = ("index.html", "viewer.js", "compare.js", "gif.js", "viewer.css")
 
 
 def forbidden():

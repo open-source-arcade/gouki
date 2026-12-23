@@ -83,9 +83,11 @@ class Performance:
     """one time a move was performed in the running game: where everything was on every tick, in the space above, from
     the ground below or at where the character was when it began. The page plays it on a stage."""
     label: str
-    path: list[tuple[int, int, int | None]]                      # (x, y, Frame.addr or None), one per tick
-    things: list[tuple[int, list[tuple[int, int, int | None]]]] = field(default_factory=list)   # (first tick, path): projectiles
+    path: list[tuple[int, int, int | None, bool]]                # (x, y, Frame.addr or None, cannot be hit), one per tick
+    things: list[tuple[int, list[tuple[int, int, int | None, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles
     facts: list[tuple[str, str]] = field(default_factory=list)
+    where: str = "ground"           # ground, air, guard or down
+    touched: bool = False           # it hit somebody: its times hold a freeze, so it is not compared with other moves
 
 
 @dataclass

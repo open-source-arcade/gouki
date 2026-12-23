@@ -177,7 +177,7 @@ def _performed(c, runs, m, plays):
         if r.move != m["id"] or (r.strength, r.where, r.close) in met:
             continue                                                   # two inputs can give the same performance
         met.add((r.strength, r.where, r.close))
-        at = lambda path: [(-x, -y - r.height, a if a in holds else None) for x, y, a, _ in path]    # stored sprites face left
+        at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe)) for x, y, a, _, safe in path]    # stored sprites face left
         facts, t = [], r.timing()
         if t:
             facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
@@ -192,7 +192,7 @@ def _performed(c, runs, m, plays):
             facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
         where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
         out.append(Performance("%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else ""),
-                               at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts))
+                               at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts, r.where, r.touched))
         for path in [r.path[:-1]] + [o.path for o in r.things]:
             shown = {p[2] for p in path}
             for rec in shown:

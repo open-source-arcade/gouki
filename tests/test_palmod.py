@@ -5,7 +5,10 @@ from cps2 import palmod
 class TestPalMod(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.game_dir = palmod.find_palmod() / "palmod" / "Game"
+        try:
+            cls.game_dir = palmod.find_palmod() / "palmod" / "Game"
+        except FileNotFoundError as e:
+            raise unittest.SkipTest("no PalMod here: %s" % e)
         cls.sfa3 = palmod.parse_def(cls.game_dir / "SFA3_A_DEF.h")
 
     def test_sfa3_entry_count_matches_palmods_own_figure(self):

@@ -19,7 +19,7 @@ class Thing:
     """a projectile (or other object) made during the move"""
     kind: str                       # "type.subtype", hexadecimal
     first: int                      # tick it is first there
-    path: list                      # [(dx, dy, record, attack box)], one per tick
+    path: list                      # [(dx, dy, record, attack box, why it cannot be hit)], one per tick
 
 
 @dataclass
@@ -51,8 +51,8 @@ def _ticks(text):
     out = []
     for part in text.split(","):
         what, _, n = part.partition("*")
-        x, y, record, box = what.split(":")
-        out += [(int(x), int(y), int(record, 16), int(box, 16))] * int(n or 1)
+        x, y, record, box, *safe = what.split(":")
+        out += [(int(x), int(y), int(record, 16), int(box, 16), "".join(safe))] * int(n or 1)
     return out
 
 

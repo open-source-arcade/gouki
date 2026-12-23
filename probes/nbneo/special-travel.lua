@@ -19,6 +19,8 @@
 -- WHIFFS: no hitstop, no victim, and a move that only goes on after a hit stops where it whiffs. `c=1` = P2 was touched
 -- all the same. `gap` = the smallest and largest distance seen: a wall shows as a gap that is not GAP.
 -- LEG LINE  leg <slug> <input> <button> <ground|air|guard|down (P2 knocked down first), -close = P2 in throw range and not protected> move=<id> str=<n> R=<press tick> S=<start> F=<free|-> land=<tick|-> h=<height it began at>
+--   then a fifth field on ticks the character cannot be hit, one letter per reason the collision pass refuses the defender
+--   [ROM 0x01805C..0x01809E]: i +0x147, h +0x134, e +0x11E, p +0x145, f the frame's own byte +0x0B (0x80..0xFE)
 --   then  p=<runs of dx:dy:record:box*ticks from S, dx positive = forward, dy positive = up, relative to S-1>
 --   and   o<slot>=<type>.<subtype>@<first tick from S>/<runs as p, relative to P1 at S-1>
 local vsav = require 'lua.game.vsav'
@@ -48,7 +50,8 @@ local function u8(b, o) return nb.mem.u8(W, b - BASE + o) end
 local function u16(b, o) return nb.mem.u16(W, b - BASE + o) end
 local function u32(b, o) return nb.mem.u32(W, b - BASE + o) end
 local function s16(b, o) local v = u16(b, o); return v >= 0x8000 and v - 0x10000 or v end
-local tr = Tour.new(1)
+local TR, TR2 = Tour.new(1), Tour.new(2)
+local tr = TR
 local START = 'p1 start'
 local P2_HP = assert(require('lua.run.phase-driver').slug('hp', 2))
 for _, C in ipairs(CASES) do if C.input == 'KKK' then C.motion = '2' end end   -- `btst #2,+0x123`: these need DOWN held (0x02E0C0, 0x031EC2, 0x0345C8)
@@ -66,7 +69,8 @@ local PRESS = { P = { { 'lp' }, { 'mp' }, { 'hp' }, { 'lp', 'mp' } }, K = { { 'l
   PP = { { 'lp', 'mp' } }, KK = { { 'lk', 'mk' } }, KKK = { { 'lk', 'mk', 'hk' } }, START = { { 'start' } }, [''] = { {} } }
 
 -- the input as a list of frames; its last entry is the press
-local function frames(C, btn)
+local function frames(C, btn, tr, start)
+  tr = tr or TR; local START = start or START
   local out, b = {}, {}
   for _, n in ipairs(btn) do b[#b + 1] = n == 'start' and START or tr.S[n] end
   local function put(keys, n) for _ = 1, n or 1 do out[#out + 1] = keys end end
@@ -103,6 +107,12 @@ end
 
 local KNOCK = { { '2', 'hk' }, { '6', 'hp' }, { '6', 'hk' } }      -- the sweep, else a throw
 local GROUND_F = {}
+local function shield(b, a)
+  local s = ''
+  for _, r in ipairs({ { 0x147, 'i' }, { 0x134, 'h' }, { 0x11E, 'e' }, { 0x145, 'p' } }) do if u8(b, r[1]) ~= 0 then s = s .. r[2] end end
+  local f = Rom.is_data_ptr(a) and Rom.u8(a + 0x0B) or 0
+  return f >= 0x80 and f ~= 0xFF and s .. 'f' or s
+end
 local function leg(C, btn, mode, close)
   local air, guard, ring = mode == 'air', mode == 'guard', C.kind == 'ring'
   local down = mode == 'down'
@@ -129,7 +139,7 @@ local function leg(C, btn, mode, close)
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
     local a, box = record(B1)
     local x = u16(B1, 0x10)
-    local s = { st = u8(B1, 5), sub = u8(B1, 6), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
+    local s = { v = shield(B1, a), st = u8(B1, 5), sub = u8(B1, 6), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
       air = u8(B1, 0x38), face = u8(B1, 0x0B), gap = u16(B2, 0x10) - x, hurt = u8(B2, 5) == 2, o = {} }
     for i = 0, SLOTS - 1 do
       local b = POOL + i * 0x100
@@ -199,7 +209,7 @@ local function leg(C, btn, mode, close)
   local ids = {}
   for k = S, last do
     local s = rows[k]
-    p[#p + 1] = ('%d:%d:%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.a, s.box)
+    p[#p + 1] = ('%d:%d:%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.a, s.box) .. (s.v ~= '' and ':' .. s.v or '')
     lo, hi = math.min(lo, s.gap), math.max(hi, s.gap); if s.hurt then touched = 1 end
     if k < last then ids[#ids + 1] = ('%d/%d'):format(s.id, s.str) end
   end
@@ -220,8 +230,65 @@ local function leg(C, btn, mode, close)
   say(table.concat(t, ' '))
 end
 
+-- MATCHUPS (PROBE_CLASH=1): P1 performs a move and P2, who is Morrigan in every vsavj_p1_* fixture, performs one of hers or stands still. One line each:
+--   clash <slug> <input A> <button A> <input B|-> <button B|-> d=<P2's x on the tick its move starts less P1's on the tick A starts> S=<tick A starts>,<tick B starts|->
+--     hit=<first tick P1 is hit or blocks|->,<the same for P2>      ticks as in the leg lines: tick 1 = the first tick of A's move
+-- The prediction made from the leg lines (docs/viewer/compare.js) is scored against these: tests/test_compare.py.
+local CLASH = os.getenv('PROBE_CLASH')
+local function clash(A, ab, B, bb, dist, delay)
+  for k in pairs(held) do nb.unhold(k); held[k] = nil end
+  nb.input.commit()
+  assert(nb.state.load(('fixtures/vsavj/vsavj_p1_%s.nbs'):format(A.slug)))
+  nb.mem.set_u8(W, SPEED_MENU - BASE, 0); nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
+  for _, b in ipairs({ B1, B2 }) do nb.mem.set_u8(W, b - BASE + PLAYER.METER_STOCKS, 3) end
+  step({}); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + dist)
+  for _ = 1, 7 do step({}) end
+  local rows, sa, sb, ha, hb, xa, xb = 0
+  local hook = nb.dbg.on_exec(TICK, function()
+    nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); rows = rows + 1
+    local function started(b) local s = u8(b, 6); return u8(b, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12) end
+    if not sa and started(B1) then sa, xa = rows, u16(B1, 0x10); if not B then xb = u16(B2, 0x10) end end
+    if not sb and started(B2) then sb, xb = rows, u16(B2, 0x10) end
+    if not ha and u8(B1, 5) == 2 then ha = rows end
+    if not hb and u8(B2, 5) == 2 then hb = rows end
+  end)
+  local la, lb = frames(A, ab, TR), B and frames(B, bb, TR2) or {}
+  local press = math.max(#la, #lb - delay) + 1                               -- the frame A presses on
+  local n, last = 0, press + 200
+  for f = 1, last do
+    local ka, kb = la[f - press + #la], lb[f - press - delay + #lb]
+    if f == press + 1 then ka = la[#la] end
+    if B and f == press + delay + 1 then kb = lb[#lb] end
+    step(cat(ka, kb)); n = n + 1
+    if (ha or hb) and f > math.max(ha or 0, hb or 0) + 3 then break end
+  end
+  nb.dbg.off_exec(hook)
+  if rows ~= n then error('NOT NORMAL SPEED ' .. A.slug) end
+  local function rel(k) return k and sa and tostring(k - sa + 1) or '-' end
+  say(('clash %s %s %s %s %s d=%s S=%s,%s hit=%s,%s'):format(A.slug, A.input:gsub(' ', '_'), #ab > 0 and table.concat(ab, '+') or '-', B and B.input:gsub(' ', '_') or '-',
+    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb)))
+end
+local function clashes()
+  local by, order, seed = {}, {}, 7
+  local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
+  for _, C in ipairs(CASES) do
+    local from = STANCES[C.slug .. ' ' .. C.input] or 'ground'
+    if (C.kind == 'motion' or C.kind == 'charge') and not C.down and from:find('ground', 1, true) and not from:find('close', 1, true) and PRESS[C.btn] and C.btn ~= 'START' then
+      if not by[C.slug] then by[C.slug] = {}; order[#order + 1] = C.slug end; local t = by[C.slug]
+      for i, b in ipairs(PRESS[C.btn]) do if i ~= 2 then t[#t + 1] = { C, b } end end
+    end
+  end
+  for _, slug in ipairs(order) do local list = by[slug]; seed = 7
+    if not ONLY or (',' .. ONLY .. ','):find(',' .. slug .. ',', 1, true) then
+      for _, m in ipairs(list) do for _, d in ipairs({ 60, 110, 170 }) do clash(m[1], m[2], nil, nil, d, 0) end end
+      for _ = 1, 40 do local a, b = list[rnd(#list)], by.morrigan[rnd(#by.morrigan)]; clash(a[1], a[2], b[1], b[2], 50 + 10 * rnd(14), rnd(31) - 16) end
+    end
+  end
+end
+
 nb.task(function()
   local ok, err = pcall(function()
+    if CLASH then clashes(); say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input
