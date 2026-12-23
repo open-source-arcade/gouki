@@ -306,7 +306,7 @@ const SpriteViewer = (() => {
     for (const [first, path] of r.made) { const p = path[S.tick + 1 - first]; if (p) put(p, 1, true); }
     $("tick").value = S.tick + 1;
     const away = -now[0];
-    $("tnow").textContent = "Tick " + (S.tick + 1) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length ? " (free again, the projectile goes on)" : "");
+    $("tnow").textContent = "Tick " + Math.min(S.tick + 1, runEnd(r)) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length && runEnd(r) > r.spots.length ? " (free again, the projectile goes on)" : "");
   }
 
   /* ---- saving pictures: the sprite alone, no boxes or grid, at the chosen zoom ---- */
