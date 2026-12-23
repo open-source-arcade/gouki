@@ -157,9 +157,19 @@ def _unlisted(t, rows, page, own_lines, extra, group):
     return out
 
 
+def _timing(a):
+    """(tick of the first attack frame, ticks from there to the last one, ticks after it) of one animation, or None."""
+    hits = [k for k, f in enumerate(a.frames) if f.attack]
+    if not hits:
+        return None
+    ticks = [f.ticks for f in a.frames]
+    return sum(ticks[:hits[0]]) + 1, sum(ticks[hits[0]:hits[-1] + 1]), sum(ticks[hits[-1] + 1:])
+
+
 def _moves(c, rows):
-    """give a character its special moves, and name the attack animations only one move plays."""
-    users, seen = {}, {}
+    """give a character its special moves, and name the animations only one move plays (two, for a projectile: ground and air
+    versions share it). A startup is given only when the move's first animation is known and has the attack in it."""
+    users, seen, by_id = {}, {}, {a.id: a for a in c.anims}
     for m in rows:
         if not m["name"]:
             continue
@@ -170,7 +180,14 @@ def _moves(c, rows):
         if m["stocks"] is not None:
             cost = lambda n: "%d stock%s" % (n, "" if n == 1 else "s") if n else "nothing"
             facts.append(("costs", cost(m["stocks"]) + (", ES version %s" % cost(m["es_stocks"]) if m["es_stocks"] else "")))
-        if m.get("unknown") or m.get("not_followed"):
+        starts = {}
+        for when, i in m["opens_with"].items():
+            t = _timing(by_id[i]) if i.startswith("attacks") else None
+            if t:
+                starts.setdefault(t[0], []).append(when)
+        if starts:
+            facts.append(("startup", ", ".join("%d%s" % (n, "" if len(w) == 4 else " (%s)" % ", ".join(w)) for n, w in starts.items()) + " ticks, counted from the frames"))
+        if m.get("unknown") or m.get("not_followed") or m.get("object_unknown"):
             facts.append(("incomplete", "at least one animation of this move depends on something its code does not decide"))
         plays = [("%s-%d" % (a["table"], a["index"]), ", ".join(a.get("strengths", []))) for a in m["anims"]]
         c.moves.append(Move(name, plays, facts))
@@ -178,9 +195,13 @@ def _moves(c, rows):
             users.setdefault(i, []).append(name + (" (%s)" % when if when else ""))
     for a in c.anims:
         who = users.get(a.id, [])
-        if len(who) == 1 and a.group == "attacks":
+        t = _timing(a) if a.group in ("attacks", "projectile") and not a.facts else None
+        if t:
+            a.facts += [("attack starts", "tick %d of this animation" % t[0]), ("attack lasts", "%d ticks, first to last attack frame%s" % (
+                t[1], "; the animation repeats" if a.end[0] == "loop" else "")), ("after it", "%d ticks" % t[2])]
+        if a.group == "attacks" and len(who) == 1 or a.group == "projectile" and 1 <= len(who) <= 2:
             rank = sum(n.level == "MEASURED" for n in a.names)
-            a.names = a.names[:rank] + [Name(who[0], "TRACED", "tools/vsav_special_anims.py")] + a.names[rank:]
+            a.names = a.names[:rank] + [Name(" / ".join(who) + (": projectile" if a.group == "projectile" else ""), "TRACED", "tools/vsav_special_anims.py")] + a.names[rank:]
 
 
 def load(pack) -> Game:
@@ -211,9 +232,10 @@ def load(pack) -> Game:
         return [Palette(b, body_label, {n: rom_palette_hex(t.rom, at + 0x80 * i + 0x20 * n) for n in range(span)})
                 for i, b in enumerate(names)]
 
-    chars = []
-    for name, c in known.items():
-        keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"}
+    chars, specials = [], read("special-anims.json")["characters"]
+    for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
+        keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"} | {
+            a["index"] for m in specials[name]["moves"] for a in m["anims"] if a["table"] == "projectile"}
         palettes = colour_sets(home, c["char_id"], BUTTONS)
         for p in pals:                                        # one line, worn by the whole character
             if p["owner"] == name and p["kind"] == "effect-on-character":
@@ -221,7 +243,6 @@ def load(pack) -> Game:
                 palettes.append(Palette(p["palmod_name"], effect_label, {n: one for n in range(span)}))
         chars.append(Character(name, _anims(home, c["char_id"], keep, name_known), palettes, "index-0"))
     ids = {n: c["char_id"] for n, c in known.items()}
-    specials = read("special-anims.json")["characters"]
     kept = {n: {a.index for a in c.anims if a.group == "projectile"} for n, c in zip(known, chars)}
     shared_at = pack.get("viewer.shared_lines")
     ports = read("anims-vsavjx-ports.json")["characters"]

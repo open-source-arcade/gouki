@@ -14,7 +14,7 @@ from cps2 import viewer  # noqa: E402
 from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import Anim, Box, Character, Frame, Game, Layer, Move, Palette, Piece, Stage, stages  # noqa: E402
 
-PAGE = ("index.html", "viewer.js", "viewer.css")
+PAGE = ("index.html", "viewer.js", "gif.js", "viewer.css")
 
 
 def forbidden():
@@ -161,6 +161,25 @@ class TestRom(unittest.TestCase):
             self.skipTest("no SFA3 ROM here: %s" % e)
         line = stages.lines(p, "colours", "scroll1", 0)[2]
         self.assertEqual((line[3:6], line[45:48]), ("887", "A97"))      # index 1, index 15; one word late, index 1 was 000
+
+    def test_startup_counted_from_the_frames_is_the_known_one(self):
+        """the opening animation's first attack tick against numbers the community wiki gives (a source of its own)."""
+        from cps2.viewer import vsav
+        t = self.tables("vsav")
+        doc = json.loads((ROOT / "games/vsav/special-anims.json").read_text())["characters"]
+        known = {("Demitri", "Demon Cradle"): 5, ("Demitri", "Pursuit"): 37, ("Gallon", "Climb Razor"): 5, ("Gallon", "3-Beast Cannon"): 14,
+                 ("Lei-Lei", "Pursuit"): 29, ("Sasquatch", "Pursuit"): 17, ("Jedah", "Guard Cancel"): 13, ("Anakaris", "Cobra Blow"): 10}
+        for (who, move), startup in known.items():
+            c = doc[who]
+            first = next(m for m in c["moves"] if m["name"] == move)["opens_with"]["light"]
+            a = next(a for a in vsav._anims(t, c["char_id"], set(), lambda a: ([], [])) if a.id == first)
+            self.assertEqual(vsav._timing(a)[0], startup, (who, move))
+
+    def test_a_light_medium_heavy_and_es_fireball(self):
+        """phobos's LP_ / MP_ / HP_ / ES_ labels on projectile animations 0..3 (move-index.lua), which the trace never reads."""
+        doc = json.loads((ROOT / "games/vsav/special-anims.json").read_text())["characters"]["Demitri"]["moves"]
+        got = {a["index"]: a.get("strengths") for a in doc[0]["anims"] if a["table"] == "projectile" and a["index"] < 4}
+        self.assertEqual(got, {0: ["light"], 1: ["medium"], 2: ["heavy"], 3: ["ES"]})
 
     def test_normals_are_in_one_order(self):
         """[viewer].normals names an index only as the pad measurement does, on every character it covers."""

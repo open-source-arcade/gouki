@@ -20,8 +20,12 @@ else is not (the spare byte +0x0A is, once the same pass has written it and unti
 undecided branch goes both ways and a jump table read with an unknown index goes to every entry (a
 table ends where its first target begins). d0 at a loader is then a number, or not known.
 NOT KNOWN IS NOT NONE. A load whose number depends on something else (facing, a counter) is listed under `unknown`.
-Only the character's own code (0x02D000-0x055000) is followed: what a shared routine loads, what the opponent plays
-and what a projectile object plays are not here, so a move may have more animations than its list.
+Only the character's own code (0x02D000-0x055000) is followed: what a shared routine loads and what the opponent plays
+are not here, so a move may have more animations than its list.
+PROJECTILES. A move takes an object (0x016F8E, a4) and writes its type +0x02, subtype +0x03 and strength +0x9A; the
+object's routine is 0x054484 + 4 * type (opcode view) and loads by number through 0x05459A, from the table of the
+character in +0x9C. The same trace follows it, and the objects it creates. `object_unknown` = a load not decided there.
+OPENS WITH = the one animation loaded while the phase is still 0, by strength; absent when there is not exactly one.
 TESTS (--check)
   * 42 of phobos's hand labels on Demitri's attack table name one of his moves: every one the trace reaches must be
     reached from that move and no other (LABELS below), and at least MIN_LABELS must be reached.
@@ -34,6 +38,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -45,11 +50,26 @@ from tools.meter_costs import handler_code  # noqa: E402
 GAME = ROOT / "games" / "vsav"
 OUT, NAMES, COSTS, HAND = GAME / "special-anims.json", GAME / "sources" / "special-move-names.json", GAME / "meter-costs.json", GAME / "sources" / "anim-labels.json"
 ROUTINES = 0x0BD1FA                      # [ROM] 32 pointers, by char id
-LOADERS = {0x027EB8: "attacks", 0x027E86: "attacks", 0x027EC8: "index", 0x027EC0: "hurt"}
-OWN = range(0x02D000, 0x055000)          # the characters' own code
+OBJECT_ROUTINES = 0x054484               # [ROM] opcode view: 32-bit pointers by object type (+0x02), read at 0x054470
+NEW_OBJECT = 0x016F8E                    # [ROM] takes a free object from the projectile pool; a4 = the object
 STRENGTH, MOVE_ID, CHAR_ID = "m258", "m262", "m898"
-FIXED = (STRENGTH, MOVE_ID, CHAR_ID)
-SPARE = "m10"                            # +0x0A: moves park a number here between two instructions
+TYPE, SUBTYPE, OBJ_STRENGTH, OBJ_CHAR = "m2", "m3", "m154", "m156"      # the same facts inside an object
+
+
+class Program(NamedTuple):
+    """one kind of code to follow."""
+    own: range                           # the code that is followed; anything else is a shared routine
+    loaders: dict                        # routine -> the animation table that d0 is a number in
+    fixed: tuple                         # object bytes whose value is given and stays
+    spare: tuple                         # bytes the code parks a number in: known once the same pass has written it
+
+
+MOVES = Program(range(0x02D000, 0x055000), {0x027EB8: "attacks", 0x027E86: "attacks", 0x027EC8: "index", 0x027EC0: "hurt",
+                                                     0x027ECE: None, 0x027EE8: None, 0x015092: None},     # None = by address, no number
+                (STRENGTH, MOVE_ID, CHAR_ID), ("m10",))
+PHASE = "m7"                             # +0x07: 0 on the first tick of a move
+OPENING = MOVES._replace(fixed=MOVES.fixed + (PHASE,))
+OBJECTS = Program(range(0x054776, 0x060000), {0x05459A: "projectile", 0x0545BE: None}, (TYPE, SUBTYPE, OBJ_STRENGTH, OBJ_CHAR), ())
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
 MORE = {"Oboro Bishamon": (0x18, "Bishamon"), "Dark Gallon": (0x12, "Gallon")}     # hidden characters: whose names they use
 SIZE, BUDGET, DEPTH, REPEATS = {"b": 1, "w": 2, "l": 4}, 60000, 5, 200
@@ -79,6 +99,7 @@ def s16(v):
 
 class Tracer:
     def __init__(self, pack):
+        self.done = {}
         self.code, self.ops, self.data = Code(pack), image.load(pack, "opcode"), image.load(pack, "data")
 
     def word(self, a):
@@ -107,25 +128,54 @@ class Tracer:
                 return [2 * k for k in range(len(self.entries(int(m[1], 16), int(m[1], 16))))]
         raise SystemExit("char id 0x%02X: 0x%06X is not a switch on the move id" % (cid, self.routine(cid)))
 
-    def trace(self, cid, move, strength):
-        """-> ({(table, number)}, {loader call with an unknown number}, {indirect jump not followed})"""
-        loads, unknown, lost, seen, visits = set(), set(), set(), set(), Counter()
-        work = [(self.routine(cid), {STRENGTH: strength, MOVE_ID: move, CHAR_ID: cid}, ())]
+    def move(self, cid, move, strength):
+        return self.trace(MOVES, self.routine(cid), {STRENGTH: strength, MOVE_ID: move, CHAR_ID: cid})
+
+    def opening(self, cid, move, strength):
+        """the one animation the move's first tick loads, or None: none, several, or not known"""
+        loads, unknown, lost, _ = self.trace(OPENING, self.routine(cid), {STRENGTH: strength, MOVE_ID: move, CHAR_ID: cid, PHASE: 0})
+        return next(iter(loads)) if len(loads) == 1 and not unknown and not lost else None
+
+    def object(self, cid, kind, sub, strength):
+        """what an object plays; a subtype or strength of None is not known"""
+        at = int.from_bytes(self.ops[OBJECT_ROUTINES + 4 * kind:][:4], "big")
+        if at not in OBJECTS.own:
+            return set(), set(), {at}, set()
+        return self.trace(OBJECTS, at, {k: v for k, v in ((TYPE, kind), (SUBTYPE, sub), (OBJ_STRENGTH, strength), (OBJ_CHAR, cid)) if v is not None})
+
+    def trace(self, prog, entry, given):
+        """-> ({(table, number)}, {loader call with an unknown number}, {indirect jump not followed},
+        {(type, subtype, strength) of an object it creates})"""
+        key = (prog.own, entry, tuple(given.items()))
+        if key not in self.done:
+            self.done[key] = self._trace(prog, entry, given)
+        return self.done[key]
+
+    def _trace(self, prog, entry, given):
+        LOADERS, OWN = prog.loaders, prog.own
+        loads, unknown, lost, made, seen, visits = set(), set(), set(), set(), set(), Counter()
+        work = [(entry, dict(given), ())]
+
+        def finish(st):                                              # the new object is complete: note it
+            if "o2" in st:
+                made.add((st["o2"], st.get("o3"), st.get("o154")))
         while work:
             a, st, stack = work.pop()
             st = dict(st)
             while a is not None:
                 visits[a, stack] += 1
                 if visits[a, stack] > REPEATS:                       # an open-ended loop: its registers can be anything
-                    st = {k: v for k, v in st.items() if k in FIXED}
+                    st = {k: v for k, v in st.items() if k in prog.fixed or k[0] == "o"}
                 key = (a, frozenset(st.items()), stack)
                 if key in seen:
                     break
                 seen.add(key)
                 if len(seen) > BUDGET:
-                    raise SystemExit("char id 0x%02X move 0x%02X: more than %d steps" % (cid, move, BUDGET))
+                    raise SystemExit("0x%06X with %r: more than %d steps" % (entry, given, BUDGET))
                 i, nxt = self.code.get(a)
                 m, o = i.mnemonic, i.operands or ""
+                if m in ("rts", "rte", "jmp"):
+                    finish(st)
                 if m in ("rts", "rte"):
                     a, stack = (stack[-1], stack[:-1]) if stack else (None, ())
                 elif m in ("jsr", "jmp") or m.startswith(("bsr", "bra")):
@@ -134,14 +184,17 @@ class Tracer:
                     if HEX.fullmatch(o):
                         t = int(o, 16)
                         if t in LOADERS:
-                            if "d0" in st:
+                            if "d0" in st and LOADERS[t]:
                                 loads.add((LOADERS[t], st["d0"] & 0xFF))
                             else:
                                 unknown.add(a)
                         if t in LOADERS or t not in OWN or (call and len(stack) >= DEPTH):      # not followed: registers are lost
                             if t in OWN and t not in LOADERS:
                                 lost.add(a)
-                            st = {k: v for k, v in st.items() if k in FIXED}
+                            st = {k: v for k, v in st.items() if k in prog.fixed or k[0] == "o"}
+                            if t == NEW_OBJECT:
+                                finish(st)
+                                st = {**{k: v for k, v in st.items() if k[0] != "o"}, "object": 1}
                             a, stack = (nxt, stack) if call else (stack[-1], stack[:-1]) if stack else (None, ())
                             continue
                     elif via and via[2] in st:
@@ -169,16 +222,16 @@ class Tracer:
                         work.append((t, dict(st), stack))
                     a = t if go else nxt
                 else:
-                    more = self.step(m, split(o), st, nxt)
+                    more = self.step(prog, m, split(o), st, nxt)
                     if more is None:
                         a = nxt
                     else:                                            # a jump table with an unknown index
                         targets, back = more
                         work += [(t, st, stack + back) for t in targets]
                         a = None
-        return loads, unknown, lost
+        return loads, unknown, lost, made
 
-    def step(self, m, ops, st, nxt):
+    def step(self, prog, m, ops, st, nxt):
         """run one instruction on what is known. -> None, or (targets, return address) when it reads a jump table."""
         base, size = (m[:-1], SIZE[m[-1]]) if m[-1] in SIZE and m not in ("sub", "swab") else (m, 2)
         mask = (1 << 8 * size) - 1
@@ -215,12 +268,27 @@ class Tracer:
             return None
         if base not in ("movea", "lea"):
             st.pop("flags", None)
+        if reg and reg[1] == "a4" and base in ("movea", "lea"):           # a4 is something else now
+            for k in [k for k in st if k[0] == "o"]:
+                del st[k]
+        new = re.fullmatch(r"%a4@(?:\((\d+)\))?", dst)
+        if new and "object" in st and base in ("move", "clr", "st", "sf"):   # a byte of the object being made
+            v = {"clr": 0, "sf": 0, "st": 0xFF}.get(base)
+            v = value(ops[0]) if v is None else v
+            for k in range(size if base not in ("st", "sf") else 1):
+                at = "o%d" % (int(new[1] or 0) + k)
+                st.pop(at, None)
+                if v is not None and at in ("o2", "o3", "o154"):
+                    st[at] = v >> 8 * (size - 1 - k) & 0xFF if base not in ("st", "sf") else v
+            return None
         name = reg[1] if reg else "m" + mem[1] if mem else None
         if name is None:
             return None
-        if name[0] == "m" and size > 1 and int(name[1:]) <= 10 < int(name[1:]) + size:
-            st.pop(SPARE, None)
-        if name[0] == "m" and name not in FIXED + (SPARE,) or name == SPARE and size > 1:
+        if name[0] == "m" and size > 1:
+            for k in prog.spare:
+                if int(name[1:]) <= int(k[1:]) < int(name[1:]) + size:
+                    st.pop(k, None)
+        if name[0] == "m" and (name not in prog.fixed + prog.spare or name in prog.spare and size > 1):
             return None
         x, whole = None, base == "moveq"
         jump = re.fullmatch(r"%pc@\((0x[0-9a-f]+),%d\d:w\)", ops[0])
@@ -286,13 +354,24 @@ def generate(shift=0):
         problems += ["%s: a handler writes move id 0x%02X, which has no routine" % (char, i) for i in ids.get(char, {}) if i not in have]
         moves = []
         for i in have:
-            loads, unknown, lost = {}, set(), set()
+            loads, unknown, lost, ounknown, olost = {}, set(), set(), set(), set()
             for s in STRENGTHS:
-                got, u, x = t.trace(cid, (i + shift) % (2 * len(have)), s)
-                unknown |= u
-                lost |= x
+                got, u, x, made = t.move(cid, (i + shift) % (2 * len(have)), s)
+                got, unknown, lost = set(got), unknown | u, lost | x
+                todo, met = list(made), set()
+                while todo:                                          # what it creates, and what that creates
+                    o = todo.pop()
+                    if o in met:
+                        continue
+                    met.add(o)
+                    g, u, x, more = t.object(cid, *o)
+                    got |= g
+                    ounknown |= {(o[0], a) for a in u}
+                    olost |= {(o[0], a) for a in x}
+                    todo += more
                 for k in got:
                     loads.setdefault(k, []).append(STRENGTHS[s])
+            opens = {STRENGTHS[s]: "%s-%d" % o for s in STRENGTHS for o in [t.opening(cid, (i + shift) % (2 * len(have)), s)] if o}
             by = ids[like].get(i, [])
             theirs = names[like].get("%02X" % i)
             alone = [r for r in by if sum(r in v for v in ids[like].values()) == 1 and r["move"] and not (theirs and " / " in r["move"])]
@@ -300,8 +379,10 @@ def generate(shift=0):
             moves.append({"id": i, "name": name and name.replace("~~", ""), "input": " / ".join(dict.fromkeys(r["input"] for r in by if not r["input"].startswith("("))) or None,
                           "stocks": by[0]["cost_stocks"] if by else None, "es_stocks": by[0]["es_cost_stocks"] if by else None,
                           "anims": [{"table": g, "index": n, **({} if len(v) == 4 else {"strengths": v})} for (g, n), v in sorted(loads.items())],
+                          "opens_with": opens,
                           **({"unknown": ["0x%06X" % a for a in sorted(unknown)]} if unknown else {}),
-                          **({"not_followed": ["0x%06X" % a for a in sorted(lost)]} if lost else {})})
+                          **({"not_followed": ["0x%06X" % a for a in sorted(lost)]} if lost else {}),
+                          **({"object_unknown": ["type 0x%02X at 0x%06X" % a for a in sorted(ounknown | olost)]} if ounknown | olost else {})})
         out[char] = {"char_id": cid, "routine": "0x%06X" % t.routine(cid), "moves": moves}
     return {"_generator": "tools/vsav_special_anims.py", "evidence": "ROM: followed through each move's own code; `unknown` = a load whose number is not decided there",
             "characters": out}, problems

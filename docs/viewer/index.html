@@ -76,6 +76,12 @@
       <button id="grid" class="btn on" title="G">Grid</button>
       <button id="outline" class="btn" title="P">Pieces</button>
     </div>
+    <div class="row controls">
+      <span class="faint">Save</span>
+      <button id="savepng" class="btn">This frame as PNG</button>
+      <button id="savegif" class="btn">Animation as GIF</button>
+      <span id="savenote" class="faint" role="status"></span>
+    </div>
     <div class="row controls" id="boxes">
       <span class="faint">Boxes</span>
       <button class="btn on" data-role="hurt"><i class="dot hurt"></i>Hurt</button>
@@ -103,6 +109,7 @@
     </div>
   </main>
 </div>
+<script src="gif.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

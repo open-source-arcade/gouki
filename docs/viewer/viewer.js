@@ -225,6 +225,49 @@ const SpriteViewer = (() => {
     if (e.left < b.left) box.scrollLeft -= b.left - e.left + 20; else if (e.right > b.right) box.scrollLeft += e.right - b.right + 20;
   }
 
+  /* ---- saving pictures: the sprite alone, no boxes or grid, at the chosen zoom ---- */
+  function cropped(frames) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const f of frames) for (const p of S.ch.lists[f[0]].p) {
+      const x = placeX(p, S.flip); x0 = Math.min(x0, x); y0 = Math.min(y0, p[4]); x1 = Math.max(x1, x + p[1] * TILE); y1 = Math.max(y1, p[4] + p[2] * TILE);
+    }
+    return x1 > x0 ? [x0, y0, x1, y1] : null;
+  }
+  function pngOf(k) {
+    const f = S.anim.frames[k], b = f && cropped([f]); if (!b) return null;
+    const pic = paint(S.ch, S.ch.lists[f[0]], colours(S.ch, S.pal), b, S.flip).cv, z = S.zoom || 3, cv = document.createElement("canvas"), cx = cv.getContext("2d");
+    cv.width = pic.width * z; cv.height = pic.height * z; cx.imageSmoothingEnabled = false; cx.drawImage(pic, 0, 0, cv.width, cv.height);
+    return cv;
+  }
+  function gifOf(a) {
+    const b = cropped(a.frames); if (!b) return null;
+    const pal = colours(S.ch, S.pal), z = S.zoom || 3, w = b[2] - b[0], h = b[3] - b[1], seen = new Map(), list = [], frames = [];
+    let due = 0, spent = 0;
+    for (const f of a.frames) {
+      const d = new Uint32Array(paint(S.ch, S.ch.lists[f[0]], pal, b, S.flip).cv.getContext("2d").getImageData(0, 0, w, h).data.buffer), px = new Uint8Array(w * h * z * z);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = d[y * w + x]; if (!v) continue;
+        if (!seen.has(v)) { list.push([v & 255, v >> 8 & 255, v >> 16 & 255]); if (list.length > 255) throw new Error("more than 255 colours"); seen.set(v, list.length); }
+        for (let r = 0; r < z; r++) px.fill(seen.get(v), ((y * z + r) * w + x) * z, ((y * z + r) * w + x + 1) * z);
+      }
+      due += f[4] ? 100 : 100 * f[1] / S.game.tickHz;                       /* a held frame shows for a second */
+      const delay = Math.max(2, Math.round(due - spent)); spent += delay;    /* browsers slow down anything under 2 */
+      frames.push({ pixels: px, delay });
+    }
+    return gifBytes({ width: w * z, height: h * z, colours: list, frames });
+  }
+  async function save(kind) {
+    const say = t => { $("savenote").textContent = t; };
+    try {
+      const png = kind === "png" ? pngOf(S.k) : null, gif = kind === "gif" ? gifOf(S.anim) : null;
+      if (!png && !gif) return say("There is no picture to save here.");
+      const blob = png ? await new Promise(r => png.toBlob(r, "image/png")) : new Blob([gif], { type: "image/gif" });
+      const a = document.createElement("a"), url = URL.createObjectURL(blob);
+      a.href = url; a.download = [S.game.id, S.ch.id, S.anim.id, ...(png ? [S.k + 1] : [])].join("-") + "." + kind; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000); say("Saved " + a.download);
+    } catch (e) { say("This could not be saved: " + e.message); }
+  }
+
   /* ---- list ---- */
   const nameOf = a => a.names.length ? a.names[0][0] : null;
   const attacks = a => a.frames.some(f => f[5]);
@@ -427,6 +470,7 @@ const SpriteViewer = (() => {
     on("speed", "change", e => { S.speed = +e.target.value; }); on("zoom", "change", e => { S.zoom = +e.target.value; draw(); });
     on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); remember(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); } });
+    on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
     on("move", "change", e => pickMove(e.target.value));
     on("search", "input", e => { S.q = e.target.value; renderList(); });
     const pick = f => { S.filter = f; document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === f)); if (S.ch) renderList(); };
