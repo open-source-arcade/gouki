@@ -310,6 +310,7 @@ palettes   = 0x38C198   # colour sets of 0x80 bytes, in button order; the tile i
 [viewer]
 adapter       = "vsav"
 tick_hz       = 59.63   # one tick per screen refresh; the game's turbo setting runs extra ticks, which is not shown
+floor         = 200     # [MEASURED] screen row of a standing character's position: sprite list against ROM pieces, Demitri, Morrigan, Bishamon
 palette_lines = 4       # [ROM][MEASURED] a colour set is 0x80 bytes = 4 lines; pieces pick one (tools/piece_attr_check.py)
 groups        = [["index", "Main table"], ["attacks", "Attacks"], ["hurt", "Getting hit"], ["throw", "Throws"], ["projectile", "Projectiles"],
                  ["anita", "Anita"], ["anita-aura", "Anita with an aura (colours guessed)"], ["cecil", "Cecil"], ["effects", "Effects"], ["effects-2", "More effects"],

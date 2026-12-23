@@ -92,6 +92,20 @@
       <label>Colours <select id="palette"></select></label>
       <div id="swatches" class="swatches"></div>
     </div>
+    <section class="card travel" id="travel" hidden>
+      <h2>On a stage</h2>
+      <div class="row controls">
+        <button id="tplay" class="btn">Play</button>
+        <label>Version <select id="trun"></select></label>
+        <label>Stage <select id="tstage"></select></label>
+        <button id="tpath" class="btn on">Path</button>
+        <button id="tposes" class="btn">Every pose</button>
+      </div>
+      <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
+      <input id="tick" type="range" min="1" value="1" aria-label="Tick">
+      <div id="tnow" class="faint"></div>
+      <div id="tfacts"></div>
+    </section>
     <div class="cards">
       <section class="card"><h2>Animation</h2><div id="about"></div></section>
       <section class="card"><h2>Frame</h2><div id="frame"></div></section>

@@ -22,7 +22,7 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
-from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Move, Name, Palette, Piece, slug, stages
+from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, slug, stages, vsav_travel
 from cps2.viewer.vsav_rom import Tables
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
@@ -166,7 +166,45 @@ def _timing(a):
     return sum(ticks[:hits[0]]) + 1, sum(ticks[hits[0]:hits[-1] + 1]), sum(ticks[hits[-1] + 1:])
 
 
-def _moves(c, rows):
+def _performed(c, runs, m, plays):
+    """what the running game showed for move row `m` -> (performances, animations seen that `plays` lacks as {id: strengths})."""
+    holds = {}
+    for a in c.anims:
+        for k, f in enumerate(a.frames):
+            holds.setdefault(f.addr, []).append((a, k))
+    known, out, extra, met = dict(plays), [], {}, set()
+    for r in runs:
+        if r.move != m["id"] or (r.strength, r.where, r.close) in met:
+            continue                                                   # two inputs can give the same performance
+        met.add((r.strength, r.where, r.close))
+        at = lambda path: [(-x, -y - r.height, a if a in holds else None) for x, y, a, _ in path]    # stored sprites face left
+        facts, t = [], r.timing()
+        if t:
+            facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
+        else:
+            first = min((o.first + k for o in r.things for k, p in enumerate(o.path) if p[3]), default=None)
+            if first:
+                facts.append(("startup", "%d ticks, until its projectile can hit" % first))
+        far = max((p[0] for p in r.path), key=abs)
+        facts += [("free after", "%d ticks" % (r.length - 1) if r.length else "not within the recording"),
+                  ("travel", "%d pixels %s, at most %d pixels off the ground" % (abs(far), "back" if far < 0 else "forward", max(0, r.height + max(p[1] for p in r.path))))]
+        if r.touched:
+            facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
+        where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block"}[r.where]
+        out.append(Performance("%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else ""),
+                               at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts))
+        for path in [r.path[:-1]] + [o.path for o in r.things]:
+            shown = {p[2] for p in path}
+            for rec in shown:
+                of = {a.id for a, _ in holds.get(rec, [])}
+                if of and not any(r.strength in (known[i] or r.strength) for i in of if i in known):
+                    whole = {a.id for a, _ in holds[rec] if a.frames[0].addr in shown}     # it was entered at its start
+                    if len(of) == 1 or len(whole) == 1:
+                        extra.setdefault(next(iter(of if len(of) == 1 else whole)), set()).add(r.strength)
+    return out, extra
+
+
+def _moves(c, rows, runs=()):
     """give a character its special moves, and name the animations only one move plays (two, for a projectile: ground and air
     versions share it). A startup is given only when the move's first animation is known and has the attack in it."""
     users, seen, by_id = {}, {}, {a.id: a for a in c.anims}
@@ -190,7 +228,15 @@ def _moves(c, rows):
         if m.get("unknown") or m.get("not_followed") or m.get("object_unknown"):
             facts.append(("incomplete", "at least one animation of this move depends on something its code does not decide"))
         plays = [("%s-%d" % (a["table"], a["index"]), ", ".join(a.get("strengths", []))) for a in m["anims"]]
-        c.moves.append(Move(name, plays, facts))
+        performed, extra = _performed(c, runs, m, plays)
+        order = ("light", "medium", "heavy", "ES")
+        for i, s in sorted(extra.items(), key=lambda x: (x[0].split("-")[0], int(x[0].split("-")[-1]))):
+            old = next((w for j, w in plays if j == i), None)
+            s |= set(old.split(", ")) if old else set()
+            plays = [p for p in plays if p[0] != i] + [(i, "" if len(s) == 4 else ", ".join(x for x in order if x in s))]
+        if extra:
+            facts.append(("seen in play", "%d of these animations %s found by performing the move, not in its code" % (len(extra), "was" if len(extra) == 1 else "were")))
+        c.moves.append(Move(name, plays, facts, performed))
         for i, when in plays:
             users.setdefault(i, []).append(name + (" (%s)" % when if when else ""))
     for a in c.anims:
@@ -232,7 +278,7 @@ def load(pack) -> Game:
         return [Palette(b, body_label, {n: rom_palette_hex(t.rom, at + 0x80 * i + 0x20 * n) for n in range(span)})
                 for i, b in enumerate(names)]
 
-    chars, specials = [], read("special-anims.json")["characters"]
+    chars, specials, runs = [], read("special-anims.json")["characters"], vsav_travel.load()[0]
     for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
         keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"} | {
             a["index"] for m in specials[name]["moves"] for a in m["anims"] if a["table"] == "projectile"}
@@ -268,7 +314,7 @@ def load(pack) -> Game:
             source += " %d effect animations are left out: another format, or colours not known." % left if left else ""
         chars.append(Character(m["name"], anims, sets, "index-0", source=source, pixels=pixels))
     for c in chars:
-        _moves(c, specials[c.name]["moves"] if c.name in specials else [])
+        _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")])
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}
@@ -287,4 +333,4 @@ def load(pack) -> Game:
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack))
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"))

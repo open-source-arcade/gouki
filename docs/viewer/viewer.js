@@ -9,7 +9,8 @@ const SpriteViewer = (() => {
   const games = {}, chars = {}, places = {}, waiting = {};
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
-    section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {} };
+    section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
+    run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -71,6 +72,9 @@ const SpriteViewer = (() => {
     return out;
   }
 
+  /* sprites already painted, forgotten when the character, colours or direction change */
+  S.pics = { key: "", kept: new Map(), get(list, make) { const key = [S.ch.id, S.pal, S.flip].join(); if (key !== this.key) { this.key = key; this.kept.clear(); } if (!this.kept.has(list)) this.kept.set(list, make()); return this.kept.get(list); } };
+
   /* ---- geometry ---- */
   const placeX = (p, flip) => flip ? -p[3] - p[1] * TILE : p[3];
   function bounds(c, a) {
@@ -110,11 +114,11 @@ const SpriteViewer = (() => {
   }
 
   /* ---- stages: whole backgrounds ---- */
-  function layerPicture(y, pal) {
+  function layerPicture(y, pal, place = S.place) {
     if (y.pic[pal]) return y.pic[pal];
     const T = y.tile, W = y.cols * T, cv = document.createElement("canvas");
     cv.width = W; cv.height = y.rows * T;
-    const cx = cv.getContext("2d"), img = cx.createImageData(W, cv.height), d = img.data, lines = S.place.palettes[pal].lines[y.id].map(rgbLine);
+    const cx = cv.getContext("2d"), img = cx.createImageData(W, cv.height), d = img.data, lines = place.palettes[pal].lines[y.id].map(rgbLine);
     y.cells.forEach((c, n) => {
       if (c < 0) return;
       const slot = c >> 7, mx = c >> 5 & FLIP_X, my = c >> 5 & FLIP_Y, rgb = lines[c & 31];
@@ -223,6 +227,86 @@ const SpriteViewer = (() => {
     const b = box.getBoundingClientRect(), e = el.getBoundingClientRect();
     if (e.top < b.top) box.scrollTop -= b.top - e.top + 40; else if (e.bottom > b.bottom) box.scrollTop += e.bottom - b.bottom + 40;
     if (e.left < b.left) box.scrollLeft -= b.left - e.left + 20; else if (e.right > b.right) box.scrollLeft += e.right - b.right + 20;
+  }
+
+  /* ---- a move as it was performed, on a stage. The recording gives a position and a frame for every tick ---- */
+  const theRun = () => { const m = S.ch && theMove(); return m && m.performed[S.run] || null; };
+  const lengthOf = path => path.reduce((n, p) => n + p[4], 0);
+  const spots = path => path.flatMap(p => Array(p[4]).fill(p));
+  function runEnd(r) { return Math.max(lengthOf(r.path), ...r.things.map(t => t[0] - 1 + lengthOf(t[1]))); }
+  function renderTravel() {
+    const m = theMove(), has = !!(m && m.performed.length);
+    $("travel").hidden = !has; if (!has) return;
+    if (S.run >= m.performed.length) S.run = 0;
+    const r = theRun();
+    if (S.backdrop === null) backdrop(S.game.stages.length ? S.game.stages[0].id : "");
+    $("trun").innerHTML = m.performed.map((p, i) => '<option value="' + i + '">' + esc(p.label) + "</option>").join(""); $("trun").value = S.run;
+    $("tstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("tstage").value = S.backdrop;
+    r.spots ||= spots(r.path); r.made ||= r.things.map(([first, path]) => [first, spots(path)]);
+    $("tick").max = runEnd(r); S.tick = Math.min(S.tick, runEnd(r) - 1);
+    $("tfacts").innerHTML = dl(r.facts.map(([k, v]) => [k[0].toUpperCase() + k.slice(1), esc(v)]));
+    $("tplay").textContent = S.moving ? "Pause" : "Play"; drawTravel();
+  }
+  async function backdrop(id) {
+    const at = S.game.id + "/stages/" + id;
+    S.backdrop = id; S.back = null; drawTravel(); if (!id) return;
+    try {
+      waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
+      if (S.backdrop === id) { S.back = places[at]; drawTravel(); }
+    } catch (e) { fail("This stage could not be shown: " + e.message); }
+  }
+  function drawBackdrop(cx, p, left, width, top, height) {                 /* the layers where the captured screen had them, continued sideways */
+    for (const y of p.layers.filter(y => y.shown)) {
+      const pic = layerPicture(y, 0, p), px = y.x || 0, py = y.y || 0;
+      for (let r = 0; r < height; r++) {
+        const row = top + r, seen = row >= 0 && row < SCREEN_H; if (!seen) continue;
+        let sx = mod(px + left + (y.shift ? y.shift[row] : 0), pic.width), x = 0;
+        while (x < width) { const n = Math.min(width - x, pic.width - sx); cx.drawImage(pic, sx, mod(py + row, pic.height), n, 1, x, r, n, 1); x += n; sx = 0; }
+      }
+    }
+  }
+  function drawTravel() {
+    const r = theRun(); if (!r || $("travel").hidden || !r.spots) return;
+    const side = S.flip ? -1 : 1, all = r.spots.concat(...r.made.map(t => t[1])), xs = all.map(p => p[0] * side), ys = all.map(p => p[1]);
+    let x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90, y0 = Math.min(-S.game.floor, Math.min(...ys) - 110);
+    if (x1 - x0 < SCREEN_W) { const mid = (x0 + x1) / 2; x0 = Math.round(mid - SCREEN_W / 2); x1 = x0 + SCREEN_W; }
+    x0 = Math.max(x0, -900); x1 = Math.min(x1, 900);
+    const y1 = SCREEN_H - S.game.floor, w = x1 - x0, h = y1 - y0, key = [S.ch.id, S.move, S.run, S.flip, S.back && S.back.id].join();
+    if (!r.still || r.still.key !== key) {
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.key = key;
+      if (S.back) drawBackdrop(cv.getContext("2d"), S.back, Math.round(SCREEN_W / 2 - (xs[0] + xs[xs.length - 1]) / 2) + x0, w, S.game.floor + y0, h);
+      r.still = cv;
+    }
+    const cv = $("tcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, z = vw / w;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
+    const cx = cv.getContext("2d"), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, vw, h * z); cx.drawImage(r.still, 0, 0, vw, h * z);
+    if (S.grid) {
+      cx.font = "11px " + css("--mono"); cx.lineWidth = 1;
+      const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--accent") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
+      const say = (t, x, y) => { cx.lineWidth = 3; cx.strokeStyle = "#000"; cx.strokeText(t, x, y); cx.fillStyle = "#fff"; cx.fillText(t, x, y); cx.lineWidth = 1; };
+      for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); say(String(Math.abs(v)), px + 3, h * z - 5); }
+      for (let v = 0; v > y0; v -= 50) { line(0, Y(v), vw, Y(v), !v); if (v) say(String(-v), 3, Y(v) - 3); }
+    }
+    const put = (p, solid, boxes) => {
+      const list = S.ch.lists[p[2]]; if (!list || !list.p.length) return;
+      const pic = S.pics.get(list, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, S.flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(S.ch, list, pal, b, S.flip).cv }; });
+      cx.globalAlpha = solid; cx.drawImage(pic.cv, X(p[0]) + pic.b[0] * z, Y(p[1]) + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z); cx.globalAlpha = 1;
+      if (boxes) for (const [role, bx, by, rx, ry] of S.ch.boxes[p[3]]) {
+        if (!S.roles[role]) continue;
+        cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(X(p[0]) + (bx * side - rx) * z, Y(p[1]) + (by - ry) * z, 2 * rx * z, 2 * ry * z);
+      }
+    };
+    if (S.poses) r.path.forEach((p, i) => { if (!i || r.path[i - 1][2] !== p[2]) put(p, .3, false); });
+    if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [first, path, "--violet"])].forEach(([first, path, colour]) => {
+      cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
+      path.forEach((p, i) => { if (first + i <= S.tick + 1) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); cx.fill(); } });
+    });
+    const now = r.spots[Math.min(S.tick, r.spots.length - 1)]; put(now, 1, true);
+    for (const [first, path] of r.made) { const p = path[S.tick + 1 - first]; if (p) put(p, 1, true); }
+    $("tick").value = S.tick + 1;
+    const away = -now[0];
+    $("tnow").textContent = "Tick " + (S.tick + 1) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length ? " (free again, the projectile goes on)" : "");
   }
 
   /* ---- saving pictures: the sprite alone, no boxes or grid, at the chosen zoom ---- */
@@ -377,12 +461,12 @@ const SpriteViewer = (() => {
 
   /* ---- state ---- */
   const link = (a, k, move = S.move) => {
-    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : ""].filter(Boolean).join("&");
+    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", move && S.run ? "version=" + (S.run + 1) : "", move && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
     return "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (more ? "?" + more : "");
   };
   function pickMove(id) {
-    S.move = id; const m = theMove(), first = m && S.ch.anims.find(a => m.anims.some(x => x[0] === a.id));
-    renderMoves(); renderList(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember());
+    S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && S.ch.anims.find(a => m.anims.some(x => x[0] === a.id));
+    renderMoves(); renderList(); renderTravel(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember());
   }
   const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
   function setFrame(k) { S.k = k; S.left = S.anim.frames[k] ? Math.max(1, S.anim.frames[k][4] ? 60 : S.anim.frames[k][1]) : 0; S.hot = -1; renderFrame(); draw(); }
@@ -398,12 +482,17 @@ const SpriteViewer = (() => {
     if (!S.loop) return setPlaying(false);
     setFrame(a.end[0] === "loop" ? a.end[1] : 0);
   }
-  let then = 0, owed = 0;
+  let then = 0, owed = 0, late = 0;
   function clock(now) {
     const dt = Math.min(100, now - then); then = now;
     if (S.playing && S.anim && S.anim.frames.length && S.game) {
       owed += dt / 1000 * S.game.tickHz * S.speed;
       while (owed >= 1 && S.playing) { owed--; if (--S.left <= 0) advance(); }
+    }
+    const r = S.moving && S.game && theRun();
+    if (r && r.spots) {
+      late += dt / 1000 * S.game.tickHz * S.speed;
+      if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; if (S.tick < runEnd(r)) drawTravel(); }
     }
     requestAnimationFrame(clock);
   }
@@ -445,6 +534,7 @@ const SpriteViewer = (() => {
       else await waiting[key];
       if (mine !== ticket) return;
       const changed = S.ch !== chars[key];
+      if (S.game !== G) { S.backdrop = S.back = null; }
       S.game = G; S.ch = chars[key];
       const asked = new URLSearchParams(query || ""), pal = +asked.get("colours") || 0, move = S.ch.moves.some(m => m.id === asked.get("move")) ? asked.get("move") : "";
       if (changed) {
@@ -452,11 +542,12 @@ const SpriteViewer = (() => {
         renderRoster(G, G.characters.find(x => x.id === cid).section, cid);
         $("notes").innerHTML = G.notes.map(n => "<li>" + esc(n) + "</li>").join("");
         const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
-        S.move = move; renderPalettes(); S.anim = null; renderMoves(); renderList();
-      } else if (query && move !== S.move) { S.move = move; renderMoves(); renderList(); }
+        S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderPalettes(); S.anim = null; renderMoves(); renderList();
+      } else if (query && move !== S.move) { S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderMoves(); renderList(); }
+      const want = asked.get("stage"); if (want && G.stages.some(p => p.id === want) && want !== S.backdrop) backdrop(want); renderTravel();
       if (k) S.playing = false;
       $("fail").hidden = true;
-      setAnim(a || S.ch.start, k ? Math.max(0, k - 1) : 0);
+      setAnim(a || (S.move && theMove().anims[0] || [S.ch.start])[0], k ? Math.max(0, k - 1) : 0);
       setPlaying(S.playing);
     } catch (e) { if (mine === ticket) fail("This could not be shown: " + e.message); }
   }
@@ -464,13 +555,19 @@ const SpriteViewer = (() => {
   /* ---- controls ---- */
   function wire() {
     const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
-    const toggle = (id, key) => on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); S.view = null; draw(); });
+    const toggle = (id, key) => on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); S.view = null; draw(); drawTravel(); });
     on("prev", "click", () => step(-1)); on("next", "click", () => step(1)); on("play", "click", () => setPlaying(!S.playing));
     toggle("loop", "loop"); toggle("flip", "flip"); toggle("grid", "grid"); toggle("outline", "outline");
     on("speed", "change", e => { S.speed = +e.target.value; }); on("zoom", "change", e => { S.zoom = +e.target.value; draw(); });
-    on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); remember(); });
-    on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); } });
+    on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); drawTravel(); remember(); });
+    on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); drawTravel(); } });
     on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
+    const stop = () => { S.moving = false; $("tplay").textContent = "Play"; };
+    on("tplay", "click", () => { S.moving = !S.moving; $("tplay").textContent = S.moving ? "Pause" : "Play"; });
+    on("trun", "change", e => { S.run = +e.target.value; S.tick = 0; renderTravel(); remember(); });
+    on("tstage", "change", e => { backdrop(e.target.value); remember(); });
+    on("tick", "input", e => { stop(); S.tick = e.target.value - 1; drawTravel(); });
+    for (const [id, key] of [["tpath", "path"], ["tposes", "poses"]]) on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); drawTravel(); });
     on("move", "change", e => pickMove(e.target.value));
     on("search", "input", e => { S.q = e.target.value; renderList(); });
     const pick = f => { S.filter = f; document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === f)); if (S.ch) renderList(); };
@@ -493,7 +590,7 @@ const SpriteViewer = (() => {
     });
     copy("copy"); copy("scenecopy");
     on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; S.section === STAGES ? drawPlace() : draw(); });
-    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.anim && draw());
+    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName) || !S.anim) return;
       const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };

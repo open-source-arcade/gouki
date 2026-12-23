@@ -25,6 +25,7 @@ are not here, so a move may have more animations than its list.
 PROJECTILES. A move takes an object (0x016F8E, a4) and writes its type +0x02, subtype +0x03 and strength +0x9A; the
 object's routine is 0x054484 + 4 * type (opcode view) and loads by number through 0x05459A, from the table of the
 character in +0x9C. The same trace follows it, and the objects it creates. `object_unknown` = a load not decided there.
+FROM = where the move's handler accepts it, by its own tests: ground, air, guard (out of a block), close (in throw range).
 OPENS WITH = the one animation loaded while the phase is still 0, by strength; absent when there is not exactly one.
 TESTS (--check)
   * 42 of phobos's hand labels on Demitri's attack table name one of his moves: every one the trace reaches must be
@@ -71,6 +72,7 @@ PHASE = "m7"                             # +0x07: 0 on the first tick of a move
 OPENING = MOVES._replace(fixed=MOVES.fixed + (PHASE,))
 OBJECTS = Program(range(0x054776, 0x060000), {0x05459A: "projectile", 0x0545BE: None}, (TYPE, SUBTYPE, OBJ_STRENGTH, OBJ_CHAR), ())
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
+PROBE, CASES, STANCES = (ROOT / "probes" / "nbneo" / n for n in ("special-travel.lua", "move-census-cases.lua", "special-travel-stances.lua"))
 MORE = {"Oboro Bishamon": (0x18, "Bishamon"), "Dark Gallon": (0x12, "Gallon")}     # hidden characters: whose names they use
 SIZE, BUDGET, DEPTH, REPEATS = {"b": 1, "w": 2, "l": 4}, 60000, 5, 200
 UNUSED = re.compile(r"crash|not allocated|unlisted|incomplete|unknown", re.I)
@@ -342,11 +344,85 @@ def handler_ids(code, pack, rows):
     return out
 
 
+AIR = "%fp@(56)"                        # +0x38: non-zero while the character is airborne
+GUARD = "%fp@(344)"                     # +0x158: the block-stun timer, non-zero while guarding
+IN_RANGE = 0x029406                     # the throw test: refuses unless the opponent can be thrown from here
+
+
+def stances(code, h, lo, hi):
+    """[ROM] move id -> where handler `h` accepts it: {"ground", "air", "guard"}, and "close" if every way in needs
+    the throw test.
+
+    Every path is walked three times: standing, airborne (+0x38 set) and guarding (+0x158 set). A `tst.b` of either
+    byte decides the branch after it; a called gate is judged the same way (its first instruction is the test:
+    0x0290B2 refuses in the air, 0x0290BC on the ground, 0x0290C4 has none); any other branch goes both ways, and a
+    branch back into [lo, hi] is a refusal. "guard" counts only the paths that asked for the block stun."""
+    def gate(t, air):
+        i, nxt = code.get(t)
+        if i.mnemonic != "tstb" or i.operands != AIR:
+            return True
+        b = code.get(nxt)[0].mnemonic
+        return not (b.startswith("bne") and air or b.startswith("beq") and not air)
+
+    out, far = {}, set()
+    for mode in ("ground", "air", "guard"):
+        air, guard = mode == "air", mode == "guard"
+        stack, seen = [(h, None, None, False, False)], set()
+        while stack:
+            a, move, zero, asked, close = stack.pop()        # zero: what the next beq / bne sees, when it is known
+            while (a, move, zero, asked, close) not in seen:
+                seen.add((a, move, zero, asked, close))
+                i, nxt = code.get(a)
+                m, o = i.mnemonic, i.operands or ""
+                k = re.fullmatch(r"#(\d+),%fp@\(262\)", o)
+                if k and m.startswith("move"):
+                    move = int(k[1])
+                if m in ("jsr", "jmp", "bsrw", "bsrs") and HEX.fullmatch(o):
+                    if not gate(int(o, 16), air):
+                        break
+                    close = close or int(o, 16) == IN_RANGE
+                if m in ("rts", "rte", "jmp"):
+                    if move is not None and (asked or not guard):
+                        out.setdefault(move, set()).add(mode)
+                        far |= set() if close else {move}
+                    break
+                if BRANCH.match(m) or DBCC.match(m):
+                    t = int(HEX.findall(o)[-1], 16)
+                    taken = True if m.startswith("bra") else (m.startswith("beq") == zero if zero is not None and m[:3] in ("beq", "bne") else None)
+                    zero = None
+                    if taken is not False and not lo <= t <= hi:
+                        if taken:
+                            a = t
+                            continue
+                        stack.append((t, move, None, asked, close))
+                    if taken:
+                        break
+                else:
+                    zero = not air if m == "tstb" and o == AIR else not guard if m == "tstb" and o == GUARD else None
+                    asked = asked or m == "tstb" and o == GUARD
+                a = nxt
+    return {i: w | (set() if i in far else {"close"}) for i, w in out.items()}
+
+
+def where_from(code, pack, rows):
+    """char -> move id -> the stances every handler that writes it accepts"""
+    out, blocks = {}, {}
+    for r in rows:
+        cid = r["char_id"]
+        if cid not in blocks:
+            b = block_address(cid)
+            blocks[cid] = (b, walk(pack, b)[1])
+        for i, w in stances(code, int(r["handler"], 16), *blocks[cid]).items():
+            out.setdefault(r["char"], {}).setdefault(i, set()).update(w)
+    return out
+
+
 def generate(shift=0):
     pack = load_pack("vsav")
     t = Tracer(pack)
     rows = json.loads(COSTS.read_text())["rows"]
     ids, names, problems = handler_ids(t.code, pack, rows), json.loads(NAMES.read_text())["characters"], []
+    where = where_from(t.code, pack, rows)
     chars = {r["char"]: (r["char_id"], r["char"]) for r in rows}
     out = {}
     for char, (cid, like) in {**chars, **MORE}.items():
@@ -380,6 +456,7 @@ def generate(shift=0):
                           "stocks": by[0]["cost_stocks"] if by else None, "es_stocks": by[0]["es_cost_stocks"] if by else None,
                           "anims": [{"table": g, "index": n, **({} if len(v) == 4 else {"strengths": v})} for (g, n), v in sorted(loads.items())],
                           "opens_with": opens,
+                          **({"from": sorted(where[like][i], reverse=True)} if i in where.get(like, {}) else {}),
                           **({"unknown": ["0x%06X" % a for a in sorted(unknown)]} if unknown else {}),
                           **({"not_followed": ["0x%06X" % a for a in sorted(lost)]} if lost else {}),
                           **({"object_unknown": ["type 0x%02X at 0x%06X" % a for a in sorted(ounknown | olost)]} if ounknown | olost else {})})
@@ -433,6 +510,21 @@ def summary(doc):
         len(doc["characters"]), len(ms), sum(bool(m["anims"]) for m in ms), sum(len(m["anims"]) for m in ms), sum("unknown" in m for m in ms))
 
 
+def stance_list(doc):
+    """probes/nbneo/special-travel-stances.lua: which ways the recorder should try each input of its case list"""
+    probe = CASES.read_text(), PROBE.read_text()
+    inputs = {k for s in probe for k in re.findall(r"slug = '([^']+)'.*?input = '([^']+)'", s)}
+    out = []
+    for char, c in doc["characters"].items():
+        slug, ways = char.lower().replace("-", ""), {}
+        for m in c["moves"]:
+            for i in (m["input"] or "").split(" / "):
+                ways.setdefault(i, set()).update(m.get("from", []))
+        out += ["  ['%s %s'] = '%s'," % (slug, i, "+".join(sorted(ways.get(i) or {"ground"}))) for s, i in sorted(inputs) if s == slug and char not in MORE]
+    return ("-- GENERATED by tools/vsav_special_anims.py --write from games/vsav/special-anims.json (`from`): where each input's\n"
+            "-- handlers accept a move [ROM].\nreturn {\n" + "\n".join(out) + "\n}\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for f in ("write", "names", "check", "sabotage"):
@@ -448,9 +540,12 @@ def main():
     bad += more
     if a.write and not bad:
         OUT.write_text(text(doc))
-        print("wrote %s" % OUT.relative_to(ROOT))
+        STANCES.write_text(stance_list(doc))
+        print("wrote %s, %s" % (OUT.relative_to(ROOT), STANCES.relative_to(ROOT)))
     if a.check and (not OUT.exists() or OUT.read_text() != text(doc)):
         bad.append("%s is not what the ROM gives now (run --write)" % OUT.relative_to(ROOT))
+    if a.check and (not STANCES.exists() or STANCES.read_text() != stance_list(doc)):
+        bad.append("%s does not match the moves (run --write)" % STANCES.relative_to(ROOT))
     if not (a.write or a.check):
         for char, c in doc["characters"].items():
             print("\n%s (%s)" % (char, c["routine"]))

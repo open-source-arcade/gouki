@@ -1,0 +1,224 @@
+-- special-travel.lua -- PERFORM EVERY SPECIAL AND RECORD IT, TICK BY TICK: where the character goes, which animation
+-- record is on screen, when the attack box is out, when the character is free again, and the projectiles it creates.
+--
+--   cd ~/dev/anita/nbneo-rr && PROBE_DIR=<gouki>/probes/nbneo PROBE_ONLY=demitri \
+--     NBNEO_RECORD_ON_ARRIVAL=1 env -u DISPLAY SDL_VIDEODRIVER=offscreen \
+--     timeout 600 ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs --config <scratch copy of a config> \
+--     --script <gouki>/probes/nbneo/special-travel.lua 2>&1 | grep '^st|'
+--   (NBNEO_RECORD_ON_ARRIVAL=1: without it the game stands still at launch and no script ever runs a frame.)
+--   PROBE_ONLY=<slug>[,<slug>]   PROBE_INPUT='623+P' (one input)
+--
+-- PASS: one `leg` line per input, strength and stance; `st| done` last; no `SCRIPT ERROR`. Demitri 623+P light from
+-- the ground must read move=2/0-family with its attack box out on tick 5 (the community wiki's startup for Demon Cradle).
+--
+-- WHAT CAME OUT IS READ, NEVER ASSUMED: move id +0x106 and strength +0x102 are the game's own bytes, written by the
+-- move's handler. A leg whose move id does not appear says `none`.
+-- SPEED: normal, one tick per frame, refereed on every leg (see frame-data.lua, whose clock and free rule these are:
+-- a snapshot at 0x008E0C per tick; free = +0x05 == 0 and +0x06 == 0).
+-- P2 IS OUT OF THE WAY: its INVULN_TIMER (+0x147) is held at 0x7F and its x at P1 + GAP, every tick. So these are
+-- WHIFFS: no hitstop, no victim, and a move that only goes on after a hit stops where it whiffs. `c=1` = P2 was touched
+-- all the same. `gap` = the smallest and largest distance seen: a wall shows as a gap that is not GAP.
+-- LEG LINE  leg <slug> <input> <button> <ground|air|guard, -close = P2 in throw range and not protected> move=<id> str=<n> R=<press tick> S=<start> F=<free|-> land=<tick|-> h=<height it began at>
+--   then  p=<runs of dx:dy:record:box*ticks from S, dx positive = forward, dy positive = up, relative to S-1>
+--   and   o<slot>=<type>.<subtype>@<first tick from S>/<runs as p, relative to P1 at S-1>
+local vsav = require 'lua.game.vsav'
+local Tour = require 'lua.run.tour'
+local DIR = os.getenv('PROBE_DIR') or '/home/nbee/dev/gouki/probes/nbneo'
+local Rom, CASES = dofile(DIR .. '/lib/cps2-rom.lua'), dofile(DIR .. '/move-census-cases.lua')
+local STANCES = dofile(DIR .. '/special-travel-stances.lua')     -- ground / air, read from the handlers' own airborne tests
+local PLAYER = dofile(DIR .. '/vsav-names.lua').PLAYER
+CASES[#CASES + 1] = { slug = 'qbee', input = '623+PP', kind = 'motion', motion = '623', btn = 'PP' }
+CASES[#CASES + 1] = { slug = 'qbee', input = '4123+KK', kind = 'motion', motion = '4123', btn = 'KK' }
+local TICK, SPEED_MENU, SPEED_BYTE = 0x008E0C, 0xFF80A3, 0xFF8116
+local POOL, SLOTS, GAP, LIMIT = 0xFF9400, 32, 176, 420
+local NEAR, NEAR_GUARD, HIGH = 44, 60, 60               -- HIGH: Demitri's air Chaos Flare refuses below 56 pixels (0x030068)
+local INVULN = 0x147
+local ONLY, INPUT = os.getenv('PROBE_ONLY'), os.getenv('PROBE_INPUT')
+local E = io.stderr
+local function say(s) E:write('st| ' .. s .. '\n'); E:flush() end
+local W = vsav.view()
+local BASE, B1, B2 = vsav.WORK_BASE, vsav.player_base(1), vsav.player_base(2)
+local function u8(b, o) return nb.mem.u8(W, b - BASE + o) end
+local function u16(b, o) return nb.mem.u16(W, b - BASE + o) end
+local function u32(b, o) return nb.mem.u32(W, b - BASE + o) end
+local function s16(b, o) local v = u16(b, o); return v >= 0x8000 and v - 0x10000 or v end
+local tr = Tour.new(1)
+local P2_HP = assert(require('lua.run.phase-driver').slug('hp', 2))
+for _, C in ipairs(CASES) do if C.input == 'KKK' then C.motion = '2' end end   -- `btst #2,+0x123`: these need DOWN held (0x02E0C0, 0x031EC2, 0x0345C8)
+
+local held = {}
+local function step(keys)
+  local want = {}
+  for _, k in ipairs(keys or {}) do want[k] = true end
+  for k in pairs(held) do if not want[k] then nb.unhold(k); held[k] = nil end end
+  for k in pairs(want) do if not held[k] then nb.hold(k); held[k] = true end end
+  nb.input.commit(); nb.step(1)
+end
+local function cat(a, b) local t = {} for _, v in ipairs(a or {}) do t[#t + 1] = v end for _, v in ipairs(b or {}) do t[#t + 1] = v end return t end
+local PRESS = { P = { { 'lp' }, { 'mp' }, { 'hp' }, { 'lp', 'mp' } }, K = { { 'lk' }, { 'mk' }, { 'hk' }, { 'lk', 'mk' } },
+  PP = { { 'lp', 'mp' } }, KK = { { 'lk', 'mk' } }, KKK = { { 'lk', 'mk', 'hk' } }, [''] = { {} } }
+
+-- the input as a list of frames; its last entry is the press
+local function frames(C, btn)
+  local out, b = {}, {}
+  for _, n in ipairs(btn) do b[#b + 1] = tr.S[n] end
+  local function put(keys, n) for _ = 1, n or 1 do out[#out + 1] = keys end end
+  local function dir(d) return d == '5' and {} or tr:sticks(d) end
+  if C.kind == 'charge' then put(dir(C.hold), 72); put(cat(dir(C.rel), b))
+  elseif C.kind == 'ring' then
+    for _ = 1, C.laps do for _, d in ipairs({ '6', '3', '2', '1', '4', '7', '8', '9' }) do put(dir(d)) end end
+    put(b)
+  elseif C.kind == 'seq' then
+    for t in C.seq:gmatch('%S+') do put(t:match('^%d$') and dir(t) or { tr.S[t:lower()] }); put({}) end
+    out[#out] = nil
+  else
+    local seq = {}
+    for i = 1, #C.motion do local d = C.motion:sub(i, i); if seq[#seq] == d then seq[#seq + 1] = '5' end; seq[#seq + 1] = d end
+    local last = seq[#seq]
+    for i = 1, #seq - 1 do put(dir(seq[i]), 2) end
+    if C.kind == 'split' then put(dir(last), 2); put(b) else put(cat(dir(last), b)) end
+  end
+  return out
+end
+
+local function runs(list)
+  local out, prev, n = {}, nil, 0
+  local function flush() if prev then out[#out + 1] = n > 1 and prev .. '*' .. n or prev end end
+  for _, v in ipairs(list) do if v == prev then n = n + 1 else flush(); prev, n = v, 1 end end
+  flush(); return table.concat(out, ',')
+end
+local function record(b)
+  local a = u32(b, 0x1C)
+  if not Rom.is_data_ptr(a) then return 0, 0 end
+  return a, Rom.u8(a + 0x0A)
+end
+
+local GROUND_F = {}
+local function leg(C, btn, mode, close)
+  local air, guard, ring = mode == 'air', mode == 'guard', C.kind == 'ring'
+  close = close or ring or guard
+  for k in pairs(held) do nb.unhold(k); held[k] = nil end
+  nb.input.commit()
+  local ok, err = nb.state.load((ring and 'fixtures/vsavj/vsavj_kd_%s_down.nbs' or 'fixtures/vsavj/vsavj_p1_%s.nbs'):format(C.slug))
+  if not ok then error('load ' .. C.slug .. ': ' .. tostring(err)) end
+  nb.mem.set_u8(W, SPEED_MENU - BASE, 0); nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
+  nb.mem.set_u8(W, B1 - BASE + PLAYER.METER_STOCKS, 3)
+  for _ = 1, ring and 2 or 8 do step({}) end
+  if ring then                                            -- a full circle passes through up: enter it while getting up
+    if not GROUND_F[C.slug] then
+      local n = 0
+      while n < 300 and not (u8(B1, 5) == 0 and u8(B1, 6) == 0) do step({}); n = n + 1 end
+      GROUND_F[C.slug] = n; return leg(C, btn, mode, close)
+    end
+    for _ = 1, GROUND_F[C.slug] + 1 - 8 * C.laps do step({}) end
+  end
+  local rows, old, pressed, S, F, land = {}, {}, nil, nil, nil, nil
+  for i = 0, SLOTS - 1 do old[i] = u8(POOL + i * 0x100, 0) ~= 0 end
+  local hook = nb.dbg.on_exec(TICK, function()
+    nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
+    local a, box = record(B1)
+    local x = u16(B1, 0x10)
+    local s = { st = u8(B1, 5), sub = u8(B1, 6), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
+      air = u8(B1, 0x38), face = u8(B1, 0x0B), gap = u16(B2, 0x10) - x, hurt = u8(B2, 5) == 2, o = {} }
+    for i = 0, SLOTS - 1 do
+      local b = POOL + i * 0x100
+      if u8(b, 0) == 0 then old[i] = false
+      elseif not old[i] then
+        local oa, ob = record(b)
+        s.o[i] = { ty = u8(b, 2), sb = u8(b, 3), x = u16(b, 0x10), y = s16(b, 0x14), a = oa, box = ob, own = u16(b, 0x30) == B1 % 0x10000 }
+      end
+    end
+    rows[#rows + 1] = s
+    local k = #rows
+    if pressed and not S and s.st == 0 and (s.sub == 0x0E or s.sub == 0x10 or s.sub == 0x12) then S = k end
+    if S and not F and k > S and s.st == 0 and s.sub == 0 then F = k end
+    if S and not land and k > S and s.air == 0 and rows[k - 1].air ~= 0 then land = k end
+    if not close then nb.mem.set_u8(W, B2 - BASE + INVULN, 0x7F); vsav.poke(W, B2, 'x_pos', x + GAP)
+    elseif not pressed then vsav.poke(W, B2, 'x_pos', x + (guard and NEAR_GUARD or NEAR)) end
+  end)
+  local n = 0
+  local function go(k) step(k); n = n + 1 end
+  if air then
+    local up = tr:sticks(C.slug == 'anakaris' and '9' or '8')                  -- his straight up is a float
+    for _ = 1, 40 do go(up); if rows[#rows].air ~= 0 then break end end
+    for _ = 1, 40 do go({}); local a, b = rows[#rows], rows[#rows - 1]; if a.y - rows[1].y >= HIGH or a.y < b.y then break end end
+  elseif guard then                                                            -- P2 attacks, P1 holds back until it is blocking
+    local back = tr:sticks('4')
+    for f = 1, 60 do
+      local k = cat(back, {}); if f == 8 or f == 9 then k[#k + 1] = P2_HP end
+      go(k); if u8(B1, 0x158) ~= 0 then break end
+    end
+    if u8(B1, 0x158) == 0 then error('no block: ' .. C.slug) end
+  end
+  local list = frames(C, btn)
+  for i, k in ipairs(list) do
+    if i == #list then pressed = #rows + 1 end
+    go(k)
+  end
+  if #btn > 0 then go(list[#list]) end
+  local stop
+  for f = 1, LIMIT do
+    go({})
+    if not S and f > 14 then break end
+    if F and not stop then stop = f + 2 end
+    if stop and f >= stop then                            -- free: stay while something it made is still there
+      local alive = false
+      for _ in pairs(rows[#rows].o) do alive = true end
+      if not alive or f > stop + 90 then break end
+    end
+  end
+  nb.dbg.off_exec(hook)
+  if #rows ~= n then error(('NOT NORMAL SPEED %s: %d ticks over %d frames'):format(C.slug, #rows, n)) end
+  local head = ('leg %s %s %s %s'):format(C.slug, C.input:gsub(' ', '_'), #btn > 0 and table.concat(btn, '+') or '-', mode .. (close and not guard and '-close' or ''))
+  if not S then return say(head .. ' none') end
+  local s0 = rows[S - 1] or rows[S]
+  local sign = s0.face == 1 and 1 or -1
+  local p, lo, hi, touched, last = {}, 9999, -9999, 0, F or #rows
+  local ids = {}
+  for k = S, last do
+    local s = rows[k]
+    p[#p + 1] = ('%d:%d:%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.a, s.box)
+    lo, hi = math.min(lo, s.gap), math.max(hi, s.gap); if s.hurt then touched = 1 end
+    if k < last then ids[#ids + 1] = ('%d/%d'):format(s.id, s.str) end
+  end
+  local obj, seq = {}, {}
+  for k = S, #rows do
+    for i, o in pairs(rows[k].o) do
+      local was = obj[i]
+      if not was or was.ty ~= o.ty or was.sb ~= o.sb or was.last ~= k - 1 then
+        was = { ty = o.ty, sb = o.sb, first = k - S + 1, slot = i, p = {} }; obj[i] = was; seq[#seq + 1] = was
+      end
+      was.last = k; was.own = was.own or o.own
+      was.p[#was.p + 1] = ('%d:%d:%X:%X'):format((o.x - s0.x) * sign, o.y - s0.y, o.a, o.box)
+    end
+  end
+  local t = { head, 'move=' .. runs(ids), 'R=' .. (S - pressed), 'len=' .. (F and F - S + 1 or '-'), 'land=' .. (land and (not F or land <= F) and land - S + 1 or '-'),
+    'h=' .. (s0.y - rows[1].y), ('gap=%d..%d'):format(lo, hi), 'c=' .. touched, 'p=' .. runs(p) }
+  for _, o in ipairs(seq) do t[#t + 1] = ('o=%X.%X%s@%d/%s'):format(o.ty, o.sb, o.own and '' or '?', o.first, runs(o.p)) end
+  say(table.concat(t, ' '))
+end
+
+nb.task(function()
+  local ok, err = pcall(function()
+    local seen, legs = {}, 0
+    for _, C in ipairs(CASES) do
+      local k = C.slug .. C.input
+      local want = not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true)
+      if want and (not INPUT or INPUT == C.input) and not seen[k] then
+        seen[k] = true
+        for _, btn in ipairs(PRESS[C.btn or ''] or { {} }) do
+          local from = STANCES[C.slug .. ' ' .. C.input] or 'ground'
+          for _, w in ipairs({ 'ground', 'air', 'guard' }) do
+            if from:find(w, 1, true) and not (w ~= 'ground' and (C.kind == 'charge' or C.kind == 'ring')) then
+              leg(C, C.kind == 'seq' and {} or btn, w, false); legs = legs + 1
+              if from:find('close', 1, true) and C.kind ~= 'ring' and w ~= 'guard' then leg(C, btn, w, true); legs = legs + 1 end
+            end
+          end
+        end
+      end
+    end
+    say('done ' .. legs .. ' legs')
+  end)
+  if not ok then say('SCRIPT ERROR ' .. tostring(err)) end
+  nb.emu.quit(0)
+end, 'special travel')

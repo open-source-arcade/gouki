@@ -1,0 +1,84 @@
+"""Every special move as it was PERFORMED: games/vsav/sources/special-travel-census.txt, one line per performance.
+
+The recording is probes/nbneo/special-travel.lua (its header says how, and what each field is). Here: the parser, the
+timing counted from it, and which animations each move was seen to play. dx is forward, dy is up, from where the
+character stood on the tick before the move began. Tick 1 is the first tick of the move.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "special-travel-census.txt"
+STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
+
+
+@dataclass
+class Thing:
+    """a projectile (or other object) made during the move"""
+    kind: str                       # "type.subtype", hexadecimal
+    first: int                      # tick it is first there
+    path: list                      # [(dx, dy, record, attack box)], one per tick
+
+
+@dataclass
+class Run:
+    slug: str
+    input: str
+    button: str
+    where: str                      # ground, air or guard
+    close: bool                     # the opponent stood in throw range and could be hit
+    move: int
+    strength: str
+    length: int | None              # ticks until the character is free; None: not within the recording
+    land: int | None
+    touched: bool
+    height: int                     # how far above the ground it began
+    path: list = field(default_factory=list)
+    things: list = field(default_factory=list)
+
+    def timing(self):
+        """(startup, active, recovery) in ticks, None where the character's own body has no attack box.
+        active counts first to last attack tick; recovery runs to the tick the character is free."""
+        hits = [k for k, p in enumerate(self.path) if p[3]]
+        if not hits:
+            return None
+        return hits[0] + 1, hits[-1] - hits[0] + 1, None if self.length is None else self.length - 1 - hits[-1]
+
+
+def _ticks(text):
+    out = []
+    for part in text.split(","):
+        what, _, n = part.partition("*")
+        x, y, record, box = what.split(":")
+        out += [(int(x), int(y), int(record, 16), int(box, 16))] * int(n or 1)
+    return out
+
+
+def parse(text):
+    """(runs, performances that did not come out as [slug, input, button, where])"""
+    runs, none = [], []
+    for line in text.splitlines():
+        w = line.split()
+        if not w or w[0] != "leg":
+            continue
+        where, _, close = w[4].partition("-")
+        if w[5] == "none":
+            none.append(w[1:5])
+            continue
+        kv = dict(x.split("=", 1) for x in w[5:] if not x.startswith("o="))
+        ids = [x.split("*")[0].split("/") for x in kv["move"].split(",")]
+        num = lambda k: None if kv[k] == "-" else int(kv[k])
+        r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS[int(ids[0][1])], num("len"), num("land"),
+                kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]))
+        for x in w[5:]:
+            m = re.fullmatch(r"o=([0-9A-F]+\.[0-9A-F]+)\??@(\d+)/(.*)", x)
+            if m:
+                r.things.append(Thing(m[1], int(m[2]), _ticks(m[3])))
+        runs.append(r)
+    return runs, none
+
+
+def load():
+    return parse(CENSUS.read_text())

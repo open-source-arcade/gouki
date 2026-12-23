@@ -79,11 +79,22 @@ class Anim:
 
 
 @dataclass
+class Performance:
+    """one time a move was performed in the running game: where everything was on every tick, in the space above, from
+    the ground below or at where the character was when it began. The page plays it on a stage."""
+    label: str
+    path: list[tuple[int, int, int | None]]                      # (x, y, Frame.addr or None), one per tick
+    things: list[tuple[int, list[tuple[int, int, int | None]]]] = field(default_factory=list)   # (first tick, path): projectiles
+    facts: list[tuple[str, str]] = field(default_factory=list)
+
+
+@dataclass
 class Move:
     """something the character does, and the animations it plays."""
     name: str
     anims: list[tuple[str, str]]    # (Anim.id, when: "" = always), in table order
     facts: list[tuple[str, str]] = field(default_factory=list)
+    performed: list[Performance] = field(default_factory=list)
 
     @property
     def id(self) -> str:
@@ -156,6 +167,7 @@ class Game:
     notes: list[str]                # what a reader should know about this game's data
     pixels: bytes                   # cps2/gfx.py pixel nibbles
     stages: list[Stage] = field(default_factory=list)
+    floor: int = 200                # screen row a standing character's position is on
 
 
 def slug(text: str) -> str:
@@ -182,6 +194,12 @@ def problems(game: Game) -> list[str]:
         if len({m.id for m in c.moves}) != len(c.moves):
             out.append("%s: two moves share an id" % where)
         out += ["%s: move %s plays %s, which does not exist" % (where, m.id, i) for m in c.moves for i, _ in m.anims if i not in ids]
+        addrs = {f.addr for a in c.anims for f in a.frames}
+        for m in c.moves:
+            for p in m.performed:
+                lost = [q for path in [p.path] + [t[1] for t in p.things] for q in path if q[2] is not None and q[2] not in addrs]
+                if lost or not p.path or any(not 1 <= first <= len(p.path) + 100 for first, _ in p.things):
+                    out.append("%s: move %s, %s: a tick shows a frame that does not exist, or nothing" % (where, m.id, p.label))
         for a in c.anims:
             at = "%s/%s" % (where, a.id)
             if a.group not in groups:

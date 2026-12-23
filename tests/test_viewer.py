@@ -175,6 +175,30 @@ class TestRom(unittest.TestCase):
             a = next(a for a in vsav._anims(t, c["char_id"], set(), lambda a: ([], [])) if a.id == first)
             self.assertEqual(vsav._timing(a)[0], startup, (who, move))
 
+    def test_the_recorded_moves(self):
+        """the performances against what is known without them: startups the community wiki gives, one known path."""
+        from cps2.viewer import vsav_travel
+        runs, none = vsav_travel.load()
+        self.assertGreater(len(runs), 400)
+        def one(slug, what, strength="light", where="ground"):
+            return next(r for r in runs if (r.slug, r.input, r.strength, r.where) == (slug, what, strength, where))
+        for slug, what, where, startup in (("demitri", "623+P", "ground", 5), ("demitri", "214+K", "ground", 30), ("anakaris", "46+P", "ground", 10),
+                                           ("aulbath", "623+K", "ground", 25), ("bishamon", "[4]6+K", "ground", 10), ("gallon", "236+P", "air", 14),
+                                           ("jedah", "623+P", "guard", 13), ("victor", "[4]6+P", "ground", 15), ("qbee", "623+K", "guard", 10)):
+            self.assertEqual(one(slug, what, where=where).timing()[0], startup, (slug, what))
+        self.assertEqual(max(p[1] for p in one("demitri", "214+K").path), 96)
+        self.assertEqual({r.strength for r in runs if r.slug == "demitri" and r.things and r.input == "236+P"}, {"light", "medium", "heavy", "ES"})
+
+    def test_what_was_seen_agrees_with_where_the_code_allows_it(self):
+        """no move came out in the air or on the ground against its handler's own airborne test (+0x38)."""
+        from cps2.viewer import vsav_travel
+        doc = json.loads((ROOT / "games/vsav/special-anims.json").read_text())["characters"]
+        rows = {(c.lower().replace("-", ""), m["id"]): m for c, v in doc.items() for m in v["moves"]}
+        for r in vsav_travel.load()[0]:
+            allowed = rows[r.slug, r.move].get("from")
+            if allowed:
+                self.assertIn(r.where, allowed, (r.slug, r.input, r.move))
+
     def test_a_light_medium_heavy_and_es_fireball(self):
         """phobos's LP_ / MP_ / HP_ / ES_ labels on projectile animations 0..3 (move-index.lua), which the trace never reads."""
         doc = json.loads((ROOT / "games/vsav/special-anims.json").read_text())["characters"]["Demitri"]["moves"]

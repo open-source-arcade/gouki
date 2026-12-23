@@ -74,7 +74,11 @@
        "index": 1
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 2,
@@ -117,7 +121,11 @@
       "medium": "attacks-44",
       "heavy": "attacks-44",
       "ES": "attacks-44"
-     }
+     },
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 4,
@@ -337,6 +345,10 @@
       "heavy": "attacks-47",
       "ES": "attacks-47"
      },
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x12 at 0x05710C",
       "type 0x19 at 0x057BF0",
@@ -430,6 +442,9 @@
       "heavy": "attacks-50",
       "ES": "attacks-51"
      },
+     "from": [
+      "air"
+     ],
      "object_unknown": [
       "type 0x12 at 0x05710C",
       "type 0x19 at 0x057BF0"
@@ -476,7 +491,10 @@
       "medium": "attacks-53",
       "heavy": "attacks-54",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -539,7 +557,10 @@
       "medium": "attacks-56",
       "heavy": "attacks-56",
       "ES": "attacks-56"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -643,7 +664,10 @@
       "medium": "attacks-75",
       "heavy": "attacks-75",
       "ES": "attacks-75"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -730,6 +754,10 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x16 at 0x057664",
       "type 0x19 at 0x057BF0"
@@ -866,6 +894,10 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x16 at 0x057664",
       "type 0x17 at 0x05781E",
@@ -968,7 +1000,10 @@
       "medium": "attacks-94",
       "heavy": "attacks-94",
       "ES": "attacks-94"
-     }
+     },
+     "from": [
+      "guard"
+     ]
     },
     {
      "id": 26,
@@ -1023,6 +1058,9 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x15 at 0x0574D6",
       "type 0x15 at 0x057588",
@@ -1114,6 +1152,10 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x16 at 0x057664",
       "type 0x17 at 0x05781E",
@@ -1282,7 +1324,10 @@
       "medium": "attacks-45",
       "heavy": "attacks-46",
       "ES": "attacks-47"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -1325,7 +1370,10 @@
       "medium": "attacks-49",
       "heavy": "attacks-50",
       "ES": "attacks-51"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -1360,7 +1408,10 @@
       "medium": "attacks-52",
       "heavy": "attacks-52",
       "ES": "attacks-52"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 6,
@@ -1395,7 +1446,10 @@
       "medium": "attacks-52",
       "heavy": "attacks-52",
       "ES": "attacks-52"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -1427,6 +1481,9 @@
       "heavy": "attacks-54",
       "ES": "attacks-54"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x22 at 0x059734"
      ]
@@ -1460,7 +1517,10 @@
       "medium": "attacks-53",
       "heavy": "attacks-53",
       "ES": "attacks-53"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -1479,7 +1539,10 @@
       "medium": "attacks-56",
       "heavy": "attacks-56",
       "ES": "attacks-56"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -1565,7 +1628,11 @@
       "medium": "attacks-30",
       "heavy": "attacks-30",
       "ES": "attacks-30"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 16,
@@ -1600,7 +1667,11 @@
       "medium": "attacks-30",
       "heavy": "attacks-30",
       "ES": "attacks-30"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 18,
@@ -1663,7 +1734,11 @@
       "medium": "attacks-34",
       "heavy": "attacks-34",
       "ES": "attacks-34"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -1722,6 +1797,9 @@
       "heavy": "attacks-82",
       "ES": "attacks-82"
      },
+     "from": [
+      "ground"
+     ],
      "not_followed": [
       "0x045D06"
      ]
@@ -1743,7 +1821,10 @@
       "medium": "index-49",
       "heavy": "index-49",
       "ES": "index-49"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -1796,7 +1877,11 @@
       "medium": "attacks-53",
       "heavy": "attacks-54",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -1816,6 +1901,9 @@
      "opens_with": {
       "ES": "attacks-91"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x041CD0"
      ]
@@ -1838,6 +1926,9 @@
      "opens_with": {
       "ES": "attacks-101"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x041D78"
      ]
@@ -1876,6 +1967,9 @@
       "heavy": "attacks-62",
       "ES": "attacks-102"
      },
+     "from": [
+      "air"
+     ],
      "object_unknown": [
       "type 0x1C at 0x0588D4"
      ]
@@ -1910,6 +2004,9 @@
       "heavy": "attacks-69",
       "ES": "attacks-103"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x1C at 0x0588D4"
      ]
@@ -1967,7 +2064,11 @@
       "medium": "attacks-44",
       "heavy": "attacks-44",
       "ES": "attacks-44"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 12,
@@ -1994,7 +2095,10 @@
       "medium": "attacks-64",
       "heavy": "attacks-64",
       "ES": "attacks-64"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -2025,7 +2129,10 @@
       "medium": "attacks-80",
       "heavy": "attacks-80",
       "ES": "attacks-80"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -2098,7 +2205,10 @@
       "medium": "attacks-67",
       "heavy": "attacks-67",
       "ES": "attacks-67"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -2117,7 +2227,10 @@
       "medium": "attacks-61",
       "heavy": "attacks-61",
       "ES": "attacks-61"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 22,
@@ -2193,7 +2306,10 @@
        "index": 74
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -2299,6 +2415,9 @@
       "heavy": "attacks-37",
       "ES": "attacks-38"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x00 at 0x0547AA"
      ]
@@ -2401,6 +2520,9 @@
       "heavy": "attacks-41",
       "ES": "attacks-42"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x00 at 0x0547AA"
      ]
@@ -2446,7 +2568,10 @@
       "medium": "attacks-45",
       "heavy": "attacks-46",
       "ES": "attacks-47"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 6,
@@ -2486,6 +2611,9 @@
       "heavy": "attacks-48",
       "ES": "attacks-51"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x02E4F8"
      ]
@@ -2515,7 +2643,10 @@
       "medium": "attacks-55",
       "heavy": "attacks-55",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -2690,6 +2821,9 @@
       "heavy": "index-14",
       "ES": "index-14"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x02EAE8"
      ],
@@ -2742,7 +2876,10 @@
       "medium": "attacks-72",
       "heavy": "attacks-72",
       "ES": "attacks-72"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -2805,7 +2942,11 @@
       "medium": "attacks-81",
       "heavy": "attacks-81",
       "ES": "attacks-81"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 18,
@@ -2824,7 +2965,10 @@
       "medium": "attacks-86",
       "heavy": "attacks-86",
       "ES": "attacks-86"
-     }
+     },
+     "from": [
+      "guard"
+     ]
     },
     {
      "id": 20,
@@ -2855,7 +2999,10 @@
       "medium": "attacks-88",
       "heavy": "attacks-88",
       "ES": "attacks-88"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 22,
@@ -2878,7 +3025,10 @@
       "medium": "index-40",
       "heavy": "index-40",
       "ES": "index-40"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 24,
@@ -2888,6 +3038,9 @@
      "es_stocks": null,
      "anims": [],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x02F48A"
      ]
@@ -2975,7 +3128,10 @@
       "medium": "attacks-31",
       "heavy": "attacks-32",
       "ES": "attacks-33"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -3054,7 +3210,10 @@
       "medium": "attacks-35",
       "heavy": "attacks-36",
       "ES": "attacks-37"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 4,
@@ -3101,7 +3260,11 @@
       "medium": "attacks-39",
       "heavy": "attacks-40",
       "ES": "attacks-41"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 6,
@@ -3148,7 +3311,10 @@
       "medium": "attacks-44",
       "heavy": "attacks-45",
       "ES": "attacks-46"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -3179,7 +3345,11 @@
       "medium": "attacks-52",
       "heavy": "attacks-52",
       "ES": "attacks-52"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 10,
@@ -3281,7 +3451,11 @@
       "medium": "attacks-64",
       "heavy": "attacks-64",
       "ES": "attacks-84"
-     }
+     },
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 14,
@@ -3317,6 +3491,9 @@
       "heavy": "attacks-58",
       "ES": "attacks-58"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x05 at 0x055516"
      ]
@@ -3370,7 +3547,10 @@
       "medium": "attacks-69",
       "heavy": "attacks-69",
       "ES": "attacks-69"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 18,
@@ -3380,6 +3560,9 @@
      "es_stocks": null,
      "anims": [],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x030D4E"
      ]
@@ -3405,7 +3588,10 @@
       "medium": "attacks-93",
       "heavy": "attacks-93",
       "ES": "attacks-93"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -3430,7 +3616,11 @@
       "medium": "attacks-93",
       "heavy": "attacks-93",
       "ES": "attacks-93"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 2,
@@ -3453,7 +3643,10 @@
       "medium": "attacks-91",
       "heavy": "attacks-91",
       "ES": "attacks-91"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -3497,6 +3690,9 @@
       "heavy": "attacks-56",
       "ES": "attacks-60"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x03F6EA",
       "0x03F702",
@@ -3547,6 +3743,9 @@
       "heavy": "attacks-72",
       "ES": "attacks-76"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x03FA1E",
       "0x03FA92",
@@ -3644,7 +3843,10 @@
       "medium": "attacks-82",
       "heavy": "attacks-84",
       "ES": "attacks-86"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -3683,7 +3885,11 @@
       "medium": "attacks-36",
       "heavy": "attacks-36",
       "ES": "attacks-36"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 12,
@@ -3714,7 +3920,10 @@
       "medium": "attacks-96",
       "heavy": "attacks-96",
       "ES": "attacks-96"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -3786,6 +3995,9 @@
       "heavy": "attacks-100",
       "ES": "attacks-100"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x1B at 0x058026"
      ]
@@ -3819,7 +4031,11 @@
       "medium": "attacks-90",
       "heavy": "attacks-90",
       "ES": "attacks-90"
-     }
+     },
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 18,
@@ -3850,7 +4066,10 @@
       "medium": "attacks-94",
       "heavy": "attacks-94",
       "ES": "attacks-95"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -3927,7 +4146,11 @@
       "medium": "attacks-105",
       "heavy": "attacks-105",
       "ES": "attacks-105"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 24,
@@ -3971,6 +4194,9 @@
       "heavy": "attacks-109",
       "ES": "attacks-110"
      },
+     "from": [
+      "guard"
+     ],
      "unknown": [
       "0x03FA1E",
       "0x03FA92",
@@ -4028,7 +4254,10 @@
       "medium": "attacks-51",
       "heavy": "attacks-52",
       "ES": "attacks-53"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -4095,6 +4324,9 @@
       "heavy": "attacks-83",
       "ES": "attacks-83"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x032184"
      ]
@@ -4125,6 +4357,9 @@
       "heavy": "attacks-59",
       "ES": "attacks-59"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x07 at 0x055ACA",
       "type 0x07 at 0x055C2A",
@@ -4152,7 +4387,10 @@
       "medium": "attacks-62",
       "heavy": "attacks-62",
       "ES": "attacks-62"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -4315,7 +4553,10 @@
       "medium": "attacks-64",
       "heavy": "attacks-64",
       "ES": "attacks-98"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -4378,7 +4619,11 @@
       "medium": "attacks-69",
       "heavy": "attacks-69",
       "ES": "attacks-103"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -4429,7 +4674,10 @@
       "medium": "attacks-73",
       "heavy": "attacks-73",
       "ES": "attacks-107"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 14,
@@ -4628,7 +4876,11 @@
       "medium": "attacks-43",
       "heavy": "attacks-43",
       "ES": "attacks-43"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 22,
@@ -4651,7 +4903,10 @@
       "medium": "attacks-92",
       "heavy": "attacks-92",
       "ES": "attacks-92"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 24,
@@ -4670,7 +4925,10 @@
       "medium": "attacks-117",
       "heavy": "attacks-117",
       "ES": "attacks-117"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -4779,7 +5037,10 @@
       "medium": "attacks-35",
       "heavy": "attacks-36",
       "ES": "attacks-37"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -4834,7 +5095,10 @@
       "medium": "attacks-39",
       "heavy": "attacks-40",
       "ES": "attacks-41"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 4,
@@ -4905,7 +5169,10 @@
       "medium": "attacks-79",
       "heavy": "attacks-80",
       "ES": "attacks-81"
-     }
+     },
+     "from": [
+      "guard"
+     ]
     },
     {
      "id": 6,
@@ -4948,7 +5215,10 @@
       "medium": "attacks-61",
       "heavy": "attacks-61",
       "ES": "attacks-61"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -4983,7 +5253,10 @@
       "medium": "attacks-48",
       "heavy": "attacks-48",
       "ES": "attacks-48"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -5074,7 +5347,10 @@
       "medium": "attacks-54",
       "heavy": "attacks-54",
       "ES": "attacks-54"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 12,
@@ -5153,7 +5429,10 @@
       "medium": "attacks-68",
       "heavy": "attacks-68",
       "ES": "attacks-68"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -5227,7 +5506,11 @@
       "medium": "attacks-90",
       "heavy": "attacks-90",
       "ES": "attacks-90"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 18,
@@ -5246,7 +5529,10 @@
       "medium": "attacks-100",
       "heavy": "attacks-100",
       "ES": "attacks-100"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -5338,6 +5624,9 @@
       "heavy": "attacks-50",
       "ES": "attacks-51"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x2D at 0x05B35E",
       "type 0x2D at 0x05B594"
@@ -5417,6 +5706,10 @@
       "heavy": "attacks-54",
       "ES": "attacks-55"
      },
+     "from": [
+      "ground",
+      "air"
+     ],
      "unknown": [
       "0x04B90A"
      ]
@@ -5459,6 +5752,11 @@
       "heavy": "attacks-58",
       "ES": "attacks-58"
      },
+     "from": [
+      "guard",
+      "ground",
+      "air"
+     ],
      "unknown": [
       "0x04BC1A"
      ],
@@ -5495,7 +5793,11 @@
       "medium": "attacks-40",
       "heavy": "attacks-40",
       "ES": "attacks-40"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 10,
@@ -5515,6 +5817,9 @@
       "heavy": "attacks-66",
       "ES": "attacks-66"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x31 at 0x05BE40"
      ]
@@ -5540,7 +5845,10 @@
       "medium": "attacks-67",
       "heavy": "attacks-67",
       "ES": "attacks-67"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -5580,6 +5888,9 @@
       "heavy": "attacks-68",
       "ES": "attacks-68"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x30 at 0x05BCAE"
      ]
@@ -5609,7 +5920,10 @@
       "medium": "attacks-103",
       "heavy": "attacks-103",
       "ES": "attacks-103"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -5663,6 +5977,10 @@
       "heavy": "attacks-51",
       "ES": "attacks-53"
      },
+     "from": [
+      "guard",
+      "ground"
+     ],
      "unknown": [
       "0x04E392",
       "0x04E3BC",
@@ -5738,7 +6056,10 @@
       "medium": "attacks-35",
       "heavy": "attacks-36",
       "ES": "attacks-37"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -5809,7 +6130,10 @@
       "medium": "attacks-39",
       "heavy": "attacks-40",
       "ES": "attacks-41"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 6,
@@ -5867,7 +6191,10 @@
       "medium": "attacks-60",
       "heavy": "attacks-61",
       "ES": "attacks-62"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -5894,7 +6221,10 @@
       "medium": "attacks-67",
       "heavy": "attacks-67",
       "ES": "attacks-67"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -5918,6 +6248,9 @@
       "heavy": "index-62",
       "ES": "index-62"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x04EB88"
      ]
@@ -5951,7 +6284,10 @@
       "medium": "attacks-74",
       "heavy": "attacks-74",
       "ES": "attacks-74"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -6145,6 +6481,9 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x04F172"
      ]
@@ -6231,6 +6570,9 @@
       "heavy": "attacks-83",
       "ES": "attacks-83"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x04F796"
      ],
@@ -6263,6 +6605,10 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ],
      "unknown": [
       "0x05043E",
       "0x050472",
@@ -6303,6 +6649,9 @@
       "heavy": "attacks-36",
       "ES": "attacks-36"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x0D at 0x056796"
      ]
@@ -6380,7 +6729,11 @@
       "medium": "attacks-40",
       "heavy": "attacks-42",
       "ES": "attacks-44"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -6455,7 +6808,10 @@
       "medium": "attacks-47",
       "heavy": "attacks-48",
       "ES": "attacks-49"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 6,
@@ -6546,7 +6902,10 @@
       "medium": "attacks-51",
       "heavy": "attacks-52",
       "ES": "attacks-53"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 8,
@@ -6573,6 +6932,10 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ],
      "unknown": [
       "0x03A260",
       "0x03A29A",
@@ -6622,7 +6985,10 @@
       "medium": "attacks-65",
       "heavy": "attacks-65",
       "ES": "attacks-65"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -6645,7 +7011,11 @@
       "medium": "attacks-68",
       "heavy": "attacks-68",
       "ES": "attacks-68"
-     }
+     },
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 14,
@@ -6680,7 +7050,11 @@
       "medium": "attacks-75",
       "heavy": "attacks-75",
       "ES": "attacks-75"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 16,
@@ -6742,7 +7116,10 @@
       "medium": "index-52",
       "heavy": "index-52",
       "ES": "index-52"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -6810,7 +7187,11 @@
        "index": 61
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 2,
@@ -6876,6 +7257,10 @@
       "heavy": "attacks-101",
       "ES": "attacks-103"
      },
+     "from": [
+      "ground",
+      "air"
+     ],
      "unknown": [
       "0x049860"
      ]
@@ -6914,6 +7299,10 @@
       "heavy": "attacks-43",
       "ES": "attacks-42"
      },
+     "from": [
+      "ground",
+      "close"
+     ],
      "unknown": [
       "0x0499A2",
       "0x049A30"
@@ -6991,7 +7380,11 @@
        "index": 15
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 8,
@@ -7089,6 +7482,10 @@
       "heavy": "attacks-79",
       "ES": "attacks-79"
      },
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x58 at 0x197C0001"
      ]
@@ -7143,6 +7540,10 @@
       "heavy": "attacks-88",
       "ES": "attacks-88"
      },
+     "from": [
+      "ground",
+      "air"
+     ],
      "object_unknown": [
       "type 0x5D at 0x240024"
      ]
@@ -7164,7 +7565,10 @@
       "medium": "attacks-85",
       "heavy": "attacks-85",
       "ES": "attacks-85"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -7207,7 +7611,10 @@
       "medium": "attacks-94",
       "heavy": "attacks-95",
       "ES": "attacks-96"
-     }
+     },
+     "from": [
+      "guard"
+     ]
     }
    ]
   },
@@ -7264,7 +7671,10 @@
       "medium": "attacks-36",
       "heavy": "attacks-36",
       "ES": "attacks-36"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -7295,7 +7705,10 @@
       "medium": "attacks-35",
       "heavy": "attacks-35",
       "ES": "attacks-35"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -7331,6 +7744,9 @@
       "heavy": "attacks-37",
       "ES": "attacks-40"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x04707C",
       "0x047094"
@@ -7384,7 +7800,10 @@
       "medium": "attacks-47",
       "heavy": "attacks-48",
       "ES": "attacks-49"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -7450,7 +7869,11 @@
        ]
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -7477,7 +7900,10 @@
       "medium": "attacks-54",
       "heavy": "attacks-54",
       "ES": "attacks-54"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -7536,7 +7962,10 @@
       "medium": "attacks-55",
       "heavy": "attacks-55",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -7572,6 +8001,9 @@
       "heavy": "attacks-55",
       "ES": "attacks-55"
      },
+     "from": [
+      "ground"
+     ],
      "not_followed": [
       "0x04767A"
      ]
@@ -7601,7 +8033,10 @@
       "medium": "attacks-55",
       "heavy": "attacks-55",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 18,
@@ -7640,7 +8075,10 @@
       "medium": "attacks-62",
       "heavy": "attacks-62",
       "ES": "attacks-62"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -7702,7 +8140,10 @@
       "medium": "attacks-76",
       "heavy": "attacks-76",
       "ES": "attacks-76"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -7751,7 +8192,10 @@
       "medium": "attacks-31",
       "heavy": "attacks-32",
       "ES": "attacks-33"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -7794,7 +8238,11 @@
       "medium": "attacks-35",
       "heavy": "attacks-36",
       "ES": "attacks-37"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 4,
@@ -7953,7 +8401,10 @@
        "index": 81
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -7972,7 +8423,10 @@
       "medium": "attacks-92",
       "heavy": "attacks-92",
       "ES": "attacks-92"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -7998,7 +8452,10 @@
        "index": 58
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -8021,7 +8478,10 @@
       "medium": "attacks-46",
       "heavy": "attacks-46",
       "ES": "attacks-46"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 18,
@@ -8064,7 +8524,10 @@
       "medium": "attacks-83",
       "heavy": "attacks-84",
       "ES": "attacks-85"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -8107,7 +8570,10 @@
       "medium": "attacks-89",
       "heavy": "attacks-90",
       "ES": "attacks-91"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 22,
@@ -8117,6 +8583,9 @@
      "es_stocks": null,
      "anims": [],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x0354A2"
      ]
@@ -8149,7 +8618,10 @@
        "index": 104
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -8194,7 +8666,11 @@
       "medium": "attacks-73",
       "heavy": "attacks-73",
       "ES": "attacks-73"
-     }
+     },
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 2,
@@ -8268,7 +8744,11 @@
        "index": 15
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 4,
@@ -8294,7 +8774,11 @@
        "index": 15
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground",
+      "air"
+     ]
     },
     {
      "id": 6,
@@ -8338,6 +8822,10 @@
       "heavy": "attacks-38",
       "ES": "attacks-38"
      },
+     "from": [
+      "ground",
+      "close"
+     ],
      "not_followed": [
       "0x0370B6"
      ]
@@ -8372,6 +8860,9 @@
       "heavy": "attacks-46",
       "ES": "attacks-46"
      },
+     "from": [
+      "ground"
+     ],
      "not_followed": [
       "0x03715E",
       "0x0371D4"
@@ -8422,7 +8913,10 @@
       "medium": "attacks-68",
       "heavy": "attacks-68",
       "ES": "attacks-68"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -8449,7 +8943,10 @@
       "medium": "attacks-61",
       "heavy": "attacks-61",
       "ES": "attacks-61"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -8534,6 +9031,9 @@
       "medium": "attacks-77",
       "heavy": "attacks-77"
      },
+     "from": [
+      "guard"
+     ],
      "unknown": [
       "0x037B82"
      ]
@@ -8555,6 +9055,9 @@
       }
      ],
      "opens_with": {},
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x037F0C",
       "0x037F3C",
@@ -8612,7 +9115,11 @@
       "medium": "attacks-53",
       "heavy": "attacks-54",
       "ES": "attacks-55"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -8632,6 +9139,9 @@
      "opens_with": {
       "ES": "attacks-91"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x041CD0"
      ]
@@ -8654,6 +9164,9 @@
      "opens_with": {
       "ES": "attacks-101"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x041D78"
      ]
@@ -8739,7 +9252,10 @@
       "medium": "attacks-102",
       "heavy": "attacks-102",
       "ES": "attacks-102"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 8,
@@ -8814,7 +9330,10 @@
       "medium": "attacks-112",
       "heavy": "attacks-113",
       "ES": "attacks-114"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -8869,7 +9388,11 @@
       "medium": "attacks-44",
       "heavy": "attacks-44",
       "ES": "attacks-44"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 12,
@@ -8896,7 +9419,10 @@
       "medium": "attacks-64",
       "heavy": "attacks-64",
       "ES": "attacks-64"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 14,
@@ -8927,7 +9453,10 @@
       "medium": "attacks-80",
       "heavy": "attacks-80",
       "ES": "attacks-80"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 16,
@@ -9000,7 +9529,10 @@
       "medium": "attacks-67",
       "heavy": "attacks-67",
       "ES": "attacks-67"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 20,
@@ -9071,7 +9603,10 @@
       "medium": "attacks-57",
       "heavy": "attacks-58",
       "ES": "attacks-59"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 22,
@@ -9125,7 +9660,10 @@
        "index": 74
       }
      ],
-     "opens_with": {}
+     "opens_with": {},
+     "from": [
+      "ground"
+     ]
     }
    ]
   },
@@ -9178,7 +9716,10 @@
       "medium": "attacks-51",
       "heavy": "attacks-52",
       "ES": "attacks-53"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 2,
@@ -9245,6 +9786,9 @@
       "heavy": "attacks-83",
       "ES": "attacks-83"
      },
+     "from": [
+      "ground"
+     ],
      "unknown": [
       "0x032184"
      ]
@@ -9271,6 +9815,9 @@
       "heavy": "attacks-59",
       "ES": "attacks-59"
      },
+     "from": [
+      "ground"
+     ],
      "object_unknown": [
       "type 0x07 at 0x055ACA",
       "type 0x07 at 0x055C44"
@@ -9297,7 +9844,10 @@
       "medium": "attacks-62",
       "heavy": "attacks-62",
       "ES": "attacks-62"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 8,
@@ -9460,7 +10010,10 @@
       "medium": "attacks-64",
       "heavy": "attacks-64",
       "ES": "attacks-98"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 10,
@@ -9523,7 +10076,11 @@
       "medium": "attacks-69",
       "heavy": "attacks-69",
       "ES": "attacks-103"
-     }
+     },
+     "from": [
+      "guard",
+      "ground"
+     ]
     },
     {
      "id": 12,
@@ -9574,7 +10131,10 @@
       "medium": "attacks-73",
       "heavy": "attacks-73",
       "ES": "attacks-107"
-     }
+     },
+     "from": [
+      "air"
+     ]
     },
     {
      "id": 14,
@@ -9773,7 +10333,11 @@
       "medium": "attacks-43",
       "heavy": "attacks-43",
       "ES": "attacks-43"
-     }
+     },
+     "from": [
+      "ground",
+      "close"
+     ]
     },
     {
      "id": 22,
@@ -9796,7 +10360,10 @@
       "medium": "attacks-92",
       "heavy": "attacks-92",
       "ES": "attacks-92"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     },
     {
      "id": 24,
@@ -9815,7 +10382,10 @@
       "medium": "attacks-117",
       "heavy": "attacks-117",
       "ES": "attacks-117"
-     }
+     },
+     "from": [
+      "ground"
+     ]
     }
    ]
   }
