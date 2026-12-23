@@ -1,0 +1,88 @@
+title: Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]
+tags: VSAV CPS2 finding ROM MEASURED roster HUD
+type: text/vnd.tiddlywiki
+created: 20260921010000000
+modified: 20260921010000000
+
+''Measured on vsavj 2026-09-20/21 while giving Huitzil (slot `0x18`) his own name; every one of these is a
+per-CHAR_ID table, and slot `0x18` (Oboro) aliases Bishamon's entry in all of them — which is why a ported
+character in that slot is called "Bishamon" until each is repointed.'' Everything here is a SPRITE
+(`nb.video.set_layers` with only scroll bits on removes the portraits, faces and names and leaves the blue icon
+circles, which are scroll-1 tiles), so vsav2's tiles are reachable through the `vsavjx` 19th bit.
+
+!! 1. The CSS big portrait is the character's main animation row, entry 0
+
+Object type `07/02` in the effects pool (P1's at `0xFFB880`, owner = the player), loader `0x05F9EA`:
+CHAR_ID `d6` → `jsr 0x0282C8` for the bank word (the graphics-bank table `0x0282D4`), family table 0
+(`0xBCE7A`) row `[d6]` → its first entry (`move.w (a0),d0 ; lea (a0,d0.w)`) → `+0x1C`; palette from the
+per-character palette table `0x38C198` + colour × `0x80` → `+0x40`. Three tables the port already repoints, so
+the portrait was right the moment the CSS hook flipped CHAR_ID. It reloads on every cursor move and once on
+confirm.
+
+<<calloutl warn "CORRECTION 2026-10-01" "The ''palette'' half of this was incomplete. The CSS portrait draws from TWO palette banks: bank `0x15` from the pointer table `0x38C198` (which the port's repoint DOES fill, as above) AND bank `0x1B` from a separate FLAT per-CHAR_ID table at `0x3AC000` (loader `0x05F136`, `row = 0x3AC000 + id·0x20`) that the `0x38C198` repoint does NOT touch. An echo slot therefore kept its base char's bank-`0x1B` palette (Pyron drew the fire portrait in Morrigan skin) — the portrait had NEVER rendered right in colour for a ported char until commit 6ee5056 added `palette_copies` rows into `0x3AC000`. Full account: [[the CSS portrait-palette tiddler|The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] §RESOLVED.">>
+
+!! 2. The CSS name plate is a table of block pointers, four times
+
+Object type `07/0E` at (`0x40` or `0x140`, `0x18` from the floor), bank hard-coded `0x2000` (the shared UI page).
+Four loaders share one shape, `movea.l #base,a0 ; lea (-4,a0,d0.w),a0 ; move.l a0,(0x1c,a6) ; rts` with
+`d0 = 4 × CHAR_ID`:
+
+|!loader |!table |!vsav2 twin |!what |h
+|`0x05FC36` |`0x26752A` |`0x06BDCC` / `0x2A0862` |CSS side name |
+|`0x05FCE0` |`0x2675AA` |`0x06BE76` / `0x2A08E2` |CSS name under the portrait |
+|`0x05FD92` |`0x26772A` |`0x06BF28` / `0x2A0A62` |a later screen's name |
+|`0x05FFAC` |`0x26775A` |`0x06C142` / `0x2A0A96` |a later screen's name (vsav2 has no Huitzil entry: `FF400000`) |
+
+''The `-4` is a record view, not the table's origin:'' `+0x1C` is treated as a record whose block pointer is
+at `+4`, so character `c`'s block is `base + 4c` (an on_watch on the entry the object names sees NO read; the
+draw reads the next long). Measured the hard way: repointing `base + 4c - 4` changed the neighbouring
+slot. Bishamon (`0x08`) = `0x2721B8`; slot `0x18` = the same longword.
+
+The blocks are ordinary sprite blocks (header `0002`, positions at `+6`, tile base at `+0xA`), so the port's
+walker relocates them like any other, and the bank bit for a mirror block is set by a hook after the loader's
+`move.l a0,(0x1c,a6)`: `cmpi.l #$A00000,(4,a0) ; bcs ; ori.w #$1000,(0x18,a6)` — keyed on where the block
+lives, not on who the character is.
+
+!! 2b. The cursor face icon beside the portrait is the same shape, with a side offset
+
+Object type `04/04` at (`0x50`, `0xA0`), loader `0x05F328` (vsav2 `0x06B3DE`): `movea.l #0x2672AA,a0 ;
+andi.w #$ff,d0 ; lsl.w #2,d0 ; lea (-4,a0,d0.w),a0` with `d0 = id + 0x60` for P1 and `id + 0x80` for P2 —
+two sub-tables of block pointers, P1 at `0x26742A` (vsav2 `0x2A0762`), P2 at `0x2674AA` (`0x2A07E2`), entry =
+base + 4·id, the object holding the record view. Slot `0x18` aliased Bishamon's red demon face; repointed
+with the same `char_tables` rule and the same bank hook `[MEASURED 2026-09-21: the CSS after confirm is
+pixel-for-pixel vsav2's — badge, portrait, name]`.
+
+!! 2c. The VS-screen portraits are the same loader's first two sub-tables
+
+The `0x05F328` loader serves four sub-tables of `0x2672AA`, selected by what the caller adds to the id: `+0x00`
+the P1 VS-screen portrait (`type 04/00` at (`0x50`,`0x80`)), `+0x20` P2's (`0x26732A`), `+0x60`/`+0x80` the
+CSS badges. Slot `0x18` drew Bishamon's VS art in Huitzil's gold palette, which read as "the wrong palette"
+until the palette RAM of both games was dumped and found identical (`0x90C2A0`/`0x90C360`, the gold set):
+the art was wrong, not the colours. vsav2's twin base is `0x2A05E2` `[MEASURED 2026-09-21: VS screen
+pixel-identical after the two sub-tables were repointed]`.
+
+!! 3. The in-fight HUD is a piece buffer with two per-CHAR_ID tables
+
+The HUD is built ONCE per CHAR_ID change (cached at `-0x1E68,a5` / `-0x1E67,a5`) into a piece buffer at
+`-0x226E,a5` = `0xFF5D92` (`[count][count][n]` then 8-byte pieces `[tile][attr][x][y]`), and converted every
+frame by `0x01BB1E`: `tile += 0x3800` (the HUD page base; vsav2's converter `0x01A580` adds `0x4200`),
+`Y = (y + d4) & 0x3FF | 0x2000`, `X |= (0x1A,a6)`. Two pieces are CHAR_ID-keyed:
+
+* ''the face icon beside the timer'', builder `0x089370`, a word table `0x089884` (vsav2 `0x098BBA` / `0x0990CE`),
+  attr `0x112A`, x `-0x38` (P1) / `+0x18` (P2) from the centre — this is the "one CHAR_ID-dependent write" an
+  earlier note called the name plate; it is the face.
+* ''the name plate'', builder `0x08968C`, an 8-byte table `0x0898C4` (vsav2 `0x098ED6` / `0x09910E`):
+  `[tile][attr][x][count]`; Bishamon `04BB 0202 FFE8 0003`, Huitzil in vsav2 `04AB 0102 FFE8 0002`. The sprite
+  x origin is −64, which is how the round-win bats (`0x0B00..0x0B0C`, an animated 7-frame table at `0x089CF8`
+  indexed by the per-player bytes `+0x39A..`) were mistaken for the name once.
+
+Because the converter masks Y, the 19th bit for a donor piece cannot ride in the piece; the port hooks the
+converter at `0x01BB26` and sets Y bit 12 for pieces whose raw tile word is one of the slot's (the donor's
+word + `0x4200 − 0x3800`).
+
+!! 4. What is not here
+
+The CSS ''icon grid'' has no cell for slot `0x18` — the cursor lands on Bishamon and the hook turns the
+confirm into `0x18`, exactly as Oboro is selected. A cell of his own means the cursor neighbour table
+(`0x0211E4`), a face object and a cursor→CHAR_ID mapping: a CSS change, not a table repoint. The win screen's
+portrait/quote was not measured.

@@ -1,0 +1,114 @@
+title: $:/gouki/move-priority/data/sasquatch
+type: application/json
+gouki-game: VSAV
+slug: sasquatch
+char-id: 0x0A
+char-name: Sasquatch
+page: Move Priority — Sasquatch
+inputs: 720+KK 360+K 623+K 623+P 4123+PP 4123+KK 6324+P 41236+Start 236+P 22+P Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "720+KK",
+   "keys": "720+KK",
+   "move": "Big Sledge — needs a meter stock",
+   "handler": "0x046E32",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "360+K",
+   "keys": "360+K",
+   "move": "Big Swing (ES: two buttons + a stock)",
+   "handler": "0x046E16",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "623+K",
+   "keys": "623+K",
+   "move": "Big Typhoon (ES: two buttons + a stock)",
+   "handler": "0x046DC4",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Big Blow (ES: two buttons + a stock)",
+   "handler": "0x046D86",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "4123+PP",
+   "keys": "4123+PP",
+   "move": "Big Freezer — needs a meter stock",
+   "handler": "0x046DFA",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Big Eisban — needs a meter stock",
+   "handler": "0x046E6A",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "Big Brunch (ES: two buttons + a stock)",
+   "handler": "0x046E4E",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "41236+Start",
+   "keys": "41236+START",
+   "move": "Big Banana — needs a meter stock",
+   "handler": "0x046D64",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Big Breath (ES: two buttons + a stock)",
+   "handler": "0x046D4A",
+   "refused": "try #10",
+   "resume": "10"
+  },
+  {
+   "n": 10,
+   "input": "22+P",
+   "keys": "22+P",
+   "move": "Big Towers (ES: two buttons + a stock)",
+   "handler": "0x046DA2",
+   "refused": "try #11",
+   "resume": "11"
+  },
+  {
+   "n": 11,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x046E86",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

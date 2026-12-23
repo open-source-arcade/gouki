@@ -1,0 +1,193 @@
+title: VSAV Scene Pointer (+0x384) Decoded — a per-player round-lifecycle sequencer, not the mode selector
+tags: VSAV VSAV2 CPS2 finding ROM method OPEN
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260926000000000
+
+The [[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]]
+tiddler (§0.3) flagged a `SCENE_POINTER` at `+0x384` with //"one known jump
+table and no documented values"// and two things it refused to guess: the base
+address, and what any value means. This tiddler closes both by disassembly of
+the decrypted image, on `vsav` (vsavj) and `vsav2`.
+
+''The headline is a correction: the "Scene Pointer" is not the master
+boot/title/CSS/VS/fight selector — it is a per-player state machine for the
+round-end lifecycle (win-pose / KO / game-over notice / continue prompt /
+respawn), and it is gated off entirely during normal play.'' The master mode
+selector remains the nested word-switch on `0xFF8000`/`0xFF8004`/`0xFF8008`/`0xFF800C`
+already written up in that reference's §0.1 and §1.
+
+!! 1. The field
+
+`+0x384` is a byte in the ''per-player'' struct, dispatched as a byte index
+<<ev ROM>>. A5 is the system base `0xFF8000`; the player bases are `0xFF8400`
+(P1) and `0xFF8800` (P2), stride `0x400`. So:
+
+|!field |!offset |!P1 |!P2 |!role |h
+|Scene Pointer |`+0x384` |`0xFF8784` |`0xFF8B84` |the value dispatched on |
+|Sub-scene |`+0x385` |`0xFF8785` |`0xFF8B85` |secondary index inside a scene |
+|gate flag |`+0x380` |`0xFF8780` |`0xFF8B80` |wiki //"Playing, No Continue-Prompt Flag"// |
+
+This ''resolves the base ambiguity in the reference's §0.3'': the base is the
+player struct, so the scene pointer is `0xFF8784`/`0xFF8B84`, ''not'' `0xFF8384`
+(an `A5`-relative reading was the alternative the reference could not rule out)
+<<ev ROM>>. The wiki lists all three fields in one block — `0x380 | Playing, No
+Continue-Prompt Flag`, `0x382 | Character ID`, `0x384 | Scene Pointer`, `0x394 |
+Button Input` (`Vampire_Savior_Reverse_Engineering.md:402-404`, `:394`) <<ev WIKI>>.
+
+!! 2. The one dispatch
+
+There is exactly ''one'' instruction in the whole image that reads `+0x384` as a
+dispatch key <<ev ROM>>: `0x008730`, inside `Continue_PromptDispatch` at
+`0x008728` (the name and //"Jump table on SCENE_POINTER (+0x384); returns early
+when +0x380 is set"// are the annotation set's, `annotations_local.json` entry
+`008728`) <<ev ANNOTATION>>.
+
+It is called ''twice per frame, once per player'', from the routine that ends at
+`0x008710`:
+
+```
+008708  lea %a5@(1024),%fp   ; A6 = A5+0x400 = 0xFF8400  (P1 base)
+00870c  bsr 0x8728
+008710  lea %a5@(2048),%fp   ; A6 = A5+0x800 = 0xFF8800  (P2 base)
+008714  bsr 0x8728
+```
+
+and the dispatch body is a gated, byte-indexed PC-relative word jump table
+<<ev ROM>>:
+
+```
+008728  tst.b  %fp@(896)              ; +0x380, the gate
+00872c  bne    0x873c                 ; if playing -> do nothing
+008730  moveq  #0,%d0
+008732  move.b %fp@(900),%d0          ; +0x384 = scene value
+008734  move.w %pc@(0x873e,%d0:w),%d1 ; word from table at 0x873e
+008738  jmp    %pc@(0x873e,%d1:w)     ; target = 0x873e + entry
+00873c  rts
+```
+
+''The gate is the whole story of why this is not the mode selector'': when
+`+0x380` is nonzero the routine returns immediately. `+0x380` is set to `2`
+("playing") at every round start (see §5), so ''during a live match the scene
+dispatch runs and does nothing''. It only takes effect once `+0x380` is cleared
+to `0` — i.e. when the player is no longer in the playing state <<ev ROM>>.
+
+!! 3. The table — 6 scenes
+
+Table at `0x00873e`, six word entries (offsets relative to `0x873e`), so scene
+values are `0`, `2`, `4`, `6`, `8`, `0x0A` used as raw byte offsets — the same
+"value is a byte offset" convention as the mode dispatch <<ev ROM>>:
+
+|!scene value |!index |!handler |!annotation |h
+|`0x00` |0 |`0x00874a` |`case_0` |
+|`0x02` |1 |`0x0088a4` |`case_1` |
+|`0x04` |2 |`0x00899a` |`case_2` |
+|`0x06` |3 |`0x008ac8` |`case_3` |
+|`0x08` |4 |`0x008d1a` |`case_4` |
+|`0x0A` |5 |`0x008d2e` |`case_5` |
+
+The `case_0`..`case_5` labels are independently present in
+`ghidra_annotations.json` at exactly these addresses <<ev ANNOTATION>>. Each
+handler further sub-dispatches on `+0x385` and advances the scene/sub-scene
+itself (`addq.b #2` on `+0x384`/`+0x385`) — this is a self-driving state machine,
+not a passive multiplexer <<ev ROM>>.
+
+!! 4. What each scene means — what is pinned, and what is not
+
+Only two of the six values have an annotation- or code-anchored meaning; the
+rest are a per-player sequence whose exact human-facing label needs a live
+transition to confirm.
+
+* ''Scene `0x06` = "Player is Visible"'' <<ev ANNOTATION>>. The init writer at
+  `0x009014` that sets `+0x384 = 6` is annotated //"Scene Pointer - Player is
+  Visible"// (`ghidra_annotations.json` entry `009014`). This is the value set at
+  round start and the normal on-screen state.
+* ''Scene `0x04` (`case_2`) tears the match down.'' Its handler calls
+  `Game-Over_Clear-Flags` at `0x008a3a` <<ev ANNOTATION>>, which resets the
+  ''master'' mode words — `move.w #2,%a5@(0)` (`0xFF8000 = 2`) and `move.l #0`
+  into `0xFF8004`/`0xFF8008`/`0xFF800C`/`0xFF8010`/`0xFF8014` — then re-seeds
+  `+0x384 = 6` and `+0x380 = 2` and returns the player to gameplay <<ev ROM>>.
+  So the scene machine hands ''back'' to the mode dispatch by writing its state
+  words directly.
+* ''A second driver walks the same fields through the end-of-match notice.''
+  `0x014850` dispatches on `+0x385` (the sub-scene), and its `0x014984` case is
+  annotated //"Scene Pointer - Game-Over Final Notice"// with a
+  //"Win-Streak Counter"// at `0x0149e2` <<ev ANNOTATION>>. This is the win-pose
+  / results / game-over-notice path.
+
+<<callout open "Scenes 0x00, 0x02, 0x08 and 0x0A have no annotation and no ROM constant that names the screen they represent. Statically they are stages of the per-player round-end sequence (they read 0xFF809C/9D/9E and per-player timers at +0x38A/+0x38C, and advance one another), but assigning each a name — 'KO', 'continue prompt', 'respawn', etc. — needs a driven transition with the value watched. Marked needs-live rather than guessed.">>
+
+The adjacent field legends reinforce the lifecycle reading without naming the
+scene values: the wiki's Status-1 (`+0x005`) legend has `0x08 Win Pose`,
+`0x0C Trigger Opponent Win-pose`, `0x0E Intro`, `0x12 Time Up Win`
+(`Vampire_Savior_Reverse_Engineering.md:430-445`), and `+0x18D` is
+//"Win Pose Value"// (`:364`) <<ev WIKI>>. These are round-lifecycle states in
+the same struct — but they are a ''different'' field and are not the scene
+pointer's legend.
+
+!! 5. Writers
+
+|!site |!write |!meaning |h
+|`0x009014` / `0x00903c` |`move.b #6,+0x384` (P1 / P2) |round-start init to "visible"; also sets `+0x380 = 2`, gated by the `0xFF80A8` player-present bits |
+|`0x008a3c` |`move.b #6,+0x384` |inside `Game-Over_Clear-Flags`, re-seed on return to play |
+|`0x00893e`, `0x008b5c` |`move.b #4,+0x384` |advance to the tear-down scene |
+|`0x0087b8`, `0x008ba4`, `0x008d28` |`addq.b #2,+0x384` |self-advance to the next scene |
+|`0x0088ee` |`clr.w +0x384` |reset scene+sub-scene |
+|`0x008db0` |`move.l %d0,+0x384` |annotated //"?_ Scene Pointer"// |
+
+All writers are `A6`/`A5`-relative into the player block; there is no external
+absolute-address writer that keys the scene pointer to a global mode <<ev ROM>>.
+
+The gate flag `+0x380` is set to `2` at round start from ''both'' loops — the
+front-end loop (`0x0058b8` / `0x0058cc`) and the `MainGameLoop` region
+(`0x00900e` / `0x009036`) — and cleared to `0` at round end (`0x009b88` /
+`0x009b8c`, `0x00a414` / `0x00a418`), which is the edge that arms the scene
+machine <<ev ROM>>.
+
+!! 6. VSAV2 has the identical mechanism
+
+`vsav2` carries the same structure at different addresses <<ev ROM>>: the
+dispatch is at `0x006eee` (same gate on `+0x380`, same `move.b +0x384,%d0` →
+PC-relative word table), the table is at `0x006f04`, and it also has exactly six
+scenes:
+
+|!scene |!vsav handler |!vsav2 handler |h
+|`0x00` |`0x00874a` |`0x006f10` |
+|`0x02` |`0x0088a4` |`0x00706a` |
+|`0x04` |`0x00899a` |`0x007168` |
+|`0x06` |`0x008ac8` |`0x007296` |
+|`0x08` |`0x008d1a` |`0x0074e8` |
+|`0x0A` |`0x008d2e` |`0x0074fc` |
+
+The field offsets (`+0x380`/`+0x384`/`+0x385`) and player bases are identical
+between the two games; only the code addresses moved. This is a shared
+CPS2-family mechanism, measured on both, not a structural guess <<ev ROM>>.
+
+!! 7. Verdict — do we understand the scene pointer?
+
+''Yes for the machinery; partly for the labels.'' Solid <<ev ROM>>: the field is
+per-player `+0x384` (`0xFF8784`/`0xFF8B84`) with the sub-scene at `+0x385` and
+the gate at `+0x380`; there is exactly one dispatch (`Continue_PromptDispatch`,
+`0x008728`), a six-entry PC-relative word table at `0x00873e`, an enumerated set
+of writers, and a proven gate that switches the whole machine off during play.
+The scene pointer is a ''per-player round-lifecycle sequencer'', not the
+game-mode selector, and it hands control back to the mode dispatch by resetting
+`0xFF8000`/`0xFF8004`/… directly.
+
+Still open <<ev OPEN>>: the human-facing name of four of the six scene values
+(`0x00`, `0x02`, `0x08`, `0x0A`) — only `0x06` = "Player is Visible" and `0x04`
+= tear-down are anchored. Closing those needs a live capture that watches
+`0xFF8784` across a KO → win-pose → game-over → continue → respawn transition
+and records which value holds on each screen — a live capture, not more static
+reading <<ev OPEN>>.
+
+!! 8. Corrections this makes to the reference tiddler
+
+* §0.3's base ambiguity (`0xFF8384` vs `0xFF8784`) is resolved: ''player base,
+  so `0xFF8784`/`0xFF8B84`'' (§1 here).
+* §0.3's //"Note the strong smell: ... same `0x008xxx` neighbourhood as
+  MainGameLoop"// is confirmed and made precise: the dispatch is called from
+  `0x00870c`/`0x008714` and re-seeds the mode words via `Game-Over_Clear-Flags`
+  (§4 here).
+* The framing that the `SCENE_POINTER` might be a broad scene selector is
+  ''retired'': it is gated off during play and is per-player (§2 here).

@@ -1,0 +1,29 @@
+title: The Wiki Scrape's Internal Disagreements — Decomposed
+tags: SFA3 finding MEASURED correction dead-end MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §3.5 (original).
+
+The scrape merges two sources — a Japanese `sfzero3.web.fc2.com` guide and the SuperCombo wiki — and only 111 of 1,924 moves are matched across both at all (Ryu alone: 13 fc2 moves, 69 wiki moves, 6 matched, 5 disagreements). Of the matched set, ''59 disagree''. They are not 59 errors; three systematic causes account for more than half, decomposed `[MEASURED]` 2026-08-06:
+
+* ''A — the advantage triple shifts by one constant, 12 rows, 5 of 5 checked strong.'' Every move with two or more advantage disagreements (`adv_block`/`adv_hit`/`adv_counter`) shifts *all* of them by the same constant (e.g. Bison `cr.MP`: all three +3; Gen `st.LP`: all three +4). This is two sources measuring recovery from a different reference frame, not thirteen independent mistakes.
+* ''B — Gen's 19 rows are a stance name-collision, 5 shared with bucket A, CONFIRMED.'' Gen alone accounts for 32% of all disagreements across only 5 moves (`cr.HP` startup disagreeing by +14 frames is not measurement noise). Every one of Gen's five disagreeing moves carries a stance-prefixed Japanese name in the fc2 source (忌流/喪流 — his two fighting stances) while the wiki's matching English name drops the stance qualifier entirely, so the merge paired a stance-specific fc2 row against a stance-agnostic wiki row. The stances differ materially in the scrape's own `character_data.variants` (walk speed 2.8 vs 3.5, jump airtime 45 vs 44), so this is a real distinction, not overfitting. ''Consequence for any future move-name matcher: English move names are not unique keys for Gen'' — this generalises to any character with stances/styles/ISM-specific normals.
+* ''C — one duplicate row.'' `bison cr.MP` appears twice with identical values, inflating the count by one — a scrape merge bug.
+* ''REJECTED as a hypothesis, tested and failed:'' an X-ISM +25% damage modifier. Only 4 of 16 damage-disagreement rows sit in the 1.20–1.30 ratio band a +25% modifier predicts; four go the *opposite* direction (0.57–0.84). Recorded so it is not re-proposed.
+
+```
+59 total
+  12  advantage-reference convention   systematic, not error
+  19  Gen stance name-collision        CONFIRMED
+  -5  OVERLAP: Gen st.LP (3) and Gen cr.HP (2) are in BOTH buckets
+   1  duplicate merge row              scrape bug
+ ----
+  27  explained (union)
+  32  genuine field-level conflicts    <- the ROM must settle these
+```
+
+''CORRECTION.'' An earlier version of this ledger reported ~13/~19/1 with a residue of ~26, double-counting the 5 overlapping Gen rows across buckets A and B — buckets that share members do not subtract independently; the corrected non-overlapping residue is 32, not 26. `[OPEN]` this rate (23% among //matched// moves) is not the dataset's rate — the unmatched 94% of moves could hide a far higher or lower disagreement rate; unmeasured.
+
+//Further source: ''docs/sfa3/source-reconciliation.md'' in full.//

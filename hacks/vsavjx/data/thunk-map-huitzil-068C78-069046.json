@@ -1,0 +1,58 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x068C78-0x069046",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "004F62",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x735: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "005052",
+   "vsavj": "004C24",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C92",
+   "vsavj": "01559E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "01572E",
+   "vsavj": "016FE6",
+   "method": "allocator-pool-4",
+   "note": "as pool 0"
+  },
+  {
+   "vsav2": "05C750",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "the projectile pool's own animation stepper (subq.b (0x20,a6) ...), a leaf: run the mirror copy"
+  },
+  {
+   "vsav2": "05C77E",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  },
+  {
+   "vsav2": "05C884",
+   "vsavj": "0546A4",
+   "method": "signature-32",
+   "note": ""
+  }
+ ]
+}

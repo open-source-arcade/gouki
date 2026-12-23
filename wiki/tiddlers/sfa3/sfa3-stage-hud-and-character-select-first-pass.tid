@@ -1,0 +1,896 @@
+title: SFA3 Stage, HUD and Character Select — First Pass
+tags: SFA3 finding ROM MEASURED OPEN palette palmod char-id roster memory-map attribution-external
+type: text/vnd.tiddlywiki
+created: 20260808000000000
+modified: 20260808000000000
+
+First pass at the three areas nobody in this repo had looked at: ''stages'',
+the ''HUD'', and the ''character select screen''. The entry point was the
+instruction in the task brief — `games/sfa3/sources/palmod-sfa3.json` already
+carries ROM offsets for exactly these things, so find the code that reads
+them. That worked, and it landed on a general palette loader that turns out
+to drive all three.
+
+''What is gouki's own and what is not.'' Every ADDRESS, table, offset and
+instruction listing below is read out of the decrypted image `[ROM]`. Every
+NAME attached to a palette ("HUD + Hitsparks", "Ryu Stage 8BG.0.0.0",
+"Cammy — Select Portraits") is ''PalMod's label'', carried in through
+`games/sfa3/sources/palmod-sfa3.json` — `attribution-external`, never
+laundered as a gouki identification. Where the two are combined the claim is
+tagged at the weaker of the two.
+
+!! 0. Method, and the two unit conversions that have to be right
+
+`[MEASURED]` PalMod keys its offsets to the standalone `sz3.09c` file. The
+absolute maincpu address is `pack.get("parts.sz3_09c") + file_offset`, which
+is `0x300000` for this ROM. That is the pattern
+`tools/human_tasks.py`'s `character_ism_palettes` already uses; getting it
+wrong reads arbitrary code and has caused one bug here already.
+
+`[ROM]` ''The game's palette pointers are PalMod's line address + 2.'' Every
+one of the 120 exact matches found in the code view lands on
+`palmod_line_start + 2`, never on `palmod_line_start`. This is not an
+off-by-one in either source — it is the mechanism behind the palette rule
+`cps2/anim.py`'s `rom_palette_hex` already documents as `[MEASURED]`:
+
+* PalMod's line base holds a bookkeeping word (the sequential palette-LINE
+  counter), then 15 colours.
+* The loader copies ''16 words starting one word in'', so destination word
+  `j` takes ROM word `j+1` — exactly `rom_palette_hex`'s `word[raw + 1]`
+  formulation.
+* Destination word 15 therefore receives the ''next'' line's counter word.
+  That is CPS1/CPS2's transparent pen for sprites and is never drawn, which
+  is why nothing ever rendered wrong on its account.
+
+So this pass independently ''explains'' a rule that was previously measured
+only from the outside, by rendering. It corrects nothing.
+
+Reproduce the counter-word alignment:
+
+```
+python3 -c "
+from cps2 import image, gamepack
+b=image.load(gamepack.load_pack('sfa3'),'data')
+for base,name in ((0x35F712,'HUD X-Ism bars'),(0x35EF32,'CSS Ism-Select X1')):
+    print(name,[f'{int.from_bytes(b[base+k*0x20:base+k*0x20+2],chr(98)+chr(105)+chr(103)):04x}' for k in range(8)])
+"
+```
+
+prints `002f 0030 0031 0032 ...` and `0117 0118 0119 011a ...` — a clean +1
+counter at PalMod's alignment, at `0x20` stride.
+
+!! 1. Palette RAM, and what the four groups are
+
+`[ROM]` The palette destination base is ''`0x90C000`'', selected by one arm
+of a four-way dispatch:
+
+```
+026710: 226d aea2    movea.w 0xFFAEA2(a5),a1    ; mode 0 -- buffer ptr at 0xFF2EA2
+026718: 226d ae9e    movea.w 0xFFAE9E(a5),a1    ; mode 1 -- buffer ptr at 0xFF2E9E
+0266fc: 7200         moveq  #0,d1
+0266fe: 322d 0020    move.w 0x20(a5),d1         ; mode 2 -- 0xFF8020 holds page>>8
+026702: e189         lsl.l  #8,d1
+026704: 2241         movea.l d1,a1
+026706: 4e75         rts
+026708: 43f9 0090c000 lea    0x90C000,a1        ; mode 3 -- HARDWARE palette RAM
+02670e: 4e75         rts
+```
+
+`[ROM]` Four 0x400-byte groups are written, at `+0x000`, `+0x400`, `+0x800`,
+`+0xC00`. `0x400 / 0x20 = 32` lines each.
+
+`[OBSERVED]` They are OBJ / SCROLL1 / SCROLL2 / SCROLL3 in CPS1/CPS2's
+standard palette layout. The evidence is that PalMod's own stage-palette
+names fall into exactly that order at the boot-time loader:
+
+|!source (PalMod name) |!destination |!group |h
+|`0x33C4B4` "Ryu Stage 8BG.0.0.0" |`0x90C400` |SCROLL1 (8x8 tilemap) |
+|`0x340994` "Ryu Stage 16BG.0.0.0" |`0x90C800` |SCROLL2 (16x16) |
+|`0x3477F4` "Ryu Stage 32BG.0.0.0" |`0x90CC00` |SCROLL3 (32x32) |
+|`0x33BC74` "Capcom Logo 2" |`0x90D000`, `0x90D400` |STARS1/2 (filler) |
+
+`[ROM]` The listing that produces that table, annotated. Every entry is the
+same five-instruction stanza with a continuation address in `a2`:
+
+```
+000e32: 207c 0033c4b4  movea.l #0x33C4B4,a0   ; src: PalMod "Ryu Stage 8BG.0.0.0" +2
+000e38: 43f9 0090c400  lea     0x90C400,a1    ; dst: palette group 1
+000e3e: 45fa 0006      lea     0xE46(pc),a2   ; continuation
+000e42: 6000 0054      bra.w   0xE98          ; -> the 0x400-byte copier
+000e46: 207c 00340994  movea.l #0x340994,a0   ; "Ryu Stage 16BG.0.0.0" +2
+000e4c: 43f9 0090c800  lea     0x90C800,a1    ; group 2
+000e5a: 207c 003477f4  movea.l #0x3477F4,a0   ; "Ryu Stage 32BG.0.0.0" +2
+000e60: 43f9 0090cc00  lea     0x90CC00,a1    ; group 3
+000e6e: 207c 0033bc74  movea.l #0x33BC74,a0   ; "Capcom Logo 2" +2
+000e74: 43f9 0090d000  lea     0x90D000,a1    ; group 4
+000e82: 207c 0033bc74  movea.l #0x33BC74,a0   ; same source again
+000e88: 43f9 0090d400  lea     0x90D400,a1    ; group 5
+000e96: 4ed4           jmp     (a4)           ; done -- a4 is the scene continuation
+
+000e98: 7e1f           moveq   #31,d7         ; 32 iterations
+000e9a: 203c f000f000  move.l  #0xF000F000,d0 ; brightness nibble := 0xF
+000ea0: 0c80 1c62f5a8  cmpi.l  #0x1C62F5A8,d0 ; see the dead-ends section
+000ea6: 2298           move.l  (a0)+,(a1)     ; 8 unrolled long copies ...
+000ea8: 8199           or.l    d0,(a1)+       ; ... each OR'd with full brightness
+   ... x8 ...
+000ec6: 51cf ffd8      dbf     d7,0xEA0       ; 32 x 32 bytes = 0x400 = one group
+000eca: 4ed2           jmp     (a2)           ; next stanza
+```
+
+!! 2. The palette-script VM at `0x0267B6`, and the master table at `0x026B70`
+
+This is the routine the whole investigation hinges on. `[ROM]`
+
+`[ROM]` ''`0x026B70` is a 217-entry longword table in the DATA view'' — code
+and data differ below `0x100000` and this address decodes to noise in the
+code view, so `view="data"` is the correct read (`CLAUDE.md` #2). Layout:
+19 head entries, then six 33-entry blocks.
+
+```
+python3 -c "
+from cps2 import image, gamepack
+b=image.load(gamepack.load_pack('sfa3'),'data')
+for a in range(0x26B70,0x26BBC,16):
+    print(hex(a),' '.join(f'{int.from_bytes(b[a+i:a+i+4],chr(98)+chr(105)+chr(103)):08x}' for i in range(0,16,4)))
+"
+```
+
+|!slot |!byte off |!value |!shape |!what PalMod calls the targets |h
+|0 |`0x00` |`0x339774` |long table, 80 entries |unlabelled (stage animation palettes) |
+|1 |`0x04` |`0x00026BA4` |pointer back into slots 13..18 |the six singletons below |
+|2 |`0x08` |`0x351F14` |long table, 32 entries |''Win Portraits'', one per CHAR_ID |
+|3 |`0x0C` |`0x32C094` |word-offset table, 32 |''character body palette'' ("X-Ism Punch"), one per CHAR_ID |
+|4 |`0x10` |`0x3329D4` |word-offset table, 32 |''Status Effects'' ("Burned 1"), one per CHAR_ID |
+|5 |`0x14` |`0x3383B4` |word-offset table, 32 |''STAGE sprites'' ("SS.0.0.0") |
+|6 |`0x18` |`0x33C474` |word-offset table, 32 |''STAGE 8x8'' ("8BG.0.0.x") |
+|7 |`0x1C` |`0x33FD14` |word-offset table, 32 |all slots but 0 point at `0x340154` |
+|8 |`0x20` |`0x340954` |word-offset table, 32 |''STAGE 16x16'' ("16BG.0.0.x") |
+|9 |`0x24` |`0x345BD4` |word-offset table, 32 |unlabelled |
+|10 |`0x28` |`0x3477B4` |word-offset table, 32 |''STAGE 32x32'' ("32BG.0.0.x") |
+|11 |`0x2C` |`0x349CB4` |word-offset table, 32 |unlabelled, tail is "QSound" |
+|12 |`0x30` |`0x34CDD4` |word-offset table, 32 |''Select Portraits'', one per CHAR_ID |
+|13 |`0x34` |`0x33BB14` |single line |''HUD + Hitsparks'' |
+|14 |`0x38` |`0x33BC74` |single line |"Capcom Logo 2" |
+|15 |`0x3C` |`0x340154` |single line |unlabelled |
+|16 |`0x40` |`0x346FB4` |single line |unlabelled |
+|17 |`0x44` |`0x349FB4` |single line |"QSound" |
+|18 |`0x48` |`0x35BB94` |single line |"Title Screen 1.3 - Fade 3" |
+
+`[ROM]` The interpreter, annotated. A ''palette script'' is a stream of
+8-byte records `(table_byte_index, sub_index, byte_offset, line_count)`; it
+runs until a line budget in `d6` is exhausted, which means scripts
+deliberately run on into the next script's records:
+
+```
+0267b6: 47f1 1000     lea    (a1,d1.w),a3     ; a3 = dest = palette base + group offset
+0267ba: 4a2d aefd     tst.b  0xFF2EFD(a5)     ; brightness-forcing variant flag
+0267be: 6600 005a     bne.w  0x2681A          ; -> same loop, OR'ing #0xF000F000
+0267c2: 45fa 03ac     lea    0x26B70(pc),a2   ; a2 = the master table above
+0267c6: 3018          move.w (a0)+,d0         ; record word 0: byte index into master
+0267c8: 0c40 0008     cmpi.w #8,d0
+0267cc: 6e00 0010     bgt.w  0x267DE          ; > 8 -> "base + self-relative word"
+0267d0: 2872 0000     movea.l (a2,d0.w),a4    ;   <= 8 -> a4 = master[i]
+0267d4: 3018          move.w (a0)+,d0         ;   record word 1: byte index
+0267d6: 2874 0000     movea.l (a4,d0.w),a4    ;   a4 = long at a4+d0   (pointer table)
+0267da: 6000 000c     bra.w  0x267E8
+0267de: 2872 0000     movea.l (a2,d0.w),a4    ;   a4 = master[i]
+0267e2: 3018          move.w (a0)+,d0         ;   record word 1: byte index
+0267e4: d8f4 0000     adda.w (a4,d0.w),a4     ;   a4 += word at a4+d0  (offset table)
+0267e8: 3018          move.w (a0)+,d0         ; record word 2: extra byte offset
+0267ea: 49f4 0000     lea    (a4,d0.w),a4     ; a4 = final source line
+0267ee: 3a18          move.w (a0)+,d5         ; record word 3: line count
+0267f0: 5345          subq.w #1,d5
+0267f2: 4cdc 000f     movem.l (a4)+,d0-d3     ; 16 bytes
+0267f6: 48d3 000f     movem.l d0-d3,(a3)
+0267fa: 47eb 0010     lea    16(a3),a3
+0267fe: 4cdc 000f     movem.l (a4)+,d0-d3     ; 16 more -- one 32-byte palette LINE
+026802: 48d3 000f     movem.l d0-d3,(a3)
+026806: 47eb 0010     lea    16(a3),a3
+02680a: 5346          subq.w #1,d6            ; global line budget
+02680c: 6b00 000a     bmi.w  0x26818          ; budget spent -> return
+026810: 51cd ffe0     dbf    d5,0x267F2       ; next line of this record
+026814: 4a46          tst.w  d6
+026816: 6aaa          bpl.s  0x267C2          ; next RECORD
+026818: 4e75          rts
+```
+
+`[ROM]` The per-frame driver that calls it, four times — once per palette
+group. This is where the group offsets and the line budgets come from:
+
+```
+02671c: 302d af10     move.w 0xFF2F10(a5),d0  ; OBJ     palette-script id
+026720: b06d aeae     cmp.w  0xFF2EAE(a5),d0  ; changed since last frame?
+026728: 3b40 aeae     move.w d0,0xFF2EAE(a5)
+02672c: d040          add.w  d0,d0
+02672e: d040          add.w  d0,d0            ; d0 = 4*id
+026730: 206d aea6     movea.l 0xFF2EA6(a5),a0 ; the CURRENT SCENE's script-pointer table
+026734: 2070 0000     movea.l (a0,d0.w),a0    ; a0 = the script
+026738: 7200          moveq  #0,d1            ; dest offset 0x000  -> OBJ
+02673a: 7c1d          moveq  #29,d6           ; 30 lines
+02673c: 6100 0078     bsr.w  0x267B6
+026740: 302d af12     move.w 0xFF2F12(a5),d0  ; SCROLL1 id
+02675c: 323c 0400     move.w #0x400,d1        ; dest offset 0x400
+026760: 7c1f          moveq  #31,d6           ; 32 lines
+026766: 302d af14     move.w 0xFF2F14(a5),d0  ; SCROLL2 id
+026782: 323c 0800     move.w #0x800,d1
+02678c: 302d af16     move.w 0xFF2F16(a5),d0  ; SCROLL3 id
+0267a8: 323c 0c00     move.w #0xC00,d1
+```
+
+`a5` is `0xFF8000` — already established `[ROM]` in
+[[SFA3 Game Loop — Method and Kernel Spine]] §2 — so those fields are
+`0xFF2F10`/`0xFF2F12`/`0xFF2F14`/`0xFF2F16` and the table pointer is
+`0xFF2EA6`.
+
+!!! The scene selector
+
+`[ROM]` `0xFF2EA6` is loaded from a 33-entry table indexed by a ''byte at
+`0xFF81C6`'':
+
+```
+025e9a: 102d 01c6     move.b 0xFF81C6(a5),d0   ; SCENE id
+025e9e: d040          add.w  d0,d0
+025ea0: 41fa 1032     lea    0x26ED4(pc),a0    ; 3-word-per-scene parameter table
+025ea4: 3200          move.w d0,d1
+025ea6: d241          add.w  d1,d1
+025ea8: d240          add.w  d0,d1             ; d1 = 6*scene
+025eaa: 3b70 1000 aec8 move.w (a0,d1.w),0xFF2EC8(a5)
+025eb0: 3b70 1002 aecc move.w 2(a0,d1.w),0xFF2ECC(a5)
+025eb6: 3b70 1004 aece move.w 4(a0,d1.w),0xFF2ECE(a5)
+025ebc: d040          add.w  d0,d0             ; d0 = 4*scene
+025ebe: 41fa 0cfc     lea    0x26BBC(pc),a0    ; scene table A
+025ec2: 0c6d 0000 0090 cmpi.w #0,0xFF8090(a5)
+025ec8: 6700 0006     beq.w  0x25ED0
+025ecc: 41fa 0d72     lea    0x26C40(pc),a0    ; scene table A'
+025ed0: 2070 0000     movea.l (a0,d0.w),a0
+025ed4: 2b48 aea6     move.l a0,0xFF2EA6(a5)   ; <- what the VM driver reads
+025ed8: 41fa 0dea     lea    0x26CC4(pc),a0    ; scene table B / B' at 0x26D48
+025eee: 2b48 aeaa     move.l a0,0xFF2EAA(a5)
+025ef2: 41fa 0ed8     lea    0x26DCC(pc),a0    ; scene table C / C' at 0x26E50
+025f08: 2b48 aed2     move.l a0,0xFF2ED2(a5)
+```
+
+`[ROM]` `0xFF81C6` is written from `0xFF8132` at `0x00A92C`
+(`move.b 0x132(a5),0x1C6(a5)`) and set to `#32` at `0x025DF6`, and the six
+33-entry blocks bound it to ''0..32''.
+
+`[MEASURED]` The three "A/A'", "B/B'", "C/C'" pairs selected by `0xFF8090`
+are ''byte-identical in this ROM revision''. Whatever `0xFF8090` distinguishes
+(it is compared against 4, 8, 10 and 12 all over the program, so a region or
+language code is the obvious guess) makes no difference to these tables here:
+
+```
+python3 -c "
+from cps2 import image, gamepack
+b=image.load(gamepack.load_pack('sfa3'),'data')
+t=[int.from_bytes(b[0x26BBC+4*i:0x26BC0+4*i],chr(98)+chr(105)+chr(103)) for i in range(198)]
+print(t[0:33]==t[33:66], t[66:99]==t[99:132], t[132:165]==t[165:198])
+"
+```
+
+prints `True True True`.
+
+!! 3. Stage selection: the stage id IS the CHAR_ID
+
+This is the strongest single result of the pass.
+
+`[ROM]` ''`0xFF8100` holds 2 x a player's CHAR_ID'', written directly from
+player `+0x102` — the CHAR_ID offset `games/sfa3/game.toml` already declares
+`[MEASURED]`:
+
+```
+01ec16: 7000          moveq  #0,d0
+01ec18: 102e 0102     move.b 0x102(a6),d0     ; a6 = player struct; +0x102 = CHAR_ID
+01ec1c: d040          add.w  d0,d0            ; x2 -- indexes a WORD table
+01ec1e: 3b40 0100     move.w d0,0x100(a5)     ; 0xFF8100
+01ec22: 102e 0102     move.b 0x102(a6),d0
+01ec26: 122e 0132     move.b 0x132(a6),d1     ; +0x132 -- see §6, the ISM byte
+01ec2a: 4ef9 00002c84 jmp    0x2C84
+```
+
+`[ROM]` and `0xFF8100` is then used, unscaled, as the byte index into the
+32-entry ''word-offset'' stage tables — master slots 5 and 6:
+
+```
+01f994: 302d 0100     move.w 0x100(a5),d0     ; 2*CHAR_ID
+01f998: 207c 003383b4 movea.l #0x3383B4,a0    ; master[5] -- STAGE SPRITE palettes
+01f99e: 3030 0000     move.w (a0,d0.w),d0     ; self-relative offset
+01f9a2: 41f0 0000     lea    (a0,d0.w),a0
+01f9a6: 43f9 0090c1e0 lea    0x90C1E0,a1      ; OBJ line 15
+01f9ac: 7e05          moveq  #5,d7            ; 6 lines
+01f9ae: 6000 0120     bra.w  0x1FAD0
+
+01f9e8: 302d 0100     move.w 0x100(a5),d0     ; 2*CHAR_ID
+01f9ec: 207c 0033c474 movea.l #0x33C474,a0    ; master[6] -- STAGE 8x8 palettes
+01f9f2: 3030 0000     move.w (a0,d0.w),d0
+01f9f6: 41f0 0000     lea    (a0,d0.w),a0
+01f9fa: 43f9 0090c400 lea    0x90C400,a1      ; SCROLL1 line 0
+01fa00: 6000 00cc     bra.w  0x1FACE
+```
+
+`[ROM]` Two other writers of `0xFF8100` confirm the scale factor by setting
+literal even constants that resolve to named stages:
+
+```
+00d2ba: 3b7c 0014 0100  move.w #20,0x100(a5)   ; 20/2 = 10 -> "M.Bison Stage"
+00d2c0: 3b7c 0014 0174  move.w #20,0x174(a5)
+00d246: 3b7c 002a 0100  move.w #42,0x100(a5)   ; 42/2 = 21 -> "Juni/Juli Stage"
+00d24c: 3b7c 002a 0174  move.w #42,0x174(a5)
+0090b8: 3b6d 0174 0100  move.w 0x174(a5),0x100(a5)  ; at match start
+```
+
+`[ROM]`+`attribution-external` Decoding master[5] / [6] / [8] / [10] gives
+four parallel 32-entry stage tables, all indexed by the same `2*CHAR_ID`, and
+all four agree on the character order. Reproduce:
+
+```
+python3 -c "
+import json
+from cps2 import image, gamepack
+p=gamepack.load_pack('sfa3'); b=image.load(p,'data'); B=p.get('parts.sz3_09c')
+J=json.load(open('games/sfa3/sources/palmod-sfa3.json'))
+lines={}
+for r in J['palettes']:
+    s=B+r['file_offset']
+    for k in range(r['byte_length']//0x20): lines[s+k*0x20+2]=(r,k)
+def w(a): return int.from_bytes(b[a:a+2],'big')
+def l(a): return int.from_bytes(b[a:a+4],'big')
+for mi in (5,6,8,10,12,3):
+    base=l(0x26B70+4*mi); print('--- master[%d] = %06x' % (mi,base))
+    for k in range(w(base)//2):
+        t=base+w(base+2*k); r=lines.get(t)
+        print('  [%2d] %06x %s' % (k,t,'%s/%s \"%s\"'%(r[0]['character'],r[0]['group'],r[0]['name']) if r else '(no palmod row)'))
+"
+```
+
+|!id |!master[5] SS |!master[6] 8x8 |!master[10] 32x32 |!master[12] portrait |!master[3] body |h
+|0 |Ryu |Ryu |Ryu |Ryu |Ryu |
+|1 |Ken |Ken |Ken |Ken |Ken |
+|2 |Akuma |Akuma |Akuma |Gouki |Gouki |
+|3 |Nash |Nash |Nash |Charlie |Charlie |
+|4 |Chun-Li |Chun-Li |Chun-Li |Chun-Li |Chun-Li |
+|5 |Adon |Adon |Adon |Adon |Adon |
+|6 |Sodom |Sodom |Sodom |Sodom |Sodom |
+|7 |Guy |Guy |Guy |Guy |Guy |
+|8 |Birdie |Birdie |Birdie |Birdie |Birdie |
+|9 |Rose |Rose |Rose |Rose |Rose |
+|10 |M.Bison |M.Bison |M.Bison |M. Bison |M. Bison |
+|11 |Sagat |Sagat |Sagat |Sagat |Sagat |
+|12 |Dan |Dan |Dan |Dan |Dan |
+|13 |Sakura |Sakura |Sakura |Sakura |Sakura |
+|14 |Rolento |(no row) |Rolento |Rolento |Rolento |
+|15 |Dhalsim |Dhalsim |Dhalsim |Dhalsim |Dhalsim |
+|16 |Zangief |Zangief |Zangief |Zangief |Zangief |
+|17 |Gen |Gen |Gen |Gen |Gen |
+|18 |Chun-Li |Chun-Li |Chun-Li |Chun-Li (unused alt) |''Balrog'' |
+|19 |Gen |Gen |Gen |Gen |Gen |
+|20 |Sodom |Sodom |Sodom |Shin Gouki (unused) |''Balrog'' |
+|21 |Juni/Juli |Juni/Juli |Juni/Juli |M. Bison |''Balrog'' |
+|22 |Cammy |Cammy |Cammy |Cammy |Cammy |
+|23 |Ryu |Ryu |Ryu |E. Honda |E. Honda |
+|24 |E.Honda |E.Honda |E.Honda |E. Honda |E. Honda |
+|25 |Blanka |Blanka |Blanka |Blanka |Blanka |
+|26 |R.Mika |R.Mika |R.Mika |R. Mika |R. Mika |
+|27 |Cody |Cody |Cody |Cody |Cody |
+|28 |Vega |Vega |Vega |Vega |Vega |
+|29 |Karin |Karin |Karin |Karin |Karin |
+|30 |Juni/Juli |Juni/Juli |Juni/Juli |M. Bison |''Juli'' |
+|31 |Juni/Juli |Juni/Juli |Juni/Juli |M. Bison |''Juni'' |
+
+''What this establishes and what it does not.''
+
+* `[ROM]` There is ''no separate stage id''. A stage is picked by a
+  CHAR_ID through `0xFF8100`, and 32 stage slots exist because 32 CHAR_ID
+  slots exist. That is why `games/sfa3/game.toml`'s `[char_id] count = 32`
+  and PalMod's 26 distinct stage nodes are both right at once — six slots
+  reuse another slot's stage.
+* `[ROM]`+`attribution-external` The ''master[3] column is the first
+  ROM-derived CHAR_ID-to-character map this repo has for all 32 slots.''
+  [[SFA3 Roster-Order Hypothesis]] was a prediction, and
+  [[SFA3 Roster Identification — User-Supplied]] identified ''animation-table
+  slots'', which drift away from CHAR_ID. This table is indexed by CHAR_ID
+  directly, so it does not drift. It agrees with the user's identification at
+  every slot where the two are comparable and it fills the slots the user
+  could not read.
+* `[ROM]` Slots 18, 20 and 21 all resolve to the same body palette, and
+  30/31 to the two Dolls — consistent with
+  [[SFA3 Roster Identification — User-Supplied]]'s note that ''Balrog, Juni
+  and Juli have palettes but no portrait entry'', which is exactly why the
+  portrait column falls back to fillers there.
+* `[OPEN]` master[3] labels slot 30 "Juli" and 31 "Juni"; master[4] (Status
+  Effects) labels the ''same two slots the other way round''. One of PalMod's
+  two arrays has them swapped. Not resolved here — it needs a render, not a
+  table read.
+* `[OPEN]` Slot 23 takes ''Ryu's stage'' and ''E. Honda's portrait'' —
+  two different fallbacks in one slot. Unexplained.
+* `[OPEN]` master[6] slot 14 resolves to `0x33E854`, which PalMod has no row
+  for, while master[8] and master[10] slot 14 are Rolento. A gap in PalMod's
+  coverage, not in the ROM.
+
+<<<
+''ADDED 2026-08-09 — the tilemap, and one `[OPEN]` above now closed.''
+
+This section's four stage tables give ''palettes only'', as it says. The
+''tile indices and the layer layout'' are a separate, parallel chain off the
+same `0xFF8100`, and it is now traced end to end: see
+[[SFA3 Stage Tilemap and Scroll Layers]]. Nothing in this section is wrong;
+it was looking at the other half of the stage.
+
+''Slot 23 taking "Ryu's stage" is not a PalMod artefact.'' The scroll3
+OFFSET table at `0x0194A2` gives stage 23 the offset `0x40` — the same map
+block stage 0 uses — so slot 23 genuinely ''is'' Ryu's stage in the tilemap
+data too, independently of PalMod's labelling. Six other stages share a map
+the same way (18, 19, 20, 21, 30, 31); sharing is ordinary here, not a
+fallback. The portrait half of that `[OPEN]` is untouched.
+<<<
+
+!! 4. The HUD
+
+!!! 4.1 The main HUD palette, `0x01F9B2` `[ROM]`
+
+```
+01f9b2: 207c 0033bb14 movea.l #0x33BB14,a0    ; PalMod "HUD + Hitsparks" +2
+01f9b8: 43f9 0090c2a0 lea     0x90C2A0,a1     ; OBJ palette line 21 (0x2A0/0x20)
+01f9be: 7e08          moveq   #8,d7           ; 9 lines -- matches PalMod's 0x120 length
+01f9c0: 6100 010e     bsr.w   0x1FAD0
+01f9c4: 4a2d 00bb     tst.b   0xFF80BB(a5)    ; conditional recolour flag
+01f9c8: 670a          beq.s   0x1F9D4
+01f9ca: 23fc 0fff0ccc 0090c33a  move.l #0x0FFF0CCC,0x90C33A
+                                              ; patch 2 colours inside line 25
+01f9d4: 4e75          rts
+```
+
+`[ROM]` So the HUD occupies ''OBJ palette lines 21..29''. The patched
+long at `0x90C33A` is words 13 and 14 of line 25 — inside the block just
+loaded, so it is a recolour of the HUD itself, gated on `0xFF80BB`.
+
+!!! 4.2 The super-meter bars, `0x0B62D4` — three ISMs `[ROM]`
+
+```
+0b62d4: 4a2e 002c     tst.b  0x2C(a6)         ; ISM, signed
+0b62d8: 6b16          bmi.s  0x0B62F0         ;  < 0 -> X
+0b62da: 670a          beq.s  0x0B62E6         ; == 0 -> A
+0b62dc: 227c 0035f7b4 movea.l #0x35F7B4,a1    ;  > 0 -> "V-Ism Bars and Stuff 1/5"
+0b62e2: 7e01          moveq  #1,d7
+0b62e4: 6012          bra.s  0x0B62F8
+0b62e6: 227c 0035f854 movea.l #0x35F854,a1    ; "A-Ism Bars and Stuff 1/5"
+0b62ec: 7e01          moveq  #1,d7
+0b62ee: 6008          bra.s  0x0B62F8
+0b62f0: 227c 0035f714 movea.l #0x35F714,a1    ; "X-Ism Bars and Stuff 1/5"
+0b62f6: 7e01          moveq  #1,d7
+0b62f8: 2810          move.l (a0),d4
+0b62fa: 0284 f000f000 andi.l #0xF000F000,d4   ; keep the DESTINATION's brightness
+0b6300: 4cd9 000f     movem.l (a1)+,d0-d3     ; copy 32 bytes = one line, OR'ing it back
+0b6304: 8084          or.l   d4,d0
+   ... x4 ...
+0b630c: 48d0 000f     movem.l d0-d3,(a0)
+0b6310: 41e8 0010     lea    16(a0),a0
+0b6314: 51cf ffea     dbf    d7,0x0B6300
+0b6318: 4e75          rts
+```
+
+`[ROM]` The animated version reads a per-ISM cycle table indexed by a phase
+byte:
+
+```
+0b6370: 7000          moveq  #0,d0
+0b6372: 102e 003b     move.b 0x3B(a6),d0      ; animation phase
+0b6376: d040          add.w  d0,d0
+0b6378: d040          add.w  d0,d0            ; d0 = 4*phase
+0b637a: 4a2e 002c     tst.b  0x2C(a6)         ; same signed ISM byte
+0b637e: 6b1e          bmi.s  0x0B639E
+0b6380: 670e          beq.s  0x0B6390
+0b6382: 43fa 0036     lea    0x0B63BA(pc),a1  ; V-Ism cycle, 16 entries
+0b6386: 2271 0000     movea.l (a1,d0.w),a1
+0b638a: 7e0f          moveq  #15,d7           ; 16 words = one line
+0b6390: 43fa 0088     lea    0x0B641A(pc),a1  ; A-Ism cycle, 24 entries
+0b639e: 43fa 005a     lea    0x0B63FA(pc),a1  ; X-Ism cycle, 8 entries
+0b63a8: 3810          move.w (a0),d4
+0b63aa: 0244 f000     andi.w #0xF000,d4       ; preserve destination brightness
+0b63ae: 3019          move.w (a1)+,d0
+0b63b0: 8044          or.w   d4,d0
+0b63b2: 30c0          move.w d0,(a0)+
+0b63b4: 51cf fff2     dbf    d7,0x0B63A8
+0b63b8: 4e75          rts
+```
+
+`[ROM]` The three cycle tables, in the DATA view — every entry is one of
+PalMod's 21 HUD lines:
+
+|!table |!entries |!palette lines it cycles through |h
+|`0x0B63BA` V-Ism |16 |`0x35F7B4` `0x35F7D4` `0x35F7F4` `0x35F814` `0x35F834` — "V-Ism Bars and Stuff 1/5..5/5" |
+|`0x0B63FA` X-Ism |8 |`0x35F714` `0x35F734` `0x35F754` `0x35F774` `0x35F794` — "X-Ism Bars and Stuff 1/5..5/5" |
+|`0x0B641A` A-Ism |24 |`0x35F854` `0x35F874` `0x35F894` `0x35F8B4` plus `0x35F934` `0x35F954` — PalMod's "A-Ism" and "? A-Ism" sets ''interleaved'' |
+|`0x0B647A` |16 words |`0x0FFF` x16 — an all-white flash line, not a ROM palette |
+|`0x0B649A` |8 |alternates `0x0B647A` (the white flash) with `0x35F714` / `0x35F7B4` |
+
+`[OBSERVED]` `0x0B649A` alternating the white line with the ISM bar palette
+is what a "meter full" flash looks like. Not confirmed against a running
+game.
+
+!!! 4.3 Guard crush, `0x0BB59A` — and the first per-player HUD pointers `[ROM]`
+
+```
+0bb59a: 366d 0156     movea.w 0x156(a5),a3    ; 0xFF8156 -> P1 HUD object (word ptr)
+0bb59e: 102b 024c     move.b 0x24C(a3),d0     ; guard gauge
+0bb5a2: 0c00 0011     cmpi.b #17,d0
+0bb5a6: 6500 0074     bcs.w  0x0BB61C         ; below 17 -> nothing
+0bb5aa: 207c 0090c3a0 movea.l #0x90C3A0,a0    ; OBJ palette line 29
+0bb5b0: 227c 0035f8f4 movea.l #0x35F8F4,a1    ; PalMod "HUD (Guard Crushed)" +2
+0bb5b6: 7e01          moveq  #1,d7
+0bb5b8: 6100 0716     bsr.w  0x0BBCD0
+...
+0bb62e: 366d 0158     movea.w 0x158(a5),a3    ; 0xFF8158 -> P2 HUD object
+0bb632: 102b 024c     move.b 0x24C(a3),d0     ; identical block, same threshold 17,
+0bb63e: 207c 0090c3a0 movea.l #0x90C3A0,a0    ; same palette, same destination line
+0bb644: 227c 0035f8f4 movea.l #0x35F8F4,a1
+```
+
+`[ROM]` `0xFF8156` and `0xFF8158` hold P1/P2 HUD-object pointers as
+''words'' (`movea.w`, sign-extended into the 68000's 24-bit space, so
+`0xFFxxxx`). `[OBSERVED]` `+0x24C` on that object is the guard gauge; the
+constant `17` is its crush threshold. `[OPEN]` the gauge's full range.
+
+<<<
+''CORRECTION 2026-08-09 — the paragraph above is wrong on the structure and
+on the constant. The addresses and opcodes are right.'' See
+[[SFA3 HUD Decoded — The Object Pool, The Three HUD Objects, and a Refuted Claim]].
+
+# `0xFF8156`/`0xFF8158` hold P1/P2 ''PLAYER-STRUCT'' pointers, not
+  HUD-object pointers. They are written as the immediates `0x8400`/`0x8800`
+  at `0x009230`/`0x009236` and from `lea 0x400(a5),a0` / `lea 0x800(a5),a0`
+  at `0x0092B4`/`0x0092DC` — i.e. exactly [[SFA3 Memory Map]]'s
+  `0xFF8400`/`0xFF8800`. So `+0x24C` is a ''player'' field.
+# `+0x24C` is the guard gauge's ''maximum'', per-CHAR_ID from the table at
+  `0x0DF932` (values 64..80). `+0x24D` is the amount ''consumed'', and the
+  HUD computes remaining as `+0x24C - +0x24D` at `0x0BB72E`.
+# `17` is not a crush threshold. The gauge maximum is floored at ''16'' by
+  the crush handler at `0x02EE8C`; `cmpi.b #17` asks "has this player's
+  maximum not yet been ground down to the floor".
+
+This is a second instance of the shape recorded in
+[[SFA3 Meter Field — Right Value, Wrong Structure]]: the byte was read
+correctly and attributed to the wrong owning struct, because the pointer it
+arrived through was never traced to where it is written. §4.1, §4.2 and §4.4
+are unaffected and still stand; §4.2 is refined (six 8-entry cycle tables,
+not three of 16/8/24) rather than corrected.
+<<<
+
+!!! 4.4 Round text, `0x07CB72` — 24 variants x {start, finish} `[ROM]`
+
+```
+07cb72: 207c 0035f114 movea.l #0x35F114,a0    ; PalMod Round Text[0] "... (Start)" +2
+07cb78: 302d 0100     move.w 0x100(a5),d0     ; 2*CHAR_ID again
+07cb7c: d0fb 002e     adda.w 0x7CBAC(pc,d0.w),a0
+07cb80: 227c 0090c3c0 movea.l #0x90C3C0,a1    ; OBJ palette line 30
+07cb86: 6064          bra.s  0x7CBEC
+07cb88: 207c 0035f9b4 movea.l #0x35F9B4,a0    ; a fixed variant
+07cb96: 207c 0035f414 movea.l #0x35F414,a0    ; Round Text[1] "... (Finish)" +2
+07cb9c: 302d 0100     move.w 0x100(a5),d0
+07cba0: d0fb 000a     adda.w 0x7CBAC(pc,d0.w),a0
+```
+
+`[ROM]` The 32-word table at `0x07CBAC` is
+`0000 0020 0040 ... 0220` for ids 0..17, then reuses: id 18 -> `0x0080`,
+19 -> `0x0220`, 20 -> `0x0040`, 21 -> `0x0000`, 22 -> `0x0240`,
+23 -> `0x0000`, 24..28 -> `0x0260`..`0x02E0`, 29 -> `0x01A0`,
+30/31 -> `0x0240`. Maximum `0x2E0` = 24 lines.
+
+`[ROM]` That accounts for PalMod's ''Round Text'' group exactly: 48 entries
+= 24 start lines at `0x35F112`..`0x35F412` and 24 finish lines at
+`0x35F412`..`0x35F712`, selected by CHAR_ID through this table.
+
+!! 5. The character select screen
+
+!!! 5.1 The five colour variants, `0x01E1F4` `[ROM]`
+
+```
+01e1f4: 302d 0176     move.w 0x176(a5),d0     ; 0xFF8176 -- CSS colour variant
+01e1f8: 3800          move.w d0,d4
+01e1fa: 3200          move.w d0,d1
+01e1fc: e748          lsl.w  #3,d0            ; 8v
+01e1fe: d041          add.w  d1,d0            ; 9v
+01e200: d041          add.w  d1,d0            ; 10v
+01e202: d041          add.w  d1,d0            ; 11v
+01e204: eb48          lsl.w  #5,d0            ; 11v * 32  == 0x160 * v
+01e206: 41f9 0035e854 lea    0x35E854,a0      ; PalMod "Character Select & VS" +2
+01e20c: 41f0 0000     lea    (a0,d0.w),a0
+01e210: 43f9 0090c280 lea    0x90C280,a1      ; OBJ palette line 20
+01e216: 7e0a          moveq  #10,d7           ; 11 lines
+01e218: 4eb9 0001b7c0 jsr    0x1B7C0
+01e21e: 3004          move.w d4,d0
+01e220: d840          add.w  d0,d4
+01e222: d840          add.w  d0,d4            ; 3v
+01e224: eb4c          lsl.w  #5,d4            ; 3v * 32 == 0x60 * v
+01e226: 41f9 00363cf4 lea    0x363CF4,a0      ; "Character Select VS BG 16x16" +2
+01e230: 43f9 0090c800 lea    0x90C800,a1      ; SCROLL2 line 0
+01e23e: 41f9 00364b34 lea    0x364B34,a0      ; "Character Select VS BG 32x32" +2
+01e248: 43f9 0090cc00 lea    0x90CC00,a1      ; SCROLL3 line 0
+01e250: 4ef9 0001b7c0 jmp    0x1B7C0
+```
+
+`[ROM]`+`attribution-external` The computed strides match PalMod's group
+spacing ''exactly'', which is what identifies `0xFF8176` as PalMod's
+"Character Group 1..5" selector (code 0..4):
+
+|!PalMod row |!Group 1 |!Group 2 |!Group 3 |!Group 4 |!Group 5 |!stride |!code |h
+|Character Select & VS |`0x35E852` |`0x35E9B2` |`0x35EB12` |`0x35EC72` |`0x35EDD2` |`0x160` |`11*v*32` at `0x01E204` |
+|Character Select VS BG 16x16 |`0x363CF2` |`0x363D52` |`0x363DB2` |`0x363E12` |`0x363E72` |`0x60` |`3*v*32` at `0x01E224` |
+|Character Select VS BG 32x32 |`0x364B32` |`0x364B92` |`0x364BF2` |`0x364C52` |`0x364CB2` |`0x60` |same `d4` |
+|Arcade Ladder |`0x35E352` |`0x35E452` |`0x35E552` |`0x35E652` |`0x35E752` |`0x100` |`lsl.w #8` at `0x01F080` |
+
+`[ROM]` Two sibling routines use the same `0xFF8176`:
+
+```
+01f07a: 302d 0176     move.w 0x176(a5),d0     ; ARCADE LADDER screen
+01f080: e148          lsl.w  #8,d0            ; 0x100 * v
+01f082: 41f9 0035e354 lea    0x35E354,a0      ; "Arcade Ladder" +2
+01f08c: 43f9 0090c140 lea    0x90C140,a1      ; OBJ line 10
+01f092: 7e07          moveq  #7,d7            ; 8 lines
+01f09c: 41f9 00362954 lea    0x362954,a0      ;   ladder 8x8  -> SCROLL1
+01f0ba: 41f9 00363cd4 lea    0x363CD4,a0      ;   ladder 16x16 -> SCROLL2
+01f0d2: 41f9 00364b14 lea    0x364B14,a0      ;   ladder 32x32 -> SCROLL3
+
+01f3c6: 302d 0176     move.w 0x176(a5),d0     ; STORY MODE screen -- same 11-line
+01f3d8: 41f9 0035e854 lea    0x35E854,a0      ;   "Character Select & VS" block,
+01f3e2: 43f9 0090c280 lea    0x90C280,a1      ;   but 10 lines, not 11
+01f3e8: 7e09          moveq  #9,d7
+01f3f8: 41f9 00363d14 lea    0x363D14,a0      ;   "Story Mode BG 16x16" +2
+01f410: 41f9 00364b54 lea    0x364B54,a0      ;   "Story Mode BG 32x32" +2
+
+033c84: 302d 0176     move.w 0x176(a5),d0     ; WORLD MAP -- variant -> word table
+033c8a: 303b 00c0     move.w 0x33C4C(pc,d0.w),d0
+033c8e: 207c 0035cc34 movea.l #0x35CC34,a0    ; "Map Section 2 - 1" +2
+033c98: 43f9 0090c3c0 lea    0x90C3C0,a1      ; OBJ line 30
+```
+
+`[OPEN]` What sets `0xFF8176`. It is written at `0x00A686` and `0x00B62C`
+only, both from `d0`; neither was traced to its source this pass.
+
+!!! 5.2 The ISM-select cursor, `0x086664` `[ROM]`
+
+```
+086664: 102e 003e     move.b 0x3E(a6),d0      ; the cursor object's ISM
+086668: 600a          bra.s  0x86674
+08666a: 102e 003e     move.b 0x3E(a6),d0
+08666e: b02e 003f     cmp.b  0x3F(a6),d0      ; changed since last frame?
+086672: 6732          beq.s  0x866A6
+086674: 1d40 003f     move.b d0,0x3F(a6)      ; remember it
+086678: e500          asl.b  #2,d0            ; 4*ism
+08667a: d02e 003b     add.b  0x3B(a6),d0      ; + 4-phase blink counter
+08667e: 4880          ext.w  d0
+086680: eb40          asl.w  #5,d0            ; *32 -> byte offset of one palette LINE
+086682: 41f9 0035efb4 lea    0x35EFB4,a0      ; PalMod "Ism Select - A-Ism 1" +2
+086688: 41f0 0000     lea    (a0,d0.w),a0
+08668c: 7014          moveq  #20,d0
+08668e: d02c 0101     add.b  0x101(a4),d0     ; + this cursor's slot
+086692: eb48          lsl.w  #5,d0
+086694: 43f9 0090c000 lea    0x90C000,a1
+08669a: 43f1 0000     lea    (a1,d0.w),a1     ; OBJ palette line 20 + slot
+08669e: 7e00          moveq  #0,d7            ; 1 line
+0866a0: 4eb9 0001b7c0 jsr    0x1B7C0
+0866a6: 122c 0132     move.b 0x132(a4),d1     ; the SELECTED ism (see §6)
+0866aa: b22e 003e     cmp.b  0x3E(a6),d1
+0866ae: 6710          beq.s  0x866C0
+0866b0: 1d41 003e     move.b d1,0x3E(a6)      ; cursor follows the selection
+0866b4: 4881          ext.w  d1
+0866b6: 5241          addq.w #1,d1            ; -1/0/+1 -> 0/1/2
+0866b8: d241          add.w  d1,d1
+0866ba: 3d7b 1006 0014 move.w 0x866C2(pc,d1.w),0x14(a6)   ; -> {0x00C8,0x0080,0x0038}
+0866c0: 4e75          rts
+```
+
+`[ROM]` The base `0x35EFB4` is PalMod's ''A-Ism'' line, and `4*ism` with
+`ism = -1` lands on `0x35EF34` = "Ism Select - X-Ism 1", `ism = +1` on
+`0x35F034` = "Ism Select - V-Ism 1". So the 12 ISM-select palettes are laid
+out X, A, V in four-line blocks and the code addresses them from the middle.
+`0x3B(a6)` is a 0..3 blink phase across those four lines.
+
+`[OPEN]` This is the ISM cursor, not the ''character'' cursor. The
+character-grid cursor position was not located this pass.
+
+!! 6. Player `+0x132` is the ISM byte `[ROM]`
+
+Three independent sites agree, and one of them writes it from a table whose
+entire contents are the three legal values:
+
+```
+01e7e0: 0240 000f     andi.w #15,d0
+01e7e4: 162e 003f     move.b 0x3F(a6),d3
+01e7e8: 0243 0001     andi.w #1,d3
+01e7ec: e94b          lsl.w  #4,d3
+01e7ee: d043          add.w  d3,d0
+01e7f0: 1d7b 0050 0132 move.b 0x1E842(pc,d0.w),0x132(a6)
+```
+
+```
+python3 -c "
+from cps2 import image, gamepack
+c=image.load(gamepack.load_pack('sfa3'),'code')
+print(' '.join(f'{b:02x}' for b in c[0x1e842:0x1e852]))
+"
+```
+
+prints `ff ff 00 00 01 01 01 ff ff ff 00 00 00 01 01 01` — only `-1`, `0`
+and `+1`. Combined with `0x086678`'s `4*ism` addressing of the X/A/V select
+palettes and `0x0B62D4`'s three-way branch on the same encoding, the
+mapping is `-1 = X-Ism`, `0 = A-Ism`, `+1 = V-Ism` `[ROM]`.
+
+This is the same field `0x01EC26` reads immediately after CHAR_ID at
+`+0x102`, and the same field `0x00D2D2` clears (`move.b #0,0x132(a1)`) when
+it force-sets a boss's CHAR_ID at `0x00D2CE`.
+
+!! 7. Resolved absolute addresses
+
+`[ROM]` for the addresses, `attribution-external` for the group names. All
+are `0x300000 + file_offset`; every group below was confirmed to be
+referenced by code at the sites named in §§3-5.
+
+|!unit / group |!entries |!absolute range |!referenced from |h
+|Bonus / ''HUD'' — "HUD + Hitsparks" |1 (9 lines) |`0x33BB12`..`0x33BC32` |`0x01F9B2`, `0x0961DC`, master[13] |
+|Bonus / ''HUD'' — X/V/A-Ism bars |15 |`0x35F712`..`0x35F8F2` |`0x0B62DC`/`0x0B62E6`/`0x0B62F0` and tables `0x0B63BA`/`0x0B63FA`/`0x0B641A` |
+|Bonus / ''HUD'' — "HUD (Guard Crushed)" |1 |`0x35F8F2` |`0x0BB5B0`, `0x0BB644` |
+|Bonus / ''HUD'' — "? A-Ism" set |4 |`0x35F932`..`0x35F9B2` |interleaved into the A-Ism cycle at `0x0B641A` |
+|Bonus / ''Character Select'' — "Icons" |1 (10 lines) |`0x33C1B2`..`0x33C2F2` |not located `[OPEN]` |
+|Bonus / ''Character Select'' — Ism Select X/A/V |12 |`0x35EF32`..`0x35F0B2` |`0x086682` |
+|Bonus / ''Round Text'' |48 |`0x35F112`..`0x35F712` |`0x07CB72`, `0x07CB96` |
+|Bonus / ''Character Group 1..5'' |46 each |`0x35CC32`, `0x35D0D2`, `0x35D572`, `0x35DA12`, `0x35DEB2` (plus the split-out rows in §5.1) |`0x01E1F4`, `0x01F07A`, `0x01F3C6`, `0x033C84` |
+|Stages — sprite ("SS") |per stage |offset table `0x3383B4`, targets `0x3383F2`..`0x3396B2` |`0x01F994` via `0xFF8100` |
+|Stages — 8x8 ("8BG") |per stage |offset table `0x33C474`, targets `0x33C4B2`..`0x33F952` |`0x01F9E8` via `0xFF8100` |
+|Stages — 16x16 ("16BG") |per stage |offset table `0x340954`, targets `0x340992`..`0x3457D2` |master[8] |
+|Stages — 32x32 ("32BG") |per stage |offset table `0x3477B4`, targets `0x3477F2`..`0x349C12` |master[10] |
+|Select Portraits |per CHAR_ID |offset table `0x34CDD4` |master[12] |
+|Win Portraits |per CHAR_ID |pointer table `0x351F14` |master[2] |
+
+!! 8. Proposed constants — PROPOSALS ONLY, not written to `games/sfa3/game.toml`
+
+Per the brief, nothing here was added to the game pack. Every value below is
+a proposal for a future `[palette]` / `[hud]` / `[stage]` section, with the
+site that produced it.
+
+```
+[palette]
+ram_base        = 0x90C000   # 0x026708
+group_stride    = 0x400      # 0x02673A/0x02675C/0x026782/0x0267A8
+line_stride     = 0x20       # 0x0267F2..0x026806
+line_skip       = 2          # every code pointer is palmod_line + 2
+groups          = ["obj", "scroll1", "scroll2", "scroll3"]
+obj_lines       = 30         # moveq #29,d6 at 0x02673A
+scroll_lines    = 32         # moveq #31,d6
+script_vm       = 0x0267B6
+script_vm_bright= 0x02681A
+master_table    = 0x026B70   # 217 longs, DATA view
+scene_tables    = [0x026BBC, 0x026CC4, 0x026DCC]
+scene_count     = 33
+scene_id        = 0xFF81C6   # byte
+group_script_id = [0xFF2F10, 0xFF2F12, 0xFF2F14, 0xFF2F16]
+
+[stage]
+id_word         = 0xFF8100   # = 2 * CHAR_ID, written at 0x01EC1E
+pending_id_word = 0xFF8174   # copied to id_word at 0x0090B8
+table_sprite    = 0x3383B4
+table_8x8       = 0x33C474
+table_16x16     = 0x340954
+table_32x32     = 0x3477B4
+count           = 32
+
+[hud]
+p1_object       = 0xFF8156   # word pointer, 0x0BB59A
+p2_object       = 0xFF8158   # word pointer, 0x0BB62E
+guard_gauge     = 0x24C      # on the HUD object
+guard_crush_at  = 17         # 0x0BB5A2
+main_palette    = 0x33BB14
+guard_palette   = 0x35F8F4
+
+[css]
+colour_variant  = 0xFF8176   # word, 0..4
+ism_offset      = 0x132      # player byte: -1 = X, 0 = A, +1 = V
+ism_select_base = 0x35EFB4   # the A-Ism line; X is -0x80, V is +0x80
+```
+
+!! 9. What could NOT be established — absence is a result
+
+`[OPEN]` ''The character-grid cursor.'' `0x086664` is the ISM cursor only.
+No RAM address for the character-select grid position was found. The
+approach that would have found it — grep for a small bounded counter near
+`0xFF8176` — was not attempted.
+
+`[OPEN]` ''What sets `0xFF8176`.'' Two writers (`0x00A686`, `0x00B62C`),
+both `move.w d0,...`, neither traced back. So the five CSS colour variants
+are confirmed to exist and confirmed to be selected by that word, but what
+selects the word is unknown.
+
+`[OPEN]` ''What the 33 scenes at `0xFF81C6` are.'' The table is 33 entries;
+`0x00A92C` copies the value from `0xFF8132` and `0x025DF6` sets it to 32.
+No scene was named. Decoding scene 0's scripts resolves mostly to a shared
+neutral palette, so the per-scene enumeration was ''not'' discriminating and
+is not reported as one.
+
+`[OPEN]` ''The relation between `0xFF81C6` (scene) and `0xFF8000`'' — the
+four-level mode dispatch state [[SFA3 Game Loop — Method and Kernel Spine]]
+§7 documents. They are different variables; whether the scene is derived
+from the mode was not established.
+
+`[OPEN]` ''`0x33C1B2` "Character Select Icons"'' (10 lines) has no located
+reader. It is the one CSS palette group in PalMod that no code site in this
+pass touches.
+
+`[OPEN]` ''PalMod rows that have no reader and ROM data that has no PalMod
+row.'' master[0] (80 entries), master[7], master[9] and master[11] are
+structurally identical 32-entry tables whose targets PalMod does not label at
+all. They are almost certainly the per-stage ''animation'' palettes (PalMod's
+"E.Honda Stage Animations", 37 entries; "Sodom Stage Animations", 70) but
+that was ''not'' verified and is not claimed.
+
+`[OPEN]` ''The recurring `cmpi.l #0x1C62F5A8,d0`.'' It appears ''48'' times
+in the decrypted code view, always as a flag-setting no-op wedged inside or
+immediately before a copy loop (`0x000DEA`, `0x000E24`, `0x000EA0`,
+`0x0026A6`, `0x002CD4`, ...). It cannot affect any of the loops it sits in —
+`dbf` does not read the condition codes. Whether it is a watchdog, a
+protection signature or a compiler artefact is unknown. Recorded because a
+future reader will otherwise assume it is a decryption fault, which it is
+not: the surrounding code decrypts perfectly.
+
+```
+python3 -c "
+from cps2 import image, gamepack
+c=image.load(gamepack.load_pack('sfa3'),'code')
+p=bytes.fromhex('0c801c62f5a8'); i=n=0
+while True:
+    j=c.find(p,i)
+    if j<0: break
+    n+=1; i=j+1
+print(n)
+"
+```
+
+!! 10. Dead ends
+
+* ''Scanning the CODE view for the table address `0x026B70`.'' Twelve hits,
+  all spurious byte alignments. The table is reached by `lea 0x26B70(pc),a2`,
+  so the absolute constant never appears in the instruction stream. What
+  worked was disassembling `0..0x100000` in one pass and grepping the
+  ''operand text'' for `pc@(0x26b`, which found the two real readers
+  (`0x0267C2`, `0x026820`) and the scene loader (`0x025EBE`) immediately.
+  `cps2/dasm.py`'s `iter_disassembly` is the right tool for this and takes
+  about two seconds over the whole image.
+* ''Enumerating the 33 scene tables to name the scenes.'' Every scene's
+  script id 1 resolves to the same "Ryu Stage 8BG" line, because that address
+  is the shared neutral/black palette. The enumeration produced a table that
+  looked informative and was not. Abandoned rather than reported.
+* ''Assuming PalMod's line base is the game's line base.'' The first decode
+  attempt read the master table with PalMod's alignment and produced odd
+  addresses inside colour data. The `+2` is real and is §0.
+* ''Treating the six 33-entry blocks at `0x026BBC` as six different tables.''
+  They are three ''pairs'', and both members of every pair are byte-identical
+  in this revision. Any claim built on the pairs differing would have been
+  vacuous.
+* ''An early sign-extension bug'' in the script decoder (passing a value
+  where an address was expected) produced plausible-looking but odd source
+  addresses for several minutes. Every resolved palette address in this
+  tiddler is even; an odd one is the signature of that class of bug.
+
+!! 11. Reproducing the whole scan
+
+Find every code and data reference to any PalMod palette line, with its
+label — this is the command the whole pass was built on. 120 hits in the code
+view, 164 in the data view:
+
+```
+python3 -c "
+import json
+from cps2 import image, gamepack
+p=gamepack.load_pack('sfa3'); B=p.get('parts.sz3_09c')
+J=json.load(open('games/sfa3/sources/palmod-sfa3.json'))
+lines={}
+for r in J['palettes']:
+    s=B+r['file_offset']
+    for k in range(r['byte_length']//0x20): lines[s+k*0x20+2]=(r,k)
+for name,buf,limit in (('code',image.load(p,'code'),0x100000),('data',image.load(p,'data'),0x400000)):
+    for i in range(0,limit-3,2):
+        v=int.from_bytes(buf[i:i+4],'big')
+        if v in lines:
+            r,k=lines[v]
+            print('%s %06x -> %06x  %s/%s[%d] line%d \"%s\"'%(name,i,v,r['character'],r['group'],r['index_in_array'],k,r['name']))
+"
+```

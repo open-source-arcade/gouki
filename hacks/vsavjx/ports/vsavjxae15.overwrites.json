@@ -1,0 +1,1067 @@
+{
+ "_comment": "Every byte range the vsavjxae15 build changes that held STOCK vsavj code or data. Generated from the build ledger by hacks/vsavjx/tools/overwrites-check.py --write; `why_no_additive_route` is the reviewed text (kept across --write). --check fails on any overwrite not listed here, and on any entry that no longer matches a write.",
+ "set": "vsavjxae15",
+ "zip_sha256": "c680c86ad428e61907716ac67334ed7587cd44ed3a3b25e2fd28dcceeb5ffee6",
+ "overwrites": [
+  {
+   "lo": "0x002366",
+   "hi": "0x002366",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: service-defaults (retargeted to the Japan entry)",
+   "was": "00",
+   "now": "12",
+   "why_no_additive_route": "user decision 7: service default coin mode, Japan row: 1 COIN 1 CREDIT -> FREE PLAY (0x12). Also turns AE's OBORO MODE off on a fresh NVRAM (Oboro needs coin mode 0)."
+  },
+  {
+   "lo": "0x002379",
+   "hi": "0x002379",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: service-defaults (retargeted to the Japan entry)",
+   "was": "05",
+   "now": "03",
+   "why_no_additive_route": "user decision 7: service default game speed, Japan row: 5 -> 3 (Turbo 3)."
+  },
+  {
+   "lo": "0x00C468",
+   "hi": "0x00C667",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: stage-select-weights",
+   "was": "0202020202020404040404040E0E0E0E0000000000000000000002020204040402020202020202020204040606121212020202020204040404040E0E0E1010100202020404041010101010101010101002020204040408080808080808080808060606060606060606060606101010100202020204040404040404040C0C0C0C0A0A0A0A0A0A0A0A0E0E0E0E0E0E0E0E0C0C0C0C1212121212121212121212120C0C0C0C101010101212121212121212020202040404101010101010101010100C0C0C0C0C0C0C0C12121212121212120000000808080C0C0C0C0C0C0C0C0C0C080808080808080808080C0C0C0C0C0C00020406080A0C0E10120002040810100202020202020404040404040E0E0E0E0000000000000000000002020204040402020202020202020204040606121212020202020204040404040E0E0E1010100202020404041010101010101010101002020204040408080808080808080808060606060606060606060606101010100202020204040404040404040C0C0C0C0A0A0A0A0A0A0A0A0E0E0E0E0E0E0E0E0C0C0C0C1212121212121212121212120C0C0C0C101010101212121212121212020202040404101010101010101010100C0C0C0C0C0C0C0C12121212121212120000000808080C0C0C0C0C0C0C0C0C0C080808080808080808080C0C0C0C0C0C00020406080A0C0E1012000204081010",
+   "now": "020006040A080E0C121016140E0E0E0E020006040A080E0C1210161400000000020006040A080E0C1210161402020202020006040A080E0C1210161404040404020006040A080E0C1210161410101010020006040A080E0C1210161408080808020006040A080E0C1210161406060606020006040A080E0C1210161404040404020006040A080E0C121016140A0A0A0A020006040A080E0C1210161412121212020006040A080E0C1210161412121212020006040A080E0C1210161406060606020006040A080E0C121016140C0C0C0C020006040A080E0C121016140C0C0C0C020006040A080E0C1210161408080808020006040A080E0C1210161416161616020006040A080E0C121016140E0E0E0E020006040A080E0C1210161400000000020006040A080E0C1210161402020202020006040A080E0C1210161404040404020006040A080E0C1210161410101010020006040A080E0C1210161408080808020006040A080E0C1210161406060606020006040A080E0C1210161404040404020006040A080E0C121016140A0A0A0A020006040A080E0C1210161412121212020006040A080E0C1210161412121212020006040A080E0C1210161406060606020006040A080E0C121016140C0C0C0C020006040A080E0C121016140C0C0C0C020006040A080E0C1210161408080808020006040A080E0C1210161416161616",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x00F752",
+   "hi": "0x00F761",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: oboro-mode-text",
+   "was": "3120434F494E20203120435245444954",
+   "now": "4F424F524F204D4F4445202020202020",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x01062A",
+   "hi": "0x01062F",
+   "view": "data",
+   "kind": "toremo",
+   "label": "toremo: toremo-text",
+   "was": "31204C494645",
+   "now": "544F52454D4F",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x01C72A",
+   "hi": "0x01C72B",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: version-screen-text (option A: JAPAN -> the EURO entry)",
+   "was": "00E0",
+   "now": "0210",
+   "why_no_additive_route": "user decision 2, version-text option A: the JAPAN entry's offset word points at the EURO entry (00E0 -> 0210), where AE's text goes."
+  },
+  {
+   "lo": "0x01C93E",
+   "hi": "0x01C98F",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: version-screen-text (AE's text at the EURO entry)",
+   "was": "2041204D205020492052204520202053204120562049204F20527F12300139203720302035203120397F143C014520552052204F00000A2401562041204D205020492052204520202053204120562049204F",
+   "now": "2053204120562020202041204520532054204820452054204920437F0E30015653415641452076312E3520203234313033317F123C014555524F203937303531397F1248014B796C65572026204D42440000",
+   "why_no_additive_route": "user decision 2: AE's version text in the EURO entry; 28 bytes longer than the entry, so it also overwrites the BRAZIL entry, which a Japan board never reads."
+  },
+  {
+   "lo": "0x0211F6",
+   "hi": "0x0211F7",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: dark-gallon-up",
+   "was": "0E0F",
+   "now": "0E12",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x02123E",
+   "hi": "0x02123E",
+   "view": "data",
+   "kind": "row",
+   "label": "css_cell nb 0x0B down",
+   "was": "0B",
+   "now": "1A",
+   "why_no_additive_route": "CSS neighbour graph: the '?' cell 0x0B's Down edge (stock: 0x0B, itself) now leads to Donovan 0x1A. No additive route: a new cell is reachable only through an edge OUT of a cell the cursor can already reach, and every reachable cell is stock. This is the ONLY stock edge changed: Huitzil and Pyron are reached from Donovan's own row (additive), and Bishamon's Down stays 0x0B because AE's Oboro select tests exactly that."
+  },
+  {
+   "lo": "0x0218E4",
+   "hi": "0x0218E9",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "44454D000100",
+   "now": "4D5743000700",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0218F4",
+   "hi": "0x0218F9",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "4D4F52000501",
+   "now": "445047000C01",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021904",
+   "hi": "0x021909",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "424545000C02",
+   "now": "444446000102",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021914",
+   "hi": "0x021919",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "4C494C000E03",
+   "now": "444343000B03",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021924",
+   "hi": "0x021929",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "414E41000604",
+   "now": "446952000504",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021944",
+   "hi": "0x021949",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "44454D000100",
+   "now": "4D494B000D00",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021954",
+   "hi": "0x021959",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "4D4F52000501",
+   "now": "464952000F01",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021964",
+   "hi": "0x021969",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "424545000C02",
+   "now": "4E414D000202",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021974",
+   "hi": "0x021979",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "4C494C000E03",
+   "now": "424F58000A03",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x021984",
+   "hi": "0x021989",
+   "view": "data",
+   "kind": "ae15",
+   "label": "ae15: ranking-names",
+   "was": "414E41000604",
+   "now": "414D46000904",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x2689FE",
+   "hi": "0x268A01",
+   "view": "data",
+   "kind": "pointer",
+   "label": "css_miniface block pointer -> mirror DFB154",
+   "was": "00272A68",
+   "now": "00DFB154",
+   "why_no_additive_route": "CSS honeycomb mini-face batch pointer: now points at a copy of the batch in the mirror with the three ported faces appended (18 -> 21). No additive route: the walker draws ONE block found through this one pointer; a longer block cannot be in place (the stock block is followed by other data)."
+  },
+  {
+   "lo": "0x3A3AC0",
+   "hi": "0x3A3ADF",
+   "view": "data",
+   "kind": "palette",
+   "label": "huitzil palette copy: CSS mini-face palette: vsav2's Huitzil honeycomb-icon palette (vs2 live CSS obj ",
+   "was": "0111022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0016",
+   "now": "011106300A400C600E800FA30FD50FF807000C300F50044507780AAB0DDE0013",
+   "why_no_additive_route": "CSS object palette bank 0x16 <- Huitzil's mini-face palette. The honeycomb palettes are loaded as one page from 0x3A3800; bank 0x16 is loaded but drawn by no stock object (RE 2026-09-29, a grayscale placeholder). No additive route without new code: a palette outside the page is never loaded."
+  },
+  {
+   "lo": "0x3A3AE0",
+   "hi": "0x3A3AFF",
+   "view": "data",
+   "kind": "palette",
+   "label": "pyron palette copy: CSS mini-face palette: vsav2's Pyron honeycomb-icon palette (vs2 live CSS obj pa",
+   "was": "0111022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0017",
+   "now": "0FFF0FE90FC60FA30F820F720E520C3109200CCD0FFF0BFF08DF05BD049C0011",
+   "why_no_additive_route": "CSS object palette bank 0x17 <- Pyron's mini-face palette. Same reason as bank 0x16: inside the one page loaded from 0x3A3800, unused by stock objects."
+  },
+  {
+   "lo": "0x3A3B20",
+   "hi": "0x3A3B3F",
+   "view": "data",
+   "kind": "palette",
+   "label": "donovan palette copy: CSS mini-face palette: vsav2's Donovan honeycomb-icon palette (vs2 live CSS obj ",
+   "was": "0222022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0019",
+   "now": "0FFF0DA80C860B750A640743053203220ACE078D04580FD60B840C2209220005",
+   "why_no_additive_route": "CSS object palette bank 0x19 <- Donovan's mini-face palette. Same reason as bank 0x16."
+  },
+  {
+   "lo": "0x000166",
+   "hi": "0x000167",
+   "view": "opcode",
+   "kind": "decision",
+   "label": "decision: gouki's crash-dump re-enable (wiki 'VSAV Crash-Dump Screen Re-enabled'), not AE's nops at 0x164",
+   "was": "04A2",
+   "now": "0002",
+   "why_no_additive_route": "user decision 5: gouki's crash-dump re-enable (bra.w displacement 04A2 -> 0002), instead of AE's two nops at 0x164."
+  },
+  {
+   "lo": "0x0010D2",
+   "hi": "0x0010E9",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: alt-title-on-coin",
+   "was": "1B7C00000089302D00907200E248010167061B7C00010089",
+   "now": "4A2D00C366061B7C00010089720072007200720072007200",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x003E44",
+   "hi": "0x003E4D",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: char-id mask 0x003E44 (skip): port ids 1",
+   "was": "0242000F223C00000360",
+   "now": "4EB900A201E04E714E71",
+   "why_no_additive_route": "code hook: the vsavj instructions are replaced by a jsr/jmp into port code in the mirror, which replays them for stock characters. No additive route: the decision is made in shared vsavj code that has no per-character table to extend (wiki 'vsavjx Is Not Invisible to Stock Play', section 7)."
+  },
+  {
+   "lo": "0x004086",
+   "hi": "0x00408F",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: char-id mask 0x004086 (skip): port ids 1",
+   "was": "0242000F223C00000360",
+   "now": "4EB900A2020E4E714E71",
+   "why_no_additive_route": "code hook: the vsavj instructions are replaced by a jsr/jmp into port code in the mirror, which replays them for stock characters. No additive route: the decision is made in shared vsavj code that has no per-character table to extend (wiki 'vsavjx Is Not Invisible to Stock Play', section 7)."
+  },
+  {
+   "lo": "0x004F12",
+   "hi": "0x004F15",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: title-text-colour (retargeted to the Japan entry)",
+   "was": "FFFFFFFF",
+   "now": "FF62FF62",
+   "why_no_additive_route": "user decision 3: AE's title-line colour on the JAPAN entry (white -> orange)."
+  },
+  {
+   "lo": "0x005C08",
+   "hi": "0x005C27",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: demo-matchups",
+   "was": "0F0300100200000C0C0800080E040004060A0002010500000907000A0D060006",
+   "now": "080100000A0200100707000C0D060006020300040E0900121808000A10100014",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x008CC4",
+   "hi": "0x008CC9",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-p1-start",
+   "was": "102D00614600",
+   "now": "4EB9000BF98A",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0092C4",
+   "hi": "0x0092C7",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: boss-stage-on-start",
+   "was": "01456626",
+   "now": "00606620",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x009822",
+   "hi": "0x009827",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-time",
+   "was": "532D01096A14",
+   "now": "4EF9000BF8C8",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x009928",
+   "hi": "0x00992D",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: instant-rematch",
+   "was": "2369039003E4",
+   "now": "4EB9000BF99E",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x00A3D2",
+   "hi": "0x00A3D5",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: demo-colours",
+   "was": "00014E8A",
+   "now": "000BF6D4",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x00A6A0",
+   "hi": "0x00A6A5",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-bat-loss",
+   "was": "532E03B06B0E",
+   "now": "4EF9000BF8E6",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x010BAC",
+   "hi": "0x010D01",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: special-colours-relocated",
+   "was": "302D0008323B00064EFB1002000401F0546D00084EB900016C4E4EB900014EA470001B40AF381B40AF391B40AF3A1B40AF3B3B4000223B7C010000247001720043F9009040004EB90001500E6100029E4EBA02704E713B7C1B0E00323B7C2461003A4EB900017012670E28BC010000003B4CAF3E61000366610002D46100047A4CFA000F00F843F90090C70048D1000F4CFA000F00F843F90090C72048D1000F4CFA000F00F843F90090C74048D1000F4CFA000F00F843F90090C76048D1000F4CFA000F00F843F90090C78048D1000F4CFA000F00F843F90090C7A048D1000F4CFA000F00F843F90090C7C048D1000F4CFA000F00F843F90090C7E048D1000F43F90091C000303C00FF223CF000F00022C151C8FFFC41F90090C400705F4CD804FE48D104FE43E9002051C8FFF23B7C000200AE4EB90001C21E207C003A8B0043F90090C3807E004EB90001C3A44EB900016FBA671E",
+   "now": "0240770072066100010E66000052720761000124660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E000703946720610000A06700000A72001D7C00120382610000A46700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE0C2E0011039466061D7C000803AE0C2E0022039466061D7C000903AE102E0382B02903826610102E03AEB02903AE66061D7C000003AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E7574014E75",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0110A4",
+   "hi": "0x0111F9",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: special-colours-relocated",
+   "was": "47F90090058C41FA00DA6100006047F90090059441FA00D46100005247F90090059C41FA00CC6100004447F9009005A441FA00C86100003647F9009005AC41FA00C2610000286100005A6100006C6100FF4C47F90090102449ED04007000102C0382D04041FA00EED0F0000047EB0004721F7A0F740014186B140642000036823741000247EB008051CDFFEA4E7536BC0020377C0000000247EB008051CDFFF04E7547F9009010147000102DAF3A41FA0058D0F0000060B447F90090101C7000102DAF3B41FA0062D0F00000609E73DE45C4F6ED29B28E90710EB573116DAA68B1831B30B7003EB39E437E9F8C69457BCB15A818B5251FA084A2E08EE08C4C5B5348B1A41FD203C08B9BE024FBF02215118287722183170C56D085F8A5A54525112A9A3B3B822F1FD1BDE81733DB1109BC32E81EF022AA8F8A44F843524A0A8A0C08EC1ADD2E6B7476FD5744A6A1C34EBDD3A097AF13",
+   "now": "0240770072066100010E66000052720761000124660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E000703946720610000A06700000A72001D7C00120382610000A46700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE0C2E0011039466061D7C000803AE0C2E0022039466061D7C000903AE102E0382B02903826610102E03AEB02903AE66061D7C000003AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E7574014E75",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x011108",
+   "hi": "0x01110D",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: CSS entry: vsavj's select has a secret p (moved into AE's copy: 020B9C -> 011108)",
+   "was": "0C2E00020382",
+   "now": "4EB900A200A0",
+   "why_no_additive_route": "Huitzil's CSS-entry hook (Bishamon + Start held -> Huitzil, and the donor's +0x3C2 mode bit), MOVED here from 0x020B9C because AE replaces the routine that held it; it sits on the same displaced cmpi.b #2,(0x382,a6) in AE's live copy. No additive route: a select-screen decision in shared code."
+  },
+  {
+   "lo": "0x018A7C",
+   "hi": "0x018A87",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "337CFFFF0050337CFFFF0052",
+   "now": "4EB9000BF8804EB9000BF896",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x01AFB0",
+   "hi": "0x01AFB7",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "player-object draw detour",
+   "was": "303B00084EFB0004",
+   "now": "4EF900A199CE4E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x01B2C6",
+   "hi": "0x01B2CB",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: css mini-face bank bit 12 (last 3 faces)",
+   "was": "51CDFFD64E75",
+   "now": "4EB900A200EE",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x01B7FA",
+   "hi": "0x01B801",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "effect-object draw detour",
+   "was": "303B00064EFB0002",
+   "now": "4EF900A1A24A4E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x01BA80",
+   "hi": "0x01BA87",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "pool-6800 draw detour",
+   "was": "303B00064EFB0002",
+   "now": "4EF900A1A4D84E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x01BB26",
+   "hi": "0x01BB2B",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: HUD converter (6 tiles)",
+   "was": "C04300402000",
+   "now": "4EB900A20066",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x01F27C",
+   "hi": "0x01F27F",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: fetus-of-god-extents",
+   "was": "00A002E0",
+   "now": "01000280",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x02090E",
+   "hi": "0x020913",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "1D7C00040004",
+   "now": "4EB9000BF932",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x020974",
+   "hi": "0x020979",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-p1-selects-p2",
+   "was": "7000102E0004",
+   "now": "4EB9000BF948",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x020A7C",
+   "hi": "0x020A83",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-select",
+   "was": "1D4000031D400382",
+   "now": "4EB9000BF6AE4E71",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x020B38",
+   "hi": "0x020C55",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: special-colours-relocated",
+   "was": "024077007206610000D8660000527207610000EE660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E0007039467206100006A6700000A72001D7C001203826100007A6700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E757401",
+   "now": "4EB9000110A44E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E75",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0223EE",
+   "hi": "0x0223F1",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-fast-return",
+   "was": "00029F12",
+   "now": "000BF8AC",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x022A0E",
+   "hi": "0x022A17",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: engine arm (jump state: hold up = hover ",
+   "was": "0C2E0006038267003D76",
+   "now": "4EB900A200C84E714E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x027910",
+   "hi": "0x02791B",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: +0x1BC round counter: vsav2's round-star",
+   "was": "0C2E000603826604522E01BC",
+   "now": "4EB900A26B564E714E714E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x0281A8",
+   "hi": "0x0281AB",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "0001559E",
+   "now": "000BF8FE",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x02980A",
+   "hi": "0x029815",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "337CFFFF0050337CFFFF0052",
+   "now": "4EB9000BF8804EB9000BF896",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x029A3A",
+   "hi": "0x029A3F",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-meter",
+   "was": "4A2E01116674",
+   "now": "4EF9000BF970",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x02D384",
+   "hi": "0x02D393",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: the gate 0x02D374 (vsav2 0x02CB50): Anak",
+   "was": "0C2E0006038266080C2E000301BC645A",
+   "now": "4EB900A2CB624E714E714E714E714E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x02F6B8",
+   "hi": "0x02F6CF",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: bulleta-intro-winstreak",
+   "was": "386E00320C2C000203826700003A0C2C0012038267000030",
+   "now": "4A2E039F66404E714E714E714E714E714E714E714E714E71",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x02F7B6",
+   "hi": "0x02F7B9",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: bulleta-winpose-table",
+   "was": "00040000",
+   "now": "000A000A",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x033550",
+   "hi": "0x033557",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: gallon-dark-intro",
+   "was": "0C2E001203826602",
+   "now": "70204A2E03946702",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x037EEE",
+   "hi": "0x037EFB",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: zabel-taunts",
+   "was": "0C2C000D0382672C0C2C00000382",
+   "now": "0C2E00810394672C0C2E00900394",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x038110",
+   "hi": "0x03811B",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: zabel-intros",
+   "was": "00000382670E0C2C000D0382",
+   "now": "00100394670E0C2C00010394",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03820E",
+   "hi": "0x038215",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: zabel-perfect-lp-win",
+   "was": "322D015AB26E0052",
+   "now": "72000C2E00810394",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0382CC",
+   "hi": "0x0382D3",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: zabel-mk-win-afro",
+   "was": "2525252525252526",
+   "now": "2626262626262626",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x038580",
+   "hi": "0x038587",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: zabel-df-afro",
+   "was": "5252525252525253",
+   "now": "5353535353535353",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0391F2",
+   "hi": "0x0391F3",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: morrigan-intro-winstreak",
+   "was": "03B4",
+   "now": "039F",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x039322",
+   "hi": "0x039341",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: morrigan-winpose-table",
+   "was": "020406080A0C0204020406080A0C060A020406080A0C0A0C020406080A0C0204",
+   "now": "040208060E0C1210040208060C0A100E021206040A080E0C1210040208060C0A",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03D904",
+   "hi": "0x03D905",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-taunts",
+   "was": "01BB",
+   "now": "0149",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03D91C",
+   "hi": "0x03D91F",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-taunts",
+   "was": "4A2C01BB",
+   "now": "4A6C0156",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03D97A",
+   "hi": "0x03D983",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-taunts",
+   "was": "4EB900014E8A0200001F",
+   "now": "706670660C2E00810394",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03D9BC",
+   "hi": "0x03D9BF",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-taunts",
+   "was": "4A2C01BB",
+   "now": "4A6C0156",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x03E4CE",
+   "hi": "0x03E4CF",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-enhanced-win",
+   "was": "0006",
+   "now": "0007",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0409F0",
+   "hi": "0x0409F7",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: char-id mask 0x0409F0 (unmasked): port i",
+   "was": "0200000F0C000006",
+   "now": "4EB900A2023C4E71",
+   "why_no_additive_route": "code hook: the vsavj instructions are replaced by a jsr/jmp into port code in the mirror, which replays them for stock characters. No additive route: the decision is made in shared vsavj code that has no per-character table to extend (wiki 'vsavjx Is Not Invisible to Stock Play', section 7)."
+  },
+  {
+   "lo": "0x040A20",
+   "hi": "0x040A21",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: felicia-cpu-intro",
+   "was": "03B4",
+   "now": "0394",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x040A2A",
+   "hi": "0x040A2B",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: felicia-cpu-intro",
+   "was": "6712",
+   "now": "6612",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x040B94",
+   "hi": "0x040BA3",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: felicia-winpose-table",
+   "was": "02020204040606060808080A0A0C0C0C",
+   "now": "040208060C0A040208060C0A0E0E0E0E",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x044370",
+   "hi": "0x04437B",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: aulbath-mirror-intro",
+   "was": "B02C038266144A2E0381660E",
+   "now": "4A2E039467144A2E0394670E",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x04ACF4",
+   "hi": "0x04ACFF",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: leilei-alt-audio",
+   "was": "4A2D0145670A0C2E0002039F",
+   "now": "4A2E0038660A0C2E000303B6",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x04D45A",
+   "hi": "0x04D469",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: lilith-winpose-table",
+   "was": "020406080A0C020406080A0C02040204",
+   "now": "040208060C0A020E06040A080E0C0402",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x04FAFC",
+   "hi": "0x04FB01",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: char-id mask 0x04FAC8 (mute_call): port ",
+   "was": "4EB900004CF4",
+   "now": "4EB900A20266",
+   "why_no_additive_route": "code hook: the vsavj instructions are replaced by a jsr/jmp into port code in the mirror, which replays them for stock characters. No additive route: the decision is made in shared vsavj code that has no per-character table to extend (wiki 'vsavjx Is Not Invisible to Stock Play', section 7)."
+  },
+  {
+   "lo": "0x053CEC",
+   "hi": "0x053CED",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "0008",
+   "now": "0028",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x05400A",
+   "hi": "0x05400B",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "021C",
+   "now": "0016",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x054050",
+   "hi": "0x054051",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "0022",
+   "now": "0016",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x054092",
+   "hi": "0x054093",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "001E",
+   "now": "0016",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0540A8",
+   "hi": "0x0540A9",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "005A",
+   "now": "0016",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0540BE",
+   "hi": "0x0540BF",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: oboro-intro-shorten",
+   "was": "003C",
+   "now": "0016",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x054470",
+   "hi": "0x054477",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "projectiles (0x1400 pool) dispatcher detour",
+   "was": "207B001270004E90",
+   "now": "4EB900A5C5F44E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x05D3FC",
+   "hi": "0x05D403",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: anakaris-big-coins",
+   "was": "024000FF66027C3D",
+   "now": "207C000BF69A4E90",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x05E542",
+   "hi": "0x05E549",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "effects (0x3800 pool) dispatcher detour",
+   "was": "207B001270004E90",
+   "now": "4EB900A6A4F04E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x05F136",
+   "hi": "0x05F13B",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: palette formula A (effect type 4 set A, ",
+   "was": "207C003AC000",
+   "now": "4EB900A20124",
+   "why_no_additive_route": "palette formula A (effect type 4 / VS portrait): a jsr replays movea.l #0x3AC000,a0 and, for the port ids only, returns a pre-compensated a0 into the donor's palettes in the mirror (user decision 1, option 3). The alternative, copying into the table, overwrote Victor/Morrigan colour-1 rows and Oboro/Dark Gallon rows: the formula has no row for an id past 0x18."
+  },
+  {
+   "lo": "0x05F1B6",
+   "hi": "0x05F1BB",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: palette formula B (effect type 4 set B, ",
+   "was": "207C003AD700",
+   "now": "4EB900A20182",
+   "why_no_additive_route": "palette formula B (effect type 4, 5 palettes per colour): as formula A, base 0x3AD700. Replaces the old copy over Oboro's rows and Bulleta's colour-0 block."
+  },
+  {
+   "lo": "0x05F334",
+   "hi": "0x05F33B",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: face-icon loader: a block in the mirror ",
+   "was": "41F000FC2D48001C",
+   "now": "4EB900A200444E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x05FC3C",
+   "hi": "0x05FC43",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: name loader A: a block in the mirror nee",
+   "was": "41F000FC2D48001C",
+   "now": "4EB900A200004E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x05FCE6",
+   "hi": "0x05FCED",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "hook: name loader B: a block in the mirror nee",
+   "was": "41F000FC2D48001C",
+   "now": "4EB900A200224E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x062EBA",
+   "hi": "0x062EC3",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: leilei-direction-sync",
+   "was": "4EB900014E8A024000FF",
+   "now": "700070000C2E0001000B",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x07E0E2",
+   "hi": "0x07E0E3",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: luna-looks",
+   "was": "8404",
+   "now": "BC04",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x07F116",
+   "hi": "0x07F125",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: abaraya-rage",
+   "was": "00000000000000000000000000000002",
+   "now": "02020202020202020202020202020202",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x080A98",
+   "hi": "0x080A9F",
+   "view": "opcode",
+   "kind": "hook",
+   "label": "pool 0x5400 dispatcher detour",
+   "was": "207B001270004E90",
+   "now": "4EB900A8F1AA4E71",
+   "why_no_additive_route": "code hook kept from vsavjx: the vsavj instructions here are replaced by a jsr/jmp into port code, which replays them for stock characters. No in-ROM additive route is known: wiki 'vsavjx Is Not Invisible to Stock Play', section 7 gives the route status per site (pool 0x5400 has a data route not yet taken)."
+  },
+  {
+   "lo": "0x091564",
+   "hi": "0x091569",
+   "view": "opcode",
+   "kind": "ae15",
+   "label": "ae15: instant-rematch",
+   "was": "4DED01804A16",
+   "now": "4EB9000BF9AC",
+   "why_no_additive_route": "AE 1.5 edit, applied as shipped (user decision: the merged build includes AE 1.5's core changes)."
+  },
+  {
+   "lo": "0x0BF880",
+   "hi": "0x0BF8AB",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "B2E77BC7171CE152AF1B378E6E9D34A12CD7730BABBBEFEBE80FF4296C96E97AC84B8302097738388517F450",
+   "now": "4A2D00A46608337C009000504E75337CFFFF00504E754A2D00A46608337C009000524E75337CFFFF00524E75",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF8AC",
+   "hi": "0x0BF8C7",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-fast-return",
+   "was": "6B3E33C6AC4617E2C52D14424DFECBEF0B679A1F85ED214C44704B60",
+   "now": "4A2D00A466100C6E800803946608700C3B4000044E754EF900029F12",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF8C8",
+   "hi": "0x0BF8E5",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-time",
+   "was": "9CF17D1BE44D60E204BAF50326BA9042C3CDA8C45400707CA039474DAD29",
+   "now": "4A2D00A467124A2D010A6704532D01096A064EF9000098284EF90000983C",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF8E6",
+   "hi": "0x0BF8FD",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-bat-loss",
+   "was": "25DB2FC7D8AF6BF2CA90403E0105D94A6881101D5B300B27",
+   "now": "4A2D00A46706532E03B06B064EF90000A6A64EF90000A6B4",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF8FE",
+   "hi": "0x0BF947",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-health",
+   "was": "1C947664F5B360BCCA4A4E2C1CE9436E2D85F07F33DDAF4376FE3BFBEF4CAEDE6E9647E53CD17DDCE3AB8E38FC96CCAB94F8098BF4FFF0FB7143817108DE2116C1629FBA8FD7B99E16C4",
+   "now": "4A2D00A466104A2C03F067104A2E00056604532C03F04EF90001559E197C00FF03F0303C00903D4000503D4000524EF90001559E4A2D00A466081D7C000000044E751D7C000400044E75",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF948",
+   "hi": "0x0BF96F",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-p1-selects-p2",
+   "was": "B2CD19113A7068E00C4062AF9EC91DC881FE1AB75F8DB126A20614BC7385154C1F498C7E01A36D5C",
+   "now": "7000102E00044A00671C4A2D00A466160C2E001E03BE66083B6E03940B944E75062E000103BE4E75",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF970",
+   "hi": "0x0BF989",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-infinite-meter",
+   "was": "4FDB0351E4EA8EFC8AEA7026390C7D689704E7978C1D3FF8E8D9",
+   "now": "4A2E011167024E754A2D00A466061D7C006301094EF900029A40",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  },
+  {
+   "lo": "0x0BF98A",
+   "hi": "0x0BF99D",
+   "view": "opcode",
+   "kind": "toremo",
+   "label": "toremo: toremo-p1-start",
+   "was": "0E5A2FEFCBB0A22D870ECAFA2B3BB29ABC000F55",
+   "now": "102D006146004A2D00A466061B7C000300604E75",
+   "why_no_additive_route": "AE 1.5 TOREMO site, lifted as written (user decision: port now, naive, as a separate layer)."
+  }
+ ]
+}

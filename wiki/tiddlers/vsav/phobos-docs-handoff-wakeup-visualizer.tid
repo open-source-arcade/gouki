@@ -1,0 +1,259 @@
+title: phobos: Handoff: the tick-native wakeup visualizer
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260807174003000
+modified: 20260807174003000
+
+> ''Copied 2026-09-18 from phobos docs/handoff-wakeup-visualizer.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+State as of 2026-08-02. Everything below is committed, pushed and green:
+phobos `main`, fbneo-rr `master` (observable rollouts merged, `83d3453d4`),
+616 tests passing, `verify_dasm --check` OK, `wakeup_tables_from_rom --check` OK,
+`reference/phobos/tools/doc_links.py` OK.
+
+''Read this first if you are picking the work up.'' Sections 1-3 are what
+exists and why; section 4 is what to do next, in order of value; section 5 is
+the list of things that are still wrong or unknown, which is the part most
+likely to save you a day.
+
+---
+
+!! 1. What this is for
+
+The goal was to //see// wakeup state — knockdown to actionable — as a timeline.
+A panel already existed (VSAV Timeline, `Alt+L` — ''deleted 2026-08-07'', see
+[[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]]) and it was wrong in three
+structural ways: it sampled once per
+`RunFrame` and so lost ~21 of 85 logic ticks at turbo; its model described the
+BLOCK machine (`MOVE_SUBSTATE 2`, the pushback curve) and had no concept of a
+knockdown or a roll; and its clock came unstuck on rewind.
+
+So this is a rebuild of capture and model, with the panel to be fed later.
+
+''The rule that shapes everything: the tick is the unit of time.'' VSAV computes
+one to two logic ticks inside one emulated frame. Anything sampled per frame is
+structurally blind to the ticks that are computed and never drawn, and those
+ticks are most of what a wakeup timeline is made of.
+
+---
+
+!! 2. The pieces, in dependency order
+
+|file |what it is |h
+|`fbneo-rr` `spec_rollout.{h,cpp}`, `lua_memory.cpp`, `lua_debug.cpp`, `lua_spec.cpp`, `lua_fba.cpp` |''observable rollouts'' — `spec.rollout{hooks = true}` + `emu.in_rollout()` |
+|`reference/phobos/scripts/state/observers.lua` |declarative watch registry, resolved against `memory-map.lua` |
+|`reference/phobos/scripts/state/wakeup-rom.lua` |GENERATED ROM constants (`reference/phobos/tools/wakeup_tables_from_rom.py`) |
+|`reference/phobos/scripts/state/wakeup-model.lua` |pure state → concurrent lanes + an actionable claim |
+|`reference/phobos/scripts/dev/recorder.lua` |per-TICK capture, two drivers (rollout / live) |
+|`reference/phobos/tools/timeline.py` |renders a recording: terminal strip or standalone HTML |
+|`reference/phobos/tools/roll_handlers_from_rom.py` |extracts all 11 per-character roll handlers, gated |
+
+Probes: `verify_recorder_ticks.lua` (coverage), `record_wakeup.lua` (the
+artifact), `record_animation_roll.lua` (the second roll kind),
+`verify_roll_timeline.lua` (yesterday's live roll measurement).
+
+Specs: `observers_spec`, `wakeup_model_spec`, `recorder_spec`, all registered
+in `reference/phobos/scripts/tests/run.lua`.
+
+!!! 2a. Observable rollouts — the enabling change
+
+A rollout already did "copy the whole machine and simulate" (`SpecSaveTo` →
+step → `SpecLoadFrom`), but every Lua hook was gated on `!SpecIsResim()` and a
+rollout steps with `SPEC_RESIM`. That flag was answering two questions at once:
+//"the script already reacted to this tick"// (run-ahead — a real reason to hide
+execution) and //"this step is not on the confirmed timeline"// (a rollout — not a
+reason; the script asked for these frames).
+
+The fix is fbneo-rr/docs/rollout-hook-visibility.md option B: a depth counter, and
+''exactly two'' gate sites now reading `!SpecIsResim() || SpecRolloutObservable()`.
+Rewind capture and the confirmed-frame counter stay suppressed. Default stays
+silent.
+
+Two things ship with it and must not be separated from it:
+
+* ''`emu.in_rollout()`'' — without it a script counting hook firings silently includes rollout firings. That is the 2.000× error this project already retracted published durations over, in a new costume.
+* ''Forced `SPEC_LUA_OBSERVER`'' for the rollout's duration, so a hook that MUTATES is refused by name rather than quietly undone by `SpecLoadFrom`. Consequence you will hit: ''`Dev.hold()` is refused inside a rollout'' (it re-pins game speed). Hold outside, never in the tick callback.
+
+Acceptance: fbneo-rr/dev-scripts/spec_observable_rollout.lua, 14/14. It was
+made to fail against the pre-change binary (0 passed, 1 failed).
+
+!!! 2b. The measurement that justifies the whole thing
+
+`reference/phobos/scripts/probes/engine/verify_recorder_ticks.lua`:
+
+```
+speed 0   60 ticks over 60 steps, counter span 60   -> 60/60
+turbo     80 ticks over 60 steps, counter span 80   -> 80/80   (1.333 ticks/frame)
+```
+
+The C++ recorder scores 64 for 85 in that same regime. ''Speed 0 cannot fail
+this check'' — one frame is one tick — and speed 0 is what `Dev.begin` pins by
+default, so always run the turbo leg.
+
+---
+
+!! 3. What is known about the game
+
+Full detail in `reference/phobos/docs/wakeup-decoded.md` §11-12 and `reference/phobos/docs/dasm/roll.asm`, which
+carries byte-verified listings plus line-by-line annotation.
+
+!!! The chain
+
+```
+MOVE_SUBSTATE 4    knockdown       0x024B24   8 phases on LANDED_STATE
+MOVE_SUBSTATE 10   downed/getup    0x024E5C   dispatches PER CHARACTER
+<character>        roll handler    0x0BD47A[char_id]   4 phases
+```
+
+Two silent handoffs worth knowing: `0x027D52` (Ghidra calls it `Air_Hit`) is
+what sets `MOVE_SUBSTATE = 10`, and its `move.l` writes four bytes whose last
+one ''is'' `LANDED_STATE` — so the next machine enters at phase 0, not the 8 it
+was left at.
+
+!!! Verified timings, Demitri 2HK on Morrigan
+
+```
+no roll   36 ticks to actionable  = 10 down + 1 dispatch + 25 getup
+roll      55 ticks                =  9 down + 2 dispatch + 24 slide + 20 recovery
+```
+
+Live-measured (`verify_roll_timeline.lua`, 23 checks), and the model reproduces
+both from ROM tables without being told the answer.
+
+!!! TWO roll implementations
+
+```
+kind = timer      0x039112 (Morrigan), 0x04DB5A (char 14)
+                  phase 4 arms +0x26 = 24, phase 6 counts down. FIXED slide.
+kind = animation  0x024EA4, shared by ids 4, 6, 9, 10, 11, 15
+                  phase 4 arms nothing; phase 6 does X_POS += X_VELOCITY and
+                  exits when ANIM_NEW_FLAG goes negative. Slide = ANIMATION.
+```
+
+''Slide is one animation CYCLE — first terminator wins'', and it is measured
+for the whole cast (§15 of `wakeup-decoded.md`): 24 for most, 20 for Zabel,
+28 for Bishamon, whose handler the ROM extractor could not read at all. Id 11 in that group is
+Random Select — a select-screen slot, not a fighter — so the shared handler
+serves five real characters: Zabel, Anakaris, Aulbath, Sasquatch, Jedah.
+
+---
+
+!! 4. What to do next, in order of value
+
+''Everything section 4 previously listed is done'' (`wakeup-decoded.md` §17).
+All eleven roll handlers are decoded, all fifteen characters measured against
+their ROM prediction, the airborne launch closed, the panel fed from the Lua
+model, its `MOVE_SUBSTATE 10` label corrected, and live capture moved onto the
+tick clock. What is left:
+
+# ~~Watch the panel receive a real knockdown~~ — ''done'' (`verify_panel_knockdown.lua`, 11 checks, both mechanism branches). The chain from ROM to pixels is closed: 82 neutral ticks publish ''nothing'', then every downed tick carries `roll slide + roll recovery`. The neutral stretch is the control — a feed emitting one fixed lane per tick would pass without it.
+
+   ''It exposed a real limitation.'' An exact mid-slide countdown reaches the
+   panel only for the ''timer'' kind (Morrigan, Lilith, Q-Bee): the model's
+   figure is `+0x26` counting down, and only that kind arms the byte as a slide
+   counter. Measured — Morrigan gives the panel an exact figure on 24 of 48
+   downed ticks, which is precisely her 24-tick slide; Zabel gives none, and
+   correctly so. The other twelve characters get lanes but no number.
+
+   ''That is fixable, and worth doing.'' The remainder IS derivable from live
+   state for both other kinds: the animation kind from `anim_t` plus the frames
+   left in the block, and the physics kind by simulating the arc forward from
+   the current Y velocity and position — the same integrator
+   `roll_handlers_from_rom.py` already runs offline. Neither is guesswork; both
+   are the game's own arithmetic on bytes that are on screen. Until then the
+   model is right to withhold.
+
+# ''The two HIDDEN characters are a SEPARATE, LAST pass — by decision, not oversight.'' Shadow and Oboro Bishamon are reached through flags and a CSS input sequence rather than a savestate, and `dev-scripts/savestates/` has no state for either, so a live check costs far more setup than any of the fifteen. Never block a cast-wide result on them, and never let their absence read as a gap — say which claims cover fifteen and which cover seventeen.
+#* ''Shadow'' is on the character-select screen, via ''Random Select''. `CHAR_ID 0x12`, which `0x0209F0` rewrites to `2` (Gallon) as its base. See `CHAR-SEL_Shadow_at_Rand-Sel` (`0x020C98`) and the Shadow flags at `0x0209C8`/`0x00D116`. CLAUDE.md's warning applies directly here: char id `0x0B` is Random Select on the CSS and Zabel in a match, and this path runs through exactly that byte.
+#* ''Oboro Bishamon'' is `Roll_Handlers` slot 24 (`0x18`). Already resolved from ROM: its handler pointer `0x053CC0` is a one-instruction `jmp 0x042F2E` into Bishamon's, and it shares Bishamon's hurt-animation table. So its roll is Bishamon's 28-tick hop — ROM-derived, not live.
+
+   What a pass would need first is a savestate for each; everything downstream
+   (`VSAV_ROLL_CHAR=<slug>`) already takes a character by name.
+
+# ~~Give the recovery and get-up the same treatment as the slide~~ — ''done'', all fifteen, both paths, 0 wrong (`wakeup-decoded.md`, "The recovery and the get-up, measured like the slide"). What is left from it:
+#* ''`+0x23` is undecoded'', and it gates Q-Bee's recovery and four characters' get-ups. Those phases withhold rather than claim. Decoding it would complete the countdown for the last five.
+#* ''Felicia's second hop.'' Her roll is two ballistic segments with a re-arm between them; the model says `roll (multi-segment)` and offers no figure. The second segment's remainder is derivable exactly like the first's — what is missing is how the segments chain.
+# ''`0x02020400`'s meaning is still unsettled'' (§5 below).
+
+!! 5. Wrong, unknown, or easy to get wrong
+
+''The airborne "delta 0" was a false confirmation — now CLOSED'' (§17). The
+launch integration is correct at 34; what was wrong was adding it to the bounce.
+The first `AIR_STATE` run is 45 = ''12 ticks of HITFREEZE'' (counting 11 → 0,
+`AIR_STATE` already set and `Y_POS` not moving) ''+ 33 ticks of flight''. So
+`34 + 11 = 45` was two unrelated decompositions landing on one number. The
+bounce is a separate 11-tick run and always did match. The model claims a figure
+again while the freeze is counting, and goes pending at freeze 0 where the last
+frozen tick and the first flying tick are indistinguishable. Both hypotheses
+recorded there are dead: ''no record integrates to 45'', and nothing overwrites
+the velocity — do not re-open either.
+
+''`0x02020400`'s meaning is unsettled.'' Measurably the actionable moment (a
+mashing player acts 2-3 ticks after it, never before); `memory-map.lua` calls it
+"hit". Key on the measured transition, and note the ambiguity.
+
+''Both bad labels are now fixed at the source.'' `0x027D52` is renamed
+`Enter_Downed_State` in `annotations-overlay.json`, and the C++ panel's
+`MOVE_SUBSTATE 10` is `VSAV_SUB_DOWNED` / "downed/get-up" rather than
+"air-hit". They misled two sessions each; the fix is in the artifacts a
+successor actually reads, not only in prose.
+
+''All 11 roll handlers are decoded now, and rule 4 still matters.'' It was
+vindicated rather than retired: the handlers use three different mechanisms,
+slide in three different phases, and disagree on length even when sharing code
+(Zabel 20 where the four characters on his own handler are 24). No shipping
+character exercises the withholding path any more, so a spec removes a record
+synthetically to keep it tested — do not delete that spec as dead weight.
+
+''The exec-hook seam is now USED, and the obvious hook point was wrong.''
+`CallLuaExec` (src/cpu/m68000_intf.cpp) calls `VsavTimelineNoteTick`, which
+samples on `0x008E26` — MainGameLoop's POST-dispatch point. `0x008E10` is the
+instruction that advances the tick counter and is the natural pick, but it runs
+BEFORE the dispatch, and a pre-dispatch sample agrees with the PREVIOUS tick 199
+of 199. It would have recorded every tick one tick stale, which a recording does
+not show. Every instruction in that nine-instruction loop runs once per tick, so
+a hit rate can never choose between them — only where in the tick can.
+
+''Two ROM-reading traps that produced clean, wrong data here.''
+`struct.unpack('>i')` is already signed — running it through a sign-extend
+helper as well flipped every negative acceleration and made every launch "land"
+on tick 1, producing a plausible table. And the view rule below.
+
+''Which ROM view, decided by addressing mode, not by judgement:''
+
+```
+lea 0x28ca0(pc),a0 ; move.b (a0,d0.w),...   -> read through A0 = DATA view
+move.b 0x298f6(pc,d0.w),...                 -> PC-relative    = CODE view
+```
+
+The 68000 issues PC-relative reads in //program// space, so a table indexed off
+the PC reads decrypted bytes. Both forms appear in this one feature. CLAUDE.md's
+blanket "tables below `0x100000` are data" is right only for the first form.
+
+---
+
+!! 6. Running things
+
+```bash
+lua scripts/tests/run.lua                        # 616, must stay green
+python3 tools/verify_dasm.py --check             # byte columns vs ROM
+python3 tools/wakeup_tables_from_rom.py --check  # generated tables vs ROM
+python3 tools/roll_handlers_from_rom.py          # all 11 handlers + gate
+
+lemalta test --alongside --lua scripts/probes/engine/verify_recorder_ticks.lua \
+  --log recorder_ticks.log --marker RECORDER_DONE --timeout 250
+
+python3 tools/timeline.py scripts/probes/wakeup/record_wakeup.ndjson
+python3 tools/timeline.py scripts/probes/wakeup/record_wakeup.ndjson --html out.html
+```
+
+`--log` names the file lemalta POLLS; the script writes whatever its own
+`Dev.begin{log=...}` says. A zero-byte log on timeout means they disagree.
+
+Streams land beside the SCRIPT (FBNeo chdirs there), e.g.
+scripts/probes/wakeup/record_wakeup.ndjson (gitignored — copy it out to keep it).
+
+''Observable rollouts are on fbneo-rr `master`'' as of 2026-08-02 (`83d3453d4`),
+so a current build has them. If `spec.rollout{hooks = true}` seems to sample
+once per frame, your binary predates the merge — `lemalta build` (~16s with
+ccache).

@@ -1,0 +1,636 @@
+{
+ "captured_utc": "2026-10-05T13:40:15Z",
+ "code_view": "every code window is program bytes AS FETCHED: prog_opcode below the decrypted bound, prog_data above it (the fetch mapping is the data buffer there); *_mirror for the donor image at 0xA00000 on vsavjx",
+ "code_windows": [
+  {
+   "base": "0x00008E1E",
+   "hex": "00091564610001184EB9000014B26100",
+   "view": "prog_opcode",
+   "why": "stack candidate"
+  },
+  {
+   "base": "0x00009416",
+   "hex": "D8164EB90002207E4EB900029BDA102D",
+   "view": "prog_opcode",
+   "why": "stack candidate"
+  },
+  {
+   "base": "0x00017C22",
+   "hex": "E2FC4E4D6BF167357BD90F31967772744BA04FB91BC38F2FDC6C4F15D738A03863CFDAFC8FB2375604CB32F39BB249A34AFC070DA874E37EA55A5CE04554953851FFE88254EBAD65C88B43636E11AD85083349F45F023963F1FD16AF8346209D28D24D8FF33FEC653AA9459FBDF0D304",
+   "view": "prog_opcode",
+   "why": "stacked pc"
+  },
+  {
+   "base": "0x000220A6",
+   "hex": "4DED0400610000684A2E013466404DED",
+   "view": "prog_opcode",
+   "why": "stack candidate"
+  },
+  {
+   "base": "0x0002A7D2",
+   "hex": "4EBB100E610006041D6E014E014F4E75",
+   "view": "prog_opcode",
+   "why": "stack candidate"
+  }
+ ],
+ "dump_patch": {
+  "addr": "0x000166",
+  "applied": false,
+  "view": "code",
+  "word_before": "0x04A2",
+  "word_now": "0x04A2"
+ },
+ "exception_frame": {
+  "absent": "status_word, access_address, ir: a group-1/2 exception pushes only SR and PC (6 bytes)",
+  "group": 1,
+  "mode": "user",
+  "pc": "0x00017C52",
+  "pc_is": "fault",
+  "pre_exception_ssp": "0x00FF7FF6",
+  "sp_at_entry": "0x00FF7FF0",
+  "sr": "0x0000"
+ },
+ "fault": {
+  "group": 1,
+  "name": "illegal",
+  "number": 2,
+  "stacked_pc_is": "fault",
+  "stub": "0x0000DE"
+ },
+ "fault_sp": "0x00FF06D6",
+ "fault_stack": "usp",
+ "files": {
+  "pre_crash_blob": "pre-crash.blob",
+  "pre_crash_nbs": "pre-crash.nbs",
+  "replay": "replay.tsv",
+  "screen_after": {
+   "h": 224,
+   "meaning": "after the trigger frame plus 3 more (reboot or dump screen)",
+   "order": "BGRX",
+   "pitch": 1536,
+   "png": "screen-after.png",
+   "raw": "screen-after.bgrx",
+   "target": "host",
+   "w": 384
+  },
+  "screen_at_fault": {
+   "h": 224,
+   "meaning": "the framebuffer when the trigger fired: the LAST COMPLETED frame before it",
+   "order": "BGRX",
+   "pitch": 1536,
+   "png": "screen-at-fault.png",
+   "raw": "screen-at-fault.bgrx",
+   "target": "host",
+   "w": 384
+  },
+  "work_ram": "work.bin"
+ },
+ "format": "gouki-crash-capture/1",
+ "frame": 90,
+ "game": {
+  "pack": "vsav",
+  "parent": "vsav",
+  "set": "vsavjx",
+  "title": "Vampire Savior - the lord of vampire (970519 Japan, + Vampire Savior 2 mirror for character ports)"
+ },
+ "injection": {
+  "frame": 90,
+  "kind": "illegal",
+  "pc": "0x017C52"
+ },
+ "input_history": {
+  "frames": [
+   {
+    "frame": 0,
+    "keys": []
+   },
+   {
+    "frame": 1,
+    "keys": []
+   },
+   {
+    "frame": 2,
+    "keys": []
+   },
+   {
+    "frame": 3,
+    "keys": []
+   },
+   {
+    "frame": 4,
+    "keys": []
+   },
+   {
+    "frame": 5,
+    "keys": []
+   },
+   {
+    "frame": 6,
+    "keys": []
+   },
+   {
+    "frame": 7,
+    "keys": []
+   },
+   {
+    "frame": 8,
+    "keys": []
+   },
+   {
+    "frame": 9,
+    "keys": []
+   },
+   {
+    "frame": 10,
+    "keys": []
+   },
+   {
+    "frame": 11,
+    "keys": []
+   },
+   {
+    "frame": 12,
+    "keys": []
+   },
+   {
+    "frame": 13,
+    "keys": []
+   },
+   {
+    "frame": 14,
+    "keys": []
+   },
+   {
+    "frame": 15,
+    "keys": []
+   },
+   {
+    "frame": 16,
+    "keys": []
+   },
+   {
+    "frame": 17,
+    "keys": []
+   },
+   {
+    "frame": 18,
+    "keys": []
+   },
+   {
+    "frame": 19,
+    "keys": []
+   },
+   {
+    "frame": 20,
+    "keys": []
+   },
+   {
+    "frame": 21,
+    "keys": []
+   },
+   {
+    "frame": 22,
+    "keys": []
+   },
+   {
+    "frame": 23,
+    "keys": []
+   },
+   {
+    "frame": 24,
+    "keys": []
+   },
+   {
+    "frame": 25,
+    "keys": []
+   },
+   {
+    "frame": 26,
+    "keys": []
+   },
+   {
+    "frame": 27,
+    "keys": []
+   },
+   {
+    "frame": 28,
+    "keys": []
+   },
+   {
+    "frame": 29,
+    "keys": []
+   },
+   {
+    "frame": 30,
+    "keys": []
+   },
+   {
+    "frame": 31,
+    "keys": []
+   },
+   {
+    "frame": 32,
+    "keys": []
+   },
+   {
+    "frame": 33,
+    "keys": []
+   },
+   {
+    "frame": 34,
+    "keys": []
+   },
+   {
+    "frame": 35,
+    "keys": []
+   },
+   {
+    "frame": 36,
+    "keys": []
+   },
+   {
+    "frame": 37,
+    "keys": []
+   },
+   {
+    "frame": 38,
+    "keys": []
+   },
+   {
+    "frame": 39,
+    "keys": []
+   },
+   {
+    "frame": 40,
+    "keys": []
+   },
+   {
+    "frame": 41,
+    "keys": []
+   },
+   {
+    "frame": 42,
+    "keys": []
+   },
+   {
+    "frame": 43,
+    "keys": []
+   },
+   {
+    "frame": 44,
+    "keys": []
+   },
+   {
+    "frame": 45,
+    "keys": []
+   },
+   {
+    "frame": 46,
+    "keys": []
+   },
+   {
+    "frame": 47,
+    "keys": []
+   },
+   {
+    "frame": 48,
+    "keys": []
+   },
+   {
+    "frame": 49,
+    "keys": []
+   },
+   {
+    "frame": 50,
+    "keys": []
+   },
+   {
+    "frame": 51,
+    "keys": []
+   },
+   {
+    "frame": 52,
+    "keys": []
+   },
+   {
+    "frame": 53,
+    "keys": []
+   },
+   {
+    "frame": 54,
+    "keys": []
+   },
+   {
+    "frame": 55,
+    "keys": []
+   },
+   {
+    "frame": 56,
+    "keys": []
+   },
+   {
+    "frame": 57,
+    "keys": []
+   },
+   {
+    "frame": 58,
+    "keys": []
+   },
+   {
+    "frame": 59,
+    "keys": []
+   },
+   {
+    "frame": 60,
+    "keys": []
+   },
+   {
+    "frame": 61,
+    "keys": []
+   },
+   {
+    "frame": 62,
+    "keys": []
+   },
+   {
+    "frame": 63,
+    "keys": []
+   },
+   {
+    "frame": 64,
+    "keys": []
+   },
+   {
+    "frame": 65,
+    "keys": []
+   },
+   {
+    "frame": 66,
+    "keys": []
+   },
+   {
+    "frame": 67,
+    "keys": []
+   },
+   {
+    "frame": 68,
+    "keys": []
+   },
+   {
+    "frame": 69,
+    "keys": []
+   },
+   {
+    "frame": 70,
+    "keys": []
+   },
+   {
+    "frame": 71,
+    "keys": []
+   },
+   {
+    "frame": 72,
+    "keys": []
+   },
+   {
+    "frame": 73,
+    "keys": []
+   },
+   {
+    "frame": 74,
+    "keys": []
+   },
+   {
+    "frame": 75,
+    "keys": []
+   },
+   {
+    "frame": 76,
+    "keys": []
+   },
+   {
+    "frame": 77,
+    "keys": []
+   },
+   {
+    "frame": 78,
+    "keys": []
+   },
+   {
+    "frame": 79,
+    "keys": []
+   },
+   {
+    "frame": 80,
+    "keys": []
+   },
+   {
+    "frame": 81,
+    "keys": []
+   },
+   {
+    "frame": 82,
+    "keys": []
+   },
+   {
+    "frame": 83,
+    "keys": []
+   },
+   {
+    "frame": 84,
+    "keys": []
+   },
+   {
+    "frame": 85,
+    "keys": []
+   },
+   {
+    "frame": 86,
+    "keys": []
+   },
+   {
+    "frame": 87,
+    "keys": []
+   },
+   {
+    "frame": 88,
+    "keys": []
+   },
+   {
+    "frame": 89,
+    "keys": []
+   },
+   {
+    "frame": 90,
+    "inject": "pc=017C52",
+    "keys": []
+   }
+  ],
+  "game_word": "0xFF8058",
+  "note": "keys = what this harness held (nb.hold) for each frame from the pre-crash blob to the trigger",
+  "source": {
+   "mode": "none"
+  }
+ },
+ "machine": {
+  "nb_version": 2,
+  "nbneo_dirty_files": 0,
+  "nbneo_exe": "/home/nbee/dev/anita/nbneo-rr/build/nbneo-gui",
+  "nbneo_git": "bd038e1ca0ae268ad618a2ff8b892203fb64b11c",
+  "rom_provenance": {
+   "epoch": 0,
+   "patched_words": 0,
+   "pristine": true,
+   "seal": "0000000000000000"
+  },
+  "rom_zip": {
+   "path": "/home/nbee/ROMs/vsavjx.zip",
+   "sha256": "84094d026b1be3717cedb50cdffbe48b35f5d99e55b56600c7005cafa95dbc77"
+  },
+  "state_size": 558328
+ },
+ "main_loop_last_frame": 89,
+ "main_loop_note": "the last frame the main-loop head 0x008E0C ran in, before the trigger",
+ "name": "vsavjx-illegal-injected",
+ "outcome": {
+  "dump_168_runs": 0,
+  "further_stub_hits": 0,
+  "post_frames": 3,
+  "reboot_608_runs": 1,
+  "reset_926_runs": 1
+ },
+ "pc_ring": {
+  "present": false,
+  "reason": "not in this nbneo build: nb.dbg.pc_ring_arm, nb.dbg.pc_ring_off, nb.dbg.pc_ring is nil"
+ },
+ "ram_windows": [
+  {
+   "base": "0x00FF8240",
+   "hex": "FFFFFFFFFFFFFFFF0002000300010002000000000000000000000000000500010000000000000000000000000000000000000000000000000000000000000000010000000200000001C000000000000001C0000000000000000000000000000001C000000000000001C000000000000000371C98003765181010000C0000000000100000010002800004000F0003000C000000000000000000000000000500010000000000000000000000000000000000000000000000000000000000000000010000000200000001C000000000000001C0000000000000000000000000000001C000000000000001C000000000000000384B98000000002020000C00000000FFFFFFFFFFFFFFFF0008003F00070038000000000000000000000000000500010000000000000000000000000000000000000000000000000000000000000000",
+   "reg": "a3",
+   "value": "0x00FF8280"
+  },
+  {
+   "base": "0x00FF7FC0",
+   "hex": "00070000000038000001000003FF00E001000000FFFF00000000000001FA00FF035C00FF0C620070855C00FF325E00FF000000017C5200FF02DC000B000011C200020000000400000004000000060000000000000000000090009080904090E890C00080000001C0000001C000000000000F390E003F7080807D64210040001090009080904090E890C00040010000C0030001800700030000000000000000000000000000000000E0210F3000000000000001012E000000000001012E000000ADF60000FF0000000800000000000000000000000100000001010100000000010101010501000000030000000301000200000000A80000000000000100000100000000020000000000000000000000000090C000728200FF00000000000002020000000002000106010600000000000000010000000000000000000000000000",
+   "reg": "a5",
+   "value": "0x00FF8000"
+  },
+  {
+   "base": "0x00FF8300",
+   "hex": "010000000200000001C000000000000001C0000000000000000000000000000001C000000000000001C000000000000000384B98000000002020000C00000000FFFFFFFFFFFFFFFF0008003F000700380000000000000000000000000005000100000000000000000000000000000000000000000000000000000000000000000090E80002000000000000000000000001C0000000000000000000000000000007B0000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101000002000002000000010800FF0A02280000002800007000E00000C4597606000000000000000000D400D480000000008800000000000000002800000000000000000000000000000000000000000120012000000000000000000000000000AC437000AC425000AC4254000000000000000000000000000000000000000000AC437A00AC44AA00AC462A00AC476A00AC4722010101010000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "reg": "a6",
+   "value": "0x00FF8400"
+  }
+ ],
+ "registers": {
+  "a0": "0x00C45976",
+  "a1": "0x00AC4254",
+  "a2": "0x0070855C",
+  "a3": "0x00FF8280",
+  "a4": "0xFFFF8800",
+  "a5": "0x00FF8000",
+  "a6": "0x00FF8400",
+  "a7": "0x00FF7FF0",
+  "at": "exec_hook",
+  "d0": "0x00000000",
+  "d1": "0x00000030",
+  "d2": "0x00090030",
+  "d3": "0x000003FF",
+  "d4": "0x00E00100",
+  "d5": "0x0000FFFF",
+  "d6": "0x00000150",
+  "d7": "0x000001FA",
+  "pc": "0x000000DE",
+  "ppc": "0x00017C52",
+  "sr": "0x2000",
+  "ssp": "0x00FF7FF0",
+  "usp": "0x00FF06D6"
+ },
+ "registers_at_start": {
+  "a0": "0x00A5522E",
+  "a1": "0x002AA66E",
+  "a2": "0x00708584",
+  "a3": "0x00FF8280",
+  "a4": "0xFFFF8800",
+  "a5": "0x00FF8000",
+  "a6": "0x00FF8800",
+  "a7": "0x00FF06DA",
+  "at": "running",
+  "d0": "0x00000000",
+  "d1": "0x00000040",
+  "d2": "0x00090030",
+  "d3": "0x000003FF",
+  "d4": "0x00E00100",
+  "d5": "0x0000FFFF",
+  "d6": "0x00000150",
+  "d7": "0x000001F6",
+  "pc": "0x00022126",
+  "ppc": "0x00022126",
+  "sr": "0x0004",
+  "ssp": "0x00FF7FF6",
+  "usp": "0x00FF06DA"
+ },
+ "registers_note": "read in the on_exec callback on the stub before it ran: the faulting register file, except pc (= the stub) and sr (exception entry; the faulting SR is the stacked one)",
+ "replay": {
+  "compared": "trigger, frame, stub, every register, exception-frame SR/PC, all 64 KB of work RAM",
+  "differences": [],
+  "from_frame": 0,
+  "ran": true,
+  "reproduced": true
+ },
+ "return_candidates": [
+  {
+   "offset": 0,
+   "value": "0x0002A7DA"
+  },
+  {
+   "offset": 4,
+   "value": "0x000220AE"
+  },
+  {
+   "offset": 8,
+   "value": "0x0000941E"
+  },
+  {
+   "offset": 12,
+   "value": "0x00008E26"
+  }
+ ],
+ "run": {
+  "blob_every": 60,
+  "blob_ring": 2,
+  "fixture": "fixtures/vsavjx/vsavjx_huitzil_roundstart.nbs",
+  "frames_requested": 120,
+  "hang_frames": 300,
+  "pre_crash_frame": 0
+ },
+ "saved_block": {
+  "base": "0x00FF0000",
+  "captured_at": "0x000164",
+  "hex": "000200000000000000000000000000000000000000000000000000000000003000090030000003FF00E001000000FFFF00000150000001FA00C4597600AC42540070855C00FF8280FFFF880000FF800000FF840000FF7FF600000000"
+ },
+ "saved_block_at_entry": {
+  "base": "0x00FF0000",
+  "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "note": "read at the stub, BEFORE the join saves this fault: whatever an earlier fault or the reset path left"
+ },
+ "speed": {
+  "addr": "0xFF8116",
+  "at_start": 6,
+  "at_trigger": 6
+ },
+ "stacks": {
+  "ssp": {
+   "base": "0x00FF7FD0",
+   "hex": "01000000FFFF00000000000001FA00FF035C00FF0C620070855C00FF325E00FF000000017C5200FF02DC000B000011C200020000000400000004000000060000000000000000000090009080904090E890C00080000001C0000001C000000000000F390E003F7080807D64210040001090009080904090E890C00040010000C0030001800700030000000000000000000000000000000000E0210F3000000000000001012E000000000001012E000000ADF60000FF0000000800000000000000000000000100000001010100000000010101010501000000030000000301000200000000A80000000000000100000100000000020000000000000000000000000090C000728200FF000000000000020200000000020001060106000000000000",
+   "sp": "0x00FF7FF0"
+  },
+  "usp": {
+   "base": "0x00FF06B6",
+   "hex": "00E001000000FFFF00000000000001FA00FF3702002AA66E000226B0000281AC0002A7DA000220AE0000941E00008E26000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "sp": "0x00FF06D6"
+  }
+ },
+ "trigger": "fault"
+}

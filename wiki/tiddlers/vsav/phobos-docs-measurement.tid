@@ -1,0 +1,235 @@
+title: phobos: Measuring things without producing a confident wrong answer
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260802090425000
+modified: 20260802090425000
+
+> ''Copied 2026-09-18 from phobos docs/measurement.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+The failure this repo actually has is not "no result". It is a ''clean,
+plausible, wrong'' result that reads exactly like a correct one and gets
+committed as fact. Every rule below is a way one of those got caught — or, in
+the cases marked, a way one got through.
+
+---
+
+!! 1. Make the instrument prove it could have failed
+
+A measurement that cannot detect the thing it is for reads exactly like a clean
+result.
+
+* ''Make every new check fail on purpose, once, before trusting it.'' A cross-check written here compared `ExecHooks` against only the //generated// subset, which by construction could never contain them. It always passed and proved nothing.
+* ''Run the control.'' Two runs of //identical// code disagreeing is the cheapest possible check. A hitbox fingerprint "regression" turned out to be pure frameskip phase noise, and only the control found it.
+* ''Assert the input varied.'' `investigate.lua` fails a run with only one distinct state; the sync probe fails when a one-frame shift would be undetectable; `sprite-map` refuses a palette that never changes — a static HUD is a perfect constant function of the animation and would otherwise join the character's sprite group.
+
+!! 2. Gate on state the game publishes; don't settle-and-hope
+
+Twice in one session a probe used "wait N frames, then sample" and silently
+measured the wrong window: a 60-frame settle outlasted the ~40-frame jump it was
+meant to capture, and a match-start sample sat inside the round-start freeze so
+nothing animated. Both produced clean, confident, meaningless output.
+
+Gate on something the game says — `reference/phobos/scripts/state/game-phase.lua` for match/CSS
+phase, `0x12D` for the round-start freeze — then add a margin.
+
+!! 3. Measure before explaining
+
+Two wrong diagnoses in one session, both from over-explaining one observation:
+
+* "ImGui has zero device-lost handling" — from grepping one file. The reset path was fully handled; the real gap was a device //replacement//.
+* "the character-select cursor changes on its own" — a theory invented to fit one odd read. Measured directly: 0 changes across 720 frames.
+
+State what was observed, then measure the explanation before asserting it.
+
+---
+
+!! 4. A matching total is not a confirmed decomposition
+
+''This one got through every guard, and is the most instructive failure in the
+repo.''
+
+The airborne phase of a knockdown was predicted from ROM as
+`34 launch + 11 bounce = 45` ticks, and measured at 45. Reported as
+`delta 0` and written up as verified.
+
+It was wrong. A later per-tick recording of the same knockdown shows:
+
+```
+air run 1   tick 144..188   45 ticks     <- the LAUNCH arc alone
+            (7 ticks of ground contact)
+air run 2   tick 196..206   11 ticks     <- the bounce, correct
+```
+
+The real airborne total is ''56''. The launch integration predicts 34 and the
+launch is 45; the sum `34 + 11` merely happened to equal the launch's true
+length. A wrong decomposition matched a right-looking total.
+
+Every discipline in this document was in place: the table was generated not
+transcribed, the prediction was computed before the measurement, and there was
+even a control asserting that 34 alone did //not// explain the window — which was
+true, and which made the coincidence read as corroboration.
+
+What defeated it was ''sampling on the tick clock and drawing every tick'': two
+arcs and the gap between them are plain on the strip, and no aggregate measure
+separates them.
+
+> ''The rule.'' When a prediction is a ''sum'', bind each term to an
+> independently observable boundary. A total that matches confirms the total and
+> nothing else. If you cannot observe the internal boundary, say the total is
+> confirmed and the split is `[OPEN]`.
+
+!! 5. A generated table is not automatically a trustworthy one
+
+Generating a table from the ROM removes transcription error. It does not remove
+//decoding// error, and a decoding error looks like data.
+
+`struct.unpack(">i")` already returns a ''signed'' value. An early version of
+`reference/phobos/tools/wakeup_tables_from_rom.py` passed it through a sign-extend helper as
+well, double-converting: every negative acceleration became ≈`-65536` and every
+launch "landed" on tick 1. The output was a clean, complete, plausible table.
+
+It was caught only because one independently measured number already existed.
+Without it, it would have been committed.
+
+> ''The rule.'' A generator needs at least one ''anchor'' known from another
+> direction before its output is used. And `--check` proves the committed copy
+> matches the generator; it says nothing about whether the generator is right.
+
+Run generators with `--check` ''first''. Running one bare writes the file as a
+side effect rather than as a decision — that happened with `gen_lua_api.py`;
+the outcome was right and the method was not.
+
+!! 6. Gate a mechanical extractor on a case you decoded by hand
+
+An extractor over 11 per-character roll handlers, written by walking bytes
+two at a time, produced a ''complete and plausible table for all eleven'' — and
+found only 1 of the 3 animation ids in the one handler that had been decoded by
+hand. Published, that would have been fifteen characters' frame data invented by
+an alignment bug.
+
+Rebuilt on the real disassembler (`tools/m68k_english.py --json`) with a gate
+requiring it to reproduce the hand-decoded handler exactly, it decoded ''2'' and
+refused ''9'' with reasons.
+
+> ''The rule.'' Build the gate before the extractor is trusted, and emit
+> `undecoded + reason` rather than a filled-in guess. Two right beats eleven
+> confidently wrong.
+
+!! 7. A validated tool's refusal is data, not a gap to paper over
+
+That same extractor reported `phase 4 arms 0 timers` for six handlers. The
+tempting reading is "parser gap — fill in the 24 we know". The correct reading,
+from actually disassembling the handler, is that ''there are two roll
+implementations'': Morrigan's arms `+0x26 = 24` and counts it down; the shared
+handler arms nothing and integrates position until the animation ends.
+Zabel's slide is ''20'' ticks, Morrigan's is ''24''.
+
+Filling in `24` would have invented a constant that appears nowhere in that
+code, for five characters.
+
+> ''The rule.'' When a tool that has passed its gate refuses, read the source
+> before assuming the tool is wrong.
+
+---
+
+!! 8. Mark what a claim is worth
+
+Every finding carries one of:
+
+|marker |means |h
+|`[ROM]` |read out of the program image |
+|`[MEASURED]` |produced by a run, with the command named |
+|`[OBSERVED]` |seen, but not isolated from confounds |
+|`[OPEN]` |known unknown — including a split you could not confirm |
+
+Record ''dead ends and negative results too''. An unrecorded dead end gets
+rediscovered at full price.
+
+Say where a finding came from. A bare fact is much less useful than a fact plus
+the command that produced it.
+
+!! 9. A cap is not a measurement
+
+`reference/phobos/tools/dispatch_map.py` reported "64 entries" for a jump table. Nothing measured
+64 -- it was a hardcoded cap passed to `resolve_table`, printed as if it were a
+finding. The failure is silent by construction: a truncated table still resolves
+to real, plausible addresses, so the output looks like a complete answer.
+
+It was wrong in ''both directions'', which is what makes it worth a section:
+
+* ''Undercount.'' The hit-type assigner really has 80 entries. Capped at 64, every hit type above 63 appeared to fall outside the table -- including 73, the type every knockdown measurement in this project has used.
+* ''Overcount.'' The sub-state dispatch reported 29 entries against a real 28. The extra "entry" was the first target's own bytes read as an offset, and it resolved into the middle of another handler. It had even been //explained// in prose -- `memory-map.lua` recorded that value 56 "has no writer and aliases into another handler's body" -- rather than recognised as an artefact of the reader.
+
+The fix is structural, not a bigger cap: ''a table cannot extend past its own
+nearest forward target'', because the entries are data and the target is code.
+`resolve_table` now applies that bound, so both numbers come out right and the
+cap survives only as a runaway guard.
+
+> ''The rule.'' When a tool reports a count, check whether anything measured it.
+> A limit, a default, or a `range(64)` printed as a result is the same class of
+> error as a settle-and-hope window: it produces a confident number that was
+> never derived from the data.
+
+The generalisation worth carrying: prose that //explains away// an anomaly should
+be suspected of describing a tool artefact. The "56 aliases into another
+handler" note was accurate about what was observed and wrong about why, and it
+made the artefact look like a property of the game.
+
+!!! The audit that followed
+
+Fixing the jump-table cap prompted a sweep of `tools/` for the same shape. Three
+more, in descending order of how badly they could have hurt:
+
+''A bare `except` is a cap on truth.'' `box_tables_from_rom._anim_phases` wrapped
+its table read in `try: ... except Exception: return {}`. It was raising
+`AmbiguousView` on every call -- `anim_table_for` reads `dumpf(0, 0x400000)`
+without naming an image view -- so the function returned `{}` for all 16
+characters, every time, since that guard was added. ''Nothing published was
+wrong, because it has no callers'', and that is luck rather than design: the
+symptom read as "this character has no phase data" instead of "this code cannot
+run". The irony is the lesson -- the `AmbiguousView` guard exists precisely to
+stop a silently-wrong read, and a bare `except` converted it straight back into
+silence one layer up. It now raises with the reason.
+
+''A runaway guard reported as a length.'' The same file walked animation frames
+with `for i in range(64)` and a `+0x17 == 0xFF` terminator. A block that never
+terminated fell out of the loop and still contributed a startup/active/recovery
+triple, summed over 64 frames of whatever followed in ROM -- in a function
+careful enough to drop slots whose own animations disagree. It now distinguishes
+"terminated" from "ran out" and reports the latter.
+
+''Right numbers, underived.'' `wakeup_tables_from_rom` used `37` knockdown-type
+records and `32` roll-handler slots. Both are correct -- and both are exactly the
+distance to the next known table (`(KD_KINEMATICS - KD_TYPE_RECORDS) / 2` and
+`(Pursuit_Handlers - Roll_Handlers) / 4`). Written as literals they would have
+silently truncated or over-read the moment either address were corrected, and
+both are transcribed addresses. Now derived; `--check` confirms the output is
+byte-identical.
+
+The pattern across all four: ''the number was never wrong at the moment it was
+written.'' Each was a reasonable value that stopped being tied to the thing it
+described. Prefer a bound you can derive from two addresses over a constant you
+counted once, and when you must cap, make reaching the cap a reportable event.
+
+!!! Three faults stacked on one dead function
+
+Fixing `anim_table_for`'s missing image view exposed two more underneath it, and
+the order matters: each was hidden by the one above.
+
+# ''The view.'' `anim_table_for` read `dumpf(0, 0x400000)` through `dump`, which refuses a span below `0x100000` without being told which image. Fixed with a `_rom_data()` accessor: animation records and sprite-list blocks are reached by the game through address registers, so the data view is correct. (A PC-relative table would be the exception; none of these are.)
+# ''The swallowed exception'' above it meant nobody ever saw (1).
+# ''The terminator was wrong.'' With the view fixed, the frame walk still produced nonsense, because it ended blocks on `+0x17 == 0xFF`. That byte is not a terminator: on Morrigan's roll-away block `0x17B60C` it reads `0xFF` on ''every'' frame including the first, so the walk stopped at frame 0 and called it a one-frame move. Blocks where it is never `0xFF` ran to the guard instead. The real terminators are in the flags byte `+0x01` -- `0x40` loops (its duration counts), `0x80` stops (its duration does not).
+
+Result: `_anim_phases(Morrigan)` went from ''0 slots'' to ''35'', with zero
+blocks hitting the guard, and the walk now reproduces an anchor measured live
+(anim `0x47` = 9 ticks). The phase triples it emits -- `(4,3,5)`, `(5,4,20)` --
+are startup/active/recovery in ticks and are plausible for the first time.
+
+> ''The rule.'' When a fix reveals the layer below it, keep going. Each of these
+> alone produced an empty or plausible result rather than an error, and stopping
+> at the first would have shipped confident garbage instead of nothing.
+
+Two tools disagreed about how an animation block ends, and only one had been
+checked against a measured length. ''When two readers of the same structure
+disagree, the one with an anchor wins'' -- and the other is not merely different,
+it is wrong.

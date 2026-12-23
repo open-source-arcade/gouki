@@ -1,0 +1,37 @@
+title: SFA3 Box-Table Pointer Provenance (CONFIRMED)
+tags: SFA3 finding ROM MEASURED box-tables MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.5.3 (original).
+
+Every box lookup (see ''SFA3 Box-List Reordering — Same Shape, Different Offsets'') reads a table //pointer// off the player struct. This section answers where those pointers themselves come from, found by searching for `movel` stores writing all five box-table displacements in sequence — a byte/word-store search at the same displacements found only unrelated hits, since `+0x90..+0xA0` are common generic offsets elsewhere in the engine (the exact trap that also affects the `+0x82` tripwire offset).
+
+''Two independent setter routines, same field order, same mechanism'' (`0x02AD64`, run once per character; `0x03323A`, a refresh) both write the five box-table pointer fields in the exact order `[vuln1, vuln2, vuln3, push_throw, attack]` — matching the slot order independently derived from the VSAV delta comparison. Traced back to the routine's own start:
+
+```
+CHAR_ID (player+0x102)  ×4  ->  BOX_TABLE_C[CHAR_ID]  (0xDD012, DATA view, 32×4-byte ptrs)
+   -> P (a per-character pointer)
+   -> BASE = *(P + variant), variant ∈ {0, 4, 8} selected by a costume/variant byte (player+0x132)
+   -> 5 self-relative word offsets from BASE -> the five box-table addresses
+      in fixed order [vuln1, vuln2, vuln3, push_throw, attack]
+```
+
+Only variant 0 is worked out fully; variants 4/8 (plausibly alternate costumes) share the mechanism but were not separately verified. `id_shift` matches peon2's independently-sourced `cps2-hitboxes.lua` exactly (3 for the five small box types, 5 for attack, double-width entries) — an independent source agreeing with a mechanism derived from scratch by static analysis. ''Worked example, CHAR_ID 0, real numeric boxes'' `[MEASURED]`, independently re-run:
+
+```
+[OK] CHAR_ID 0 box tables resolve: True
+[OK] CHAR_ID 0 vuln1 table addr: 0x100256
+[OK] CHAR_ID 0 attack table addr: 0x10082E
+[OK] CHAR_ID 0 vuln1 id=1 box (x,y,w,h): (-6, 83, 9, 8)
+[OK] CHAR_ID 0 vuln1 id=0 is the disabled (all-zero) box: (0, 0, 0, 0)
+```
+
+```docs-check
+cps2.claims.box_table_char_count(game="sfa3") == 32
+```
+
+''What this resolves:'' `phobos`'s own open question for VSAV ("the ROM browser can say WHICH box a frame uses but not yet where it is") — for SFA3 the table addresses are a static per-CHAR_ID ROM table, not purely runtime state. ''What it does not resolve:'' which CHAR_ID any //named// character corresponds to (see ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem'', ''SFA3 Open: CHAR_ID → Character Binding (Highest Priority)'') — resolving an id to a rectangle for a named character still needs that binding.
+
+//Further source: ''docs/sfa3/disassembly-notes.md'' §5.7.//

@@ -1,0 +1,56 @@
+title: Huitzil's Code Runs in a VSAV Match — His 5LP Starts From the Mirror, and the Per-Frame Update Dispatcher Is Never Entered
+tags: VSAV2 VSAV CPS2 finding MEASURED OPEN roster
+type: text/vnd.tiddlywiki
+created: 20260920000000000
+modified: 20260920000000000
+
+''Where the port stands after the first run of Huitzil's own code.''
+`hacks/vsavjx/tools/build-port.py` builds the set: vsavj's slot-`0x18` rows →
+his vsav2 rows `+0xA00000` (28 rows; the main animation row kept as
+Bishamon's for the VS-screen pose), and in the mirror his handler block's
+477 engine calls rewritten to vsavj targets from
+`hacks/vsavjx/data/huitzil-thunk-patch.json` (the 470 mapped sites plus seven in
+tail stubs at `0x057C58/057CA2/057CC8/059488/05948E/059494` that his block
+reaches PC-relatively), re-encrypted with `vsav2.key`. Probes:
+`probes/nbneo/huitzil-press-test.lua`, `probes/nbneo/code-rows-per-frame-census.lua`.
+All `[MEASURED 2026-09-20]`.
+
+!! 1. What works
+
+* The fight starts and holds (330 frames) with the code rows in the mirror:
+  `Special_Attempt` row `0x18` = `0xA550E2`; rewritten calls decode
+  (`jsr $2947e.l` at `0xA54CE0`); init reads his box/move rows.
+* ''Pressing LP runs his code'': the cursor goes to `0xC4A478` = his
+  Attacks table's 5LP in the mirror, state `+4` becomes `02000A02` exactly
+  as Morrigan's does on stock. Table 14 (input recognisers) and table 6
+  (attack start) each ran once.
+
+!! 2. What does not, precisely
+
+The 5LP's first record never advances: `+0x20 = 03` is written once by
+vsavj's loader (`0x027EEC`) and never decremented; no read of the record
+follows. Census of the fifteen code rows during a 5LP + 40 frames:
+
+|!row |!stock Oboro |!Huitzil (mirror) |h
+|14 `Special_Attempt` |44 |1 |
+|19 |45 |0 |
+|all others |0 |0 or 1 |
+
+''RETRACTED 2026-09-20, same day'' — see
+[[The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated]].
+Table 19 is NOT a per-frame update. `0x026244` is the `Status 1 == 0x0E`
+(''Intro'') arm of the eleven-state switch at `0x02244C` that phobos's
+`memory-map.lua` has documented all along; it ran "every frame" on stock
+because the post-poke fixture was still inside the round intro, and the
+Huitzil fixture was past it. Measured with a halting breakpoint: both
+objects reach it via `ppc=022456`, and after the intro nobody does, on
+either set. The 45-vs-0 table above compared an intro against a fight.
+
+!! 3. Instrument notes carried forward
+
+* `nb.dbg.on_exec` does not fire in the front-end loop; `nb.dbg.bp_add`
+  (counting, `halt_mode('frame_end')`) does, at mirror addresses too.
+* `nb.dbg.wp_last().pc` is PPC; `regs()` wants `FRAME_PLAYER`; a
+  `frame_end` halt's `regs()` is the frame tail's — use `last_hit().regs`.
+* Debugging from a saved post-poke fixture is ~20 s a run; from the fixture
+  + CSS it is ~60 s. Save fixtures at the decision points.

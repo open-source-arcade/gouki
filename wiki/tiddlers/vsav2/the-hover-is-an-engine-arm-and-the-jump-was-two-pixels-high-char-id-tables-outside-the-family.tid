@@ -1,0 +1,80 @@
+title: The Hover Is an Engine Arm, and the Jump Was Two Pixels High — CHAR_ID Tables Outside the Family
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED roster method
+type: text/vnd.tiddlywiki
+created: 20260921040000000
+modified: 20260921040000000
+
+''The user: "phobos has a floating state that isnt represented here" — "try tapping up" — "like anakaris".''
+Two findings, both engine-side rather than in his own code block, and both generic rules now.
+
+!! 1. Hold up = hover, and it lives in the ENGINE's jump state, keyed on CHAR_ID
+
+`[MEASURED 2026-09-21, per logic tick, 2P fixture]` on vsav2 holding up keeps Huitzil at the apex (y `0x79`)
+for as long as up is held, animation cycling `246112..2461BA`; released, he descends. The port jumped and
+re-jumped. The first measurements said otherwise because the vsav2 fixture's P2 was the CPU and a launcher
+juggle (`248F3A`, `air FF`) looked like a float — `probes/nbneo/vsav2-boot.lua` now takes `TWOP=1`.
+
+vsav2's jump state switch tests CHAR_ID twice: `0x0213F2 cmpi.b #6 (Anakaris) → 0x025422` and
+`0x0213FC cmpi.b #0x10 (Huitzil) → 0x02592A`; vsavj's twin `0x022A0E` has only the Anakaris test (→ `0x02678C`).
+Huitzil's arm is a COPY of the generic jump machine (its sub-state 0 is byte-identical to vsavj's `0x022A44`)
+with a hover added: `+0x1C0` = budget (`0x78`, or `0x3C` when `+0x3C2`), and while falling with y ≥ `0x40`
+and exactly-up held (`+0x395 & 0xF == 8`), `+0x44` (vertical velocity) is cleared and the budget counts down;
+`+0x1C2` (per-jump bitfield) is cleared at jump start, which is what the `VSAV2-ONLY-FIELD` thunk was about.
+`+0x3C2` is set at CSS confirm (vsav2 `0x01F832`: Huitzil gets 1 iff Start was held) and only lengthens the
+hover after release; the port's CSS hook sets it since he is always selected with Start.
+
+''The generic rule (`engine_arms` in the port config, one entry: the donor's `cmpi.b #id,(0x382,a6)` site and
+the target's twin):''
+* `hacks/vsavjx/tools/port-closure.py` blocks the arm: from the beq target to the first address entered from OUTSIDE it
+  (`0x02592A..0x025CD6`, 940 bytes; the routines after it are reached from flag-keyed sites and stay out).
+* the arm's 9 absolute calls thunk-map as usual; its 37 PC-relative exits (bra.w / bcc.w to shared engine
+  epilogues) each get a `jmp twin.l` stub at the top of the engine scratch (`hacks/vsavjx/tools/gen-thunk-patch.py`,
+  8-byte slots downwards; hooks grow upwards and the builder asserts they never meet) and the displacement
+  is re-pointed; a `.b` exit would be an error (none here).
+* the builder hooks the twin site: `cmpi.b #6 → Anakaris' arm ; cmpi.b #SLOT → mirror arm ; else return`.
+
+Resolving those exits needed the thunk-map resolver to grow: the byte-signature mask now also hides `.w`
+branch displacements and `(d16,pc)` operands (they drift with the layout: `moveq ; bsr.w ; move.l #state`
+epilogues never matched); the bounded pass is anchored on every thunk map already generated; several copies
+in a window are told apart first by exact agreement on the bytes the mask hid (`move.b #6,(7,a6)` vs `#8` —
+an immediate masks like an address), then by nearest delta; recogniser stubs are matched by pattern table
+BEFORE any byte signature (47 identical stubs); and a `hand` entry now beats the automatic pass, printing the
+disagreement.
+
+!! 1b. He has no air normals — and that is vsav2's doing
+
+`[MEASURED 2026-09-21]` a button pressed at any point of a jump produces no attack state (`+6` never `0x0A`)
+on vsavjx AND on vsav2 (neutral jump LP/HK, presses at 10/20/30 ticks, both games, damage 0). The diff of
+his arm against the generic jump machine shows why: the generic sub-state's air-attack input check
+(`move.l #$28112810,d1 ; move.b (0x382,a6),d0 ; btst d0,d1 …`, a per-character permission mask) is deleted
+from his copy. The tour says so instead of showing twelve jumping normals.
+
+!! 2. The jump was two pixels high: 12 CHAR_ID-indexed tables outside the family
+
+With the arm in, the hover profile still differed from the oracle: apex `0x7B` vs `0x79` — and the plain jump
+had been 2 px high all along. Jump physics come from a `0x30`-byte-per-character table (vsavj `0xBDB7A`,
+vsav2 `0xD7D18`: three directions × `[vx][vx'][vy][gravity]`, read at `0x027A64` / `0x026CB6`), which is NOT a
+family table (the family scan only found long-pointer tables loaded with `lsl.w #2`). Slot `0x18` had
+Bishamon's `0008 4000 / FFFF 9C00`; Huitzil's are `0008 0000 / FFFF A000`.
+
+`tools/char-id-tables.py` scans both images for `move.b (0x382,aN),d0 ; <scaling> ; movea.l #table,a0`,
+pairs the tables by identical scaling code and order (40 and 40), and lists the ones the port does not
+already repoint: 12 raw records (strides 1, 2, 8, 32, 48 — walk/dash physics, jump physics, status
+palettes...) → `char_structs`, copied verbatim by the builder (`rows patched: 43 → 129`). `[MEASURED]` after
+it the per-tick y sequences of hold-up, up-back, jump-then-back, walk back and backdash are the oracle's.
+
+!! 2b. The missile that flew right and never hit: box rows looked up through the projectile's owner id
+
+`[MEASURED 2026-09-21]` Might Launcher's missile (pool 0x1400 type 0x44) had vsav2's exact trajectory on the
+port and never exploded: its `+0x64/+0x68/+0x6C` held vsavj's `0B5EE2/0B5EA6/0B5EAA` where vsav2's hold
+`0D05F4/0D05C0/0D05C4` — hitbox tables. The projectile init (vsavj `0x0546E6`, vsav2 `0x05C8C6`) reads the
+owner's id from the object's `+0x9C` (not `+0x382`), `lsl.w #2`, and indexes two more box-row tables:
+`0x0BDA7A` ↔ `0x0D7C18` and `0x0BDAFA` ↔ `0x0D7C98`, right after the two the port already had. Now
+`box_rows` `proj_box_a/b`; the scanner also reads the `(0x9C,aN)` idiom and flags pointer tables as
+box rows instead of raw copies. With them the explosion effect `08` spawns and the hit lands as on vsav2.
+
+!! 3. VSAV side
+
+vsavj's jump switch `0x022A0E` and Anakaris' arm `0x02678C` are the engine facts here; `0xBDB7A` is VSAV's
+jump-physics table, `0x30` a character (three jump directions), and the other eleven CHAR_ID records are
+listed by the tool with their lookup sites. `+0x3C2`/`+0x1C0`/`+0x1C2` are unused by vsavj.

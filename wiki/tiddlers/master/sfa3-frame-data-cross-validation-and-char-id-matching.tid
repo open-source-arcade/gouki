@@ -1,0 +1,17 @@
+title: SFA3 Frame-Data Cross-Validation and the CHAR_ID Matching Problem
+tags: SFA3 open roster MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §3.3 + §3.4 (original).
+
+!! What can be cross-validated
+
+''Frame data as a ROM answer key.'' The wiki carries per-move `startup`, `active`, `adv_block`, `adv_hit`, `adv_counter`, `damage`, `stun`, `cancel`. Anything decoded out of the ROM about timing has a published number to be wrong against before it is published under this project's name — the same discipline `phobos` used to validate its per-character attribution rule against thresholds a VSAV wiki had documented for years. This is not yet exploitable for SFA3: 0 of 1,924 wiki moves have been matched against ROM data, because there is no CHAR_ID → character-name binding to match on (see below, and ''SFA3 Open: CHAR_ID → Character Binding (Highest Priority)'').
+
+''Move census against palette names.'' PalMod's 2,896 palette labels (`"X-Ism Punch Extra 2: Fire Hadouken"`) are one author's naming; the wiki's 1,924 moves are two other authors'. Disagreements are informative both ways — a palette naming a move the wiki lacks, or a wiki move with no matching palette.
+
+!! CHAR_ID index → character name — currently the one open matching problem
+
+With a 28-name roster agreed by two sources (see ''SFA3 Roster Reconciliation — 28, After Two Corrections''), binding the ROM's 32-slot, 26-distinct-value CHAR_ID table to those names becomes a matching problem — but the ROM does not offer a clean bijection (6 of 32 slots are zero or duplicated). This is `[OPEN]` and is the single highest-leverage open item in the whole project.

@@ -1,0 +1,325 @@
+title: Adding a Character to the CSS — the Slot, the Cell, the Way In, the Face, the Portrait
+tags: VSAV2 VSAV CPS2 process CSS method port
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20261005200000000
+
+This is the end-to-end tutorial for putting a ported character onto Vampire
+Savior's character-select screen. If you have just finished porting a
+character's //fighting// (the recipe in [[Porting a Character — The Recipe After Huitzil]]) and now want the
+player to be able to //pick// him, you are in the right place.
+
+The one idea to hold onto: **"the CSS" is not one thing — it is five separate
+tables, each answering a different question.** The trap is treating it as a
+single feature and hunting for the one switch that turns a character on. There
+is no such switch. There are five small pieces, none of them hard once you know
+which is which, and this tutorial walks each one: what it is, the exact table
+address, the config knob that drives it, and how you check it.
+
+Everything below is measured on `vsavj` (the Japanese Vampire Savior set — game
+pack `vsav` in this repo). The addresses were re-confirmed by disassembling
+`vsavj` on 2026-09-27 <<evd MEASURED 2026-09-27>>; where a step can only be
+proven with the emulator running, it is marked `[NEEDS LIVE]` and you should not
+believe it until you have done that run.
+
+!! The mental model — five tables, five questions
+
+|!piece |!the question it answers |!the table |!the config knob |h
+|''Slot'' |which `CHAR_ID` does he live at? |the roster / per-`CHAR_ID` records |`target_slot` |
+|''Cell'' |where does the cursor rest, and how do you walk there? |ring table `0x05FAE2` + neighbour graph `0x0211E4` |`css_cell` |
+|''Way in'' |what makes confirm pick //him//? |the neighbour graph itself, or a hook at the confirm site `0x020B9C` |`css_cell` alone, or `hooks` |
+|''Face + name'' |what shows in the cell and on the name plate? |per-`CHAR_ID` sprite/text tables //plus// the honeycomb mini-face //flat batch// (block `0x272A68`) |`char_tables` / `hud_tables` / `css_miniface` |
+|''Portrait'' |what is the big pre-fight picture? |the character's `main[0]` animation + the palette table `0x38C198` |nothing — it comes along |
+
+Read those five rows as a checklist of //independent// facts. A character can
+have a working slot and a working face but no way to select him; he can be
+selectable but drawn in the wrong colours; he can have a cell on the grid that
+the cursor can never reach. Each is its own section.
+
+!! 1. The slot — take a DEAD one
+
+VSAV's roster puts the normal characters at `CHAR_ID` `0x00`–`0x0F` and a
+second band `0x10`–`0x1F` for //hidden variants// (Dark Gallon, Oboro Bishamon,
+and so on) <<ev ROM>>. Each variant aliases a base character (`slot & 0x0F`)
+but keeps its own id-indexed records. Those variant slots are where a ported
+character goes.
+
+**The golden rule: use a slot that is DEAD, not one a real variant is using.**
+A dead slot displaces nothing playable; a live one evicts a character the
+shipping game can select.
+
+* Huitzil took `0x18` (Oboro's slot). `0x18` turned out to have //no native way
+  to select it// in `vsavj` <<ev MEASURED>>, so nothing was lost.
+* Pyron took `0x15` — a //pure EX-echo// of Morrigan (`0x05`): a value-alias in
+  all 32 family tables, with no native secret and no engine `cmpi.b #0x15` site,
+  so writing Pyron into `0x15` touches only that id and Morrigan is untouched
+  <<ev MEASURED>>. This is the `0x18` pattern done cleaner.
+* Dark Gallon's `0x12` is the counter-example — a //live// variant you can pick
+  in the shipping game. Put a character there and Dark Gallon is gone.
+
+''How to tell dead from live.'' Scan the CSS code for what writes the select
+byte `+0x382` (that is `fp@(898)` in the disassembly — `898 = 0x382`). In
+`vsavj` the //only// hidden slot written by a built-in secret is `0x12`, via the
+"Gallon + Start" path at `0x020B9C` <<ev ROM>>. Every other `0x1x` slot has no
+built-in selection — it is free real estate.
+
+''See'' [[Selecting Slot 0x18 With One Poke — the Box Rows Fight From the Mirror, the Animation Rows Stall the Pre-Fight Sequence]] for the slot-to-init timeline, and
+[[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] for the roster layout.
+
+!! 2. The cell — where the cursor sits, and how it moves
+
+The CSS cursor is not a grid walker with coordinates; it is a //graph
+walker//. The cursor holds a ''cell index'' at player `+0x03` (`fp@(3)`), and
+two tables turn a direction press into the next cell <<ev ROM>>:
+
+* the ''input→direction'' table at `0x0211D4` — 16 bytes, mapping the
+  facing-normalised stick to a direction `0`–`7` (`0xFF` = none);
+* the ''neighbour graph'' at `0x0211E4` — 8 bytes per cell, in this exact order:
+  ''right, left, down, up, dr, dl, ur, ul''. Index it by `cell × 8 + direction`
+  and you get the cell the cursor moves to.
+
+Here is the whole player-cursor handler, `0x020A58`–`0x020A80` in `vsavj`
+<<evd ROM 2026-09-27>>, because it is the engine of both this section and the
+next:
+
+```
+0x020A58  andi.w  #15,d2              ; the direction bits
+0x020A5C  lea     0x211D4,a0          ; input->direction table
+0x020A62  move.b  (a0,d2),d1
+0x020A66  bmi     0x020A84            ; negative => no neighbour that way
+0x020A6A  move.b  fp@(3),d0           ; d0 = CURRENT cell id  (+0x03)
+0x020A6E  lsl.w   #3,d0               ; x8 (8 bytes per cell)
+0x020A70  lea     0x211E4,a0          ; neighbour graph
+0x020A74  lea     (a0,d0),a0
+0x020A78  move.b  (a0,d1),d0          ; d0 = the neighbour cell id
+0x020A7C  move.b  d0,fp@(3)           ; new current cell        (+0x03)
+0x020A80  move.b  d0,fp@(898)         ; AND the highlighted CHAR_ID (+0x382)
+```
+
+The line to stare at is the last one. **The cell id //is// the char id** — the
+handler writes the same byte to both `+0x03` (the cursor) and `+0x382` (the
+highlighted `CHAR_ID`) <<ev ROM>>. That single fact is what makes the simplest
+selection mechanism in §3 work at all.
+
+To add a cell you set its own ring position and its outgoing edges, and you edit
+a //neighbouring// cell so one of its edges points back at you — otherwise the
+cursor can walk //off// your cell but never //onto// it. The ring position is a
+separate table: a 32-entry PC-relative `[x][y]` table at `0x05FAE2` that says
+where the highlight ring is drawn <<ev ROM>>.
+
+You do not hand-compute any of these bytes. In the port config it is
+declarative:
+
+```
+"css_cell": {
+  "slot": "0x18",
+  "xy": ["0x80", "0x60"],
+  "neighbours": { "right": "0x0B", "left": "0x06", "down": "0x0B", "up": "0x08" },
+  "into": { "0x0B": { "left": "0x18" } }
+}
+```
+
+* `slot` — the cell/char id (they are the same number).
+* `xy` — the ring position, written to `css_ring_base + 4·slot`.
+* `neighbours` — this cell's outgoing edges.
+* `into` — the back-edges you add to //existing// cells so the cursor can
+  arrive. Omit this and the cell is unreachable — the most common mistake.
+
+`hacks/vsavjx/tools/build-port.py` (around `:233`) compiles this against the two table
+addresses, which live in the engine map `hacks/vsavjx/ports/_engine-vsavj.json`
+under `tables`: `css_ring_base` = `0x05FAE2` and `css_neighbour_base` =
+`0x0211E4` <<ev ROM>>. It reads the current ROM bytes and emits exactly the ring
+patch (opcode view) and the neighbour patches (data view) — nothing more.
+
+''See'' [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]].
+
+!! 3. The way in — TWO mechanisms, and how to choose
+
+This is the section the old tutorial got wrong, so read it carefully.
+
+<<callout correction "The old claim was that a character is selected by a `base character highlighted + Start held` secret. That is only ONE of two ways, and no longer the one Pyron uses. On a reachable cell, plain confirm selects the character with no secret and no hook.">>
+
+Because §2's handler writes the highlighted cell straight to `+0x382`, and
+confirm reads `+0x382`, there are two entirely different ways to get a slot's id
+into that byte:
+
+!!! Mechanism 1 — the pure navigable cell (no secret)
+
+Once your slot's cell is reachable in the `0x0211E4` neighbour graph, walking
+the cursor onto it sets `+0x382 = <slot id>` directly (that last `move.b` in
+§2), and confirm picks it. **Nothing else is needed — no confirm-site hook, no
+Start, no poke.** The `css_cell` from §2 //is// the whole selection mechanism.
+
+This is what Pyron uses as of 2026-09-27 <<evd MEASURED 2026-09-27>>. It is the
+simplest route, and it leaves Dark Gallon's secret at `0x020B9C` completely
+untouched.
+
+!!! Mechanism 2 — the "base + Start" secret hook
+
+The other route copies the game's own Dark Gallon secret: a hook at the confirm
+site that, when a chosen base character is highlighted //and// Start is held,
+overwrites `+0x382` with the slot id. Here is the built-in Dark Gallon template
+it copies, `0x020B9C` in `vsavj` <<evd ROM 2026-09-27>>:
+
+```
+0x020B9C  cmpi.b  #2,fp@(898)         ; highlighted == Gallon (0x02)?
+0x020BA2  bne     0x020BCC
+0x020BA4  btst    #7,fp@(916)         ; Start held?  (+0x394 bit 7)
+0x020BAA  beq     0x020BCC
+      ...
+0x020BB6  move.b  #18,fp@(898)        ; #18 = 0x12 = Dark Gallon
+```
+
+The confirm dispatch itself is at `0x020B38`, and it reads `+0x382` <<ev ROM>>.
+A port's secret hook slots in at `0x020B9C`, re-emitting the Gallon check so
+Dark Gallon still works, then adding its own `base highlighted + Start → slot`
+arm.
+
+''Why ever choose the hook over the simpler cell?'' Because the hook fires //at
+confirm time//, it can also set a character-specific ''mode bit'' that the pure
+cell never would. Huitzil's hook additionally sets `+0x3C2 = 1` — the hover's
+post-release budget bit, which Huitzil's own code reads <<ev MEASURED>>. A
+character whose code reads such a confirm-time bit ''needs'' the hook; a
+character that does not (Pyron) is better off with the pure cell.
+
+<<calloutl note "RULE OF THUMB" "Use the pure navigable cell. Reach for the base+Start hook only when the character's own code reads a bit that must be set at the moment of confirm.">>
+
+<<callout correction "2026-10-05: this was called an attract/demo cursor. It is the '?' (Random Select) spin, run every frame of the player handler: while the cursor is on cell 0x0B, the index advances every 3 frames through the 15 entries of the code-view table 0x020C88 (04 07 02 0C 05 0F 0A 00 0E 03 08 01 0D 09 06; a 16th entry 00 is used only if the starting index, RNG & 0xF, is 15) and writes the value into +0x382 -- so Random's order is fixed and its phase random [ROM 0x020C58..0x020C86, re-read 2026-10-05]. Still true: do not wire a new slot into it, unless Random should be able to yield the new character.">>
+
+''See'' [[Engine Hooks — the Round Counter, the Gate, and a CSS Entry for the Slot]] for the hook mechanism in full.
+
+!! 4. The face and the name
+
+The little face in the cursor cell, the name plate, the face beside the fight
+timer, and the VS-screen portraits are all sprite/text objects looked up by
+`CHAR_ID` in their own per-character tables — the config's `char_tables` and
+`hud_tables` <<ev ROM>>. Because slot `0x18` (Oboro) aliases Bishamon in every
+one of them, a ported character there is called "Bishamon" until each row is
+repointed; `build-port.py` repoints them by id, so this is automatic once the
+tables are named. The art itself lives in the donor's graphics and is reached
+through the //mirror// (a loader hook promotes a block whose address is `≥
+0xA00000` so its tiles come from the donor page).
+
+''The palette is NOT an open gap.'' The old tutorial said the face/portrait
+palette was not copied and the character drew invisibly. That was wrong for the
+portrait, and it is the second correction this pass enshrines:
+
+<<callout correction "The portrait, the face, the VS art and the sprite palettes are TABLE-ADDRESSED: a per-`CHAR_ID` palette-POINTER table at `0x38C198` (vsav2 `0x396B94`), `row = base + 4·CHAR_ID`, colour × `0x80` → `+0x40`. `build-port.py:346` already repoints the slot's row to the donor character's palette block, so the portrait draws in the right colours the moment the row is repointed — no `palette_copies` needed.">>
+
+Verified both directions <<evd MEASURED 2026-09-21>>: vsav2 Huitzil's row
+`0x396BD4` → `0x39BC9C`; Pyron's row `0x396BD8` → `0x39C19C`; vsavj slot `0x18`
+row `0x38C1F8` and slot `0x15` row `0x38C1EC` are the ones the port rewrites. The
+CSS after confirm came out pixel-for-pixel identical to vsav2's — badge,
+portrait and name.
+
+<<callout correction "2026-10-05: THE PORTRAIT DOES NEED ONE palette_copies ROW, AND THE MINI-FACE ANOTHER. The portrait object loads bank 0x15 from the pointer table 0x38C198, which the row repoint covers. It also loads bank 0x1B from the FLAT table 0x3AC000 + CHAR_ID*0x20 (loader 0x05F136), which no repoint reaches. Pyron and Donovan therefore each carry a palette_copies row that writes their vs2 CSS-obj palette into that row (commit 6ee5056; Donovan's donor was corrected 2026-10-03). All three ports carry a CSS mini-face palette copy. So Pyron's list is no longer empty: today it has two rows. tools/id_table_audit.py, which build-port.py runs at the end of every build, lists any FLAT per-CHAR_ID table a port leaves inherited. See [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] (its RESOLVED section) and [[Adding a Character to vsavjx — The Procedure]].">>
+
+So what //does// `palette_copies` exist for? Only the ''formula-addressed''
+palettes — the effect-type-4 status set (poisoned / zapped / burned /
+pharaoh's-curse / midnight-bliss). Those are computed from the slot by formula
+and have no table row to redirect (`build-port.py:364` comment), so they must be
+copied byte-for-byte. Huitzil's two `palette_copies` entries are both `effect
+type 4`; Pyron's list is empty until his two effect formulas are measured
+<<ev OPEN>>.
+
+''The honeycomb mini-face — the 6th piece.'' The little face in the honeycomb
+hexagon is not part of any table above. The faces are a FLAT BATCH of 18 sprites
+(block `0x272A68`, header type word `0x0002`) with //no `CHAR_ID` index//: a
+walker reads 18 `[tile,attr]` pairs and 18 `[X,Y]` coords and a count. A ported
+slot simply has no entry, so its cell shows the ring but a //blank// grid badge.
+**A blank grid badge is a mini-face-batch problem, never a palette problem** — do
+not chase it as a colour bug. The fix is to //grow the batch by one//: the
+`css_miniface` config knob relocates the block and the coord list into the mirror,
+appends his face + coord, bumps the count, and repoints the batch pointer. This is
+measured live (batch 18 → 19) <<evd MEASURED 2026-09-27>>, but Huitzil's real face
+tile is still `[OPEN]` — `huitzil.json` ships a placeholder tile (`0xB513`) that
+proves the grow renders and ''must be swapped before shipping.'' Full decode:
+[[The CSS Honeycomb Mini-Face Is a Flat Batch — Grow It by One (the 6th CSS Piece)]].
+Second, the big CSS portrait and the VS-screen portrait are handled in §5.
+
+''See'' [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] for the palette source of truth,
+[[Where a Character's Name and Face Come From|Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] for every name/face/HUD table, and
+[[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] for the lattice face.
+
+!! 5. The VS portrait
+
+The big pre-fight portrait is just the character's main animation, entry 0
+(`main[0]`), loaded by `0x05F9EA` with its palette from the same table `0x38C198`
+as §4 <<ev ROM>>. It relocates for free once the character's main animation row
+relocates, and its colours come with the palette-table row. **Normally there is
+nothing to build here — only to verify.**
+
+!! Two worked examples, side by side
+
+Both are real, in-repo configs. They are the two selection mechanisms of §3,
+made concrete.
+
+|!  |!Huitzil |!Pyron |h
+|config |`hacks/vsavjx/ports/huitzil.json` |`hacks/vsavjx/ports/pyron.json` |
+|donor `CHAR_ID` |`0x10` |`0x11` |
+|target slot |`0x18` (dead Oboro slot) |`0x15` (free Morrigan EX-echo) |
+|cell `xy` |`0x80,0x60` (left of the "?") |`0xE0,0x60` (right of the "?") |
+|neighbours |`right 0x0B, left 0x06, down 0x0B, up 0x08` |`left 0x0B, right 0x09, up 0x0D, down 0x0B` |
+|back-edge (`into`) |`0x0B` (the "?") `left → 0x18` |`0x0B` (the "?") `right → 0x15` |
+|selection |''base + Start secret'' — Bishamon (`0x08`) + Start at `0x020B9C`, and it ''also sets `+0x3C2 = 1''` (the hover bit) |''pure navigable cell'' — no secret; walking onto `0x15` sets `+0x382`, confirm picks it |
+|`palette_copies` |two entries, both `effect type 4` |empty (portrait palette comes with the table row) |
+
+<<callout correction "2026-10-05: SUPERSEDED LAYOUT. This placement (Huitzil in the empty slot left of '?', ring 0x80,0x60) was replaced on 2026-09-27 (commit 2be5fd2, then NAV-RESTORE 2026-09-29): the ported cells are now a bottom row under the honeycomb, Huitzil | Donovan | Pyron (ring x 0x9F / 0xBB / 0xD7). As built in vsavjx [ROM, read from vsavjx.zip 2026-10-05]: Huitzil 0x18 is reached by Bishamon DOWN or Donovan left; Donovan 0x13 by '?' down, Huitzil right or Pyron left; Pyron 0x15 by Aulbath down or Donovan right; '?' left now goes to Bishamon. The diagonals of 0x13/0x15/0x18 were not rewritten and still copy stock rows.">>
+
+The instructive contrast is the last two rows. Huitzil //needs// the hook
+because his hover reads `+0x3C2` at confirm; Pyron reads no such bit, so he uses
+the cell alone. There is even a golden-rule wrinkle worth teaching: slot `0x15 &
+0x0F = 0x05` = Morrigan would be the "natural base" if Pyron //wanted// a
+base+Start secret — but Pyron skips the secret entirely and relies on the cell,
+which is why the earlier Morrigan+Start hook was deleted on 2026-09-27
+<<evd MEASURED 2026-09-27>>.
+
+!! The checklist
+
+# Pick a dead `0x1x` slot — no built-in secret (only `0x12`/Dark Gallon has
+  one), and not a live variant. → `target_slot`.
+# Add a `css_cell`: `slot`, `xy`, `neighbours`, and the `into` back-edge so the
+  cursor can arrive.
+# Choose the way in: nothing more if the cell is enough (pure navigable cell);
+  add a `hooks` entry at `0x020B9C` only if the character reads a confirm-time
+  mode bit (like Huitzil's `+0x3C2`).
+# Name the `char_tables` / `hud_tables` rows so the face, name plate and HUD
+  face repoint by id. The portrait palette comes free with the palette-table row
+  repoint (`build-port.py:346`); add `palette_copies` ONLY for effect-type-4
+  status palettes.
+# The VS portrait comes along with `main[0]` — verify, don't build.
+# The honeycomb mini-face is a flat batch of 18, not a table: grow it by one with
+  `css_miniface`. The mechanism is measured (batch 18 → 19); the real face //tile//
+  is still `[OPEN]` (a placeholder ships today — swap it before release). <<ev OPEN>>
+
+!! How to verify live `[NEEDS LIVE]`
+
+None of the following is proven until the emulator has run it. Mark each result
+`[MEASURED]` with the date only after you have seen it yourself.
+
+# ''The cursor can reach the cell.'' `[NEEDS LIVE]` From a known start cell,
+  count the direction presses onto the new cell and confirm the ring lands on
+  it. Check `xy` and `neighbours` against the on-screen grid — a cell whose
+  `into` back-edge is missing will be visibly unreachable.
+# ''Confirm selects the slot.'' `[NEEDS LIVE]` Walk onto the cell, confirm, and
+  check `+0x382` == your slot and the round starts on his animation and bank.
+  For the pure-cell route there should be no poke anywhere in the path; for the
+  hook route, hold the base character + Start.
+# ''Nothing else broke.'' `[NEEDS LIVE]` Navigate the rest of the roster and
+  confirm ordinary characters still select — a bad `into` edge can steal a
+  neighbour's cursor move. If you shipped a hook, confirm Dark Gallon's own
+  secret still works.
+# ''The face and portrait are right.'' `[NEEDS LIVE]` After confirm, the CSS
+  badge, big portrait, name plate and VS-screen portrait should be the ported
+  character in his own colours. A blank grid badge is the lattice-face gap
+  (§4), not a palette bug.
+
+!! Go deeper
+
+* [[Selecting Slot 0x18 With One Poke — the Box Rows Fight From the Mirror, the Animation Rows Stall the Pre-Fight Sequence]] — the slot→init timeline.
+* [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] — the cell tables and the lattice face.
+* [[Engine Hooks — the Round Counter, the Gate, and a CSS Entry for the Slot]] — the base+Start secret hook.
+* [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] — the palette source of truth.
+* [[Where a Character's Name and Face Come From|Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] — every name/face/HUD table.
+* [[Porting a Character — The Recipe After Huitzil]] — the fighting-side recipe this tutorial follows.
+* [[Pyron Port LOE — vsav2 0x11 into vsavj, Composably After Huitzil]] — the second port, cell and palette class in context.

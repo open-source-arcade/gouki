@@ -1,0 +1,138 @@
+title: VSAV Frame-Data DB — Seeded from the Wiki, Verified on the Tick Clock
+tags: VSAV CPS2 spec method tooling frame-data combat attribution-external OPEN
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+The canonical home for verified Vampire Savior (`vsavj`) frame data. It lives
+here, in gouki — the CPS2 textbook — not beside a single game's scripts. One
+file per character: `games/vsav/frames/<char>.json`, mirroring the per-character
+layout of the community wiki it is seeded from and of phobos's
+per-character measurement warning (every number is character-vs-character).
+
+The build that created it is the seeder `tools/frames_import.py`; the tiddler
+`gouki Tooling — A Per-Tool Reference Index` lists it beside the other importers.
+
+!! What is a "verified" frame-data DB, and why not just copy the wiki?
+
+The community wiki (Mizuumi / PalMod) is a real source, but its numbers are
+''reported'', not measured on the game's own clock — and its advantage column is
+the least-trusted thing in the whole corpus. So this DB does two things the wiki
+cannot:
+
+# It records HOW each number was obtained, per value, so a reported value and a
+tick-accurate measurement can sit in the same file without one silently
+overwriting the other.
+# It is ''seeded'' from the wiki now and ''superseded'' later, value by value, by
+tick-accurate measurements produced by nbneo's `nb.tour`. A measured value
+replaces the wiki seed at the same key; a measured value that ''disagrees'' with
+the wiki is kept as a FINDING about the wiki, never as a correction to the
+measurement.
+
+<<callout correction "2026-10-05: the measurement did not replace the seed at the same key. Every normal was measured at normal speed (VSAV Frame Data — Measured at Normal Speed, Every Boundary a Game Byte) and written to its own file, games/vsav/frame-data-measured.json, by tools/vsav_frame_data.py from probes/nbneo/frame-data.lua — not by nb.tour, and not into these files. The seeds here are untouched (status still unmeasured); the fact database keeps both (move_value for the seed, normal_measured and move_measured for the measurement and the per-cell verdict), and move_compare prefers the measured value while showing both. The defender in every measured leg is Morrigan, not the mirror this file's rows are keyed to.">>
+
+!! The cell — every value carries its own provenance
+
+A field is never a bare number. It is a CELL:
+
+```
+"on_block_adv": {
+  "status": "unmeasured",   // ok | void | unmeasured | error   (REQUIRED)
+  "t": 5,                   // the value (ticks); the wiki's reported number for now
+  "unit": "tick",
+  "instrument": "wiki",     // tick_derive | row_count | breakpoint | wiki | phobos  (REQUIRED)
+  "src": "wiki",            // measured | rom | phobos | wiki | derived | open
+  "conf": "reported",       // verified | single | derived | reported | open
+  "cross": {                // other sources, kept SIDE BY SIDE, never merged into t
+    "wiki":   { "v": "5",  "agree": null },
+    "phobos": { "v": null, "agree": null }
+  },
+  "note": "[OPEN] wiki-seed; awaiting nb.tour tick_derive (measured supersedes)"
+}
+```
+
+* `status` keeps a VOID (a reading refused across a round boundary / a state load /
+a refused input) distinct from a real value and from `unmeasured` — a void is
+never stored as `0` or a guess.
+* `instrument` is required because the instruments ''disagree by construction'':
+a drawn-frame `row_count` is ~1.23× a tick count, and a `breakpoint` is a third
+clock. A number stored without its instrument cannot be re-derived or reconciled.
+The unit is the logic TICK (`LOGICAL_FRAME_COUNTER` at `0xFF8081`), never an
+ambiguous "frame".
+* `cross` carries wiki and phobos beside the measured value. `agree:false` is a
+first-class outcome — the point where a measurement says the wiki is wrong.
+* Frame-advantage convention, stated once: ''positive = the attacker becomes
+actionable first'' (advantageous), in signed ticks. This is the sign the wiki and
+phobos's `advantage-check` / `blockstun-check` already use.
+
+!! The row and its key
+
+One row = one `(game, character_id, prefix, stance, button, variant, interaction,
+spacing, defender_id)`. The seed emits, per non-throw normal, three interaction
+rows (`whiff` / `hit` / `block`) at `spacing:"point_blank"` against the mirror
+defender; the move-intrinsic cells (startup, active, recovery, guard, cancellable,
+renda, invuln, gauge, damage) appear in each, and `on_hit_adv` / `on_block_adv` in
+the matching row. Throws are one flagged row. This maps 1:1 onto the tour steps
+that will later measure it, so a measurement fills the seed row's cells in place.
+
+!! `prefix` is the join to LIVE MEMORY — this is what ties the DB into nbneo
+
+`prefix` (the two-letter code — `MO` Morrigan, `BU` Bulleta, `SA` Sasquatch) is a
+''first-class column'', not derived from a display name. It is the ''existing''
+identifier that joins all three corpora, so the DB needs no invented key:
+
+* the annotation corpus names symbols `<PREFIX>_anim_table` and friends;
+* in a live game, a player's animation pointer (`+0x1C`) resolves through
+`nb.dbg.symbol` (nearest-symbol-at-or-below within a window → label, base, delta,
+comment) to `<PREFIX>_anim_table+delta` — so a single tick maps an anim address to
+a `prefix`;
+* the community wiki (`vsav-knowledge/wiki/<char>.json`) and its generated Lua
+form (`nbneo-rr/lua/lib/wiki/<char>.lua`) both carry `prefix = "MO"` — the same
+two letters, which is exactly what this seeder reads.
+
+So the live path is ''anim address → `nb.dbg.symbol` → `<PREFIX>` → this DB''. The
+prefix also survives a RELOCATED / ported character (Huitzil), because the
+annotation sits on the TABLE, not on the character slot — where a
+character-id-in-a-slot is not robust. `character_id` is kept alongside for the
+engine slot; the prefix is kept for the cross-corpus join.
+
+!! Where the numbers come from, and how a re-measure updates a cell
+
+The seed's `src:"wiki"` / `instrument:"wiki"` / `conf:"reported"` cells are the
+current state: nothing here is measured on the tick clock yet, and the DB says so
+honestly rather than presenting a community number as verified. When nbneo's tour
+measures a value it writes `status:"ok"`, `instrument:"tick_derive"`,
+`src:"measured"`, a rising `conf`, and the tape node that reproduces it — and it
+never touches `cross.wiki`. A measured value that differs from a committed
+measured value fails the `--check` gate and NAMES the moved cell, exactly as this
+seeder's own `--check` does; a re-measure that disagrees is surfaced as a diff, not
+silently overwritten.
+
+!! Building and checking it
+
+```
+python3 tools/frames_import.py            # seed games/vsav/frames/<char>.json from the wiki
+python3 tools/frames_import.py --check    # re-derive and diff; exit 1 names each moved cell
+```
+
+`--check` exits 1 (naming the moved cells), 0 when the committed files match a
+fresh seed, and 77 (SKIP, not FAIL) when the read-only vsav-knowledge checkout is
+absent — the RECIPE.toml 77=SKIP / 1=FAIL convention this DB is built on. The
+seeder locates vsav-knowledge by `--dir`, then `$VSAV_KNOWLEDGE_DIR`, then a
+content-anchored sibling checkout, never a hardcoded cross-repo path.
+
+!! Status and open items
+
+* ''[OPEN]'' No cell is measured yet — every timing/advantage cell is
+`status:"unmeasured"`, carrying the wiki's reported number awaiting a
+`tick_derive` measurement. The producer (nbneo `nb.tour`) is a separate build.
+* ''[OPEN]'' Scope is the NORMALS (standing / close / crouching / air, plus normal
+throws). Specials, EX, Guard Cancel, Pursuit and Dark Force extend the schema by
+adding `variant` values with no schema change, and are not seeded here.
+* ''[OPEN]'' Damage `damage_red` is the wiki's `damage − white_damage`; ROM `+0x08`
+is the authoritative source and confirms it later. Multi-hit / throw damage the
+wiki writes as `"6,6"` or `"24 (8)"` is kept verbatim in `cross.wiki.v` with a
+null `t`, not force-parsed.
+
+//The seed content is externally attributed (the Mizuumi/PalMod community wiki),
+verified and re-homed here, not discovered here — see// [[How to Read a Claim in This Wiki]].

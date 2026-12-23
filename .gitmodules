@@ -1,0 +1,9 @@
+[submodule "reference/phobos"]
+	path = reference/phobos
+	url = git@github.com:open-source-arcade/phobos.git
+[submodule "reference/vsav-knowledge"]
+	path = reference/vsav-knowledge
+	url = git@github.com:open-source-arcade/vsav-knowledge.git
+[submodule "reference/fbneo-rr"]
+	path = reference/fbneo-rr
+	url = git@github.com:open-source-arcade/fbneo-rr

@@ -1,0 +1,27 @@
+title: Import / Export Formats
+tags: VSAVwiki Reference reference VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>14 engine-wide palette formats</em></p>
+<p class="lead">Color I/O is game-agnostic — all of it works on VSAV palettes. Each format is a <code>*files.cpp</code> handler:</p>
+    <div class="fmtgrid">
+      <div class="fmt"><div class="ext">ACT</div><div class="d">Photoshop color table</div></div>
+      <div class="fmt"><div class="ext">PAL</div><div class="d">JASC / Microsoft</div></div>
+      <div class="fmt"><div class="ext">GPL</div><div class="d">GIMP palette</div></div>
+      <div class="fmt"><div class="ext">PNG</div><div class="d">incl. GIMP-bugged import</div></div>
+      <div class="fmt"><div class="ext">BMP</div><div class="d">Bitmap</div></div>
+      <div class="fmt"><div class="ext">GIF</div><div class="d">GIF</div></div>
+      <div class="fmt"><div class="ext">HPAL</div><div class="d">HPAL</div></div>
+      <div class="fmt"><div class="ext">IMPL</div><div class="d">IMPL</div></div>
+      <div class="fmt"><div class="ext">PRPL</div><div class="d">PRPL</div></div>
+      <div class="fmt"><div class="ext">PS3OE</div><div class="d">PS3 online edition</div></div>
+      <div class="fmt"><div class="ext">TPL</div><div class="d">TPL</div></div>
+      <div class="fmt"><div class="ext">CFPL</div><div class="d">CFPL</div></div>
+      <div class="fmt"><div class="ext">RAW</div><div class="d">Raw bytes</div></div>
+      <div class="fmt"><div class="ext">HTML</div><div class="d">HTML export</div></div>
+    </div>
+    <p>Preview import is handled separately (<code>PreviewImport.cpp</code>). Colors round-trip through the [[Color System · RGB444BE|RGB444BE converters]].</p>

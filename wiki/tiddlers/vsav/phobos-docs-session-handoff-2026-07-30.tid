@@ -1,0 +1,278 @@
+title: phobos: Handoff: proximity normals, the move record, and a broken measuring clock
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/session-handoff-2026-07-30.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''For whoever picks this up.'' Written 2026-07-30. Read `CLAUDE.md` first, then
+this, then `reference/phobos/docs/character-move-data.md` (the standing reference) and
+`reference/phobos/docs/move-record-notes.md` (the working log, Phases 1-24).
+
+Claims are tagged `[ROM]` decoded from the image, `[MEASURED]` observed live and
+reproducible, `[WIKI]` cross-checked against published community data,
+`[OPEN]` a known unknown, `[RETRACTED]` believed and then disproved.
+
+---
+
+!! 0. READ THIS FIRST -- a measuring instrument is broken
+
+''`frameskip.get_current_frame_frameskip_data()` fires ~1.937 times per logic
+tick, not once.'' `[MEASURED]`
+
+```
+401 stream emissions over 207 logical frames -> 1.937 per tick
+    scripts/probes/engine/verify_tick_stream_rate.lua
+```
+
+~~Root cause `[ROM]`: `MemoryMap.ExecHooks.FRAMESKIP_NEXT_FRAME_READ` is
+`0x008E6A`, and that address is a bare `4e75 rts` -- a ''shared return'', not a
+unique routine exit. The hook fires once per routine returning through it.~~
+
+''RETRACTED 2026-07-30, same day. The address was never the problem.''
+`reference/phobos/scripts/probes/engine/investigate_exec_hook_rate.lua` measures `0x8E6A` at ''1.000 fires
+per logical tick''. Its four converging paths (`0x8E44 bra`, `0x8E4A beq`,
+`0x8E64 beq`, fallthrough) are alternatives //within one call//, so the `rts`
+still executes once per frame. `reference/phobos/docs/game-loop.md:97` already said so -- the
+shared-rts theory was written without reconciling against it.
+
+''Real root cause `[MEASURED]`: RUN-AHEAD, in the emulator.'' With
+`nVidRunahead 1` (the shipped default in fbneo-rr/config/fbneo-active.ini),
+`run.cpp:390-403` steps every displayed frame ''twice'' -- the confirmed
+frame, `RunaheadSaveState()`, a speculative frame, then `RunaheadLoadState()`
+discarding it. So //every// exec hook at //every// address fires exactly 2.000x,
+and the rolled-back step makes `LOGICAL_FRAME_COUNTER` run ''backwards''.
+
+```
+                        nVidRunahead 1      nVidRunahead 0
+  0x8E6A (shared rts)        1.99                1.000
+  0x8E16 (loop return)       1.99                1.000
+  0x8E10 (the increment)   600 hits / 300 ticks  300 / 300
+```
+Identical for `memory.registerexec` and `cpu.setbreak`, at game speeds 0/3/6.
+Hooking `0x8E10` -- the instruction that increments the counter -- is the
+airtight form: no story about addresses explains 600 executions of an
+instruction that incremented a byte 300 times.
+
+''Consequences, now wider than originally stated:''
+
+* Any duration measured through the stream is doubled -- advantage sweep, blockstun work, Phase 22. Some are public in `vsav-knowledge`.
+* ''This is not specific to frameskip.'' Every exec-hook //count// in the project is doubled while run-ahead is on, including the 585 breakpoints in `reference/phobos/scripts/state/breakpoint-catalog.lua` and `dummyState.lua`'s behavioural hooks (a hook that clamps or writes now runs twice per frame).
+* A hook used only as "did this EVER fire" is unaffected -- zero stays zero. The `+0x1C` disproof (`0x0182B4` fires 0 times) therefore still stands.
+* The factor is a clean ''2.000'', not the 1.937 first measured, so the predicted true values for 20/30/38 are ''10/15/19''.
+
+''Fixed'' in `frameskip-service.lua` by emitting only when
+`LOGICAL_FRAME_COUNTER` moves //forward//, which suppresses both the duplicate
+and the rollback's backwards step. Verified 1.003/tick at game speed 0 ''and''
+3 (`reference/phobos/scripts/probes/engine/verify_tick_stream_rate.lua`, 10/10). `[OPEN]`: the surviving
+emission may be the //speculative// step rather than the confirmed one -- both
+simulate the same inputs, but anything rollback-sensitive could differ. The
+clean fix is for `fbneo-rr` to expose its `SPEC_RESIM` flag to Lua;
+`run.cpp:396-398` says that is already the intent.
+
+''The reusable lesson: with run-ahead on, hook firings are not execution
+counts.'' Verify the rate before trusting any number denominated in them.
+That applies to every `ExecHooks` entry, not just this one. Verify an address
+is unique to its event before trusting any rate measured through it.
+
+---
+
+!! 1. What is solid
+
+!!! Proximity ("near/far") normals `[ROM]` + `[WIKI]` 3/3
+
+A standing normal is ''two separately authored moves'' with different damage,
+selected by distance. Decoded at `0x048612`, listing in
+`reference/phobos/docs/dasm/attack-dispatch.asm`:
+
+```
+move.b 0x102(a6), d0            ; attack strength
+move.w <table>(pc, d0.w), d1    ; THRESHOLD[strength], 3 words L/M/H
+cmp.w  0x130(a6), d1            ; vs DISTANCE_TO_OPPONENT
+bcc    +                        ; within  -> keep the CLOSE slot
+addq.w #1, d0                   ; beyond  -> slot+1 = the FAR variant
++ jmp  0x027E86                 ; LoadCancelableAttackAnimation
+```
+
+''The far variant is literally `close_slot + 1`'', which is why near/far pairs
+sit adjacent in the record table. Thresholds for 13 characters are in
+`reference/phobos/docs/character-move-data.md` §3 and `reference/phobos/scripts/state/move-data.lua`.
+
+Validated against the only published figures in existence -- the Demitri page's
+5MP@32, 5HP@36, 5MK@52 -- ''all three read straight out of the ROM tables.''
+
+Zabel has dash-attack proximity only (fused site, one comparison serves punches
+and kicks). Anakaris, Hyper Zabel and Oboro Bishamon have none at all. Lilith
+is the only character with both systems.
+
+!!! The 32-byte move record `[ROM]`
+
+Field names in `reference/phobos/scripts/state/memory-map.lua` `MemoryMap.MoveRecord`. Confirmed:
+`+0x08` red (permanent) damage, `+0x09` white (recoverable). Published `damage`
+is the TOTAL, so red = damage - white.
+
+`+0x16` is a ''boolean'' (only 0/1 across all 1315 in-bounds records). `+0x17`
+has 48 distinct values -- a magnitude. `+0x1E` is a ''bitfield''.
+
+!!! Table extents, and a better bound than we were using `[ROM]`
+
+`--bounds`' "terminator" ''is the character's throw-position block'', and its
+address is just `CharDirectories.THROW_POSITION[char_id]` (`0x0BE27A`). Verified
+15/16; Hyper Zabel is the exception because his block sits inside Zabel's at
+`+0x40` -- which also explains Zabel's "0x0080 first entry", never a quirk, just
+a 32-entry header.
+
+''The extent can be READ rather than scanned.'' `box_tables_from_rom.py` has
+not been changed to do this yet.
+
+!!! Attack recovery is the animation, not the record `[ROM]` + `[WIKI]` 9/9
+
+`SetPlayerAnimation` (`0x015092`) loads the animation frame's byte `+0x00` into
+the frame timer, so:
+
+```
+startup  = sum of frame durations BEFORE the first frame with a non-zero +0x0A
+active   = sum ACROSS those frames
+recovery = sum AFTER the last one
+```
+
+Validated against the published Demitri frame data: ''ACTIVE frames match
+EXACTLY, 9 for 9.'' Startup and recovery differ by a constant `+1` and `+2`.
+
+''Why seven strength-scaling fields were searched and none encoded recovery:
+wrong structure entirely.'' The record describes the //hit//; the animation
+describes the //timing//.
+
+!!! Multi-hit moves store consecutive hits ADJACENTLY `[ROM]`
+
+Sasquatch's records are annotated (69, under `SAS_`) and 21 name a specific
+hit. ''All 11 `2ndHit` records sit immediately after their base move, zero
+exceptions.'' Bishamon's `2MP` (slots `0x15` and `0x3B`) is an outlier, not the
+rule.
+
+!!! Wakeup is its own state `[ROM]`
+
+`ACTION_STATE` dword `0x02020200` = waking, distinct from `0x02020400` = hit.
+Written by the "Wake-Up Status" batch at `0x024996`, which also writes
+`+0x140 = 0x30` (48) -- the only duration in that routine. Listing in
+`reference/phobos/docs/dasm/wakeup.asm`.
+
+---
+
+!! 2. What was RETRACTED, so you do not re-derive it
+
+|claim |why it died |h
+|`+0x1C` is the recovery constant |Its only reader (`0x0182B4`) sits behind a gate that never opens on an isolated hit. ''Measured 0 fires across every isolated hit of all six Demitri normals.'' It is `renda_step`. |
+|`+0x1E = 0x10` marks ES moves |''12 of 16 characters never set it'', and all of them have ES moves. 100% recall, 56% precision within Demitri. `+0x1E` is a bitfield. |
+|Box ids are ordered by move class, roster-wide |Morrigan's super //Darkness Illusion// sits at slot `0x10`, ''between'' her close and far roundhouse, with normals continuing to `0x1E`. Demitri is tidy; that is not a rule. |
+|A move's slots are not contiguous |Generalised from one example. Adjacency is the norm (11/11). |
+|Projectiles have no record in the attack table |Wrong -- the //caster's// frames carry none, but the fireball is a ''separate animation block with the same label'' carrying `0x3F`-`0x42`. A tool keyed blocks by label and silently dropped duplicates. |
+|Animation frame `+0x16` is an object-spawn index |It is the ''attack-sound id''. The dispatch computes a screen-X delta, clamps to `[0,0x17F]` (383 = CPS2 screen width) and indexes a monotonic 9→23 ramp: a ''stereo pan curve''. |
+|Measured actionable frames match neither prediction |Artefact of the doubled clock (§0). Corrected, LP lands on its published 14. |
+
+''Every one of these is the same shape: one character's arrangement, or one
+sample, published as a property of the game.'' In each case the disproving
+source already existed and cost nothing to check.
+
+---
+
+!! 3. What is OPEN, in the order I would take it
+
+!!! 3.1 Log Status 1 through a blocked hit -- CHEAPEST, HIGHEST VALUE
+
+''`BLOCKING_OR_HIT_FLAG` (`+0x05`) is an 11-state machine, and we model one
+state.'' `[ROM]` It indexes a jump table at `0x02245A` from `0x02244C`:
+
+```
+0x00 Status1_0        0x0C Status1_c
+0x02 Status1_2   <-- the only one modelled anywhere
+0x04 Status1_4        0x0E case_7
+0x06 Status1_6        0x10 Status1_10 (Curse Timer)
+0x08 Status1_8        0x12 Status1_12
+0x0A Status1_a        0x14 (unnamed)
+```
+
+The timeline's only ''estimated'' segment -- the `~20/30/38` "until actionable"
+-- is a window the player spends //in one of these states//. Status 1 is already
+read every tick by the panel.
+
+''Log it per tick through a blocked hit and read off the sequence between
+impact and actionable.'' No disassembly needed. If the gap has its own value,
+the estimate becomes a live measurement.
+
+`memory-map.lua` still describes this field in terms of a "block/hit
+ambiguity", which framed an 11-state machine as a two-way one. Fix that comment
+when you fix the model.
+
+!!! 3.2 Fix the frameskip hook, then re-audit
+
+See §0. Then re-run the advantage sweep and the blockstun work, and ''audit
+every committed duration'' for whether it came through that stream. Some are
+on the public wiki.
+
+!!! 3.3 Make animation phases extractable roster-wide
+
+The decomposition is validated (§1) but there is no reliable
+end-of-animation rule. ''`+0x17 == 0xFF` truncates'' -- it gives Demitri 5HP a
+recovery of 12 where the named block gives 24. A run produced 553
+"unambiguous" moves at that accuracy and ''they were deliberately thrown away'';
+`--lua` emits no phase table on purpose.
+
+Two blockers: (a) a real end-of-animation rule -- the named blocks carry an
+explicit frame count that agrees with the wiki 9/9, so whatever produces that
+count is the answer; (b) slot reuse -- a slot appears in several animations
+that disagree, and an agreement filter was ''defeated by the truncation making
+them agree on a wrong value''.
+
+Once done, the attacker's recovery is derivable and the panel's "stun
+difference" becomes real frame advantage.
+
+!!! 3.4 Smaller, still real
+
+* ''`+0x140` wakeup timer'' set to 48 but absent from the shared decrement ladder (`0x02246E`). Nothing observed ticking it. `[OPEN]`
+* ''What selects Zabel's standing-normal variant.'' He has a two-slot index keyed on `+0x103`, an input-derived field written by `TechHit_3Inputs`, not on distance. A proximity-shaped mechanism driven by something else.
+* ''How a projectile object is created.'' The field once credited with it is the sound id, so the spawn path is undetermined.
+* ''Per-character wakeup reversal states.'' Ghidra names one each for Bulleta, Demitri, Gallon, Victor, Morrigan, plus ''one shared entry'' covering Zabel, Anakaris, Aulbath, Sasquatch and DF Bee -- so the mapping is not one-per-character. Addresses in `reference/phobos/docs/dasm/wakeup.asm`.
+* ''The live panel has never been watched.'' Walking in on Demitri should flip 5MP at 32px, 5HP at 36px, 5MK at 52px. If it does not, the panel is wrong, not the wiki.
+
+---
+
+!! 4. Tools you now have
+
+```bash
+python3 tools/box_tables_from_rom.py --inventory [--char X] [--json F]
+python3 tools/box_tables_from_rom.py --bounds     # extents + evidence
+python3 tools/box_tables_from_rom.py --lua        # regenerate move-data.lua
+python3 tools/moves_page.py -o moves.html         # shareable static page
+python3 tools/verify_dasm.py --check              # dasm vs ROM, 189 lines
+python3 tools/m68k_english.py 0x<addr> --max-insns N
+lemalta --target desktop --lua playground_moves --alongside training
+```
+
+`docs/dasm/` holds commented listings whose ''byte columns are machine-checked
+against the ROM'', and `reference/phobos/docs/dasm/WORKFLOW.md` is the ROM-side workflow.
+
+---
+
+!! 5. Process traps that cost real time TODAY
+
+# ''`lemalta test --log X` must match the script's own declared log name.'' `Timeline.run{name = "foo"}` derives `foo.log`. A mismatch blocks until timeout with the log never created. I root-caused this in the morning and walked into it again in the evening.
+# ''Gate on state before measuring.'' A probe reported "actionable at tick 0" for two of three reps because each rep ends holding UP and the next began mid-jump. No gate on `AIR_STATE == 0`.
+# ''`lemalta` has no `--alongside` guard by default.'' I killed three of the user's running FBNeo sessions today. Check `lemalta status` AND pass `--alongside`.
+# ''A hedged annotation (`?` in the label) is a hypothesis.'' Two agents decoded the same record; one accepted `character_attack_sounds?` and one overrode it. Following the call settled it in two hops.
+# ''Search annotations by address range, not prefix.'' Sasquatch's 69 records are `SAS_`, Hyper Zabel's handlers `HZA_`, Lilith has a lowercase `Li_`, and Demitri's and Bulleta's record names are largely unprefixed.
+# ''Coverage differs per STRUCTURE, not just per character.'' Demitri has 111 named animations and almost no named records; Morrigan is the exact mirror.
+
+---
+
+!! 6. State of the repos
+
+* ''phobos'' -- clean tree, ''426 tests passing'', `verify_dasm` green. ''7 commits unpushed'' at time of writing (`git push fgc main`).
+* ''vsav-knowledge'' -- pushed through `87fb27d`, all 5 checks passing. Carries the near/far mechanism and thresholds, the `+0x1C` retraction, the ES constraints and the plain-language `Vampire_Savior_Hitboxes_Explained.md`. ''Note §0: some published durations may be affected by the clock bug.''
+* ''fbneo-rr'' -- untouched apart from regenerating the gitignored `vsavj-hw.json`.
+
+Another agent was active in phobos for much of the day. `git status` grew
+underneath me twice, and my uncommitted edits were swept into their commits
+twice (content intact, commit messages unrelated). ''Re-check `git status`
+immediately before writing and again before committing.''

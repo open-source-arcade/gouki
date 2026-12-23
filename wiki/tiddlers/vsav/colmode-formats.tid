@@ -1,0 +1,23 @@
+title: ColMode formats
+tags: VSAVwiki Format format color source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The full color-mode enum</em></p>
+<p>Every Vampire game uses <code>COLMODE_RGB444_BE</code> — entry #2 in <code>enum class ColMode</code> (<code>palmod/ColorSystem.h</code>). PalMod supports ~35 modes across all its games; the CPS-relevant ones:</p>
+    <div class="tbl"><table>
+      <thead><tr><th class="m">ColMode</th><th>Hardware</th></tr></thead>
+      <tbody>
+      <tr><td class="m">COLMODE_BGR555_LE</td><td>GBA / PSX / SNES</td></tr>
+      <tr><td class="m" style="color:var(--accent)">COLMODE_RGB444_BE</td><td><b>CPS1 / CPS2 — Vampire arcade</b></td></tr>
+      <tr><td class="m">COLMODE_RGB444_LE</td><td>SF 30th (Steam)</td></tr>
+      <tr><td class="m">COLMODE_RGB555_LE_CPS3</td><td>CPS3</td></tr>
+      <tr><td class="m">COLMODE_RGB666_NEOGEO</td><td>Neo Geo</td></tr>
+      <tr><td class="m">COLMODE_RGB333</td><td>Genesis / Mega Drive</td></tr>
+      </tbody>
+    </table></div>
+    <blockquote>Source note: the enum order is load-bearing — PalMod emits copy strings that rely on it, so entries are never reordered. The string id for the CPS mode is <code>"RGB444BE"</code>.</blockquote>
+    <p>Full decode math and the interactive decoder: [[Color System · RGB444BE]].</p>

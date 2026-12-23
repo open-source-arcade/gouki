@@ -1,0 +1,13 @@
+title: docs_check.py — The Missing Counterpart to control.py
+tags: CPS2 reference method process tooling MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §5.4 (+ §5.5's checker list, original).
+
+`tools/control.py` recomputes VSAV's published numbers from the ROM and fails on drift. Nothing recomputed a //prose// claim from committed data, which is exactly where every error that survived to the final review of this project lived (see ''Failure Catalogue — How This Repo Has Actually Been Got Wrong'', item 2). `tools/docs_check.py` closes this: a doc declares a claim checkable with an inline HTML-comment directive of the shape `docs-check: cps2.claims.<callable>(<kwargs>) <op> <literal>` (see ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem'' for a live example on `char_id_distinct_nonzero`) or a fenced `docs-check` block of several directives. Each directive has the shape `<dotted.callable>(<kwargs>) <op> <literal>`; the callable is resolved against `cps2/claims.py`'s `REGISTRY` — a whitelist, never `eval`'d — with kwargs parsed via `ast.literal_eval`. An unregistered callable is a ''hard error'', never a silent skip, per the absent-not-zero rule applied to prose. `control.py`'s own four checks are imported and wrapped by `claims.py`, not reimplemented, so the two tools cannot drift apart from each other the way the docs and the ROM once did.
+
+The original ''docs/MASTER.md'' alone carries roughly 30 `docs-check` directive lines, covering every number it states that has a registry function backing it — the exact discipline the mechanism exists to enforce, applied to the document doing the most summarising in the whole project. This wiki's own tiddlers now carry those same directives verbatim (see ''Gouki Wiki — Tiddler Conventions'' for how `tools/docs_check.py` was adapted to also scan `.tid` files).
+
+For the checker commands themselves, see the "Checks" section of ''Working in Gouki'' — the list is identical here and there, so it is not repeated a third time.

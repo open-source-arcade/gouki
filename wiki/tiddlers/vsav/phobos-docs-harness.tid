@@ -1,0 +1,606 @@
+title: phobos: Running things: lemalta, the Dev harness, and the clock you sample on
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260815232221000
+modified: 20260815232221000
+
+> ''Copied 2026-09-18 from phobos docs/harness.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Reference for anything that drives the //running// emulator. The static/ROM side
+is `reference/phobos/docs/dasm/WORKFLOW.md`; the game's own loop is `reference/phobos/docs/game-loop.md`. This
+page is about the ''instrument'', not the subject.
+
+Every rule here cost real time. Where a claim is measured, the command that
+measured it is named.
+
+---
+
+!! 1. lemalta runs the emulator. Never hand-roll a launch.
+
+`lemalta` (sibling repo, on `$PATH`) is the single launch / teardown /
+screenshot / test entry point — 27 subcommands including `doctor`, `status`,
+`test`, `launch`, `screenshot`, `logs`, `build`, `paths`, `check-links`.
+Reach for a subcommand before writing `xdotool`, `i3-msg`, or a raw Wine
+invocation. Its own `CLAUDE.md` (393 lines) is the authority on its internals.
+
+```bash
+lemalta test --alongside \
+  --lua /home/nbee/dev/anita/phobos/scripts/probes/wakeup/verify_roll_timeline.lua \
+  --log roll_timeline.log --marker ROLL_TIMELINE_DONE --timeout 200
+```
+
+!!! `--alongside` is not optional
+
+Teardown is scoped to the ''checkout'', not to the display and not to
+`--target`. A bare run auto-tears-down every FBNeo process from this checkout on
+any display — which has already killed the user's own instance on `:1` while
+they were using it. `--alongside` skips the teardown prologue entirely, so an
+automated run cannot see or kill another instance. Pair it with an explicit
+`--ws FBNEO_TEST_n` so two runs don't collide on one workspace.
+
+Only use a bare `nuke` when you mean "tear down every instance of this
+checkout" and have just checked `lemalta status`.
+
+!!! Two instances break `savestate.load()` `[MEASURED 2026-08-03]`
+
+`--alongside` stops the launcher from killing the other instance. It does not
+make the two coexist. With a second FBNeo running, ''every harness that loads a
+savestate dies at the load'':
+
+```
+# loading savestate: ../../../dev-scripts/savestates/vsavj_p1_zabel.fs
+    <- the log stops here, always
+X Error of failed request:  BadWindow (invalid Window parameter)
+  Major opcode of failed request:  10 (X_UnmapWindow)
+```
+
+The process ''exits'', so it presents as a hang: no marker, and lemalta collects
+evidence reporting `fbneo windows: 0`.
+
+Confirmed by removing the cause rather than by argument — the same probe, same
+binary, failed six times with another instance up and passed immediately once
+`lemalta status` reported `no FBNeo instances`. X window ids live in the
+wineserver (`status` shows `wineserver x1` shared), and a savestate load
+reinitialises video.
+
+''It cascades, which is the part that wastes an hour.'' A timed-out run leaves
+its instance running, and `--alongside` will not clear it — so the //next// run
+now has a co-tenant and fails too, and so does every retry after that. A batch
+loop of four probes failed all four this way. ''After any timeout, clear up
+before retrying:''
+
+```bash
+lemalta nuke --on :3          # narrow: the harness display, nothing else
+```
+
+`--on` also keeps the bash safety hook quiet, which asks on a bare `nuke`.
+
+''Telling it apart from your own bug'', which otherwise costs rebuild cycles —
+this was blamed on a panel change, then on another session's uncommitted C++,
+and was neither:
+
+|symptom |says |h
+|log stops ''exactly'' at the savestate line |not your Lua — it never ran |
+|`summary.txt`: `fbneo windows: 0` |the exe exited; it did not hang |
+|`wine.test.tail.txt` ends with `BadWindow` / `X_UnmapWindow` |this, specifically |
+|probes with ''no'' savestate still pass |the binary is fine |
+
+That last row is the cheap discriminator:
+`reference/phobos/scripts/probes/engine/verify_panel_axis.lua` takes no game state at all, so it
+runs when nothing else will. `--no-wait-window` does not help — the fault is in
+the emulator's own video teardown, not in the launcher waiting for a window.
+
+!!! Three flags that fail silently
+
+|flag |trap |h
+|`--target`, `--lua` |''top-level'', they precede the subcommand: `lemalta --target desktop test …` |
+|`--log` |does ''not'' tell the script where to write. The script writes to the name hardcoded in its own `Dev.begin{log=…}`; `--log` only names the file lemalta //polls// for the marker. Mismatch them and lemalta watches an empty file until timeout, collects evidence, and reports a hang — while the run succeeded and wrote elsewhere. ''A timeout with a zero-byte log is this, until proven otherwise.'' |
+|`status` |already exists (live FBNeo instances). It is not a free name. |
+
+No sleep-polling. Poll the condition, not a guessed `sleep N`.
+
+!!! `test` is headless. `launch` is visible and leaves no evidence.
+
+`lemalta test` runs the harness ''on display `:3`'' — that is the whole reason a
+probe run that way is invisible, and it is not a bug to work around. To //watch// a
+probe, use `launch`:
+
+```bash
+lemalta launch vsavj --alongside --lua scripts/probes/<subject>/<probe>.lua
+```
+
+''`launch` has no `--log`, `--marker` or `--timeout` — those are `test`-only.''
+Measured 2026-08-05: a probe run under `launch` wrote ''no log file anywhere in
+either repo''. Its output existed only in FBNeo's Lua console, and the console's
+''"Copy" button silently did nothing'', so it could not be retrieved at all.
+`lemalta screenshot --which {game,canvas,any}` cannot capture the console window
+either, and `launch` places the game on the ''FBNeo'' workspace //without
+switching to it//, so a root screenshot photographs whatever workspace you were
+already on.
+
+''Get it out with the console's "Save" button'' →
+fbneo-rr/lua_console.log, beside the emulator; the console prints the absolute
+path it wrote. Added 2026-08-05 in `imgui_luaconsole.cpp` for exactly this dead
+end, because a file cannot fail silently the way a clipboard can. Copy now reads
+the clipboard back and says so in the console when the write did not take —
+`ImGui::SetClipboardText` returns `void` and the Win32 default gives up quietly
+when `OpenClipboard()` is refused, which is reachable under Wine and is what
+"the button does nothing" looked like from outside. ''The root cause of the
+clipboard failure is still `[OPEN]`'' — the read-back is what will name it on the
+next run.
+
+The consequence is a wrong inference waiting to happen, and it was made here: an
+absent log plus an empty config/fbneo-active.lua-errors.log reads exactly like
+//"the script never ran"//, while the run was on screen the whole time. ''Never
+conclude "did not run" from a missing log under `launch`.'' It means only that
+nothing told it where to write.
+
+So: ''`launch` to see it, `test --alongside` to record it.'' If you need both,
+run it twice. Either way `--alongside`, always — a bare `launch` tears down every
+instance of this checkout on any display.
+
+---
+
+!! 2. Start every harness with `Dev.begin`
+
+`reference/phobos/scripts/dev/harness.lua`:
+
+```lua
+local run = Dev.begin{
+  log = "foo.log", marker = "FOO_DONE",
+  savestate = "morrigan",                      -- optional
+  require = { character = {[1] = "MO"}, in_match = true, inputs = true },
+}
+if not run then return end       -- aborted; SUMMARY + marker already written
+Dev.check(run, cond, "description")
+Dev.finish(run)
+```
+
+`require` turns a silent wrong-rig run into a parseable `SUMMARY:` line in
+seconds. Three runs once produced confident conclusions against a rig where the
+assumed character was never loaded and no input ever landed.
+
+`Dev.hold(run)` every tick if the run outlives a round — the game rewrites the
+speed and timer bytes on round start, so a long harness silently stops being
+pinned. ''`Dev.hold` cannot be called inside an observable rollout'' (§4): the
+Lua tier is forced to OBSERVER there and any mutation is refused. Hold outside.
+
+!!! Savestates resolve at call time, at any depth
+
+`Harness.STATE_ROOTS` is ''generated'' for depths 0..5, not enumerated, because
+three things decide which spelling works:
+
+* ''Load time'' cwd is the script's own directory; ''inside a callback'' cwd is the checkout root. Both families are probed.
+* ''Script depth.'' FBNeo chdir()s to the script's directory, so every `../` is really `../` × depth. Probes at `scripts/probes/<subject>/` sit two levels deeper than the old `scripts/` root.
+* Never cache a resolved path across a callback boundary. A path resolved in one context is not a fact about the other — that bug made reps 2..N of a sweep load nothing and measure the tail of rep 1 while reporting success.
+
+The app's savestate library is a ''last resort at every depth'', never
+interleaved: it is a separate system with a separate owner. Pinned by spec.
+
+`VSAV_SAVESTATE_DIR` is the absolute-path escape hatch and does reach the
+emulator through Wine.
+
+---
+
+!! 3. Sample on the TICK clock, not the frame clock
+
+VSAV computes logic on an internal frameskip cadence: at turbo 3 one tick in
+four is computed and ''never displayed''. Anything hooked to
+`emu.registerbefore` is structurally blind to those ticks — deterministically,
+on a schedule `reference/phobos/scripts/state/frameskip.lua` can predict.
+
+* `reference/phobos/scripts/core/frameskip-service.lua` publishes a per-TICK stream from an exec hook at the frameskip routine's return. `reference/phobos/scripts/dev/investigate.lua` defaults to it.
+* ''It registers its hook in its own `registerStart`'', which only runs during a full app boot. A lightweight harness must start it explicitly or the stream never fires and the run times out with no samples and no error.
+* `reference/phobos/scripts/dev/recorder.lua` is the per-tick recorder built on it. Measured: 60 steps at turbo captured ''80 ticks / 80'' (1.333 ticks per frame). The C++ timeline recorder, which samples per `RunFrame`, scores 64 for 85 in the same regime.
+
+''Beware which denominator a rate has.'' At turbo 3 the per-TICK skip rate is
+0.250 but a probe sampling once per DRAWN frame sees 0.333. Comparing one
+against the other sent a whole investigation hunting a decoding bug that did not
+exist.
+
+Deduplicate on `LOGICAL_FRAME_COUNTER` moving ''forward''. Never on
+`emu.framecount()`: at turbo one displayed frame legitimately computes two logic
+ticks and the second is real. The counter is a ''byte'' and wraps — a recording
+longer than ~4 s crosses it, and plain subtraction gives `-241` instead of `16`.
+
+!!! The one place the tick clock is the WRONG clock `[MEASURED 2026-08-15]`
+
+''The tick stream is an exec hook inside `MainGameLoop`, so it can only see
+what that loop runs.'' The cabinet's operator TEST MENU has its own loop at
+`0x00DFC8..0x011500`, and the moment the game enters it the stream stops firing
+— //and from outside that is indistinguishable from a hang//. Five runs of
+`reference/phobos/scripts/probes/engine/investigate_secret_test_reachable.lua` stopped logging on
+the first tick of a `Diagnostic` press and timed out, while the emulator stayed
+up with a byte-identical picture across four root screenshots 70 seconds apart.
+
+So: measuring anything that leaves the game loop — a service menu, a boot, an
+attract-mode transition — needs `emu.registerafter`, which fires per ''displayed
+frame'' and survives the transition. That is not a licence to use the frame clock
+for game logic; the rule above still holds for everything a match does. It is
+the exception, and it is worth knowing before spending five runs on it.
+
+---
+
+!!! Macros are frame-keyed, and inputs cannot be per-tick `[MEASURED 2026-08-03]`
+
+Same trap, one layer down, and it decides what a scenario can promise.
+
+Macro rows are indexed by the ''emulated frame'' (`pos = frame - s_baseFrame`,
+`MacroUpdate`) and inputs are staged into the input ring per frame
+(`injectRow(frame + i, ...)`). Above `game_speed` 0 a frame computes one or two
+logic ticks, so ''the same rows replayed at a different speed land on different
+game time'' — a reversal recorded on the tick after wakeup arrives early or
+late.
+
+''Keying the playhead to ticks does not fix it.'' A frame that computes two
+ticks stages exactly ONE input block, so both ticks receive the same input
+whatever the playhead counts. Tick-keying corrects the duration while dropping
+or repeating rows; it cannot make replay tick-exact. True per-tick input needs
+the game's own input read hooked per tick — `memory.hookexec` exists now, but
+that is a different mechanism from the macro system.
+
+So a take only reproduces at ''the speed it was recorded at''. That is now
+enforced rather than assumed: macro file v5 stores a timing key, and
+
+```lua
+macro.timing_mismatch()          -- true when the machine is in another regime
+require('scripts.state.macro-timing').mismatch()   -- ...and why, in words
+```
+
+Key 0 means "the take said nothing" — every macro from before v5 — and cannot
+disagree with anything. `reference/phobos/scripts/state/macro-timing.lua` encodes `game_speed + 1`
+because ''0 is reserved and speed 0 is the harness default''; encoding it
+directly would make every macro recorded at normal speed look unkeyed and the
+check would never fire.
+
+Related, and wrong in the UI until now: a macro row's `drawn` flag is the
+''host's'' `bDraw`, not the game's frameskip. Two different mechanisms that do
+not have to agree.
+
+!!! Scenarios: open regions and the verdict `[MEASURED 2026-08-03]`
+
+A macro used to answer for every frame it covered, so "wake up and try your
+reversal" could not be expressed — the reversal was part of the recording.
+`MacroRow::open` marks a row the macro deliberately does not answer for, per
+player:
+
+```lua
+local n = macro.set_open(from, to, player, true)   -- 0-based, inclusive, clamped
+assert(n > 0, "the range meant nothing")           -- 0 back is a CALLER bug
+```
+
+Live input flows there with no extra machinery: `injectRow` builds the control
+block from the live inputs and skips open players, which is the same seam an
+unclaimed player already used. ''Rows keep the inputs they recorded'' — open
+means "do not inject", not "erase" — because that recording is what a verdict is
+measured against.
+
+`reference/phobos/scripts/state/verdict.lua` does the comparison, ''in ticks'', and refuses twice:
+no actionable figure from the model → no verdict (a "0 ticks early" against an
+unknown boundary reads as a pass), and nothing pressed is its own outcome rather
+than infinitely late. `first_press` is an ''edge'', so a button held from before
+the window does not score a perfect reversal.
+
+''Two traps that bite when writing a test for this:''
+
+* ''You cannot demand the replay match AFTER an open region.'' Once the recorded input stops happening the character does something different and the consequences keep running. The right controls are //before// the region (identical) and //re-closing it// (reproduces the original replay exactly) — the second is what rules out "the runs differed because runs differ".
+* ''Staging stops at the first open row'' (`FEED_AHEAD`). `injectRow` encodes the live block as it is //now//, so staging an open row twelve frames ahead would freeze the human's input to what they held twelve frames earlier. Run-ahead mispredicting across an open region is correct behaviour.
+
+→ `reference/phobos/scripts/probes/macro/verify_macro_open_regions.lua`
+
+!!! A policy filling an open row must aim ONE ROW AHEAD `[MEASURED 2026-08-03]`
+
+`reference/phobos/scripts/state/fill-policy.lua` supplies input where a macro declines — live
+(decline), neutral (hold nothing), a second take, or a dummy that tech-rolls.
+All of them hit the same trap:
+
+''Filling at `macro.playhead()` presses everything exactly one frame late.''
+Two offsets compose, both pointing the same way:
+
+* `macro.playhead()` is the row the ''last'' frame applied, so a script reading it is already one behind.
+* a `joypad.set` does ''not'' affect the frame it is written in — `lua_joypads[]` is drained at the top of the //next// frame, before that frame's block is encoded. True for both `registerbefore` and the `frameadvance` coroutine style.
+
+So a policy aims at `playhead + 1`: the row its input will actually reach.
+
+''Three steps to find it, because the first two can't tell "not arriving" from
+"arriving wrong":''
+
+|step |result |h
+|scan the offset against a shifted baseline |no shift fits — ''wrong measurement'': a one-frame-late //press// does not produce a shifted //trace// |
+|issue the same presses by hand |reproduced the baseline exactly → the input path works, the fault is yours |
+|log step number against `playhead` |raw pressed on steps 10–24, the policy filled on 11–25 |
+
+''And the dummy is NOT a wrapper around `reference/phobos/scripts/trainers/rolling.lua`.'' That
+trainer writes `ROLL_DIRECTION` in RAM and never presses anything, so wrapping
+it would bypass the input region entirely — the region would look filled while
+no input ever went through it.
+
+''Two ways a check here passes while proving nothing'', both hit before they
+were fixed: a "policy" that presses exactly what the recording pressed (of
+course it matches), and comparing two difference //counts// against a common
+baseline — both saturate, because once the character does something else every
+later frame differs whatever that something was. Compare the two runs ''head to
+head''.
+
+→ `reference/phobos/scripts/probes/macro/verify_fill_policies.lua`
+
+!!! The live coach, and which clock to compute the model on
+
+`reference/phobos/scripts/state/wakeup-coach.lua` is the trainer loop: watch a knockdown, take
+the model's actionable tick, take the first press, print the verdict. It needs
+no macro and no recording — ordinary play. Attached in `register-start`; the
+strip renders the result where the countdown was.
+
+''Arm on `MOVE_SUBSTATE` 10 only, not 4.'' Sub-state 4 is the knockdown
+//reaction// and spans the airborne launch and bounce; the model's figure there
+covers flight time that does not decrement one per tick, so `now + remaining` is
+not constant across it. Pinning the boundary during 4 fixed it ~50 ticks early
+and reported a press that was ''one tick early'' as ''52 ticks late''.
+
+''`drift` is why that was found.'' The coach pins the actionable tick when first
+known and counts how often the model later implies a different one. That counter
+has no effect on the verdict; it exists to make a disagreement loud, and it
+earned itself immediately (42 on one knockdown).
+
+''RESOLVED — compute the model at the service hook, never at the frame
+boundary.'' `[MEASURED 2026-08-03]`
+
+This was open at "two samplers, two answers": a probe stepping with
+`emu.frameadvance()` saw the get-up countdown move `26, 24, 22, 20, 20, 18`
+(drift 12) while the frameskip service saw it exact. Three candidates were
+listed — a frameadvance not being one tick, the two sampling at different points
+inside a tick, or the model being inconsistent. ''All three were wrong about
+where the fault lay'', and the measurements that settled it are worth keeping:
+
+|checked |result |h
+|is a frameadvance one logic tick? |''yes'' — 205 of 205 at speed 0 |
+|does the service fire once per tick? |''yes'' — 206 seen once, 0 twice |
+|is the model inconsistent? |''no'' |
+
+That third row had been //assumed//, not measured — inherited from the docs and
+from an earlier probe coming out exact, which is consistent with per-tick firing
+but does not establish it. Worth measuring because it is load-bearing: the live
+coach steps off this service.
+
+So neither clock is wrong. What differs is ''where in the tick the projection is
+computed''. The service hooks `0x008E26`, post-dispatch, after the tick's logic
+has run; a coroutine resumes at the frame boundary, where the animation cursor
+the model reads has not been updated yet.
+
+''One line took drift from 12 to 0'' — publish from a frameskip-service
+subscription instead of calling `Feed.publish()` inline in a frameadvance loop.
+The verdict moved with it: a press at countdown 3 read "1 tick early" before and
+"3 ticks early" after, which is correct.
+
+''The rule:'' //computing// the model must happen at the service hook. //Reading// a
+publication elsewhere is fine — a boundary read is exactly one tick staler than a
+counter read beside it, a ''constant'' `+1` on 25 of 25 ticks. Constant means
+both samplers see one countdown and merely label it differently; a spread would
+have meant the model moves under one of them, and that distinction is the check.
+
+The live coach and the strip both compute at the service, which is why the
+on-screen countdown was never affected.
+
+→ `reference/phobos/scripts/probes/engine/verify_tick_sampling.lua`
+
+
+!!! `gui.savescreenshot()` is a STUB `[ROM-free, read the source 2026-08-03]`
+
+```c
+static int gui_savescreenshot(lua_State *L) {
+	//HK_screenShot(0);
+	return 1;
+}
+```
+
+Body commented out, returns 1 unconditionally. A probe that "took a screenshot
+and passed" is passing on nothing. `gui.gdscreenshot()` does return real pixels,
+but it captures the game framebuffer — ''not'' the hires `overlay` layer, so it
+cannot see anything drawn by `gui.hires*`.
+
+''Not from Lua — but `lemalta screenshot` CAN see it.'' It grabs the X11 window,
+which is the composited result, overlay included. Two things make that usable:
+
+```bash
+lemalta --target headless screenshot out.png    # --target is TOP-LEVEL, and
+                                                # defaults to desktop (:1)
+```
+
+and the state has to be ''held'', because a knockdown lasts 48 ticks — under a
+second, with nothing to aim at. `reference/phobos/scripts/probes/engine/playground_hold_knockdown.lua`
+pins it: snapshot the downed frame, then reload it every frame, so the machine
+never advances while frames keep being drawn. ''Emit the marker LAST'' — `lemalta
+test` tears the run down the moment it sees one, so a marker before the hold
+kills the emulator with nothing photographed. The capture comes from `--setup`,
+which runs after the harness is up and before polling.
+
+''This is worth doing, not just worth having.'' Photographing the strip found
+two bugs that every numeric check passed: the label ran 32px off the right edge
+(the hires font is ~11px/char and the surface was 131px wide — it is 515px on
+another run of the same harness, so nothing about it can be assumed), and it
+overlapped the bar it labelled.
+
+The pure/impure split is still what makes the rest checkable —
+`phase-strip.lua` puts every decision in `layout()` returning rectangles and
+leaves `draw()` as scaling plus `gui.*` calls. It caught an axis sized to the
+actionable tick exactly, which puts the marker at `N/N = 1.0`, flush with the
+right edge, invisible. Ticks `0..N` is `N+1` ticks of time.
+
+''And call the drawing half at least once offline.'' `LINE_H` used before its
+`local` resolved to a nil global and threw inside `draw_one`; `luac -p` is
+silent about that, and the only live symptom is a run that never reaches its
+marker. One `pcall` with a stubbed `gui` reports it in a second — 280 seconds
+was the alternative.
+
+!!! Looking at a knockdown in detail `[MEASURED 2026-08-03]`
+
+```bash
+VSAV_ROLL_CHAR=morrigan lemalta test --alongside \
+  --lua scripts/probes/wakeup/record_wakeup_detail.lua \
+  --log wakeup_detail-morrigan-roll.log --marker DETAIL_DONE --timeout 250
+
+python3 tools/timeline.py scripts/probes/wakeup/wakeup_detail-morrigan-roll.ndjson
+python3 tools/timeline.py <the .ndjson> --html docs/wakeup-timeline.html
+python3 tools/timeline.py <the .ndjson> --check "0 -> 4x1 -> 6x24 -> 2x21 -> 0"
+```
+
+`Observers.WAKEUP_FULL` records every column the map names — the countdowns on
+the ROM's decrement ladder, the real Status 2, the +0x023 cue, X velocity, and
+the game's own input words. ''`WAKEUP` is frozen'' and a spec fails if anyone
+widens it: eleven probes pass it and several have numbers pinned to live
+measurements.
+
+''`--check` is what makes the picture trustworthy.'' It derives the downed
+`LANDED_STATE` run-lengths and asserts them against the table in
+`reference/phobos/docs/wakeup-decoded.md`, which was measured by a //different// probe. A view that
+cannot be checked against an independent measurement is the "accurate but I
+can't trust it" problem in a nicer font. It has already earned itself: it caught
+that the cast-wide table omits the trailing tick its own per-phase section
+records.
+
+''Two ways to write a check here that encodes the wrong claim'', both hit:
+
+* //"every new column must move."// `+0x022` is an X displacement present only in some move code, and `+0x023` is the exit condition only for the phases that watch it — it moves for Morrigan (timer kind) and holds still for Zabel (animation kind, exits on `ANIM_NEW_FLAG`). Demanding a specific byte move is a claim about the character; what proves the READ is that ''two of the four bytes in the `0x020..0x023` longword move''.
+* //"a constant column is a wrong offset."// Often it is. Report the held VALUE too — a frozen `0` and a frozen `0x40` say different things.
+
+!!! Every savestate is `P1 = the character, P2 = Morrigan` `[MEASURED 2026-08-03]`
+
+Not a mirror match. `reference/phobos/scripts/probes/css/css_make_savestate.lua` picks Morrigan
+for P2 deliberately — it is where the P2 cursor already sits, so it costs zero
+taps per round — and the filename only names the P1 side.
+
+''The trap:'' studying the P2 side of `vsavj_p1_zabel.fs` records //Morrigan//,
+while the log, the artifact name and `Dev.begin`'s filename-derived precondition
+all say Zabel. Every number taken from it would be wrong and plausible.
+
+`VSAV_DOWNED=p1|p2` (`Scenario.sides()`) switches which side the wakeup probes
+put on the floor, and `record_wakeup_detail.lua` ''refuses'' `p2` unless the two
+char ids match — so it works on the Morrigan state and stops on the other
+fourteen. Studying another character on the P2 side needs a `vsavj_p2_<char>`
+set, which does not exist; the generator is symmetric
+(`CharSelect.request(p1_id, p2_id)`), so making one is emulator time, not design.
+
+''Default `p1`, unchanged.'' Probes have numbers pinned to live measurements, and
+moving what they record by default would move those numbers — after which the
+specs get "fixed" to agree and the measurement becomes a tautology.
+
+!! 4. `spec.rollout` samples per FRAME unless you ask otherwise
+
+`spec.rollout{watch=…}` fires `collect` once per ''step'', i.e. once per
+emulated frame. Since a frame computes one to two logic ticks, a plain rollout
+''cannot see'' a tick that was computed and never drawn.
+
+This is not hypothetical: `verify_roll_timeline.lua` measured the same 24-tick
+roll slide as ''23 in one run and 24 in another'', purely from where the frame
+boundaries fell.
+
+`spec.rollout{hooks = true}` makes the rollout observable — Lua hooks fire
+during it, so the per-tick stream works inside one and a capture becomes atomic
+(saved, stepped, restored). Measured: ''26 hook firings over a 20-step
+rollout'', i.e. more samples than there were frames.
+
+> ''State, 2026-08-02:'' ''merged to fbneo-rr `master`'' (`550c0ac41`, via
+> `83d3453d4`) and pushed. It spent part of a day on branch
+> `observable-rollouts`, so a checkout or a build older than that push will not
+> have it — `lemalta build` (~16s with ccache) if `spec.rollout{hooks = true}`
+> silently samples per frame.
+
+Two things ship with it and matter:
+
+* `emu.in_rollout()` — without it, a script counting hook firings across a run containing rollouts silently includes them.
+* The Lua tier is forced to ''OBSERVER'' for the rollout's duration, so a mutating call is refused by name rather than quietly undone by the restore.
+
+!!! Three ways `inputs =` silently does not control the rollout `[source, fbneo-rr @ 2026-08-06]`
+
+A rollout is only bit-exact if the whole plan actually reaches the machine.
+Three things in the C++ break that while leaving a run that completes and
+reports numbers. All three were read out of the source, not measured — the
+citations are the check.
+
+* ''A plan shorter than `steps` leaves the tail UNCONTROLLED, not neutral.'' `lua_spec.cpp`'s `stageCb` is `if ((size_t)step < c->rows.size()) MacroInjectRow(…)` — past the end of `inputs` nothing is staged, so ''live input applies'' for the rest of the rollout. Always pass exactly `steps` rows.
+* ''An OPEN row is skipped per player at inject time.'' `injectRow` (`macro_data.cpp`): "an OPEN row is the same decision made per row: the macro declines to answer here, so whatever is live flows through." A take recorded with an open region — the normal shape for a scenario — replayed through a rollout takes live input across it.
+* ''A player the macro does not claim is not injected at all.'' `injectRow` again: `if (!s_drives[p]) continue;`. `macro.drives(p)` defaults true but is ''set from what a recording actually touched'' (`macro_data.cpp:498`), so after a P1-only take a plan pressing P2 presses //nothing// — and the run reports "no divergence", a real-sounding and completely wrong finding. Gate on `macro.drives(p)` before believing an "it made no difference" result.
+
+`reference/phobos/scripts/state/macro-oracle.lua` handles the first two (pads to the budget,
+closes open rows and counts them) and cannot see the third; its probe
+`reference/phobos/scripts/probes/macro/verify_macro_oracle.lua` gates on it.
+
+`spec.rollout` also truncates `inputs` at `steps` silently
+(`for (i = 1; i <= n && i <= steps; i++)`), so handing it a whole 900-row take
+works, discards the tail, and leaves no record that it did.
+
+---
+
+!! 5. Hook rates are an emulator property, and it has flipped TWICE
+
+''Current state (measured 2026-07-31 against fbneo-rr `43a942246`): every exec
+hook fires `1.000×` per logical tick.'' Do not dedupe against run-ahead.
+
+The history is the lesson, because this repo has been wrong in //both//
+directions and committed each as fact:
+
+# ''Wrong once.'' The frameskip hook sits on `0x008E6A`, a bare shared `rts` with four converging paths — which looks exactly like the cause of a measured ~2× rate. It is not; `0x8E6A` fires 1.000/tick, and `reference/phobos/docs/game-loop.md` had already recorded that. The theory was written without reconciling against it.
+# ''Wrong twice.'' The real cause was run-ahead: `run.cpp` stepped each displayed frame twice and both steps reached Lua. True at the time, written into three files as a standing fact — and then ''fixed in the emulator'' (`74377fd75` gates every Lua hook on `!SpecIsResim()`). The workaround outlived the bug, and a dedupe keyed on `emu.framecount()` was left silently dropping a real tick (0.909/tick at turbo). `nVidRunahead` is ''2'', not the `1` those files claimed.
+
+The airtight test is one line: hook `0x008E10`, the `addq.b #1, 0x81(a5)` that
+increments the counter, and compare hits to the counter's own delta.
+`reference/phobos/scripts/probes/engine/investigate_exec_hook_rate.lua` does it at three game
+speeds, two addresses, both hook APIs.
+
+''A 1.000 rate does not by itself mean the gate works.'' "Run-ahead absent" and
+"run-ahead gated" produce the identical number, and an earlier probe asserted
+the former from exactly this reading. Separating them needs
+`emu.resim_steps()` to have //moved// while `emu.is_resim()` never read true
+inside a hook — `reference/phobos/scripts/probes/engine/investigate_runahead_engaged.lua`
+measures both (+458 resim steps over 240 frames, 0 in-hook observations).
+
+Practical rules:
+
+* ''Re-measure before trusting any of this.'' It has changed under this repo twice, from another repo, mid-session.
+* Verify at game speed 0 ''and'' a turbo setting. Speed 0 reads a clean 1.003 whether or not turbo ticks are being dropped — the regime harnesses pin by default is the one regime that cannot expose the bug.
+* A hook used as "did this EVER fire" was always safe: zero stays zero.
+
+---
+
+!! 6. Loading the training stack from a harness
+
+`reference/phobos/scripts/vsav_training_master_script.lua` is an ''entry point, not a library''.
+Three things bite, and all three present identically as a silent hang:
+
+# `require` ''never returns'' — it ends in `while true do … end`. Require `scripts.app` instead, which does the same wiring and returns; call `app.run()` last, or `app.step()` to drive frames yourself.
+# The stack reads assets ''relative to cwd'', and FBNeo chdir()s to the script's own directory. legacy/vsavscriptv2.lua does `gd.createFromPng("images/1_dir.png")`, which resolves only from `scripts/`. ''This is why the five `playground_*.lua`, `alloc_profile_run.lua`, `hitbox_sync_run.lua` and `hitbox_fingerprint.lua` stayed at `scripts/` root when every other probe moved into `scripts/probes/<subject>/`.''
+# Loading ''yields'', so it cannot be wrapped in `pcall` — "attempt to yield across C-call boundary", before the stack ever loads.
+
+`emu.registerbefore/after` ''replace rather than chain''. Registering after the
+app loads silently drops the app's own hooks; intercept the registration
+function before requiring the app instead.
+
+The stack's controller also overwrites `joypad.set` later in the frame, so a
+probe that loads the stack ''cannot drive input''. Patching global `joypad.set`
+to merge inputs breaks startup outright. Drive input in a harness that does not
+load the stack, and hand state over via a savestate.
+
+---
+
+!! 7. API gotchas that fail silently
+
+|call |trap |h
+|`memory.getregister` |wants a CPU-qualified name: `"m68000.d0"`, not `"d0"`. Bare names return nil, so a hook looks like it captured no CPU state rather than like the question was malformed. |
+|`imgui.TextColored` |takes ''0-255'' components in this binding, not ImGui's native floats. Floats render near-black. |
+|`imgui.Checkbox` |returns ''(changed, new_value)''. Keeping the first return makes every toggle snap back the next frame. |
+|`pcall(savestate.load, p)` |pcall's first return is "did it raise", not "did it work". `savestate.load` returns `(false, err)` without raising. Reading the pcall status treats every failed load as success — how a sweep produced a full table of advantage numbers for a character that was never loaded. Use `Dev.load_state`. |
+|`quark.gameplayhash()` vs `savestate.hash()` |the latter covers sound state, which diverges across re-simulation //by design//. Verifying replay identity with it makes a correct replay look broken. |
+|`joypad.set({})` ''from inside the tick-stream callback'' |`[MEASURED 2026-08-15]` a probe calling it on every tick it wanted no button ran 10-12 ticks and then stopped being called at all — four runs, with/without breakpoints, with/without a savestate, `wall=1s`, nothing in config/fbneo-active.lua-errors.log, window still mapped, lemalta timing out. Skipping the call when the set was empty ran the whole window. ''The general form of that claim is FALSE and was briefly written here as fact:'' `bp_prove_move.lua` called `joypad.set({})` for ''900 frames'' and completed (2301 hook hits) — but it drives from a bare `emu.frameadvance()` loop, not a registered callback. `investigate_0182b4_ever_fires.lua` calls it from the same tick stream as the failing probe and survives 600 ticks, holding a ''non-empty'' set every tick. So the discriminator in the data is empty-set-inside-the-stream-callback, on one probe, and ''the mechanism is `[OPEN]`''. Cheap and safe either way: `if next(set) ~= nil then joypad.set(set) end`, or press through `Investigate.run`'s `run.press`. |
+|`joypad.set{["Reset"]=true}` |a soft reset ''ends the run'': the registered callback fires ~11 more frames and then stops firing. `[MEASURED 2026-08-15]` A boot cannot be driven from inside a running script — starting the machine with a switch held is a launch-time question. |
+
+!!! Stubbing in specs
+
+Stub `memory` ''per test, not at require time''. Every spec is required before
+any test body runs, so a require-time assignment is clobbered by whichever spec
+loads last — and clobbers others in turn. This broke twice.
+
+''Restore before asserting.'' The assert helpers raise, so a stub installed
+before an assertion is never restored when that assertion fails, and it leaks
+into every spec that runs afterwards. Writing two harness tests the wrong way
+round turned 2 real failures into ''20'', across three unrelated files. The
+count was honest; the list was not.

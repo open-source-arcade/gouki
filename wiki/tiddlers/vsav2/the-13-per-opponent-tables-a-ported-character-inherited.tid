@@ -1,0 +1,51 @@
+title: The 13 Per-Opponent Tables a Ported Character Inherited — Throw Holds, Offsets and the VS Screen, Fixed From vs2
+tags: VSAV2 VSAV CPS2 finding ROM port vsavjx donovan pyron huitzil
+type: text/vnd.tiddlywiki
+created: 20261004230000000
+modified: 20261004230000000
+
+''What this settles.'' The 13 "PC-relative per-char tables" the build had flagged on every run since the audit was written (`python3 tools/id_table_audit.py --pcrel`): what they are, what each moved character was getting wrong, and what was done. 12 are fixed from vs2's own values; 1 stays <<ev OPEN>> for Donovan only.
+
+!! What these tables are
+
+<<ev ROM>> ''Most are indexed by the OPPONENT's character id, inside another character's code.'' For example `0x02E970`, read at `0x02E942` — just past Bulleta's special-move handlers (`0x02E02A`–`0x02E1A6`), so by position her code — via `moveaw (50,a6),a4 ; moveb (0x382,a4),d0` (the opponent's id), holds an (x, y) pair per opponent: where Bulleta holds ''that'' opponent during a throw. Each table lives in one stock character's code and says something about every possible opponent.
+
+''Why the moved characters got the wrong value.'' A moved character sits in a vanilla variant slot, base + `0x10` (Donovan `0x13` over Victor `0x03`, Pyron `0x15` over Morrigan `0x05`, Huitzil `0x18` over Bishamon `0x08`). These tables photocopy the base character's entry into the variant slot, so Bulleta held Huitzil at Bishamon's offsets `(0x0019, 0x0014)` instead of his own `(0x0013, 0x000D)`. The mirror that carries a moved character's own code cannot fix this: the table belongs to the ''other'' character's code. Background on the slot scheme: [[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]].
+
+!! How each was decided — vs2 is the oracle
+
+<<ev ROM>> For each vsavj table, the same code was found in vs2 by matching the instructions leading into the table read, and the table address was decoded from each game's own instruction (`pc`-relative brief-format displacement). ''A match was accepted only when all 15 characters both games share have identical entries'' — 12 tables agree 15/15; the jump table `0x02B650` agrees 14/15 (Jedah's entry is a code offset, which differs by layout). Then the moved character's correct value is vs2's entry for its vs2 id (Huitzil `0x10`, Pyron `0x11`, Donovan `0x13`).
+
+|!vsavj table |!read at |!vs2 twin (read at) |!what it holds |!result |
+| `0x02E970` | `0x02E942` | `0x02E226` | Bulleta throw: per-opponent hold offset (x, y) | patched |
+| `0x0331EA` | `0x0331BC` | `0x0331DA` | per-opponent Y offset written to `+0x360` | patched |
+| `0x0402BA` | `0x040282` | `0x041472` | per-opponent (x, y) | patched |
+| `0x04247A` | `0x042422` | `0x043636` | per-opponent (x, y) | patched |
+| `0x055344` | `0x055300` | `0x05D56C` | per-opponent (x, y), read via `a3` | patched |
+| `0x05868A` | `0x05866C` | `0x060948` | per-opponent word | patched |
+| `0x058700` | `0x0586D6` | `0x0609B2` | per-opponent (x, y) | patched |
+| `0x058AD8` | `0x058A62` | `0x060D3E` | per-opponent (x, y) | patched |
+| `0x0599CC` | `0x059990` | `0x061D22` | per-opponent (x, y), read via `a3` | patched |
+| `0x05B01E` | `0x05AFBA` | `0x06335A` | per-opponent (x, y) | patched |
+| `0x05F200` | `0x05F1A0` | `0x06B1FA` | VS screen: per-character portrait position (x, y) | patched |
+| `0x06D7CA` | `0x06D766` | `0x07A03A` | per-opponent 4-word record | patched |
+| `0x02B650` | `0x02B648` | `0x02ADBC` | ''jump table'' of per-opponent special cases | Pyron, Huitzil: correct as inherited · Donovan: <<ev OPEN>> |
+
+''Patched'' means: every word where vs2's donor value differs is written into the moved character's slot entry, as a word-granular `target_patches` entry in that character's config under `hacks/vsavjx/ports/` (69 words in total: Donovan 23, Pyron 22, Huitzil 24). Each entry's `why` names the table, the vs2 twin and the value's source.
+
+!! The one left open — Donovan in `0x02B650`
+
+<<ev ROM>> `0x02B650` is a jump table, not data: most opponents hit offset `0x0040`, which is an `rts` (nothing happens); Demitri, Q-Bee and Jedah get their own code. In vs2, Pyron and Huitzil also get `0x0040` — so their inherited default is ''correct'', recorded as `inherit_ok` in their configs. ''Donovan does not'': vs2 sends him to offset `0x017A`, a branch that loads a palette into palette RAM (`lea 0x90C000,a1` at `0x02AF54`). vsavj has no such branch, so the fix is new code, not a copied value.
+
+<<ev OPEN>> Which move or situation runs this routine has not been identified, so the visible effect for Donovan is unknown. It is the one remaining line of `--pcrel`'s advisory.
+
+!! Verification
+
+* <<ev MEASURED>> The composed build (any `--port` order) decrypts to a program in which all 71 target-patch words (these 69 + Huitzil's 2 earlier ones) hold their new values and every stock character's entry in the patched tables is unchanged (`mbdcps2 -d` on the built zip, compared word by word).
+* The audit now reads the ports' `target_patches` and `inherit_ok` (`{"table", "slot", "why"}`): `--pcrel` shows each moved slot as `P` (patched), `ok` (reviewed) or its id (still inherits, unresolved). Made to fail once each: removing Pyron's `0x05F200` patch brings that table back as a candidate; removing Pyron's `0x02B650` review brings slot `0x15` back.
+* <<ev OPEN>> Not yet checked in a running game: the patched values are vs2's, which is the reference, but no throw or VS screen has been looked at on the new build.
+
+!! See also
+
+* [[How the Pieces Fit — the VSAV ROM, nbneo-rr, phobos and gouki (and Where gouki Mixes Four Jobs)]] — where `hacks/vsavjx/` sits.
+* [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]] — the same "ask vs2" method.

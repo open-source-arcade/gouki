@@ -1,0 +1,19 @@
+title: Darkstalkers: Night Warriors
+tags: VSAVwiki Games game sibling dual-rom VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Darkstalkers 1 · CPS2 · 1994 · portrait + character ROMs</em></p>
+<p class="lead">The original. PalMod splits it into a <b>portrait ROM (04)</b> and a <b>character ROM (09)</b>, selected by a <code>VNWLoadingKey</code>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>ROM</th><th>Role</th><th>Buttons</th><th class="m">Palettes</th><th class="m">Lowest</th></tr></thead>
+      <tbody>
+      <tr><td class="m">vamj.04</td><td>Portraits (UNITS_04)</td><td class="m">DEF_NOBUTTONS</td><td class="m">61</td><td class="m">0x47ae8</td></tr>
+      <tr><td class="m">vamj.09</td><td>Characters (UNITS_09)</td><td class="m">DEF_BUTTONLABEL_2</td><td class="m">120</td><td class="m">0x1182a</td></tr>
+      </tbody>
+    </table></div>
+    <h2>Boss Hack detection</h2>
+    <p>Some Japan 940705 sets reuse filenames with mismatched CRCs. PalMod disambiguates by fingerprinting the first bytes of the ROM against <code>VHHackROMHeader_04</code> / <code>VHHackROMHeader_09</code> byte tables (see [[sCRC32ValueSet]] → <code>ROMRevisionLookupData</code>). Steam merges 04+09 (<b>181</b> palettes) and shifts the portrait units back by <code>0x27DB46</code> (JP) / <code>0x27db8c</code> (US) — see [[ROM Offset Rebasing]].</p>

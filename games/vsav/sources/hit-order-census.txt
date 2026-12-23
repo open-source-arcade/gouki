@@ -1,0 +1,1888 @@
+ho| leg hit contact_tick=8 press_from=-6 P1_free_write=19 P2_free_write=25 ticks=60
+ho| hit t=-6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-6 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-6 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-6 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=-6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-6 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=-6 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-6 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=-5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-5 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-5 WRITE P1 +0x126 press pc=0221B4 0100
+ho| hit t=-5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-5 WRITE P1 state +0x04..07 pc=0274CE 02000A00
+ho| hit t=-5 WRITE P1 +0x167 pc=0274EC 00
+ho| hit t=-5 WRITE P1 +0x168 pc=0274F0 00
+ho| hit t=-5 WRITE P1 state +0x04..07@+7 pc=038952 02
+ho| hit t=-5 WRITE P1 +0x167 pc=027EA2 0A
+ho| hit t=-5 WRITE P1 +0x168 pc=027EB2 0C
+ho| hit t=-5 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-5 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-5 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-5 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-5 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=-4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-4 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=-4 WRITE P1 +0x167 pc=0224DA 09
+ho| hit t=-4 WRITE P1 +0x168 pc=0224E4 0B
+ho| hit t=-4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-4 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=-4 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-4 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-4 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-4 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=-3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-3 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=-3 WRITE P1 +0x167 pc=0224DA 08
+ho| hit t=-3 WRITE P1 +0x168 pc=0224E4 0A
+ho| hit t=-3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-3 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=-3 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-3 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-3 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-3 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=-2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-2 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-2 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-2 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=-2 WRITE P1 +0x167 pc=0224DA 07
+ho| hit t=-2 WRITE P1 +0x168 pc=0224E4 09
+ho| hit t=-2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-2 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=-2 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-2 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=-1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=-1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=-1 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=-1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=-1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=-1 WRITE P1 +0x167 pc=0224DA 06
+ho| hit t=-1 WRITE P1 +0x168 pc=0224E4 08
+ho| hit t=-1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=-1 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=-1 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=-1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=-1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=-1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=-1 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=-1 EXEC - collision (step 12) pc=017F0C
+ho| hit t=-1 EXEC P2 AABB overlap primitive pc=019172 x3
+ho| hit t=-1 WRITE P1 +0x169 pc=018262 0E
+ho| hit t=-1 WRITE P2 +0x59 strength pc=01897A 00
+ho| hit t=-1 EXEC P2 hit/block registration (+0x04 = 0x02020000) pc=0182D8
+ho| hit t=-1 WRITE P2 state +0x04..07 pc=0182D8 02020000
+ho| hit t=-1 EXEC P2 not-guarded branch (+0x144 += 1) pc=01841C
+ho| hit t=-1 WRITE P2 +0x144 hit count pc=01841C 01
+ho| hit t=-1 WRITE P2 +0x54 hit type pc=01868C 00
+ho| hit t=-1 WRITE P1 +0x5C hitstop pc=0188FE 0B
+ho| hit t=-1 WRITE P2 +0x5C hitstop pc=018902 0B
+ho| hit t=-1 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=-1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+0 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+0 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+0 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+0 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+0 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+0 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+0 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+0 WRITE P2 state +0x04..07@+7 pc=0237FE 02
+ho| hit t=+0 WRITE P2 +0x164 pushback pc=026EDE 0000
+ho| hit t=+0 WRITE P2 +0x158 GC window pc=026EFA 00
+ho| hit t=+0 WRITE P2 +0x1AB push-block pc=026EFE 00
+ho| hit t=+0 EXEC P2 reaction pick: cmpi.b #$FF,+0x54 pc=02383C
+ho| hit t=+0 WRITE P2 +0x140 reaction pc=0238FC 00
+ho| hit t=+0 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+0 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+0 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+0 WRITE P1 +0x169 pc=022506 0D
+ho| hit t=+0 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+0 WRITE P1 +0x5C hitstop pc=022558 0A
+ho| hit t=+0 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+0 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+0 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+1 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+1 WRITE P1 +0x169 pc=022506 0C
+ho| hit t=+1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+1 WRITE P1 +0x5C hitstop pc=022558 09
+ho| hit t=+1 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+1 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+1 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+1 WRITE P2 +0x5C hitstop pc=024410 0A
+ho| hit t=+1 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+1 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+2 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+2 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+2 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+2 WRITE P2 +0x5C hitstop pc=024410 09
+ho| hit t=+2 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+2 WRITE P1 +0x169 pc=022506 0B
+ho| hit t=+2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+2 WRITE P1 +0x5C hitstop pc=022558 08
+ho| hit t=+2 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+2 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+3 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+3 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+3 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+3 WRITE P2 +0x5C hitstop pc=024410 08
+ho| hit t=+3 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+3 WRITE P1 +0x169 pc=022506 0A
+ho| hit t=+3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+3 WRITE P1 +0x5C hitstop pc=022558 07
+ho| hit t=+3 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+3 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+4 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+4 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+4 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+4 WRITE P2 +0x5C hitstop pc=024410 07
+ho| hit t=+4 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+4 WRITE P1 +0x169 pc=022506 09
+ho| hit t=+4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+4 WRITE P1 +0x5C hitstop pc=022558 06
+ho| hit t=+4 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+4 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+5 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+5 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+5 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+5 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+5 WRITE P2 +0x5C hitstop pc=024410 06
+ho| hit t=+5 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+5 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+5 WRITE P1 +0x169 pc=022506 08
+ho| hit t=+5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+5 WRITE P1 +0x5C hitstop pc=022558 05
+ho| hit t=+5 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+5 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+6 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+6 WRITE P1 +0x169 pc=022506 07
+ho| hit t=+6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+6 WRITE P1 +0x5C hitstop pc=022558 04
+ho| hit t=+6 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+6 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+6 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+6 WRITE P2 +0x5C hitstop pc=024410 05
+ho| hit t=+6 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+6 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+7 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+7 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+7 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+7 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+7 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+7 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+7 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+7 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+7 WRITE P2 +0x5C hitstop pc=024410 04
+ho| hit t=+7 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+7 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+7 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+7 WRITE P1 +0x169 pc=022506 06
+ho| hit t=+7 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+7 WRITE P1 +0x5C hitstop pc=022558 03
+ho| hit t=+7 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+7 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+7 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+8 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+8 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+8 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+8 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+8 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+8 WRITE P1 +0x169 pc=022506 05
+ho| hit t=+8 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+8 WRITE P1 +0x5C hitstop pc=022558 02
+ho| hit t=+8 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+8 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+8 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+8 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+8 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+8 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+8 WRITE P2 +0x5C hitstop pc=024410 03
+ho| hit t=+8 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+8 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+8 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+9 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+9 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+9 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+9 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+9 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+9 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+9 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+9 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+9 WRITE P2 +0x5C hitstop pc=024410 02
+ho| hit t=+9 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+9 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+9 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+9 WRITE P1 +0x169 pc=022506 04
+ho| hit t=+9 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+9 WRITE P1 +0x5C hitstop pc=022558 01
+ho| hit t=+9 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+9 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+9 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+10 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+10 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+10 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+10 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+10 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+10 WRITE P1 +0x169 pc=022506 03
+ho| hit t=+10 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+10 WRITE P1 +0x5C hitstop pc=022558 00
+ho| hit t=+10 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+10 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+10 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+10 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+10 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+10 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+10 WRITE P2 +0x5C hitstop pc=024410 01
+ho| hit t=+10 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+10 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+10 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+11 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+11 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+11 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+11 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+11 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+11 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+11 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+11 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| hit t=+11 WRITE P2 +0x5C hitstop pc=024410 00
+ho| hit t=+11 WRITE P2 state +0x04..07@+6 pc=024418 02
+ho| hit t=+11 WRITE P2 state +0x04..07@+7 pc=02441C 00
+ho| hit t=+11 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+11 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+11 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+11 WRITE P1 +0x167 pc=0224DA 05
+ho| hit t=+11 WRITE P1 +0x168 pc=0224E4 07
+ho| hit t=+11 WRITE P1 +0x169 pc=022506 02
+ho| hit t=+11 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+11 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+11 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+11 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+11 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+12 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+12 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+12 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+12 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+12 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+12 WRITE P1 +0x167 pc=0224DA 04
+ho| hit t=+12 WRITE P1 +0x168 pc=0224E4 06
+ho| hit t=+12 WRITE P1 +0x169 pc=022506 01
+ho| hit t=+12 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+12 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+12 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+12 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+12 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+12 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+12 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+12 WRITE P2 state +0x04..07@+7 pc=024850 02
+ho| hit t=+12 EXEC P2 pushback step pc=027DE4
+ho| hit t=+12 WRITE P2 +0x164 pushback pc=027E06 0001
+ho| hit t=+12 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+12 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+12 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+12 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+13 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+13 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+13 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+13 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+13 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+13 WRITE P1 +0x167 pc=0224DA 03
+ho| hit t=+13 WRITE P1 +0x168 pc=0224E4 05
+ho| hit t=+13 WRITE P1 +0x169 pc=022506 00
+ho| hit t=+13 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+13 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+13 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+13 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+13 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+13 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+13 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+13 EXEC P2 pushback step pc=027DE4
+ho| hit t=+13 WRITE P2 +0x164 pushback pc=027E06 0002
+ho| hit t=+13 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+13 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+13 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+13 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+14 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+14 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+14 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+14 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+14 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+14 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+14 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+14 EXEC P2 pushback step pc=027DE4
+ho| hit t=+14 WRITE P2 +0x164 pushback pc=027E06 0003
+ho| hit t=+14 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+14 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+14 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+14 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+14 WRITE P1 +0x167 pc=0224DA 02
+ho| hit t=+14 WRITE P1 +0x168 pc=0224E4 04
+ho| hit t=+14 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+14 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+14 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+14 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+14 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+15 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+15 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+15 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+15 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+15 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+15 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+15 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+15 EXEC P2 pushback step pc=027DE4
+ho| hit t=+15 WRITE P2 +0x164 pushback pc=027E06 0004
+ho| hit t=+15 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+15 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+15 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+15 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+15 WRITE P1 +0x167 pc=0224DA 01
+ho| hit t=+15 WRITE P1 +0x168 pc=0224E4 03
+ho| hit t=+15 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+15 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+15 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+15 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+15 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+16 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+16 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+16 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+16 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+16 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+16 WRITE P1 +0x167 pc=0224DA 00
+ho| hit t=+16 WRITE P1 +0x168 pc=0224E4 02
+ho| hit t=+16 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+16 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+16 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+16 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+16 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+16 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+16 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+16 EXEC P2 pushback step pc=027DE4
+ho| hit t=+16 WRITE P2 +0x164 pushback pc=027E06 0005
+ho| hit t=+16 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+16 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+16 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+16 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+17 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+17 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+17 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+17 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+17 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+17 WRITE P1 +0x168 pc=0224E4 01
+ho| hit t=+17 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+17 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+17 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+17 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+17 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+17 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+17 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+17 EXEC P2 pushback step pc=027DE4
+ho| hit t=+17 WRITE P2 +0x164 pushback pc=027E06 0006
+ho| hit t=+17 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+17 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+17 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+17 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+18 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+18 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+18 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+18 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+18 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+18 WRITE P1 +0x168 pc=0224E4 00
+ho| hit t=+18 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+18 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+18 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+18 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+18 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+18 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+18 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+18 EXEC P2 pushback step pc=027DE4
+ho| hit t=+18 WRITE P2 +0x164 pushback pc=027E06 0007
+ho| hit t=+18 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+18 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+18 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+18 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+19 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+19 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+19 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+19 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+19 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+19 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+19 EXEC P1 free write 0x02000000 pc=026D54
+ho| hit t=+19 WRITE P1 state +0x04..07 pc=026D54 02000000
+ho| hit t=+19 WRITE P1 +0x144 hit count pc=026E28 00
+ho| hit t=+19 WRITE P1 +0x158 GC window pc=026E58 00
+ho| hit t=+19 WRITE P1 +0x1AB push-block pc=026E5C 00
+ho| hit t=+19 WRITE P1 +0x169 pc=026E68 00
+ho| hit t=+19 WRITE P1 +0x140 reaction pc=026E9C 00
+ho| hit t=+19 WRITE P1 +0x164 pushback pc=026EDE 0000
+ho| hit t=+19 WRITE P1 +0x158 GC window pc=026EFA 00
+ho| hit t=+19 WRITE P1 +0x1AB push-block pc=026EFE 00
+ho| hit t=+19 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+19 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+19 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+19 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+19 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+19 EXEC P2 pushback step pc=027DE4
+ho| hit t=+19 WRITE P2 +0x164 pushback pc=027E06 0008
+ho| hit t=+19 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+19 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+19 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+19 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+20 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+20 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+20 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+20 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+20 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+20 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+20 WRITE P1 state +0x04..07@+7 pc=02261E 02
+ho| hit t=+20 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+20 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+20 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+20 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+20 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+20 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+20 EXEC P2 pushback step pc=027DE4
+ho| hit t=+20 WRITE P2 +0x164 pushback pc=027E06 0009
+ho| hit t=+20 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+20 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+20 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+20 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+21 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+21 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+21 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+21 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+21 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+21 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+21 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+21 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+21 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+21 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+21 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+21 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+21 EXEC P2 pushback step pc=027DE4
+ho| hit t=+21 WRITE P2 +0x164 pushback pc=027E06 000A
+ho| hit t=+21 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+21 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+21 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+21 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+22 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+22 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+22 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+22 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+22 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+22 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+22 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+22 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+22 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+22 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+22 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+22 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+22 EXEC P2 pushback step pc=027DE4
+ho| hit t=+22 WRITE P2 +0x164 pushback pc=027E06 000B
+ho| hit t=+22 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+22 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+22 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+22 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+23 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+23 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+23 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+23 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+23 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+23 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+23 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+23 EXEC P2 pushback step pc=027DE4
+ho| hit t=+23 WRITE P2 state +0x04..07@+7 pc=02487C 04
+ho| hit t=+23 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+23 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+23 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+23 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+23 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+23 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+23 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+23 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+24 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+24 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+24 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+24 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+24 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+24 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+24 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+24 WRITE P2 state +0x04..07 pc=0248D4 02020400
+ho| hit t=+24 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+24 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+24 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+24 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+24 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+24 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+24 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+24 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+25 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+25 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+25 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+25 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+25 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+25 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+25 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| hit t=+25 WRITE P2 +0x144 hit count pc=026066 00
+ho| hit t=+25 WRITE P2 +0x5C hitstop pc=02606E 00
+ho| hit t=+25 WRITE P2 +0x140 reaction pc=026092 00
+ho| hit t=+25 WRITE P2 +0x54 hit type pc=02609A 00
+ho| hit t=+25 EXEC P2 free write 0x02000000 pc=026D54
+ho| hit t=+25 WRITE P2 state +0x04..07 pc=026D54 02000000
+ho| hit t=+25 WRITE P2 +0x144 hit count pc=026E28 00
+ho| hit t=+25 WRITE P2 +0x158 GC window pc=026E58 00
+ho| hit t=+25 WRITE P2 +0x1AB push-block pc=026E5C 00
+ho| hit t=+25 WRITE P2 +0x169 pc=026E68 00
+ho| hit t=+25 WRITE P2 +0x140 reaction pc=026E9C 00
+ho| hit t=+25 WRITE P2 +0x164 pushback pc=026EDE 0000
+ho| hit t=+25 WRITE P2 +0x158 GC window pc=026EFA 00
+ho| hit t=+25 WRITE P2 +0x1AB push-block pc=026EFE 00
+ho| hit t=+25 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+25 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+25 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+25 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+25 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+25 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+25 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+25 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+26 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+26 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+26 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+26 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+26 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+26 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+26 WRITE P2 state +0x04..07@+7 pc=02261E 02
+ho| hit t=+26 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+26 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+26 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+26 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+26 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+26 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+26 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+26 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+26 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| hit t=+27 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| hit t=+27 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| hit t=+27 EXEC P2 INPUT_LATCH pc=022114
+ho| hit t=+27 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| hit t=+27 WRITE P2 +0x126 press pc=0221B4 0000
+ho| hit t=+27 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| hit t=+27 EXEC P2 Animate_Frame pc=027F70
+ho| hit t=+27 EXEC P1 INPUT_LATCH pc=022114
+ho| hit t=+27 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| hit t=+27 WRITE P1 +0x126 press pc=0221B4 0000
+ho| hit t=+27 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| hit t=+27 EXEC P1 Animate_Frame pc=027F70
+ho| hit t=+27 EXEC - collision (step 12) pc=017F0C
+ho| hit t=+27 EXEC - frame gate (loop end) pc=008EB2
+ho| hit t=+27 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| leg block contact_tick=8 press_from=-6 P1_free_write=19 P2_free_write=24 ticks=60
+ho| block t=-6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-6 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=-6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-6 EXEC P2 Animate_Frame pc=027F70
+ho| block t=-6 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=-6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-6 EXEC P1 Animate_Frame pc=027F70
+ho| block t=-6 EXEC - collision (step 12) pc=017F0C
+ho| block t=-6 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=-5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-5 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-5 WRITE P1 +0x126 press pc=0221B4 0100
+ho| block t=-5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-5 WRITE P1 state +0x04..07 pc=0274CE 02000A00
+ho| block t=-5 WRITE P1 +0x167 pc=0274EC 00
+ho| block t=-5 WRITE P1 +0x168 pc=0274F0 00
+ho| block t=-5 WRITE P1 state +0x04..07@+7 pc=038952 02
+ho| block t=-5 WRITE P1 +0x167 pc=027EA2 0A
+ho| block t=-5 WRITE P1 +0x168 pc=027EB2 0C
+ho| block t=-5 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-5 WRITE P2 +0x126 press pc=0221B4 0001
+ho| block t=-5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-5 WRITE P2 state +0x04..07 pc=02779A 02000C00
+ho| block t=-5 EXEC - collision (step 12) pc=017F0C
+ho| block t=-5 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=-4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-4 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=-4 WRITE P1 +0x167 pc=0224DA 09
+ho| block t=-4 WRITE P1 +0x168 pc=0224E4 0B
+ho| block t=-4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-4 EXEC P1 Animate_Frame pc=027F70
+ho| block t=-4 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=-4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-4 EXEC P2 Animate_Frame pc=027F70
+ho| block t=-4 EXEC - collision (step 12) pc=017F0C
+ho| block t=-4 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=-3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-3 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=-3 WRITE P1 +0x167 pc=0224DA 08
+ho| block t=-3 WRITE P1 +0x168 pc=0224E4 0A
+ho| block t=-3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-3 EXEC P1 Animate_Frame pc=027F70
+ho| block t=-3 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=-3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-3 EXEC P2 Animate_Frame pc=027F70
+ho| block t=-3 EXEC - collision (step 12) pc=017F0C
+ho| block t=-3 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=-2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-2 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=-2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-2 EXEC P2 Animate_Frame pc=027F70
+ho| block t=-2 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=-2 WRITE P1 +0x167 pc=0224DA 07
+ho| block t=-2 WRITE P1 +0x168 pc=0224E4 09
+ho| block t=-2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-2 EXEC P1 Animate_Frame pc=027F70
+ho| block t=-2 EXEC - collision (step 12) pc=017F0C
+ho| block t=-2 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=-1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=-1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=-1 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=-1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=-1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=-1 WRITE P1 +0x167 pc=0224DA 06
+ho| block t=-1 WRITE P1 +0x168 pc=0224E4 08
+ho| block t=-1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=-1 EXEC P1 Animate_Frame pc=027F70
+ho| block t=-1 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=-1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=-1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=-1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=-1 EXEC P2 Animate_Frame pc=027F70
+ho| block t=-1 EXEC - collision (step 12) pc=017F0C
+ho| block t=-1 EXEC P2 AABB overlap primitive pc=019172 x3
+ho| block t=-1 WRITE P1 +0x169 pc=018262 0E
+ho| block t=-1 WRITE P2 +0x59 strength pc=01897A 00
+ho| block t=-1 EXEC P2 hit/block registration (+0x04 = 0x02020000) pc=0182D8
+ho| block t=-1 WRITE P2 state +0x04..07 pc=0182D8 02020000
+ho| block t=-1 EXEC P2 guarded branch (+0x54 = 0xFF) pc=0183FC
+ho| block t=-1 WRITE P2 +0x54 hit type pc=0183FC FF
+ho| block t=-1 WRITE P2 +0x59 strength pc=01897A 00
+ho| block t=-1 WRITE P1 +0x5C hitstop pc=0188FE 0B
+ho| block t=-1 WRITE P2 +0x5C hitstop pc=018902 0B
+ho| block t=-1 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=-1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+0 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+0 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+0 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+0 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+0 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+0 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+0 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+0 WRITE P2 state +0x04..07@+7 pc=0237FE 02
+ho| block t=+0 WRITE P2 +0x164 pushback pc=026EDE 0000
+ho| block t=+0 WRITE P2 +0x158 GC window pc=026EFA 00
+ho| block t=+0 WRITE P2 +0x1AB push-block pc=026EFE 00
+ho| block t=+0 EXEC P2 guard init pc=02393A
+ho| block t=+0 WRITE P2 +0x140 reaction pc=02393A 12
+ho| block t=+0 EXEC P2 ground guard pc=02395A
+ho| block t=+0 WRITE P2 +0x140 reaction pc=02395A 02
+ho| block t=+0 WRITE P2 +0x158 GC window pc=023960 0E
+ho| block t=+0 WRITE P2 +0x1AB push-block pc=023966 0E
+ho| block t=+0 WRITE P2 +0x169 pc=023974 FF
+ho| block t=+0 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+0 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+0 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+0 WRITE P1 +0x169 pc=022506 0D
+ho| block t=+0 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+0 WRITE P1 +0x5C hitstop pc=022558 0A
+ho| block t=+0 EXEC - collision (step 12) pc=017F0C
+ho| block t=+0 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+0 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+1 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+1 WRITE P2 +0x158 GC window pc=022492 0D
+ho| block t=+1 WRITE P2 +0x1AB push-block pc=02249C 0D
+ho| block t=+1 WRITE P2 +0x169 pc=022506 FE
+ho| block t=+1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+1 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+1 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+1 WRITE P2 +0x5C hitstop pc=024410 0A
+ho| block t=+1 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+1 WRITE P1 +0x169 pc=022506 0C
+ho| block t=+1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+1 WRITE P1 +0x5C hitstop pc=022558 09
+ho| block t=+1 EXEC - collision (step 12) pc=017F0C
+ho| block t=+1 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+2 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+2 WRITE P2 +0x158 GC window pc=022492 0C
+ho| block t=+2 WRITE P2 +0x1AB push-block pc=02249C 0C
+ho| block t=+2 WRITE P2 +0x169 pc=022506 FD
+ho| block t=+2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+2 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+2 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+2 WRITE P2 +0x5C hitstop pc=024410 09
+ho| block t=+2 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+2 WRITE P1 +0x169 pc=022506 0B
+ho| block t=+2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+2 WRITE P1 +0x5C hitstop pc=022558 08
+ho| block t=+2 EXEC - collision (step 12) pc=017F0C
+ho| block t=+2 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+3 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+3 WRITE P1 +0x169 pc=022506 0A
+ho| block t=+3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+3 WRITE P1 +0x5C hitstop pc=022558 07
+ho| block t=+3 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+3 WRITE P2 +0x158 GC window pc=022492 0B
+ho| block t=+3 WRITE P2 +0x1AB push-block pc=02249C 0B
+ho| block t=+3 WRITE P2 +0x169 pc=022506 FC
+ho| block t=+3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+3 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+3 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+3 WRITE P2 +0x5C hitstop pc=024410 08
+ho| block t=+3 EXEC - collision (step 12) pc=017F0C
+ho| block t=+3 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+4 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+4 WRITE P2 +0x158 GC window pc=022492 0A
+ho| block t=+4 WRITE P2 +0x1AB push-block pc=02249C 0A
+ho| block t=+4 WRITE P2 +0x169 pc=022506 FB
+ho| block t=+4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+4 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+4 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+4 WRITE P2 +0x5C hitstop pc=024410 07
+ho| block t=+4 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+4 WRITE P1 +0x169 pc=022506 09
+ho| block t=+4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+4 WRITE P1 +0x5C hitstop pc=022558 06
+ho| block t=+4 EXEC - collision (step 12) pc=017F0C
+ho| block t=+4 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+5 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+5 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+5 WRITE P2 +0x158 GC window pc=022492 09
+ho| block t=+5 WRITE P2 +0x1AB push-block pc=02249C 09
+ho| block t=+5 WRITE P2 +0x169 pc=022506 FA
+ho| block t=+5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+5 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+5 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+5 WRITE P2 +0x5C hitstop pc=024410 06
+ho| block t=+5 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+5 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+5 WRITE P1 +0x169 pc=022506 08
+ho| block t=+5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+5 WRITE P1 +0x5C hitstop pc=022558 05
+ho| block t=+5 EXEC - collision (step 12) pc=017F0C
+ho| block t=+5 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+6 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+6 WRITE P2 +0x158 GC window pc=022492 08
+ho| block t=+6 WRITE P2 +0x1AB push-block pc=02249C 08
+ho| block t=+6 WRITE P2 +0x169 pc=022506 F9
+ho| block t=+6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+6 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+6 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+6 WRITE P2 +0x5C hitstop pc=024410 05
+ho| block t=+6 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+6 WRITE P1 +0x169 pc=022506 07
+ho| block t=+6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+6 WRITE P1 +0x5C hitstop pc=022558 04
+ho| block t=+6 EXEC - collision (step 12) pc=017F0C
+ho| block t=+6 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+7 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+7 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+7 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+7 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+7 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+7 WRITE P2 +0x158 GC window pc=022492 07
+ho| block t=+7 WRITE P2 +0x1AB push-block pc=02249C 07
+ho| block t=+7 WRITE P2 +0x169 pc=022506 F8
+ho| block t=+7 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+7 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+7 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+7 WRITE P2 +0x5C hitstop pc=024410 04
+ho| block t=+7 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+7 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+7 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+7 WRITE P1 +0x169 pc=022506 06
+ho| block t=+7 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+7 WRITE P1 +0x5C hitstop pc=022558 03
+ho| block t=+7 EXEC - collision (step 12) pc=017F0C
+ho| block t=+7 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+7 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+8 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+8 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+8 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+8 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+8 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+8 WRITE P1 +0x169 pc=022506 05
+ho| block t=+8 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+8 WRITE P1 +0x5C hitstop pc=022558 02
+ho| block t=+8 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+8 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+8 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+8 WRITE P2 +0x158 GC window pc=022492 06
+ho| block t=+8 WRITE P2 +0x1AB push-block pc=02249C 06
+ho| block t=+8 WRITE P2 +0x169 pc=022506 F7
+ho| block t=+8 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+8 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+8 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+8 WRITE P2 +0x5C hitstop pc=024410 03
+ho| block t=+8 EXEC - collision (step 12) pc=017F0C
+ho| block t=+8 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+8 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+9 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+9 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+9 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+9 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+9 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+9 WRITE P2 +0x158 GC window pc=022492 05
+ho| block t=+9 WRITE P2 +0x1AB push-block pc=02249C 05
+ho| block t=+9 WRITE P2 +0x169 pc=022506 F6
+ho| block t=+9 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+9 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+9 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+9 WRITE P2 +0x5C hitstop pc=024410 02
+ho| block t=+9 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+9 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+9 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+9 WRITE P1 +0x169 pc=022506 04
+ho| block t=+9 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+9 WRITE P1 +0x5C hitstop pc=022558 01
+ho| block t=+9 EXEC - collision (step 12) pc=017F0C
+ho| block t=+9 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+9 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+10 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+10 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+10 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+10 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+10 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+10 WRITE P1 +0x169 pc=022506 03
+ho| block t=+10 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+10 WRITE P1 +0x5C hitstop pc=022558 00
+ho| block t=+10 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+10 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+10 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+10 WRITE P2 +0x158 GC window pc=022492 04
+ho| block t=+10 WRITE P2 +0x1AB push-block pc=02249C 04
+ho| block t=+10 WRITE P2 +0x169 pc=022506 F5
+ho| block t=+10 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+10 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+10 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+10 WRITE P2 +0x5C hitstop pc=024410 01
+ho| block t=+10 EXEC - collision (step 12) pc=017F0C
+ho| block t=+10 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+10 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+11 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+11 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+11 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+11 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+11 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+11 WRITE P2 +0x158 GC window pc=022492 03
+ho| block t=+11 WRITE P2 +0x1AB push-block pc=02249C 03
+ho| block t=+11 WRITE P2 +0x169 pc=022506 F4
+ho| block t=+11 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+11 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+11 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| block t=+11 WRITE P2 +0x5C hitstop pc=024410 00
+ho| block t=+11 WRITE P2 state +0x04..07@+6 pc=024418 02
+ho| block t=+11 WRITE P2 state +0x04..07@+7 pc=02441C 00
+ho| block t=+11 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+11 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+11 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+11 WRITE P1 +0x167 pc=0224DA 05
+ho| block t=+11 WRITE P1 +0x168 pc=0224E4 07
+ho| block t=+11 WRITE P1 +0x169 pc=022506 02
+ho| block t=+11 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+11 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+11 EXEC - collision (step 12) pc=017F0C
+ho| block t=+11 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+11 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+12 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+12 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+12 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+12 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+12 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+12 WRITE P1 +0x167 pc=0224DA 04
+ho| block t=+12 WRITE P1 +0x168 pc=0224E4 06
+ho| block t=+12 WRITE P1 +0x169 pc=022506 01
+ho| block t=+12 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+12 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+12 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+12 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+12 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+12 WRITE P2 +0x158 GC window pc=022492 02
+ho| block t=+12 WRITE P2 +0x1AB push-block pc=02249C 02
+ho| block t=+12 WRITE P2 +0x169 pc=022506 F3
+ho| block t=+12 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+12 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+12 WRITE P2 state +0x04..07@+7 pc=024A36 02
+ho| block t=+12 EXEC P2 pushback step pc=027DE4
+ho| block t=+12 WRITE P2 +0x164 pushback pc=027E06 0001
+ho| block t=+12 EXEC - collision (step 12) pc=017F0C
+ho| block t=+12 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+12 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+13 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+13 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+13 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+13 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+13 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+13 WRITE P2 +0x158 GC window pc=022492 01
+ho| block t=+13 WRITE P2 +0x1AB push-block pc=02249C 01
+ho| block t=+13 WRITE P2 +0x169 pc=022506 F2
+ho| block t=+13 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+13 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+13 EXEC P2 pushback step pc=027DE4
+ho| block t=+13 WRITE P2 +0x164 pushback pc=027E06 0002
+ho| block t=+13 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+13 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+13 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+13 WRITE P1 +0x167 pc=0224DA 03
+ho| block t=+13 WRITE P1 +0x168 pc=0224E4 05
+ho| block t=+13 WRITE P1 +0x169 pc=022506 00
+ho| block t=+13 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+13 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+13 EXEC - collision (step 12) pc=017F0C
+ho| block t=+13 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+13 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+14 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+14 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+14 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+14 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+14 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+14 WRITE P1 +0x167 pc=0224DA 02
+ho| block t=+14 WRITE P1 +0x168 pc=0224E4 04
+ho| block t=+14 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+14 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+14 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+14 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+14 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+14 WRITE P2 +0x158 GC window pc=022492 00
+ho| block t=+14 WRITE P2 +0x1AB push-block pc=02249C 00
+ho| block t=+14 WRITE P2 +0x169 pc=022506 F1
+ho| block t=+14 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+14 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+14 EXEC P2 pushback step pc=027DE4
+ho| block t=+14 WRITE P2 +0x164 pushback pc=027E06 0003
+ho| block t=+14 EXEC - collision (step 12) pc=017F0C
+ho| block t=+14 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+14 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+15 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+15 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+15 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+15 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+15 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+15 WRITE P2 +0x169 pc=022506 F0
+ho| block t=+15 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+15 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+15 EXEC P2 pushback step pc=027DE4
+ho| block t=+15 WRITE P2 +0x164 pushback pc=027E06 0004
+ho| block t=+15 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+15 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+15 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+15 WRITE P1 +0x167 pc=0224DA 01
+ho| block t=+15 WRITE P1 +0x168 pc=0224E4 03
+ho| block t=+15 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+15 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+15 EXEC - collision (step 12) pc=017F0C
+ho| block t=+15 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+15 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+16 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+16 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+16 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+16 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+16 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+16 WRITE P1 +0x167 pc=0224DA 00
+ho| block t=+16 WRITE P1 +0x168 pc=0224E4 02
+ho| block t=+16 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+16 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+16 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+16 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+16 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+16 WRITE P2 +0x169 pc=022506 EF
+ho| block t=+16 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+16 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+16 EXEC P2 pushback step pc=027DE4
+ho| block t=+16 WRITE P2 +0x164 pushback pc=027E06 0005
+ho| block t=+16 EXEC - collision (step 12) pc=017F0C
+ho| block t=+16 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+16 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+17 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+17 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+17 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+17 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+17 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+17 WRITE P2 +0x169 pc=022506 EE
+ho| block t=+17 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+17 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+17 EXEC P2 pushback step pc=027DE4
+ho| block t=+17 WRITE P2 +0x164 pushback pc=027E06 0006
+ho| block t=+17 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+17 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+17 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+17 WRITE P1 +0x168 pc=0224E4 01
+ho| block t=+17 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+17 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+17 EXEC - collision (step 12) pc=017F0C
+ho| block t=+17 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+17 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+18 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+18 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+18 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+18 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+18 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+18 WRITE P2 +0x169 pc=022506 ED
+ho| block t=+18 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+18 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+18 EXEC P2 pushback step pc=027DE4
+ho| block t=+18 WRITE P2 +0x164 pushback pc=027E06 0007
+ho| block t=+18 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+18 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+18 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+18 WRITE P1 +0x168 pc=0224E4 00
+ho| block t=+18 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+18 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+18 EXEC - collision (step 12) pc=017F0C
+ho| block t=+18 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+18 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+19 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+19 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+19 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+19 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+19 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+19 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+19 EXEC P1 free write 0x02000000 pc=026D54
+ho| block t=+19 WRITE P1 state +0x04..07 pc=026D54 02000000
+ho| block t=+19 WRITE P1 +0x144 hit count pc=026E28 00
+ho| block t=+19 WRITE P1 +0x158 GC window pc=026E58 00
+ho| block t=+19 WRITE P1 +0x1AB push-block pc=026E5C 00
+ho| block t=+19 WRITE P1 +0x169 pc=026E68 00
+ho| block t=+19 WRITE P1 +0x140 reaction pc=026E9C 00
+ho| block t=+19 WRITE P1 +0x164 pushback pc=026EDE 0000
+ho| block t=+19 WRITE P1 +0x158 GC window pc=026EFA 00
+ho| block t=+19 WRITE P1 +0x1AB push-block pc=026EFE 00
+ho| block t=+19 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+19 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+19 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+19 WRITE P2 +0x169 pc=022506 EC
+ho| block t=+19 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+19 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+19 EXEC P2 pushback step pc=027DE4
+ho| block t=+19 WRITE P2 +0x164 pushback pc=027E06 0008
+ho| block t=+19 EXEC - collision (step 12) pc=017F0C
+ho| block t=+19 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+19 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+20 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+20 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+20 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+20 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+20 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+20 WRITE P2 +0x169 pc=022506 EB
+ho| block t=+20 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+20 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+20 EXEC P2 pushback step pc=027DE4
+ho| block t=+20 WRITE P2 +0x164 pushback pc=027E06 0009
+ho| block t=+20 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+20 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+20 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+20 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+20 WRITE P1 state +0x04..07@+7 pc=02261E 02
+ho| block t=+20 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+20 EXEC - collision (step 12) pc=017F0C
+ho| block t=+20 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+20 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+21 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+21 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+21 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+21 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+21 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+21 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+21 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+21 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+21 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+21 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+21 WRITE P2 +0x169 pc=022506 EA
+ho| block t=+21 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+21 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+21 EXEC P2 pushback step pc=027DE4
+ho| block t=+21 WRITE P2 +0x164 pushback pc=027E06 000A
+ho| block t=+21 EXEC - collision (step 12) pc=017F0C
+ho| block t=+21 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+21 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+22 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+22 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+22 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+22 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+22 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+22 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+22 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+22 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+22 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+22 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+22 WRITE P2 +0x169 pc=022506 E9
+ho| block t=+22 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+22 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+22 EXEC P2 pushback step pc=027DE4
+ho| block t=+22 WRITE P2 +0x164 pushback pc=027E06 000B
+ho| block t=+22 EXEC - collision (step 12) pc=017F0C
+ho| block t=+22 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+22 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+23 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+23 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+23 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+23 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+23 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+23 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+23 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+23 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+23 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+23 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+23 WRITE P2 +0x169 pc=022506 E8
+ho| block t=+23 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+23 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+23 EXEC P2 pushback step pc=027DE4
+ho| block t=+23 WRITE P2 state +0x04..07@+7 pc=024A40 04
+ho| block t=+23 WRITE P2 state +0x04..07 pc=024ADA 02020400
+ho| block t=+23 WRITE P2 +0x1AB push-block pc=024AF6 00
+ho| block t=+23 EXEC - collision (step 12) pc=017F0C
+ho| block t=+23 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+23 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+24 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+24 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+24 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+24 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+24 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+24 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+24 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+24 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+24 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+24 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+24 WRITE P2 +0x169 pc=022506 E7
+ho| block t=+24 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+24 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| block t=+24 WRITE P2 +0x144 hit count pc=026066 00
+ho| block t=+24 WRITE P2 +0x5C hitstop pc=02606E 00
+ho| block t=+24 WRITE P2 +0x140 reaction pc=026092 00
+ho| block t=+24 WRITE P2 +0x54 hit type pc=02609A 00
+ho| block t=+24 EXEC P2 free write 0x02000000 pc=026D54
+ho| block t=+24 WRITE P2 state +0x04..07 pc=026D54 02000000
+ho| block t=+24 WRITE P2 +0x144 hit count pc=026E28 00
+ho| block t=+24 WRITE P2 +0x158 GC window pc=026E58 00
+ho| block t=+24 WRITE P2 +0x1AB push-block pc=026E5C 00
+ho| block t=+24 WRITE P2 +0x169 pc=026E68 00
+ho| block t=+24 WRITE P2 +0x140 reaction pc=026E9C 00
+ho| block t=+24 WRITE P2 +0x164 pushback pc=026EDE 0000
+ho| block t=+24 WRITE P2 +0x158 GC window pc=026EFA 00
+ho| block t=+24 WRITE P2 +0x1AB push-block pc=026EFE 00
+ho| block t=+24 EXEC - collision (step 12) pc=017F0C
+ho| block t=+24 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+24 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+25 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+25 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+25 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+25 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+25 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+25 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+25 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+25 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+25 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+25 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+25 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+25 WRITE P2 state +0x04..07@+7 pc=02261E 02
+ho| block t=+25 WRITE P2 state +0x04..07 pc=027130 02000402
+ho| block t=+25 EXEC - collision (step 12) pc=017F0C
+ho| block t=+25 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+25 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| block t=+26 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| block t=+26 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| block t=+26 EXEC P2 INPUT_LATCH pc=022114
+ho| block t=+26 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| block t=+26 WRITE P2 +0x126 press pc=0221B4 0000
+ho| block t=+26 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| block t=+26 EXEC P2 Animate_Frame pc=027F70
+ho| block t=+26 EXEC P1 INPUT_LATCH pc=022114
+ho| block t=+26 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| block t=+26 WRITE P1 +0x126 press pc=0221B4 0000
+ho| block t=+26 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| block t=+26 EXEC P1 Animate_Frame pc=027F70
+ho| block t=+26 EXEC - collision (step 12) pc=017F0C
+ho| block t=+26 EXEC - frame gate (loop end) pc=008EB2
+ho| block t=+26 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| leg airblock contact_tick=17 press_from=-17 P1_free_write=nil P2_free_write=12 ticks=60
+ho| airblock t=-17 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-17 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-17 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-17 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-17 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-17 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-17 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-17 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-17 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-16 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-16 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-16 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-16 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-16 WRITE P1 +0x126 press pc=0221B4 0008
+ho| airblock t=-16 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-16 WRITE P1 state +0x04..07 pc=027314 02000600
+ho| airblock t=-16 WRITE P1 +0x54 hit type pc=02732C 00
+ho| airblock t=-16 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-16 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-16 WRITE P2 +0x126 press pc=0221B4 0008
+ho| airblock t=-16 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-16 WRITE P2 state +0x04..07 pc=027314 02000600
+ho| airblock t=-16 WRITE P2 +0x54 hit type pc=02732C 00
+ho| airblock t=-16 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-16 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-16 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-15 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-15 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-15 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-15 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-15 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-15 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-15 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-15 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-15 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-15 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-15 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-15 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-15 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-15 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-15 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-14 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-14 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-14 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-14 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-14 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-14 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-14 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-14 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-14 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-14 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-14 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-14 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-14 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-14 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-14 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-13 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-13 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-13 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-13 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-13 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-13 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-13 WRITE P2 state +0x04..07@+7 pc=022A40 02
+ho| airblock t=-13 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-13 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-13 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-13 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-13 WRITE P1 state +0x04..07@+7 pc=022A40 02
+ho| airblock t=-13 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-13 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-13 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-12 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-12 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-12 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-12 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-12 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-12 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-12 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-12 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-12 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-12 WRITE P2 +0x126 press pc=0221B4 0001
+ho| airblock t=-12 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-12 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-12 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-12 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-12 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-11 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-11 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-11 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-11 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-11 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-11 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-11 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-11 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-11 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-11 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-11 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-11 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-11 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-11 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-11 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-10 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-10 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-10 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-10 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-10 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-10 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-10 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-10 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-10 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-10 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-10 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-10 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-10 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-10 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-10 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-9 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-9 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-9 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-9 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-9 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-9 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-9 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-9 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-9 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-9 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-9 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-9 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-9 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-9 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-9 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-8 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-8 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-8 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-8 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-8 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-8 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-8 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-8 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-8 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-8 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-8 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-8 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-8 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-8 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-8 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-7 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-7 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-7 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-7 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-7 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-7 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-7 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-7 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-7 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-7 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-7 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-7 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-7 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-7 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-7 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-6 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-6 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-6 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-6 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-6 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-6 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-5 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-5 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-5 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=-5 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-5 WRITE P1 +0x126 press pc=0221B4 0100
+ho| airblock t=-5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-5 WRITE P1 state +0x04..07@+7 pc=027812 06
+ho| airblock t=-5 WRITE P1 +0x167 pc=027EA2 0A
+ho| airblock t=-5 WRITE P1 +0x168 pc=027EB2 0C
+ho| airblock t=-5 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-5 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-4 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-4 WRITE P1 +0x167 pc=0224DA 09
+ho| airblock t=-4 WRITE P1 +0x168 pc=0224E4 0B
+ho| airblock t=-4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-4 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-4 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-4 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-4 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-3 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-3 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-3 WRITE P1 +0x167 pc=0224DA 08
+ho| airblock t=-3 WRITE P1 +0x168 pc=0224E4 0A
+ho| airblock t=-3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-3 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-3 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-3 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-2 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-2 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-2 WRITE P1 +0x167 pc=0224DA 07
+ho| airblock t=-2 WRITE P1 +0x168 pc=0224E4 09
+ho| airblock t=-2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-2 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-2 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-2 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=-1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=-1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=-1 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=-1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=-1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=-1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=-1 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=-1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=-1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=-1 WRITE P1 +0x167 pc=0224DA 06
+ho| airblock t=-1 WRITE P1 +0x168 pc=0224E4 08
+ho| airblock t=-1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=-1 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=-1 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=-1 EXEC P2 AABB overlap primitive pc=019172
+ho| airblock t=-1 WRITE P1 +0x169 pc=018262 0E
+ho| airblock t=-1 WRITE P2 +0x59 strength pc=01897A 00
+ho| airblock t=-1 EXEC P2 hit/block registration (+0x04 = 0x02020000) pc=0182D8
+ho| airblock t=-1 WRITE P2 state +0x04..07 pc=0182D8 02020000
+ho| airblock t=-1 EXEC P2 guarded branch (+0x54 = 0xFF) pc=0183FC
+ho| airblock t=-1 WRITE P2 +0x54 hit type pc=0183FC FF
+ho| airblock t=-1 WRITE P2 +0x59 strength pc=01897A 00
+ho| airblock t=-1 WRITE P1 +0x5C hitstop pc=0188FE 0B
+ho| airblock t=-1 WRITE P2 +0x5C hitstop pc=018902 0B
+ho| airblock t=-1 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=-1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+0 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+0 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+0 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+0 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+0 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+0 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+0 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+0 WRITE P2 state +0x04..07@+7 pc=0237FE 02
+ho| airblock t=+0 WRITE P2 +0x164 pushback pc=026EDE 0000
+ho| airblock t=+0 WRITE P2 +0x158 GC window pc=026EFA 00
+ho| airblock t=+0 WRITE P2 +0x1AB push-block pc=026EFE 00
+ho| airblock t=+0 EXEC P2 guard init pc=02393A
+ho| airblock t=+0 WRITE P2 +0x140 reaction pc=02393A 12
+ho| airblock t=+0 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+0 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+0 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+0 WRITE P1 +0x169 pc=022506 0D
+ho| airblock t=+0 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+0 WRITE P1 +0x5C hitstop pc=022558 0A
+ho| airblock t=+0 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+0 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+0 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+0 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+1 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+1 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+1 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+1 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+1 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+1 WRITE P1 +0x169 pc=022506 0C
+ho| airblock t=+1 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+1 WRITE P1 +0x5C hitstop pc=022558 09
+ho| airblock t=+1 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+1 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+1 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+1 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+1 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+1 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+1 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+1 WRITE P2 +0x5C hitstop pc=024410 0A
+ho| airblock t=+1 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+1 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+1 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+2 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+2 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+2 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+2 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+2 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+2 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+2 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+2 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+2 WRITE P2 +0x5C hitstop pc=024410 09
+ho| airblock t=+2 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+2 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+2 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+2 WRITE P1 +0x169 pc=022506 0B
+ho| airblock t=+2 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+2 WRITE P1 +0x5C hitstop pc=022558 08
+ho| airblock t=+2 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+2 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+2 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+3 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+3 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+3 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+3 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+3 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+3 WRITE P1 +0x169 pc=022506 0A
+ho| airblock t=+3 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+3 WRITE P1 +0x5C hitstop pc=022558 07
+ho| airblock t=+3 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+3 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+3 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+3 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+3 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+3 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+3 WRITE P2 +0x5C hitstop pc=024410 08
+ho| airblock t=+3 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+3 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+3 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+4 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+4 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+4 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+4 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+4 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+4 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+4 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+4 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+4 WRITE P2 +0x5C hitstop pc=024410 07
+ho| airblock t=+4 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+4 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+4 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+4 WRITE P1 +0x169 pc=022506 09
+ho| airblock t=+4 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+4 WRITE P1 +0x5C hitstop pc=022558 06
+ho| airblock t=+4 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+4 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+4 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+5 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+5 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+5 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+5 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+5 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+5 WRITE P1 +0x169 pc=022506 08
+ho| airblock t=+5 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+5 WRITE P1 +0x5C hitstop pc=022558 05
+ho| airblock t=+5 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+5 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+5 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+5 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+5 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+5 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+5 WRITE P2 +0x5C hitstop pc=024410 06
+ho| airblock t=+5 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+5 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+5 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+6 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+6 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+6 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+6 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+6 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+6 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+6 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+6 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+6 WRITE P2 +0x5C hitstop pc=024410 05
+ho| airblock t=+6 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+6 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+6 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+6 WRITE P1 +0x169 pc=022506 07
+ho| airblock t=+6 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+6 WRITE P1 +0x5C hitstop pc=022558 04
+ho| airblock t=+6 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+6 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+6 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+7 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+7 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+7 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+7 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+7 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+7 WRITE P1 +0x169 pc=022506 06
+ho| airblock t=+7 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+7 WRITE P1 +0x5C hitstop pc=022558 03
+ho| airblock t=+7 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+7 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+7 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+7 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+7 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+7 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+7 WRITE P2 +0x5C hitstop pc=024410 04
+ho| airblock t=+7 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+7 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+7 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+8 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+8 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+8 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+8 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+8 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+8 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+8 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+8 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+8 WRITE P2 +0x5C hitstop pc=024410 03
+ho| airblock t=+8 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+8 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+8 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+8 WRITE P1 +0x169 pc=022506 05
+ho| airblock t=+8 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+8 WRITE P1 +0x5C hitstop pc=022558 02
+ho| airblock t=+8 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+8 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+8 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+9 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+9 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+9 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+9 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+9 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+9 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+9 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+9 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+9 WRITE P2 +0x5C hitstop pc=024410 02
+ho| airblock t=+9 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+9 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+9 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+9 WRITE P1 +0x169 pc=022506 04
+ho| airblock t=+9 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+9 WRITE P1 +0x5C hitstop pc=022558 01
+ho| airblock t=+9 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+9 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+9 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+10 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+10 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+10 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+10 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+10 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+10 WRITE P1 +0x169 pc=022506 03
+ho| airblock t=+10 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+10 WRITE P1 +0x5C hitstop pc=022558 00
+ho| airblock t=+10 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+10 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+10 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+10 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+10 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+10 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+10 WRITE P2 +0x5C hitstop pc=024410 01
+ho| airblock t=+10 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+10 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+10 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+11 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+11 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+11 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+11 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+11 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+11 WRITE P1 +0x167 pc=0224DA 05
+ho| airblock t=+11 WRITE P1 +0x168 pc=0224E4 07
+ho| airblock t=+11 WRITE P1 +0x169 pc=022506 02
+ho| airblock t=+11 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+11 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+11 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+11 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+11 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+11 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+11 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+11 EXEC P2 hitstop test (+0x5C) pc=0243E4
+ho| airblock t=+11 WRITE P2 +0x5C hitstop pc=024410 00
+ho| airblock t=+11 WRITE P2 state +0x04..07@+6 pc=024418 02
+ho| airblock t=+11 WRITE P2 state +0x04..07@+7 pc=02441C 00
+ho| airblock t=+11 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+11 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+11 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+12 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+12 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+12 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+12 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+12 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+12 WRITE P1 +0x167 pc=0224DA 04
+ho| airblock t=+12 WRITE P1 +0x168 pc=0224E4 06
+ho| airblock t=+12 WRITE P1 +0x169 pc=022506 01
+ho| airblock t=+12 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+12 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+12 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+12 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+12 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+12 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+12 EXEC P2 HURT_DISPATCH pc=0237C6
+ho| airblock t=+12 WRITE P2 state +0x04..07 pc=025286 02000602
+ho| airblock t=+12 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+12 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+12 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+13 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+13 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+13 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+13 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+13 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+13 WRITE P1 +0x167 pc=0224DA 03
+ho| airblock t=+13 WRITE P1 +0x168 pc=0224E4 05
+ho| airblock t=+13 WRITE P1 +0x169 pc=022506 00
+ho| airblock t=+13 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+13 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+13 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+13 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+13 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+13 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+13 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+13 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+13 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| airblock t=+14 EXEC - MainGameLoop top (tick) pc=008E0C
+ho| airblock t=+14 EXEC - players update (0xFF8137 gate) pc=02207E
+ho| airblock t=+14 EXEC P1 INPUT_LATCH pc=022114
+ho| airblock t=+14 EXEC P1 press edge -> +0x126 pc=0221B4
+ho| airblock t=+14 WRITE P1 +0x126 press pc=0221B4 0000
+ho| airblock t=+14 WRITE P1 +0x167 pc=0224DA 02
+ho| airblock t=+14 WRITE P1 +0x168 pc=0224E4 04
+ho| airblock t=+14 EXEC P1 STATUS_1 dispatch pc=02244E
+ho| airblock t=+14 EXEC P1 Animate_Frame pc=027F70
+ho| airblock t=+14 EXEC P2 INPUT_LATCH pc=022114
+ho| airblock t=+14 EXEC P2 press edge -> +0x126 pc=0221B4
+ho| airblock t=+14 WRITE P2 +0x126 press pc=0221B4 0000
+ho| airblock t=+14 EXEC P2 STATUS_1 dispatch pc=02244E
+ho| airblock t=+14 EXEC P2 Animate_Frame pc=027F70
+ho| airblock t=+14 EXEC - collision (step 12) pc=017F0C
+ho| airblock t=+14 EXEC - frame gate (loop end) pc=008EB2
+ho| airblock t=+14 EXEC - Get_CPS2_Inputs (vblank ISR pad read) pc=001528
+ho| done

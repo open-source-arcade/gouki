@@ -1,0 +1,173 @@
+title: Throw Range — Throw Boxes, Push Boxes, and the 12-Pixel Rule
+tags: VSAV CPS2 finding ROM MEASURED throw boxes OPEN
+type: text/vnd.tiddlywiki
+created: 20261004040000000
+modified: 20261004040000000
+
+!! In one minute
+
+* ''A normal throw connects when the thrower's throw box overlaps the defender's push box'' — the box that stops two characters walking through each other. Nothing else about the defender's body counts.
+* ''Every normal throw in the game is built the same way: it reaches 12 pixels past the thrower's own push box.'' So a throw lands when the two characters' push boxes are ''at most 12 pixels apart'' — for every character, punch or kick throw alike (21 throws, all measured).
+* ''So "throw range" differs between characters only because push boxes differ in width.'' Measured centre to centre, Sasquatch (widest push box) throws from 60 pixels away against Morrigan; Bulleta, Demitri, Morrigan, Q-Bee and Lilith (narrowest) from 44. Throwing a wide character (Sasquatch, Victor, Anakaris) also works from further away than throwing a narrow one.
+* ''Not everyone has both throws.'' Anakaris has no forward-button throw at all, and seven characters have no forward + HK throw: pressing it never reaches any throw check.
+* <<ev OPEN>> ''The user's note (2026-10-04): Anakaris has no throws at all — perhaps only an ES guard cancel.'' Consistent with what is measured and read here: neither forward throw exists, and his guard cancel is an ES guard cancel (below). He has other meter moves too — Pit to Underworld (`4123+KK`, 1 stock), Pharaoh Magic (1), Pharaoh Decoration (3) and Pharaoh Salvation (`HK MP 2 MK HP`, 2): see [[Move Priority — Anakaris]]. No Anakaris code calling a throw entry point has been identified (the box-91 calls near his code fit Morrigan's table, not his: his box 91 is a 514-pixel-wide strip).
+* ''Command throws reach 16 pixels past the push box'' (Jedah's San Bassale 20; the 720s 32–36), and take only MP/HP or MK/HK — a light button is refused before range is tested.
+* ''Air throws need the defender airborne, and touch their AIR push box''; they reach 11 pixels past the thrower's push box, punch only.
+* ''Being thrown can also be prevented'' by throw invulnerability and a few states — that is a separate page: [[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]].
+
+!! Words this page uses
+
+|!word |!meaning here |
+| ''push box'' | the box that keeps two characters apart; also the box a throw must touch (the training overlay calls it "throwable" — identical to the push box) |
+| ''throw box'' | the box a throw tests with, chosen by the throw itself (a ''box id'') |
+| ''front'' | how far a box reaches in front of its owner's x position, in pixels |
+| ''gap'' / ''dx'' | the distance between the two characters' x positions (`PLAYER.X_POS`, `+0x10`) |
+
+!! High level
+
+!!! The 12-pixel rule
+
+<<ev ROM>> ''A throw passes the distance test when'' `|gap between box centres| ≤ throw box radius + push box radius`, in x and again in y. On the ground the y test always passes for these throws. Rearranged for two characters facing each other:
+
+<pre>largest throwing gap = 12 + front(thrower's push box) + front(defender's push box)</pre>
+
+because every normal throw box's front is exactly its owner's push-box front + 12. <<ev MEASURED>> confirmed for all 21 throws the game has on forward + HP / forward + HK, against Morrigan: the measured largest gap equals the ROM's, to the pixel, for every one (`python3 tools/throw_reach.py --check`).
+
+|!character |!push-box front |!largest gap vs Morrigan (front 16) |!forward + HP throw |!forward + HK throw |
+| Bulleta | 16 | 44 | box 45 (front 28) | ''no throw'' — forward + HK never calls a throw test |
+| Demitri | 16 | 44 | box 60 (front 28) | box 58 (front 28) |
+| Gallon | 24 | 52 | box 48 (front 36) | box 49 (front 36) |
+| Victor | 27 | 55 | box 64 (front 39) | box 80 (front 39) |
+| Zabel | 24 | 52 | box 75 (front 36) | box 71 (front 36) |
+| Morrigan | 16 | 44 | box 78 (front 28) | box 98 (front 28) |
+| Anakaris | 27 | 55 | ''no throw'' — forward + HP never calls a throw test | ''none'' — forward + HK gives a normal move |
+| Felicia | 24 | 52 | box 38 (front 36) | box 41 (front 36) |
+| Bishamon | 28 | 56 | box 38 (front 40) | ''no throw'' — forward + HK never calls a throw test |
+| Aulbath | 27 | 55 | box 59 (front 39) | ''no throw'' — forward + HK never calls a throw test |
+| Sasquatch | 32 | 60 | box 45 (front 44) | ''no throw'' — forward + HK never calls a throw test |
+| Q-Bee | 16 | 44 | box 32 (front 28) | ''no throw'' — forward + HK never calls a throw test |
+| Lei-Lei | 22 | 50 | box 43 (front 34) | box 43 (front 34) |
+| Lilith | 16 | 44 | box 43 (front 28) | ''no throw'' — forward + HK never calls a throw test |
+| Jedah | 26 | 54 | box 33 (front 38) | ''no throw'' — forward + HK never calls a throw test |
+
+<<ev ROM>> fronts and box ids are read from the ROM; the "largest gap" column is <<ev MEASURED>> (`probes/nbneo/throw-range.lua`) and agrees with the ROM for every throw that exists. Against any other defender: `12 + thrower front + defender front` — e.g. Sasquatch throwing Sasquatch, `12 + 32 + 32 = 76`.
+
+<<ev MEASURED>> ''"No throw"'': with the two placed 30 and 45 apart, forward + that button called none of the 13 throw-check entry points (`0x029406` … `0x029738`), and the character went into sub-state `+0x06 = 0x0A` instead of a throw's `0x04`. <<ev OPEN>> what move that is, and whether those characters throw with ''back'' + the button, or in the air.
+
+!!! Command throws: 16 pixels, and only MP / HP (MK / HK)
+
+<<ev ROM>> ''Twelve special moves call the throw test from their own handler, each with its own box'' (found by scanning every move handler on the move-priority pages for a call into the throw-check routines). Their boxes follow a second rule: ''16 pixels past the thrower's push box'' (Jedah's San Bassale: 20), against 12 for a normal throw.
+
+<<ev ROM>> ''Light buttons never reach the range test.'' Before the call each handler checks the press against `6` (MP or HP) or `0x60` (MK or HK), so `360+LP` or `6324+LK` is refused before distance is looked at. phobos labels them `+P` / `+K`.
+
+|!character |!move |!input |!box |!past own push box |!largest gap vs Morrigan <<ev MEASURED>> |
+| Bulleta | Sentimental Typhoon | `6324+HP` | 49 | 16 | 48 |
+| Demitri | Negative Stolen | `360+HP` | 62 | 16 | 48 |
+| Gallon | Wild Circular | `6324+HK` | 51 | 16 | 56 |
+| Zabel | Skull Punish | `6324+HP` | 73 | 16 | 56 |
+| Morrigan | Vector Drain | `6324+HP` | 91 | 16 | 48 |
+| Felicia | Hell Cat | `6324+HK` | 44 | 16 | 56 |
+| Bishamon | Command Throw | `360+HP` | 43 | 16 | 60 |
+| Aulbath | Crystal Lancer | `6324+HP` | 44 | 16 | 59 |
+| Aulbath | Gem's Anger | `6324+HK` | 41 | 16 | 59 |
+| Q-Bee | OM | `6324+HP` | 37 | 16 | 48 |
+| Lei-Lei | Houtengeki | `6324+HP` | 50 | 16 | 54 |
+| Jedah | San Bassale | `6324+HK` | 35 | 20 | 62 |
+| Victor | Gerdenheim 3 | `720+LK+MK` | 118 | 36 | 79 |
+| Sasquatch | Big Sledge | `720+LK+MK` | 40 | 32 | 80 |
+
+<<evd MEASURED 2026-10-04>> `probes/nbneo/throw-range.lua` with `PROBE_CMD=1` (the `6324` motions held 2 frames a step with the button on the last; the 360s as a one-frame ring entered while still getting up, so its up-directions cannot start a jump): every largest gap equals the ROM's (`python3 tools/throw_reach.py --check`). <<ev OBSERVED>> When the command throw is out of range, the same press then runs the character's ''normal'' throw test (e.g. Bulleta's box 49, then 45): the motion ends on back, and back + HP is tried as an ordinary throw, with the same box as forward + HP.
+
+<<ev MEASURED>> ''The 720s test later, and reach much further — 36 and 32 pixels past the push box.'' Their handlers go through the meter check and start the move; the throw test runs some frames in, from the move's own code (`0x02947E` called from `0x03554A` for Victor, box 118; from `0x047526` for Sasquatch, box 40 — found by tracing every throw entry while the 720 ran). <<ev OBSERVED>> ''The stock is spent even when the throw misses'': at a gap of 120 the move started, the stock was gone, and nothing was grabbed. The probe holds the gap until the test fires, so the reach above is the gap ''at the test''; how far the move carries Victor or Sasquatch before it is <<ev OPEN>>.
+
+<<ev OPEN>> not covered: Felicia's Command Taunt (box 104, 6 pixels past her push box) and a second Felicia handler at `0x03F3C0` that calls `0x02947E` with box 43 (−8: inside her own push box).
+
+!!! Air throws: the defender's AIR push box, 11 pixels
+
+<<ev ROM>> ''An air throw goes through its own test, `0x0294D8`'' (`ROUTINE.AIR_THROW_TEST`): the defender must be ''airborne'' (`+0x38`), in state `0x0200`, and not protected (`+0x143`, `+0x147`, `+0x11E`); then it is the ground test's box overlap (`0x02943E`) and the same grab. ''Each character's own air-throw code gates it first'' — Morrigan's (`0x038AD4`): a ''punch'' (`+0x101 = 0`) of medium or heavy strength (`+0x102 ≠ 0`), `+0x103` set, and ''at least `0x40` pixels above the floor'' (`+0x14 − +0x3A`), then box `0x55`.
+
+<<ev MEASURED>> ''An airborne defender presents a different push box'' — id 3 for Morrigan in a straight jump, not the standing id 1 — and that is the box an air throw must touch. Against id 1 the ROM's y test fails for Morrigan's air box; against id 3 it passes, and the throw lands.
+
+|!character |!air box (forward + HP) |!past own standing push box |!largest gap vs an airborne Morrigan <<ev MEASURED>> |
+| Bulleta | 47 | 11 | 43 |
+| Demitri | 61 | 11 | 43 |
+| Gallon | 50 | 11 | 51 |
+| Zabel | 72 | 11 | 51 |
+| Morrigan | 85 | 11 | 43 |
+| Felicia | 42 | 11 | 51 |
+| Bishamon | 39 | 11 | 55 |
+| Aulbath | 48 | 11 | 54 |
+| Q-Bee | 35 | 11 | 43 |
+| Lei-Lei | 44 | 11 | 49 |
+| Lilith | 45 | 11 | 43 |
+| Jedah | 34 | 10 | 52 |
+
+<<evd MEASURED 2026-10-04>> `probes/nbneo/throw-range.lua` `PROBE_AIR=1`: both players jump straight up together (P2 driven too), P2 held at P1's height and a set gap away until the test runs, P1 presses forward + HP / HK 24 frames after take-off. Every largest gap equals the ROM's against the defender's push box at the test (`tools/throw_reach.py --check`: 47 edges in all, 0 differ). Air throws reach ''11 pixels'' past the thrower's standing push box (Jedah 10).
+
+* <<ev MEASURED>> ''No character air-throws with forward + HK'': the air-throw test never ran on HK (Morrigan's gate above requires a punch).
+* <<ev ROM>> ''Victor's air throw (box 70) cannot land at equal height'': its box sits high (`yo` 87, `yr` 0), so against an airborne Morrigan the y test needs the defender 10 to 58 pixels ''above'' Victor. The test ran in the sweep and refused every time — consistent. <<ev OPEN>> his range with the heights set accordingly.
+* ''Sasquatch's air throw (box 69) has a MINIMUM range.'' <<ev ROM>> its box is narrow (`xr` 6) and centred 38 pixels ahead, so against an airborne Morrigan it overlaps only for gaps ''12 to 60''. <<ev MEASURED>> gap 11 refuses, 12 throws, 60 throws, 61 refuses. The first sweep started its search at gap 4 — below the minimum — and so reported "never throws".
+
+<<callout correction "2026-10-04: this list said Sasquatch's air throw never landed and was unexplained. It lands from 12 to 60; the probe's search started too close. The probe now says so when its starting gap fails.">>
+* <<ev OPEN>> Anakaris: no air-throw test ran on either button (the user's note: he has no throws).
+
+!!! Too close to throw: the minimum range
+
+<<ev ROM>> ''A throw box centred far ahead of the thrower and narrow enough has a smallest gap as well as a largest'': `smallest = −throw.xo − push.xo − (throw.xr + push.xr)`. every throw of Gallon, Victor, Zabel, Felicia, Bishamon, Aulbath, Sasquatch, Lei-Lei and Jedah has one above zero, from 1 pixel (Lei-Lei's air throw) to 12 (Sasquatch's ground and air throws) — list with `python3 tools/throw_reach.py` and the formula. <<ev MEASURED>> Sasquatch's air throw, both sides of it (11 refuses, 12 throws; `tools/throw_reach.py --check` pins it). Every minimum is well inside the distance two standing push boxes keep characters apart (Sasquatch and Morrigan: 48), so on the ground it should never matter; <<ev OPEN>> whether a cross-up or a jump-in can reach it.
+
+!! Nuts and bolts
+
+!!! The throw test, `0x029406`
+
+<<ev ROM>> `ROUTINE.THROW_TEST` takes the throw's ''box id in `d0`'' (each throw loads it with `moveq #n,d0` just before the call). In order:
+# the defender (`a1`, found through `+0x32`) must be standing or walking (`+0x04` word `0x0200` or `0x0204`), not throw-invulnerable (`+0x143`), on the ground (`+0x38`), not invulnerable (`+0x147`), not `+0x11E`, and have a non-empty `+0x94` — any failure exits through `0x02947A` with `d0 = 0`;
+# the thrower's box: `PLAYER.MOVE_DATA_TABLE` (`+0x8C`) + id × 32 (`0x029450`);
+# the defender's push box: `PLAYER.PUSH_BOX_TABLE` (`+0x90`) + `PLAYER.PUSH_BOX_ID` (`+0x97`) × 8; id 0 refuses (`0x029460`);
+# `ROUTINE.BOX_OVERLAP` (`0x019172`); `bhi` refuses only when the gap is ''greater'' than the radii, so touching edges throw. Success returns `d0 = 1` at `0x029476`.
+
+`0x02947E` is the same test followed by the grab: the defender is put in state `0x02060000` and the two are locked together (`+0x134`). <<ev MEASURED>> the normal throws call it (Morrigan's kick throw: `0x02947E` then `0x029406`, box 98). <<ev ROM>> 29 call sites call `0x029406` directly instead and do something else on success; <<ev OPEN>> what each of them is.
+
+!!! The throw routines, all of them
+
+<<ev ROM>> ''Thirteen entry points sit at `0x029406`–`0x029738`''; only some test range. Classified from their code:
+
+|!entry |!callers |!what it is |
+| `0x029406` | 29 | ''ground throw test'': defender standing/walking (`0x0200`/`0x0204`), grounded, unprotected; box vs push box |
+| `0x02947E` | 49 | the same test, then the ''grab'': defender to `0x02060000`, both locked (`+0x134`) |
+| `0x0294D8` / `0x02950A` | 14 / 1 | ''air throw'' test + grab (defender airborne, `0x0200`); `0x02950A` skips the airborne check |
+| `0x029510`, `0x029540`, `0x02957C`, `0x0295BE` | 2, 1, 6, 2 | grabs of a defender ''in hitstun'' (`0x0202`, `+0x54` not `0xFF`) — some with the box test, `0x02957C`/`0x0295BE` without — moves that turn a hit into a hold. <<ev MEASURED>> `0x02957C`: Bulleta's Beautiful Memory, Bishamon's Bricks, Zabel's Evil Scream, Gallon's `LP MP 6 LK MK`; `0x029510`: Q-Bee's C>R. `0x029540` and `0x0295BE`: no move fired them |
+| `0x0295F8`, `0x029664` | 6, 3 | ground test for the player (`a6`) with the BOX positioned at ''another object'' (`a4`, e.g. Zabel's from `+0x366`; overlap `0x0191E2`) — the grabbing thing stands apart from the character. <<ev MEASURED>> Anakaris's Pit to Underworld (`0x029664`, 70 tests as the pit plays out), Curse and Hands; Jedah's Finale Rosso and Nero Fatica; Zabel's Hell Dunk |
+| `0x02968C` | 81 | ''not a test'': the throw's final hit — defender to hitstun `0x02020000` with the hit's properties copied from the box record (`+0x19`, `+0x0F`, `+0x0C`, `+0x17`), then the lock is cleared |
+| `0x029738` | 56 | ''not a test'': a hit while still holding (it checks the global time-over/round flags first) |
+| `0x02971E` | 2 | ''not a test'': release to standing (`0x02000002`), lock cleared, no hit |
+
+<<evd MEASURED 2026-10-04>> the order through real throws (`probes/nbneo/throw-hits.lua`, hooks on all of them, no mashing): Morrigan's HP throw grabs (box 78), hits once while holding at frame 35 (box 89), and ends with the hit-and-release at frame 49 (box 78), 14 damage in all. Zabel's HP throw and Demitri's HK throw are ''hold throws'': `0x029738` repeats — Zabel every 39 frames for 3, Demitri every 20 frames for 2 — and both were still holding 120 frames in. <<ev OPEN>> how mashing changes the rate, and how the hold ends. <<ev OBSERVED>> the test's success exit `0x029476` runs twice per successful grab (once inside the test, once more in the same call chain); a witness that counts it must not read 2 as two throws.
+
+!!! A box, and the overlap test
+
+<<ev ROM>> `0x019172`: a box is four words — ''x offset, y offset, x radius, y radius''. The x offset is ''negated when the owner faces right'' (`PLAYER.FACING`, `+0x0B`), so a box in front of a character is stored with a negative x offset. Centres are `x + offset` for both boxes; the test is `|centre₁ − centre₂| ≤ radius₁ + radius₂` in x, then in y.
+
+!!! Where the tables come from
+
+<<ev ROM>> `0x028DF0` sets every box-table pointer when a character is set up: header = long at `TABLE.BOX_HEADERS` (`0x0BD97A`) + 4 × char id; the header holds five ''signed word offsets'' from itself, to the hurt boxes (`+0x80`, `+0x84`, `+0x88`), the push boxes (`+0x90`, from header+6) and the attack/throw boxes (`+0x8C`, from header+8). The tables sit below `0x100000` and are read through address registers, so they are in the ''data'' view. <<ev MEASURED>> the pointers this computes equal the ones read live from all 15 characters (`probes/nbneo/throw-box-tables.lua`), and every character's standing push-box id is 1.
+
+!!! How it was measured
+
+<<evd MEASURED 2026-10-04>> `probes/nbneo/throw-range.lua`: each character's knockdown fixture (P1 = the character, P2 = Morrigan), stood idle, then the two placed a set distance apart and forward + HP / forward + HK pressed, at normal speed. Hooks on `0x029406` record the box id and the two x positions ''at the moment of the test''; a hook on its success exit `0x029476` says whether it threw. Bisection finds the largest gap that throws, and each edge is re-checked (gap throws, gap + 1 does not).
+
+<<callout correction "2026-10-04: the first sweep reported the distance the probe WROTE. Holding forward for two frames before the button walks some characters forward in between (Bulleta 3 pixels, Gallon 5), so their written distance overstated the reach; the probe now reads both positions inside the throw test, and those match the ROM exactly.">>
+
+<<ev SOURCE>> The VSAV training mode's `cps2-hitboxes (Throw).lua` draws the same model — throw box from `+0x8C` with the id the game passes (it hooks `0x029450`), "throwable" = the push box, and the same unthrowable conditions — which is where the addresses to start from came from.
+
+!! As playable records
+
+Every edge on this page is also a record in `games/vsav/interactions/throw-range.lua`, generated by `tools/interaction_dictionary.py` (`--check` in `check_all`): fixture, input, setup pokes, the addresses to watch, and the ''boundary pair'' — the gap that throws and the gap one pixel past it. It is data for a tour player that plays each pair as two forks from one state (proposed to nbneo-rr, 2026-10-04); generation refuses any record whose ROM edge was not also measured.
+
+!! Open
+
+* <<ev MEASURED>> which moves use the hitstun grabs and the object-anchored tests: `probes/nbneo/move-census.lua` performed 131 specials and supers (5 inputs did not register) at gap 40 and hooked all 13 entries; see the table. <<ev OPEN>> their ranges; `0x029540`, `0x0295BE`, `0x02950A` (no move fired them from standing). Ground, command, 720 and air throws are done (above).
+* <<ev OPEN>> crouching or other push boxes: only the standing push box (id 1) is measured; a defender in another state may present a different push box, and so a different range.
+* <<ev OPEN>> what forward + HK does for the seven characters without a kick throw, and whether back + button throws differ from forward.
+* <<ev ROM>> ''Anakaris's "Guard Cancel" (`0x03BBA2`, phobos `623+P`) is an ES guard cancel'': it refuses unless he has a meter stock (`+0x109`), ''two punches are pressed together'' (`+0x126 & 0x700` must be `0x300`, `0x500`, `0x600` or `0x700`), and he is in blockstun (`+0x158`); then move id `0x18`, 14 ticks of invulnerability (`+0x147 = 0xE`), `jsr 0x029C6E`, and `0x02904A` (which turns the punches into a strength, like the meter check's table). <<ev OPEN>> where its stock is spent — not in this handler, not in `0x02904A`.
+
+Related: [[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]], [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]].

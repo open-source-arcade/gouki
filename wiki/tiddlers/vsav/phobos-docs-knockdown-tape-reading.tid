@@ -1,0 +1,262 @@
+title: phobos: Reading the phase tape during a knockdown
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808122916000
+modified: 20260808122916000
+
+> ''Copied 2026-09-18 from phobos docs/knockdown-tape-reading.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+What every band on the tape means while someone is being swept, measured off
+seven screenshots of a live Demitri-2HK-on-Morrigan and reconciled against the
+ROM. Written for someone who did not build the tape.
+
+Source shots, in order, in `~/Documents/screencaps4claude/`:
+`2026-08-08_12-03.png`, `_12-03_1.png`, `_12-03_2.png`, `_12-04.png`,
+`_12-04_1.png`, `_12-04_2.png`, `_12-04_3.png`. P1 = Demitri, P2 = Morrigan.
+
+Everything below marked `[OBSERVED]` was recovered by sampling pixels out of
+those PNGs and matching them against the palette in
+`reference/phobos/scripts/ui/phase-strip.lua` (`local COL`). One tick is ''5 px'' on that
+surface, so every band's length is a tick count you can count off the image.
+
+---
+
+!! 1. The tape's own grammar — what "solid" and "hatched" actually are
+
+The user's report was "solid segments followed by hatched ones, and the hatched
+part gets eaten". There is no hatching. Three separate things are being read as
+one texture, and separating them is most of the answer.
+
+''The white line down the middle is NOW.'' Left of it is what happened; right of
+it is what the model claims is coming. `phase-strip.lua:1147`.
+
+''Past bands are FULL HEIGHT, future bands are ONE ROW TALL.'' A player's block
+reserves three rows (`PhaseStrip.MAX_ROWS = 3`). History is emitted with
+`shape = "full"` and covers all three; a claim is emitted with `shape = "span"`
+and covers only the row the model packed it onto. `reference/phobos/scripts/ui/margin.lua:415`
+and `:426`. So the same phase looks like a fat solid brick before it happens and
+a thin stripe after — which is exactly the "solid grows, hatched shrinks" the
+user saw. Nothing is being consumed; a claim is simply being redrawn as history
+once it is one.
+
+''The dark-red vertical teeth are SKIPPED FRAMES.'' `[OBSERVED]` The teeth
+sample as `srgb(94,16,19)`, which is `COL.skip = 0xC8141470` composited at its
+own alpha over `COL.track = 0x0A0D12E0` — an exact match, not a near one. They
+are ticks the emulator will compute and never draw, forecast ahead by
+`Frameskip.upcoming_skips` (`reference/phobos/scripts/state/phase-feed.lua:519`). They appear
+only on the future side because they are a //forecast//, and they show through the
+two empty rows under a one-row-tall claim. The moment that claim becomes
+history, the full-height past band paints over them and the teeth vanish. That
+is the whole illusion.
+
+They are also why this cannot be seen in a probe: harnesses pin `game_speed` to
+0, and speed 0 skips nothing.
+
+''It is NOT the "predicted" shading.'' `PhaseStrip.mark_predicted` is `false`
+(`phase-strip.lua:868`), and even switched on it changes the low byte of the
+colour, not its texture. `colours_for` returns the same colour twice while the
+flag is off (`phase-strip.lua:930`). So `b.from > 0 and predicted or solid` at
+`phase-strip.lua:1127` currently picks between two identical colours; `b.from`
+is the segment's start ''in ticks from now'', so `> 0` means "has not begun
+yet".
+
+---
+
+!! 2. What actually happened to Morrigan, band by band
+
+`[OBSERVED]` from `2026-08-08_12-04_3.png`, P2 lane, row 0, at 5 px per tick:
+
+```
+hurt 1 | hit | knockdown | airborne 43 | downtime 7 | airborne 11 | downtime 10 ‖ getup 26 | free
+                                                                        NOW ---^
+```
+
+Read those numbers with one caveat. `hit` and `knockdown` are ''events'', not
+spans — one tick wide, full height, and drawn //last//, over whatever span
+occupies that cell (`reference/phobos/scripts/ui/margin.lua:433`). So the first `airborne` run is
+43 //visible// cells with two event marks abutting its left edge, and the true run
+is 43 to 45 ticks depending on how many of those two cells it owns. The model
+decomposes that run as ''12 ticks of hit-freeze'' (`AIR_STATE` already set, Y
+not moving) ''plus a 33-tick flight'' = 45, which the picture is consistent with
+and does not on its own confirm.
+
+`[ROM]` The machine underneath is `MOVE_SUBSTATE 4`, whose body is
+`Knockdown_LandedDispatch` at `0x024B24`: an eight-entry jump table on
+`LANDED_STATE` (`player+0x007`) at `0x024B30`. The phases a sweep runs, in
+order:
+
+|LANDED_STATE |address |what it is |measured |h
+|0 |`0x024B40` |arm the launch — `moveq #0,d0` picks the ''launch'' record, `bsr 0x028386`, `AIR_STATE = 0xFF` |1 tick |
+|2 |`0x024B60` |''launch flight'' — `bsr 0x0273E2` per tick until the floor |~34 ticks |
+|4 |`0x024C06` |grounded, waiting on `tst.b 0x21(a6)` (`ANIM_NEW_FLAG`) for the landing animation to end; then `moveq #1,d0` picks the ''bounce'' record and `AIR_STATE = 0xFF` again |7 ticks |
+|6 |`0x024C2A` |''bounce flight'', same integrator; on landing calls `GroundRollCheck` at `0x024C52` |11 ticks |
+|8 |`0x024CA4` |''the down-time countdown'' — `subq.b #1,0x26(a6)`; at zero, `bsr 0x027D52` enters `MOVE_SUBSTATE 10` |10 ticks |
+
+That row is not new — `reference/phobos/docs/wakeup-decoded.md:116` already records
+`2(34t) 4(7t) 6(11t) 8(10t)` for this exact matchup. The screenshots reproduce
+it independently, which is the useful part.
+
+!!! So: yes, the second airborne band IS the sprite bouncing
+
+The user asked whether any of this is sprite bouncing. It is, and the bounce is
+a state the game ''publishes'' rather than an animation flourish: `0x024C06`
+loads a second kinematics record (`Knockdown_LoadLaunchKinematics`, `0x028386`,
+selector `d0 = 1`) out of `KnockdownType_RecordIndex_Table` at `0x028756`, and
+flies it in a phase of its own. For `KNOCKDOWN_TYPE 0` that record is bounce
+record 1 — Y velocity 2.06 px, Y acceleration -0.375 px — which integrates to
+''11 ticks'', and 11 ticks is what the tape drew. `[ROM]` + `[OBSERVED]`
+
+The tape does not currently distinguish them: both runs are labelled `airborne`
+in the same cyan, so the launch and the bounce read as one kind of thing. They
+are two different records flown by two different phases.
+
+!!! And the 7 ticks the tape calls "down" are not the down-time
+
+`[ROM]` The down-timer does not exist yet on those ticks. `+0x026` is written by
+exactly one instruction — `move.b (a0,d0.w),0x26(a6)` at `0x027D4A`, inside
+`GroundRollCheck` — and on the sweep path that is reached from `0x024C52`, i.e.
+''the tick the bounce lands''. The 7 grounded ticks before the bounce are
+`LANDED_STATE 4` waiting for a landing animation, and
+`reference/phobos/scripts/state/wakeup-model.lua` has no case for them: they fall into its
+`downtime` branch
+because `MOVE_SUBSTATE` is 4 and `AIR_STATE` is 0, and get drawn as `down`.
+
+---
+
+!! 3. Why a NEW prediction appears partway through — the actual mechanism
+
+This is the user's central question and it has a precise answer, reproducible
+offline with no emulator:
+
+```
+lua -e 'package.path="/home/nbee/dev/anita/phobos/?.lua;"..package.path
+local W=require "scripts.state.wakeup-model"
+for _,t in ipairs{0,10} do
+  local r=W.lanes{char=5,substate=4,air=0,timer=t,hit_type=73,roll_dir=0}
+  print("timer="..t, r.reason.code.."/"..r.reason.at, "actionable="..tostring(r.actionable.frames))
+  for _,l in ipairs(r.lanes) do print("  ",l.label,"start="..l.start,"frames="..tostring(l.frames),"exact="..tostring(l.exact)) end
+end'
+```
+
+`[MEASURED 2026-08-08]` prints:
+
+```
+timer=0    projected/downtime_table  actionable=nil
+   down    start=0    frames=10   exact=false
+   getup   start=0    frames=26   exact=false      <-- start 0
+timer=10   committed/downtime        actionable=38
+   down    start=0    frames=10   exact=true
+   getup   start=11   frames=26   exact=false      <-- start 11
+```
+
+Those two lines are the two screenshots. `2026-08-08_12-04.png` is the first:
+`down` on row 0 and `getup` on row ''1'', both beginning at the playhead —
+because the model could not read `+0x026`, fell back to the ROM down-time table
+(`RollDownTime_Table_NoRoll`, `0x028BE0`, row 10 for `GET_HIT_TYPE` 73), and had
+no offset to give the get-up, so the strip packed two zero-start segments onto
+two rows. `2026-08-08_12-04_3.png` is the second: one row, `down 10` → a
+one-tick dispatch gap → `getup 26`, with the green actionable marker measured at
+''offset +38'' — exactly `10 + 1 + 26 + 1`.
+
+''So the "re-prediction" is the machine crossing from `LANDED_STATE 4` into
+`LANDED_STATE 8`, where a countdown it could not read before now exists.'' The
+model did not change its mind; a byte came into existence.
+
+!!! The defect this exposes
+
+`wakeup-model.lua`'s `lane()` does `start = opts.start or 0`
+(`wakeup-model.lua:578`), and the down-time branch passes
+`start = at and (at + dispatch) or nil` (`:750`). So ''an unknown start
+collapses to "now"''. The tape then draws a get-up beginning at the playhead
+while the player is still mid-bounce. Absence and ignorance render identically,
+which is the one thing this model's own `REASON` vocabulary exists to prevent —
+the reason code is right (`projected`), the geometry is not.
+
+---
+
+!! 4. Is the second segment the pursuit (OTG) window? No.
+
+`[ROM]` Pursuit is thoroughly decoded and it is ''not a stage of the wakeup
+machine at all'', so no band on the tape is it. The gate is `Pursuit` at
+`0x027ACC` — nine conditions, `a6` = the pursuer, `a4 = 0x32(a6)` = the
+defender:
+
+# pursuer `+0x18A` OTG-restriction timer must be zero
+# Dark Force mismatch (`+0x111` / `+0x110`)
+# pursuer `+0x190` Dark-Force-on-crab must be zero
+# defender `+0x11F` K.O. flag must be zero
+# defender's ''current animation frame'' byte `+0x0B`, bit 7 set (`0x027AF8` `tst.b 0x0b(a3)`, `0x027AFC` `bpl` bails)
+# that byte must not be `0xFD` (dead carve-out — `0xFD` appears on zero real frames, `0xFE` on 464)
+# defender `+0x1A7` `PURSUIT_COUNT` must be ≤ 4 (incremented once per knockdown at `0x024E84`, cleared at `0x027D7C`)
+# defender `+0x117` throw-tech-failed must be ''non-zero'' — a pursuit only lands on someone who failed to tech
+# pursuer `+0x123` bit 3 with input mask `&0x77`
+
+Condition 5 is the closest thing to a "window", and it is a ''per-animation-
+frame flag on the defender'', not a duration. Whether you can be pursued changes
+frame by frame inside whatever animation is up; it is not the down-timer, not
+the get-up, and not the bounce. `0x027AF4` loads the frame record explicitly
+(`movea.l 0x1c(a4),a3`) — pursuit is not a hurtbox test either.
+
+The annotation at `0x027ACC` carries the warning already, and it was paid for:
+//"treating anim+0x0B as 'is this frame pursuable' is what made the timeline
+panel light a band over frames that are not."// Drawing a pursuit lane from the
+frame flag alone would repeat that.
+
+`[OPEN]` ''No pursuit lane exists on the tape, and building one honestly means
+evaluating all nine conditions per tick, five of which are the //pursuer's//
+state.'' That is a two-player predicate, unlike everything else the tape draws.
+
+---
+
+!! 5. Which wakeup stages can be predicted, and from when
+
+The question is not "does the model have a name for it" but "at tick //t//, is the
+length computable from what the machine publishes". They differ a lot.
+
+|stage |predictable? |from when |how |h
+|launch flight (`LANDED_STATE 2`) |''yes, exact'' |the tick after arming |run the game's own integrator (`0x0273E2`) forward from live Y velocity/position. 1617/1617 recorded ticks exact |
+|— its arming tick (`LANDED_STATE 0`) |no |— |the physics fields are stale until `0x024B40` writes them; the model returns `pending`. 1 tick |
+|— during hit-freeze |''yes, exact'' |immediately |`freeze + AIRBORNE[kd_type].launch`, both terms known |
+|landing wait (`LANDED_STATE 4`) |''in principle, not implemented'' |immediately |it ends on `ANIM_NEW_FLAG`, so it is the same animation-cursor arithmetic `anim_remaining` already does — but which block the landing uses per character and `GET_HIT_TYPE` is not extracted. `[OPEN]` |
+|bounce flight (`LANDED_STATE 6`) |''yes, exact'' |the tick after arming |same integrator, on the bounce record. 539/539 exact |
+|down-time (`LANDED_STATE 8`) |''yes, exact'' |the tick `0x027D4A` writes `+0x026` |read the byte. Its ''length'' is knowable much earlier from the ROM tables (`0x028BE0` / `0x028C40` / `0x028CA0` by `GET_HIT_TYPE`); its ''start'' is not, because the two stages before it are the ones above |
+|roll slide / roll recovery / get-up |''length yes, WHICH ONE no'' |see below |per-character ROM constants in `reference/phobos/scripts/state/wakeup-rom.lua`; exact once the animation cursor is inside the block |
+
+!!! The fork is a live input, and that is the real limit
+
+`[ROM]` `Set_Player_Roll_Data` (`0x02986A`) latches `ROLL_DIRECTION` (`+0x00A`)
+from `INPUT_HELD (+0x122) & 3` while `INPUT_PRESSED (+0x126)` is non-zero — the
+defender mashing a button with back or forward held. It is called ''every tick''
+of `LANDED_STATE 4` (`0x024C20`) and ''every tick of the down-time countdown''
+(`0x024CC0`), including the tick the countdown expires. Its first two
+instructions (`tst.b 0xa(a6)` / `bne` → `rts`) make it sticky once set.
+
+So: ''roll-vs-get-up is not decided until the defender decides it, and they can
+decide it on the last tick of the down-time.'' Every `getup` segment the tape
+draws during the down-time is provisional — a claim about a branch the opponent
+has not taken. The tape renders it identically to an exact claim, because
+`mark_predicted` is off.
+
+That is worth stating plainly because the intuition runs the other way: it looks
+like the model is projecting a timer, and it is projecting an //assumption about
+an input//.
+
+!!! Per-character
+
+`[ROM]` These are not one rule. `scripts/state/wakeup-model.lua:28-38` records
+three different slide mechanisms across eleven handlers — timer (Morrigan,
+Lilith, Q-Bee), animation (five characters share `0x024EA4`, plus Gallon and
+Lei-Lei), physics (Bulleta, Demitri, Victor, Bishamon, Felicia) — running in
+three different `LANDED_STATE` phases, and disagreeing on length even on shared
+code: ''Zabel slides 20 where the four characters on his own handler slide 24''.
+Everything measured in this document is ''Morrigan defending a Demitri 2HK,
+`KNOCKDOWN_TYPE 0`, `GET_HIT_TYPE 73`, no roll'' — one character, one hit type,
+one branch.
+
+---
+
+!! 6. What is still open
+
+* `[OPEN]` ''36 or 38?'' `wakeup-model.lua:137` records `landing -> actionable measured 36` for this exact matchup, decomposed `10 + 1 + 25`. The model now publishes ''38'' (`10 + 1 + 26 + 1`) and the tape drew the actionable marker at +38. The difference is the get-up phase's exit tick plus `TRAILING_TICK`. ''The screenshot cannot settle this'' — the tape draws the model's own claim, so it is not an independent oracle. The probe that can is `reference/phobos/scripts/probes/wakeup/verify_actionable_total.lua`, which samples the TICK clock rather than the frame clock and was written for precisely this disagreement.
+* `[OPEN]` the `LANDED_STATE 4` landing-animation block, per character and `GET_HIT_TYPE`. Extracting it would turn 7 mislabelled ticks into a named, countable stage.
+* `[OPEN]` a pursuit lane needs the pursuer's five conditions as well as the defender's four.

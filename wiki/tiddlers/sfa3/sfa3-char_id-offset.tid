@@ -1,0 +1,129 @@
+title: SFA3 CHAR_ID Offset
+tags: SFA3 finding ROM MEASURED correction char-id
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/char-id.md'' (original).
+
+Found 2026-08-06. SFA3's CHAR_ID is at player `+0x102` — ''not'' VSAV's
+`+0x382`. Assuming VSAV's offset on SFA3 would read a live SFA3 field and
+return plausible bytes with no error.
+
+!! Result
+
+| |!vsav |!sfa3 |h
+|CHAR_ID offset |`+0x382` |''`+0x102`'' |
+|reading site |`0x003C22` |`0x003DD6` |
+|per-character table |`0x003C3A` |`0x003DEA` |
+|table entries |16 |''32'' |
+|distinct values |15 |''26'' non-zero (27 incl. `0000`) |
+|roster, independent source |15 characters |28 characters (PalMod) |
+
+> ''CORRECTION 2026-08-06.'' This finding originally said ''28'' distinct
+> SFA3 values and called the match with PalMod's 28 characters "the
+> load-bearing corroboration". ''It is 26.'' The 28 came from reading
+> ''34'' words instead of the table's 32 — the `4EB9` terminator opcode was
+> counted as a distinct value. The number that made the finding feel safe
+> was an artefact of overrunning the table this same investigation had
+> just correctly bounded.
+>
+> ''The structural finding stands''; the corroboration does not. See "What
+> the correction does and does not cost" below.
+
+!! Evidence 1 — the reading routine is the same routine
+
+Instruction-for-instruction, same register allocation, same PC-relative
+word table, same `moveq` clears, at nearly the same ROM address:
+
+```
+vsav 0x003C22   122e 0382   moveb %fp@(898),%d1        ; CHAR_ID +0x382
+                d241        addw  %d1,%d1              ; x2 -- WORD table
+                323b 1010   movew %pc@(0x3c3a,%d1:w),%d1
+                7400        moveq #0,%d2
+                7600        moveq #0,%d3
+
+sfa3 0x003DD6   122e 0102   moveb %fp@(258),%d1        ; CHAR_ID +0x102
+                d241        addw  %d1,%d1
+                323b 100c   movew %pc@(0x3dea,%d1:w),%d1
+                7400        moveq #0,%d2
+                7600        moveq #0,%d3
+```
+
+`%fp` is `A6`, the player-struct base. This is a per-character ''data
+lookup'', not a jump table — the word lands in `d1` and is consumed
+downstream.
+
+!! Evidence 2 — the indexed table is roster-sized in both games
+
+```
+vsav 0x3C3A   01D1 0201 01C1 0321 0261 0221 0341 0281
+              02A1 01B1 01A1 0261 0301 02C1 0241 02E1
+              01D1 0201 01C1 0321 ...   <- repeats from index 16
+              => 16 entries, 15 distinct
+
+sfa3 0x3DEA   0305 0328 0345 0365 0385 03A5 03C5 03E5
+              0405 0425 0445 0465 0485 04A5 04C5 04E5
+              0505 0525 0000 0525 0000 05A5 05C5 0000
+              0603 0625 0645 0665 0685 06A2 05C5 05C5
+              4EB9 ...                  <- jsr opcode: table ends, code resumes
+              => 32 entries, 27 distinct (26 excluding 0000)
+```
+
+`[MEASURED]` recomputed 2026-08-06 over the ''32 table entries only'':
+
+```
+zero slots        : 18, 20, 23
+duplicated values : 0525 at 17,19   05C5 at 22,30,31
+distinct          : 27 including 0000, 26 excluding it
+```
+
+```docs-check
+cps2.claims.char_id_table_length(game="sfa3") == 32
+cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26
+```
+
+!! What the correction does and does not cost
+
+''Still standing'' — none of this depends on the cardinality:
+
+* `+0x382` has ''0 sites'' in sfa3 across every `move.b/move.w (d16,An),Dn`
+  form, against ''196'' in vsav. The field is not there.
+* The reading routine is the same routine, and the table it indexes
+  terminates cleanly at 32 entries on a `4EB9` opcode.
+* The values are a regular ascending sequence with a ~`0x20` step — the
+  shape of a per-character parameter table, not of noise.
+
+''Gone'' — the "two independent sources converge on 28" argument. The ROM
+contributes ''26'', PalMod contributes 28. That is not a contradiction (6
+of the 32 slots are zero or duplicated, so fewer distinct values than
+characters is expected if some characters share a parameter), but it is
+''no longer corroboration'' — it is a number that needs explaining rather
+than one that confirms.
+
+`[OPEN]` Why 26 distinct for 28 characters. Two characters sharing a value
+is the obvious reading (`05C5` is held by three slots), but which
+characters, and whether the sharing is aliasing or genuinely equal
+parameters, is untested.
+
+!! Reproduce
+
+```bash
+cd ~/dev/gouki && python3 - <<'PY'
+from cps2 import image
+from cps2.gamepack import load_pack
+# NOTE: n is the TABLE size. Reading past it counts the 4EB9 terminator as a
+# value -- that is exactly how this document once reported 28 instead of 26.
+for game, base, n in (("vsav", 0x3C3A, 16), ("sfa3", 0x3DEA, 32)):
+    buf = image.load(load_pack(game), "code")
+    tbl = [int.from_bytes(buf[base+k*2:base+k*2+2], "big") for k in range(n)]
+    print(game, "distinct:", len(set(tbl)), "non-zero:", len(set(tbl) - {0}))
+    print(" ", " ".join(f"{v:04X}" for v in tbl))
+PY
+```
+<!-- docs-check: cps2.claims.char_id_table_length(game="sfa3") == 32 -->
+
+See also: {{{ [tag[char-id]] }}} for how this offset was found, the
+ruled-out binding approaches, and the current roster-order work — the
+roster-order tiddlers postdate this one and are the freshest state of
+CHAR_ID→character-name knowledge.

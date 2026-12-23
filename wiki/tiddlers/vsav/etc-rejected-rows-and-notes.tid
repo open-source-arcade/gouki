@@ -1,0 +1,29 @@
+title: Etc: rejected rows and notes
+tags: VSAVwiki Reference reference rejected source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The commented-out, the leftover, the candid</em></p>
+<p class="lead">Material the main parse drops on purpose (it strips comments): rows present in the source but commented out, plus the author's candid margin notes. Structured copy lives in <code>vsav_etc.json</code>.</p>
+    <h2>Rejected / commented-out rows</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Where</th><th class="m">#</th><th>What</th></tr></thead>
+      <tbody>
+      <tr><td>[[Anita]] LP–AK</td><td class="m">10</td><td>"&lt;B&gt; Unused" rows 0x02ba6a … 0x02bf0a — fully commented out</td></tr>
+      <tr><td>[[Phobos]]</td><td class="m">2</td><td>AP &amp; AK collections commented out of the tree — he's exposed only for LP–KK</td></tr>
+      <tr><td>[[Bonus Palettes]] → Other</td><td class="m">2</td><td>"Combo Number/Win Counter/Combo Text" 0x1A70a and "Flash Combo Counter/Timer/Fight Logo" 0x1A72a</td></tr>
+      </tbody>
+    </table></div>
+    <h2>Candid developer notes</h2>
+    <blockquote>&#47;&#47; This looks wrong but is mapped correctly?<br><span style="color:var(--faint)">— above the additive <code>0x5d102 + 0x6e60</code> row in the [[Fetus of God]] EX arrays; see [[The -0xf6 offset convention]].</span></blockquote>
+    <blockquote>0x111AA to 0x115AA is just a repeat of Gallons standard stuff… I'm not even going to bother breaking it down since they are unplayable color schemes.<br><span style="color:var(--faint)">— the [[Dark Gallon]] leftover; full text in [[Developer Notes]].</span></blockquote>
+    <h2>Quirks that ARE in the data</h2>
+    <ul>
+      <li>[[Bulleta]]'s <code>AK Weapons</code> uses sub-index <code>0x01</code> where every other button uses <code>0x02</code> — a preserved copy-paste bug.</li>
+      <li>Mixed-case hex kept verbatim: <code>0x46cfA</code>, <code>0xf8aA</code>, <code>0X01b10a</code>.</li>
+      <li>"Unknown Extra" / "Unknown 2" rows — unlabeled palettes the ripper couldn't identify.</li>
+      <li>Active-but-odd sprite ids exposed: <code>Vamp_Dee</code> (0x69), <code>Vamp_Shadow</code> (0x75).</li>
+    </ul>

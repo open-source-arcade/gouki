@@ -1,0 +1,97 @@
+title: $:/gouki/move-priority/viewer
+gouki-game: VSAV
+type: text/vnd.tiddlywiki
+created: 20261004000000000
+modified: 20261004000000000
+
+\parameters (char:"", picker:"no")
+\whitespace trim
+\function mp.slug() [<char>!is[blank]] :else[{$:/state/gouki/move-priority/char}!is[blank]] :else[[bulleta]]
+\function mp.data() [[$:/gouki/move-priority/data/]addsuffix<mp.slug>]
+\function mp.json() [<mp.data>get[text]]
+\function mp.typed() [{$:/state/gouki/move-priority/input}trim[]]
+\function mp.norm() [<mp.typed>uppercase[]search-replace:g:regexp[\s+],[]]
+\function mp.get(i,f) [<mp.json>jsonget[rows],<i>,<f>]
+\function mp.hits() [<mp.json>jsonindexes[rows]] :filter[<mp.json>jsonget[rows],<currentTiddler>,[keys]enlist-input[]match<mp.norm>]
+\function mp.winner() [mp.hits[]first[]]
+\function mp.next(r,w) [mp.hits[]] :filter[mp.get<currentTiddler>,[n]compare:number:gteq<r>] -[<w>] +[first[]]
+
+\procedure mp.rowname(i) <span class="gk-mp-ref">#<$text text={{{ [mp.get<i>,[n]] }}}/>&#32;<$text text={{{ [mp.get<i>,[input]] }}}/>&#32;—&#32;<$text text={{{ [mp.get<i>,[move]] }}}/></span>
+
+<div class="gk-mp">
+<div class="gk-mp-controls">
+<%if [<picker>match[yes]] %>
+<label class="gk-mp-label">Character
+<$select tiddler="$:/state/gouki/move-priority/char" default="bulleta" class="gk-mp-select">
+<$list filter="[all[tiddlers]prefix[$:/gouki/move-priority/data/]sort[char-id]]">
+<option value={{!!slug}}><$text text={{!!char-name}}/>&#32;(<$text text={{!!char-id}}/>)</option>
+</$list>
+</$select>
+</label>
+<%endif%>
+<label class="gk-mp-label">Input
+<$edit-text tiddler="$:/state/gouki/move-priority/input" tag="input" placeholder="e.g. 236+P" default="" class="gk-mp-input"/>
+</label>
+<label class="gk-mp-label">or pick
+<$select tiddler="$:/state/gouki/move-priority/input" default="" class="gk-mp-select">
+<option value="">—</option>
+<$list filter="[<mp.data>get[inputs]enlist-input[]]" variable="lbl">
+<option value=<<lbl>>><$text text=<<lbl>>/></option>
+</$list>
+</$select>
+</label>
+<$button class="gk-mp-clear" tooltip="clear the input"><$action-deletetiddler $tiddler="$:/state/gouki/move-priority/input"/>clear</$button>
+</div>
+
+<div class="gk-mp-verdict">
+<%if [<mp.typed>is[blank]] %>
+Type an input (<code>236+P</code>,&#32;<code>[4]6+K</code>,&#32;<code>HK MP 2 MK HP</code>…) or pick one: every row with that input lights up, and the row that wins is marked.
+<%elseif [mp.winner[]count[]match[0]] %>
+No row in&#32;<$text text={{{ [<mp.data>get[char-name]] }}}/>'s list has the input&#32;<code><$text text=<<mp.typed>>/></code>. Pick one from the list to see the labels this table uses.
+<%else%>
+<$let w={{{ [mp.winner[]] }}} wn={{{ [mp.get<w>,[n]] }}} resume={{{ [mp.get<w>,[resume]] }}}>
+<div class="gk-mp-win-line"><span class="gk-mp-badge">WINS</span>&#32;<$transclude $variable="mp.rowname" i=<<w>>/></div>
+<div>It is the first row with this input, so it is checked first. Matching only&#32;<em>nominates</em>&#32;it: its own checks (on the ground? enough meter? close enough?) run next, and if they refuse, the list carries on —</div>
+<ul>
+<$list filter="[enlist<resume>]" variable="r">
+<li>
+<%if [<r>match[0]] %>
+the list ends there: nothing comes out.
+<%else%>
+<%if [<r>compare:number:lteq<wn>] %>back up at #<$text text=<<r>>/>&#32;(one of its refusal paths returns to an earlier row; the page's note says when)<%else%>from #<$text text=<<r>>/><%endif%>
+<$let nxt={{{ [mp.next<r>,<w>] }}}>
+<%if [<nxt>is[blank]] %>
+; no row from there on has this input, so nothing comes out for it.
+<%else%>
+; the next row with this input is&#32;<$transclude $variable="mp.rowname" i=<<nxt>>/>, which gets the same chance.
+<%endif%>
+</$let>
+<%endif%>
+</li>
+</$list>
+</ul>
+</$let>
+<%endif%>
+</div>
+
+<table class="gk-mp-table">
+<tr><th>#</th><th>Input</th><th>Move</th><th>If the input matches but the move refuses…</th><th>Code</th></tr>
+<$let win={{{ [mp.winner[]] }}} hits={{{ [mp.hits[]format:titlelist[]join[ ]] }}}>
+<$list filter="[<mp.json>jsonindexes[rows]]" variable="i">
+<$let cls={{{ [<i>match<win>then[gk-mp-win]] :else[enlist<hits>match<i>then[gk-mp-hit]] :else[[gk-mp-row]] }}}>
+<tr class=<<cls>>>
+<td class="gk-mp-n"><$text text={{{ [mp.get<i>,[n]] }}}/><%if [<i>match<win>] %>&#32;<span class="gk-mp-badge">WINS</span><%elseif [enlist<hits>match<i>] %>&#32;<span class="gk-mp-badge gk-mp-badge-hit">also matches</span><%endif%></td>
+<td><$text text={{{ [mp.get<i>,[input]] }}}/></td>
+<td><$text text={{{ [mp.get<i>,[move]] }}}/></td>
+<td><$text text={{{ [mp.get<i>,[refused]] }}}/></td>
+<td><code><$text text={{{ [mp.get<i>,[handler]] }}}/></code></td>
+</tr>
+</$let>
+</$list>
+</$let>
+</table>
+
+<div class="gk-mp-foot">
+Matching here compares the input&#32;<em>label</em>&#32;(spaces and case ignored; <code>22+P/K</code>&#32;also answers to&#32;<code>22+P</code>&#32;and&#32;<code>22+K</code>). The game's recognisers instead watch the stick and buttons tick by tick, so one physical input can satisfy two different labels — an input that satisfies both&#32;<code>623+P</code>&#32;and&#32;<code>236+P</code>&#32;comes out as whichever row is higher. Which stick paths satisfy which labels is not modelled here. Rows are generated from the ROM by&#32;<code>tools/attempt_block_wiki.py</code>&#32;(<$link to={{{ [<mp.data>get[page]] }}}>the static table</$link>).
+</div>
+</div>

@@ -1,0 +1,63 @@
+title: Gouki RE Glossary
+tags: CPS2 reference index
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+Plain definitions of the jargon this project uses in its own reverse-engineering
+tiddlers — the words that recur across `master/`, `cps2/`, `sfa3/` and `vsav2/`
+and are nowhere else defined. This is ''not'' the PalMod palette-editor term
+list; for CPS2, RGB444BE, "unit", "collection", Midnight Bliss and the other
+PalMod-internal words, see the [[Glossary]] (Stream C). For how to weigh a
+tagged claim at all, see [[How to Read a Claim in This Wiki]].
+
+; A5-relative displacement
+: An address computed as a signed offset from the 68000's `A5` register, written `-0x7DA4(a5)` or `0x84(a5)`. CPS2 games keep the address of their global RAM block in `A5` and reach every global through a displacement off it, so the //displacement// is a stable per-engine identity even when the absolute address differs between builds. Gouki's central kernel evidence is that VSAV and SFA3's `MainGameLoop` read the ''same'' `A5`-relative displacements (`0x84`, `0x81`) — same code, relocated. See [[CPS2 Thesis: What Transfers Across Games]].
+
+; anim roots (animation roots)
+: The set of addresses inside a character's code from which its animation/sprite data is entered — the `movea.l #`/`lea` immediates pointing into the data region (`0x100000..0x3FFFFF`), plus the by-`CHAR_ID` table entries — computed by `hacks/vsavjx/tools/port-closure.py`. They are the "start here" pointers a port must relocate so the sprite walker reads from the right place. (A cautionary case: a mis-attributed anim root once walked Pyron's data as Huitzil's — [[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]].)
+
+; box rows
+: A character's move/hitbox records — the rows of the per-character move and box tables (offsets `+0x60/+0x64/+0x80/+0x84/+0x88/+0x8C/+0x90` on the player struct point into them). In a port, "the box rows take" means the engine successfully reads the ported character's 32-byte move records and box tables from the mirror. See [[Donor-First on vsavjx — the Box Rows Take, the Animation Cursor Stalls on +0x15 = 0A, and the Match Drops at Frame 88]].
+
+; CHAR_ID
+: The engine's numeric character identifier, the index into every per-character pointer table. It is a per-game offset on the player struct — VSAV's is `+0x382`, SFA3's is `+0x102` (assuming one game's offset on the other silently reads a wrong field). See [[SFA3 CHAR_ID Offset]] and the family it indexes, [[The Per-Character Table Family — 27 Tables in Both Games, and the Census Oboro and Huitzil Give]].
+
+; closure (port closure)
+: The complete, transitively-reached set of everything a ported character depends on — every tile page its sprites draw from, and every engine routine its code calls (the [[thunk|Gouki RE Glossary]] list) — computed statically so nothing is missed. "Huitzil's closure" is the output of `probes/static/huitzil-closure.py`; `hacks/vsavjx/tools/port-closure.py` derives the blocks, claimed types and anim roots. Named because it is the closure of the character under "depends on". See [[Huitzil's Closure — 2,334 Tiles in One Page, and a 69-Routine Thunk List Half-Mapped]].
+
+; differential oracle
+: The standing test for a port: run the ''same'' scripted inputs on the original game and on the port, then diff the results (per-frame player-struct trace, object-type census, screenshots at fixed frames). The original game running the character //is// the oracle — if the port diverges from it, the port is wrong. See [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]].
+
+; donor / donor-first
+: The game a character is ported ''from'' (the donor) versus the game it is ported ''into''. "Donor-first" is the strategy of driving the port from the donor's own data and code and seeing how far the target engine gets before it stalls, rather than hand-rebuilding the character. The donor game also serves as the oracle for the port.
+
+; engine arm
+: A character-specific branch grafted onto a generic engine machine. Where a character needs behaviour the shared engine does not provide, its handler is a copy of the generic machine (e.g. the jump machine) with the character's own tweaks, reached by a `cmpi.b #id` site that the builder hooks. In the port config these are `engine_arms`. See [[The Hover Is an Engine Arm, and the Jump Was Two Pixels High — CHAR_ID Tables Outside the Family]].
+
+; family / family tables (the per-character table family)
+: The complete list of pointer tables the engine indexes by `CHAR_ID` through its one loader idiom — the per-character data of the whole roster, laid out identically in both games. Establishing the family statically is what lets a port know every table a new slot must supply. See [[The Per-Character Table Family — 27 Tables in Both Games, and the Census Oboro and Huitzil Give]].
+
+; the machines
+: A phobos organising concept (Stream B): the idea that the sprawl of scripts and documents actually belongs to a small number of distinct "machines" (DASM scripts, training scripts, spikes, client-facing, dev-facing…), and that naming the real machines is how the mess is cut. Used when deciding where a tool or doc belongs. See [[phobos: The machines: what every executable and every doc belongs to]].
+
+; mirror (program mirror, the `0xA00000` mirror)
+: A second address window that aliases the same underlying memory, so the same bytes are reachable at two addresses. In the character-port work, a ported character's rewritten code and data rows are placed at `+0xA00000` — the program mirror — so the engine can run patched code without overwriting the original in place; "his 5LP starts from the mirror" means the engine fetched the ported handler from that window. See [[Huitzil's Code Runs in a VSAV Match — His 5LP Starts From the Mirror, and the Per-Frame Update Dispatcher Is Never Entered]].
+
+; permanent control
+: VSAV's role in the project: not a stepping stone discarded once SFA3 works, but the game whose answers are already published, kept forever as the control a general tool must reproduce before it is trusted on a game where the answer is unknown. See [[VSAV as the Permanent Control]] and [[Method: Validate on VSAV First]].
+
+; TCB (task control block)
+: An entry in the cooperative scheduler's task array — one running task's saved context. CPS2's `MainGameLoop` walks a TCB array (VSAV/SFA3 base `-0x7DA4(a5)` = `0xFF025C`, stride `0x20`) and dispatches each task's tick. The TCB array's addresses are byte-identical across VSAV and SFA3, part of the shared kernel. See [[SFA3 Game Loop — Method and Kernel Spine]].
+
+; thunk / thunk-map
+: In the port work, a thunk is one of a character's calls out to a shared engine routine, and the ''thunk map'' is the classification of every such call — which have an equivalent routine in the target game (rewrite the call to it) and which do not (stub it: "the thunk is silence"). Output of `hacks/vsavjx/tools/thunk-map.py`. See [[Huitzil's Thunk Map — All 69 Engine Calls Classified; 55 Have a vsavj Routine, 14 Do Not]].
+
+; view (code view / data view)
+: Below the CPS2 encryption bound the ROM decrypts to ''different bytes'' depending on whether the access is an opcode fetch (code view) or a data read (data view), and neither errors on the wrong pick. Every ROM read in gouki's tools must therefore declare a `view`; the addressing mode decides which is correct (a PC-relative read sees the code view even below the bound). This is repo rule #2 — see [[Working in Gouki]] and [[SFA3 Disassembly — Orientation]].
+
+; game pack
+: A per-game bundle of the constants and bindings that let an otherwise game-general tool run against a specific title (VSAV, SFA3, …). Each abstracted tool ships a VSAV game pack plus a test reproducing phobos's published VSAV numbers, so the tool is proven on the control before it is trusted elsewhere. See [[gouki Game-Pack Contract, Derived From phobos]].
+
+; absent-not-zero
+: The discipline that an unmeasured field is ''absent'', not zero: `pack.get()` raises rather than returning a default, because a zero default silently reproduces a wrong answer for every future game. Repo rule #1. See [[Gouki Tooling — Game Packs and Absent-Not-Zero]].

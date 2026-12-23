@@ -1,0 +1,118 @@
+title: SFA3 State Cluster — The Directory and Admission Process
+tags: SFA3 finding method MEASURED state-cluster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/state-model.md'' §1-§2 (original).
+
+Capability 1 extracted 78 disassembly-verified entries from peon2's training
+mode, but read only two files:
+`reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua` and
+`reference/fbneo-rr/fbneo-training-mode/games/sfa3/sfa3.lua`. It missed the
+rest of `reference/fbneo-rr/fbneo-training-mode/games/sfa3/` because the
+original survey globbed for `*sfa3*` in ''filenames'', and the other files in
+that directory are named for their ''content'' instead. This document extends
+`tools/peon2_import.py` to read them, reconciles a peon2-only "status word"
+against a byte cluster memory_addresses.lua names separately, folds in
+user-supplied external RE for an air-recovery predicate, and answers the
+question that started this pass: does VSAV have counterparts to SFA3's
+`air_state` and `counter_hit_related`?
+
+!! 1. The directory, read in full
+
+```
+reference/fbneo-rr/fbneo-training-mode/games/sfa3/
+├── memory_addresses.lua   -- read here for the first time. One global
+│                             (frame_number) and eight per-player byte/word
+│                             offsets (substate, state, air_state, pos_x,
+│                             flip_x, jump_animation, is_attacking,
+│                             counter_hit_related).
+├── constants.lua          -- read here for the first time. Named enum
+│                             values for state (7), substate (1), air_state
+│                             (1) -- three short comment-delimited sections.
+├── gamestate.lua          -- already effectively covered: it only ever
+│                             READS the fields memory_addresses.lua and
+│                             sfa3.lua already name (rb() on
+│                             addresses.players[i].*), no new addresses.
+│                             One thing worth flagging: it reads pos_x and
+│                             flip_x with `rb()` (byte) even though
+│                             memory_addresses.lua comments both "wordsigned"
+│                             -- peon2's own inconsistency, not resolved
+│                             here. It also has one absolute, non-templated
+│                             read baked into `been_air_counter_hit`:
+│                             `rb(0xFF888F) == 0x4C` -- hardcoded to P2's
+│                             struct regardless of which player object is
+│                             passed in. `[OBSERVED]`, not investigated
+│                             further.
+├── guipages.lua           -- pure UI (trainer menu labels/positions/
+│                             handlers). No addresses at all.
+└── addon/
+    └── addons.lua         -- a one-line list of addon script filenames to
+                              load ("Debug.lua"). No addresses at all.
+```
+
+Confirmed by reading every file, not by grep: `guipages.lua` and the addon
+loader shown above genuinely contain zero memory claims. `gamestate.lua`
+contains zero claims not already covered by memory_addresses.lua/sfa3.lua.
+Only `memory_addresses.lua` and `constants.lua` had anything new.
+
+!! 2. What got admitted, and how
+
+`tools/peon2_import.py` now parses both new files (`parse_memory_addresses_lua`,
+`parse_constants_lua`, `extra_sfa3_enum_citations`) and reads two more sources
+outside peon2 entirely: a user-supplied air-recovery ("flip") predicate and a
+`+0x54` reel/knockdown enumeration (§5-6). The committed seed
+(`games/sfa3/sources/peon2-sfa3.json`) went from 78 entries (58 CONFIRMED /
+14 PARTIAL / 6 UNCONFIRMED) to ''130 entries (99 CONFIRMED / 22 PARTIAL / 9
+UNCONFIRMED)''. Diffed against the importer's own pre-extension output
+(85 entries, 60/16/9) with ''zero verdict changes'' among the original
+entries -- every count on top is new. 45 new entries, 0 of them UNCONFIRMED
+(the pre-existing 9 UNCONFIRMED are unchanged, all from before this pass).
+
+```
+python3 tools/peon2_import.py            # regenerate
+python3 tools/peon2_import.py --check    # OK: all 130 entries still verify
+```
+
+!!! The straightforward additions (standalone, generic pipeline)
+
+`memory_addresses.lua`'s `frame_number`, `pos_x`, `flip_x`, `jump_animation`,
+`is_attacking`, `counter_hit_related` went through the existing standalone
+verifier unmodified -- the same one `offset.flip_x` already used. All six
+came back ''PARTIAL'': one hit each, honestly capped below CONFIRMED because
+a single occurrence of a small common offset isn't proof by itself (see
+`tools/peon2_import.py`'s module docstring). `memaddr.player.flip_x` is a
+second, independent citation of the same offset `offset.flip_x` already
+names (0x0B) -- kept as a separate entry rather than merged, since it comes
+from a different source file making the same claim.
+
+!!! substate/state/air_state: a dedicated resolver, not the generic one
+
+`+0x05`/`+0x06`/`+0x07` are common enough (hundreds to thousands of
+unrelated hits each across the whole ROM) that ordinary displacement search
+would be noise. Instead: SFA3 sets its `+0x04..+0x07` cluster with a single
+32-bit immediate write far more often than touching each byte alone --
+''685'' instances of `move.l #NNNNNNNN,{a1,fp}@(4)` in the decrypted image.
+<!-- docs-check: cps2.claims.packed_state_writes(game="sfa3", regs="a1,a6") == 685 -->
+
+> ''Count reconciled 2026-08-06 `[MEASURED]`.'' Three figures for "the same"
+> count were in circulation — 683, 685 and 707 — and they differ ''only by
+> which destination registers are counted'':
+>
+> |!scope |!count | |h
+> |`a6`/`fp` alone |''668'' |player-struct writes proper |
+> |`a1` + `a6` |''685'' |`a1` is a second pointer to the same struct |
+> |all address registers |''707'' |includes `a0`/`a3`/`a4` writes to some other structure's `+0x4` |
+>
+> The originally-written 683 was within 2 of the `a1+a6` figure and its scope
+> was not stated. ''A claim about player-struct state writes should cite 668.''
+> All three are now recomputable via `cps2.claims.packed_state_writes`, so this
+> cannot drift again.
+> <!-- docs-check: cps2.claims.packed_state_writes(game="sfa3", regs="a6") == 668 -->
+
+`_scan_packed_state_writes` collects all of them; `_resolve_packed_byte`
+decomposes each 32-bit immediate into its four bytes and checks a claimed
+enum value against the right one. This is what admitted every
+`constants.lua` value and every `sfa3.lua`-only literal (§3), and it is
+what confirms the three offsets themselves.

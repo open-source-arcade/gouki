@@ -1,0 +1,170 @@
+title: MvC Debug Master Block at ROM $C0 — Reproduced, and the Idiom That Hides It
+tags: MVSC CPS2 VSAV finding method ROM MEASURED attribution-external debug-menu
+type: text/vnd.tiddlywiki
+created: 20260918000000000
+modified: 20260918000000000
+
+''Why this tiddler exists.'' morphus56k.com's CPS-2 blog (58 posts, mirrored
+2026-09-18 at `~/dev/anita/reference/morphus56k/`; see
+[[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]])
+drives Capcom's retail SECRET TEST menu as a per-character oracle for porting
+fighters into Marvel vs. Capcom. VSAV has the same menu decoded but never run,
+because the byte that gates it, `0xFF8085`, has no writer anyone has found
+(phobos docs/secret-test-menu-decoded.md §5 — ''not in the pinned `reference/phobos`'', which predates it; see the note at the end). The blog published MvC's
+answer. Per [[Method: Validate on VSAV First]] read the other way round —
+''validate the method on the game whose answer is published'' — MvC is the
+control and this tiddler reproduces it in nbneo before the method is pointed
+at VSAV.
+
+''Attribution.'' Every claim marked `[BLOG]` is the blog author's
+(`cps2-secret-test-menu`, "Letting The Game Answer"); every `[ROM]` /
+`[MEASURED]` below was re-read here from the `mvsc` set in `~/ROMs`
+through nbneo-rr's decrypted opcode view. The blog's numbers are not copied
+forward; where ours agree it says so.
+
+!! 1. The data `[ROM]`
+
+`probes/nbneo/debug-block-mvsc.lua` (command in its header):
+
+```
+ROM $C0..$CF (data view): 0000 0004 0000 0000 0000 0000 0000 0000
+```
+
+`$C0` is `0000` — the master word, off in the retail set `[BLOG]` agrees
+("a zeroed word in both games"). `$C2` is `0004`. `$C4..$CF` are zero.
+
+!! 2. The blog's static search fails here too `[MEASURED]`
+
+Every absolute-EA form the blog names (`tst.w abs.w` `4A78`, `move.w`
+`3038`, `move.b` `1038`, `btst` `0838`, and `tst.w abs.l` `4A79`) with an
+operand in `$C0..$CF`, over the whole 1 MB opcode view:
+
+```
+absolute-EA references to $C0..$CF in the opcode view: 0
+```
+
+`[BLOG]` "Nothing. In either game." — reproduced. The blog got past it with
+a MAME read tap over `$0000-$1FFF` during boot, which reported `$C0`
+read once from `$000F2E`. That is the method; §3 is why it was needed.
+
+!! 3. The reader, and why no absolute search can see it `[ROM]`
+
+nbneo's `nb.dbg.disasm` (decrypted opcode fetch), walked from an
+instruction boundary at `$000EA4`:
+
+```
+000EA4  jsr     $a94c.l
+000EAA  movea.l #$c0, A0
+000EB0  tst.b   ($4,A0)
+000EB4  beq     ec2
+000EB6  move.w  (-$3bb2,A5), D0
+000EBA  andi.w  #$10, D0
+000EBE  move.b  D0, ($79a6,A5)
+000EC2  move.w  ($2,A0), (-$3b4e,A5)
+000EC8  move.b  ($4,A0), ($79ad,A5)
+000ECE  move.b  ($5,A0), ($79a8,A5)
+000ED4  move.b  ($6,A0), ($79aa,A5)
+000EDA  move.b  ($7,A0), ($79a9,A5)
+000EE0  move.b  ($9,A0), ($79ab,A5)
+000EE6  move.b  ($a,A0), ($79ac,A5)
+000EEC  move.b  ($b,A0), ($79b2,A5)
+000EF2  move.b  ($f,A0), ($79b0,A5)
+000EF8  move.b  ($c,A0), ($79b6,A5)
+000EFE  clr.b   ($79b1,A5)
+000F02  move.b  #$3b, (-$5ade,A5)
+000F08  move.b  (-$3ba4,A5), D0
+000F0C  andi.w  #$80, D0
+000F10  move.w  D0, (-$3b74,A5)
+000F14  clr.b   ($79aa,A5)
+000F18  tst.b   ($6,A0)
+000F1C  beq     f2c
+000F1E  move.w  (-$3bb4,A5), D0
+000F22  andi.w  #$100, D0
+000F26  beq     f2c
+000F28  st      ($79aa,A5)
+000F2C  move.w  (A0), (-$3b74,A5)
+000F30  tst.w   (-$3b74,A5)
+000F34  bpl     f94
+000F36  move.w  (-$3bb4,A5), D0
+000F3A  andi.w  #$770, D0
+000F3E  beq     f94
+DONE
+```
+
+The block is reached ''through an address register'': `000EAA movea.l #$c0, A0`
+and then every access is `(d,A0)`. There is no absolute EA anywhere in the
+cluster, so an absolute-form search — the blog's, and the A5-relative +
+absolute-long scan phobos's secret-test-menu-decoded.md §5 states as its
+coverage for VSAV — cannot find it by construction. What the loop does:
+
+|!site |!instruction |!meaning |h
+|`000EAA` |`movea.l #$c0, A0` |A0 = the debug block |
+|`000EB0` |`tst.b ($4,A0)` / `beq ec2` |`$C4` gates a sub-copy |
+|`000EC2` |`move.w ($2,A0), (-$3b4e,A5)` |`$C2` → work RAM |
+|`000EC8..000EF8` |`move.b ($4..$F,A0), ($79xx,A5)` |`$C4..$CF` → per-feature bytes in work RAM (`[BLOG]` "per-feature sub-flags that get copied into work RAM") |
+|`000F2C` |`move.w (A0), (-$3b74,A5)` |`$C0` → work RAM. The blog's tap logged the read at `$000F2E`, the PC after this instruction's opcode word |
+|`000F30` |`tst.w (-$3b74,A5)` / `bpl f94` |''only bit 15 matters'' — `[BLOG]` "The test is tst.w followed by bpl. $FFFF works because it happens to set the top bit" — reproduced as the instruction pair |
+|`000F36..` |`move.w (-$3bb4,A5),D0` / `andi.w #$770` / `btst #5,#6,#8,#9` |with the master on, a second word selects one of several modes written to `-$3b4e(A5)` (values 2/4/6/…) — ''not decoded further here'' `[OPEN]` |
+
+!! 4. The idiom as a signature, on both games `[MEASURED]`
+
+`probes/nbneo/movea-low-rom-scan.lua` — every `movea.l #<$80..$FFF>, An`
+(`2?7C 0000 0xxx`) in the opcode view, i.e. every place code takes the
+address of something in the vector-table tail as a base register:
+
+```
+mvsc: movea.l #<$80..$FFF>,An sites in the opcode view: 6
+  000EAA movea.l #$00C0,A0 ; next 4A28 0004
+  0D78DA movea.l #$0E8E,A0 ; next 4EB9 0000
+  0D8A86 movea.l #$0E8E,A0 ; next 4EB9 0000
+  0DF6D8 movea.l #$00D0,A0 ; next 3230 2000
+  0DF804 movea.l #$0E8E,A0 ; next 4EB9 0000
+  0E5952 movea.l #$00C0,A0 ; next 4A28 0008
+DONE
+```
+
+MvC: six, two of them `#$C0,A0` followed by `tst.b (d,A0)` — the boot copy
+above and a second reader at `0E5952` (`tst.b ($8,A0)`, i.e. `$C8`, the
+byte the blog's tap counted 114 reads of). Also `#$D0,A0` at `0DF6D8`, a
+block the blog does not mention `[OPEN]`.
+
+''VSAV: zero.'' Whatever gates `0xFF8085`, it is not an MvC-style low-ROM
+block copied through an address register. This is a negative result of the
+same signature on the control's sibling, and it narrows phobos's lead 1
+(phobos secret-test-menu-decoded.md §10): the remaining candidates are a read
+through a base register that is ''not'' loaded by `movea.l #imm` (e.g.
+`lea`, or a PC-relative `(d16,PC)` read, which neither this scan nor a
+read watch sees — instruction-stream reads carry no hook in nbneo —
+its docs/API.md, `nb.dbg.on_watch`), or no setter at all.
+
+!! 5. What this settles, and the next measurement
+
+* The blog's control result is reproduced from the ROM in this tree, with the
+  mechanism shown rather than described. MvC's door is: flip bit 15 of ROM
+  `$C0` in a disposable set (`~/dev/anita/mbdcps2`), boot, then the blog's
+  entry (Service Mode toggled with P1 Button 1 held). ''Not yet run here''
+  `[OPEN]`; it is the next thing to do on MvC, and the first that puts a
+  SECRET TEST screen on a machine this project owns.
+* For VSAV the honest next step is the read watch the blog used, armed before
+  boot — the boot-arming question is the same on nbneo and fbneo-rr
+  (phobos docs/character-lab-spike.md, spike A) — with `$0000-$0008`
+  vector reads as the positive control, ''and'' a `lea` / `(d16,PC)` scan
+  of VSAV's boot for reads of low ROM.
+* Ghidra: neither nbneo's disasm walk nor these scans follow control flow.
+  Loading the decrypted `mvsc` image (`mbdcps2 -d`) into Ghidra and asking
+  for xrefs to the `-$3b74(A5)` work-RAM word the master is copied to would
+  enumerate every consumer of the flag — which is the part the blog did by
+  hand. `~/dev/anita/cps2-dispatch` records the jump-table blindness that
+  will bite there.
+
+!! 6. Reproduce
+
+```
+cd ~/dev/anita/nbneo-rr && unset DISPLAY I3SOCK SWAYSOCK
+timeout 120 xvfb-run -a ./build/nbneo-gui --set mvsc --rom-dir ~/ROMs --script ~/dev/gouki/probes/nbneo/debug-block-mvsc.lua 2>&1 | grep '^m|'
+for s in mvsc vsavj; do timeout 120 xvfb-run -a ./build/nbneo-gui --set $s --rom-dir ~/ROMs --script ~/dev/gouki/probes/nbneo/movea-low-rom-scan.lua 2>&1 | grep '^s|'; done
+```
+
+//Reference note: this tiddler cites phobos files (`secret-test-menu-decoded.md`, `character-lab-spike.md`) that are NEWER than the pinned `reference/phobos` submodule, and nbneo-rr, which is not a reference submodule here at all. They are written in prose rather than as backticked paths so `tools/doc_links.py` does not read them as claims about this tree; moving the pin and adding nbneo-rr as a reference is the honest fix and is `[OPEN]`.//
+
+//Tag note: `MVSC` is a new game-axis tag; `mshvsf`, `xmvsf` and `msh` sets are in `~/ROMs` and in nbneo's driver table, and the blog says all four carry the menu.//

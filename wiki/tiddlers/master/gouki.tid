@@ -1,0 +1,207 @@
+title: Gouki
+tags: [[Start here]] index CPS2 MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260929000000000
+
+Source: ''docs/MASTER.md'' §1 (original).
+
+`gouki` is CPS2-general reverse-engineering tooling. It ports `phobos`'s research discipline — gates, controls, falsifiable checks, recorded dead ends — from a single game (Vampire Savior) to CPS2 fighters generally. The first non-VSAV target is Street Fighter Alpha 3 (`sfa3`). VSAV is not a stepping stone that gets discarded once SFA3 works; it is the ''permanent control'' — every abstracted tool ships a VSAV game-pack and a test that reproduces `phobos`'s already-published numbers from the ROM, so a scanner is proven correct on the game where the answer is known before it is trusted on the game where it isn't.
+
+`reference/phobos`, `reference/fbneo-rr`, `reference/vsav-knowledge` are read-only submodules, pinned, never written to. `cps2/` and `tools/` are stdlib-only, matching `phobos`'s own property that any tool runs on a bare clone with no venv (`python3 tools/deps.py --check`).
+
+This tiddler is deliberately mostly navigation — the findings live in the tiddlers themselves, tagged so `<<toc>>` can find them. See ''Gouki Wiki — Tiddler Conventions'' for the full tag taxonomy.
+
+!! New here? Start with these
+
+* [[How the Pieces Fit — the VSAV ROM, nbneo-rr, phobos and gouki (and Where gouki Mixes Four Jobs)]] — the map: what each repo owns, how data flows between them, how nbneo-rr consumes it, and where gouki's four jobs (docs, RE, disassembly, ROM building) are mixed — with a proposal to separate them.
+* [[How to Read a Claim in This Wiki]] — the reader's key: what a `[ROM]`/`[MEASURED]`/`[OBSERVED]`/`[OPEN]` tag means, the three provenance streams (gouki-native RE, the verbatim phobos-docs copies, and the PalMod/VSAVwiki imports), and how to tell at a glance which stream a tiddler belongs to. ''Read this before trusting any single claim.''
+* [[CPS2 From Scratch — A Reading Order]] — a numbered path through the wiki, from the "what transfers across CPS2 games" thesis to the character-port toolchain, each step a real tiddler. The textbook spine.
+* [[Gouki RE Glossary]] — this project's own jargon (thunk, closure, mirror, differential oracle, engine arm, TCB, CHAR_ID, box rows, the family tables, …), defined plainly. Not the PalMod [[Glossary]], which is palette-editor terms.
+
+!! Interactive pages
+
+Generated HTML, sitting beside this wiki rather than inside it — they carry embedded pixel data and canvas rendering a tiddler cannot. These are ''links'': a page named in bold is a page nobody opens.
+
+The paths are ''relative'', so they work from a checkout and from a distributed copy alike, as long as `wiki/` and `docs/sfa3/` stay siblings. They were absolute `file:///home/...` URLs at first, which resolved only on the machine that built them.
+
+They are written as raw HTML anchors rather than `[[label|target]]`, because ''TiddlyWiki reads a wikitext link target as a TIDDLER TITLE unless it carries a URI scheme''. A relative path has none, so a wikitext link whose target is a relative path renders as //Missing tiddler … – click to create// instead of opening the page. Verifying that the file resolves is not the same as verifying that the link does.
+
+* <a href="../docs/viewer/index.html">Sprite viewer, all games</a> — every exported animation of Vampire Savior and Street Fighter Alpha 3 with boxes, colours and names, and every stage. Build its data first: `python3 tools/viewer_build.py`
+* <a href="../docs/sfa3/sfa3-sprites.html">Sprite &amp; animation viewer</a> — every character's four animation tables: 5,219 animations, 28,075 frames, hitbox rectangles, per-frame hold durations and attack/vulnerability ids. Built by `tools/sprite_viewer.py`.
+* <a href="../docs/sfa3/roster-check.html">Roster contact sheet</a> — all 27 animation-table slots side by side with their GFX page provenance. Built by `tools/roster_contact_sheet.py`.
+* <a href="../docs/sfa3/identify.html">Human identification tasks</a> — the answer-and-merge workflow for the questions static analysis cannot settle. Built by `tools/identify_page.py`.
+* <a href="../docs/vsav/vsav-sprites.html">VSAV sprite &amp; animation viewer</a> — the VSAV equivalent: annotated animations, a canvas player, the per-piece arrangement table, and 18 ROM palettes. ''Imported from phobos'', not generated here — see [[VSAV Interactive Viewers — Sprites and the Wakeup Timeline]].
+* <a href="../docs/vsav/wakeup-timeline.html">VSAV wakeup timeline</a> — tick-by-tick knockdown/getup timeline. ''Imported from phobos.''
+
+//Each SFA3 page is self-contained build output and is not tracked in git — rebuild with the tool named beside each. The two VSAV pages are imported from `reference/phobos/docs/` and committed, because gouki has no generator for them yet (VSAV is the control); refresh them with a copy, not a regeneration.//
+
+!! By game
+
+!!! SFA3
+
+<<toc 'SFA3'>>
+
+!!! VSAV
+
+<<toc 'VSAV'>>
+
+!!! CPS2-general (kernel / tooling, not one game)
+
+<<toc 'CPS2'>>
+
+!! By kind
+
+!!! Findings
+
+<<toc 'finding'>>
+
+!!! Methods
+
+<<toc 'method'>>
+
+!!! Specs
+
+<<toc 'spec'>>
+
+!!! Reference / evidence appendices
+
+<<toc 'reference'>>
+
+!!! Open questions
+
+<<toc 'open'>>
+
+!!! Dead ends
+
+<<toc 'dead-end'>>
+
+!! By CPS2 subsystem
+
+A hand-curated hub across the whole wiki — the tiddlers that best cover each subsystem of a CPS2 fighter, drawn from all three streams (gouki-native, phobos-docs, PalMod). A tiddler may appear under more than one axis; this is the fastest way in if you know the subsystem but not the game. See [[How to Read a Claim in This Wiki]] for what the streams and confidence tags mean.
+
+!!! Video hardware
+
+* [[phobos: CPS2 video hardware registers, and what the CPS-1 SDK tells us about them]]
+* [[phobos: VSAV's video layers, the HUD, and what can be switched off]]
+
+!!! Sprites / OBJ
+
+* [[SFA3 Sprite-List Jump Table and Piece Descriptor]]
+* [[SFA3 Animation Record Layout and the Sprite-List Jump Table]]
+* [[The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated]] — why unrelocated sprite-list pointers freeze a port
+* [[CPS2 Sprite-Engine Pattern Library]] — the game-side emission patterns (bucket build, 24-byte anim record, pools, walkers) as a schema+interpreter library; the feasibility/methodology hub
+* [[CPS2 Sprite Index Table]] //(PalMod)//
+
+!!! Graphics ROM format
+
+* [[CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode]] — how the gfx ROM parts interleave and decode into 4bpp tiles (gouki's `cps2/gfx.py` and nbneo's `cps.cpp`, cross-checked against MBD's MAME-format note)
+
+!!! Scroll / tilemap
+
+* [[SFA3 Stage Tilemap and Scroll Layers]]
+* [[VSAV Stage Tilemap and Scroll Layers]]
+
+!!! Palettes
+
+* [[Color System · RGB444BE]] //(PalMod — how one colour is stored)//
+* [[Palette Tree Model]] //(PalMod — how palettes are organised)//
+* [[SFA3 Palette Selection — Runtime, Not Animation Data]]
+* [[SFA3 Piece Descriptor and Palette Selection]]
+* [[Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games]]
+
+!!! Animation
+
+* [[SFA3 Animation Record Chain and Method]]
+* [[phobos: The VSAV animation pipeline, decoded]]
+* [[phobos: When a move is over: the animation terminator, decoded]]
+
+!!! Input
+
+* [[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]] — the rule: every frame, each character's special moves are tried top to bottom; the first one whose input matches ''and'' whose own checks pass comes out
+* [[Move Priority Lists — the Order Each Character's Special Moves Are Checked]] — that list for every stock character, generated from the ROM by `tools/attempt_block_wiki.py`
+* [[phobos: How VSAV reads your inputs]]
+* [[phobos: Measuring the shape of VSAV's motion recognisers — a plan]]
+
+!!! Game loop / scheduler
+
+* [[SFA3 Game Loop — Method and Kernel Spine]]
+* [[SFA3 Game Loop vs VSAV]]
+* [[phobos: VSAV's per-frame game loop, from the disassembly]]
+* [[phobos: What actually runs each frame, measured]]
+
+!!! State model
+
+* [[SFA3 State Cluster (+0x04..+0x07)]]
+* [[SFA3 State Cluster — The +0x04..+0x07 Reconciliation]]
+* [[SFA3 Memory Map]]
+* [[VSAV Memory Map]]
+
+!!! Combat — throws / guard / chain / wakeup
+
+* [[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]] — the 5 ticks everyone gets on recovering from hitstun, every other source of throw invulnerability, the reversal window only Bishamon reads, and what each game speed's frameskip does to both
+* [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]] — pursuit, the wakeup roll (and what "is rolling" means in memory), and the frame-1 reversal measured for all 15 characters
+* [[SFA3 Throw-Legality Dispatch (unthrowable)]]
+* [[phobos: Guardability — when a player can block, and when they cannot]]
+* [[phobos: Chain combos and renda, decoded and kept apart]]
+* [[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]]
+* [[SFA3 Invulnerability Predicate]]
+* [[VSAV Dark Force — The Install Super, Its Fields, and One Character Measured]] — the install-super hub: the fields that observe Dark Force live (`+0x110`, `+0x006` sub-states, `+0x190`), the per-frame flag, and one character (Huitzil) measured
+
+!!! Frame data / combat
+
+* [[VSAV Frame-Data DB — Seeded from the Wiki, Verified on the Tick Clock]] — the per-character frame-data DB (`games/vsav/frames/<char>.json`): every value a provenance cell, seeded from the community wiki and superseded by nbneo tick measurement; `prefix` is the join from a live anim address (via `nb.dbg.symbol`) into this DB
+* [[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]] — a claim-by-claim cross-check of MBD's external VSAV notes; supplies candidate labels for the move-record fields phobos measured but could not disambiguate
+* [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]] — 103 claims from the upstream training mode's (mostly Japanese) notes, classified confirms / challenges / adds / gouki-ahead and re-derived from the ROM; four gouki tiddlers corrected; guard, push block, the camera and the life floor are its main additions
+
+!!! HUD / CSS
+
+* [[SFA3 HUD Decoded — The Object Pool, The Three HUD Objects, and a Refuted Claim]]
+* [[phobos: The VSAV top HUD, element by element]]
+* [[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]]
+* [[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]]
+
+!!! Audio
+
+* [[CPS2 QSound — The Audio Subsystem, and the Gap in This Corpus]] — the honest chapter: QSound is a Z80 + a DSP, reached through the `0x618000` command mailbox; the hardware is shared CPS2 kernel while the sample ROMs and Z80 program are per-game (measured on the Huitzil port); the command protocol and the sound program itself are still `[OPEN]`.
+
+Sound configuration is inventoried in passing in [[phobos: The settings inventory: every mechanism that configures behaviour]], and the determinism contract that a re-fed input trace needs non-NULL sound is noted in [[phobos: Running things: lemalta, the Dev harness, and the clock you sample on]]. The subsystem's internals remain an open item in [[Backlog — Next-Cycle Punch List]].
+
+!!! Encryption / the code-vs-data view
+
+* [[CPS2 Encryption — The Code View and the Data View]] — the from-scratch chapter: what CPS2 opcode encryption is, the two-image model and why the addressing mode (not the address) decides, worked examples of each view, how to select it in gouki's tools (`cps2/image.py`, the `.cache` images, the required `view` keyword), how patching round-trips through re-encryption, and the wrong-view-is-plausible-garbage failure mode
+* [[SFA3 Disassembly — Orientation]] — the addressing-mode discipline: below the CPS2 encryption bound the code and data views are different bytes, and the addressing mode decides which you get
+* [[Working in Gouki]] — the rule stated as process (`view` is required on every ROM read)
+* [[CPS2 Thesis: What Transfers Across Games]] — the encrypted kernel that carries across games; a port re-encrypts its mirror with the game's own key
+
+!!! Character-port toolchain
+
+* [[gouki Game-Pack Contract, Derived From phobos]]
+* [[The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest]]
+* [[Adding a Character to vsavjx — The Procedure]] — the ordered procedure, each step with its check (supersedes the recipe below)
+* [[Porting a Character — The Recipe After Huitzil]]
+* [[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]]
+* [[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]]
+
+!!! Method / process
+
+* [[gouki Tooling — A Per-Tool Reference Index]]
+* [[Building RE / DASM / Decomp Documentation — The Process]] — the end-to-end, component-based workflow for authoring a tiddler this wiki will trust
+* [[Gouki Wiki — Tiddler Conventions]]
+* [[Wiki Style Vocabulary — One Meaning Per Style]]
+* [[Failure Catalogue — How This Repo Has Actually Been Got Wrong]]
+* [[Static Decode and Dynamic Confirmation]]
+* [[Method: Validate on VSAV First]]
+* [[phobos: Measuring things without producing a confident wrong answer]]
+
+!! Corrections — read these first
+
+Every entry below is a case where a published claim was wrong and got fixed in the open. They are the most valuable content in this wiki because the //class// of mistake recurs even when the instance doesn't.
+
+<<toc 'correction'>>
+
+!! Externally-attributed content
+
+Findings sourced from outside gouki's own analysis (a user's RE work, PalMod's or a wiki scrape's own labels), verified here but not discovered here.
+
+<<toc 'attribution-external'>>

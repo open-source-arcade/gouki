@@ -1,0 +1,252 @@
+title: CPS2 Encryption — The Code View and the Data View
+tags: CPS2 method reference ROM MEASURED tooling onboarding
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260929000000000
+
+The single fact a CPS2 program ROM will not let you off learning: below the
+encryption bound, the //same address// holds two different bytes, and which
+one the 68000 gets depends on ''how'' it reads, not ''where''. Get the pick
+wrong and you do not get an error — you get plausible-looking garbage. This
+chapter is why [[Working in Gouki]]'s rule 2 exists (`view` is required on
+every ROM read), why `cps2/image.py` refuses a read that does not name a view,
+and why every disassembly tiddler in this wiki says which image it read.
+
+Read [[How to Read a Claim in This Wiki]] for what the `[ROM]`/`[MEASURED]`/
+`[OPEN]` tags mean. Unfamiliar term? [[Gouki RE Glossary]].
+
+!! 1. What CPS2 encryption is, at a high level
+
+CPS2 boards run a Motorola 68000 whose ''program ROM is encrypted''. The
+encryption is not a whole-image XOR or a stream cipher; it is a per-address
+block cipher (a two-stage Feistel-like network keyed by a per-game key, plus
+the address itself) that Capcom implemented in the custom "B-board" silicon
+sitting between the CPU and the ROM chips. Decryption happens ''in hardware,
+on the instruction-fetch path only'', as the CPU fetches opcodes. The cipher
+was undocumented for years; the community recovered it, and the tool this
+repo shells out to — `mbdcps2` — carries a working implementation of both the
+decrypt and encrypt directions (see `cps2/image.py`, which requires it on
+`PATH`). `[OBSERVED]` for the cipher's internal structure — gouki treats
+`mbdcps2` as the oracle and does not re-derive the algorithm; the cryptanalysis
+is external work.
+
+The consequence that matters here is narrow and exact: ''only the region
+`0x000000..0x100000` is encrypted'', and ''only fetches the hardware treats as
+instruction fetches are decrypted''. Everything else — data the CPU reads
+through an address register, and the whole ROM above `0x100000` — passes
+through untouched.
+
+<<callout note "The cipher's internal structure, per MBD (external). `mbdcps2`'s author MBD writes the algorithm up as *two 4-round Feistel networks* over 16-bit words: with `E`=ciphertext, `A`=the low 16 bits of the address, `K`=the 64-bit per-game key, and `EX` a fixed 16→64-bit expansion, the plaintext is `D = FN2(E, K XOR EX(FN1(A, K)))` — so the address itself is mixed into the second network's key, which is *why* the same word decrypts differently at different addresses. Each round uses four 6-input / 2-output substitution boxes. MBD also states the encrypted *range differs per game and is encoded in the game's key* — which agrees with our measurement that the bound is `0x100000` for `vsav` and `sfa3` specifically (below, and `game.toml`'s `[encryption] upper`). This is `<<ev WIKI>>` (external, MBD's `CPS2 Encryption.md`); gouki does not re-derive it and still treats `mbdcps2` as the oracle. Source mirror: ~/dev/anita/vsav-knowledge/mbd-cps2/CPS2 Encryption.md.">>
+
+!! 2. The two-image / two-view model, and why
+
+So the 68000 effectively sees ''two overlapping images'' of the low megabyte:
+
+* the ''code'' (a.k.a. //true// / //opcode// / //decrypted//) view — what an
+  instruction fetch or a PC-relative operand fetch reads;
+* the ''data'' (a.k.a. //raw// / //plain//) view — what a read through an
+  address register reads (`(a0)`, `(a0,d0.w)`, `movea.l …,a0`).
+
+''The addressing mode decides, not the address.'' The same 24-bit address
+produces a different byte depending on which bus cycle the CPU issues. From
+`cps2/image.py`'s own header, stated as the rule the module enforces:
+
+```
+move.w 0x6(pc,d0.w),d1    PC-relative     -> view="code" even below the bound
+movea.l (a0,d0.w),a0      address register -> view="data"
+```
+
+This is not a corner case affecting a few bytes. The two views ''disagree in
+the overwhelming majority of the region'': `[MEASURED]`
+
+|game |below `0x100000`: bytes that differ |percent |h
+|sfa3 |1,044,473 of 1,048,576 |99.61% |
+|vsav |1,044,428 of 1,048,576 |99.60% |
+
+```
+python3 -c "b=lambda g:[open('.cache/%s/program-%s.bin'%(g,v),'rb').read() for v in ('code','data')]; \
+import sys; \
+[print(g, sum(1 for i in range(0x100000) if c[i]!=d[i])) for g in ('sfa3','vsav') for c,d in [b(g)]]"
+```
+
+Above the bound the two views ''agree'': the only measured exception is the
+single word at `0x100000` itself (2 bytes), so any table living at `0x100000`
+and above — which in VSAV is every animation table (`0x112C2C` and up) — is
+unaffected by the view question. `[MEASURED]` This is why the animation-record
+work in this wiki was never bitten by it: it all lives above the bound.
+
+''Neither view raises on the wrong pick.'' Both are just 4 MB of bytes; a read
+into either succeeds and returns something. That is the whole danger — see §6.
+
+Provenance note: the two-view model, the proof table below, and the
+"read this before you dump a byte" framing were first written up for VSAV in
+[[phobos: VSAV's per-frame game loop, from the disassembly]] §0. This tiddler
+is the cross-game (`CPS2`) statement of the same fact; that tiddler is the
+worked VSAV proof, and [[SFA3 Disassembly — Orientation]] is where the same
+discipline is applied to SFA3.
+
+!! 3. A worked example of each
+
+Four addresses in VSAV, each read both ways. Every value here reproduces
+against `.cache/vsav/program-code.bin` and `.cache/vsav/program-data.bin`
+(build them with `python3 -c "from cps2 import image, gamepack;
+image.build(gamepack.load_pack('vsav'))"`): `[ROM]`
+
+|address |code view |data view |what it is, and which view is right |h
+|`0x000004` |`0x00000926` |`0x2CE87A67` |reset vector → initial PC. The CPU fetches it as part of boot: ''code'' view. `0x926` is a sane entry address; `0x2CE87A67` is noise. |
+|`0x00008C` |`0x555255FC` |`0x00001422` |TRAP #3 exception vector — a ''data'' word the CPU reads through the vector table, so the ''data'' view (`0x1422`) is the real handler address; the code view is noise. |
+|`0x008E6C` |`0x00000000` |`0x3E1FB64E` |a frameskip-pattern table read PC-relative → ''code'' view. The pattern is `0`; the data view is noise. |
+|`0x0BD0FA` |`0xA66382E7` |`0x0002FA08` |a per-character pointer table read `(a0,d0.w)` → ''data'' view. `0x0002FA08` is a valid ROM pointer; the code view is noise. |
+
+```
+python3 -c "import struct; u=lambda b,a: struct.unpack_from('>I',b,a)[0]; \
+c=open('.cache/vsav/program-code.bin','rb').read(); d=open('.cache/vsav/program-data.bin','rb').read(); \
+[print(hex(a),'code=%08X data=%08X'%(u(c,a),u(d,a))) for a in (0x4,0x8C,0x8E6C,0xBD0FA)]"
+```
+
+Read the reset vector out of the ''data'' view and you chase `0x2CE87A67` into
+nowhere. Read the per-character table out of the ''code'' view and every
+character points somewhere random — but the numbers //look// like addresses,
+so nothing tells you they are wrong (§6).
+
+The general rule, memorised as a pair:
+
+> ''Anything the CPU executes, or reads PC-relative → the code view.''
+> ''Anything reached through an address register (a data table) → the data view.''
+
+!! 4. Selecting the view in gouki's tools
+
+Gouki holds the two images on disk as the two `.cache/<game>/` artifacts and
+makes `view` a required, keyword-only argument at every read. `[ROM]` The
+files, built by `mbdcps2` and validated against the game pack's declared
+`rom.program_size`:
+
+|file |flag |what it is |h
+|`.cache/<game>/program-code.bin` |`mbdcps2 -d` (''d''ecrypt) |the code view |
+|`.cache/<game>/program-data.bin` |`mbdcps2 -c` (''c''oncatenate, no decrypt) |the data view |
+
+`cps2/image.py` is the whole surface:
+
+```python
+from cps2 import image
+from cps2.gamepack import load_pack
+pack = load_pack("sfa3")
+
+image.read(pack, 0x8E6C, 0x8E70, view="code")   # PC-relative table  -> code
+image.read(pack, 0xBD0FA, 0xBD0FE, view="data") # (a0,d0.w) table     -> data
+image.read(pack, 0x2E37C, 0x2E380)              # TypeError: view is required
+image.load(pack, "raw")                          # ViewRequired: not one of ('code','data')
+```
+
+The guard is structural, not advisory:
+
+* `read()` and `load()` take `view` ''keyword-only'' (`*, view` /
+  `def load(pack, view)`), so a call that omits it fails at the call site
+  before any bytes are returned — it never silently defaults. `view` outside
+  `("code", "data")` raises `ViewRequired` (`cps2/image.py`).
+* `cps2/dasm.py`'s `disassemble()`, `iter_disassembly()`, and
+  `verify_offsets()` propagate the same `*, view` requirement down to
+  `m68k-linux-gnu-objdump`, "because a default here would silently reintroduce
+  that bug" (its own docstring).
+* `cps2.image` does ''not'' expose a `dump()` that guesses. There is no
+  ambiguous read to guard against, because there is no way to read without
+  naming the view.
+
+''A correction to the brief that seeded this chapter:'' gouki has no
+//tools/ghidra_rom.py//, no `AmbiguousView` class, and no `pack.get(addr,
+view=…)` ROM-read call. Those belong to ''phobos'' — `reference/phobos/tools/ghidra_rom.py`'s
+`dump()` refuses a sub-`0x100000` read unless the caller
+passes `view=` and otherwise raises `AmbiguousView` (see
+[[phobos: VSAV's per-frame game loop, from the disassembly]] §0). Gouki's
+`pack.get("dotted.key")` is the game-pack field accessor (`cps2/gamepack.py`),
+unrelated to ROM reads; it reads `games/<game>/game.toml`, where
+`[encryption] upper = 0x100000` records the bound per game. `[ROM]` Gouki's
+enforcement is the required `view` keyword plus `ViewRequired`, which is the
+same discipline reached by a different mechanism.
+
+!!! The byte-swizzle is a //different// thing — do not conflate it
+
+There is a second, orthogonal byte-order fact about CPS2 program ROMs: on the
+physical ROM chips (and in the `.zip` parts on disk) the byte of hardware
+address `A` lives at file offset `A ^ 1` within its 512 KB part — the raw ROM
+is byte-swapped per 16-bit word. This is the same `^1` swizzle noted for
+FBNeo's `CpsRom[]` array. It is ''not'' the encryption view: the view question
+is //which decrypted-ness// of a logical address you read; the swizzle is
+//which physical byte// holds a logical address. Gouki keeps them separate at
+the tool boundary: the cached `program-data.bin` is already in ''natural''
+(hardware, big-endian) order — `struct.unpack_from('>I', data, A)` reads
+address `A` directly, no `^1` — so inside gouki's Python you never apply the
+swizzle. You only meet it when writing patched bytes back into the physical
+ROM parts, where `hacks/vsavjx/tools/build-port.py` does `b[(off + k) ^ 1] = …` with
+`off = addr & 0x7FFFF` and `addr >> 19` selecting the part. `[ROM]` Keep the
+two ideas in separate boxes: view = encryption; `^1` = on-disk word order.
+
+!! 5. Patching round-trips through re-encryption
+
+Because the encryption is a per-address bijection done in hardware on the
+fetch path, ''you cannot patch an opcode by writing the ROM chip directly'' —
+the byte you write would be decrypted into something else on fetch. So any
+edit to something the CPU ''executes or reads PC-relative'' (an immediate, a
+PC-relative table, a jump target) is made in the ''decrypted'' image and then
+''re-encrypted'' back to disk bytes. `hacks/vsavjx/tools/build-port.py` does exactly this:
+
+# it patches the ''code'' image (`.cache/<donor>/program-code.bin`, a
+  `bytearray`): the graphics-bank word, mirror call-sites, dispatcher
+  trampolines, draw detours — everything read PC-relative;
+# it re-encrypts with ''`mbdcps2 -e -b <patched-decrypted-image> -z <full
+  romset.zip> -n <set> -o <out.zip>`'', which writes the encrypted ROM parts;
+# it checks the round-trip: because encryption is a per-address bijection, an
+  ''unchanged'' image re-encrypts to byte-identical disk parts, and a one-word
+  opcode change moves ''exactly'' the encrypted bytes of that word's parts and
+  no others (`build-port.py` asserts the changed offsets equal the expected
+  `i & 0x7FFFF` set). `[ROM]`
+
+Data-view edits do ''not'' round-trip through `-e`: a table read through an
+address register is plain in the ROM, so `build-port.py` writes those bytes
+straight into the ROM parts — with the `^1` swizzle from §4, and never through
+`mbdcps2 -e`. The two edit paths mirror the two views: ''code edits
+re-encrypt; data edits are written raw.'' A mirror region that is //below//
+`0x100000` is the sharp case — its bytes are encrypted, so a block the engine
+reaches PC-relative must be assembled in the opcode view and re-encrypted,
+while a data blob at the same low address is written plain; picking the wrong
+one there is the same §2 mistake wearing a patching hat, and
+`build-port.py`'s comments flag it at each site.
+
+!! 6. The failure mode: wrong view = plausible garbage
+
+This is the reason for all of the above, so state it plainly. ''A read under
+the wrong view does not fail. It returns bytes that look like the right kind
+of thing.'' A pointer table read under the code view yields 32-bit values that
+look like addresses; a code region disassembled from the data view yields
+valid-looking m68k mnemonics. Nothing downstream can tell the difference,
+because the bytes are well-formed — they are simply the wrong bytes.
+
+The project has a recorded, resolved instance (in phobos, the parent codebase
+this discipline was ported from): a `ghidra_rom.dump()` that returned whichever
+flat image was cached silently handed back the ''opcode'' view for a data-table
+read below `0x100000` — "garbage that looked like plausible bytes, and the tool
+had no way to warn you." The per-character pointer tables at `0xBCE7A` and its
+four siblings read as noise; the fix was a second data image and a `dump()`
+that refuses an unqualified sub-bound read. `[RESOLVED]` — see §0 of
+[[phobos: VSAV's per-frame game loop, from the disassembly]]. Gouki was built
+with that scar already healed: `view` is required from the first line, so this
+specific silent-wrong-answer has no path to exist here. It is documented, not
+demonstrated live, because making it fail once is exactly what the required
+`view` keyword accomplishes.
+
+The general shape, worth recognising because the ''class'' recurs even when the
+instance does not (the wiki's
+[[Failure Catalogue — How This Repo Has Actually Been Got Wrong]] is the fuller
+catalogue): ''a wrong answer that is the right
+type is invisible to every check that only tests the type.'' The two-view model
+is one member of a family — an unmeasured field defaulting to zero
+([[Working in Gouki]] rule 1) is another. In both, the defence is the same:
+refuse to proceed without the missing discriminator rather than guess it.
+
+!! See also
+
+* [[Working in Gouki]] — the rule stated as process (`view` required on every ROM read).
+* [[SFA3 Disassembly — Orientation]] — the addressing-mode discipline applied to SFA3, with the "objdump prints displacements in decimal" companion gotcha.
+* [[phobos: VSAV's per-frame game loop, from the disassembly]] — §0 is the worked VSAV proof this chapter generalises.
+* [[CPS2 Thesis: What Transfers Across Games]] — the encrypted kernel that carries across games; a port re-encrypts its mirror with the game's own key.
+* [[Porting a Character — The Recipe After Huitzil]] — where the re-encryption round-trip of §5 is put to work.

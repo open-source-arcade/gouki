@@ -1,0 +1,334 @@
+title: phobos: Animation → sprite/hitbox mapping: where this stands
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/animation-mapping-handoff.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Handoff for whoever picks this up. Read
+`reference/phobos/docs/frameskip-and-hitboxes.md` first for the frameskip and hitbox
+findings this builds on.
+
+Claims are marked `[ROM]` (decoded, not in doubt), `[MEASURED]`
+(observed live, reproducible), `[OBSERVED]` (seen once, not
+generalised), `[OPEN]` (a question).
+
+---
+
+!! The goal
+
+An animation table per character: for each animation frame, the sprite
+tiles that compose it and the hitboxes attached to it. That is the
+foundation for a "visualise every animation in the game" tool, and for
+frame data that is derived rather than transcribed.
+
+!! CORRECTION (supersedes "derive, don't decode")
+
+An earlier draft of this doc said the game's sprite structures were
+"barely reverse engineered — six `?_`-prefixed guesses", and concluded
+the way forward was to derive the mapping from `cps_obj_tap` rather
+than decode ROM. ''That conclusion was wrong, and it was wrong for two
+compounding reasons worth naming so nobody repeats them.''
+
+# ''The search was too narrow.'' It looked for //sprite-structure// labels and found six hedged ones. annotations/vsavj.json in fbneo-rr actually carries ''16,453 annotations, 439 of them animation/sprite-related'', including a per-character `<XX>_anim_table` for all 15 characters and, for Demitri, ''110 individually named animation blocks'' with addresses and sizes — every normal, every special, throws, supers, taunt, and the dashes.
+# ''The probe ran on the wrong character.'' All the live work below used ''Morrigan'', whose region (`0x178F1C`–`0x18AF7A`) has essentially no named blocks — just the table marker, `Attacks`, and `Projectile`. Demitri is the annotated character. Probing Morrigan and concluding "the annotations are thin" is a sampling error, not a fact about the annotations.
+
+The chain was also ''already decoded end to end'' before this session,
+and is written up in vsav-knowledge/data/animation-pipeline.json
+(sourced from fbneo-rr/docs/sprite-sheet-correlation-plan.md, Phases
+3b–3h): `0xFF841C` → 24-byte anim entry → `+0x04` → sprite-list block →
+`+0x0A` run of 4-byte piece descriptors `[tile#(word)][size][unused]`.
+That prior work reached ''142 distinct anim entries'' and confirmed the
+piece descriptor at 99.4% over 51,008 matched pieces. It also records
+two corrections that are easy to re-derive wrongly: the tile page is
+''per-character'' (`(w1 & 0x6000) << 3`, not a fixed `0x30000`), and
+the descriptor's `+0x02` byte is a ''size'' field
+(`((h-1)<<4)|(w-1)`), not flip/priority.
+
+`cps_obj_tap` remains the right tool for verifying against what is
+actually drawn. It is not the right primary source for
+animation → move naming.
+
+!!! What this replaces the next step with
+
+The remaining open item was "fix the palette-sampling timing gate".
+''That is no longer the path.'' Naming an animation is now an offline
+table join, not a live probe:
+
+> a captured `0xFF841C` value falls inside exactly one annotated block
+> `[addr, addr + size)`; the block's label is the move name and
+> `(ptr - addr) / 24` is the frame index within it.
+
+No palette correlation, no round-start-freeze gate, no per-tick input
+scripting, and no move-injection. The one prerequisite is that the
+capture must run ''Demitri as the annotated player''.
+
+''Cross-validation (this session).'' All 110 Demitri blocks have a size
+''divisible by 24, with zero exceptions'', and no overlaps. The
+annotator's hand-set sizes and the live-measured `0x18` stride were
+derived independently and agree exactly — that is real corroboration of
+the 24-byte frame record, not a restatement of it.
+
+''Verified negative.'' Joining the 25 distinct pointers captured in
+scripts/probes/anim/investigate_anim_tiles.ndjson against the annotations yields
+''0 matches'' — correctly, because every one lies in
+`0x17902E`–`0x17E858`, i.e. Morrigan. This is the expected result and
+is the evidence for the "wrong character" diagnosis above, not a
+failure of the join.
+
+---
+
+!! What is established
+
+!!! The animation pointer is at `player + 0x1C` `[MEASURED]`
+
+Driving known inputs and recording which pointers appear
+(`reference/phobos/scripts/probes/anim/investigate_named_anims.lua`, Morrigan):
+
+|move |pointers |first |h
+|idle |9 |`0x17902E` |
+|walk_fwd |12 |`0x1791CA` |
+|walk_back |12 |`0x17940E` |
+|crouch |7 |`0x17965A` |
+|jump_up |9 |`0x1799C2` |
+|jump_fwd |9 |`0x179796` |
+
+''58 pointers, zero shared between moves.'' Each move is a //contiguous
+ascending block// at a ''`0x18` stride'' — so an animation is an array of
+24-byte frame records and each move owns a run. Frame counts match
+intuition (9-frame idle, 12-frame walk cycle).
+
+This needed no RE at all: hold forward, and whatever animates is the
+walk cycle.
+
+!!! Tiles correlate with the animation, by palette `[OBSERVED]`
+
+`reference/phobos/scripts/probes/anim/investigate_anim_tiles.lua`, Morrigan mid-jump, 900 ticks, 18
+palettes on screen:
+
+```
+palette  1 : 25 anim_ptrs,  0 ambiguous   <- function of the animation
+palette 22 : 25 anim_ptrs,  0 ambiguous
+palette 24 : 25 anim_ptrs,  0 ambiguous
+palette 25 : 25 anim_ptrs,  0 ambiguous
+palette 26 : 25 anim_ptrs,  0 ambiguous
+the other 13 : 14-22 ambiguous, as scenery should be
+```
+
+''Five palettes, not one'' — a CPS2 character is composed from several
+(body, effects; Morrigan's wings and bats are separately palettized).
+The group differs per character, so it must be //discovered//, which is
+what `reference/phobos/scripts/state/sprite-map.lua` does. Nothing tells it which palette
+is P1's: the palettes that track P1's animation //are// P1's sprite.
+
+An earlier attempt filtered by screen proximity to P1 and resolved
+''0 of 25'' — in a mirror match at close range, distance means nothing.
+Palette is the right discriminator and is already in the captured data.
+
+!!! The hitbox chain `[MEASURED]`
+
+From `cps2-hitboxes.lua`'s own navigation:
+
+```
+player + 0x1C   animation pointer
+player + 0x8C   attack box table       id @ +0x0A, << 5
+player + 0x80/0x84/0x88  vulnerability tables  ids @ +0x94/95/96, << 3
+player + 0x90   pushbox table          id @ +0x97, << 3
+
+box address = table + (id << shift)
+box = { val_x @0, val_y @2, rad_x @4, rad_y @6 }   signed words
+```
+
+Boxes are ''centre + radii'' — drawn size is //twice// the radius.
+
+Over 900 ticks: 25 animation pointers, each mapping to exactly one
+attack box id; one table each for attack/vulnerability/pushbox (fixed
+per character, only ids move); zero pointers whose dimensions varied.
+
+---
+
+!! What is NOT done, and why
+
+`[OPEN]` ''The two halves have never run together.'' Named pointers came
+from a match-start state; the tile correlation from a mid-jump state.
+Both work; neither run produced both.
+
+`[OPEN]` ''`investigate_named_anims.lua` returns no palette group.'' It
+samples from match start, through the round-start freeze, so P1's
+palette is constant and `sprite-map`'s "must vary" guard correctly
+refuses it. The fix, if this path is still wanted:
+
+> Gate sampling on the game's own state rather than a tick count.
+> `reference/phobos/scripts/state/game-phase.lua` owns match/CSS phase, and annotation
+> `0x12D` is //"In-Match, No Active Battle Indicator"// — precisely the
+> round-start freeze. Wait for a live battle ''plus ~120 frames'', then
+> sample.
+
+''But this is no longer the critical path'' — see the CORRECTION
+above. Move naming comes from the annotation join; the palette group is
+only needed for attributing on-screen objects to a player, and
+`animation-pipeline.json` already gives a better rule for that (match on
+page + tile#, `pal = w3 & 0x1F` confirmed 100%, clean per character
+within a match).
+
+''Second hypothesis, not ruled out.'' `sprite-sheet-correlation-plan.md`
+records that objtap harnesses need `lemalta test --needs-render` //and//
+a live Xvfb, or `Cps2ObjDraw` never runs and the harness ''silently
+captures zero objects'' — and `lemalta doctor` still reports "fully
+provisioned" with no Xvfb installed. Confirm the run had render before
+attributing the empty group to the freeze.
+
+`[OPEN]` ~~''Dash is not covered.''~~ ''Moot.'' Dropped from scope, and
+it needs no input driving anyway: Demitri's dashes are named in ROM —
+`Forward_Dash_Start` `0x12F0DA` (4 frames), `Forward_Dash_Recovery`
+`0x12F13E` (1), `Back_Dash_Start` `0x12F156` (4), `Back_Dash_Recovery`
+`0x12F1BA` (1). The 4-frame length matches the ~5 frames estimated
+live. The per-tick-input limitation of the driver is real but is not
+what stands between here and a dash mapping.
+
+`[OPEN]` ''One character only, and the wrong one.'' Everything live is
+Morrigan's; the annotations are Demitri's. Re-run on Demitri first.
+Beyond those two, the annotations thin out — the other 13 characters
+have an `anim_table` plus `Attacks`/`Hurt`/`Projectile` markers and
+little else, so a full sweep still needs the live method (or more
+annotation work).
+
+---
+
+!! What the annotations actually give you `[ROM]`
+
+Source: `~/dev/anita/fbneo-rr/annotations/vsavj.json` — 16,453
+address-keyed entries, `{label, comment, size}`, exported from the
+Ghidra project at `~/dev/vsav_knowledge` (`vsavj.gpr`; ''set
+`GHIDRA_PROJECT=vsavj`'' — `revsav.gpr` is also there and picking
+alphabetically silently reads a different image).
+
+''`reference/phobos/tools/anim_names_from_rom.py` does the join'' — it resolves the
+annotations by content (via `annotations_xref.find_annotations`), so
+there is nothing to configure:
+
+```
+tools/anim_names_from_rom.py                      # coverage, all characters
+tools/anim_names_from_rom.py --char DE            # one character's moves
+tools/anim_names_from_rom.py --ptr 0x12F10A       # -> Forward_Dash_Start frame 3/4
+tools/anim_names_from_rom.py --join capture.ndjson
+tools/anim_names_from_rom.py --audit              # check the invariants
+tools/anim_names_from_rom.py --decode 0x12F0DA    # frame records, from ROM
+```
+
+`--audit` currently reports ''177 blocks, 0 overlaps, 0 bad sizes, 0
+prefix/region mismatches'', and was verified against deliberately
+doctored annotations to confirm it catches all three.
+
+When searching the raw JSON by hand, search //broadly//
+(`anim|sprite|idle|walk|dash|attack|frame`), not for the one structure
+name you have in mind; that narrow search is what produced the wrong
+conclusion above.
+
+!!! Per-character animation tables
+
+|char |`anim_table` |char |`anim_table` |char |`anim_table` |h
+|BU |`0x112C2C` |HZ |`0x16730A` |AU |`0x1D8D8E` |
+|DE |`0x12C2FE` |MO |`0x178F1C` |SA |`0x1EC0B0` |
+|VI |`0x150910` |AN |`0x18AF7A` |QB |`0x1FC7CE` |
+|ZA |`0x1643B6` |FE |`0x1B1918` |LE |`0x2171F2` |
+|BI |`0x1C4C62` | | |LI |`0x22F8AA` |
+| | | | |JE |`0x248A94` |
+
+''Coverage is very uneven.'' Demitri has 110 named blocks and Bishamon
+a partial set; the rest have the table plus `Attacks` / `Hurt` /
+`Projectile` markers and little else. Work Demitri first.
+
+!!! Animation control functions — a second, unexplored route
+
+The join names an animation //after// you have captured its pointer.
+These name the code that //sets// one, which is the route to forcing a
+specific animation rather than waiting for it:
+
+|addr |label |h
+|`0x015084` |''`LoadAnimationById`'' ← the obvious lever |
+|`0x015092` |`SetPlayerAnimation` |
+|`0x015030` |`ReduceAnimationTimer` |
+|`0x027ECE` |`LoadAnimationData` |
+|`0x027EB8` / `0x027EC0` / `0x027EC8` |`Load{Attack,Hurt,NonAttack}Animation` |
+|`0x027E86` |`LoadCancelableAttackAnimation` |
+|`0x02238A` |`AnimationPrep` |
+|`0x030872` |`SetAnimation` |
+|`0x05B844` |`set_anim_init_flag` |
+|`0x0545BE` |`LoadProjectileAnimationFrame` |
+
+`LoadAnimationById` taking an id is the strongest lead for a //complete//
+enumeration — it would let you walk every id and record the resulting
+pointer, rather than only reaching animations you can perform. Not
+tried; its signature is unverified.
+
+!!! Sprite-side labels, still hedged
+
+`0x01AF9E ?_LoadSpriteData`, `0x01BEB4 ?_SetPlayerSpritePalette`,
+`0x133354 ?_DE_animation_sprite_offsets`,
+`0x1346B8 ?_DE_sprite_animation_struct`, `0x206256 ?_anim_offset_table`.
+These are the six that misled the earlier draft into thinking the whole
+area was guesswork — they are hedged, but they are not the animation
+data, which is named confidently.
+
+---
+
+!! Worked example: `Forward_Dash_Start` `[ROM]`
+
+Read straight out of the ROM (`tools/ghidra_rom.py 12f0da 12f13a`), the
+96 bytes at `0x12F0DA` decode as four 24-byte entries:
+
+|# |`+00` type |`+01` flags |`+04` sprite-list block |h
+|1 |`03` |`00` |`0x00135A98` |
+|2 |`03` |`00` |`0x00135AC6` |
+|3 |`03` |`00` |`0x00135A98` |
+|4 |`03` |`80` |`0x00135AC6` |
+
+A ''two-pose cycle played twice'', with `0x80` set on the last entry.
+This is the animation script for the move — nothing to do with the
+double-tap input window, which lives in the input code.
+
+''It also corrects the `anim_entry` layout in
+`animation-pipeline.json`, which was derived from idle only:''
+
+* `+0x00` is ''not'' a global constant `07`. It is `03` here — an animation-type marker that varies per animation.
+* `+0x09` is `04` here, not the documented constant `01`.
+* `+0x17` is `00`, not the documented `FF` terminator. `FF` sits at `+0x0C` in these entries.
+
+`[OPEN]` `+0x16` is `06` on entry 1 and `00` on the other three. A
+per-frame ''hold duration'' would look like that — which would mean an
+animation's pose count and its tick length are different numbers, and
+that frame data cannot be read off block size alone. One sample; needs
+checking across several animations before it is believed.
+
+---
+
+!! Suggested order
+
+# ''Re-run the capture with Demitri as the driven player'', then `tools/anim_names_from_rom.py --join <capture>.ndjson`. This alone should produce a named animation table with no new probe machinery. The Phase 3f prior art already ran Demitri-vs-Morrigan with P1 driven, so it is a known-good configuration to copy.
+# Commit that table the way `frameskip.lua` / `css-grid-map.lua` are committed. `anim_names_from_rom.py` already does the read-and-audit half; it needs a `--write` mode and a Lua module to write into.
+# Decide whether the 39 unnamed gaps between Demitri's named blocks are worth naming live — that is where the live method still earns its keep.
+# Only then the palette/tile work, for characters the annotations don't cover.
+# Then a viewer — by which point you know exactly what it must show.
+
+---
+
+!! Tools you already have
+
+|purpose |tool |h
+|search existing RE |`reference/phobos/tools/re_search.py` |
+|''name a captured animation pointer'' |''`reference/phobos/tools/anim_names_from_rom.py`'' (join, coverage, audit, decode) |
+|''named animations / all RE labels'' |''`~/dev/anita/fbneo-rr/annotations/vsavj.json`'' (16,453 entries — search it broadly) |
+|''the decoded chain + its corrections'' |''`~/dev/anita/vsav-knowledge/data/animation-pipeline.json`'' |
+|''how that chain was derived'' |''`~/dev/anita/fbneo-rr/docs/sprite-sheet-correlation-plan.md`'' (Phases 3b–3h) |
+|what Ghidra knows that our map doesn't |`reference/phobos/tools/annotations_xref.py` (report-only) |
+|read ROM |`reference/phobos/tools/ghidra_rom.py` (content-resolved, cached; `GHIDRA_PROJECT=vsavj`) |
+|decode/audit a ROM table |`reference/phobos/tools/frameskip_from_rom.py` (pattern to copy) |
+|RAM/CPU experiments |`reference/phobos/scripts/dev/investigate.lua` |
+|palette group + animation table |`reference/phobos/scripts/state/sprite-map.lua` |
+|walk the hitbox chain live |`reference/phobos/scripts/playground_pointers.lua` |
+|hitbox display lag |`reference/phobos/scripts/playground_hitbox_sync.lua` |
+
+Existing investigations: `investigate_named_anims`, `investigate_anim_tiles`,
+`investigate_anim_hitbox`, `investigate_sprite_load`.

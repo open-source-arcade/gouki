@@ -1,0 +1,47 @@
+title: SFA3 Game Loop vs VSAV
+tags: SFA3 VSAV finding method ROM MEASURED OPEN game-loop MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.3 (original). The kernel byte-identity finding here backs ''CPS2 Thesis: What Transfers Across Games''.
+
+''Method, validated on VSAV first.'' VSAV's `MainGameLoop` (`0x008E0C`) opens with two fixed-operand instructions (`st.b d16(a5)` = `50 ED xx xx`, `addq.b #1,d16(a5)` = `52 2D xx xx`) six bytes apart. Scanning the whole image for that 6-byte opcode-pair signature gives ''exactly 1 hit on VSAV'', at `0x008E0C`, with the documented displacements `0x84`/`0x81`. Independently re-run here:
+
+```
+vsav [('0x8e0c', '0x84', '0x81')]
+sfa3 [('0x8b82', '0x84', '0x81'), ('0x9d04', '0x120', '0x137'), ('0x9e40', '0x120', '0x137')]
+```
+
+`[MEASURED]`, matches the source document exactly. ''SFA3 gives 3 hits, and this is the dead end worth carrying forward'': only the first (`0x008B82`, displacements `0x84`/`0x81`, identical to VSAV's) is the real spine. The other two share the //opcode bytes// but not the //operand values// — disassembling them shows a per-object saturating combo/hit counter idiom (`cmpi.b #99`/`addq.b #1`, capped at 99), not a per-frame spine. ''An opcode-pair signature alone is not sufficient; it must be checked against the control's specific operand values, not just its opcode shape'', or it returns false positives — the same lesson (opcode match without operand match) recurs independently in `char-id.md`'s own "two wrong turns."
+
+''The spine itself, `0x008B82`, is byte-for-byte the same nine-instruction shape as VSAV's `0x008E0C`, at a different address, with the same first two displacements (`0x84`, `0x81`) unchanged'' `[ROM]`. Every `jsr`/`bsr` target inside it moved (expected — the surrounding code is laid out differently), but the shape, the relative-branch displacements, and the two frame-critical field offsets did not.
+
+''Stage-by-stage comparison, recomputed directly from the source document's own disassembly, not from memory:''
+
+|!VSAV stage |!VSAV addr |!SFA3 addr |!correspondence |h
+|Scheduler / cooperative kernel |`0x0011A4` |`0x001110` |''byte-identical'', RAM layout unchanged (TCB base `-0x7DA4(a5)`, current-TCB ptr `-0x7BA0(a5)`, saved SSP `-0x7BA4(a5)`, rescan flag `-0x7B9C(a5)`, TCB stride `0x20` — every one identical) |
+|`MainGameLoop` spine |`0x008E0C` |`0x008B82` |''byte-identical'', same 2 leading displacements |
+|Frameskip decision |`0x008E32` |`0x008BA8` |''byte-identical'', incl. the `andi.w #0x001f` mod-32 trap both docs flag |
+|`BufferInput` |`0x014E52` |`0x01B096` |''byte-identical algorithm'', field offset moved `0x394 → 0x11A` |
+|single-slot object driver |`0x091564` |`0x033746` |confirmed same shape, slot moved `0xFF8180 → 0xFFDE00`, still `[OPEN]` what it is in either game |
+|credit/coin flags |`0x0014B2` |`0x00182E` |''byte-identical'', still unnamed in both |
+|mode-dispatch chain |`0x008F3C→0x0093CE` |`0x008CBE→0x009500` |confirmed shape at all 4 levels; ''SFA3 adds a setup+re-switch block VSAV doesn't have'' |
+|frame gate |`0x008EB2` |`0x008C28` |same gate logic, ''plus a 60-tick throttle VSAV doesn't have'' |
+|player update (entry) |`0x02207E` |`0x02040A` |confirmed via the coin-flip signature; restructured (pointer-swap vs. branch-duplication); deep ladder not traced |
+|collision |`0x017F0C` |`0x022DAE` |confirmed via fixed-player-slot address match + hit-stop-gate shape; AABB primitive not traced |
+|sprite list |`0x01ABC8` |`0x020C4A` |confirmed via skip-flag opener at the same displacement |
+|in-match tick-body step count |13 |''16'' |3 extra steps, individually unidentified |
+
+''10 of 10 VSAV-named stages have an identified SFA3 counterpart. 8 of the 10 are confirmed at byte-identical or near-byte-identical confidence; 2'' (player update, collision) ''are confirmed by distinctive structural/address pattern rather than byte match — a real but lower confidence tier, called out as such rather than folded silently into the same "confirmed" count.''
+
+''Two genuinely new pieces of behaviour, not just relocated code:''
+
+! ''The mode-dispatch chain's fourth level does not fall straight through to the tick body the way VSAV's does.'' SFA3 runs a round-start/setup block (`0x0094AE`) and re-switches on the *same* state field a second time before reaching the tick body at `0x00950C` — whose opening instruction (`tst.b 0x10F(a5)`) is byte-identical to VSAV's tick-body opener at the same displacement, which is the strongest evidence this is the right landing spot. VSAV's own doc records an unresolved second top-level loop reaching the same tick body by a different path; this session's signature scan found only one true spine hit in SFA3, *suggestive* that SFA3 folded two paths into one chain, but this does not prove a second loop is absent — it only proves no second loop shares the spine's specific bookkeeping signature. `[OPEN]`.
+! ''The frame gate throttles the per-frame counter call to once every 60 ticks'' (`subq.b #1,-0x708D(a5)` / reload-to-60), where VSAV calls the identical counter routine (confirmed the *same* routine at `0x002AEC`/VSAV's `0x002A9C` — same gate flag `0xFF8086`, same triple-redundant `MOVEP.L`-accessed 32-bit counter at `0x661030`/`0x662030`/`0x663030`) unconditionally every tick. VSAV's own doc leaves this counter's purpose `[OPEN]` ("a play-time/RTC counter... not verified"); a once-per-second call rate is a *better* fit for a play-time clock than a 60/sec rate, which is independent evidence pointing the same direction without proving it. `[OPEN]` what the counter measures, in either game.
+
+''The in-match tick body runs 16 calls in SFA3 against VSAV's 13'' — confirmed by listing both call sites directly, not a rounding artefact. Six object-list drivers reuse VSAV's exact idiom (`LEA base(A5),A6 / MOVE.B #count,0xB5(A5) / TST.B (A6) / ...`); two reuse a VSAV base address unchanged (`0xFF9400` projectile pool, `0xFFC800`). ''Which three of the sixteen steps are the genuinely new ones is `[OPEN]`'' — six of sixteen calls (`0x00B718`, `0x0276E2`, `0x02F64A`, `0x00B220`, `0x00B34E`, `0x0249CC`) were not individually identified, and forcing a 1:1 guess against VSAV's three unassigned roles (round/HUD bookkeeping, per-player history ring, stage/camera) would be exactly the kind of unearned correspondence this project's method warns against.
+
+''Player update is restructured, not merely relocated.'' VSAV picks update order via `Get_Next_RNG`/branch-to-duplicated-code; SFA3 reads a parity bit from a global (`+0xAC`) and swaps the two player pointers instead — same effect (order alternates on a parity bit), different mechanism, avoiding VSAV's code duplication. Closer to "different algorithm, same intent" than a pure relocation.
+
+//Further source: ''docs/sfa3/game-loop.md'' in full — the longest single source document (847 lines), and the primary basis for the engine-kernel finding in ''CPS2 Thesis: What Transfers Across Games''.//

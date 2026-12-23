@@ -1,0 +1,18 @@
+title: MASTER — Verification Provenance and What Could Not Be Re-Verified
+tags: CPS2 SFA3 open reference MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §8 (original).
+
+Every number stated in the original ''docs/MASTER.md'' with a `docs-check` directive was resolved against `cps2/claims.py`'s registry live while writing that document (not merely copied from a source doc's own prose) — `python3 tools/docs_check.py` passes on it as committed. A further set of numbers has no registry function and was independently re-run by hand instead, with the exact command shown inline: the `MainGameLoop` signature scan, the frame-record stride scan's headline figures (re-derived from the source document's own reproducible script rather than a registry callable), the CHAR_ID/box-table alias cross-validation, and the palette-anchor overlap figures (both the Ryu/Sagat run and the seven-test suite).
+
+!! What could not be independently re-verified for MASTER.md, and is therefore explicitly flagged rather than carried forward on trust
+
+* ''The `refscan.py`/`verify.py`-derived reference counts throughout ''docs/sfa3/peon2-sfa3-verified.md'' §2'' (e.g. "196 consensus references" for `+0x25D`, "1,260" for the tripwire offset, "229 references, 199 via `%fp`" for the meter word) — the tooling that produced these consensus sweeps is not committed anywhere in this repo (see ''Gouki Open: Tooling Gaps''), so these specific counts could not be re-run for MASTER.md. They are carried forward as `[MEASURED]` per the source document's own tagging, attributed to that document, not re-verified in MASTER itself.
+* ''docs/superpowers/specs/2026-08-07-decompiler-evaluation.md's recomputed jump-table figures'' (1,709 pattern-1 dispatches, 6,645 distinct targets, 2,171–2,234 unannotated) depend on `phobos`'s own `jump_tables.py` and a live VSAV image build outside this repo's own `cps2/claims.py` registry; not re-run for MASTER.md. The source document itself already recomputed these once against the dispatch brief's original citation and flagged the residual gap as `[OPEN]` — that caveat is preserved by reference rather than re-derived a third time.
+* ''docs/sfa3/disassembly-notes.md's TRAP opcode census and the `<0x20000` restriction's exact site counts'' (docs/sfa3/game-loop.md §9) — a static count over a scan not wired into `cps2/claims.py`; not re-run.
+* ''peon2-sfa3-verified.md's original 78-entry / 61-14-3 verdict split'' — superseded by the 130-entry / 99-22-9 seed (verified via the `peon2_entry_count`/`peon2_verdict_count` registry functions); the original figures are historical and are not re-verified as current.
+
+None of the above changes any conclusion in the original MASTER.md — each was flagged specifically so a future reader knows which numbers rest on that document's own live recomputation versus which rest on trusting an earlier document's own `[MEASURED]` tag. This wiki conversion inherits the same caveats; it did not re-run any of the above either.

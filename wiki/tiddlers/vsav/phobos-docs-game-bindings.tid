@@ -1,0 +1,465 @@
+title: phobos: Making the game loop analysis per-game
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260807174003000
+modified: 20260807174003000
+
+> ''Copied 2026-09-18 from phobos docs/game-bindings.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+//Investigation, 2026-08-07. What in this stack is VSAV-specific, what is
+engine-level wearing a VSAV coat, what an interface would look like, and how a
+binding for a game nobody has hand-mapped could be CHECKED rather than
+guessed.//
+
+This is an investigation, not a port. Nothing here changes how the VSAV stack
+behaves. The three artifacts it adds are `reference/phobos/tools/game_coupling.py` (measures the
+split), `reference/phobos/scripts/core/binding-contract.lua` (the falsification machinery), and
+`reference/phobos/scripts/probes/engine/investigate_clock_binding.lua` (one capability proved
+end to end).
+
+---
+
+!! 1. The inventory, measured
+
+Counted by `reference/phobos/tools/game_coupling.py`, which classifies every `.lua` file in
+`scripts/` three ways and is re-runnable:
+
+```bash
+python3 tools/game_coupling.py                 # the summary table below
+python3 tools/game_coupling.py --detail core   # per-file, one directory
+python3 tools/game_coupling.py --why scripts/core/frameskip-service.lua
+```
+
+''How it counts, because the method decides the answer.'' A file is `DIRECT` if
+it names VSAV itself — a `0xFF----` work-RAM literal, a character name, a
+driver short name, or a `vsav.*` binding, all outside comments. It is
+`INDIRECT` if it has no such token but `require`s, transitively, a file that
+does. `AGNOSTIC` is neither.
+
+That transitive step is the whole point and it is where eyeballing goes wrong
+in one specific direction. `reference/phobos/scripts/state/game-phase.lua` contains no hex
+literal at all and looks portable; it requires `memory-map`, so it is pinned to
+VSAV exactly as hard, having merely routed its coupling through a name.
+Reporting only the "no literals" number is how //"most of this is already
+generic"// gets claimed about a stack where those files read VSAV offsets one
+call away.
+
+|dir |files |DIRECT |INDIRECT |AGNOSTIC |agnostic |h
+|core |13 |''0'' |4 |9 |69.2% |
+|state |73 |27 |14 |32 |43.8% |
+|ui |33 |7 |21 |5 |15.2% |
+|dev |22 |3 |7 |12 |54.5% |
+|trainers |15 |1 |9 |5 |33.3% |
+|utilities |7 |1 |2 |4 |57.1% |
+|trackers |8 |0 |1 |7 |87.5% |
+|probes |140 |67 |73 |0 |0.0% |
+|tests |80 |31 |16 |33 |41.2% |
+|vendor |73 |2 |0 |71 |97.3% |
+|''TOTAL'' |''498'' |''150'' |''163'' |''185'' |''37.1%'' |
+
+''The headline is the middle column, not the last one.'' 150 files name VSAV;
+163 more are coupled purely by a `require`. Those 163 are the ones that would
+port for free the moment their dependency is swapped for a per-game table —
+they are the payoff estimate, and they are almost exactly as numerous as the
+files that would need real work.
+
+!!! The coupling is concentrated, which is the good news
+
+`reference/phobos/scripts/state/memory-map.lua` is `require`d ''154 times'' — the single largest
+chokepoint in the repo, and it is already structured as //bases plus named
+offsets// (`P1_BASE`, `P2_BASE`, `PLAYER_STRIDE`, `SYSTEM_BASE`) rather than a
+flat list of addresses. That is already most of an interface.
+
+`scripts/core/` has ''zero'' DIRECT files. All four of its coupled modules
+reach VSAV through exactly three dependencies: `memory-map`,
+`breakpoint-catalog`, `cps2-hitboxes`.
+
+`reference/phobos/scripts/dev/harness.lua` is the second most-required module (''137''), and it
+is DIRECT for one reason only: two hardcoded character-name tables (a savestate
+code map at :37-40 and a normalisation map at :453-458). That is pure data in
+an otherwise game-neutral file — the cheapest single decoupling available.
+
+!!! On the C++ side, the "interface" is a copy-pasted allowlist
+
+The brief said four copies. There are ''five'' byte-identical `kSupported[]`
+arrays — `vsav_wakeup_panel.cpp:56` is a fifth the brief did not list —
+plus ''three more driver checks using two different policies'':
+
+|site |policy |includes `vsav2`? |h
+|`vsav_wakeup_panel.cpp:56`, `vsav_timeline_record.cpp:102`, `margin_publish.cpp:29`, `guard_stun_detector.cpp:36` (a fifth in `vsav_timeline_panel.cpp` went with that panel on 2026-08-07) |exact list of 7 |''no'' |
+|`vsav_clock.cpp:99` |`strncmp` prefix, plus `vhunt2`, plus `vsav2` |''yes'' |
+|`wiki_panel.cpp:275` |`strncmp(rom,"vsav",4)` |yes, accidentally |
+|`debugger_imgui.cpp:293` |`strstr(rom,"vsavj")` |n/a |
+
+''Eight sites, three policies, no shared symbol, and two of them actively
+disagree about whether `vsav2` is the same game.'' `vsav_clock.cpp:102` says in
+its own comment that it duplicates rather than shares "because the one in
+`vsav_timeline_record.cpp` is file-local". That divergence is the finding about
+the current architecture: not that the allowlist is duplicated, but that the
+duplicates have already drifted apart on a semantic question.
+
+~~Two panels — `vsav_flow_panel.cpp` and `vsav_lab_panel.cpp` — have ''no
+driver gate at all''~~ ''RESOLVED 2026-08-07 by deletion.'' Both panels (and
+VSAV Timeline) were retired; the ungated sites went with them rather than
+gaining two more copies of `kSupported[]`. Four copies remain, not five:
+`guard_stun_detector.cpp`, `vsav_timeline_record.cpp`, `vsav_wakeup_panel.cpp`,
+`margin_publish.cpp`. → [[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]]
+
+!!! What is already agnostic, and it is more than expected
+
+The Lua binding layer contains ''zero executable VSAV addresses'' — every
+`0xFF8xxx` in `src/burner/lua/` is inside a comment. 23 of 26 `lua_*.cpp` files
+are fully game-agnostic. `lua_rewind.cpp` (22 bindings) states its boundary
+outright at :21-25:
+
+> FRAME NUMBERS ARE THE CALLER'S. The ring is keyed by whatever clock was
+> passed to RewindCapture […] emu.framecount() is NOT it.
+
+and budgets in ''bytes, not frames'', "because one snapshot is however large
+this driver's state is". That is the correctly-drawn seam in the codebase, and
+the model for the rest. `lua_spec.cpp` takes watch addresses as parameters and
+never names one. `input_provenance_panel.cpp` is confirmed agnostic — zero
+address literals of any width, zero `BurnDrv` calls, one mention of "VSAV" in a
+comment.
+
+`margin_publish.cpp` is the shape to notice: ''366 lines that are entirely
+generic except for one tendril'', the freshness clock `0xFF8081`. Replace that
+with a per-game clock accessor and the file is portable as-is.
+
+---
+
+!! 2. The interface, argued from the above
+
+Three things the measurement decides, rather than taste:
+
+''It should be a per-game module, and that is not a hypothesis.'' peon2's
+`fbneo-training-mode` — which `memory-map.lua:1769` already cites, and which is
+checked out at `fbneo-rr/fbneo-training-mode/` — ships `games/<driver>/<driver>.lua`
+for ''86 games'', 17,759 lines. Measured frequency of each function across
+those 86 modules:
+
+```
+85 translationtable   85 Run              85 gamedefaultconfig
+84 read/writePlayer{One,Two}Health        80 playerTwoFacingLeft
+76 playerOneFacingLeft                    70 playerTwoInHitstun
+69 read/writePlayerOneMeter               64 playerOneInHitstun
+58 infiniteTime                           11 maxCredits
+```
+
+The near-universal set is small and empirical: ''health, meter, facing,
+hitstun, a per-frame hook, and a config table.'' Anything below ~58/86 is not
+interface, it is per-game extra.
+
+''The chokepoints, not every call site, are what get an interface.'' From the
+inventory: `memory-map` (154 requires), `harness`'s two character tables (137),
+the clock (61 files use the frameskip-service stream, 24 more read `0xFF8081`
+themselves), `cps2-hitboxes`, `breakpoint-catalog`. Five seams cover the
+`INDIRECT` 163.
+
+''On the C++ side the carrier already exists.'' `struct BurnDriver`
+(`src/burn/burnint.h:39-68`) already holds per-driver function pointers —
+`Init`, `Frame`, `Redraw`, `AreaScan`, `GetRomInfo`. One more slot for a
+`const GameBindings*` would collapse all eight driver checks into a null test
+on that pointer, and it is the upstream extension idiom rather than a new
+mechanism. `BurnDrvGetHardwareCode()` is //not// granular enough — `vsav` and
+`vsav2` share a hardware code.
+
+There is already a `capability` notion in the fork, but it answers a different
+question: `SpecLuaTier` (spec/spec_lua.h) is a //permission// ladder about
+rollback-safety, not feature detection. The nearest thing to feature detection
+is the `*_NODRIVER` sentinel convention, surfaced to Lua as the string
+`"nodriver"` — hand-wired per subsystem, derived from no registry.
+`reference/phobos/scripts/core/capabilities.lua` is the Lua-side precedent, and it detects
+//emulator// capabilities; game capabilities are its missing sibling.
+
+---
+
+!! 3. How a binding gets CHECKED
+
+This is the part that does not exist anywhere yet, and the measurements say
+why it must.
+
+''In peon2's 86 game modules and 17,759 lines of bindings there is not one
+verification of one address.'' The only `assert` in the whole tree is
+`assert(rb,"Run fbneo-training-mode.lua")` — a load-order guard.
+
+''In this repo, `reference/phobos/scripts/state/memory-map.lua` holds 251 hex-valued entries and
+exactly ONE carries a status tag on its own line.'' The 64 `[ROM]`/`[OPEN]`/
+`[MEASURED]`/`[VERIFIED]` markers in that file live in prose paragraphs, not
+attached to entries.
+
+And the failure is not theoretical. This repo already cross-checked its map
+against peon2's and found two live disagreements, still unresolved: peon2 calls
+`P1_BASE+0x120` facing direction where this codebase uses `+0x00B`, and calls
+`+0x144/0x145` hitstun flags where this codebase's RE calls them
+`COMBO_HITS_RECEIVED`. ''Two independent hand-mappings of the same bytes,
+contradictory semantics, both shipped, neither falsifiable.'' That is the
+argument for the whole section in one example.
+
+!!! The shape: a capability is a contract plus a test that can fail
+
+`reference/phobos/scripts/core/binding-contract.lua`. A contract is a ''pure function from a
+series of observations to a verdict'' — no emulator, no memory reads, no game
+knowledge. The live probe collects samples; the contract judges them.
+
+That split is deliberate. A judge that only runs on a live rig cannot be made
+to fail on demand, and a check that has never failed is indistinguishable from
+one that cannot. `reference/phobos/scripts/tests/binding_contract_spec.lua` (21 cases) is
+weighted towards //rejection//, and asserts the REASON rather than just
+`ok == false`, because a judge that rejects everything for the wrong reason
+would otherwise pass.
+
+`frame_counter` is defined as //"a value that advances by a fixed non-zero
+amount every emulator frame and never skips"//. It refuses:
+
+|reason |what it catches |h
+|`erratic` |''the headline decoy'' — a byte that advances by 1 on most frames and stalls on a few. Indistinguishable from a real clock in a 30-frame capture. One exception in 240 is a rejection. |
+|`constant` |never changes. Most of RAM. Must not be allowed to say yes by never disagreeing. |
+|`too_fast` |a value merely //alternating// between two numbers has a constant modular delta of 128 and passes a naive "is the difference always the same" test. Also catches a counter running backwards (modular delta 255). |
+|`insufficient` |the non-vacuity guard. Returns a rejection, never an accept-with-caveat, so it cannot be read as a pass. |
+|`wrong_rate` |separates two //genuine// counters — a logic-tick counter from a drawn-frame counter — which shape alone cannot. |
+
+Modular differencing by width is load-bearing: without it a byte counter's
+`0xFF -> 0x00` wrap reads as `-255` and a real counter is rejected once every
+256 samples — a bug that only appears in long captures.
+
+!!! Discovery by scanning, and what it costs
+
+`reference/phobos/scripts/probes/engine/investigate_clock_binding.lua` searches all 65536 bytes
+of 68000 work RAM for the //behaviour//, without being told the address, in two
+passes: a cheap 24-frame sweep that disqualifies almost everything, then a
+240-frame deep sample of the survivors judged by the real contract.
+
+It grades itself on five checks, including a positive control (`0xFF8081` must
+be accepted at rate 1 — if the search cannot find a binding known to exist,
+every negative result is meaningless).
+
+''Measured on vsavj, savestate `vsavj_p1_demitri`, `game_speed` 0, 2026-08-07,
+identical across two runs:''
+
+| | |h
+|pass 1, 12 frames |''4 survivors of 65536'' — 65262 constant, 247 disagreeing deltas, 23 too fast |
+|accepted class |`0xFF8080` +1, `0xFF8081` +1, `0xFF80B4` +1, `0xFFF041` +2 |
+|positive control |`0xFF8081` accepted +1, 239 steps, ''0 exceptions'' |
+|class reviewable |4, against a ceiling of 64 |
+
+''The search found the tick counter without being told the address'', and
+independently: the ROM corroborates it (`addq.b #1, 0x81(a5)` at `0x008E10`).
+
+''It also found two counters the 251-entry memory map does not name.''
+`0xFF8080` advances +1 per frame and is //not// the high byte of a word there —
+that would advance once per 256 frames. `0xFFF041` advances +2. Both are
+recorded `[OPEN]`; the next move on each is a `memory.registerwrite` hook to
+read the writing PC, which is how `0xFF8081` was tied to `0x008E10`.
+
+''All four are recorded `ambiguous`, not `verified`'' — three pass the
+identical contract at the identical rate, so behaviour alone does not single
+one out. That is the equivalence-class limit showing up in the data rather
+than in a caveat.
+
+Two honest gaps. The wrong-rate check ''skips'' at `game_speed` 0, where the
+drawn-frame counter runs 1:1 with the emulator frame — there is no rate
+difference to refuse, so the probe reports SKIPPED rather than claiming a
+discrimination it did not make. And the near-miss check is ''not yet measured''
+under its current criterion: two runs launched to measure it hit the emulator's
+intermittent pass-2 spin. The refusal capability itself is not in doubt — the
+same run refuses 65532 of 65536 addresses, and seven spec cases exercise the
+rejection paths — but the specific question //"does VSAV's RAM contain a byte
+that advances by a small constant step most of the time"// is open.
+
+''Cost, since feasibility is partly a performance question.'' The first version
+used `memory.readbyterange` for both passes and timed out twice: a fresh
+65536-entry Lua table per frame is ~1MB of garbage, and it managed ''fewer than
+8 of 24 frames in three minutes (>20s/frame)''. `memory.watchrange` +
+`memory.snapshot` (one native byte string) plus a 512-byte chunked diff does
+the same sweep at ''0.02s/frame'' — roughly a thousandfold difference, and
+worth knowing before anyone writes another scanner.
+
+''The honest limit, stated in the probe and in the record format: a behavioural
+contract identifies an EQUIVALENCE CLASS, not an address.'' Every location that
+advances once per frame is, to this test, the same thing — the game's counter,
+a copy of it, and an unrelated free-running counter are indistinguishable.
+So the technique answers //"can 65536 candidates be narrowed to a reviewable
+few"//, not //"can it name the byte"//. The class size is therefore reported as a
+first-class result, not a footnote, and `class_size` is a required field in the
+record.
+
+!!! Recording a confirmed binding
+
+`game-bindings.json`, at the repo root beside `breakpoint-verified.json`,
+deliberately reusing that file's proven shape rather than inventing one:
+keyed, version-controlled, additive, every entry citing the run that produced
+it, and — the part worth copying — a ''four-valued result enum'' rather than a
+boolean:
+
+`verified` / `disproved` / `ambiguous` / `unreached`, where `unreached` is
+explicitly //"NOT a pass, a denominator"//, and `disproved` is recorded rather
+than deleted, because an address nobody checked and an address that failed its
+check must not look the same.
+
+Two fields are additions the binding problem needs: `class_size` (above), and
+`corroborates` — the independently-derived name the behavioural result agrees
+with. A behavioural result matching existing RE is much stronger than either
+alone; where it //contradicts// the RE, that contradiction is the finding.
+
+It carries `breakpoint-verified.json`'s concurrency hazard too, and the same
+instruction: ''re-read immediately before writing, merge additively, never
+write it wholesale from a held copy.''
+
+!!! Guarding the agnostic core
+
+`python3 tools/game_coupling.py --check` fails if a module recorded as
+AGNOSTIC in `reference/phobos/tools/game_coupling_baseline.json` has since acquired coupling.
+This catches the one regression that is invisible in review — adding a single
+`require` at the top of a file. Demonstrated by injecting
+`require 'scripts.state.memory-map'` into `reference/phobos/scripts/core/ringbuffer.lua`:
+
+```
+FAIL 7 module(s) left the game-agnostic core:
+  scripts.core.ringbuffer          AGNOSTIC -> INDIRECT (scripts.state.memory-map)
+  scripts.state.playerStateService AGNOSTIC -> INDIRECT (scripts.core.ringbuffer)
+  scripts.trackers.dash-tracker    AGNOSTIC -> INDIRECT (scripts.core.ringbuffer)
+  ... 4 more
+```
+
+One require, seven modules re-coupled.
+
+---
+
+!! 4. What cannot generalise
+
+Named explicitly, because a design that quietly assumes these would port is
+worse than one that says they do not.
+
+''Anything derived from the ROM.'' `tools/*_from_rom.py` — frameskip patterns,
+box tables, wakeup curves, CSS grids, anim names — read VSAV's program image at
+known offsets. There is no generic version; another game needs its own
+extraction from scratch. This is the largest single bucket and it is not a
+porting problem, it is a reverse-engineering problem.
+
+''The annotation overlay and the breakpoint catalogue.'' 16,453 Ghidra
+annotations for one binary. `breakpoint-catalog.lua`'s 585 entries are keyed to
+VSAV ROM addresses. Another game starts at zero.
+
+''Semantics beyond behaviour.'' The contracts here can confirm that a value
+//behaves like// a counter, a countdown, or a health bar. They cannot confirm it
+//is// the round timer rather than a stage animation timer with the same shape.
+Every contract identifies an equivalence class; naming a member is adjudication.
+
+''Per-character mechanics.'' Not portable even within VSAV. Anakaris does not
+enter the shared prejump machine at all (`0x022A0E` opens `cmpi.b #6,CHAR_ID`).
+A cross-game interface cannot have a shared notion of "prejump" when one game's
+cast does not share one internally.
+
+''The tick/frame distinction, which is the sharpest case.'' VSAV has a logic
+tick counter its own main loop increments (`addq.b #1, 0x81(a5)` at ROM
+`0x008E10`) that is distinct from the emulator's `SpecConfirmedFrame()`.
+''Whether a "logic tick" exists as a concept in another game is genuinely open''
+and should not be assumed by the interface. The `frame_counter` capability is
+therefore defined against the //emulator// frame — the one clock every driver
+has — and a game's own logic tick is a separate, optional capability that a
+game may simply not have. Defining the interface the other way round would bake
+a VSAV structure into every future game.
+
+''Cost, named plainly:'' the `INDIRECT` 163 files port when five seams are
+swapped. The `DIRECT` 150 need per-game work. Nothing here would require
+re-verifying an existing VSAV finding — the contracts are additive and the
+`--check` gate is a regression guard, not a rewrite — but a real port would
+mean a per-game RE effort roughly the size of the one this repo has already
+spent on VSAV, for each game, for anything past the near-universal six.
+
+---
+
+!! Running it
+
+```bash
+# the inventory
+python3 tools/game_coupling.py
+python3 tools/game_coupling.py --detail core
+python3 tools/game_coupling.py --why scripts/dev/harness.lua
+python3 tools/game_coupling.py --audit-colour     # every 0xFF literal dropped as a colour
+python3 tools/game_coupling.py --check            # regression gate
+
+# the contracts, offline
+lua scripts/tests/run.lua                          # binding_contract_spec, 21 cases
+
+# the capability, live
+lemalta test vsavj --alongside \
+  --lua scripts/probes/engine/investigate_clock_binding.lua \
+  --log clock_binding.log \
+  --marker CLOCK_BINDING_DONE --timeout 360
+```
+
+The probe's log lands at scripts/probes/engine/clock_binding.log. Its own
+header states what a pass and each distinct failure look like.
+
+---
+
+!! Keeping this integrated (read this before building on it)
+
+An investigation like this rots in a predictable way: the doc stays, the tools
+stop being run, and a year later someone re-derives the same numbers. Three
+things prevent that, in descending order of importance.
+
+!!! 1. The one gate that must actually run
+
+```bash
+python3 tools/game_coupling.py --check
+```
+
+It is now listed in `CLAUDE.md`'s Tests block. It guards the single property
+here that ''cannot be seen in a diff'': one added `require` at the top of a
+file re-couples it, and everything downstream, with no other visible change.
+Everything else in this investigation is a snapshot; this is the only part that
+keeps being true.
+
+When a file //legitimately// becomes game-specific, re-baseline with
+`--write-baseline` and say so in the commit message. Do not delete the row —
+the baseline is the record of what the agnostic core used to be, and silently
+shrinking it is how the core disappears one file at a time.
+
+!!! 2. Add capabilities the same way, or not at all
+
+The value here is not the `frame_counter` contract. It is the ''shape'': a
+capability is a name, a pure judge, an offline spec containing cases that must
+be REFUSED, and a live probe with a positive control. A capability added
+without the refusal cases is worse than none, because it launders a guess into
+a `verified` row. `Contract.CAPABILITIES` carries a `proven` flag and a `probe`
+path for exactly this reason, and `binding_contract_spec.lua` asserts that
+anything marked `proven` names a probe.
+
+The next three worth doing, in cost order — each already has a falsifiable
+definition, none has been built:
+
+* ''`round_timer`'' — decreases monotonically while a round runs, holds at a sentinel when frozen. Refuses anything that ever increases mid-round. Cheapest, because VSAV's freeze value (`0x63`) gives a known-good control.
+* ''`player_base`'' — two addresses, stable within a frame, differing between players by a constant stride, where the SAME offset from each reads a plausible pair. The stride is the falsifier: a wrong base gives a stride that does not hold across fields.
+* ''`health`'' — drops when a hit lands, never rises during a combo. Needs the input-driving pattern from `verify_defender_lanes.lua`, so it is the most expensive and should not be first.
+
+!!! 3. Do not let `game-bindings.json` and the memory map drift apart
+
+Right now they are independent: `memory-map.lua` has 251 entries with one
+status tag, and `game-bindings.json` has 4 entries with full provenance. That
+is a gap, not a design. The obvious next tool is the one this repo keeps
+finding pays off — ''read the authoritative source, audit the committed copy
+against it, report what disagrees, with a `--check` mode''. Concretely: a
+`--check` that fails when `game-bindings.json` names an address the memory map
+does not carry, or contradicts a name it does. Both `0xFF8080` and `0xFFF041`
+would show up today, which is the point.
+
+!!! What NOT to do next
+
+''Do not start porting.'' The measurement says 163 files move when five seams
+are swapped, and that is genuinely encouraging — but it also says 150 files
+need per-game work and that everything ROM-derived does not port at all. A port
+attempted before a second game has even one verified binding would be building
+an abstraction from a sample of one, which is how the per-character bugs in
+this repo happened at a smaller scale.
+
+''The cheap, high-information next move is a second game.'' Run
+`investigate_clock_binding.lua` against any other FBNeo driver and report the
+accepted class size. If it is small, the technique generalises and the
+interface is worth building. If it is hundreds, the contract is too weak
+off-VSAV and that is worth knowing before anything is designed around it. Only
+the driver name and the savestate need to change; the probe hardcodes VSAV
+only in its two //controls//, and on another game those checks should be expected
+to fail loudly rather than be edited away.

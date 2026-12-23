@@ -1,0 +1,28 @@
+title: SFA3 CHAR_ID — How It Was Found (Two Wrong Turns)
+tags: SFA3 method MEASURED dead-end char-id
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/char-id.md'' (original).
+
+`[MEASURED]`. The scan for [[SFA3 CHAR_ID Offset]] was validated on VSAV —
+where the answer is already known — before its SFA3 result was trusted. It
+failed twice first, and both failures were caught by the control rather
+than by inspection.
+
+! ''Scanned for `lsl.w #2` as the index scaling.'' Found 0 sites in VSAV,
+  so the SFA3 answer was untrustworthy and discarded. The actual scaling
+  is `add.w Dn,Dn` (x2, word table); `lsl.w #2` is the rarer longword-table
+  form.
+! ''Walked the table as a jump table'' (`target = base + offset`,
+  terminating at the first odd target). Yielded 0 entries in both games.
+  It is a data lookup, not a dispatch table.
+
+A direct search for `+0x382` in SFA3 returns ''0 sites'' across every
+`move.b/move.w (d16,An),Dn` form, against ''196'' in VSAV — consistent with
+the field simply not living there.
+
+Recorded per this project's own rule: a scan that finds nothing on the
+control is broken, not a finding — report the scans that failed, because
+they are the reason the surviving one means something.

@@ -1,0 +1,304 @@
+title: phobos: The feature inventory: 104 features, and what state each is in
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260807142614000
+modified: 20260807142614000
+
+> ''Copied 2026-09-18 from phobos docs/feature-inventory.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''Audited 2026-08-05, before a planned rewrite of the training stack onto a C++
+state service.'' This exists so the rewrite cannot silently drop things. A
+mechanical port would carry every dead feature and every duplication across; this
+catalog is the keep/cut authority that stops that.
+
+!! How this was produced, so it can be redone
+
+The menu is the source of truth, and it is in two files:
+
+* `reference/phobos/scripts/ui/menu/tree.lua` — structure (which items exist, in which category)
+* `reference/phobos/scripts/i18n/strings_en.lua` — labels ''and descriptions'' (ES/JA/PT mirror it)
+
+Every settings key was then cross-referenced against its readers:
+
+```bash
+# every key declared, vs every key actually read
+python3 -c "import json; print('\n'.join(json.load(open('scripts/training_settings.json'))))" \
+  | while read -r k; do
+      n=$(grep -rF "$k" scripts/ --include='*.lua' | grep -vc training_settings.json)
+      printf '%-40s %s\n' "$k" "$n"
+    done
+```
+
+A key with 0 readers is dead. A key read only by `tree.lua`'s `localize()` is
+declared but never bound to a menu item. Both classes are listed below.
+
+''Counts:'' 80 menu items across 6 categories (Recording 10, Gauge 9, Player 22,
+Display 23, Matchup 3, Etc 13), plus ~24 non-menu features. ''104 total.''
+
+Emulator-dependency legend: `MEM` memory read/write · `EXEC` `memory.registerexec`
+· `GUI` `gui.*` · `HIRES` `gui.hires*` + `gui.registerlayer` · `IMGUI` second
+window · `SAVE` savestate hooks · `VSAV` the `vsav.*` C++ bridge · `MACRO` the
+`macro.*` C++ recorder · `HOTKEY` `input.registerhotkey` · `AUDIO`
+`memory.*_audio`.
+
+---
+
+!! The four lists that matter for the rewrite
+
+Everything below is detail. These four are the decisions.
+
+!!! 1. Dead or orphaned — decide keep/cut before porting
+
+|what |where |evidence |h
+|~~11 VSAV test-menu offsets~~ — ''LANDED 2026-08-06'' |trainers/vsav-test-menu.lua, state/memory-map.lua (`TestMenu`), `reference/phobos/docs/test-menu-decoded.md` |Was: reverse-engineered and none wired, behind a `luacheck: ignore` line. Now: ten of the eleven are declared with the ''exact bytes the cabinet menu can select'', read out of its own clamp instructions, and five are in the training menu under a new ''Test Menu'' category (damage level, difficulty, bats per game, auto-guard free select, flip screen vertically). The premise that it was "one function hook away" was wrong: settings reach the game three different ways (ROM table, copied at match init, read at point of use) and coin mode has ''no fixed legal range'' because its clamp depends on the game region — so it is deliberately still unwritten. The apply function was already named in the annotations: `0x009050 SPEED_SETTING_TO_GAME_SPEED`. |
+|character palette swap |— |`enable_custom_palette`, `p1_char_palette`, `p2_char_palette` — three keys, ''zero readers''. `todo.txt`: //"Fun but not necessary… (Kyle doing this was so cool!)"// |
+|`hb_config_draw_axis` |`config.lua:162` |KNOWN ISSUE in the file: //"read but never actually consulted — cps2-hitboxes.lua unconditionally forces draw_axis to true whenever use_hb_config is on"// |
+|`show_hitboxes` |— |zero readers anywhere |
+|Hotkey 5 |hooks/hotkeys.lua:11 |`print("=======RESETTING======")` and nothing else |
+|autosave-on-exit-while-recording |hooks/register-exit.lua |dead by its own header: //"`recording`, `finalize`, `recinputstream` are all `local` to macro.lua… this condition reads as always-nil/false"// |
+|4 menu widgets — `gauge`, `map`, `popup`, `textfield` |`ui/menu/widgets/` |each header: //"Unused menu widget — fully working, just not yet wired."// `gauge` and `textfield` carry latent bare-global crashes if used |
+|Evil Dragon check |`legacy/vsavscriptv2.lua:checked()` |entire body commented out |
+|projectile-onscreen colour flag |legacy/vsavscriptv2.lua |computes a colour nothing uses |
+|`bulletproof_reversal` |`guardCancel.lua:112-117` |`todo.txt` marks it ''shipped''; the setting has zero readers and the behaviour survives only as a hardcoded `not use_true_reversal` fallback. Menu exposure was lost. |
+|infinite character-select time |— |`todo.txt` marks it ✓ complete with addresses (`0x26`/`0x27`); ''no implementation found in `scripts/`'' |
+
+''Settings keys with zero readers:'' `p2_throw_tech`, `air_guard`,
+`p2_block_chance`, `draw_timers`, `frameskip_test_num`, `hide_super_meter`,
+`show_dummy_inputs`, `graph_data_index`, `delay_after`, `show_hitboxes`,
+`enable_custom_palette`, `p1_char_palette`, `p2_char_palette`,
+`hb_config_draw_axis`, and `"1"` — the artefact of the bug below.
+
+''Declared but never bound to a menu item'' (read only by `localize()`):
+`input_event_type` (choice list `{None, Guard Cancel, Push Block}` fully built),
+`counter_attack_random_upback` / `random_upback`, `push_block_type`.
+
+''Read by code but with no menu entry and no `config.lua` default:''
+`show_ground_special`, `frame_trap_trainer`, `stun_item`, `bulletproof_reversal`,
+`stage`.
+
+''Menu entry but no `config.lua` default'' — nil on a fresh install:
+`display_pb_counter`, `show_curse_timer`, `show_damage_calc`,
+`show_scrolling_input`, `show_gc_trainer`.
+
+!!! 2. Bugs found during the audit
+
+* ''A menu item writes to the wrong key.'' `Use Character Specific Slots` calls `checkbox_menu_item(label, training_settings, 1, "use_character_specific_slots", desc)` — `1` lands in the `property_name` slot, so the toggle writes `training_settings[1]`. The proof is ''committed'': `training_settings.json` line 78 contains `"1":"use_character_specific_slots"` — verified with `git show HEAD:scripts/training_settings.json`, not the working copy, which another session has dirty. `macro.lua` still reads the real key, so the feature works and the toggle does not.
+* ''`Infinite Round Timer` is inert.'' `legacy/vsavscriptv2.lua:timer()` writes `0xFF8109 = 0x63` ''unconditionally every frame'' from `runCheats()` (hooks/gui-register.lua:39). trainers/roundTimer.lua's setting is real and shadowed; the timer is always frozen.
+* ''`Tech Throws` is described as a percentage'' — *"The dummy will tech throws at this %"* — and implemented as a boolean checkbox.
+* ''`P2 Random Guard %` displays 25/50/75 for real values 35/50/65.'' trainers/percent-roll.lua's header records this as *"a pre-existing label/behavior mismatch, confirmed in both original functions, preserved as-is"*. Same mismatch on `Guard Action Frequency`.
+* ''`Push Block Type`'s choice list says 6 frames; its description says 12.''
+* ''Console spam in a draw loop.'' trainers/tech-hit-inputs.lua has a `print(entry)` inside the per-frame draw.
+* ''Two menu-description paths are confused at several call sites.'' `_item_description` (per-choice array) and `_default_description` are passed in the wrong positional slot — `HUD` passes its description as `default_value`, so it never renders, and `MATCHUP_GO_DESC` is declared in `strings_en.lua` and ''never passed to the widget'', so the one button in the Matchup menu has no visible description.
+
+!!! 3. Blocked on the emulator — the rewrite's actual targets
+
+Each is a workaround the code itself flags.
+
+|what |the code's own words |what the C++ layer buys |h
+|''1-frame reversals are impossible from Lua'' |`TRUE_REVERSAL_DESC`: //"On turbo speed a true frame one reversal is only possible 75% of the time, Due to the lack of granularity of FBNeo's LUA implementation"// |The workaround is `run_one_frame_special` — writing move id + strength + `ACTION_SUB_STATE=0x0E00` ''directly into RAM'' instead of pressing anything. Per-tick input injection retires the whole RAM-hack path, and with it `P2_REVERSAL_LIST_DESC`'s //"throws cannot be done with lights"// warning. |
+|''frame data is off by a frame or two'' |`FRAME_DATA_DESC`: //"FBNEO is usually about a frame or two off :( If you are interested, the MAME-RR version is accurate."// |tick-native sampling; `phase-feed.lua` already proves the mechanism, the menu feature never moved onto it |
+|''a frame is 1–2 logic ticks, so per-frame sampling is structurally blind'' |`handoff-wakeup-visualizer.md`: the old panel //"lost ~21 of 85 logic ticks at turbo"// |per-tick modelling in C++. state/macro-timing.lua says a tick-keyed playhead alone cannot fix it: //"Per-tick input would need the game's own input read hooked per tick, which is a different mechanism."// |
+|''timers jump by 2 across a skip'' |`reference/phobos/scripts/state/input-stream.lua`: //"not fixable from Lua at this cadence"// (the note moved there when ui/inputHistory.lua was deleted, 2026-08-06) |a native hook on the timer decrement |
+|''hitbox draw delay is an unmeasurable constant'' |dev/sync-hud.lua: //">> LAG VARIES WITH SKIP STATE - no single DRAW_DELAY fits"//; `hitbox_sync_run.lua`: `DRAW_DELAY` was //"inherited from the MAME-era script and never measured here"// |a draw-time box read instead of a delay buffer |
+|''ROM reads below `0x100000` return the opcode view'' |`playground_moves.lua`: a live read of Demitri's threshold table //"gets 23475/44916/384 where the data view holds 28/32/36. Garbage, and plausible-looking garbage at that."// |a data-view read API kills a class of committed-table drift |
+|''only ONE Lua function per exec address'' |hooks/register-start.lua: //"the Lua hook table holds ONE function per address, so a second registerexec on MAIN_LOOP_POST_DISPATCH would replace the service that everything else here depends on"// |multi-subscriber exec hooks remove a repo-wide coupling constraint |
+|''directory listing needs a patch'' |savestate/library.lua: //"Listing a directory needs the host (`fs.*` from the fbneo-rr patch, gated behind `capabilities.has_fs`)"// — the whole library is written around not having it |a real savestate browser in the menu |
+|''the training stack fights harnesses over input'' |dev/moves-state.lua: //"A harness cannot load the panel and drive inputs at the same time — the training stack's controller overwrites `joypad.set` later in the frame."// |''this is the input arbitration seam'', reported from the Lua side |
+|''the menu tree costs 36.9 KB/frame'' |`ui/menu/tree.lua:320-325` — the tree is built only while on screen because building it unconditionally was //"the single largest source of Lua garbage in the running trainer"// |retained-mode UI removes the per-frame-rebuild architecture and the `snapshot-history` ring, `scratch_entry` and alloc-profiler scaffolding built to cope with it |
+|''the newest features need the fork'' |hooks/register-start.lua: //"Returns nil on a build without the vsav.// bridge, which is the normal case for stock FBNeo"* |the most valuable feature set in the repo is invisible on stock FBNeo |
+
+!!! 4. Duplication to resolve
+
+# ~~''Two input displays, both running every frame.''~~ ''RESOLVED 2026-08-06.'' ui/inputHistory.lua (gd icons, GC/PB markers, scroll, negative-edge filter, gated on `show_scrolling_input`) was deleted: the margin input columns replaced it, drawing from the emulator's own native ring. Its capture half survives as `reference/phobos/scripts/state/input-stream.lua`, which draws nothing and exists only to feed `rawStateService.lua`'s console log. ''Still outstanding:'' legacy/vsavscriptv2.lua's Dammit9x display (gated on `display_hud`, P2 only, its own `gamekeys` table, its own `registerSave`/`registerLoad`, its own `capcom-8.png` loader) — untouched, and now the only remaining Lua-drawn input display.
+# ''Four hitbox drawers.'' state/cps2-hitboxes.lua (live) · `archive/cps2-hitboxes (Throw).lua` · `archive/cps2-hitboxes (Throw + No-Fill).lua` · archive/jeds_vsav_tool.lua (its own hotkeys: freeze animation, reset Y).
+# ''Two round-timer freezes.'' trainers/roundTimer.lua (setting-driven) vs `vsavscriptv2.timer()` (unconditional). The latter wins silently.
+# ''Two health managers.'' trainers/healthAndMeter.lua (configurable max/refill) vs `vsavscriptv2.p1life()` (hardcoded, P1-only, unconditional; `p2life()` is commented out).
+# ''Three input-driving mechanisms, plus a fourth.'' `dummyState`/`guardCancel` via `joypad.set` · the macro recorder via the C++ input ring · dev/harness.lua's `PROGRAMS`/`new_driver`/`drive`, which `reference/phobos/docs/re-harness-tooling-todo.md` records as *"An existing step-list input abstraction. ''No probe uses it.''"* · and `char-select.lua` drives a fourth path pre-match.
+# ''Two reversal implementations.'' Manual input sequences (`controller.lua` `MOVE_SEQUENCES`, 19 gestures) vs the 1-frame RAM code hack (`guardCancel.run_one_frame_special`). Both live, selected by `guard_action`.
+# ''Two frameskip readers.'' state/frameskip.lua (ROM-decoded pattern) vs archive/frameskipHandler.lua (Dammit's sampling version).
+# ''Two combo/damage trackers.'' trackers/combo-tracker.lua (hits + damage, peon2 port) vs `healthAndMeter.lua`'s `dmg_calc` red/white split.
+# ''Two menu-description paths'', confused at several call sites — see bugs above.
+
+---
+
+!! Most at risk of being lost in a rewrite
+
+# ''The 62 description strings.'' They are the only user documentation that exists — the README says so: *"all features should be documented with description text within the training mode itself."* Several encode caveats found nowhere else: `TRUE_REVERSAL_DESC`'s 75%-at-turbo figure, `FRAME_DATA_DESC`'s emulator-accuracy disclaimer, `COMBO_COUNTER_DESC`'s blocked-string limitation, `P2_REVERSAL_LIST_DESC`'s throw warning. ''Harvest `strings_en.lua:41-247` verbatim before anything else.'' The ES/JA/PT mirrors are ~700 lines each and die silently with it.
+# ~~''The 11 unwired VSAV test-menu offsets''~~ — landed 2026-08-06; see `reference/phobos/docs/test-menu-decoded.md`. What is left is one measurement (coin mode's region-dependent range) and one `[OPEN]` apply path (timer speed, 0x00A3EA).
+# ''The 10 timer overlays with empty description strings'' (`show_invuln_timer`, `show_mash_timer`, `show_throw_invuln_timer`, `show_curse_timer`, `show_pb_timer`, `show_pb_pushback_timer`, `show_pursuit_indicator`, `show_move_strength`, `show_projectile_count_limiter`, `show_ground_special`). They look like filler in the menu; they are `todo.txt`'s ''completed'' research — *"Investigate and create GUI countdowns if possible for: 0x143 Throw Invulnerability Timer, 0x147 Invincibility Timer"*.
+# ''`bulletproof_reversal`'' — marked shipped, menu exposure lost.
+# ''state/move-conditions.lua'' — a predicate layer over the `conditions = {}` fields on every char-move. Its own header: *"a schema slot with no implementation. This is the implementation."* ''WIRED 2026-08-06'' — the P1/P2 Reversal List entries in ui/menu/tree.lua now carry a mark and a per-entry description built by state/move-eligibility.lua. Specced in tests/move_eligibility_spec.lua; live check (unrun) in probes/moves/verify_move_eligibility.lua.
+
+   Counts, corrected while wiring it — the ''183'' figure quoted here and in
+   fbneo-rr/TODO.md is a `grep -c 'conditions ='` over
+   `state/char-moves/*.lua`, and ''8 of those 183 lines are commented-out move
+   entries''. What actually loads is:
+
+```bash
+lua -e 'package.path="./?.lua;"..package.path
+  local n,p,r,rc=0,0,0,0
+  for _,c in ipairs{"anakaris","aulbath","bishamon","bulleta","demitri",
+    "felicia","gallon","jedah","leilei","lilith","morrigan","qbee",
+    "sasquatch","victor","zabel"} do
+    for _,m in ipairs(require("scripts.state.char-moves."..c)) do
+      n=n+1; local k=0; for _ in pairs(m.conditions or {}) do k=k+1 end
+      if k>0 then p=p+1 end
+      if m.isReversalMove then r=r+1; if k>0 then rc=rc+1 end end
+    end end
+  print(n,p,r,rc)'   -- 175  100  145  91
+```
+//(fence de-indented for TiddlyWiki)//
+
+   ''175'' live move entries, ''100'' with populated conditions, of which
+   ''145'' are reversal moves and ''91'' of those carry conditions — so the
+   Reversal List is where nearly all of this data actually lands, which is why
+   that is the surface it was wired to.
+6. ''savestate/library.lua'' — manifest, tags, sidecar `.luasav` handling. No
+   in-game surface; only probes call it.
+7. ''The 4 unwired menu widgets'' — a rewrite that derives the widget set from
+   what the menu currently uses drops all four.
+8. ''The `playground_*` panels'' — `anim_browser` (browse and tag any character's
+   animations without them on screen; writes an anim-tags.json beside itself
+   under scripts/, which does not exist until the feature is used — and until
+   2026-08-07 could not be written at all, because the path carried a
+   `scripts/` prefix while FBNeo had already `chdir()`d there, so every write
+   went to a scripts/scripts/ that does not exist), `sprite_explorer`, `moves`,
+   `pointers`, `hitbox_sync`. Each is a real feature reachable only via
+   `lemalta --lua <name>`; none is in the menu or the README.
+9. ''`todo.txt`'s open list'' — randomized character-specific reversals,
+   randomized manual reversal options, in-menu tutorial text, grapple mashes,
+   adaptive/chicken guard, recording side-swap, CSS palette swaps. Never entered
+   any tracker.
+10. ''Anakaris "ate projectile" and Aulbath Direct Scissors readouts'' — buried in
+    the 3,400-line legacy file, gated on an unrelated toggle.
+
+---
+
+!! The newest work, outside the menu system entirely
+
+None of these has a menu entry, a settings key, or a README line. They are the
+newest and least integrated, and ''all depend on the `vsav.*` bridge''.
+
+|feature |file |toggle |h
+|phase strip (attacker/defender/downed lanes, colour per phase, actionable marker, frameskip banding) |ui/phase-strip.lua (1693 ln on 2026-08-07) |module fields only — `filters.only/hide/hide_empty`, `mark_predicted`, `legend_on`, `draw_on_game` |
+|frame-advantage line `ADV P1+2` / `ADV P2~-5` |`phase-strip.advantage_text` + `phase-feed.advantage` |none |
+|''permanent'' legend — the whole key, not derived from what is on screen |`phase-strip.legend_entries` → `Margin.set_legend` |`legend_on` |
+|phase ''tape'' in the bottom margin band (scrolling, x in ticks, spans and events) |ui/margin.lua `tape_from_layouts` / `set_tape`, ui/margin-layout.lua `MarginLayout.TAPE` |`legend_on` gates the publication; the band's own placement is `margin_legend` |
+|''scrub'' — per-tick rewind reachability over the tape (`landable`/`near`/`gone`/`unknown`) |state/scrub.lua (pure), state/scrub-live.lua (binds `rewind.*`) |none — ''and no binary renders it yet'', see `reference/phobos/docs/margins.md` |
+|`P1 FREE` edge readout |`phase-strip.free_hold` |none |
+|wakeup coach (arms on knockdown, edge-detects the press, verdict //"reversal 3 ticks early"//, holds 150 ticks, counts model drift) |state/wakeup-coach.lua, state/verdict.lua |none |
+|phase feed → C++ timeline panel (Alt+L) |state/phase-feed.lua |none; publication expires after 8 ticks |
+|timeline panels / recordings renderer |dev/timeline.lua, dev/recorder.lua, `reference/phobos/tools/timeline.py` |`DRY_RUN=1` |
+|macro triggers (record until state X, play when state Y, edge-triggered) |dev/macro-triggers.lua |none |
+|fill policy — who supplies input where a macro leaves a region OPEN |state/fill-policy.lua, `macro.get_row`, `MacroRow::open` |none |
+
+Adjacent and also unsurfaced: state/evidence.lua (REFUTED/TENTATIVE confidence
+levels as data), state/macro-timing.lua,
+state/breakpoint-catalog.lua (585 per-character handler addresses, all
+`verified = false`), dev/anim-tagger.lua, dev/rom-anim.lua,
+state/anim-index.lua, `playground_anim_browser.lua`,
+`playground_sprite_explorer.lua`.
+
+---
+
+!! Full catalog by category
+
+!!! Recording / dummy — 30
+
+''Recording category'' (`reference/phobos/scripts/vendor/macro.lua`, core/controller.lua) —
+Use Character Specific Slots //(toggle miswired, see bugs)// · Recording Slot ·
+Looped Playback (Alt+3) · ''Use Savestate Upon Recording'' //(self-labelled "BETA!
+EXPERIMENTAL! (But works!)… Use this for timing sensitive training. VERY
+USEFUL!!!!", `SAVE`)// · Use Random Recording Slot · Enable Slot 1–5.
+Backing store `scripts/macro/<Character>/slot_N.mis`. Hotkeys: Volume Up = record,
+Volume Down = playback.
+
+''Dummy behaviour'' (Player category) — Pose (9 directions) · Wakeup (roll
+direction, 5 modes) · Tech Throws //(described as %, is boolean)// · Minimum PB
+Inputs · Guard //(autoguard blocks everything including unblockables; "Block"
+taps back one frame for proxy block; "Currently does not work with all moves")// ·
+P2 Random Guard % //(label/behaviour mismatch)// · Guard Action Type //(10 choices;
+choice 9 is "USE AT YOUR OWN RISK (OFTEN CRASHES)"; choice 10 plays a recording
+after pushblock)// · Guard Action Frequency · True Reversal · Reversal/Counter
+Input Motion (19 gestures) · Reversal/Counter Button · Guard Cancel Button ·
+Push Block Type ×2 · GC/PB dash-cancel delay · P1/P2 Reversal List //(145 reversal
+moves across 15 characters, implemented as a RAM code hack; entries marked
+`!`/`*` by state/move-eligibility.lua)// · Reversal Strength ×2 ·
+Bulletproof reversal //(dead)//.
+
+''Character-specific'' — Anak Projectile (11 choices) · Lei-Lei Always Stun Item ·
+Gloomy Puppet Show (Lilith, 0 = random). All auto-disabled unless the relevant
+character is loaded.
+
+!!! Display / HUD — 33
+
+Scroll input viewer · HUD //(legacy-only; `show_position` has no menu item)// ·
+Movelist //(legacy-only, ~1198 `gui.text` calls)// · Frame Data · Recording GUI ·
+Display Hitboxes · Show Pushblock Counter · Show Combo Counter //(module header
+still says it is unwired; it is wired)// · Show Damage Calc · Show Scrolling Input
+· Show GC Trainer · Show Pushbox Distance (Off / X only / X,Y,Triangle) · Show IAD
+Trainer //("Green is best! Red is Worst!")// · Show Dashes Interval · Show Dash Time
+//("If Sas then Smileys describe short hop success")// · Show Short Hop Counter ·
+Show Dash Attack Cancel Trainer · Show Attack Dash Gap Trainer *(these two have
+their descriptions ''swapped'' relative to their headers)* · Show Frame Trap
+Trainer · Show Bishamon UBK Trainer · Show PB Stats · tech-hit input icons
+//(hidden, piggybacks on PB Stats, has a `print` in the draw loop)// · Show Jump In
+Trainer · Hide negative edge inputs.
+
+''Timer overlays'', all trainers/timers.lua, ''all with empty descriptions'' —
+Show Invuln Timer · Show Mash Timer · Show Throw Invulnerability Timer · Show
+Curse Timer · Show Push Block Timer · Show Push Block Push Back Timer · Show
+Pursuit Indicator · Testing: PB Delayed Pushback Bug · Testing: Projectile Count
+Limiter · ground-special indicator //(orphaned, no menu entry)//.
+
+''Non-menu display'' — Controlling P1/P2 indicator · Anakaris "Ate projectile" /
+Aulbath Direct Scissors helper //(Lei-Lei branch commented out: "There is nothing
+at the moment")// · pre-match controls help · "Selected stage: X" readout ·
+first-run language picker.
+
+!!! State manipulation — 12
+
+P1/P2 Max Life //("288 is two bats")// · P1/P2 Refill Timer · P1/P2 Infinite Dark
+Force · Infinite Round Timer //(inert, see bugs)// · P1/P2 Instant Meter Refill
+//(ported from peon2)// · P1 life auto-refill //(legacy, unconditional,
+uncontrollable, duplicates Max Life)// · Game Speed (0 normal, 1–3 turbo) · BGM On
+//(SFX/voice channels and sound events "deliberately deferred")// · taunt disable
+//(always on)// · input lock while the menu is open · swap controls to dummy (Coin) ·
+the 11 test-menu offsets (landed 2026-08-06).
+
+!!! Frame data — 6
+
+Frame data console table (`startup / atkrecov. / hitstun / fr.adv. / hitfreeze`;
+a multi-game `profile` seam is declared for `vsav`/`vhunt2`/`vsav2`, only VSAV
+populated) · frame-advantage line · phase model (513 ln) · wakeup model (763 ln +
+579 ln ROM-generated) · frameskip decode (`skip = bit(frame%32) of
+PATTERNS[game_speed%16]`) · move-record / proximity data //(thresholds come from a
+committed table because a live read below `0x100000` returns the opcode view)//.
+
+!!! Hitboxes — 8
+
+Hitbox viewer (819 ln; vulnerability / attack / projectile vuln / projectile
+attack / push / throw / axis throw / throwable / negate / tripwire) · Display
+Pushbox X Center · four `hb_config_*` keys not in the menu (read once at
+`registerStart`, so a JSON edit needs a script reload) · `hb_config_draw_axis`
+//(dead)// · `show_hitboxes` //(dead)// · the `DRAW_DELAY=2` buffer //(inherited
+MAME-era guess)// · hitbox-sync live panel/HUD · pointer-chain walker.
+
+!!! CSS / setup — 7
+
+P1 Character / P2 Character / Load This Matchup //(216 ln; BFS over the ROM's own
+cursor-movement table at `0x0211E4`; the GO button's description is declared and
+never passed)// · stage select via Coin on CSS //(hooks
+`memory.registerexec(0xAEC4)` + `memory.setregister("m68000.d0")`)// · return to
+CSS (Lua Hotkey 4, also clears trainer stats) · character palette swap //(dead)// ·
+savestate library //(no in-game surface)// · Language //(description says a reload is
+needed; `Tree.refresh_language` applies it live — stale)// · infinite CSS time
+//(marked done in `todo.txt`, not found in `scripts/`)//.
+
+!!! Misc / infra — 5
+
+`alloc_profile(n)` allocation profiler (per-module KB/frame, wired at every
+`Safe.call` chokepoint) · state capture → test fixture (Hotkey 2, writes a
+`capture.lua` into `scripts/tests/fixtures/`, which does not exist until the
+hotkey is used; undocumented in the README) · Hotkey 5 //(dead)// · exit-hook
+autosave //(dead)// · 4 unwired menu widgets.

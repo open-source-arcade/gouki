@@ -1,0 +1,780 @@
+title: SFA3 HUD Decoded — The Object Pool, The Three HUD Objects, and a Refuted Claim
+tags: SFA3 finding ROM MEASURED OPEN correction memory-map hud dasm-verified attribution-external
+type: text/vnd.tiddlywiki
+created: 20260809000000000
+modified: 20260809000000000
+
+Second pass on the SFA3 HUD, taking [[SFA3 Stage, HUD and Character Select — First Pass]] §4 as the thing to be checked rather than the thing to be
+extended. Two of its four HUD claims survive unchanged, one survives with its
+address list intact but its ''structure'' wrong, and the fourth is refined.
+The new material is the object pool the HUD actually lives in, the sprite
+format it emits, and the identification of ''which'' object draws ''which''
+bar.
+
+''Method note.'' Every struct offset asserted below has been put through
+`cps2.dasm.verify_offsets(pack, addr, expected, count=N, view="code")` and
+the verdict is quoted in §9. Two deliberate negative controls are quoted
+there too — CLAUDE.md rule 4, a check that cannot fail reads exactly like a
+passing one. Names taken from PalMod (`games/sfa3/sources/palmod-sfa3.json`)
+or from peon2 (`games/sfa3/sources/peon2-sfa3.json`) are marked
+`attribution-external` and never laundered into a gouki identification.
+
+!! 1. THE REFUTATION — `0xFF8156`/`0xFF8158` are not HUD-object pointers
+
+<<<
+''CORRECTION 2026-08-09 to §4.3 of the first pass.'' That section wrote:
+
+> `0xFF8156` and `0xFF8158` hold P1/P2 ''HUD-object'' pointers as words
+
+They hold P1/P2 ''PLAYER-STRUCT'' pointers. Every address, opcode and
+palette constant quoted in §4.3 is correct and reproduces; the structure the
+offsets were hung on is not. `+0x24C` is a field of the ''player'' struct at
+`0xFF8400`/`0xFF8800`, not of any HUD object.
+
+This is the second recorded instance in this repo of the exact shape already
+catalogued as [[SFA3 Meter Field — Right Value, Wrong Structure]]: a
+correctly-read byte attributed to the wrong owning structure because the
+pointer it was reached through was never traced back to where it is
+''written''. The class is now named twice, so it is a class.
+<<<
+
+`[ROM]` The two words are written as immediates at boot-of-round:
+
+```
+009224: 3b7c 8800 0438  move.w #0x8800,0x438(a5)   ; 0xFF8438 <- 0xFF8800
+00922a: 3b7c 8400 0838  move.w #0x8400,0x838(a5)   ; 0xFF8838 <- 0xFF8400
+009230: 3b7c 8400 0156  move.w #0x8400,0x156(a5)   ; 0xFF8156 <- P1 struct
+009236: 3b7c 8800 0158  move.w #0x8800,0x158(a5)   ; 0xFF8158 <- P2 struct
+```
+
+(objdump prints these as `#-31744` and `#-30720`; `0x8400` and `0x8800`
+sign-extend into the 68000's 24-bit space as `0xFF8400`/`0xFF8800`.)
+
+`[ROM]` And in the one-player arm of the same routine they are written from
+`lea`, which settles it — the value is an address of a struct in the
+''player'' pool, not a HUD allocation:
+
+```
+0092b4: 41ed 0400  lea     0x400(a5),a0     ; a0 = 0xFF8400 = P1
+0092b8: 3b48 0156  move.w  a0,0x156(a5)
+0092bc: 3b7c 8c00 0158  move.w #0x8C00,0x158(a5)   ; P2 slot -> 0xFF8C00
+...
+0092dc: 41ed 0800  lea     0x800(a5),a0     ; a0 = 0xFF8800 = P2
+0092e0: 3b48 0158  move.w  a0,0x158(a5)
+0092e4: 3b7c 8c00 0156  move.w #0x8C00,0x156(a5)
+```
+
+`0xFF8400` and `0xFF8800` are exactly [[SFA3 Memory Map]]'s P1 and P2 struct
+bases. `[OPEN]` `0xFF8C00` is the next slot at the `0x400` stride — the
+"hypothetical player 3" address that tiddler names. Here it is used as the
+''inactive-side placeholder'' in a one-player game. That is not evidence
+that a player 3 is ever live; it is evidence that the slot exists and is
+written with a struct-shaped zero.
+
+So the correct reading of §4.3's code is:
+
+```
+0bb59a: 366d 0156   movea.w 0x156(a5),a3   ; a3 = P1 PLAYER struct
+0bb59e: 102b 024c   move.b  0x24C(a3),d0   ; player +0x24C
+```
+
+!! 2. What `+0x24C` and `+0x24D` actually are — the guard-power pair
+
+`[ROM]` `+0x24C` is the ''maximum'' guard power and `+0x24D` is the guard
+power ''consumed''. Remaining guard is the difference, computed by the HUD
+itself:
+
+```
+0bb726: 122e 0028   move.b 0x28(a6),d1    ; d1 = copy of player +0x24C  (max)
+0bb72a: 142e 0029   move.b 0x29(a6),d2    ; d2 = copy of player +0x24D  (used)
+0bb72e: 9202        sub.b  d2,d1          ; d1 = REMAINING guard
+```
+
+Four independent behaviours pin the pair down, and none of them is
+health-shaped:
+
+|!site |!what it does |!reading |h
+|`0x02BE14` |`movea.l #0xDF932,a0` / `move.b (a0,d0.w),0x24C(a6)` |`+0x24C` is initialised from a ''32-entry per-CHAR_ID table'' at `0x0DF932` (data view), values `64..80` — never `144`. |
+|`0x023A5E` |`add.b d3,0x24D(a1)` then `cmp.b 0x24D(a1),d0` / `bcc` |damage ''increments'' `+0x24D`; if `+0x24C < +0x24D` it `bset`s `+0x26E` and sets `+0x25D` = 1 |
+|`0x027E16` |`subq.b #1,0x24D(a6)` |`+0x24D` ''decays by 1 per tick'' — the gauge regenerates. Health does not. |
+|`0x02EE72` |snapshot `+0x24C` to `+0x296`, `subi.b #16,+0x24C`, floor at 16, set `+0x2C7` |the crush event ''permanently shortens the maximum'' by 16 for the rest of the round |
+
+`[ROM]` The clamp is a ''floor'' of 16 (`cmpi.b #16` / `bcc` /
+`move.b #16,0x24C(a6)`), which is what the constant `17` in §4.3's
+`cmpi.b #17,d0` is testing against: not "the crush threshold" but "this
+player's maximum has not yet been ground down to the floor". Both the §4.3
+site (`0x0BB59A`/`0x0BB632`) and a second pair at `0x0BB4B2`/`0x0BB52A`
+use it, and `0x0BB782`/`0x0BB8F4` use `sub.b #17` on the ''remaining''
+value to decide the low-guard warning. `[OBSERVED]` the reading "guard
+gauge" in §4.3 was right; only its owner and the meaning of `17` were wrong.
+
+`[ROM]` `+0x25D` is peon2's already-CONFIRMED `unthrowable prefix 0x25D`
+(`games/sfa3/sources/peon2-sfa3.json`) — so guard crush and the
+unthrowable predicate write the same byte. `[OPEN]` whether `+0x25D` is a
+general "in a forced-recovery state" flag that both mechanisms set, or two
+uses of one byte.
+
+`[OPEN]` `+0x24F` is incremented alongside `+0x24D` at `0x023A62` by the
+same `d3` and is never read by any HUD routine examined. Not identified.
+
+!! 3. The HUD object pool at `0xFFD000`
+
+`[ROM]` The HUD is not special-cased anywhere. It is one of seven generic
+object pools, each driven by the same three-instruction idiom
+(`lea <pool>(a5),a6` / `move.b #<count>,0xB5(a5)` / dispatch on the object's
+class byte). Enumerating that idiom across the whole image finds exactly
+seven:
+
+|!driver |!pool |!slots |!stride |!class table |h
+|`0x032E9C` |`0xFF9400` |12 |`0x100` |`0x032F46` |
+|`0x032EF0` |`0xFFA000` |12 |`0x100` |`0x032F46` |
+|`0x03330E` |`0xFFB000` |32 |`0x080` |`0x03333C` |
+|`0x033522` |`0xFFC800` |16 |`0x080` |`0x033550` |
+|`0x0335E0` |`0xFFC000` |16 |`0x080` |`0x03360E` |
+|`0x033696` |`0xFFAC00` |8 |`0x080` |`0x0336C2` |
+|''`0x0336D6`'' |''`0xFFD000`'' |''7'' |''`0x200`'' |''`0x033704`'' |
+
+The first two are the projectile pools [[SFA3 Memory Map]] already records.
+The last is the HUD pool:
+
+```
+0336d6: 4ded 5000  lea     0x5000(a5),a6      ; a6 = 0xFFD000
+0336da: 1b7c 0007 00b5  move.b #7,0xB5(a5)    ; 7 slots
+0336e0: 4a16       tst.b   (a6)               ; +0x00 = active
+0336e2: 6714       beq.s   0x336F8
+0336e6: 102e 0002  move.b  0x2(a6),d0         ; +0x02 = CLASS byte
+0336ea: d040       add.w   d0,d0
+0336ec: d040       add.w   d0,d0              ; *4
+0336ee: 207b 0014  movea.l 0x33704(pc,d0.w),a0
+0336f6: 4e90       jsr     (a0)
+0336f8: 4dee 0200  lea     0x200(a6),a6       ; next slot
+0336fc: 532d 00b5  subq.b  #1,0xB5(a5)
+033700: 66de       bne.s   0x336E0
+```
+
+`[ROM]` The pool is zeroed and free-listed at `0x01C162`: 7 iterations of
+128 longs (`0x200` bytes) each, `+0x08` set to `28`, and a word free-list
+built downward with its head at `0xFFEE90` and its count at `0xFFEEBC`.
+`[OBSERVED]` `+0x08 = 28` in every slot, against `12` for the `0xFFAC00`
+pool built by the same routine at `0x01C192`, reads as a draw-order/layer
+byte. Not confirmed.
+
+`[ROM]` The class table at `0x033704` (code view, long entries):
+
+|!class |!handler |!identified as |h
+|0 |`0x0B2F26` |`[OPEN]` |
+|1 |`0x0B382E` |`[OPEN]` |
+|''2'' |''`0x0B3B38`'' |''a fourth HUD object'' — spawned with 5/6/9, §3.1 |
+|3 |`0x0B4440` |`[OPEN]` |
+|4 |`0x0B4BA0` |`[OPEN]` |
+|''5'' |''`0x0B4DF2`'' |''ISM / super-meter object'' — §5 |
+|''6'' |''`0x0B8E88`'' |''health bars + round timer'' — §6 |
+|7 |`0x033744` |`rts` stub |
+|8 |`0x0BB210` |`[OPEN]` |
+|''9'' |''`0x0BB31C`'' |''guard-power bars'' — §7 |
+|10..14 |`0x033744` |`rts` stub |
+|15 |`0x0BD970` |`[OPEN]` |
+
+!!! 3.1 Who spawns the HUD, and how many objects it is
+
+`[ROM]` One routine spawns the whole in-match HUD, in one run, from the free
+list `0x01C162` built:
+
+```
+01ff52: 0c2d 0004 6ebc  cmpi.b #4,0xFFEEBC(a5)  ; free-slot count -- need 4
+01ff58: 6544            bcs.s  0x1FF9E          ; fewer than 4 -> spawn NOTHING
+01ff5a: 4eb9 0001c3ac   jsr    0x1C3AC          ; allocate -> a4
+01ff60: 5214            addq.b #1,(a4)          ; +0x00 active
+01ff62: 197c 0006 0002  move.b #6,0x2(a4)       ; class 6  health bars + timer
+01ff68: 3b4c 0152       move.w a4,0x152(a5)     ; handle -> 0xFF8152
+01ff6c: 4eb9 0001c3ac   jsr    0x1C3AC
+01ff72: 5214            addq.b #1,(a4)
+01ff74: 197c 0009 0002  move.b #9,0x2(a4)       ; class 9  guard bars
+01ff7a: 3b4c 016e       move.w a4,0x16E(a5)     ; handle -> 0xFF816E
+01ff7e: 4eb9 0001c3ac   jsr    0x1C3AC
+01ff84: 5214            addq.b #1,(a4)
+01ff86: 197c 0002 0002  move.b #2,0x2(a4)       ; class 2  -- NO handle stored
+01ff8c: 4eb9 0001c3ac   jsr    0x1C3AC
+01ff92: 5214            addq.b #1,(a4)
+01ff94: 197c 0005 0002  move.b #5,0x2(a4)       ; class 5  ISM meter
+01ff9a: 3b4c 0150       move.w a4,0x150(a5)     ; handle -> 0xFF8150
+01ff9e: 4e75            rts
+```
+
+`[ROM]` So the in-match HUD is ''four'' simultaneous objects, not one, and
+classes 5, 6 and 9 are ''not'' mode-exclusive alternatives — they are spawned
+together and run together every frame. Their handles are three more `a5`
+words in the same family as `0xFF8156`/`0xFF8158`:
+
+|!word |!holds |h
+|`0xFF8150` |class 5 object — ISM meter |
+|`0xFF8152` |class 6 object — health bars and timer |
+|`0xFF816E` |class 9 object — guard bars |
+|`0xFF8156` |''P1 PLAYER struct'' — §1 |
+|`0xFF8158` |''P2 PLAYER struct'' — §1 |
+
+`[ROM]` The all-or-nothing guard (`cmpi.b #4` on the free count, branch past
+every allocation) means the HUD either appears complete or not at all; there
+is no partial-HUD state. `[OPEN]` class 2's handler `0x0B3B38` shares the
+common prologue of §4.1 but was not identified, and nothing stores a handle
+to it.
+
+!! 4. The HUD sprite format — header `0x0004`, eight bytes per sprite
+
+`[ROM]` The `0xFFD000` pool has its ''own'' render pass at `0x02188A`
+(`lea 0x5000(a5),a6`, `dbf` over 7 slots at `0x200`), with its own
+sprite-list jump table at `0x0218F6` — ''not'' the `0x020F84` table that
+[[SFA3 Sprite-List Jump Table and Piece Descriptor]] documents for player
+objects. Two differences matter:
+
+# `0x0218E8` does `movea.l 0x1C(a6),a0` and reads the header ''directly''.
+  The player path at `0x020F72` does `movea.l 0x1C(a6),a0` then
+  `movea.l 0x4(a0),a0` first. HUD `+0x1C` points straight at a sprite-list
+  block, not at an animation record.
+# Header `0x0004` in the HUD table dispatches to `0x021982`, which is a
+  ''flat 8-byte-per-sprite'' form with no offset-table indirection at all:
+
+```
++0x00  word   header = 0x0004
++0x02  word   sprite budget (checked against the global counter in d7)
++0x04  word   dbf seed = sprite count - 1
++0x06  ...    N x 8 bytes:  [tile word][attr word][X word][Y word]
+```
+
+```
+021982: 3a18  move.w (a0)+,d5        ; budget
+021984: be45  cmp.w  d5,d7
+021986: 6538  bcs.s  0x2199C0        ; over budget -> draw nothing
+021988: 9e45  sub.w  d5,d7
+02198a: 3a18  move.w (a0)+,d5        ; dbf seed
+02198c: 243c 6c000000  move.l #0x6C000000,d2
+021992: 2218  move.l (a0)+,d1        ; d1 = [tile][attr]
+021994: 2018  move.l (a0)+,d0        ; d0 = [X][Y]
+021996..2199a  swap/add.w d4/andi.w #0x3FF   ; Y += screen base, 10 bits
+02199e: 0040 2000     ori.w  #0x2000,d0      ; Y flag, HARD-CODED
+0219a4..0219a8 swap/add.w d4/andi.w #0x3FF   ; X += screen base, 10 bits
+0219ac: 806e 0018     or.w   0x18(a6),d0     ; X flags from the OBJECT
+0219b2: d282          add.l  d2,d1           ; tile += 0x6C00
+0219b4: 48d2 0003     movem.l d0-d1,(a2)     ; [X][Y][tile][attr]
+0219bc: 51cd ffd4     dbf    d5,0x021992
+```
+
+`[ROM]` `0x6C00` is the same HUD tile-bank bias the header-`0x0000` arm at
+`0x021906` applies as `addi.w #27648,d2`. `[ROM]` `+0x18` holds `0xE000` for
+all three HUD objects; `+0x1A` holds `0x2000` and is ''never read'' on this
+path — the Y flag is the literal at `0x02199E`. That is a real dead end for
+anyone trying to control Y flags through the object.
+
+`[ROM]` This explains the object layout exactly. Each object builds its
+sprite-list block ''inline in its own struct'' and points `+0x1C` at it:
+
+|!class |!block at |!header |!budget |!seed |!sprites |!slot range |h
+|5 (ISM) |`+0x50` |4 |42 |37 |38 |`+0x056` .. `+0x17E` |
+|6 (health/timer) |`+0x40` |4 |62 |47 |48 |`+0x046` .. `+0x1BE` |
+|9 (guard) |`+0x50` |4 |54 |51 |52 |`+0x056` .. `+0x1EE` |
+
+and the slot range is arithmetic, not assumption: `base + 6 + 8*seed` lands
+on the last `lea 0x???(a6),a4` that each object's code actually emits. All
+three match to the byte. `[ROM]` Budget and seed are ''not'' redundant here —
+54 vs 51 for class 9 — so the "piece count / piece count - 1" reading that
+holds for the player-side header `0x0002` does not hold for HUD header
+`0x0004`. `[OPEN]` what the surplus budget units are reserved for.
+
+!!! 4.1 The common HUD object prologue
+
+`[ROM]` All three HUD objects share a first-state routine of the same shape
+(class 5 at `0x0B4E18`, class 6 at `0x0B8EB4`, class 9 at `0x0BB342`):
+
+```
++0x00  byte   active
++0x01  byte   redraw / dirty
++0x02  byte   CLASS (indexes 0x033704)
++0x04  byte   state      -- raw byte offset into a per-class jump table
++0x05  byte   substate   -- second-level jump table
++0x08  byte   layer (28 for this pool)
++0x09  byte   set to 2 by class 5 and class 9
++0x0C  word   cleared at init
++0x10  word   X base  (added to every sprite's X at 0x0219A6)
++0x14  word   Y base  (subtracted from 0x00400100 at 0x0218DE)
++0x18  word   0xE000  X flag mask
++0x1A  word   0x2000  (written, never read on the HUD path)
++0x1C  long   -> the object's own inline sprite-list block
++0x20  long   cleared at init
++0x24  word   cleared at init
+```
+
+`[ROM]` `+0x04` is dispatched through a raw-byte-offset PC-relative table —
+the same non-scaled idiom as the sprite-list header. Class 9's table is at
+`0x0BB328`, 16 entries, of which 8 resolve to plausible code inside the
+class body and 8 to single bytes inside the table itself (`0x0BB329`,
+`0x0BB32D`, `0x0BB32E`), i.e. deliberate no-ops. `[OPEN]` the state names.
+
+!! 5. Class 5, `0x0B4DF2` — the ISM / super meter
+
+`[ROM]` The object reads three player fields through `0xFF8156`/`0xFF8158`:
+
+```
+0b4f4c: 386d 0156  movea.w 0x156(a5),a4   ; P1 player struct
+0b4f50: 3d6c 011e 0028  move.w 0x11E(a4),0x28(a6)   ; METER VALUE (word)
+0b4f56: 1d6c 0132 002c  move.b 0x132(a4),0x2C(a6)   ; ISM byte, signed
+0b4f5c: 0c2c 0002 0123  cmpi.b #2,0x123(a4)
+0b4f62: 6606            bne.s  0x0B4F6A
+0b4f64: 1d7c 00ff 002c  move.b #-1,0x2C(a6)         ; force the X-Ism display
+```
+
+`[ROM]` ''The super meter is a WORD at player `+0x11E`.'' peon2 declares
+`p1meter = 0xFF851F` / `p2meter = 0xFF891F` and marks both UNCONFIRMED
+(`games/sfa3/sources/peon2-sfa3.json`). `0xFF851F` is player `+0x11F` — the
+''low byte'' of this word. peon2's address is right and its width is short by
+a byte; the ROM read is `move.w`, twice, for both players. `[OBSERVED]` this
+is a corroboration of peon2's unconfirmed entry, not a contradiction of it.
+
+`[ROM]` The meter word is converted to a small level index through a byte
+table at `0x0B6924` (`move.w 0x28(a6),d1` / `move.b (a4,d1.w),d1` /
+`move.b d1,0x2E(a6)`), and level `3` is tested by name at `0x0B4F96`
+(`cmpi.b #3,d0`). `[OBSERVED]` level 3 = meter full. `[OPEN]` peon2's
+`p1maxmeter = 0x90` (UNCONFIRMED) is neither confirmed nor refuted here: the
+level table is indexed by the raw word, and its length was not measured.
+
+`[ROM]` `+0x2C` is the ISM byte and its sign selects the palette source, as
+§4.2 of the first pass already established — that claim ''survives
+unchanged''. What is new is that the destination is fixed and known:
+
+```
+0b4fa6: 386d 0156      movea.w 0x156(a5),a4   ; P1
+0b4faa: 207c 0090c360  movea.l #0x90C360,a0   ; OBJ palette LINE 27
+0b4fb2: 6100 13c6      bsr.w   0x0B637A
+0b56dc: 386d 0158      movea.w 0x158(a5),a4   ; P2
+0b56e0: 207c 0090c380  movea.l #0x90C380,a0   ; OBJ palette LINE 28
+0b56e8: 6100 0c90      bsr.w   0x0B637A
+```
+
+`[ROM]` Both lines are inside the 21..29 block loaded from PalMod's
+"HUD + Hitsparks" by `0x01F9B2` — §4.1 of the first pass, which also
+''survives unchanged''. So the ISM meter animates by overwriting two lines
+of the HUD palette in place, preserving each destination colour's top nibble
+(`andi.l #0xF000F000`), which is why the effect is a brightness/hue cycle
+rather than a repaint.
+
+`[ROM]` Every one of the six cycle tables' entries is a PalMod HUD line
+address ''+2'' — the palette-pointer rule [[SFA3 Stage, HUD and Character Select — First Pass]] §0 documents, holding again here on a group it was not
+derived from:
+
+|!table |!sequence (PalMod names, `attribution-external`) |h
+|`0x0B63BA` |V-Ism 3/5, 4/5, 1/5, 2/5, repeated — a 4-frame cycle |
+|`0x0B63DA` |V-Ism 3,4,5,4,3,2,1,2 — the full 8-frame ping-pong |
+|`0x0B63FA` |X-Ism 1,2,3,4,5,4,3,2 — 8-frame ping-pong |
+|`0x0B641A` |A-Ism 1/5, 2/5 alternating |
+|`0x0B643A` |A-Ism 3/5 alternating with "? A-Ism 1/3" |
+|`0x0B645A` |A-Ism 4/5 alternating with "? A-Ism 2/4" |
+
+<<<
+''Refinement to §4.2 of the first pass.'' It listed three cycle tables with
+entry counts 16 / 8 / 24 and described `0x0B641A` as PalMod's A-Ism and
+"? A-Ism" sets ''interleaved''. There are ''six'' tables, each of ''eight''
+long entries, and they are selected as a group of three by the caller
+(`0x0B6370` picks V/A/X from `0x0B63BA`/`0x0B641A`/`0x0B63FA`; a second
+caller family uses `0x0B63DA`/`0x0B643A`/`0x0B645A`). The apparent
+interleaving was two adjacent 8-entry tables read as one 24-entry table.
+The palette addresses themselves, and the V/A/X sign rule, are unchanged.
+<<<
+
+`[ROM]` The phase byte is `+0x3B`, advanced 0..7 by a 4-tick divider at
+`+0x3A`; a second pair `+0x45`/`+0x44` runs a 0..7 phase on a 3-tick divider
+for a different element.
+
+!! 6. Class 6, `0x0B8E88` — the health bars and the round timer
+
+`[ROM]` This is the object that owns ''health'', and it settles peon2's two
+CONFIRMED health entries from the ROM side:
+
+```
+0b8f6e: 3d6c 0050 0028  move.w 0x50(a4),0x28(a6)   ; peon2 p1health   = 0xFF8450
+0b9044: 3d6c 0052 002a  move.w 0x52(a4),0x2A(a6)   ; peon2 p1redhealth= 0xFF8452
+0b905e: b26c 0052       cmp.w  0x52(a4),d1
+0b9066: 396e 0028 0052  move.w 0x28(a6),0x52(a4)   ; red health chases real health
+```
+
+`[ROM]` `0x0B9066` writes the ''live health'' back into `+0x52`, which is
+what "red health catches up" means mechanically and is a direct ROM
+confirmation of peon2's chosen name. Health is a ''word'' at player `+0x50`;
+the HUD tests it for negative (`tst.w 0x50(a3)` / `bmi`) as its KO
+predicate at `0x0BB462`, `0x0BB46E`, `0x0BB77A` and `0x0BB8EC`.
+
+`[ROM]` The same object owns the round timer:
+
+```
+0b9406: 102d 0109  move.b 0x109(a5),d0    ; 0xFF8109
+0b940a: 0c00 0015  cmpi.b #21,d0          ; low-time threshold
+0b940e: 640c       bcc.s  0x0B941C
+0b9410: 082d 0002 00b4  btst #2,0xB4(a5)  ; frame counter bit -> flash
+0b9418: 3e3c 2615  move.w #0x2615,d7      ; alternate digit tile base
+```
+
+`[ROM]` `0xFF8109` is written `#99` at `0x0090D0` and `0x00A46C` and
+decremented at `0x009C08`. peon2 declares `infiniteTime: addr 0xFF8109,
+value 99` — ''agreement, independently reached''. The threshold `21` and the
+flash on bit 2 of the global frame counter `0xFF80B4` are new.
+
+`[OPEN]` Class 6's remaining sprite slots (`+0x0DE`, `+0x126`, `+0x16E`,
+`+0x1B6`, `+0x1BE`) were not individually attributed. Round-win markers and
+character-name plates are the obvious candidates and neither was verified.
+
+!! 7. Class 9, `0x0BB31C` — the guard-power bars
+
+`[ROM]` Its per-frame work is four table lookups per player.
+
+!!! 7.1 The bar-cap X position, from `+0x24C`
+
+```
+0bb3ea: 366d 0156  movea.w 0x156(a5),a3
+0bb3f0: 122b 024c  move.b  0x24C(a3),d1     ; max guard
+0bb3f4: d241       add.w   d1,d1
+0bb3f6: 41fa 2334  lea     0xBD72C(pc),a0
+0bb3fa: 3230 1000  move.w  (a0,d1.w),d1     ; -> X coordinate
+0bb402: 4a2b 00f0  tst.b   0xF0(a3)         ; player side flag
+```
+
+`[ROM]` Two word tables, read through the ''data'' view (the `lea` is
+PC-relative but the load is address-register indirect — the rule
+`cps2/image.py` states):
+
+* `0x0BD72C`, 145 entries, `X = 190 - i` for `i` = 0..144. P1, bar grows leftward.
+* `0x0BD84E`, 144 usable entries, `X = 194 + i` for `i` = 0..143. P2, mirrored.
+
+`[ROM]` `+0xF0` is peon2's `flip: player +0x0F0`, used here to pick between
+the two sprite banks — a third independent site for that entry.
+
+`[OPEN]` The tables are sized for an index range of 0..144, but `+0x24C` is
+initialised to 64..80 and can only shrink. `144` is `0x90`, which is also
+peon2's (UNCONFIRMED) `p1maxhealth`. Whether the upper two-thirds of these
+tables are dead space or are shared with a health-bar path was not
+determined.
+
+!!! 7.2 The bar fill, from three 113-entry tile tables
+
+```
+0bba96: 4a01       tst.b   d1               ; clamp negative to 0
+0bba9c: d241       add.w   d1,d1            ; *2
+0bba9e: 3401       move.w  d1,d2
+0bbaa0: e749       lsl.w   #3,d1            ; *16
+0bbaa2: d242       add.w   d2,d1            ; *18  -> 18-byte stride
+0bbaa4: 41f0 1000  lea     (a0,d1.w),a0
+0bbaa8: 3898       move.w  (a0)+,(a4)       ; 7 sprite slots, stride 8
+0bbaaa: 3958 0008  move.w  (a0)+,0x8(a4)
+   ...  0x10, 0x18, 0x20, 0x28, 0x30
+```
+
+`[ROM]` Three tables, each ''113 rows of 18 bytes'', contiguous, and the
+arithmetic closes exactly: `0x0BBF56 + 3 * 113 * 18 = 0x0BD72C`, which is
+where the X table of §7.1 begins.
+
+|!table |!blank tile |!cap tiles |!fill tile |!used for |h
+|`0x0BBF56` |`0x0020` |`0x27B0`..`0x27BF` |`0x278F` |P1 guard bar |
+|`0x0BC748` |`0x0020` |`0x27A0`..`0x27AF` |`0x2770` |P2 guard bar |
+|`0x0BCF3A` |`0x0020` |`0x27C0`..`0x27CF` |`0x279F` |the residual/ghost overlay |
+
+`[ROM]` Row `i` fills seven cells right-to-left in 16 sub-steps each —
+7 x 16 = 112, hence 113 rows for the values 0..112. Only the first ''seven''
+words of each 18-byte row are read by `0x0BBA96`. `[OPEN]` the last two
+words of every row are `0x0020 0x0020` and no routine was found that reads
+them; row stride 18 with a 14-byte payload is unexplained.
+
+`[ROM]` The ghost table `0x0BCF3A` is fed `+0x296` — the pre-crush snapshot
+`0x02EE72` takes — in the crush branch at `0x0BB4DE`, and `0` in the normal
+branch at `0x0BBC14`/`0x0BBC36`. `[OBSERVED]` that is a "the guard you just
+lost" overlay. Not confirmed against a running game.
+
+!!! 7.3 The eight-byte sprite entry, and the HUD palette lines
+
+`[ROM]` Three helper routines fill the other three words of each 8-byte
+sprite, which fixes the field order beyond doubt:
+
+|!routine |!writes |!field |h
+|`0x0BB9BC` / `0x0BB9E8` |`(a4)+4` = 78, 94, 110, 126, 142, 158, 174 (P1) / 290, 274, 258, 242, 226, 210, 194 (P2) |''+0x04 = X'' — seven cells 16px apart |
+|`0x0BBA14` / `0x0BBA40` |`(a4)+6` = 40, or 0 when `0xF0(a3)` is clear |''+0x06 = Y'' |
+|`0x0BBA6C` |`(a4)+2` = d1 |''+0x02 = attribute'' |
+|`0x0BBA96` |`(a4)+0` |''+0x00 = tile number'' |
+
+`[ROM]` The attribute values the HUD writes decode cleanly as CPS2 OBJ
+attributes — low 5 bits colour, bit 5 X-flip, bits 8..11 width-1:
+
+|!value |!colour line |!X flip |!width |!element |h
+|`0x001B` |27 |no |1 |P1 guard bar cell |
+|`0x003B` |27 |yes |1 |P1 guard bar cell, flipped |
+|`0x001C` |28 |no |1 |P2 guard bar cell |
+|`0x003D` |29 |yes |1 |crush indicator |
+|`0x023B` |27 |yes |3 | |
+|`0x021C` |28 |no |3 | |
+|`0x0117` |23 |no |2 |crush warning glyph |
+|`0x0137` |23 |yes |2 |same, P2 side |
+|`0x0417` |23 |no |5 |crush warning banner |
+|`0x0316` |22 |yes |4 | |
+
+`[ROM]` Colour lines 22, 23, 27, 28 and 29 are all inside the 21..29 range
+`0x01F9B2` loads. ''The first pass's §4.1 claim is not merely still true, it
+is now load-bearing'': every HUD sprite attribute observed lands inside that
+block, and no HUD sprite was found using a line outside it.
+
+`[ROM]` ''The apparent conflict on lines 27 and 28 is not one.'' Class 5 and
+class 9 both target `0x90C360` and `0x90C380` and, per §3.1, both are live at
+once — but they write different amounts:
+
+* class 5's `0x0B62D4` and `0x0B6370` set `d7 = 1` / `d7 = 15` and copy with
+  `movem.l` / a 16-iteration `move.w` loop — ''the whole 16-colour line''.
+* class 9's `0x0BBDB8` is a `move.w` `dbf` loop and ''every'' class-9 caller
+  reaches it with `d7 = 0` (`0x0BBD18`, `0x0BBD26`, `0x0BBD30`, `0x0BBD56`,
+  `0x0BBD64`, `0x0BBD72`, `0x0BBD9A`, `0x0BBDA8`, `0x0BBDB6`) — ''one word''.
+
+So class 5 owns the line and class 9 recolours a single entry inside it each
+frame. `[ROM]` Class 9's word sources are keyed by the same two player fields
+class 5 uses, in the same order — `cmpi.b #2,0x123(a4)` forces the X variant,
+then the sign of `0x132(a4)` picks V / A / X:
+
+|!table set |!index |!V |!A |!X |h
+|`0x0BBDDA` / `0x0BBDEA` / `0x0BBDFA` |`0xFF80B4 & 3` |2 x `0x0BBE0A`, 2 x V-Ism 1/5 |2 x `0x0BBE0A`, 2 x A-Ism 1/5 |2 x `0x0BBE0A`, 2 x X-Ism 1/5 |
+|`0x0BBE2A` / `0x0BBE2E` / `0x0BBE32` |none (single) |V-Ism 1/5 |A-Ism 1/5 |X-Ism 1/5 |
+|`0x0BBE36` / `0x0BBE56` / `0x0BBE76` |`d0 & 7` |V-Ism 1/5, V-Ism 1/5, `0x33BC18`, `0x33BC18`, repeated |same shape, A-Ism |same shape, X-Ism |
+
+`[ROM]` Every PalMod-resolvable entry is again a HUD line address ''+2''.
+`0x33BC18` lies inside the "HUD + Hitsparks" block PalMod puts at `0x33BB12`
+(`+0x106`); `0x0BBE0A` is a word literal in the code image, not a ROM palette
+line — the same "not a PalMod palette" case as `0x0B647A` in §4.2 of the
+first pass.
+
+!!! 7.4 The guard-crush palette flash, and PalMod's own name for it
+
+`[ROM]` `0x0BBC9A` is a third palette writer, and this one ''does'' replace a
+whole line — line 29, `0x90C3A0`, the destination §4.3 of the first pass
+already recorded:
+
+```
+0bbc9a: 532e 003a  subq.b #1,0x3A(a6)      ; 3-tick divider
+0bbca2: 1d7c 0002 003a  move.b #2,0x3A(a6)
+0bbcaa: 522e 003b  addq.b #1,0x3B(a6)      ; phase, wraps at 2
+0bbcb2: 0c00 0002  cmpi.b #2,d0
+0bbcc4: 43fa 0104  lea    0xBBDCA(pc),a1   ; 4 longs
+0bbcce: 7e01       moveq  #1,d7            ; 2 x movem.l = a full line
+```
+
+|!`0x0BBDCA` |!source |h
+|[0] |`0x35F8F4` — PalMod ''"HUD (Guard Crushed)"'' + 2 |
+|[1] |`0x35F914` |
+|[2] |`0x35F8F4` — the same crushed line again |
+|[3] |`0x33BC14` — inside "HUD + Hitsparks" |
+
+`[ROM]` The phase byte wraps at 2, so only entries [0] and [1] are reached by
+this caller: a two-frame flash between the crushed palette and its neighbour.
+`[OBSERVED]` entries [2] and [3] look like a second, four-phase caller's
+sequence; none was found. `[ROM]` It is reached from `0x0BB4D0` — the branch
+guarded by `tst.b 0x2C7(a3)`, i.e. the crushed-this-round flag §2 identifies.
+That closes the loop: PalMod's name for the palette, the flag the crush
+handler sets, and the line the first pass named all agree.
+
+!!! 7.5 The low-guard warning
+
+`[ROM]` When `remaining - 17 < 0` (`0x0BB782`, `0x0BB8F4`) the object draws
+three animated glyphs whose tiles come from three 32-entry word tables
+indexed by the global frame counter `0xFF80B4 & 31`:
+
+```
+0bb7ac: 122d 00b4  move.b 0xB4(a5),d1
+0bb7b0: 0201 001f  andi.b #0x1F,d1
+0bb7ba: 41fa 06da  lea    0xBBE96(pc),a0   ; table A
+0bb7d8: 41fa 073c  lea    0xBBF16(pc),a0   ; table B
+0bb7f6: 41fa 06de  lea    0xBBED6(pc),a0   ; table C
+```
+
+`[ROM]` `0x0BBE96`, `0x0BBED6`, `0x0BBF16` are three consecutive 64-byte
+(32-word) tables, and the third ends exactly at `0x0BBF56` — the first tile
+table of §7.2. The whole block `0x0BBE96`..`0x0BD96E` is one contiguous data
+region belonging to this object.
+
+`[ROM]` In the cleared branch the same slots are written `tile 0x0020`,
+`attr 0x0017` — the blank tile on colour line 23.
+
+!! 8. peon2 cross-reference
+
+`games/sfa3/sources/peon2-sfa3.json`, HUD-relevant entries only:
+
+|!peon2 entry |!peon2 verdict |!this pass |h
+|`p1health` = `0xFF8450` |CONFIRMED |''agrees'' — player `+0x50`, word, read at `0x0B8F6E` |
+|`p1redhealth` = `0xFF8452` |CONFIRMED |''agrees'' — and `0x0B9066` writes health into it |
+|`p2health` / `p2redhealth` |CONFIRMED |''agrees'', same offsets off `0xFF8800` |
+|`infiniteTime` = `0xFF8109`, value 99 |CONFIRMED |''agrees'' — `0x0090D0` writes 99, `0x009C08` decrements, `0x0B9406` displays |
+|`p1meter` = `0xFF851F` |UNCONFIRMED |''corroborated, and widened'' — the ROM reads a WORD at `+0x11E`, so peon2's byte is its low half |
+|`p1maxmeter` = `0x90` |UNCONFIRMED |''still open'' — the level table at `0x0B6924` was not measured for length |
+|`p1maxhealth` = `0x90` |UNCONFIRMED |''still open'' — `144` appears as the size of the §7.1 X tables, which is suggestive and not a measurement |
+|`flip: player +0x0F0` |CONFIRMED |''agrees'' — third independent site, `0x0BB402`/`0x0BBA44` |
+|`unthrowable prefix 0x25D` |CONFIRMED |''agrees'' — guard crush also writes it, `0x023A78` |
+|`offset.object_space` = `0x100` |CONFIRMED |''unaffected'' — the HUD pool uses `0x200`, a different pool with its own stride |
+
+!! 9. DASM ADMISSION
+
+Every offset claimed above, run through
+`cps2.dasm.verify_offsets(pack, addr, expected, count=N, view="code")`.
+`view="code"` throughout: all of these are instruction-stream reads.
+
+|!# |!claim |!addr |!expected |!count |!VERDICT |h
+|A |`0xFF8156`/`0xFF8158` <- `0x8400`/`0x8800` |`0x009230` |342, 344, -31744, -30720 |4 |''CONFIRMED'' |
+|B |`0xFF8156` <- `lea 0x400(a5)` |`0x0092B4` |1024, 342, 344, -29696 |6 |''CONFIRMED'' |
+|C |HUD reads `a5+0x156` then `+0x24C` |`0x0BB3EA` |342, 588 |4 |''CONFIRMED'' |
+|D |`+0x24C`/`+0x24D` copied to `+0x28`/`+0x29` |`0x0BBC42` |588, 589, 40, 41 |4 |''CONFIRMED'' |
+|E |remaining = `+0x28` - `+0x29` |`0x0BB726` |40, 41 |4 |''CONFIRMED'' |
+|F |guard used `+=`, crush sets `+0x26E`/`+0x25D` |`0x023A5E` |589, 591, 588, 622, 605 |10 |''CONFIRMED'' |
+|G |crush snapshots `+0x296`, max `-= 16` |`0x02EE72` |588, 662, 16, 711, 589 |10 |''CONFIRMED'' |
+|H |max guard <- table `0x0DF932` |`0x02BE14` |915762, 588 |3 |''CONFIRMED'' |
+|I |ISM palette select on `+0x2C` |`0x0B62D4` |44, 3536820, 3536980, 3536660 |12 |''CONFIRMED'' |
+|J |ISM cycle on phase `+0x3B` |`0x0B6370` |59, 44 |6 |''CONFIRMED'' |
+|K |`0xFFD000` pool driver, 7 x `0x200` |`0x0336D6` |20480, 7, 181, 2, 512 |14 |''CONFIRMED'' |
+|L |class 9 sprite-list block at `+0x50` |`0x0BB38A` |80, 28, 4, 54, 51 |6 |''CONFIRMED'' |
+|M |class 5 sprite-list block at `+0x50` |`0x0B4E66` |80, 28, 4, 42, 37 |6 |''CONFIRMED'' |
+|N |class 6 sprite-list block at `+0x40` |`0x0B8F00` |64, 28, 4, 62, 47 |6 |''CONFIRMED'' |
+|O |header-4 renderer, 8 bytes/sprite |`0x021982` |24, 1023, 8192, 1811939328 |18 |''CONFIRMED'' |
+|P |tile lookup, 18-byte stride, 7 slots at stride 8 |`0x0BBA96` |8, 16, 24, 32, 40, 48 |16 |''CONFIRMED'' |
+|Q |bar cell X positions |`0x0BB9BC` |78, 4, 94, 12, 110, 20, 126, 28, 142, 36, 158, 44, 174, 52 |8 |''CONFIRMED'' |
+|R |timer object reads `0xFF8109` |`0x0B9406` |265, 21 |4 |''CONFIRMED'' |
+|S |HUD spawner: classes 6, 9, 2, 5 and their handles |`0x01FF52` |4, 28348, 6, 2, 338, 9, 366, 5, 336 |20 |''CONFIRMED'' |
+|T |class-9 palette keyed on `+0x123`/`+0x132` |`0x0BBD3A` |291, 306 |6 |''CONFIRMED'' |
+|U |crush flash: divider `+0x3A`, phase `+0x3B` |`0x0BBC9A` |58, 59, 2, 1 |14 |''CONFIRMED'' |
+|V |class-9 palette writer is a word loop |`0x0BBDB8` |-4096 |6 |''CONFIRMED'' |
+
+''K, O and P first came back PARTIAL, PARTIAL and UNCONFIRMED'' at
+`count=12`, `count=16` and `count=14` — the missing values (`0x200`, `0x18`,
+`0x30`) sit 13, 17 and 15 instructions in. They are reported here at the
+count that reaches them; a wider window is a weaker test and the width is
+therefore stated in the table rather than hidden.
+
+''Negative controls'' — CLAUDE.md rule 4. Both must fail, and do:
+
+|!control |!addr |!expected |!count |!VERDICT |h
+|K asserted 5 instructions past the driver entry |`0x0336E0` |20480, 7, 181, 2, 512 |14 |''PARTIAL'' (missing `0x5000`, `0x7`) |
+|`+0x24C`/`+0x24D` asserted at the ISM routine |`0x0B62D4` |588, 589 |12 |''UNCONFIRMED'' (missing both) |
+|S asserted 4 instructions past the spawner entry |`0x01FF5A` |4, 28348, 6, 2, 338, 9, 366, 5, 336 |20 |''PARTIAL'' (missing `0x4`, `0x6EBC`) |
+
+!! 10. Verdict on the first pass's four HUD claims
+
+|!first-pass claim |!verdict |h
+|§4.1 HUD palette, `0x01F9B2` -> OBJ lines 21..29 |''SURVIVES.'' Strengthened: every HUD sprite attribute found lands on a line inside 21..29. |
+|§4.2 ISM meter palettes, `0x0B62D4`, three ISMs by sign of `+0x2C` |''SURVIVES.'' Refined: six 8-entry cycle tables, not three of 16/8/24; the "interleaving" was two adjacent tables misread as one. Destinations are OBJ lines 27 and 28. |
+|§4.3 `0xFF8156`/`0xFF8158` are ''HUD-object'' pointers; `+0x24C` is the guard gauge; `17` is the crush threshold |''REFUTED in structure, retained in value.'' They are PLAYER-struct pointers. `+0x24C` is the guard gauge ''maximum'' (`+0x24D` is consumption); `17` is a "not yet floored at 16" display test, not a crush threshold. |
+|§4.4 Round text, `0x07CB72`, 24 x {start, finish}, OBJ line 30 |''SURVIVES.'' Untouched by this pass; line 30 sits immediately above the 21..29 block, consistent. |
+
+§4.3's ''other'' two identifications — PalMod's "HUD (Guard Crushed)" palette
+at `0x35F8F2` and the destination `0x90C3A0` (OBJ line 29) — are ''confirmed''
+and now have their cycle and their trigger: `0x0BBC9A`, a two-frame flash from
+the table at `0x0BBDCA`, reached from `0x0BB4D0` under the crushed-this-round
+flag `+0x2C7`. See §7.4.
+
+!! 11. Dead ends — recorded so they are not bought twice
+
+* ''Reading the tile tables through the code view.'' `0x0BBF56` is reached
+  by `lea 0xBBF56(pc),a0` and then `move.w (a0)+`. The `lea` is PC-relative
+  but the ''load'' is address-register indirect, so the table is DATA-view
+  bytes. Read through the code view it is 18 bytes of convincing noise per
+  row, and nothing errors. Roughly ten minutes were lost to this.
+* ''Looking for the HUD in the player-object sprite path.'' The
+  `0x020F84` header table does not apply to the HUD pool; `0x0218F6` does,
+  and header `0x0004` means something different in each. Chasing header 4
+  into `0x0210A0` (the player-side arm, 4-byte pieces via the shared offset
+  table at `0x0229AE`) produces a plausible but wrong format.
+* ''Expecting `+0x1A` to control the Y flag.'' It is written `0x2000` by
+  every HUD object and read by nothing; the renderer uses a literal.
+* ''Treating budget and seed as count and count-1.'' True on the player
+  side, false here — class 9 is 54 and 51.
+
+!! 12. Reproducing
+
+```
+# the pool drivers, from the shared idiom
+python3 -c "
+from cps2 import image, gamepack
+p = gamepack.load_pack('sfa3'); b = image.load(p, 'code')
+w = lambda a: int.from_bytes(b[a:a+2], 'big')
+i = 0
+while True:
+    j = b.find(bytes.fromhex('4ded'), i, 0x100000)
+    if j < 0: break
+    i = j + 1
+    if b[j+4:j+6] == bytes.fromhex('1b7c') and b[j+8:j+10] == bytes.fromhex('00b5'):
+        k = b.find(bytes.fromhex('4dee'), j, j+80)
+        print('driver %06x pool %06x count %3d stride %#05x'
+              % (j, 0xFF8000+w(j+2), w(j+6), w(k+2)))
+"
+
+# the HUD class table
+python3 -c "
+from cps2 import image, gamepack
+p = gamepack.load_pack('sfa3'); b = image.load(p, 'code')
+for i in range(16):
+    print(i, '%06x' % int.from_bytes(b[0x33704+4*i:0x33708+4*i], 'big'))
+"
+
+# the three tile tables close exactly onto the X table
+python3 -c "
+from cps2 import image, gamepack
+p = gamepack.load_pack('sfa3'); d = image.load(p, 'data')
+w = lambda a: int.from_bytes(d[a:a+2], 'big')
+print('close:', hex(0xBBF56 + 3*113*18))              # -> 0xbd72c
+for e in (0, 1, 16, 17, 112):
+    print(e, ' '.join('%04x' % w(0xBBF56+18*e+2*k) for k in range(9)))
+print([w(0xBD72C+2*i) for i in range(8)])             # 190,189,188,...
+print([w(0xBD84E+2*i) for i in range(8)])             # 194,195,196,...
+"
+
+# the per-CHAR_ID guard maximum table
+python3 -c "
+from cps2 import image, gamepack
+p = gamepack.load_pack('sfa3'); d = image.load(p, 'data')
+print(list(d[0xDF932:0xDF952]))
+"
+```
+
+The full dasm admission table of §9 is reproduced by
+`cps2.dasm.verify_offsets` at the addresses, expectation lists and counts
+given there.
+
+!! Recomputed claims
+
+Every number this tiddler asserts is recomputed from the ROM by
+`cps2/claims.py` on each `tools/check_all.py` run. If the ROM, the pack or
+the decode moves, these fail rather than going quietly stale.
+
+<!-- docs-check: cps2.claims.hud_pool_slots(game="sfa3") == 7 -->
+<!-- docs-check: cps2.claims.hud_class_handler(game="sfa3", cls=5) == "0x0b4df2" -->
+<!-- docs-check: cps2.claims.hud_class_handler(game="sfa3", cls=6) == "0x0b8e88" -->
+<!-- docs-check: cps2.claims.hud_class_handler(game="sfa3", cls=9) == "0x0bb31c" -->
+<!-- docs-check: cps2.claims.hud_class_handler(game="sfa3", cls=7) == "0x033744" -->
+<!-- docs-check: cps2.claims.hud_bar_tables_close(game="sfa3") == "0x0bd72c" -->
+<!-- docs-check: cps2.claims.hud_bar_row(game="sfa3", table=0x0BBF56, row=0) == "0020 0020 0020 0020 0020 0020 0020" -->
+<!-- docs-check: cps2.claims.hud_bar_row(game="sfa3", table=0x0BBF56, row=112) == "278f 278f 278f 278f 278f 278f 27bf" -->
+<!-- docs-check: cps2.claims.hud_bar_row(game="sfa3", table=0x0BC748, row=112) == "2770 2770 2770 2770 2770 2770 27af" -->
+<!-- docs-check: cps2.claims.hud_bar_row(game="sfa3", table=0x0BCF3A, row=112) == "279f 279f 279f 279f 279f 279f 27cf" -->
+<!-- docs-check: cps2.claims.hud_guard_max(game="sfa3", char_id=0) == 68 -->
+<!-- docs-check: cps2.claims.hud_guard_max(game="sfa3", char_id=8) == 80 -->
+<!-- docs-check: cps2.claims.hud_guard_max(game="sfa3", char_id=3) == 64 -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x009230, expected=[342, 344, -31744, -30720], count=4) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0092B4, expected=[1024, 342, 344, -29696], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BB3EA, expected=[342, 588], count=4) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BBC42, expected=[588, 589, 40, 41], count=4) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BB726, expected=[40, 41], count=4) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x023A5E, expected=[589, 591, 588, 622, 605], count=10) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x02EE72, expected=[588, 662, 16, 711, 589], count=10) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x02BE14, expected=[915762, 588], count=3) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B62D4, expected=[44, 3536820, 3536980, 3536660], count=12) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B6370, expected=[59, 44], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0336D6, expected=[20480, 7, 181, 2, 512], count=14) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BB38A, expected=[80, 28, 4, 54, 51], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B4E66, expected=[80, 28, 4, 42, 37], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B8F00, expected=[64, 28, 4, 62, 47], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x021982, expected=[24, 1023, 8192, 1811939328], count=18) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BBA96, expected=[8, 16, 24, 32, 40, 48], count=16) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BB9BC, expected=[78, 4, 94, 12, 110, 20, 126, 28, 142, 36, 158, 44, 174, 52], count=8) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B9406, expected=[265, 21], count=4) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x01FF52, expected=[4, 28348, 6, 2, 338, 9, 366, 5, 336], count=20) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BBD3A, expected=[291, 306], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BBC9A, expected=[58, 59, 2, 1], count=14) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0BBDB8, expected=[-4096], count=6) == "CONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0336E0, expected=[20480, 7, 181, 2, 512], count=14) == "PARTIAL" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x0B62D4, expected=[588, 589], count=12) == "UNCONFIRMED" -->
+<!-- docs-check: cps2.claims.dasm_offset_verdict(game="sfa3", addr=0x01FF5A, expected=[4, 28348, 6, 2, 338, 9, 366, 5, 336], count=20) == "PARTIAL" -->

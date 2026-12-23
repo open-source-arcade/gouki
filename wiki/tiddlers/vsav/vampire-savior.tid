@@ -1,0 +1,23 @@
+title: Vampire Savior
+tags: VSAVwiki Games game VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Darkstalkers 3 · Capcom CPS2 · 970519</em></p>
+<p class="lead">The third and definitive Darkstalkers fighter. PalMod models it as two builds sharing one palette table: [[VSAV Arcade ROM]] and [[VSAV Steam ROM]].</p>
+    <div class="kvcard"><dl>
+      <dt>Friendly name</dt><dd>Vampire Savior (CPS2)</dd>
+      <dt>Game id</dt><dd>VSAV_A / VSAV_S</dd>
+      <dt>Color</dt><dd>[[Color System · RGB444BE|COLMODE_RGB444_BE]]</dd>
+      <dt>Buttons</dt><dd>[[Button Labels|DEF_BUTTONLABEL_VSAV]] (10)</dd>
+      <dt>Sprite section</dt><dd>IMGDAT_SECTION_CPS2</dd>
+      <dt>Declared palettes</dt><dd>4194</dd>
+      <dt>Lowest location</dt><dd>0xc1aa</dd>
+      <dt>Data file</dt><dd>Game/VSAV_A_DEF.h (~3,966 rows)</dd>
+    </dl></div>
+    <h2>Roster (19 units + Stages + Bonus)</h2>
+    <p>[[Bulleta]] · [[Demitri]] · [[Gallon]] · [[Victor]] · [[Zabel]] · [[Morrigan]] · [[Anakaris]] · [[Felicia]] · [[Bishamon]] · [[Aulbath]] · [[Sasquatch]] · [[Q-Bee]] · [[Lei-Lei]] · [[Lilith]] · [[Jedah]] · [[Dark Gallon]] · [[Oboro Bishamon]] · [[Anita]] · [[Phobos]] · then [[Stages]] and [[Bonus Palettes]].</p>
+    <p>Siblings in PalMod: [[Vampire Savior 2]], [[Vampire Hunter 2]], [[Vampire Hunter / Night Warriors]], [[Darkstalkers: Night Warriors]].</p>

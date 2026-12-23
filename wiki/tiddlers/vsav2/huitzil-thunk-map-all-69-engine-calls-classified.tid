@@ -1,0 +1,164 @@
+title: Huitzil's Thunk Map — All 69 Engine Calls Classified; 55 Have a vsavj Routine, 14 Do Not
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED OPEN roster
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' For each of the 69 vsav2 engine routines Huitzil's
+handler block calls
+([[Huitzil's Closure — 2,334 Tiles in One Page, and a 69-Routine Thunk List Half-Mapped]]),
+the vsavj routine it should call instead — or why there is none. The map is
+`hacks/vsavjx/data/thunk-map-huitzil-054C9C-0574CE.json` (one map per block since the closure was derived; it was `thunk-map-huitzil.json`), produced by
+`hacks/vsavjx/tools/thunk-map.py --json` (2026-09-19); the table below is
+its text form.
+
+!! 1. The classes
+
+```
+targets 69: {'signature': 38, 'recogniser': 12, 'voice': 8, 'allocator': 3, 'manual': 2, 'copy': 2, 'entry': 2, 'VSAV2': 1, 'KNOWS': 1}
+```
+
+* ''signature (36).'' First 32 opcode bytes with ROM-address operands
+  wildcarded, unique in vsavj; then shorter signatures bounded by the
+  neighbours' delta. The engine's delta drifts ''monotonically'' —
+  `+0xE7C` at `0x025EBA`, `+0xE34`, `+0xE16`, `+0xDAC` at `0x027114`,
+  `+0xD18`, `+0xD06`, `+0xCFE`, `+0xCCE`, `+0xCB6` at `0x029950` — vsavj
+  sits ~3.5 KB ahead and the gap closes by ~0x1C6 over 0x4000 bytes.
+  `0x027114` is the animation selector already mapped by hand
+  ([[VSAV2 Huitzil's Animation Rows, Found by the Code That Loads Them — and What Oboro Shares]]),
+  which is the check that the method is right.
+* ''recogniser stubs (12).'' `lea (d16,pc),a3 ; bra.w common`, 47 of them
+  in vsav2 (`0x0290F4..`), 42 in vsavj (`0x029DC2..`), common routine
+  `0x0292A4` → `0x029F4A`. Position alignment is wrong (the runs differ in
+  length); alignment by the ''pattern table each stub loads'' resolves 10.
+  ''Two are new'': `0x029184`/`0x02918C` load motion `0001 0004 0015`
+  (its `0f00`/`f000` twins), which no vsavj stub loads — an input motion
+  VSAV 1 does not have, so it is part of Huitzil's closure: two 8-byte stubs
+  plus their tables must be added, with the `bra.w` retargeted to
+  `0x029F4A`.
+* ''voice stubs (8).'' `jsr $330E ; move.l #id,d1 ; moveq ; moveq ; bsr ; jmp
+  $3306`, the same shape in both games (`0x004DDC..` ↔ `0x0049CC..`), but
+  the ids are QSound sample numbers (`0x73C..`) in vsav2's sample ROMs,
+  which vsavj does not carry. No equivalent exists; the thunk is silence or a
+  borrowed sample. The blog names this lane the same way: routing evidence,
+  not audible audio.
+* ''allocators (3) and copy-routines (2), resolved by hand 2026-09-19.'' The
+  three low-engine calls are ''object allocators'': seven per game, same
+  `0x16` stride and order, free-list heads at different work-RAM offsets, so
+  pools 0/2/4 → `016F8E/016FBA/016FE6` (delta `+0x18B8`). The blog found
+  theirs by tracing a live fireball; here the shape is unambiguous. Two calls
+  go to tiny helpers that are ''closure, not engine'': `0x05C7BE`
+  (init-child-from-parent, a run of `(a6)->(a4)` moves living in a
+  neighbouring character's block) and `0x08ACD8` (a spawn helper: allocate
+  from pool 2, class `0x01007500`, stamp `CHAR_ID`). Copy them with the
+  block; thunk the spawn's `jsr` to `016FBA`.
+* ''a vsav2 addition, twice.'' `0x0289BE` (throw start, victim state
+  `0x202`) and `0x028A6A` (its check) are vsavj's `029690`/`02973C` at
+  62/64 bytes — after skipping a `clr.b (-$4B3D,a5)` that vsav2 ''prepends''.
+  That byte is a global VSAV 1 does not have; whatever reads it is engine
+  behaviour the port will not carry. `[OPEN]` what it gates.
+* ''the four "open" ones, read in full in both games'' (2026-09-19, nbneo
+  `nb.dbg.disasm`, both sets). Two were never open: `0x028992` and
+  `0x02839A` are the same routines as vsavj's `029540` and `0290B2` entered
+  four instructions earlier — the 48 bytes before each entry are
+  byte-identical in both games; my "`+0x167` vs `+0x175`" reading had
+  misaligned. The other two are real and are the port's only engine-side
+  findings:
+** `0x0269E0` tests a bit of `player+0x1C2`, a field ''no vsavj code touches''
+   (0 sites vs 1). A VSAV2-only mechanic; thunk to a stub returning "not
+   allowed" and record the loss.
+** `0x02CB50` is a gate (jump table on `+0x245`, `+0x208` timer, `+0x243`
+   bit) that ''special-cases `CHAR_ID == 0x10` — Huitzil — by name'', testing
+   his `+0x1BC`, beside an Anakaris case (`CHAR_ID == 6`, `+0x1BC >= 3`).
+   vsavj's analogue is `02D374` (the two `tst.b (0x23a,a6)` sites in each
+   game) and cannot carry his branch. This is the one place Huitzil's
+   behaviour lives in the ''engine'' rather than in his block: whatever
+   `+0x1BC` gates for him (`[OPEN]`; the Anakaris pairing suggests a
+   resource count) has to be added to vsavj's `02D374` as a patch, not a
+   thunk.
+* ''All 69 are classified.'' 55 have a vsavj routine to thunk to; 14 do not and each says why: 8 voice stubs (silence), 2 new recognisers (add), 2 helpers (copy), 1 VSAV2-only field (stub), 1 engine gate that knows Huitzil (patch `02D374`).
+
+!! 2. The map
+
+```
+  003972 -> 00393C  signature-32             
+  004DDC ->   --    voice-stub               sample id 0x73C: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004E10 ->   --    voice-stub               sample id 0x73D: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004E5E ->   --    voice-stub               sample id 0x749: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004E78 ->   --    voice-stub               sample id 0x74A: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004E92 ->   --    voice-stub               sample id 0x74B: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004EC6 ->   --    voice-stub               sample id 0x74D: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004F48 ->   --    voice-stub               sample id 0x743: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  004F7C ->   --    voice-stub               sample id 0x3EA: vsav2 QSound; no vsavj equivalent -- silence or borrow
+  00BD16 -> 00D6CA  signature-32             
+  01357E -> 014E8A  signature-32             
+  013B5A -> 015466  signature-32             
+  0156D6 -> 016F8E  allocator-pool-0         seven allocators per game, same 0x16 stride, same order; shape `tst.b/subq.b/movea.l/movea.w (a0)+,a4` with free-list heads wildcarded; delta +0x18B8
+  015702 -> 016FBA  allocator-pool-2         as pool 0
+  01572E -> 016FE6  allocator-pool-4         as pool 0
+  025EBA -> 026D36  signature-24-bounded     
+  025EE8 -> 026D64  signature-12-bounded     
+  02622A -> 027008  signature-24-bounded     
+  026282 -> 0270B6  signature-32             
+  0265CC -> 0273E2  signature-32             
+  0265FC -> 027412  signature-32             
+  0266A4 -> 0274BA  signature-32             
+  026760 -> 027576  signature-32             
+  0269E0 ->   --    VSAV2-ONLY-FIELD         `tst.b (0x15d,a5); bsr; tst.b d0; asr.b #1,d1; tst.b d2; addq.w #4,d1; btst d1,(0x1c2,a6)` -- no vsavj code touches player+0x1C2 at all (0 sites vs 1). A vsav2 mechanic; thunk to a stub returning d0=0 (the 'not allowed' path) and note the loss
+  0270DA -> 027E86  signature-32             
+  02710C -> 027EB8  signature-32             
+  027114 -> 027EC0  signature-32             
+  02711C -> 027EC8  signature-32             
+  0271C4 -> 027F70  signature-32-bounded     
+  0271FE -> 027FAA  signature-32             
+  027252 -> 027FFE  signature-32             
+  027282 -> 02802E  signature-32             
+  028122 -> 028E42  signature-40-branches-masked branch displacements wildcarded, within the delta bound
+  028332 -> 02904A  signature-32             
+  02834A -> 029062  signature-32             
+  02839A -> 0290B2  entry-point              same routine (a 40-instruction can-act check); the 48 bytes before each entry are byte-identical, the body identical from +0x24; my earlier '+0x167 vs +0x175' reading misaligned by four instructions
+  0283BE -> 0290C4  signature-32             
+  028534 -> 02923A  signature-32             
+  028684 -> 02938A  signature-24-bounded     
+  0286C0 -> 0293BE  signature-32             
+  028708 -> 029406  signature-16-bounded     
+  028778 -> 02947E  signature-40-branches-masked as 028122
+  0287D2 -> 0294D8  signature-32             
+  028992 -> 029540  entry-point              the same throw-permission routine; vsav2's entry is 4 instructions earlier than the 32-byte window aligned to, and the preceding 48 bytes are byte-identical in both games. vsavj adds a `tst.b (0x38,a1)` check vsav2 lacks -- harmless
+  0289BE -> 029690  manual-62/64             vsav2 PREPENDS `clr.b (-$4B3D,a5)` (a new global) before code that is vsavj's 029690 byte-for-byte (62/64 with branches masked); throw start, victim state 0x202
+  028A6A -> 02973C  manual-62/64             same added clr.b; the rest is vsavj's 02973C (62/64)
+  028B7E -> 02984C  signature-32             
+  028D34 -> 029A02  signature-32             
+  028D48 -> 029A16  signature-32             
+  028EE6 -> 029BB4  signature-32             
+  028FA0 -> 029C6E  signature-32             
+  029104 -> 029DCA  recogniser-table-24      pattern 0004 0006 0012 0f00
+  02910C -> 029DD2  recogniser-table-24      pattern 0004 0006 0012 f000
+  029114 -> 029DDA  recogniser-table-24      pattern 0004 0005 0011 0f00
+  02911C -> 029DE2  recogniser-table-24      pattern 0004 0005 0011 f000
+  029124 -> 029DEA  recogniser-table-16      pattern 0002 0004 0016 0f00
+  02912C -> 029DF2  recogniser-table-8       pattern 0002 0004 0016 f000
+  029134 -> 029DFA  recogniser-table-24      pattern 0004 0002 0016 0f00
+  02915C -> 029EBA  recogniser-table-10      pattern 0001 0005 0004 0006
+  029164 -> 029EBA  recogniser-table-10      pattern 0001 0005 0004 0006
+  02916C -> 029E42  recogniser-table-10      pattern 0002 0006 0004 0005
+  029184 ->   --    recogniser-NEW           pattern 0001 0004 0015 0f00 not in vsavj's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A
+  02918C ->   --    recogniser-NEW           pattern 0001 0004 0015 f000 not in vsavj's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A
+  029950 -> 02A606  signature-8-bounded      
+  02CB50 ->   --    KNOWS-HUITZIL            `tst.b (0x23a,a6); ... cmpi.b #6,(0x382,a6) -> cmpi.b #3,(0x1bc,a6) bcc; cmpi.b #0x10,(0x382,a6) -> tst.b (0x1bc,a6) bne; ... jump table on (0x245,a6)` -- a Dark-Force-style gate that special-cases Anakaris AND Huitzil by CHAR_ID. vsavj's analogue is 02D374 (the two `tst.b (0x23a,a6)` sites: 02D374/02D3F2 vs 02CB50/02CBDE) and cannot have the Huitzil branch. Thunk to 02D374 and expect his +0x1BC condition to be missing -- the one place his behaviour is engine-side
+  0494DE -> 047FB6  signature-24-bounded     
+  05C7BE ->   --    copy-routine             init-child-from-parent: a run of moves (a6)->(a4) ending in rts, sitting in a NEIGHBOUR's block; five near-copies in vsavj (0545DE ...); part of the closure -- copy it with the block, no thunk
+  06A832 -> 05E83C  signature-32             
+  08ACD8 ->   --    copy-routine             spawn helper: jsr pool-2 allocator; move.l #$01007500,(a4); CHAR_ID -> (0x39,a4); no vsavj helper carries class 01007500; copy it, thunk its jsr to 016FBA
+```
+
+!! 3. What a mapped pair does and does not prove
+
+Same opening bytes at the predicted delta is ''necessary, not sufficient'':
+the vsavj routine must take the same registers and touch the same struct
+fields. That check is per pair and is `[OPEN]` — the player struct being
+the same struct (191 of 209 read displacements agree) makes it likely and
+does not make it true. Gouki's failure catalogue item 1 applies: name the
+second instance before generalising. The first live use of the map — the
+donor-first milestone with Oboro's code, then one special at a time through
+the thunks — is where each pair gets its instance.

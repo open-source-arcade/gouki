@@ -1,0 +1,583 @@
+title: SFA3 Game Loop — Method and Kernel Spine
+tags: SFA3 VSAV CPS2 finding method ROM MEASURED game-loop
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/game-loop.md'' §1-§9, plus the "Reproduce" script and
+"Environment note" (original).
+
+Found 2026-08-06. Static ROM analysis only — no emulator, no live runs.
+VSAV's loop is fully decoded in `reference/phobos/docs/game-loop.md`,
+`reference/phobos/docs/dasm/main-loop.asm` and
+`reference/phobos/docs/dasm/scheduler.asm`; this tiddler locates and decodes
+SFA3's counterpart and compares the two stage by stage.
+
+''Every claim is marked'', per this repo's standard:
+
+* `[ROM]` — decoded from instructions in the program image, byte-verified.
+* `[MEASURED]` — a static count/scan result over the whole image.
+* `[OPEN]` — a question, not an answer.
+
+''Headline result, stated up front:'' the low-level engine substrate —
+the cooperative scheduler, the RAM addresses of its TCB array, and the
+frameskip/spine constants — is ''byte-for-byte, address-for-address
+identical'' between the two games. The higher-level gameplay tables
+(''docs/sfa3/char-id.md'''s CHAR_ID, the box tables) were //not// — they moved.
+So the transferable rule from this session is narrower than "schema
+transfers, constants don't": ''the kernel is a shared build; the
+game-specific data on top of it is not.''
+
+!! 1. Method: the signature scan, validated on VSAV first
+
+VSAV's `MainGameLoop` (`0x008E0C`) opens with two fixed instructions whose
+opcode words don't depend on the displacement operand, because `A5` and the
+instruction forms are both fixed: `st.b d16(a5)` is always `50 ED xx xx`,
+and `addq.b #1,d16(a5)` is always `52 2D xx xx`. Scanning the whole 4MB
+image for `50 ED` immediately followed (4 bytes later) by `52 2D` is a
+6-byte structural signature, cheap to run, and — per this repo's rule —
+must be validated on VSAV before its SFA3 result is trusted.
+
+```python
+from cps2 import image
+from cps2.gamepack import load_pack
+
+def scan(game):
+    buf = image.load(load_pack(game), "code")
+    hits = []
+    for i in range(0, len(buf) - 6, 2):
+        if buf[i] == 0x50 and buf[i+1] == 0xED and buf[i+4] == 0x52 and buf[i+5] == 0x2D:
+            d1 = int.from_bytes(buf[i+2:i+4], "big", signed=True)
+            d2 = int.from_bytes(buf[i+6:i+8], "big", signed=True)
+            hits.append((i, d1, d2))
+    return hits
+```
+
+''VSAV: 1 hit.'' `0x008E0C  st.b 0x0084(a5)  addq.b #1,0x0081(a5)` — exactly
+`MainGameLoop`, exactly its two documented displacements. `[MEASURED]`
+
+''SFA3: 3 hits:''
+
+```
+0x008B82  st.b 0x0084(a5)  addq.b #1,0x0081(a5)   <- SAME displacements as VSAV
+0x009D04  st.b 0x0120(a5)  addq.b #1,0x0137(a5)
+0x009E40  st.b 0x0120(a5)  addq.b #1,0x0137(a5)
+```
+
+`[MEASURED]` Only the first hit reuses VSAV's exact displacement pair
+(`0x84`/`0x81`); the other two share the //opcodes// but not the //operands// —
+disassembling them (`0x009D04`, `0x009E40`) shows they aren't loop spines at
+all: both immediately branch into a saturating byte counter (`cmpi.b #99` /
+`addq.b #1`, capped at 99) keyed off an object pointer in `A0`/`A1`, the
+shape of a per-object combo/hit counter, not a per-frame spine. ''The
+opcode-pair signature alone is not sufficient — it has to be checked against
+VSAV's actual operand values, not just VSAV's opcode shape, or it returns
+false positives.'' Recorded here so the next scan in this codebase doesn't
+re-discover the same trap. `0x008B82` is the only hit whose full instruction
+sequence (below) matches VSAV's spine step for step, and it is what the rest
+of this document calls SFA3's `MainGameLoop`.
+
+!! 2. `A5`, the global RAM base — confirmed for both games `[ROM]`
+
+```
+sfa3 0x000168  4bf900ff8000   lea 0xff8000,%a5
+vsav 0x00127C  4bf900ff8000   lea 0xff8000,%a5
+```
+
+Same absolute value, `0xFF8000`, in both games. VSAV sets it in the vblank
+handler (`reference/phobos/docs/dasm/scheduler.asm` block 8); SFA3 sets it
+once at boot (`0x000168`, already recorded in
+''docs/sfa3/disassembly-notes.md'' line 405) and — per that document —
+never reassigns it. Every `An@(N)` displacement below is `0xFF8000 + N`.
+
+!! 3. SFA3's `MainGameLoop`, at `0x008B82` `[ROM]`
+
+Byte-for-byte the same nine-instruction shape as VSAV's, at a different
+address, with the ''same first two displacements'':
+
+```
+sfa3  0x008B82  50ed0084       st.b    0x84(a5)
+      0x008B86  522d0081       addq.b  #1, 0x81(a5)
+      0x008B8A  611c           bsr.b   0x008BA8          ; frameskip decision  (§4)
+      0x008B8C  4eb90001b096   jsr     0x01B096.l        ; BufferInput          (§5)
+      0x008B92  4eb900033746   jsr     0x033746.l        ; single-slot driver   (§6)
+      0x008B98  61000124       bsr.w   0x008CBE          ; mode dispatch        (§7)
+      0x008B9C  4eb90000182e   jsr     0x00182E.l        ; credit/coin flags    (§6)
+      0x008BA2  61000084       bsr.w   0x008C28          ; frame gate           (§8)
+      0x008BA6  60da           bra.b   0x008B82          ; forever
+
+vsav  0x008E0C  50ed0084       st.b    0x84(a5)
+      0x008E10  522d0081       addq.b  #1, 0x81(a5)
+      0x008E14  611c           bsr.b   0x008E32          ; FrameSkip_Confirmation
+      0x008E16  4eb900014e52   jsr     0x014E52.l        ; BufferInput
+      0x008E1C  4eb900091564   jsr     0x091564.l        ; single-slot driver
+      0x008E22  61000118       bsr.w   0x008F3C          ; mode dispatch
+      0x008E26  4eb9000014b2   jsr     0x0014B2.l        ; credit/coin flags
+      0x008E2C  61000084       bsr.w   0x008EB2          ; frame gate
+      0x008E30  60da           bra.b   0x008E0C          ; forever
+```
+
+Same instruction sequence, same relative-branch displacements (`611c`,
+`60da`), same immediate displacements at the two places that matter most —
+`0x84` (frame-skip-possible flag) and `0x81` (LOGICAL_FRAME_COUNTER) are
+''unchanged''. Every `jsr`/`bsr` target moved, which is expected — the code
+around it is laid out differently — but the spine's own shape did not.
+`[ROM]`
+
+!! 4. The frameskip decision, `0x008BA8` `[ROM]`
+
+```
+sfa3  0x008BA8  422d0134   clr.b  0x134(a5)      ; "previous tick was skipped" := 0
+      0x008BAC  4a2d0118   tst.b  0x118(a5)      ; "skip now" flag
+      0x008BB0  670a       beq.b  0x008BBC
+      0x008BB2  50ed0134   st.b   0x134(a5)
+      0x008BB6  422d0118   clr.b  0x118(a5)
+      0x008BBA  6024       bra.b  0x008BE0
+      0x008BBC  4a2d012d   tst.b  0x12d(a5)      ; in active battle?
+      0x008BC0  671e       beq.b  0x008BE0
+      0x008BC2  102d0116   move.b 0x116(a5),d0   ; configured turbo level
+      0x008BC6  0240000f   andi.w #0x000f,d0
+      0x008BCA  e548       lsl.w  #2,d0
+      0x008BCC  203b0014   move.l 0x008BE2(pc,d0.w),d0    ; 16-longword pattern table
+      0x008BD0  122d0081   move.b 0x81(a5),d1    ; LOGICAL_FRAME_COUNTER
+      0x008BD4  0241001f   andi.w #0x001f,d1     ; MOD 32 -- same trap as VSAV
+      0x008BD8  0300       btst   d1,d0
+      0x008BDA  6704       beq.b  0x008BE0
+      0x008BDC  50ed0118   st.b   0x118(a5)      ; skip THIS tick
+      0x008BE0  4e75       rts
+```
+
+Every displacement in this routine — `0x134`, `0x118`, `0x12D`, `0x116`,
+`0x81` — is the ''exact same offset VSAV uses'' for the exact same field
+(compare `reference/phobos/docs/dasm/main-loop.asm` block 2). The `andi.w
+#0x001f` (mod 32, not 31 — the same trap phobos's `main-loop.asm` flags in
+its own comment) is present unchanged. This routine was not moved and
+re-keyed like `CHAR_ID` was; it is the identical algorithm at the identical
+offsets, just relocated in ROM. `[ROM]`
+
+!! 5. `BufferInput`, at `0x01B096` `[ROM]`
+
+```
+sfa3  0x01B096  3b6d051a051c   move.w  0x51a(a5),0x51c(a5)   ; P1 last -> previous
+      0x01B09C  3b6d091a091c   move.w  0x91a(a5),0x91c(a5)   ; P2
+      0x01B0A2  102d0060       move.b  0x60(a5),d0
+      0x01B0A6  7200           moveq   #0,d1
+      0x01B0A8  e208           lsr.b   #1,d0
+      0x01B0AA  e251           roxr.w  #1,d1
+      0x01B0AC  826d0058       or.w    0x58(a5),d1
+      0x01B0B0  3b41051a       move.w  d1,0x51a(a5)
+      0x01B0B4  7400           moveq   #0,d2
+      0x01B0B6  e208           lsr.b   #1,d0
+      0x01B0B8  e252           roxr.w  #1,d2
+      0x01B0BA  846d005c       or.w    0x5c(a5),d2
+      0x01B0BE  3b42091a       move.w  d2,0x91a(a5)
+      0x01B0C2  4e75           rts
+
+vsav  0x014E52  3b6d07940796   move.w  0x794(a5),0x796(a5)
+      0x014E58  3b6d0b940b96   move.w  0xb94(a5),0xb96(a5)
+      0x014E5E  102d0060       move.b  0x60(a5),d0
+      0x014E62  7200           moveq   #0,d1
+      0x014E64  e208           lsr.b   #1,d0
+      0x014E66  e251           roxr.w  #1,d1
+      0x014E68  826d0058       or.w    0x58(a5),d1
+      0x014E6C  3b410794       move.w  d1,0x794(a5)
+      0x014E70  7400           moveq   #0,d2
+      0x014E72  e208           lsr.b   #1,d0
+      0x014E74  e252           roxr.w  #1,d2
+      0x014E76  846d005c       or.w    0x5c(a5),d2
+      0x014E7A  3b420b94       move.w  d2,0xb94(a5)
+      0x014E7E  4e75           rts
+```
+
+Instruction-for-instruction identical, opcode-for-opcode identical bytes at
+every position except the four displacements that name the destination
+field: SFA3 writes the buffered word to ''player+0x11A''
+(`0x51A - 0x400 = 0x11A`, `0x91A - 0x800 = 0x11A`); VSAV writes it to
+''player+0x394''. This is the "schema transfers, constants don't" pattern
+squarely: the algorithm and even the register allocation are unchanged, the
+field offset moved. `[ROM]`
+
+The reads from `0x60`/`0x58`/`0x5C` (the raw port-shadow bytes) are
+unchanged in both games, consistent with `0xFF8058`/`0xFF805C`/`0xFF8060`
+still being where `Get_CPS2_Inputs` lands the ports (not independently
+re-verified for SFA3 in this session — see the open items tiddler).
+
+!! 6. The two small spine steps
+
+!!! `0x033746` — single-slot object driver, VSAV's `0x091564` counterpart `[ROM]`
+
+```
+sfa3  0x033746  4ded5e00   lea   0x5e00(a5),a6      ; FF8000+0x5E00 = 0xFFDE00
+      0x03374A  4a16       tst.b (a6)
+      0x03374C  6714       beq.b 0x033762
+      0x03374E  7000       moveq #0,d0
+      0x033750  102e0002   move.b 2(a6),d0
+      0x033754  d040       add.w d0,d0
+      0x033756  d040       add.w d0,d0
+      0x033758  207b000a   movea.l 0x033764(pc,d0.w),a0
+      ...
+      0x033760  4ed0       jmp   (a0)
+      0x033762  4e75       rts
+```
+
+Same shape as VSAV's `0x091564` (`TST.B (A6)`, `MOVE.B $2(A6),D0`, ×4,
+indexed `MOVEA.L`, `JMP`), same ×4 scaling. The driven slot moved from
+VSAV's `0xFF8180` to SFA3's `0xFF DE00`. VSAV's doc leaves what this object
+//is// `[OPEN]`; this session did not resolve it for SFA3 either — still
+`[OPEN]` in both games.
+
+!!! `0x00182E` — credit/coin flags, VSAV's `0x0014B2` counterpart `[ROM]`
+
+```
+sfa3  0x00182E  102d006b   move.b 0x6b(a5),d0
+      0x001832  4a2d009c   tst.b  0x9c(a5)
+      0x001836  66ec       bne.b  0x001824
+      0x001838  6108       bsr.b  0x001842
+      0x00183A  6120       bsr.b  0x00185C
+      0x00183C  1b40006b   move.b d0,0x6b(a5)
+      0x001840  4e75       rts
+      0x001842  142d0076   move.b 0x76(a5),d2
+      0x001846  d42d0073   add.b  0x73(a5),d2
+      0x00184A  0c020009   cmpi.b #9,d2
+      0x00184E  6206       bhi.b  0x001856
+      0x001850  00000010   ori.b  #0x10,d0
+      0x001854  4e75       rts
+      0x001856  020000ef   andi.b #0xef,d0
+```
+
+Same displacements as VSAV's `0x0014B2` (`0x6B`, `0x9C`, `0x76`, `0x73`,
+`cmpi.b #9`, `ori.b #0x10`) — see
+`reference/phobos/docs/dasm/main-loop.asm` block 4, which is itself marked
+`[OPEN]` (unnamed) there. Unchanged and still unnamed here too.
+
+!! 7. The mode-dispatch chain, four levels deep, to the in-match tick body `[ROM]`
+
+VSAV's chain is four nested `MOVE.W state,D0 / MOVE.W base(PC,D0.W),D1 /
+JMP base(PC,D1.W)` switches (the last one a `JSR` form that falls through).
+SFA3's is the same shape at every level, same state fields (`0xFF8000`,
+`0xFF8004`, `0xFF8008`, `0xFF800C`), with ''one structural addition'': a
+setup block wedged between level 4's dispatch and the true tick-body entry.
+
+```
+sfa3  0x008CBE  switch on 0xFF8000 (a5@0)     table @0x8CCA, 2 valid entries
+        state 0 -> 0x008CCE      state 2 -> 0x008F80
+0x008F80  switch on 0xFF8004 (a5@4)          table @0x8F8C, >=6 valid entries
+        state 4 -> 0x008FE0   (case index 2)
+0x008FE0  switch on 0xFF8008 (a5@8)          table @0x8FEC, >=5 valid entries
+        state 4 -> 0x009444   (case index 2)
+0x009444  switch on 0xFF800C (a5@0xC)        table @0x9450
+        state 4 -> 0x0094AE   (case index 2)   <- NOT the tick body yet
+0x0094AE  round-start / stage-reset setup, THEN a second switch on the
+          SAME field (0xFF800C) at 0x009500:
+0x009500  302d000c   move.w 0xc(a5),d0
+0x009504  323b00ea   move.w 0x94f0(pc,d0.w),d1
+0x009508  4ebb10e6   jsr    0x94f0(pc,d1.w)      <- JSR, not JMP: falls
+                                                     through to the tick
+                                                     body exactly like
+                                                     VSAV's 0x0093CE
+0x00950C  tst.b 0x10F(a5)                          <- tick body entry
+```
+
+Compare VSAV: `0x008F3C` (2 entries) `-> 0x0090BA` (8 entries) `-> 0x009156`
+(6 entries) `-> 0x0093CE` (`JSR`-based sub-switch, falls through) `->
+0x0093DA` (`TST.B $10F(A5)`, tick body entry). The first three dispatch
+levels and the field they key on line up one-for-one. The fourth level in
+SFA3 does ''not'' fall straight through to the tick body the way VSAV's
+does — it first runs setup code at `0x0094AE`, then re-switches on the
+//same// state field a second time before reaching the tick body. `[ROM]`
+
+`0x00950C`'s opening instruction, `tst.b 0x10F(a5)`, is byte-identical to
+VSAV's `0x0093DA` opener, ''same displacement'' (`0x10F`). This is the
+strongest single piece of evidence that `0x00950C` is the right landing
+spot: not just "a plausible switch target" but the exact same guard byte at
+the exact same offset. `[ROM]`
+
+`[OPEN]` ''Why the extra setup+re-switch.'' VSAV's doc records that a
+//second// top-level loop (`0x005050`) reaches `0x0093DA` by a different path
+(round-timer countdown at `0x005B64` then `JMP $93DA`), and that this is
+VSAV's own open question #1 — which loop owns a live match was never fully
+resolved there. This session's `MainGameLoop`-signature scan (§1) found
+only ''one'' hit in SFA3 with VSAV's exact spine displacements, which is
+suggestive that SFA3 may have folded the two paths into one chain — the
+setup block at `0x0094AE` doing what VSAV's separate loop's round-timer
+path did — but the scan does not prove a second loop is //absent//: it only
+proves no second loop shares `MainGameLoop`'s specific frameskip-bookkeeping
+signature, and VSAV's own other loops don't share that signature either.
+Genuinely undetermined; flagged rather than asserted.
+
+!! 8. The frame gate, `0x008C28` — same algorithm, plus one real addition `[ROM]`
+
+```
+sfa3  0x008C28  4a2d0084       tst.b  0x84(a5)         ; frame-skip possible?
+      0x008C2C  6720           beq.b  0x008C4E
+      0x008C2E  4a2d0118       tst.b  0x118(a5)         ; skip requested?
+      0x008C32  661a           bne.b  0x008C4E
+      0x008C34  532d8f73       subq.b #1,-0x708D(a5)    ; *** NOT IN VSAV ***
+      0x008C38  660c           bne.b  0x008C46
+      0x008C3A  1b7c003c8f73   move.b #60,-0x708D(a5)   ; reload to 60
+      0x008C40  4eb900002aec   jsr    0x002AEC.l        ; per-frame counter
+      0x008C46  7001           moveq  #1,d0
+      0x008C48  4ef900001370   jmp    0x001370.l        ; Sleep_Until_Woken (TRAP #3)
+      0x008C4E  ...            duplicate pad reader, same as VSAV's 0x8ECC
+
+vsav  0x008EB2  4a2d0084       tst.b  0x84(a5)
+      0x008EB6  6714           beq.b  0x008ECC
+      0x008EB8  4a2d0118       tst.b  0x118(a5)
+      0x008EBC  660e           bne.b  0x008ECC
+      0x008EBE  4eb900002a9c   jsr    0x002A9C.l        ; per-frame counter, EVERY tick
+      0x008EC4  7001           moveq  #1,d0
+      0x008EC6  4ef900001416   jmp    0x001416.l        ; Sleep_Until_Woken (TRAP #3)
+```
+
+The gate itself — the two `tst.b` guards and the TRAP #3 sleep — is
+unchanged, same displacements. ''The difference is real'': SFA3 inserts a
+`subq.b #1,-0x708D(a5)` / reload-to-60 / conditional call around the
+counter JSR that VSAV calls unconditionally on every non-skipped,
+non-late tick. `0x001370` is confirmed to be SFA3's `Sleep_Until_Woken`
+(§9); `0x002AEC` is confirmed below to be the //same// counter routine VSAV
+calls at `0x002A9C` — so this is not a different routine, it's the same
+routine ''called 60x less often''.
+
+!!! `0x002AEC` is VSAV's `0x002A9C`, throttled `[ROM]`
+
+```
+sfa3  0x002AEC  4a2d0086       tst.b  0x86(a5)
+      0x002AF0  6742           beq.b  0x002B34
+      0x002AF2  41f900661030   lea    0x661030.l,a0
+      0x002AF8  01480001       movep.l 1(a0),d0
+      0x002AFC  5280           addq.l #1,d0
+      0x002AFE  01c80001       movep.l d0,1(a0)
+      0x002B02  41f900662030   lea    0x662030.l,a0
+      ...                      (repeat for 0x663030)
+      0x002B22  6100fc44       bsr.w  0x002768
+      0x002B26  41f900661030   lea    0x661030.l,a0
+      0x002B2C  01480001       movep.l 1(a0),d0
+      0x002B30  2b408d8a       move.l d0,-0x7276(a5)
+      0x002B34  4e75           rts
+
+vsav  0x002A9C  4a2d0086       tst.b  0x86(a5)
+      0x002AA0  6742           beq.b  0x002AE4
+      0x002AA2  41f900661030   lea    0x661030.l,a0
+      0x002AA8  01480001       movep.l 1(a0),d0
+      0x002AAC  5280           addq.l #1,d0
+      0x002AAE  01c80001       movep.l d0,1(a0)
+      ...                      (repeat for 0x662030, 0x663030)
+      0x002AD2  6100fc44       bsr.w  0x002718
+      0x002AD6  41f900661030   lea    0x661030.l,a0
+      0x002ADC  01480001       movep.l 1(a0),d0
+      0x002AE0  2b408da4       move.l d0,-0x729c(a5)
+      0x002AE4  4e75           rts
+```
+
+Same gate flag (`0xFF8086`), same triple-redundant `MOVEP.L`-accessed
+32-bit counter at `0x661030`/`0x662030`/`0x663030`, same clamp-subroutine
+call pattern, same everything except the RAM cache-slot displacement at the
+very end (`-0x7276(a5)` vs `-0x729C(a5)`, a few bytes apart — cosmetic).
+`[ROM]`
+
+''This is the single most interesting difference this session found.''
+VSAV's own doc leaves this counter's purpose `[OPEN]`: *"a play-time/RTC
+counter in battery-backed cart RAM is the obvious guess and is not
+verified"* — and a counter incrementing once per ''drawn frame'' (60/sec)
+is a strange shape for a play-time clock. SFA3 calls the identical routine
+once every ''60 drawn ticks'' — roughly once per second at 60fps. A
+once-per-second increment is exactly the shape a play-time/RTC counter
+//should// have. This doesn't prove VSAV's open question, but it is
+independent evidence pointing the same direction: whatever this counter is,
+SFA3's authors wrapped the same call in a per-second gate, which is the
+behavior you'd add if the thing underneath were a clock and the per-frame
+call rate in VSAV were considered wasteful or simply hadn't been throttled
+yet. `[ROM]` (the throttle exists) `[OPEN]` (what the counter itself
+measures, in both games)
+
+!! 9. The scheduler / cooperative kernel — the RAM layout is unchanged `[ROM]`
+
+This is the deepest match found this session. Not just the same shape at
+different code addresses — the ''RAM addresses of the kernel's own state''
+are the identical `A5`-relative displacements in both games.
+
+|!structure |!VSAV |!SFA3 |!same? |h
+|TCB array base |`-0x7DA4(a5)` = `0xFF025C` |`-0x7DA4(a5)` = `0xFF025C` |''identical'' |
+|current-TCB pointer |`-0x7BA0(a5)` = `0xFF0460` |`-0x7BA0(a5)` = `0xFF0460` |''identical'' |
+|scheduler's saved SSP |`-0x7BA4(a5)` = `0xFF045C` |`-0x7BA4(a5)` = `0xFF045C` |''identical'' |
+|rescan-wanted flag |`-0x7B9C(a5)` = `0xFF0464` |`-0x7B9C(a5)` = `0xFF0464` |''identical'' |
+|TCB stride |`0x20` |`0x20` |''identical'' |
+|busy/running threshold |state `>= 4` |state `>= 4` |''identical'' |
+|wait-reason bits |`0x100` / `0x200` |`0x100` / `0x200` |''identical'' |
+
+Byte comparison, scan loop:
+
+```
+sfa3  0x001110  422d8464   clr.b  -0x7b9c(a5)
+      0x001114  41ed825c   lea.l  -0x7da4(a5),a0
+      0x001118  303c000f   move.w #15,d0
+      0x00111C  46fc2600   move.w #0x2600,sr
+      0x001120  4a2d8464   tst.b  -0x7b9c(a5)
+      0x001124  66ea       bne.b  0x001110
+      0x001126  1210       move.b (a0),d1
+      0x001128  0c010004   cmpi.b #4,d1
+      0x00112C  6414       bcc.b  0x001142
+
+vsav  0x0011A4  422d8464   clr.b  -0x7b9c(a5)
+      0x0011A8  41ed825c   lea.l  -0x7da4(a5),a0
+      0x0011AC  303c000f   move.w #15,d0
+      0x0011B0  46fc2600   move.w #0x2600,sr
+      0x0011B4  4a2d8464   tst.b  -0x7b9c(a5)
+      0x0011B8  66ea       bne.b  0x0011A4
+      0x0011BA  1210       move.b (a0),d1
+      0x0011BC  0c010004   cmpi.b #4,d1
+      0x0011C0  6414       bcc.b  0x0011D6
+```
+
+Byte-identical, opcode for opcode, immediate for immediate. Same for the
+scheduler return trampoline:
+
+```
+sfa3  0x001166  2e6d845c  movea.l -0x7ba4(a5),a7
+      0x00116A  205f      movea.l (a7)+,a0
+      0x00116C  301f      move.w  (a7)+,d0
+      0x00116E  4e75      rts
+
+vsav  0x0011FA  2e6d845c  movea.l -0x7ba4(a5),a7
+      0x0011FE  205f      movea.l (a7)+,a0
+      0x001200  301f      move.w  (a7)+,d0
+      0x001202  4e75      rts
+```
+
+...`Idle_Spin_Call`:
+
+```
+sfa3  0x001414  303c0020  move.w #0x20,d0
+      0x001418  7200      moveq  #0,d1
+      0x00141A  4e75      rts
+
+vsav  0x001520  303c0020  move.w #0x20,d0
+      0x001524  7200      moveq  #0,d1
+      0x001526  4e75      rts
+```
+
+...and TRAP #3's tail (SFA3's TRAP #3 vector read from the ''raw'' image at
+`0x8C`: `0x137C`, vs VSAV's `0x1422` — both via `image.load(pack, "data")`,
+per this repo's rule that vector tables must be read raw):
+
+```
+sfa3  0x00137C  206d8460  movea.l -0x7ba0(a5),a0
+      0x001380  323c0100  move.w  #0x100,d1
+      0x001384  4a00      tst.b   d0
+      0x001386  6604      bne.b   0x00138C
+      0x001388  323c0200  move.w  #0x200,d1
+      0x00138C  8041      or.w    d1,d0
+      0x00138E  3080      move.w  d0,(a0)
+      0x001390  4e69      move    usp,a1
+      0x001392  21490008  move.l  a1,8(a0)
+      0x001396  315f0002  move.w  (a7)+,2(a0)
+      0x00139A  215f0004  move.l  (a7)+,4(a0)
+      0x00139E  6000fdc6  bra.w   0x001166
+
+vsav  0x001422  206d8460  movea.l -0x7ba0(a5),a0
+      0x001426  323c0100  move.w  #0x100,d1
+      0x00142A  4a00      tst.b   d0
+      0x00142C  6604      bne.b   0x001432
+      0x00142E  323c0200  move.w  #0x200,d1
+      0x001432  8041      or.w    d1,d0
+      0x001434  3080      move.w  d0,(a0)
+      0x001436  4e69      move    usp,a1
+      0x001438  21490008  move.l  a1,8(a0)
+      0x00143C  315f0002  move.w  (a7)+,2(a0)
+      0x001440  215f0004  move.l  (a7)+,4(a0)
+      0x001444  6000fdb4  bra.w   0x0011FA
+```
+
+`Sleep_Until_Woken` (SFA3 `0x001370`, VSAV `0x001416`) is the same
+`movem.l d0-d7/a0-a6,-(a7) / trap #3 / movem.l (a7)+,... / rts` four
+instructions in both. `Get_CPS2_Inputs` (SFA3 `0x00141C`, VSAV `0x001528`)
+is identical except the leading `cmpi.l` magic constant, which is expected
+to differ (it reads as a checksum/build-id literal, not structural).
+`[ROM]`
+
+''Conclusion for §5 of the task brief:'' SFA3 uses the //same// mechanism, not
+merely an analogous one — same kernel, same RAM layout, recompiled at
+different code addresses. `[ROM]`
+
+!!! TRAP opcode census `[MEASURED]`
+
+Static site counts (not live firing counts — no emulator was run this
+session, so this is not directly comparable to phobos's live 240-tick
+capture). Whole-image byte scans for `0x4E4x` pick up enormous false-positive
+counts in graphics/data regions above the encryption bound (SFA3: 791
+apparent "TRAP #14" sites, plainly bitmap data, not code) — this reproduces
+the exact false-positive mode `reference/phobos/docs/game-loop.md`'s
+appendix warns about for literal opcode scans. Restricting to the low code
+region (`< 0x20000`, where both games' scheduler and spine live) gives a
+meaningful comparison:
+
+|!TRAP # |!VSAV sites (`<0x20000`) |!SFA3 sites (`<0x20000`) |h
+|0 |1 |1 |
+|1 |2 |1 |
+|2 |1 |2 |
+|3 |1 |3 |
+|4 |1 |2 |
+|5 |1 |1 |
+|6 |1 |1 |
+|7 |1 |3 |
+|9 |0 |2 |
+|10 |1 |0 |
+|11 |1 |0 |
+|12 |0 |1 |
+|13 |1 |1 |
+|15 |1 |0 |
+
+Both games' lowest-numbered TRAPs (0–7) cluster at the same code addresses
+as their respective scheduler wrapper blocks (SFA3: `0x1302`–`0x13F8`, one
+`trap`+`rts` pair every 8 bytes, matching VSAV's `0x13A8`–`0x149E`
+structure exactly). `[MEASURED]` `[OPEN]` live firing counts and per-TCB
+attribution (VSAV's "TRAP #4 is 96% of the traffic, from one TCB" result)
+were not reproduced — that requires the emulator this session deliberately
+did not use.
+
+!! Reproduce
+
+```bash
+cd ~/dev/gouki   # or the game-loop worktree
+python3 - <<'PY'
+from cps2 import image, dasm
+from cps2.gamepack import load_pack
+
+# The validated MainGameLoop signature scan (section 1)
+for game in ("vsav", "sfa3"):
+    buf = image.load(load_pack(game), "code")
+    hits = []
+    for i in range(0, len(buf) - 6, 2):
+        if buf[i] == 0x50 and buf[i+1] == 0xED and buf[i+4] == 0x52 and buf[i+5] == 0x2D:
+            d1 = int.from_bytes(buf[i+2:i+4], "big", signed=True)
+            d2 = int.from_bytes(buf[i+6:i+8], "big", signed=True)
+            hits.append((hex(i), hex(d1 & 0xFFFF), hex(d2 & 0xFFFF)))
+    print(game, hits)
+
+# Confirm SFA3's spine matches this document
+p = load_pack("sfa3")
+for insn in dasm.disassemble(p, 0x008B82, count=9, view="code"):
+    print(f"0x{insn.addr:06X}  {insn.raw_bytes:20s} {insn.mnemonic} {insn.operands}")
+PY
+```
+
+!! Environment note
+
+This document was produced in an isolated git worktree
+(`.claude/worktrees/sfa3-game-loop`, branch `docs/sfa3-game-loop`) because
+the reference submodules (`reference/phobos`, `reference/vsav-knowledge`)
+could not be `git submodule update --init`'d over the network in this
+sandbox; their content was copied in from the parent checkout's already-
+initialized submodules (same commits, `git submodule status` in the parent
+repo: `phobos@6351a44`, `vsav-knowledge@ce8bae5`) rather than re-cloned.
+`.cache/{sfa3,vsav}/program-{code,data}.bin` were rebuilt locally via
+`cps2.image.build()` against ROMs found at
+`/home/nbee/dev/anita/fbneo-rr/roms` (`GOUKI_ROMS` override — the default
+ROM-repo search did not locate a directory holding both `vsavj.zip` and
+`sfa3.zip` in this sandbox's `~/dev` tree layout). `python3
+tools/doc_links.py` and `python3 tools/control.py --check` both pass in
+this worktree as of this document's commit.
+
+See also: {{{ [tag[game-loop]] }}} for the mode-dispatch/tick-body detail
+and the stage-by-stage comparison and open items that follow from this
+kernel-level finding.

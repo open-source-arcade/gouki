@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="resavior-health" content="resavior-explorer-ok">
+<title>Resavior Fact Database</title>
+<link rel="icon" href="data:,">
+<!-- Static page built by tools/db_publish.py from web/resavior/ in the gouki repo. Every query runs in this browser
+     (sql.js-httpvfs in a Web Worker, vendored in vendor/); the server only hands out byte ranges of resavior.sqlite.
+     No script, font or stylesheet is fetched from anywhere else. -->
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#6b6b72;--line:#e2e0da;--card:#ffffff;--acc:#3b5bdb;--acc2:#e8edff;
+--code:#f3f1ec;--ok:#2b8a3e;--bad:#c92a2a;--badbg:#fff0f0;--null:#a0a0a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--fg:#e8e8ea;--mut:#9a9aa3;
+--line:#2c2c33;--card:#1c1c21;--acc:#8ea6ff;--acc2:#232a45;--code:#202026;--ok:#69db7c;--bad:#ff8787;
+--badbg:#2a1517;--null:#5c5c66}}
+:root[data-theme="dark"]{--bg:#141417;--fg:#e8e8ea;--mut:#9a9aa3;--line:#2c2c33;--card:#1c1c21;--acc:#8ea6ff;
+--acc2:#232a45;--code:#202026;--ok:#69db7c;--bad:#ff8787;--badbg:#2a1517;--null:#5c5c66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;margin:0}h2{font-size:20px;margin:40px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:15px;margin:0 0 4px}
+code,pre,textarea,.mono{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.lede{color:var(--mut);max-width:880px;margin:6px 0 14px}
+.note{background:var(--acc2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;
+max-width:880px;margin:0 0 12px}
+.prov{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.prov b{color:var(--fg);font-weight:600}
+.stale{color:var(--bad)}.fresh{color:var(--ok)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:120px}
+.stat .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.stat .k{font-size:12px;color:var(--mut)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme="dark"] button.pri{color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#111}}
+button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chip{padding:4px 10px;border-radius:999px}.chip.on{font-weight:600;outline:2px solid currentColor}.cathead{margin:18px 0 8px}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;
+flex-direction:column;gap:6px}
+.card p{margin:0;color:var(--mut);font-size:13.5px;flex:1}
+.card .row{display:flex;gap:8px;align-items:center}
+.card details summary{cursor:pointer;font-size:12.5px;color:var(--mut)}
+pre{background:var(--code);padding:8px 10px;border-radius:6px;overflow-x:auto;margin:6px 0 0;white-space:pre}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:6px;
+background:var(--code);color:var(--fg);resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.bar label{font-size:13px;color:var(--mut)}
+.bar input[type=number]{width:80px}
+input[type=search],input[type=text],input[type=number]{font:inherit;font-size:14px;padding:5px 8px;
+border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.status{font-size:13px;color:var(--mut)}
+.err{background:var(--badbg);color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:8px 10px;
+white-space:pre-wrap;font-size:13.5px}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:4px 8px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card);color:var(--mut);font-weight:500;white-space:nowrap;
+box-shadow:0 1px 0 var(--line)}
+td{font-variant-numeric:tabular-nums;max-width:520px;overflow-wrap:anywhere}
+td.n{text-align:right;white-space:nowrap}
+td .null{color:var(--null);font-style:italic}
+td .blob{color:var(--mut)}
+th.sortable{cursor:pointer}th.sortable:hover{color:var(--acc)}
+.explorer{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+@media (max-width:760px){.explorer{grid-template-columns:1fr}.ex{grid-template-columns:1fr}}
+.tlist{background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:75vh;overflow:auto}
+.tlist input{width:calc(100% - 16px);margin:8px}
+.tlist .item{display:flex;justify-content:space-between;gap:8px;padding:3px 10px;cursor:pointer;font-size:13px}
+.tlist .item:hover{background:var(--acc2)}.tlist .item.sel{background:var(--acc2);font-weight:600}
+.tlist .item .c{color:var(--mut);font-variant-numeric:tabular-nums}
+.tlist .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px 2px}
+.pane{min-width:0}
+.pane .about{color:var(--mut);font-size:13.5px;margin:2px 0 8px}
+details.cols summary{cursor:pointer;font-size:13.5px;margin:6px 0}
+.pk{color:var(--acc);font-size:11px;margin-left:4px}
+.muted{color:var(--mut)}
+.hidden{display:none}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>Resavior fact database</h1>
+  <button id="theme" title="switch light / dark">Theme</button>
+</div>
+<p class="lede">Vampire Savior and its CPS2 siblings, taken apart: every tracked file of the gouki reverse-engineering
+repo, parsed, plus the games' own ROM bytes and graphics tiles, in one read-only SQLite file. Move and frame data
+measured at normal speed, boxes and damage decoded from the ROM, sprites, palettes, the hit order, and every claim
+in the project's wiki with its evidence level. <b>An empty cell (NULL) is absent — not measured — never zero.</b></p>
+<p class="note"><b>Queries run in your browser.</b> This page is static files only. SQLite (sql.js-httpvfs, compiled
+to WebAssembly) runs in a worker in this tab and reads <code>resavior.sqlite</code> with HTTP Range requests,
+fetching only the 4 KiB pages a query touches. Nothing you type is sent to the server, and nothing can change the
+file. Each result says how many bytes it fetched.</p>
+<div class="prov" id="prov">loading…</div>
+<div class="stats" id="stats"></div>
+
+<h2 id="starters">Starter queries</h2>
+<p class="status">Each one is a real query against this build. Run loads it into the runner below; edit it from
+there.</p>
+<div class="chips" id="excats"></div>
+<div id="examples"></div>
+
+<h2 id="runner">Query runner</h2>
+<p class="status">One <code>SELECT</code> or <code>WITH</code> statement. ROM readers:
+<code>rom_u8 / rom_u16 / rom_s16 / rom_u32(game, view, address)</code> with view <code>'code'</code> or
+<code>'data'</code> (required — below the encryption bound they are different bytes); <code>u8 / u16 / s16 /
+u32(blob, offset)</code>; <code>px(pixels, x, y)</code>. Big-endian; a read off the end is NULL. A ROM reader fetches
+that game's whole 4 MiB view once. The fetch budget stops a query before it downloads more than it allows.</p>
+<textarea id="sql" spellcheck="false" placeholder="SELECT name, getup_ticks FROM getup_compare WHERE game = 'vsav'"></textarea>
+<div class="bar">
+  <button class="pri" id="run" disabled>Run</button><span class="status">Ctrl+Enter</span>
+  <label>row cap <input type="number" id="limit" min="1" max="10000" value="1000"></label>
+  <label title="the most this one query may download, in MiB">fetch budget <input type="number" id="budget" min="1"
+    max="512" value="64"> MiB</label>
+  <label title="in the runner and the explorer"><input type="checkbox" id="hex"> integers as hex</label>
+  <button id="csv" disabled>Export CSV</button>
+  <span class="status" id="qstatus"></span>
+</div>
+<div id="qerr" class="err hidden"></div>
+<div class="wrap hidden" id="qwrap"><table id="qres"></table></div>
+
+<h2 id="explorer">Table explorer</h2>
+<div class="explorer">
+  <div class="tlist" id="tlist"><input type="search" id="tfilter" placeholder="Filter tables…"></div>
+  <div class="pane" id="pane"><p class="muted">Pick a table or view on the left.</p></div>
+</div>
+</main>
+<footer>Built by <code>tools/db_publish.py</code> in the gouki repo · page marker <span class="mono"
+id="marker">resavior-explorer-ok</span> · <span id="engine">engine loading…</span></footer>
+<script src="vendor/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

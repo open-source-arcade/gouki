@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Build the sprite viewer's data for every game that has a [viewer] section, then open docs/viewer/index.html.
+
+    python3 tools/viewer_build.py                        # every game
+    python3 tools/viewer_build.py --game vsav            # one game (the others stay as built)
+    python3 tools/viewer_build.py --check                # validate only, write nothing; exit 0 = every dataset is sound
+    python3 tools/viewer_build.py --check --sabotage     # break each dataset in four ways: every one must be caught
+
+Writes docs/viewer/data/ (git-ignored: pixels decoded from the ROMs, so never commit it; the user publishes it at fractal.mom/gouki/). The page itself is
+committed and knows no game -- see cps2/viewer/__init__.py for the shape and for how to add one.
+PASS: one `<game>: ... ok` line per game and exit 0. A dataset with a problem is never written.
+Needs the ROMs (cps2/roms.py says where it looks, or set GOUKI_ROMS) and mbdcps2 on first use.
+"""
+import argparse
+import base64
+import copy
+import importlib
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from cps2 import atlas, gfx, png, sprites, viewer  # noqa: E402
+from cps2.viewer import stages  # noqa: E402
+from cps2.gamepack import load_pack  # noqa: E402
+
+DATA = ROOT / "docs" / "viewer" / "data"
+THUMB_BG = (22, 15, 32)
+STAGE_DIR, STAGE_THUMB_STEP, STAGE_IMAGES_ACROSS = "stages", 3, 32
+GAME = None         # set before the pool forks, so workers share it
+
+
+def packs():
+    ids = sorted(p.parent.name for p in (ROOT / "games").glob("*/game.toml"))
+    return [p for p in map(load_pack, ids) if p.has("viewer.adapter")]
+
+
+def load(pack):
+    return importlib.import_module("cps2.viewer." + pack.get("viewer.adapter")).load(pack)
+
+
+def verdict(game):
+    """(problems, one-line summary). The box test needs the right way up to win clearly, or the page draws nonsense."""
+    bad = viewer.problems(game)
+    ev = viewer.box_evidence(game)
+    if not ev["frames"] or ev["inside"] < 0.9 * ev["frames"] or ev["inside"] < 4 * ev["inside_if_upside_down"]:
+        bad.append("%s: push boxes do not sit on the sprites: %r" % (game.id, ev))
+    anims = [a for c in game.characters for a in c.anims]
+    return bad, "%d entries, %d animations (%d named), %d frames, push boxes on the sprite %d of %d (upside down %d), %d stages" % (
+        len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims),
+        ev["inside"], ev["frames"], ev["inside_if_upside_down"], len(game.stages))
+
+
+def _pixels(game, c):
+    return game.pixels if c.pixels is None else c.pixels
+
+
+def _tile(px, t):
+    return gfx.tile_pixels(px, t)
+
+
+def thumbnail(game, c):
+    """the start animation's first frame in the first colour set, as a PNG data URI; None if it draws nothing."""
+    a = next((a for a in c.anims if a.id == c.start), None)
+    if a is None or not a.frames[0].pieces:
+        return None
+    used = sorted({p.line for p in a.frames[0].pieces})[:32]      # a sprite piece has room for 32 lines, the page's numbers go on
+    pieces = [sprites.Piece(p.tile, p.w, p.h, p.x, p.y, p.flips << 5 | used.index(p.line)) for p in a.frames[0].pieces if p.line in used]
+    px = sprites.compose(pieces, 0, lambda t: _tile(_pixels(game, c), t), with_line=True)
+    if not px:
+        return None
+    xs, ys = [k[0] for k in px], [k[1] for k in px]
+    colours = {**game.shared_lines, **c.palettes[0].lines}
+    out = bytearray()
+    for y in range(min(ys), max(ys) + 1):
+        for x in range(min(xs), max(xs) + 1):
+            v = px.get((x, y))
+            out += bytes(int(ch, 16) * 17 for ch in colours[used[v >> 4]][3 * (v & 15):][:3]) if v else bytes(THUMB_BG)
+    return atlas.data_uri(png.encode_png_rgb(max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, bytes(out)))
+
+
+def character_doc(i):
+    """(id, json text, thumbnail) for character i of GAME."""
+    game, c = GAME, GAME.characters[i]
+    lists, sets, keys, box_keys, tiles, anims = [], [], {}, {}, set(), []
+    for a in c.anims:
+        frames = []
+        for f in a.frames:
+            pk = (f.pieces, f.note)
+            if pk not in keys:
+                keys[pk] = len(lists)
+                lists.append({"p": [[p.tile, p.w, p.h, p.x, p.y, p.flips, p.line] for p in f.pieces],
+                              **({"note": f.note} if f.note else {})})
+                for p in f.pieces:
+                    tiles.update(sprites.block_tiles(p.tile, p.w, p.h))
+            if f.boxes not in box_keys:
+                box_keys[f.boxes] = len(sets)
+                sets.append([[b.role, b.cx, b.cy, b.rx, b.ry] for b in f.boxes])
+            frames.append([keys[pk], f.ticks, box_keys[f.boxes], f.addr, int(f.hold), f.attack])
+        anims.append({"id": a.id, "group": a.group, "index": a.index, "addr": a.addr, "end": list(a.end), "frames": frames,
+                      "names": [[n.text, n.level, n.source] for n in a.names], "facts": [list(x) for x in a.facts]})
+    blob, index = atlas.build_atlas(_pixels(game, c), tiles)
+    probes = []
+    for n in range(4):                                   # pixels the page re-checks after its own decode
+        t = index["tiles"][(len(index["tiles"]) - 1) * n // 3]
+        block = _tile(_pixels(game, c), t)
+        at = next((k for k, v in enumerate(block) if v), 0)
+        probes.append([t, at % 16, at // 16, block[at]])
+    index["probes"] = probes
+    doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
+           "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
+           "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
+    return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
+
+
+def stage_doc(i):
+    """(id, json text, thumbnail) for stage i of GAME. Each layer carries its own pictures: one grid of tile-sized ones."""
+    s = GAME.stages[i]
+    layers = []
+    for y in s.layers:
+        keys = sorted(y.images)
+        slot, across, T = {k: n for n, k in enumerate(keys)}, STAGE_IMAGES_ACROSS, y.tile
+        width, height = across * T, max(1, -(-len(keys) // across)) * T
+        px = bytearray(width * height)
+        for k, n in slot.items():
+            for r in range(T):
+                at = (n // across * T + r) * width + n % across * T
+                px[at:at + T] = y.images[k][r * T:r * T + T]
+        cells = [-1] * (y.cols * y.rows)
+        for (cx, cy), (k, flips, line) in y.cells.items():
+            cells[cy * y.cols + cx] = slot[k] << 7 | flips << 5 | line
+        layers.append({"id": y.id, "label": y.label, "tile": T, "cols": y.cols, "rows": y.rows, "cells": cells, "shown": y.shown,
+                       "x": y.x, "y": y.y, "shift": y.rows_shift, "across": across, "width": width, "height": height,
+                       "sum": sum(px), "png": base64.b64encode(png.encode_png_indexed4(width, height, bytes(px))).decode("ascii")})
+    doc = {"game": GAME.id, "id": s.id, "name": s.name, "number": s.number, "also": s.also, "notes": s.notes, "frame": s.frame,
+           "layers": layers, "palettes": [{"label": n, "lines": p} for n, p in s.palettes]}
+    thumb = None
+    if s.frame is not None:
+        rows = stages.screen(s)[::STAGE_THUMB_STEP]
+        flat = [c or THUMB_BG for r in rows for c in r[::STAGE_THUMB_STEP]]
+        thumb = atlas.data_uri(png.encode_png_rgb(len(flat) // len(rows), len(rows), bytes(v for c in flat for v in c)))
+    return s.id, json.dumps(doc, separators=(",", ":")), thumb
+
+
+def write(game, jobs):
+    global GAME
+    GAME = game
+    out = DATA / game.id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / STAGE_DIR).mkdir(exist_ok=True)
+    for old in [*out.glob("*.js"), *(out / STAGE_DIR).glob("*.js")]:
+        old.unlink()
+    roster, places = [], []
+    with ProcessPoolExecutor(jobs) as ex:
+        for c, (cid, text, thumb) in zip(game.characters, ex.map(character_doc, range(len(game.characters)))):
+            (out / (cid + ".js")).write_text("SpriteViewer.character(%s);\n" % text)
+            roster.append({"id": cid, "name": c.name, "anims": len(c.anims), "named": sum(bool(a.names) for a in c.anims),
+                           "thumb": thumb, "identified": c.note is None, "section": c.section})
+        for s, (sid, text, thumb) in zip(game.stages, ex.map(stage_doc, range(len(game.stages)))):
+            (out / STAGE_DIR / (sid + ".js")).write_text("SpriteViewer.stage(%s);\n" % text)
+            places.append({"id": sid, "name": s.name, "thumb": thumb})
+    doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "groups": [list(g) for g in game.groups],
+           "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
+    (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
+
+
+def index():
+    built = sorted(p.parent.name for p in DATA.glob("*/game.js"))
+    titles = {p.id: p.get("game.title") for p in packs()}
+    (DATA / "games.js").write_text("SpriteViewer.games(%s);\n" % json.dumps([[g, titles.get(g, g)] for g in built]))
+
+
+def sabotage(game):
+    """four deliberate faults; returns the ones the validator missed."""
+    missed = []
+    c = game.characters[0]
+    a = next(a for a in c.anims if a.frames and a.frames[0].pieces)
+    keep_end, f, keep = a.end, a.frames[0], a.frames[0].pieces
+    a.end = ("loop", len(a.frames))
+    missed += [] if verdict(game)[0] else ["a loop past the last frame"]
+    a.end = keep_end
+    f.pieces = (viewer.Piece(keep[0].tile, 1, 1, 0, 0, 0, 31),)
+    missed += [] if verdict(game)[0] else ["a palette line with no colours"]
+    f.pieces = keep
+    if game.stages:
+        y = game.stages[0].layers[0]
+        kept, y.cells = y.cells, {**y.cells, (y.cols, 0): next(iter(y.cells.values()))}
+        missed += [] if verdict(game)[0] else ["a stage tile off the map"]
+        y.cells = kept
+    flipped = copy.copy(game)
+    flipped.characters = [copy.copy(c) for c in game.characters]
+    for c in flipped.characters:
+        c.anims = [copy.copy(a) for a in c.anims]
+        for a in c.anims:
+            a.frames = [copy.copy(f) for f in a.frames]
+            for f in a.frames:
+                f.boxes = tuple(viewer.Box(b.role, b.cx, -b.cy, b.rx, b.ry) for b in f.boxes)
+    missed += [] if verdict(flipped)[0] else ["boxes drawn upside down"]
+    return missed
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--game", help="only this game")
+    ap.add_argument("--check", action="store_true"); ap.add_argument("--sabotage", action="store_true")
+    ap.add_argument("--jobs", type=int, default=4)
+    a = ap.parse_args()
+    chosen = [p for p in packs() if a.game in (None, p.id)]
+    if not chosen:
+        ap.error("no game %r with a [viewer] section" % a.game)
+    if a.sabotage and not a.check:
+        ap.error("--sabotage goes with --check")
+    failed = 0
+    for pack in chosen:
+        game = load(pack)
+        if a.sabotage:
+            missed = sabotage(game)
+            print("%s: sabotage %s" % (game.id, "all caught" if not missed else "MISSED: " + "; ".join(missed)))
+            failed += bool(missed)
+            continue
+        bad, text = verdict(game)
+        for line in bad[:10]:
+            print("  " + line)
+        print("%s: %s -- %s" % (game.id, text, "ok" if not bad else "%d PROBLEMS, not written" % len(bad)))
+        failed += bool(bad)
+        if not bad and not a.check:
+            write(game, a.jobs)
+    if not a.check and not failed:
+        index()
+        print("open %s" % (DATA.parent / "index.html"))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

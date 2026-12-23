@@ -1,0 +1,96 @@
+title: VSAV2 Huitzil's Animation Rows, Found by the Code That Loads Them — and What Oboro Shares
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED animation-records roster dead-end
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' Where Huitzil's five animation tables are in vsav2,
+that the record shape is byte-identical to VSAV's, and — from the same
+lookup on the VSAV side — exactly which tables Capcom gave Oboro of his own
+when they added him. Output of `probes/static/vsav2-anim-masters.py`
+(2026-09-19) on the images `tools/control.py` builds.
+
+!! 1. Method: the instruction, not the shape `[ROM]`
+
+The five masters are reached from code. In vsavj, `0x027EC0` is a selector
+`movea.l #0xBCF7A,a0 ; bra.s ; movea.l #0xBCE7A,a0 ; move.b (0x382,a6),d1`
+(Hurt table or main table, then index by `CHAR_ID`). The same byte pattern
+with a wildcard address hits once in vsav2:
+
+```
+vsavj selector at 0x027EC0: Hurt=000bcf7a Main=000bce7a
+vsav2 selector at 0x027114: Hurt=000d7118 Main=000d7018
+```
+
+so vsav2's family is `0x0D7018` main, `+0x80` Attacks `0x0D7098`, Hurt
+`0x0D7118`, Throw `0x0D7198`, Projectile `0x0D7218` — the same `+0x80`
+spacing as vsavj's `0xBCE7A..0xBD07A`
+(reference/phobos/docs/animation-pipeline-decoded.md "The animation index").
+Validated on VSAV first: the method returns the published `0xBCE7A`.
+
+''Dead end, recorded.'' A structural scan (32-longword tables → runs of
+16-bit self-relative offsets → 24-byte records → `0x0002` sprite lists)
+found vsavj's family and ''nothing'' in vsav2, although §3 shows the shapes
+are identical. The scan was wrong, not the ROM; the code-reference method
+needs no shape assumption and is the one to reuse.
+
+!! 2. The rows `[ROM]`
+
+|!row |!vsav2 main |!vsav2 attacks |!vsav2 hurt |!vsav2 throw |!vsav2 projectile |h
+|`0x10` ''Huitzil'' |`245872` |`24A3CE` |`247EDC` |`247E66` |`24FED6` |
+|`0x11` Pyron |`264086` | | | | |
+|`0x13` Donovan |`27F548` | | | | |
+|`0x12` Gallon (alias) |`12D852` = row 2 | | | | |
+|`0x18`, `0x19` Bishamon |`1B0608` = row 8 | | | | |
+
+Huitzil's five rows sit inside one contiguous region `0x245872..0x264086`
+(Pyron's start): ''about 125 KB'' of animation data, the whole closure the
+mirror in the room proposal has to make addressable. vsav2's second sixteen
+rows are real ids, not a repeat of the first (rows `0x10`, `0x11`, `0x13`
+differ; `0x12`, `0x14..0x19` alias).
+
+!! 3. The record shape is the same `[ROM]`
+
+```
+vsavj Demitri main @12C2FE offsets ['0x64', '0x188', '0x2ac', '0x64', '0x3d0', '0x64']; record @12C362 07000000 00134b0a 00010000 00000000 7f100000 000000ff; sprite list @134B0A header 0002 pieces 8
+vsav2 Demitri main @11DED8 offsets ['0x64', '0x188', '0x2ac', '0x64', '0x3d0', '0x64']; record @11DF3C 07000000 00126e38 00010000 00000000 7f100000 000000ff; sprite list @126E38 header 0002 pieces 8
+vsav2 Huitzil main @245872 offsets ['0x8c', '0x2d0', '0x34c', '0x8c', '0x470', '0x8c']; record @2458FE 06000000 002520e2 00010000 00000000 7a150000 000a00ff; sprite list @2520E2 header 0002 pieces 16
+```
+
+Demitri's table is offset-for-offset the same in both games and his first
+record differs only in the absolute sprite-list pointer (`134B0A` vs
+`126E38`) — the relaid-image signature from
+[[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]]
+§2, byte by byte. Huitzil's records are the same 24-byte shape (type `06`,
+16-piece sprite list). So the phobos walkers (`anim_names_from_rom.py`'s
+`anim_table_for`, the sprite-list validator accepting `{0x0002, 0x000A}`)
+read vsav2 unchanged once given the new base.
+
+!! 4. What Oboro shares, exactly `[ROM]` — the answer to the spec's first `[OPEN]`
+
+Reading vsavj's five masters at rows 8 (Bishamon), `0x18` (Oboro) and 9:
+
+```
+main        Bishamon(8)=1C4C7E  Oboro(0x18)=1C4C7E
+attacks     Bishamon(8)=1C6578  Oboro(0x18)=1CBCCA   <- his own
+hurt        Bishamon(8)=1CBDBA  Oboro(0x18)=1CBDBA
+throw       Bishamon(8)=1CBEAE  Oboro(0x18)=1CBEAE
+projectile  Bishamon(8)=1CE572  Oboro(0x18)=1CE572
+```
+
+Oboro ''shares'' Bishamon's movement, hurt, throw and projectile animations
+and has ''his own Attacks table'' (`0x1CBCCA`, inside Bishamon's region) and
+his own handler row (`Special_Attempt_Handlers` slot 24,
+reference/phobos/docs/per-character-tables.md). That is the complete recipe
+Capcom used to add a character to VSAV: alias the slot, diverge Attacks and
+the handlers, share the rest. It is also why replacing Oboro frees nothing:
+the only bytes that are his are one Attacks table and one handler block.
+
+!! 5. Next
+
+* Huitzil's handler block in vsav2 (`Special_Attempt_Handlers` analogue: find
+  `0x0BD57A`'s loader by the same code-reference method) and its extent —
+  the code side of the closure.
+* His bank word (`0x027530 + 0x20` = `0x6000`, page `0x30000` in vsav2's
+  GFX) and which tile numbers his sprite lists reference — the tile side.
+* The move-record source (`player+0x8C`'s writer) in both games.

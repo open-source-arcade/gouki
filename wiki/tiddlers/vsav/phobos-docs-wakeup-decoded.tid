@@ -1,0 +1,1820 @@
+title: phobos: Wakeup, reconstructed from the ROM — and what a live capture says
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260807172941000
+modified: 20260807172941000
+
+> ''Copied 2026-09-18 from phobos docs/wakeup-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Markers as elsewhere in this repo: `[ROM]` decoded from instructions,
+`[MEASURED]` observed live, `[OPEN]` a known unknown. Nothing here is
+inference dressed as fact; where the ROM and the capture disagree, both are
+stated.
+
+Disassembly is `r2 -a m68k -e cfg.bigendian=true` over
+.ghidra-cache/program-image-true.bin — the ''code'' view, which is the only
+correct one below `0x100000`.
+
+---
+
+!! 1. There are three nested state machines, not one `[ROM]`
+
+Wakeup is not a timer. It is `LANDED_STATE` (`player+0x007`) driving a
+dispatch, nested inside `MOVE_SUBSTATE` (`player+0x140`), with the sub-state
+handler containing //another// `LANDED_STATE` dispatch of its own.
+
+|dispatch |at |table |entries |reached from |h
+|A |`0x024A22` |`0x024A2E` |4 (states 0,2,4,6) |''`MOVE_SUBSTATE` 2 — the BLOCK handler'' |
+|B |`0x024B24` |`0x024B30` |8 (states 0..14) |''`MOVE_SUBSTATE` 4 — the KNOCKDOWN handler'' |
+|C |`0x025D4C` |`0x025D58` |4 (states 0,2,4,6) |inside `MOVE_SUBSTATE` handler 48 |
+
+All three are the same shape — `move.b 0x7(a6),d0 / move.w tbl(pc,d0.w),d1 /
+jmp tbl(pc,d1.w)` — indexing by the ''raw byte'', so the byte is 2× the case
+index.
+
+''Table lengths were read, not assumed.'' The "min offset / 2" rule gives an
+//odd// (unreachable) target for both A and B if applied naively across every
+word. Taking only the coherent ascending prefix, A is 4 entries and B is 8 —
+and in both cases the first handler begins exactly where the table ends,
+which is the check that confirms it.
+
+!! 2. `0x024996` "Wake-Up Status" — what actually sets the wakeup sub-state `[ROM]`
+
+```
+024996  move.l #$02020200,$4(A6)   ACTION_STATE: +4=02 +5=02 +6=02 +7=00
+02499E  eori.b #1,$5D(A6)
+0249A4  move.b #$FF,$38(A6)        AIR_STATE = 0xFF   (airborne)
+0249AA  clr.b  $190(A6)            DARK_FORCE_ON_CRAB
+0249AE  move.b #3,$54(A6)          GET_HIT_TYPE = 3
+0249B4  move.b #0,$5A(A6)
+0249BA  move.b #$30,$140(A6)       MOVE_SUBSTATE = 48   <-- the wakeup sub-state
+0249C0  move.b #1,$117(A6)         THROW_TECH_FAILED = 1
+0249C6  clr.b  $11B(A6)
+0249CA  clr.b  $145(A6)
+0249CE  movea.w $32(A6),A4         opponent
+0249D2  move.l $10(A4),D0          opponent X
+0249D6  sub.l  $10(A6),D0          minus my X
+0249DA  asr.l  #5,D0               /32
+0249DC  move.l D0,$40(A6)          X_VELOCITY  = dx/32
+0249E0  asr.l  #7,D0
+0249E2  neg.l  D0
+0249E4  move.l D0,$48(A6)          X_ACCELERATION = -(dx/4096)
+0249E8  move.l #$00050000,$44(A6)  Y_VELOCITY = 327680 = 5.00 px/tick up
+0249F0  move.l #$FFFFB000,$4C(A6)  Y_ACCELERATION = -20480 = -0.3125
+```
+
+''This settles a standing `[OPEN]`.'' `reference/phobos/docs/handoff-scenario-pipeline.md` §5.3
+recorded: //"`+0x140 == 48`: one writer (`0x0249BA`, unlabelled), never
+observed, despite an earlier note calling it the wakeup batch."// That writer
+is inside the routine Ghidra labels ''"Wake-Up Status"''. The earlier note was
+right and the handoff's doubt was misplaced — 48 //is// the wakeup sub-state.
+`[ROM]`
+
+Note what this routine does beyond setting the state: it ''launches'' the
+player (`AIR_STATE = 0xFF`, a 5 px/tick rise under 0.3125 gravity) with an X
+velocity proportional to the distance to the opponent. The velocity fields are
+the same four the jump table at `0x0BDB7A` writes — see
+`reference/phobos/docs/character-move-data.md`.
+
+!! 3. Machine A, phase by phase `[ROM]`
+
+```
+state 0   0x024A36   addq.b #2,$7(A6)        -> state 2, falls through
+state 2   0x024A3A   bsr.w  $27DE4           the gate (below)
+                     beq -> not done
+                     addq.b #2,$7(A6)        -> state 4
+                     $5D(A6) ^1 &1 -> $B(A6) FACING flips to the opponent
+                     bra -> state 4 handler
+state 4   0x024ADA   move.l #$02020400,$4(A6)  +6=04, +7=00 (LANDED_STATE resets)
+                     clr $117 $118 $18E $184 $170 $1AB
+                     rts                     the getup completes
+state 6   0x024AFC   subq.b #1,$26(A6)       a COUNTDOWN
+                     bne -> rts              still counting
+                     <the same clears as state 4>
+```
+
+Two durations, and they are of different kinds:
+
+* ''State 2 is data-driven, not fixed.'' `0x027DE4` is the pushback curve: index `+0x164` into a per-received-strength table selected through `0x0285DE` by `+0x59`, one signed byte added to X each tick, terminated by a ''negative sentinel'' (`0x027E04`'s `BMI`). Its length is whatever that strength's curve is. `vsav.curvelen(strength)` reads the same table. The wiki already documents this routine under `+0x164`; what is new here is that ''`LANDED_STATE 2` is the phase that waits on it''.
+* ''State 6 is a countdown on `+0x26`.'' That byte is named `CHARSELECT_TIMER` in `memory-map.lua`, which is a //character-select// reading. In match it is the down-time counter for this phase. Phase-dependent meaning, exactly like `char_id 0x0B`.
+
+!! 4. What a live capture actually shows `[MEASURED]`
+
+`reference/phobos/scripts/probes/wakeup/investigate_wakeup_frames.lua`, Demitri 2HK sweeping Morrigan, 150
+ticks after a measured 47-tick approach. ''The probe validates the instrument
+before reporting any duration'' — the defender must leave neutral,
+`MOVE_SUBSTATE` must move, and `LANDED_STATE` must take more than one value —
+because a capture of a scenario that did not happen produces a confident table
+of zeros. All four validations passed.
+
+```
+MOVE_SUBSTATE path : 0(11t) -> 4(73t) -> 10(27t) -> 0(39t)
+LANDED_STATE  path : 2(10t) 0(1t) 2(10t) 0(1t) 2(34t) 4(7t) 6(11t) 8(10t)
+                     0(1t) 2(25t) 0(3t) 2(37t)
+```
+
+Three things the capture says that the ROM reading did not predict:
+
+''`LANDED_STATE` reaches 8, so machine A is not the live one.'' `[RESOLVED]`
+Neither machine is selected by a hidden flag: they are the BODIES of two
+different `MOVE_SUBSTATE` handlers, resolved through the `0x0247FE` table.
+`MOVE_SUBSTATE 2` (block) dispatches to `0x024A22`; `MOVE_SUBSTATE 4`
+(knockdown) dispatches to `0x024B24`. So machine A is the ''block-recovery''
+machine — which is why its state 2 runs a pushback curve — and everything
+below about it describes blockstun, not wakeup. See §8 for the knockdown.
+
+''`MOVE_SUBSTATE 48 was NOT reached** — and §7 now explains why from the ROM.** A sweep knockdown goes
+`0 → 4 → 10 → 0` and never enters the wakeup sub-state. So `0x024996` is
+reached by some *other* knockdown class — its `GET_HIT_TYPE = 3` and its
+launch velocity suggest a specific one, and the `0x024F0A` annotation
+("Reversal State for Wake-Up, Zabel, Anakaris, Aulbath, Sasquatch, DF Bell,
+Jedah") plus nine per-character equivalents suggest reversal-capable wakeups
+are a distinct path. `[OPEN]` which move class enters 48. It remains
+''never observed'', now with a known writer and known contents.
+
+''The pushback index `+0x164` stayed 0 for the whole window'', while received
+strength `+0x59` read 2 and `vsav.curvelen(2)` reports 20. So `LANDED_STATE
+2`'s 116 ticks here are //not// the pushback curve running. `[OPEN]` — either
+this knockdown class does not use the curve, or the curve runs in a window
+this capture did not isolate. `LANDED_STATE 2` also appears ''before'' the
+knockdown, so the field is not knockdown-exclusive and its segments must be
+correlated against `MOVE_SUBSTATE` before any of them is called "wakeup".
+
+!! 5. What is established, and what is not
+
+''Established `[ROM]`:'' the three dispatches and their table extents; that 48
+is the wakeup sub-state and `0x024996` writes it; the full field-write list of
+that routine including the launch kinematics; that machine A state 2 gates on
+the pushback curve and state 6 on a `+0x26` countdown; that state 4 is the
+getup completion and flips facing toward the opponent.
+
+''Established `[MEASURED]`:'' the instrument can observe a knockdown; a sweep
+produces `0 → 4 → 10 → 0` and reaches `LANDED_STATE` 8; sub-state 48 is not on
+that path.
+
+''Not established `[OPEN]`:'' which dispatch (A or B) serves which context;
+what enters sub-state 48; whether the pushback curve participates in a sweep
+knockdown at all; the per-character wakeup durations; and whether the nine
+per-character "Reversal State for Wake-Up" sites imply per-character wakeup
+frame counts. ''No wakeup frame count is asserted here for any character'',
+because the capture that would support one has not isolated the phase yet.
+
+!! 6. Next, concretely
+
+# Correlate `LANDED_STATE` segments against `MOVE_SUBSTATE` so "the wakeup window" is defined by the knockdown rather than by the whole capture.
+# Find machine B's caller (`0x024B24`) — that is what the live path uses.
+# Find what enters sub-state 48: hook `0x024996` and see which scenario reaches it. A throw is the first thing to try, since `0x026E30` is annotated "Get Thrown = Knockdown State".
+# Only then sweep per character, using `savestate.library_load`.
+
+
+---
+
+!! 7. What enters sub-state 48: nothing does `[ROM]` + `[MEASURED]`
+
+Traced rather than guessed, and the answer is that the state is ''unreachable
+in normal play''.
+
+''One reference reaches `0x024996`.'' A whole-image scan for absolute
+`JSR`/`JMP`, 16-bit and 8-bit relative branches found exactly one:
+
+```
+02495E  tst.b  $17A(A6)
+024962  bne.w  $24996        <- the only way in
+```
+
+So entry is gated on a single byte, `player+0x17A`, being non-zero. That field
+is ''not in `memory-map.lua`, not in the wiki, and carries no annotation.''
+
+''Nothing sets it.'' Everything that touches `+0x17A` anywhere in
+`0x000000..0x100000`:
+
+|site |instruction |what it is |h
+|`0x02495E` |`tst.b $17A(A6)` |the gate above |
+|`0x041AF6` |`tst.b $17A(A4)` |a read of the ''opponent's'' copy |
+|`0x026E4C` |`move.b D0,$17A(A6)` |inside a bulk clear — see below |
+
+The only store sits in a run of ''14+ consecutive `move.b D0,<offset>(A6)`''
+into unrelated fields (`+0x39, +0xA0, +0x144, +0x145, +0x117, +0x115, +0x11B,
++0xB3, +0x11F, +0x180, +0x173, +0x17A, +0x11E, +0x14E, +0x158, +0x1AB, +0x170,
++0x184`). That is a reset, not a meaning — the same pattern this project already
+retracted a conclusion over at `0x026E88`, which is inside this same run.
+
+Checked and excluded, so the negative is not an artefact of one search shape:
+
+* no word/long write covers the byte (the only `disp 0x0179` hits are `move.w D7,$179(A7)` — the ''stack'' pointer, not a player struct);
+* no absolute-long write to `0xFF857A` (P1) or `0xFF897A` (P2) exists — 0 hits each.
+
+''Live, with a control that proves the instrument.''
+`reference/phobos/scripts/probes/wakeup/investigate_wakeup_entry.lua` hooks `0x024996` and drives five
+knockdown candidates — throw with HP, throw with HK, sweep, standing HP,
+repeated crouching HK. ''0 firings.'' A second hook on the sub-state dispatch
+`0x0247FA` fired ''157'' times in the same run, so "the hook never fired" and
+"hooks do not work here" are distinguishable, and this is the former.
+
+Note that a rollout cannot be used for this: `spec.rollout` steps with
+`SPEC_RESIM` and every Lua hook is gated on `!SpecIsResim()`, so hooks are
+silent inside one. This probe drives input live.
+
+''Conclusion.'' `MOVE_SUBSTATE 48` is dead code as far as the disassembly and
+this rig can show: its gate byte is never written non-zero, and the routine is
+never entered. The handoff's "never observed" was correct, and the reason is
+structural rather than a matter of not having tried the right move.
+
+`[OPEN]` The residual gap, stated rather than glossed: a write through an
+indexed or register-indirect mode with a runtime-computed pointer would be
+invisible to both scans. `+0x17A` being absent from every naming source is
+consistent with a vestigial field, but that is not proof.
+
+
+---
+
+!! 8. The knockdown machine, and why its timeline is computable `[ROM]`
+
+`MOVE_SUBSTATE 4` dispatches to `0x024B24`, an 8-entry `LANDED_STATE` machine.
+This is the one a sweep drives.
+
+```
+state 0  0x024B40  AIR_STATE = 0xFF ; bsr 0x28386 (d0=0)   <- LAUNCH
+                   if red health < 0: jsr 0x3C7A           (KO path)
+                   -> state 2, falls through
+state 2  0x024B60  bsr 0x273E2                              <- integrate + ground test
+                   carry clear -> Animate_Frame, still airborne
+                   on landing: AIR_STATE = 0 ; Y <- +0x3A (snap to floor)
+                     +0x117 != 0  -> jsr 0x394A ; anim = HIT_TYPE_ANIM[+0x54]+1
+                                     -> 0x27EC0        *stays down*
+                     +0x117 == 0  -> +0x11B != 0 -> LANDED_STATE = 12
+                                     +0x11B == 0 -> ACTION_STATE = 0x02020400
+                                                    +0x174 = 5 ; clr +0x18E
+                                                    jmp 0x393C      <- ACTIONABLE
+state 4  0x024C06  +0x21 negative -> AIR_STATE = 0xFF ; bsr 0x28386 (d0=1)
+                   -> state 6                                <- BOUNCE
+                   else jsr 0x2986A -> Animate_Frame
+state 6  0x024C2A  bsr 0x273E2 again, then cmpi #0x3B,+0x54 ...   [OPEN]
+```
+
+!!! `0x273E2` is a Euler integrator, not a timer
+
+```
++0x40 += +0x48        X velocity += X acceleration
++0x10 += +0x40        X position += X velocity
++0x44 += +0x4C        Y velocity += Y acceleration
++0x14 += +0x44        Y position += Y velocity
+tst.w +0x44           still rising? -> return, carry clear
+cmp.w +0x3A, +0x14    floor compare
+                      carry SET  <=> Y position < floor <=> LANDED
+```
+
+Callers branch `bcc -> Animate_Frame`, i.e. carry clear means keep falling.
+`+0x3A` is the floor reference, and state 2 snaps `+0x14` to it on landing.
+`0x027412` is the same integrator again for the opponent through `a4`.
+
+''So airborne duration is arithmetic, not a constant.'' Given the launch
+velocity and acceleration it is a closed simulation: how many ticks until
+`Y` crosses the floor.
+
+!!! `0x28386` loads the launch kinematics, and it is the jump table's twin
+
+```
+d1 = +0x5A                  knockdown TYPE
+a0 = 0x028756 + d1*2        table 1, per knockdown type
+d0 = a0[d0]                 d0 = 0 on launch, 1 on bounce
+a0 = 0x0287A0 + (d0 << 4)   table 2, 16-byte kinematics records
++0x40 = (a0)+  X velocity      negated when +0x5D says facing left
++0x48 = (a0)+  X acceleration  negated likewise
++0x44 = (a0)+  Y velocity
++0x4C = (a0)   Y acceleration
+```
+
+Same 16-byte record, same field order, same X-only mirroring and the same
+interleaved store as `Jump_StartUp`'s table at `0x0BDB7A` (see
+`character-move-data.md`). The engine has one kinematics-record format and
+two tables that use it.
+
+!!! The timeline, assembled
+
+```
+actionable = 1 tick                       state 0
+           + T_air(launch record)         integrate until Y < floor
+           + [ +0x117 != 0 : animation HIT_TYPE_ANIM[+0x54]+1 ]
+           + n x ( bounce record -> T_air )
+           + the write at 0x024BDE
+```
+
+`0x024BDE` is the single site that writes `ACTION_STATE = 0x02020400`, which
+puts `+0x007` back to 0. ''That is the actionable moment'', and it is one
+address — hook it and there is no inference involved.
+
+''Why "knockdowns are per-character, phasing roughly identical" is what the
+ROM says.'' The eight states are one shared code path for the whole cast. The
+variation is entirely data: which record `+0x5A` selects, and which animation
+`HIT_TYPE_ANIM[+0x54]` resolves through the per-character animation table.
+
+!!! Not established
+
+`[VERIFIED 2026-08-01]` ~~The contents of `0x028756` and `0x0287A0` have not
+been read.~~ Both are read, and the chain ''predicts a real interaction
+exactly'' — see §9. `[OPEN]` States 6-14 beyond the first
+instructions. `[OPEN]` What sets `+0x5A` (knockdown type) and `+0x11B`.
+`[OPEN]` Whether "no tech" means `+0x117` non-zero at the landing test; the
+wiki names it "Throw-Tech Failed Indicator" and the pursuit gate requires it
+non-zero, which is consistent, but it has not been observed on a sweep.
+
+
+---
+
+!! 9. The tables, and a prediction that held `[ROM]` + `[VERIFIED]`
+
+Both tables are below `0x100000` and must be read in the ''data'' view. The
+code view there yields record indices up to 251 and velocities in the
+billions; the data view yields contiguous indices 0..49 and clean kinematics
+in the same magnitude family as the jump table. That is the disambiguation,
+and it is not a matter of taste.
+
+* `0x028756` — 37 knockdown types, 2 bytes each: `{launch record, bounce record}`
+* `0x0287A0` — 50 records, 16 bytes each: `{X vel, X accel, Y vel, Y accel}`
+
+Record 1 (Y vel 2.06 px, 11 ticks) is the shared bounce for 25 of the 37
+types. Five records (15, 18, 22, 34, 37) carry a NEGATIVE Y velocity and land
+in one tick — downward spikes rather than launches.
+
+!!! Demitri 2HK on Morrigan, predicted from ROM before measuring
+
+`reference/phobos/scripts/probes/wakeup/verify_knockdown_prediction.lua`. The prediction table is generated
+out of the ROM and is not fitted to the observation.
+
+```
+knockdown type +0x5A      = 0
+  launch record 0   Y vel 524288 (8.00 px)  Y acc -30720 (-0.469 px)  -> 34 ticks
+  bounce record 1   Y vel 135168 (2.06 px)  Y acc -24576 (-0.375 px)  -> 11 ticks
+  TOTAL                                                                  45 ticks
+
+measured airborne window                                                 45 ticks
+delta                                                                     0
+```
+
+''The first version of this check FAILED, and the failure is what found the
+bounce.'' It predicted the launch arc only: 34 against a measured 45. The
+residual was 11 — exactly the bounce record. `AIR_STATE` spans both arcs
+because knockdown-machine state 4 relaunches through `0x28386` with `d0 = 1`
+before it settles, which was already decoded in §8 and simply not modelled.
+
+The probe now asserts BOTH that the total matches AND that the launch alone
+does //not//, so a future change that quietly drops the bounce fails instead of
+passing for the wrong reason.
+
+!!! Still open for a full actionable prediction
+
+The airborne term is solved. What remains between this and "Morrigan is
+actionable at tick N": the animation length on the no-tech branch
+(`HIT_TYPE_ANIM[+0x54]+1`, taken when `+0x117` is non-zero), whether more than
+one bounce can occur, and knockdown-machine states 6-14. `0x024BDE` is the
+single site that returns `+0x007` to 0, so it is the anchor to measure the
+whole span against.
+
+
+---
+
+!! 10. The no-tech animation: identified, and it does NOT set the duration `[VERIFIED]`
+
+`reference/phobos/scripts/probes/wakeup/verify_knockdown_animation.lua`, Demitri 2HK on Morrigan.
+
+''The branch is confirmed live.'' At the landing tick `+0x117` reads ''1'', so
+the no-tech path at `0x024BBE` is the one that runs — the scenario's premise,
+measured rather than assumed.
+
+''The resolution chain is exact:''
+
+```
++0x54 = 73  ->  HIT_TYPE_ANIM[73] = 9   (table 0x028D00)
+            ->  +1 = anim id 10
+            ->  hurt table 0x17AEA2      (0x0BCF7A[5*4], Morrigan)
+            ->  block 0x17BFF8
+live +0x1C at the landing tick           = 0x17BFF8      exact
+```
+
+''But the animation does not govern how long the branch lasts.'' The block is
+2 frames / 6 ticks and the pointer stayed inside it for ''18'' ticks —
+`18 / 6 = 3.00` cycles exactly, against `3.60` for the excluding-terminator
+sum. Two consequences:
+
+* Frame flag `0x40` is a ''loop-back'', not an end-of-animation marker.
+* The ''terminator frame's duration counts'' (6, not 5) — the whole-cycle division settles a question that reasoning about `Animate_Frame` could not.
+
+So the no-tech animation cycles while the state machine waits on something
+else. `[OPEN]` what ends it — states 6-14, or a timer. The probe asserts the
+whole-cycle relationship rather than a length, so a future change that makes
+the animation authoritative will fail here instead of passing quietly.
+
+''Where this leaves the Demitri-sweeps-Morrigan timeline:'' airborne is solved
+and verified to the tick (45 = 34 launch + 11 bounce, §9). The grounded phase
+is not: the animation is a 6-tick loop and something else decides when it
+stops. `0x024BDE` is still the single site that returns `+0x007` to 0.
+
+---
+
+!! 11. The tech roll, and the grounded phase that §10 left open `[ROM]` + `[VERIFIED]`
+
+§10 ended with "the animation is a 6-tick loop and something else decides when
+it stops". The something else is a ''third machine'', and it is also where the
+roll lives. Listing: `reference/phobos/docs/dasm/roll.asm`. Probe:
+`reference/phobos/scripts/probes/wakeup/verify_roll_timeline.lua` (23 checks, 3 rollouts).
+
+!!! The chain is three machines, not one
+
+```
+MOVE_SUBSTATE 4   knockdown       0x024B24   8 phases on LANDED_STATE
+MOVE_SUBSTATE 10  downed/getup    0x024E5C   dispatches PER CHARACTER
+<character>       roll handler    0x039112   Morrigan, 4 phases
+```
+
+Two handoffs are easy to miss, and both are silent:
+
+* ''`0x027D52` is the handoff'', not an "air hit" (its Ghidra label). It sets `MOVE_SUBSTATE = 10` and `ACTION_STATE = 0x02020200`.
+* That `move.l` writes ''four bytes, and the last one is `LANDED_STATE`''. So the next machine enters at phase 0, not at the 8 the knockdown machine left. Nothing explicitly resets it. Reading Morrigan's dispatch table without knowing this makes index 8 look live, and it points into another character's code.
+
+!!! Where the durations come from `[ROM]`
+
+`GroundRollCheck` (`0x027D1A`) is ''the load site for `+0x26`'' — the counter
+§8 recorded as "I never found the load site". It runs when the defender lands
+from the bounce (knockdown state 6, `0x024C52`) and picks one of three tables
+by `GET_HIT_TYPE`:
+
+|selector |table |for hit type 73 |h
+|`ROLL_DIRECTION == 0` and `+0x1A8 == 0` |`0x028BE0` |''10'' |
+|rolling, `+0x1A8 == 0` |`0x028C40` |''9'' |
+|`+0x1A8 != 0` |`0x028CA0` |''9'' |
+
+All three are near-uniform — 10/9/9 everywhere except index 3. ''The down-time
+is not where rolling costs you time.''
+
+!!! Morrigan's roll handler, and what each branch costs `[ROM]`
+
+`Roll_Handlers` at `0x0BD47A` is a per-character pointer array (`CHAR_ID*4`,
+pattern-2, DATA view) — 32 entries, but only ''11 distinct handlers''; six
+characters share a default at `0x024EA4`, and ids `0x10`-`0x1B` alias to their
+base character. Morrigan (5) → `0x039112`, itself a dispatch on `LANDED_STATE`:
+
+```
+phase 0  ROLL_DIRECTION == 0 -> anim 0x44, phase 2          (no roll, 25 ticks)
+         ROLL_DIRECTION  > 0 -> anim 0x45, phase 4, Xvel -6.00   (toward)
+         ROLL_DIRECTION  < 0 -> anim 0x47, phase 4, Xvel +6.00   (away)
+phase 4  waits on +0x23, then +0x26 = 0x18 (24), FACING applied to Xvel here
+phase 6  slides 24 ticks, then anim 0x46 (20 ticks), phase 2
+phase 2  animation ends -> ACTION_STATE = 0x02020400, REVERSAL(+0x174) = 5
+```
+
+!!! Measured, Demitri 2HK on Morrigan, three runs from one savestate
+
+Run A gives P2 no input at all; B and C are byte-identical except P2 mashes a
+direction plus a button. ''Landing → `0x02020400`:''
+
+|run |roll |down-time |slide |recovery anim |total |h
+|A |none |''10'' |— |`0x44`, 25 |''36'' |
+|B |away (`0xFF`, anim `0x47`) |''9'' |24 |`0x46`, 20 |''55'' |
+|C |toward (`0x01`, anim `0x45`) |''9'' |24 |`0x46`, 20 |''56'' |
+
+Every ROM constant reproduced exactly in the clean run: down-time 10 vs 9,
+slide 24, `0x44` = 25 ticks, `0x46` = 20 ticks.
+
+''Rolling costs ~19-20 ticks'', which is the wiki's "you are on the ground
+longer" as a number. And it is //not// the down-time (which rolling shortens by
+1) — it is the 24-tick slide plus the 20-tick recovery replacing a 25-tick
+getup.
+
+''Away and toward take the SAME time.'' The 55/56 split is sampling noise, not
+game behaviour: the ROM branches differ only in animation id and the sign of X
+velocity, and the same rollout that read 56 also read the slide as 24 where
+the other read 23. The probe asserts `|delta| <= 1` for exactly this reason,
+so a real asymmetry would still fail it.
+
+!!! Two things the instrument got wrong first, both fixed `[MEASURED]`
+
+* ''`+0x26`'s first sampled value is not its loaded value'' — run A read 9 for a table value of 10. The countdown's //length// (landing → `MOVE_SUBSTATE 10`) is exact: 10/9/9. Assert on the span, never the first sample.
+* ''The slide detector looked for the literal `0x18` and never found it'', for the same reason. Detect the reload as the value jumping //up//.
+
+Neither produced a wrong pass — both reported "not seen". That is the only
+reason they were caught.
+
+!!! `[OPEN]`
+
+* ''What "actionable" means is still not settled by name.'' `memory-map.lua` calls `0x02020400` "hit" and `0x02020200` "waking"; the ROM writes `0x02020200` on the way //in// to the downed state and `0x02020400` at the //end// of getup beside a reversal timer. The behavioural evidence favours the ROM reading: in runs B and C, Morrigan — who is mashing — actually acts (`+0x006` → `0x0A`) 2-3 ticks after `0x02020400` and never before it. Status 1 (`+0x004`) stays `0x02` throughout all three runs and never returns to `0x00`, so it is ''not'' a usable back-to-neutral signal, which is what the probe originally assumed.
+* `+0x23`, the phase-4 gate. Goes non-zero on the first animation frame, so the roll animation runs //through// the slide. Where it is written is not decoded.
+* `+0x1A8`, which picks between the two roll down-time tables. Set by `Set_Player_Roll_Data` from facing vs roll direction; both tables read 9 for hit type 73, so this run cannot distinguish them.
+* The other 10 characters' roll handlers, and the shared default at `0x024EA4`.
+* `GET_HIT_TYPE 0x3B`, special-cased at `0x024C36` into a `LANDED_STATE = 0x0E` path with `+0x26 = 0x28`.
+
+!!! A rule in CLAUDE.md needs a qualifier `[MEASURED]`
+
+"Tables below `0x100000` are the DATA view" is right for tables reached through
+an address register and ''wrong for a table read PC-relative'' — the 68000
+issues PC-relative reads in //program// space, so they see decrypted bytes. Both
+conventions appear in this one routine:
+
+```
+0x0298D8  move.b 0x298f6(pc,d0.w),0xa(a6)   -> CODE view: 01 x12, FF x4
+0x027D2C  lea 0x28ca0(pc),a0                -> DATA view: 6..10, tick counts
+0x027D4A  move.b (a0,d0.w),0x26(a6)            (the lea is program space; the
+                                                READ is through A0)
+```
+
+Both were settled by reading both views and taking the one whose values fell in
+the field's own domain. The discriminator is mechanical: ''is the indexed read
+itself PC-relative, or through an address register?'' This is consistent with
+§9's verified result — `0x028756`/`0x0287A0` are read through A0 and are DATA.
+
+---
+
+!! 12. The airborne "delta 0" was a FALSE CONFIRMATION `[MEASURED]` — corrects §9
+
+§9 reports the airborne phase as verified: launch 34 + bounce 11 = 45 against a
+measured 45, delta 0. ''The decomposition is wrong, and the total is wrong.''
+Found by the per-tick recorder (`reference/phobos/scripts/probes/wakeup/record_wakeup.lua`), which is the
+first instrument here able to separate the two arcs.
+
+Recorded, `kd_type` 0, the same Demitri 2HK on Morrigan:
+
+```
+air run 1   tick 144..188   45 ticks     ROM integration predicts 34
+   (7 ticks of ground contact, MOVE_SUBSTATE 4 with AIR_STATE clear)
+air run 2   tick 196..206   11 ticks     ROM integration predicts 11   OK
+```
+
+So the ''bounce is right and the launch is not'', and the real airborne total
+is 45 + 11 = ''56'', not 45.
+
+''Why §9 passed anyway, which is the part worth remembering.'' That probe found
+the airborne window by watching `AIR_STATE` go non-zero and then back to zero —
+which ends at the FIRST landing. It therefore measured the launch arc alone, 45
+ticks. The prediction it was compared against was `34 + 11`, which sums to 45.
+A wrong decomposition matched a right-looking total, and the check reported
+delta 0.
+
+Every guard §9 had was satisfied: the table was generated not transcribed, the
+prediction was computed before the measurement, and the probe even asserted
+that the launch alone (34) did //not// explain the window — which was true, and
+which made the coincidence look like corroboration.
+
+''What actually defeated it was sampling on the tick clock and drawing every
+tick.'' The two arcs and the 7-tick ground contact between them are plainly
+visible on the strip; no aggregate measure separates them.
+
+`[OPEN]` why the launch integrates to 34 rather than 45. The bounce record
+integrating correctly says the integrator model and the record layout are both
+right, so the likely candidates are the launch record index (`0x028756[type*2]`)
+or a velocity the knockdown handler overwrites after `0x28386` loads it.
+Not guessed at here.
+
+''The model no longer claims a figure for the airborne lane'' — it draws the
+lane and leaves the length `nil` (`wakeup-model.lua`, rule 2). The 36/55
+actionable claims are unaffected: they are anchored on the down-timer, which
+was measured directly.
+
+---
+
+!! 13. There are TWO roll implementations, not one `[ROM]` + `[MEASURED]`
+
+§11 decoded Morrigan's handler and warned that the other ten were unread. They
+are not merely unread — ''one of them rolls by a different mechanism'', and
+assuming otherwise would have published a constant that appears nowhere in it.
+
+`Roll_Handlers` (`0x0BD47A`) holds 11 distinct handlers for 16 base characters.
+All share the shape: a jump table on `LANDED_STATE` with four phases. They do
+not share the slide.
+
+|kind |handler(s) |how the slide ends |slide |h
+|`timer` |`0x039112` (Morrigan), `0x04DB5A` |`+0x26` counted down from `0x18` |''24'', fixed |
+|`animation` |`0x024EA4`, six ids |`ANIM_NEW_FLAG` goes negative |the animation's length |
+
+The animation kind's phase 4 arms ''nothing''; its phase 6 does
+`X_POS += X_VELOCITY` each tick and exits when the animation ends. Listing and
+line-by-line annotation in `reference/phobos/docs/dasm/roll.asm`.
+
+''Measured'' (`reference/phobos/scripts/probes/wakeup/record_animation_roll.lua`, 190/190 ticks): Zabel (char_id 4,
+the shared handler) slides ''20'' ticks against Morrigan's ''24''. Slide length
+is per-character. No single constant covers the cast.
+
+Of the six ids on the shared handler — 4, 6, 9, 10, 11, 15 — ''id 11 is Random
+Select'', a select-screen slot rather than a fighter (the phase-dependent-byte
+trap). So it serves five real characters: Zabel, Anakaris, Aulbath, Sasquatch,
+Jedah.
+
+!!! How this was nearly published wrong, twice
+
+''First'', a byte-walking extractor mis-parsed and drifted, finding one of
+Morrigan's three phase-0 animation ids instead of three — while emitting a
+complete, plausible table for all eleven handlers. Rebuilt on
+`reference/phobos/tools/m68k_english.py`'s decoded instruction stream.
+
+''Second'', that rebuilt extractor reported `phase 4 arms 0 timers` for six
+handlers. The tempting reading is "parser gap, fill in 24". The correct reading
+is that there is no timer, because the mechanism differs. The extractor is
+''gated on reproducing Morrigan's hand-decoded values before it may speak for
+anyone else'', and reports a reason instead of a default — which is the only
+reason the difference surfaced rather than being averaged away.
+
+!!! `[OPEN]`
+
+* ''Is the animation-driven slide one cycle or several?'' Flag `0x40` is a loop-back, not an end marker, and Morrigan's no-tech pose ran three cycles of a 6-tick block (§10). Zabel's animation pointer at slide start was `0x16E37A`; summing that block against the measured 20 settles it with no emulator run. Until then no slide length is published for those five.
+* ''Nine handlers remain undecoded'': four report `phase 4 arms 0 timers and phase 6 does not integrate` — probably a THIRD kind — and four have dispatch tables yielding fewer than four in-range targets.
+
+---
+
+!! 14. The animation-driven slide: the block summed, and the flag that ends it
+
+`[ROM]`+`[MEASURED]`, 2026-08-02. Answers §13's open item for Zabel, and
+replaces its framing — the question was "is 20 one cycle or several", and the
+mechanism turns out not to be a cycle count at all.
+
+!!! Two frame-flag terminators, with different arithmetic
+
+Frame records are `0x18` bytes, `{duration, flags}`. Both terminators verified
+against blocks whose length was known from another direction:
+
+|flag |meaning |its own duration |h
+|`0x40` |loop back to the block's start |''counts'' |
+|`0x80` |stop — the sign bit of the flag byte |''does not count'' |
+
+`0x80` is the mechanism the animation-driven handler branches on: phase 6
+slides while `ANIM_NEW_FLAG` is ''non-negative'', and `0x80` is that byte's sign
+bit. The frame carrying it is never spent sliding, which is why its duration is
+excluded.
+
+Zabel's roll block `0x16E37A` is `4/00 4/00 4/00 4/00 4/00 4/80` — five frames
+of 4 before the stop flag. ''20 ticks, exactly the measured slide.'' The block's
+full extent is 24 (six frames); the slide is 20 because it ends //at// the `0x80`
+frame rather than after a complete pass.
+
+Cross-check that makes this more than arithmetic: `anim_block(Zabel, 0x47)`
+resolves to `0x16E37A`, which ''is'' the pointer observed live at slide start.
+ROM-derived and measured agree on the address as well as the count.
+
+This also fixed a latent bug in `reference/phobos/tools/wakeup_tables_from_rom.py`: `anim_length`
+only terminated on `0x40`, so a block ending in `0x80` fell out of the loop and
+returned the sum of 24 frames of whatever followed it — ''348'' for Zabel, a
+clean plausible number for a question with no answer. It now returns `None`
+when neither terminator appears. The committed table is unchanged (`--check`
+passes), so no previously published value depended on the bug.
+
+!!! The other four are NOT settled, and the numbers say why `[OPEN]`
+
+Zabel's block has a single segment, so "one cycle" and "run to the `0x80`" are
+the //same number// for him. He cannot discriminate the two hypotheses. Every
+other character on this handler has `0x40` loop-backs before the `0x80`:
+
+|character |block |H1: first segment |H2: run to `0x80` |h
+|Zabel |`0x16E37A` |''20'' |''20'' ← the only anchor |
+|Anakaris |`0x18D762` |24 |71 |
+|Aulbath |`0x1DDFA8` |24 |90 |
+|Sasquatch |`0x1F2D32` |24 |44 |
+|Jedah |`0x24B1F0` |24 |27 |
+
+H1 returning a uniform ''24'' — precisely the literal Morrigan's timer-driven
+handler hardcodes — is a coherent story: two implementations, one intent, with
+Zabel the outlier at 20. H2's 27–90 spread is implausible for a roll. That is
+''circumstantial and unmeasured'', and this repo has published a plausible
+uniform table before and been wrong.
+
+''The discriminating run: Aulbath.'' 24 vs 90 cannot be confused with sampling
+noise, and he carries no known special case. Jedah is the //worst// choice
+despite being closest to hand — 24 vs 27 is three ticks, inside the range a
+frame-boundary artefact already produces. `reference/phobos/scripts/probes/wakeup/record_animation_roll.lua`
+does exactly this run; only its savestate and expected `char_id` need changing.
+
+''Anakaris is a poor representative'' and should not be the test: he has a
+unique anti-pursuit wakeup move, and his block is three `0x40`-terminated
+segments rather than one — consistent with a sequence rather than a roll. If
+any character on this handler turns out not to follow the shared rule, expect it
+to be him.
+
+Until a discriminating capture exists, the model publishes a slide length for
+''Zabel only''.
+
+---
+
+!! 15. The slide, measured for the whole cast
+
+`[MEASURED]` 2026-08-02, `reference/phobos/scripts/probes/wakeup/record_animation_roll.lua`,
+one capture per character, 190/190 ticks each.
+
+!!! §14's open question is settled: the slide is ONE CYCLE
+
+Aulbath measured ''24''. H1 (first terminator) predicted 24; H2 (run to the
+`0x80`) predicted 90. Not confusable.
+
+The rule is now anchored on ''both'' terminator branches, which is what makes it
+a rule rather than a coincidence:
+
+|character |block |terminator |predicted |measured |h
+|Zabel |`0x16E37A` |`0x80` (no `0x40` at all) |20 |''20'' |
+|Aulbath |`0x1DDFA8` |`0x40` at frame 12 |24 |''24'' |
+|Anakaris |`0x18D762` |`0x40` at frame 8 |24 |''24'' |
+|Sasquatch |`0x1F2D32` |`0x40` |24 |''24'' |
+|Jedah |`0x24B1F0` |`0x40` |24 |''24'' |
+
+Every live "anim pointer at slide start" matched the ROM-derived block address
+exactly — ROM and capture agree on //where//, not just //how long//.
+
+''Anakaris follows the rule.'' His block genuinely is unusual — three
+`0x40`-terminated segments where Zabel has one — but the slide ends at the
+//first// segment, so the extra structure never comes into play. A unique
+anti-pursuit wakeup move does not imply a unique roll slide.
+
+!!! Two handlers the extractor decoded, both now confirmed live
+
+* `0x039112` Morrigan — ''24'', and measuring her through this probe reproduces the value from the independent `verify_roll_timeline.lua` rig. That is the control for the whole table below.
+* `0x04DB5A` Lilith — extractor said `kind = timer, slide = 24`; measured ''24''. This handler had never been run before.
+
+!!! The cast, and the honest split
+
+|slide |characters |handler |h
+|20 |Zabel |`0x024EA4` |
+|24 |Morrigan, Lilith |timer (`0x039112`, `0x04DB5A`) |
+|24 |Anakaris, Aulbath, Sasquatch, Jedah |`0x024EA4` |
+|''28'' |Bishamon |`0x042F2E` — extractor REFUSED this one; measured anyway |
+|//no phase 6// |Demitri, Gallon, Q-Bee, Lei-Lei |own handlers |
+|//suspect// |Bulleta 5, Victor 4, Felicia 3 |own handlers |
+
+''Bishamon at 28 is new data from a handler the ROM extractor could not read.''
+Measuring is available where decoding is not, which is the argument for keeping
+both routes.
+
+''The three short readings are NOT published as slides `[OPEN]`.'' Every clean
+result above enters phase 6 at row 141; Bulleta and Victor enter at row 165 and
+Felicia at 157, then leave after 3-5 ticks. A different entry row means a
+different sequence, not a shorter slide — most likely `LANDED_STATE 6` is being
+reached by another path for these three. The `ROLL_DIRECTION` check passes for
+them, so "did they roll" is not the discriminator; the next step is to dump
+their `LANDED_STATE` progression rather than trust the duration.
+
+''Four characters never enter phase 6 at all.'' The probe reports this as a
+failure with a reason rather than recording a zero, which is the difference
+between "no slide" and "no measurement".
+
+---
+
+!! 16. Two corrections, and how to tell the roll down-time tables apart
+
+`[ROM]` 2026-08-02, all off-emulator
+(`tools/rewrite_annotations_hw.py --tables` / `--verify`).
+
+''The two ROLL down-time tables differ at exactly one index.'' §11 recorded that
+both read 9 for hit type 73, "so a run against that hit cannot tell them apart",
+and left it there. Rendering all three tables side by side shows why, and gives
+the way out:
+
+```
+0x028BE0 no-roll   10 10 10  7 10 10 ...   (10 everywhere except index 3)
+0x028C40 roll A     9  9  9  6  9  9 ...
+0x028CA0 roll B     9  9  9  2  9  9 ...
+```
+
+A and B are byte-identical at ''every'' index except ''3'', where A reads 6 and
+B reads 2. So a knockdown of `GET_HIT_TYPE` ''3'' discriminates the branches;
+the sweep everything was measured on (type 73) never can. That is the run to
+make before claiming anything about `ROLL_FACING_NORM`'s two branches.
+
+''The `moveq #0,d0` prologue belongs to Gallon and Q-Bee'', not Felicia and
+Lei-Lei. An earlier note recorded the wrong pair. Verified from the bytes:
+`0x0334A2` and `0x04A6FA` begin `7000 102e 0007`, every other handler begins
+`102e 0007 323b`.
+
+''`0x008E5E` is `andi.w #0x001F` — mod 32.'' Ghidra's comment on that
+instruction says `% (frameskip_pattern.length() - 1)`, which reads as 31 and
+yields 8/31 = 0.258 for a rate that is really 8/32 = 0.250. The instruction wins
+over the comment; this one cost an afternoon and is now corrected in the
+annotation overlay, so the debugger no longer tells the wrong story.
+
+---
+
+!! 17. Three roll mechanisms, all fifteen characters, and the airborne closed
+
+`[ROM]` + `[MEASURED]` 2026-08-02. Corrects §13's "TWO implementations", §15's
+seven unexplained characters, and §12's open airborne launch.
+
+!!! There are THREE mechanisms, not two
+
+`reference/phobos/tools/roll_handlers_from_rom.py` now decodes ''all eleven'' handlers (it
+refused eight). Its two refusal reasons both described the tool:
+
+* ''"table too short"'' was a range heuristic — a phase target had to land within `0x400` bytes of the handler. The table states its own length: entry 0 points at the first phase body, which sits immediately after the table, so ''`entries = table[0] / 2`''. Demitri, Gallon, Q-Bee and Lei-Lei genuinely have ''three'' phases; Felicia has ''seven''.
+* ''"phase 4 arms 0 timers"'' assumed phase 6 is the slide. Phase 0 picks its own successor and characters disagree.
+
+|kind |ends when |characters |h
+|`timer` |`+0x26` armed with a literal, counted down |Morrigan, Lilith, Q-Bee |
+|`animation` |`ANIM_NEW_FLAG` (`+0x21`) goes negative |shared `0x024EA4`, Gallon, Lei-Lei |
+|`physics` |a ballistic ''hop'' — `Physics_IntegrateAndGroundTest` (`0x0273E2`) reports the floor |Bulleta, Demitri, Victor, Bishamon, Felicia |
+
+The physics kind is computable: the integrator is four adds and a compare
+(verified instruction by instruction, not taken from its Ghidra comment), so
+simulating it with phase 0's constants gives the tick count exactly.
+
+!!! The whole cast, predicted from ROM and then measured
+
+Fifteen runs, tick clock, no tolerance. Every one matched.
+
+''THIS TABLE OMITS THE TRAILING TICK'' `[MEASURED 2026-08-03]`. Every one of
+these chains ends with `LANDED_STATE` returning to 0 for one tick before the
+machine hands back, and none of the rows below shows it. The same trailing tick
+is recorded in this document's own per-phase breakdown further down (§ the
+actionable total), where Morrigan reads `0/1, 4/1, 6/24, 2/21, 0/1 = 48` — so
+the two sections disagree with each other, and the more detailed one is right.
+
+Re-measured with `record_wakeup_detail.lua` and checked with
+`tools/timeline.py --check`, which derives these run-lengths from a recording
+and asserts them:
+
+```
+morrigan   0 -> 4 -> 6x24 -> 2x21 -> 0
+zabel      0 -> 4 -> 6x20 -> 2x16 -> 0
+bulleta    0 -> 2 -> 4x24 -> 6x5  -> 0
+```
+
+Three characters, three different phase layouts (Morrigan slides in 6, Bulleta
+in 4), all with the trailing tick. ''The remaining twelve rows have not been
+re-measured'' — add ` → 0` to a row only after running that character, because
+the table already shows Bishamon ending `6×28` and Demitri `4×24`, and those may
+be real differences rather than the same omission. `[OPEN]`
+
+|char |slide |kind |phase |`LANDED_STATE` while downed |h
+|Bulleta |24 |physics |4 |`0 → 2 → 4×24 → 6×5` |
+|Demitri |24 |physics |4 |`0 → 2 → 4×24` |
+|Gallon |20 |animation |4 |`0 → 4×21 → 2×9` |
+|Victor |24 |physics |4 |`0 → 2 → 4×24 → 6×4` |
+|Zabel |20 |animation |6 |`0 → 4×1 → 6×20 → 2×16` |
+|Morrigan |24 |timer |6 |`0 → 4×1 → 6×24 → 2×21` |
+|Anakaris |24 |animation |6 |`0 → 4×1 → 6×24 → 2×20` |
+|Felicia |13 |physics |4 |`0 → 2×3 → 4×13 → 6×3 → 8×13 → 10×4 → 12×15` |
+|Bishamon |28 |physics |6 |`0 → 4×1 → 6×28` |
+|Aulbath |24 |animation |6 |`0 → 4×1 → 6×24 → 2×7` |
+|Sasquatch |24 |animation |6 |`0 → 4×1 → 6×24 → 2×21` |
+|Q-Bee |24 |timer |4 |`0 → 4×24 → 2×16` |
+|Lei-Lei |20 |anim-or-timer |2 |`0 → 2×21 → 4×7` |
+|Lilith |24 |timer |6 |`0 → 4×1 → 6×24 → 2×21` |
+|Jedah |24 |animation |6 |`0 → 4×1 → 6×24 → 2×13` |
+
+''§15's seven "unexplained" characters were a mismeasurement, not a gap.''
+Bulleta's "5" and Victor's "4" are visible above as `6×5` and `6×4` — their
+''recovery'', one phase after a 24-tick slide. The four that "never entered
+phase 6" have three-phase handlers and slide in phase 4. The probe was watching
+the wrong phase; nothing was missing.
+
+''Felicia rolls by hopping twice'' — `4×13`, a 3-tick re-arm, then `8×13`. That
+is what her seven-entry table is for.
+
+!!! Three off-by-ones, found only because the check carried no tolerance
+
+* ''Felicia 14 → 13.'' Her slide phase discards the integrator's carry and re-compares: `move.w 0x3a(a6),d0 / cmp.w 0x14(a6),d0 / bcs`. No Y-velocity condition, and the floor is ''inclusive''. Her arc reaches exactly `p == 0` on tick 13.
+* ''Gallon and Lei-Lei 20 → 21.'' The animation kind's clock starts at ''phase 0'', where `SetHurtAnimationById` is called — not at the slide phase — and the exit costs one tick //more// than the block, because `ANIM_NEW_FLAG` goes negative on the tick after the last frame is spent and the handler is still in the slide phase when it reads it. ''Aulbath only looked exact'' against the bare block length because his one-tick wait in phase 4 absorbed the exit tick: two errors of one, cancelling. The invariant that holds for all of them is //phase-0 successor through end-of-slide = block + 1//.
+
+!!! The airborne launch was never wrong — the addition was
+
+Closes §12. The launch integration gives ''34'' for `KNOCKDOWN_TYPE 0` and 34 is
+correct. The first `AIR_STATE` run measures 45 and decomposes against an
+observable:
+
+```
+12 ticks  HITFREEZE (+0x45) counting 11 → 0, AIR_STATE set, Y_POS not moving
+33 ticks  the launch flying (the 34-tick arc; its last tick is the landing,
+          and already reads AIR_STATE 0)
+```
+
+The bounce is a separate 11-tick run seven grounded ticks later and matches its
+record. So `34 + 11 = 45` was two unrelated decompositions landing on one
+number: 45 is ''freeze + flight'', not launch + bounce. Checked tick by tick —
+`freeze + launch` equals the ticks remaining until the landing tick for all
+twelve frozen ticks, 45 down to 34.
+
+The model claims a figure again, but only while the freeze is counting: at
+freeze 0 the last frozen tick and the first flying tick are indistinguishable
+and differ by the whole launch.
+
+''No record integrates to 45'', so §12's "wrong launch record index" hypothesis
+is dead — recorded so it is not tried again.
+
+!!! A twelfth handler, and the tick clock
+
+* ''`0x053CC0` is a THUNK, not a twelfth handler'' — one instruction, `jmp 0x042F2E`, into Bishamon's. Slot 24 (`0x18`) is Oboro/Shadow Bishamon and its roll //is// Bishamon's 28-tick hop. There are ''eleven'' handlers, and slot 24 also shares Bishamon's hurt-animation table, since entries 16–31 of `0x0BCF7A` duplicate 0–15 exactly. *Corrects an earlier claim here that it was a twelfth handler which "resolves to nothing" — reading a trampoline literally made one character withhold every figure forever, which looks like caution and is simply wrong.*
+* ''`MainGameLoop` owns the logic tick.'' `0xFF8081` has a second incrementer at `0x005050` and it does ''not execute during a match at all'' (0 hits over 120 ticks) — settling the `[OPEN]` in `reference/phobos/docs/game-loop.md` §13.
+
+!!! Where this is checked
+
+```bash
+python3 tools/roll_handlers_from_rom.py --check   # 8 anchors, all 3 mechanisms
+python3 tools/wakeup_tables_from_rom.py --check   # generated tables vs ROM
+lua scripts/tests/run.lua                         # 616
+
+VSAV_ROLL_CHAR=<slug> lemalta test --alongside \
+  --lua scripts/probes/wakeup/record_animation_roll.lua \
+  --log record_animation_roll-<slug>.log --marker ANIM_ROLL_DONE --timeout 300
+```
+
+The extractor's gate went from one anchor to eight, keyed by `(handler,
+char_id)` rather than by handler — five characters share `0x024EA4` and each
+brings their own animation block, so a per-handler gate lets one character's
+number stand for the group. Made to fail once: Aulbath's anchor perturbed
+24 → 23 reports FAIL, exit 1.
+
+!!! The panel receives the roll — and where its countdown stops
+
+`[MEASURED]` 2026-08-02, `reference/phobos/scripts/probes/engine/verify_panel_knockdown.lua`,
+11 checks per character.
+
+The chain from ROM to pixels is closed. Driving a real sweep and reading back
+what the C++ panel would draw, each tick:
+
+| |neutral |downed |h
+|Zabel (animation) |82 ticks, ''0 lanes'' |39 ticks, ''39'' carrying `roll slide + roll recovery` |
+|Morrigan (timer) |73 ticks, ''0 lanes'' |48 ticks, ''48'' carrying the same |
+
+''The neutral stretch is the control.'' "The panel had lanes during the
+knockdown" is worth nothing alone — a feed publishing one fixed lane every tick
+would pass it. Lanes appearing is evidence only because their absence was
+observed first.
+
+''An exact mid-slide countdown reaches the panel for the TIMER kind only.'' The
+model's figure is `+0x26` counting down (`wakeup-model.lua`, `remaining =
+s.timer`), and only Morrigan, Lilith and Q-Bee arm that byte as a slide counter.
+Morrigan gives the panel an exact figure on ''24 of 48'' downed ticks — exactly
+her 24-tick slide. Zabel gives none, and that is correct: the animation kind
+exits on `ANIM_NEW_FLAG` and the physics kind on the floor test, so neither
+leaves a per-tick remainder anywhere the model reads. Rule 2 then says: no
+figure, rather than a plausible one.
+
+`[OPEN]` — and it is a lead, not a wall. The remainder ''is'' derivable from
+live state for both other kinds: the animation kind from `anim_t` plus the
+frames left in the block, the physics kind by simulating the arc forward from
+the current Y velocity and position, which is the same integrator
+`roll_handlers_from_rom.py` already runs offline. Twelve of fifteen characters
+could have a countdown they do not have today.
+
+---
+
+!! 18. The sub-state graph: what was observed against what the ROM can do
+
+`[ROM]`+`[OBSERVED]` 2026-08-02, off-emulator except where marked.
+
+`reference/phobos/docs/substate-graph.json` holds ''6 edges from 2 runs''. Scanning the ROM for
+every write to `MOVE_SUBSTATE` (`move.b #imm,(0x140,a6)` and `clr.b`) finds
+''70 sites'', spanning `0x0238FC..0x027D5A` and covering all 28 even values
+0..54. So the captured graph is a thin sample of a much larger machine, and the
+two should never be confused: one is what we happened to walk, the other is what
+the code can do.
+
+!!! The machine is not a handler-to-handler mesh
+
+Classifying the 70 sites by where they live is the more interesting result:
+
+|where | sites|meaning |h
+|the assigner block `0x0238FC..0x0243A6` | ''57''|transitions decided a level ABOVE the sub-state handlers |
+|inside a sub-state handler | 7|genuine handler-to-handler edges |
+|elsewhere | 6|e.g. `0x027D5A` (`Enter_Downed_State`), which sets 10 |
+
+So four fifths of all transitions are assigned centrally rather than by the
+state you are leaving. Drawing this as a peer-to-peer state diagram would be
+actively misleading — it is much closer to a dispatcher writing the next state
+than to a mesh. That also explains why walking the game produces so few distinct
+edges: the interesting variation is in the assigner's conditions, not in the
+handlers.
+
+The seven real handler-to-handler edges, in full:
+
+```
+handler 0x024836 (sub-state 0)   -> 14   at 0x024902
+                                 ->  4   at 0x02493C
+                                 -> 48   at 0x0249BA   <- see below
+handler 0x0250AE (sub-state 16)  -> 14   at 0x02522A
+handler 0x025670 (sub-state 30)  ->  4   at 0x025670   (its FIRST instruction)
+handler 0x025796 (sub-state 36)  ->  4   at 0x02580C
+handler 0x025E9C (sub-state 52)  ->  4   at 0x025EEA
+```
+
+!!! "Written somewhere" is not "reachable" — and 48 proves it
+
+`memory-map.lua` records that all 28 even values are written by an immediate
+somewhere, "so every handler is reachable". The second half of that does not
+follow, and sub-state ''48'' is the counter-example.
+
+Its only writer is `0x0249BA` (`move.b #0x30, 0x140(a6)`), which sits inside the
+block at `0x024996` — the "Wake-Up Status" launch branch taken only when `+0x17A`
+is non-zero, and ''nothing in the ROM writes that byte non-zero'' (`e26b867`).
+So the write exists, the value is in the set, and the site is dead code.
+
+That reconciles two findings that looked contradictory: every even value IS
+written, and sub-state 48 IS unreachable. Both are true because reachability is
+a property of the path to the write, not of the write's existence. A scan that
+only collects written values cannot see the difference.
+
+!!! What the capture covered
+
+Of the six observed edges (`0->2`, `0->4`, `10->0`, `2->0`, `4->0`, `4->10`),
+only two have a source that is itself a handler write: `0->4` is `0x02493C`, and
+`4->10` is `0x027D5A`. The other four originate in the assigner block, which is
+consistent with the classification above rather than an accident of the runs.
+
+`[OPEN]` The assigner block's 57 sites have not been attributed to conditions.
+That, not more captures, is where the graph's real structure is: 2 runs produced
+6 edges, and no realistic number of runs will enumerate a 70-site machine.
+
+---
+
+!! 19. The assigner is a switch on GET_HIT_TYPE
+
+`[ROM]` 2026-08-02, off-emulator. Closes §18's `[OPEN]`.
+
+§18 found that 57 of the 70 `MOVE_SUBSTATE` write sites live in one block at
+`0x0238FC..0x0243A6`, assigned "a level above" the handlers, and left what
+selects them open. It is a single switch, and the selector is ''`GET_HIT_TYPE`
+(`+0x054`)'':
+
+```
+0x023836  jsr    0x00D680
+0x02383C  cmpi.b #0xFF, 0x54(a6)     ; 0xFF = no hit
+0x023842  beq.w  ...                 ;   -> skip the whole assigner
+0x023846  tst.w  0x156(a6)
+0x02384A  bne.w  ...                 ;   -> skip
+0x02384E  move.b 0x54(a6), d0        ; GET_HIT_TYPE
+0x023852  add.w  d0, d0
+0x023854  move.w 0x6(pc,d0.w), d1    ; table at 0x02385C
+0x023858  jmp    0x2(pc,d1.w)
+```
+
+So the hit type does not merely pick a down-time (`0x028BE0`) and an animation
+(`0x028D00`) — ''it picks the reaction sub-state itself''. That is what makes
+`GET_HIT_TYPE` the master selector for the whole hit-reaction system.
+
+!!! The table is 80 entries, not 64
+
+`reference/phobos/tools/dispatch_map.py` reports 64 and that is an undercount — its entry count
+is a heuristic. The table starts at `0x02385C` and the nearest target is
+`0x0238FC`, so it can hold `(0x0238FC - 0x02385C) / 2 = 80` entries, and all of
+entries 64..79 resolve to real targets inside the block. ''Verify a dispatch's
+length against its first target before trusting the count.''
+
+That mattered here: everything measured in §11-15 used ''hit type 73'', which a
+64-entry reading places outside the table entirely.
+
+!!! The confirmation worth having
+
+Entry `[73]` is offset `0x014C` -> `0x0239A8`, whose only `MOVE_SUBSTATE` write
+is `= 4` — the knockdown machine. Every live capture of that sweep landed in
+sub-state 4. The static path predicts the measurement, derived from the other
+direction and without being told the answer.
+
+!!! The map
+
+There are 52 distinct assigner cases for 80 hit types. Grouped by the sub-state
+they assign:
+
+```
+MOVE_SUBSTATE  4   <- 23 hit types (incl. 73, the sweep)   the knockdown machine
+MOVE_SUBSTATE  0   <- 6,11,13,22,29,30,39,40,41,56,64
+MOVE_SUBSTATE 32   <- 32,33,34,35,52,53,61,62,63
+MOVE_SUBSTATE  0/18/2 <- 0,1,2,44,65,67,71,78,79          (branches within the case)
+MOVE_SUBSTATE  6   <- 10,68,76        MOVE_SUBSTATE 14/4 <- 23,31,43
+MOVE_SUBSTATE  8   <- 9,58            MOVE_SUBSTATE 20   <- 20,36
+MOVE_SUBSTATE 42   <- 49,66           MOVE_SUBSTATE 12   <- 15
+MOVE_SUBSTATE 14   <- 17              MOVE_SUBSTATE 16   <- 19
+MOVE_SUBSTATE 24   <- 25              MOVE_SUBSTATE 26   <- 26
+MOVE_SUBSTATE 28   <- 27              MOVE_SUBSTATE 30   <- 28
+MOVE_SUBSTATE 34   <- 42              MOVE_SUBSTATE 36   <- 45
+MOVE_SUBSTATE 38   <- 46              MOVE_SUBSTATE 40   <- 47
+MOVE_SUBSTATE 44   <- 50              MOVE_SUBSTATE 46   <- 51
+MOVE_SUBSTATE 50   <- 54              MOVE_SUBSTATE 52   <- 60
+MOVE_SUBSTATE 54/22 <- 24
+```
+
+Cases listing more than one value branch internally, so the mapping is
+hit-type -> case, and only usually case -> one sub-state. `[OPEN]` those
+internal branches are not attributed; that is the next layer down, not this one.
+
+`[OPEN]` What `+0x156` (the second guard) holds, and what `0x00D680` does
+immediately before the dispatch.
+
+!!! Confirmed a second time, from the other image
+
+`[ROM]` 2026-08-07. The map above was derived ''offline'' with
+`reference/phobos/tools/dispatch_map.py` / `reference/phobos/tools/jump_tables.py` against the ROM image. It was
+re-derived independently, ''at runtime from the emulator's decrypted image'', by
+the (now deleted) VSAV Flow panel: it scanned each of the 80 case bodies for
+`MOVE_SUBSTATE` immediate writes and grouped the hit types by the sub-state
+//set// their case can assign. It found ''25 groups'', and the counts agree with
+this table exactly — 23 hit types to sub-state 4 (including 73), 11 to 0, 9 to
+`0/18/2`, 9 to 32, 3 to `14/4`, 3 to 6. Two derivations, two images, one answer.
+The group table and the caveat on reading its case column are in
+[[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]] §3.
+
+!!! The mid-slide countdown, for all fifteen `[MEASURED]`
+
+`[MEASURED]` 2026-08-02, `reference/phobos/scripts/probes/wakeup/verify_wakeup_countdown.lua`.
+
+The countdown used to exist only for the ''timer'' kind, because the model's
+only remainder was `+0x26`. It now exists for every character, because the other
+two mechanisms publish their remainder too — just not in a byte:
+
+|kind |remainder read from |h
+|timer |`+0x26`, which IS the countdown |
+|animation |the frame cursor `+0x1C` and its ticks-left `+0x20`, plus the rest of the block from ROM |
+|physics |running the integrator forward from the CURRENT Y velocity and position — the same four adds and a compare the game runs |
+
+None of it is an estimate: each reads the bytes the game itself reads to make
+the same decision.
+
+''Checked in the strongest form available.'' At every tick of the slide, the
+model's claim must equal the ticks actually remaining, which the recording knows
+afterwards: `claimed(i) == last_slide_tick - i + 1`. No tolerance. All fifteen
+characters, every tick:
+
+```
+Morrigan 24/24   Zabel 20/20    Bulleta 24/24   Gallon 21/21   Lei-Lei 21/21
+Demitri  24/24   Bishamon 28/28 Felicia 13/13   Q-Bee 24/24    Victor 24/24
+Anakaris 24/24   Aulbath 24/24  Sasquatch 24/24 Jedah 24/24    Lilith 24/24
+```
+
+''Fifteen characters — the selectable cast.'' VSAV also has two HIDDEN
+characters, and they are deliberately not in this table: ''Shadow'' (on the
+character-select screen via Random Select, `CHAR_ID 0x12`, rewritten to Gallon's
+2) and ''Oboro Bishamon'' (`Roll_Handlers` slot 24). Neither is reachable from a
+savestate, so both are a separate pass, taken last. Oboro's roll is already
+known from ROM — his handler pointer is a `jmp` into Bishamon's — but it is
+ROM-derived, not measured. Every "whole cast" claim in this document means the
+fifteen.
+
+''343 slide ticks, 0 wrong'', and all fifteen were re-run against the FINAL
+model — after the `landed == slide_state` fix below, not before it. Worth
+stating because most of them were first measured against code that then changed
+underneath them: a per-character result is only as current as the build it ran
+on, and four of the five fixes below landed mid-sweep.
+
+!!! Four bugs it found, none of which a total would have shown
+
+# ''Six characters crashed the model.'' Demitri, Gallon, Felicia, Bishamon, Q-Bee and Lei-Lei have no //literal// recovery animation id — their handlers compute it (`move.b 0x27(a6), d0 / addq.b #1, d0`) — and every use went through `dec.anims.roll_recovery.ticks` unguarded. The feed would have thrown for 6 of 15 in live play. The recovery is now ''derived'' as roll id + 1, which both ROM idioms agree on, and it is kept ''per direction'' because three characters disagree across it: Q-Bee 59 vs 52, Demitri 22 vs 26, Bishamon 25 vs 27.
+# ''`ROLL_DIRECTION` was read as unsigned.'' The game branches on `bmi`, so a negative byte is //away// — but `0xFF > 0` selected //toward//. Invisible while the two directions matched in length; not once the recovery split them.
+# ''Adjacent blocks alias.'' Sasquatch's toward block is `0x1F2C12` with twelve frames, so one past its end is `0x1F2D32` — exactly where his //away// block starts. Accepting a terminator match in the same sweep as interior frames answered "1 tick left" on the FIRST tick of an away roll, off by 23. Interior matches now win everywhere before any terminator match is accepted.
+# ''The recovery claimed to be the slide.'' Matching `landed >= slide_state` caught every phase at or after the slide, so for Bulleta the model ran the integrator forward from a body already on the ground and reported "roll slide: 1 tick, exact" through all five ticks of her recovery. A confident wrong number — precisely what rule 2 exists to prevent — and the countdown probe could not see it, because it only samples ticks where `LANDED_STATE` equals the slide phase. Caught by the panel test instead, where Bulleta showed 29 exact ticks against a 24-tick slide.
+
+Felicia's `own_ground_test` also had to be threaded through `decoded_for`, whose
+explicit field list silently dropped it; the slide TOTAL was right the whole
+time because the extractor applies the flag internally, so only a per-tick check
+could expose it — uniformly +1 across all thirteen of her ticks.
+
+---
+
+!! 20. `[COORDINATION]` Frame durations are derivable but unverified
+
+''For whoever is running the countdown sweeps'' (`verify_wakeup_countdown.lua`,
+§17). This is a request, not a finding, and it is written here because your rig
+already captures everything it needs.
+
+!!! What changed
+
+`_anim_phases` in `reference/phobos/tools/box_tables_from_rom.py` was dead — three faults stacked
+(see `reference/phobos/docs/measurement.md`): a missing image view, a bare `except` hiding it, and
+a wrong terminator (`+0x17 == 0xFF`, which reads `0xFF` on //every// frame). It now
+walks blocks with the `+0x01` rule (`0x40` loops and counts, `0x80` stops and
+does not) and returns ''35 slots for Morrigan'' as
+`slot -> (startup, active, recovery)` in ticks: `(4,3,5)`, `(5,4,20)`, `(7,3,15)`.
+
+!!! What is and is not established
+
+* `[MEASURED]` the terminator rule, against block lengths captured live — Morrigan anim `0x47` = 9 ticks, Zabel's roll block = 20.
+* `[ROM]` the per-frame `+0x00` durations, summed.
+* ~~`[OPEN]` ''every phase triple.''~~ ''SETTLED 2026-08-04'' — see below.
+
+!!! Why your rig answers it almost for free
+
+You already sample `ANIM_FRAME_PTR` (`+0x1C`) and `ANIM_TIMER` (`+0x20`) per
+tick, and `+0x1C` identifies the //current frame record// while `+0x20` counts down
+its remaining ticks. So the observed dwell per frame record is already in your
+streams. The check is a reduction over a recording you have, not a new probe:
+
+```
+for each run of constant ANIM_FRAME_PTR in the stream:
+    observed_dwell = number of ticks it held
+    rom_duration   = byte at (that pointer) + 0x00      # data view
+    assert observed_dwell == rom_duration
+```
+
+If those agree across a block, the `+0x00` reading is confirmed and every phase
+triple derived from it follows. If they disagree, the durations are wrong and I
+would rather know before anything is published from them.
+
+!!! Boundaries, so we do not collide
+
+* I have not touched `anim_names_from_rom.anim_table_for`'s other seven `_rom()` callers — only the two spans that cross `0x100000`. If you need the rest audited, it is unclaimed.
+* `annotations-overlay.json` is now a shared write target and has already lost `verify` blocks once to a wholesale rewrite. `--verify`'s ''count'' is the tripwire: it passed on fewer claims rather than failing.
+* Per-character frame data and box tables are yours; I stopped at the mechanism.
+
+`[RESOLVED]` -- the `+0x0A` splitter question below is now answered off-emulator
+(section 21).
+
+!!! The live check RAN. `[MEASURED 2026-08-04]`
+
+The reduction above, exactly as written, is
+`reference/phobos/scripts/probes/anim/verify_anim_dwell.lua`. It confirmed the `+0x00` reading,
+so every phase triple derived from it follows:
+
+```
+Morrigan  35 scored, 0 wrong    Demitri  28, 0 wrong    Zabel  37, 0 wrong
+durations spanning 1 to 10 ticks
+```
+
+Two things the check found that the sketch above did not anticipate, and the
+second is a finding rather than a caveat:
+
+* ''Most runs are not scorable, and the game says which.'' Scoring every run gave 16 wrong of 51, all ''short'' -- a frame does not overrun its timer, it gets REPLACED, and a mashed cancel abandons it partway through. The discriminator is `next.ptr == ptr + 0x18`. The exclusion is itself checked: an interrupted frame can only be short, so any excluded run that OVERRAN would mean the exclusion is hiding a phenomenon rather than naming one.
+* ''Seven overran, and they are all `0x40` terminators, by exactly `+1`.'' `ANIM_TIMER` on a loop-back frame counts `5,4,3,2,1,0` -- six ticks for a five-tick frame -- where an interior frame counts `3,2,1` and never reaches zero. This is very likely §17's *"the exit costs one tick MORE than the block"*, now visible directly on the cursor instead of inferred from a phase length. It changes no published figure here, because `total` is anchored on measured SLIDE lengths and a phase that tests before animating leaves before that tick is spent.
+
+Full detail, including what it means for the attacker's view:
+`reference/phobos/docs/attack-phases-decoded.md`.
+
+---
+
+!! 21. `+0x0A` is a sound active-frame splitter, except for multi-hit moves
+
+`[ROM]` 2026-08-02, off-emulator. Answers §20's open question.
+
+The claim under test: `_anim_phases` splits a block into startup / active /
+recovery by which frames carry a non-zero `+0x0A` (attack box id). If that byte
+meant something else, the split would be meaningless.
+
+''First, a dead end worth recording.'' `vsav-knowledge/wiki/*.json` is listed as
+per-character framedata and looked like an independent anchor. It is scraped
+Mizuumi prose -- matchup notes, no numbers. There is no community frame data in
+this repo to check against.
+
+!!! The structural check
+
+If `+0x0A` marks active frames, then non-zero frames should form ONE contiguous
+run in an attacking animation, and be absent entirely from idle and movement.
+Both hold:
+
+|character | blocks| all-zero| one contiguous run| scattered|h
+|Demitri | 97| 53| ''43''| 1|
+|Morrigan | 86| 45| ''37''| 4|
+
+About half of every character's animations carry no attack box at all -- idle,
+walk, jump, hurt -- and of those that do, 43 of 44 (Demitri) and 37 of 41
+(Morrigan) have a single contiguous window. That is what an active window looks
+like, and it is not what an unrelated byte would look like.
+
+!!! The exceptions are real, and they break the TRIPLE, not the splitter
+
+Every scattered block is a MULTI-HIT move, and each hit carries its ''own
+ascending box id'':
+
+```
+Morrigan 0x1800E8   37 . . 38 . . 39 . . 3A . . 3B . . . 3C ... 43     13 hits
+Demitri  0x1302EA   ... 4D . 4E . . . 4F . . . . 50                     4 hits
+Morrigan 0x181014   . . . . . 4F 4F . 50                                2 hits
+```
+
+So `+0x0A` is doing exactly its job. What breaks is `_anim_phases`'s triple,
+which spans first-active to last-active: for `0x1800E8` that reports ~42 ticks
+of "active" for a move that is active on thirteen separate frames, and the gaps
+between hits are recovery-then-startup, not active.
+
+Those blocks are now ''skipped and counted'' rather than merged, matching how the
+function already refuses slots its own animations disagree about. Demitri emits
+43 slots (1 skipped), Morrigan 31 (4 skipped).
+
+`[RESOLVED]` in section 22 -- with a different shape, not a wider triple.
+
+---
+
+!! 22. Per-hit windows, and the one thing the frame records cannot say
+
+`[ROM]` 2026-08-02, off-emulator. Closes §21's open item.
+
+`_anim_windows(char_id)` in `reference/phobos/tools/box_tables_from_rom.py` describes what a
+triple cannot:
+
+```
+{first_box_id: {"startup":  ticks before the first active frame,
+                "windows":  [{"ticks": n, "boxes": [(box_id, ticks), ...]}],
+                "gaps":     [ticks between consecutive windows],
+                "recovery": ticks after the last active frame,
+                "total":    ticks in the block}}
+```
+
+A window is a maximal run of consecutive frames carrying a non-zero `+0x0A`.
+Morrigan's two clearest cases:
+
+```
+first box 0x4F   startup 6,  2 windows [4F(7), 50(3)], gaps [1],  recovery 0,  total 17
+first box 0x37   startup 2, 10 windows 0x37..0x43,     gaps [4,4,4,4,6,10,8,9,11],
+                                                        recovery 36, total 125
+```
+
+!!! The check that makes it trustworthy
+
+A single-window move must reduce to exactly the triple `_anim_phases` already
+produced. ''74 of 74 agree, 0 disagree'', across Demitri and Morrigan. Five
+blocks that were previously skipped as multi-window are now described.
+
+That is the only anchor available without a running game, and it is a real one:
+the two functions walk the block independently and only the new one segments.
+
+!!! What it deliberately does NOT report: a hit count
+
+Inside one contiguous window the box id can change every frame. Morrigan
+`0x180794` runs `0x49, 0x4A, 0x4B, 0x4C` on four consecutive 2-tick frames:
+
+```
+[15] dur 2  box 0x49      "one 8-tick window whose hitbox changes shape
+[16] dur 2  box 0x4A       each frame" and "four 2-tick hits" are the
+[17] dur 2  box 0x4B       SAME BYTES -- the frame records cannot tell
+[18] dur 2  box 0x4C       them apart
+```
+
+So the box ids are listed per window and the question stays answerable, but it
+is not answered here. Settling it needs the 32-byte move records those ids index
+(`reference/phobos/docs/move-record-handoff.md`), which is a separate claim on separate data.
+
+`[OBSERVED]` Morrigan's `0x4F` and `0x5C` blocks report `recovery 0` -- the block
+ends on its last active frame. Either the recovery lives in a following
+animation, or those blocks are a fragment. Not chased.
+
+---
+
+!! 23. The move records do NOT settle the hit count -- and why that is the answer
+
+`[ROM]` 2026-08-02, off-emulator. Answers §22's open item in the negative, which
+is a result rather than a failure.
+
+§22 could not tell "one active window whose hitbox changes shape each frame"
+from "N separate hits", because the frame records are identical in both cases.
+The 32-byte move records those box ids index were the obvious next source.
+They do not contain a hit-id or a re-hit flag. But comparing them is not wasted,
+because the comparison points the other way from the naive reading.
+
+!!! The experiment: an ambiguous run against a known-separate control
+
+```
+AMBIGUOUS -- one contiguous window, four ids (0x180794 frames 15..18)
+  box   val_x val_y rad_x rad_y   perm white
+  49     -48    77    29    27     129   128
+  4A     -69    53    46    18     129   128
+  4B     -29    80    35    28     129   128
+  4C     -57    60    42    21     129   128        geometry DIFFERS, rest identical
+
+CONTROL -- two windows separated by a 1-tick gap (0x181014)
+  4F       1    18    11    18       0     2
+  50       1    18    11    18       0     2        records BYTE-IDENTICAL
+```
+
+That inverts the intuition. The //contiguous// run is one attack whose box moves --
+the record layout already calls the geometry fields "per sub-frame". The
+//gap-separated// pair is the same box becoming active twice, not two attacks.
+
+!!! Why damage cannot arbitrate, and the new signal it exposed
+
+Morrigan's 13-box super block sums to ''1552 permanent damage'' if each record
+applied, which no super deals. So these are not each a hit -- but the reason is
+better than that: ''twelve of the thirteen carry `0x81/0x80`, bit 7 set'', and
+only the last carries a plain `0x04/0x06`.
+
+Bit 7 of `+0x08`/`+0x09` is set on ''27 of 100'' Morrigan records and ~~23 of
+100~~ ''10 of 83'' Demitri records, clustered in the high box ids where specials
+and supers live. It is not noise and it is not damage.
+
+''The Demitri figure was wrong, and its shape is familiar.'' `[MEASURED
+2026-08-04]` His attack table holds ''83'' records, not 100 —
+`box_tables_from_rom.py --bit7` bounds every character by `attack_extent()` — so
+the original count read 17 records past the end of the table and found 13 extra
+"hits" in them. That is precisely the failure recorded a few paragraphs above
+about the "936 records" survey: past-the-end and genuinely-different are
+indistinguishable unless the bound is derived. Morrigan's 27 of 100 is unchanged
+because her extent really is 100.
+
+!!! The census, all sixteen `[ROM]` 2026-08-04
+
+```bash
+python3 tools/box_tables_from_rom.py --bit7
+```
+
+''120 of 1315 in-bounds records, 9%.'' Morrigan 27%, Jedah 26%, Lilith 21% at
+the top; ''Lei-Lei and Hyper Zabel have none at all''. So it is neither uniform
+nor universal, which rules out a structural artefact.
+
+!!! `[OPEN]` — and ROM cannot close it, which is the useful part
+
+The hypothesis is "does not damage on its own / continues the previous box",
+which makes a testable prediction: inside a multi-box active window, every box
+''except the last'' should carry bit 7.
+
+''Only three windows in the entire roster can test it.''
+
+```
+Morrigan  0x3F 0x40 0x41 0x42   1 1 1 1   ALL boxes
+Morrigan  0x49 0x4A 0x4B 0x4C   1 1 1 1   ALL boxes     <- §22's ambiguous block
+Felicia   0x65 0x66             1 0       all but last  <- as predicted
+```
+
+151 further multi-box windows carry no bit-7 box anywhere, so the hypothesis
+says nothing about them.
+
+Two of the three have it on the ''last'' box too, including §22's own ambiguous
+case — where the four records were already noted as `perm 129 / white 128`, i.e.
+bit 7 on all four. So "all but the final hit" does ''not'' describe the data;
+"every sub-frame of one continuing attack" fits it better, which is the same
+reading §22 arrived at from the geometry.
+
+''Three windows is not enough to conclude either.'' That is the result: across
+all sixteen characters the frame records offer only three applicable cases, so
+''no amount of further ROM reading will decide this''. It needs a move whose real
+damage is known independently, and that bounds the lead rather than leaving it
+open-ended.
+
+''A check that measured itself, recorded because it looked decisive.'' The first
+version of this census scored every multi-box window and reported ''153 of 154
+"against"'' — which reads as a crushing refutation and was nothing of the kind.
+Bit 7 is on 9% of records, so almost every window contained none at all and was
+counted as evidence against a hypothesis that says nothing about it. A case where
+a hypothesis makes no prediction cannot refute it.
+
+!!! The standing answer for §22
+
+Report windows and their box ids; do not report a hit count. The records support
+the animated-hitbox reading for contiguous runs and give no way to count hits in
+general.
+
+!!! The recovery and the get-up, measured like the slide `[MEASURED]`
+
+`[MEASURED]` 2026-08-02, `reference/phobos/scripts/probes/wakeup/verify_wakeup_countdown.lua`,
+which now walks ''every'' contiguous `LANDED_STATE` run in the downed machine.
+`VSAV_WAKEUP_MODE=getup` withholds P1's mashing to reach the no-roll branch.
+
+''Roll — slide + recovery, all fifteen, 0 wrong''
+
+|char |slide |recovery | |char |slide |recovery |h
+|Zabel |20 in 6 |16 in 2 | |Bulleta |24 in 4 |5 in 6 |
+|Morrigan |24 in 6 |21 in 2 | |Demitri |24 in 4 |//none// |
+|Anakaris |24 in 6 |20 in 2 | |Gallon |21 in 4 |9 in 2 |
+|Aulbath |24 in 6 |7 in 2 | |Victor |24 in 4 |4 in 6 |
+|Sasquatch |24 in 6 |21 in 2 | |Felicia |13 in 4 |//multi-segment// |
+|Jedah |24 in 6 |13 in 2 | |Bishamon |28 in 6 |//none// |
+|Lilith |24 in 6 |21 in 2 | |Q-Bee |24 in 4 |16 in 2, ''withheld'' |
+|Lei-Lei |21 in 2 |7 in 4 | | | | |
+
+''Get-up — all fifteen, 0 wrong''
+
+```
+derivable   Zabel 21  Morrigan 26  Gallon 28  Anakaris 26  Bishamon 22
+            Aulbath 27  Sasquatch 22  Lilith 26  Jedah 23  Victor 29 (phase 6)
+            Lei-Lei 29 (phase 4)
+withheld    Bulleta 9   Demitri 9   Q-Bee 15   Felicia 10 (phase 10)
+```
+
+!!! Four assumptions the sweep destroyed, all the same shape
+
+Every one was "this phase works like the one I already looked at".
+
+# ''The recovery does not always wait on the animation.'' Q-Bee's exits on `+0x23`, a completion flag whose timing is not decoded. Assuming `+0x21` put a ''53-tick countdown on a phase that measures 16''.
+# ''The branch decides the meaning, not the byte.'' `tst.b 0x21(a6)` followed by `bpl`/`bmi` is the SIGN test — the block has ended. Followed by `bne`/`beq` it asks "is the flag non-zero", which clears a few ticks //into// a block. Bulleta's and Demitri's get-up waits use the second, so reading only the `tst` claimed 23 and 32 ticks for phases that run 9.
+# ''The get-up phase is per-character.'' Most characters use phase 2; Victor writes `move.b #6` and Felicia `#10`.
+# ''Phase deltas accumulate.'' Lei-Lei's phase 0 adds 2 before its branch and her no-roll branch adds 2 again, so she gets up in phase ''4''. Taking only the branch's delta said 2 — a phase she never enters.
+
+That is the third, fourth and fifth time a phase index turned out to be
+per-character (slide, then recovery, now get-up). ''There is no fixed phase
+layout in this machine.'' Every index is read from the instruction that writes
+it.
+
+''Where the answer is not derivable the probe checks just as hard, inverted:''
+the model must //withhold// on every tick. Demanding a number everywhere is how a
+wrong one gets added to make a test pass — and it already had.
+
+!!! Two harness facts worth knowing
+
+* ''`spec.rollout` cost is badly superlinear.'' 190 steps finishes in about a minute; 230 and 270 both fail to finish inside 380 s. Budget by rebalancing (shorten the approach, lengthen the tail), not by extending the total.
+* ''A phase that reaches the end of the recording is TRUNCATED'', and there the oracle is wrong rather than the model. Such runs are skipped and reported, never scored.
+
+!!! `+0x23` decoded: it is byte 3 of the animation frame record
+
+`[ROM]` + `[MEASURED]` 2026-08-02,
+`reference/phobos/scripts/probes/wakeup/investigate_flag_23.lua`.
+
+It gated the last five countdowns — Q-Bee's roll recovery and get-up, and
+Felicia's get-up — and was documented ''nowhere'': absent from `memory-map.lua`,
+from the Ghidra annotations and from the wiki.
+
+''A static scan was not enough.'' Across the whole code region it is tested 503
+times and cleared 200, but written from a register only 18 times and from a
+literal 5 — all in scattered per-character move code. That says "many readers,
+few writers" and nothing about meaning.
+
+''A live write-hook settled it in one run.'' Hooking `P1+0x23` through a real
+get-up gave a //single// writer, 31 firings, every one on an animation frame
+boundary. The writer is `0x027EEC`:
+
+```
+move.l (a0), 0x20(a6)      ; a0 = current frame record
+```
+
+One instruction copies the frame record's first long into `+0x20..+0x23`. So
+''`ANIM_TIMER`, `ANIM_NEW_FLAG`, `+0x22` and `+0x23` are the same four bytes of
+frame data'', refreshed together whenever the cursor advances. `+0x23` is byte 3
+— a per-frame marker.
+
+Reading those bytes out of ROM reproduces all three measurements exactly:
+
+|phase |frames before the marker |predicted |measured |h
+|Q-Bee get-up |0–4 are `0x00`, frame 5 is `0xFF` |15 |''15'' |
+|Q-Bee recovery |0–2 are `0x00`, frame 3 is `0xFF` |16 |''16'' |
+|Felicia get-up |0–3 are `0x01`, frame 4 is `0x00` |10 |''10'' |
+
+The branch decides the polarity, as it does for `ANIM_NEW_FLAG`: `bpl` waits for
+the marker to go ''negative'' (Q-Bee), `bne` waits for it to reach ''zero''
+(Felicia).
+
+!!! One rule replaced every hand-tuned off-by-one
+
+Felicia came out one tick short, and the cause turned out to explain a `+1` that
+had been carried empirically all along:
+
+```
+Q-Bee   phase 2   jsr 0x027F70 (Animate_Frame)  THEN  tst.b 0x23   -> offset 0
+Felicia phase 10  tst.b 0x23  (no Animate_Frame before it)         -> offset 1
+```
+
+A phase that animates ''before'' testing sees the new frame on the same tick and
+spends none of it. A phase that tests first reads the //current// frame and
+notices one tick later, so that tick is spent inside the phase. Every
+`ANIM_NEW_FLAG` phase tests first — which is exactly why they all needed `+1`.
+
+So `animates_first` is now read from the instruction order and the offset is
+derived, not tuned. And on the final tick the //current// frame already satisfies
+the test, so exactly one tick remains — skipping to the following frames
+answered 9 where the truth was 1.
+
+''Every phase of the downed machine now has an exact per-tick countdown for all
+fifteen characters.'' Nothing in the roll or get-up is withheld any more.
+
+`[OPEN]` — what the marker MARKS. "This phase ends here" is what it is //used//
+for; whether it also means something to the sprite or hit code is unknown, and
+it is read 503 times across the ROM.
+
+!!! What the marker marks: nothing globally — the consuming state decides
+
+`[ROM]` + `[MEASURED]` 2026-08-02. Narrows the `[OPEN]` above rather than
+closing it, and the narrowing is the useful part.
+
+''It is used ONE-SHOT.'' Across the whole code region, `+0x23` is
+
+```
+603  reads     (549 tst.b + 54 move.b -> d0)
+204  clears    (clr.b -- consumption)
+ 13  direct writes from code
+```
+
+and the shared-engine consumers show the idiom outright:
+
+```
+0x026A3A / 0x026C5E   tst.b 0x23(a6) ; beq skip
+                      move.b #2, 0x7(a6)    ; act on it
+                      clr.b  0x175(a6)
+                      clr.b  0x23(a6)       ; CONSUME
+```
+
+Set by the frame load, polled, acted on, cleared. A per-frame event cue.
+
+''It is not a boolean, and it has no single meaning.''
+
+|table |frames zero |distinct values |h
+|hurt (`0xBCF7A`) |96.9% |''8'' |
+|main (`0xBCE7A`) |77.9% |''84'' |
+
+Eight values across every hurt animation but eighty-four across the attack and
+movement animations, read by ''487 distinct routines'' — almost all of them
+per-character move code, with only seven genuine references in the shared
+engine. So the byte is a general-purpose per-frame parameter that each state
+machine interprets for itself. Asking "what does the marker mean" has no single
+answer, and that //is// the answer.
+
+In the wakeup handlers it means ''"this phase ends here"'', which is why reading
+the frames from ROM reproduces Q-Bee's 15 and 16 and Felicia's 10 exactly.
+
+`[OPEN]`, now much narrower: what specific values mean ''inside attack
+animations''. The 84-value spread there is where any further meaning lives, and
+it is a hitbox/move-code question rather than a wakeup one.
+
+''A scanning trap worth knowing.'' Searching for the word `0x0023` after an
+opcode whose low six bits are `0x2E`/`0x2C`/`0x2B` finds `(d16,An)` effective
+addresses — but also catches `cmpi.b #0x23, 0x54(a6)`, where `0x23` is the
+IMMEDIATE and the real offset is `0x54`. Exactly one site in the ROM
+(`0x024448`, comparing `GET_HIT_TYPE`) is that false positive; it was initially
+counted as a shared-engine reader.
+
+!!! ~~`[OPEN]`~~ SETTLED: the projections and the measured phases
+
+`[MEASURED]` 2026-08-02. Surfaced by dumping the model's projected segment
+geometry next to the live per-tick countdowns and noticing they do not add up.
+
+The ''live countdowns'' are exact for every phase of every character — checked
+tick by tick, 343 ticks, 0 wrong. The ''projections'' (what the model claims is
+coming, before that phase starts) use the raw animation block length. Those two
+differ by the exit tick:
+
+| |block |measured phase |h
+|Zabel roll recovery |15 |''16'' |
+|Morrigan get-up |25 |''26'' |
+|Morrigan roll recovery |20 |''21'' |
+
+A phase that tests its exit condition //before// animating notices one tick late,
+so it runs one longer than the block — that rule is already derived and applied
+to the countdowns.
+
+''Adding it to the projections breaks three regression specs'', each pinned to a
+live end-to-end measurement (`verify_roll_timeline.lua`, 23 checks, Demitri 2HK
+on Morrigan):
+
+```
+no roll   36  (model would say 37)     10 down + 1 dispatch + 25 getup
+rolling   55  (model would say 56)      9 down + 2 dispatch + 24 slide + 20 recovery
+```
+
+So the change was ''reverted rather than shipped'', and the specs were not
+adjusted to match it — fitting the oracle to the model is how a decomposition
+gets confirmed by its own arithmetic.
+
+''What the evidence actually says.'' The per-phase RLE for Morrigan's roll is
+`0×1 → 4×1 → 6×24 → 2×21`, so the dispatch really is 2 ticks and the recovery
+really runs 21. Substituting measured phases gives 9 + 2 + 24 + 21 = ''56'', not
+55. And the model's own note already records a "55/56 split" dismissed as
+sampling noise — ''that ambiguity may be exactly this exit tick'', in which case
+56 is right and the tuned constant is the artefact.
+
+''How to settle it, and it needs one run, not reasoning.'' Measure landing →
+actionable per tick, and in the //same// recording sum the per-phase `LANDED_STATE`
+run lengths. If the two agree, the dispatch constants are absorbing the exit tick
+and should shrink by one as the projections grow by one. If they disagree, the
+boundary convention differs between the two measurements — most likely whether
+the actionable tick itself is counted.
+
+''SETTLED 2026-08-02'' by `reference/phobos/scripts/probes/wakeup/verify_actionable_total.lua`,
+which measures both quantities from ONE recording on the tick clock. See below.
+
+!!! The answer: the specs were right, and the defect is elsewhere
+
+''My hypothesis was wrong.'' I suspected `verify_roll_timeline`'s frame-clock
+sampling of under-counting, because its own comments admit it cannot see a tick
+the game never drew. Measuring the same span on the tick clock:
+
+| |tick clock |old frame-clock probe |h
+|rolling |54 |55 |
+|no roll |35 |36 |
+
+Consistently ''one apart, and that is the inclusive/exclusive boundary'' — the
+old probe counts the actionable tick itself. The totals reproduce. ''The 36/55
+specs are correct and must not be touched.''
+
+''Every tick is accounted for.'' For Morrigan's roll the downed machine runs 48
+ticks and the phases sum to 48 — nothing hides between them:
+
+```
+LANDED_STATE 0    1     dispatch
+LANDED_STATE 4    1     dispatch
+LANDED_STATE 6   24     slide
+LANDED_STATE 2   21     recovery   (block 20, plus the exit tick)
+LANDED_STATE 0    1     trailing
+                 48     measured        model projects 44
+```
+
+''The defect is localised, and it is not the one I thought.'' There are two
+projection paths and only one is wrong:
+
+* the ''down-time'' branch (`MOVE_SUBSTATE 4`) projects `10 + 1 + 25 = 36` and `9 + 2 + 24 + 20 = 55` — matching the measurement exactly. Correct.
+* the ''pre-slide'' branch //inside// the downed machine projects `slide + recovery = 44` against a measured 48. Short by ''4'': the two dispatch phases, the recovery's exit tick, and the trailing tick.
+
+So the earlier attempt failed for a good reason. It changed `recovery_ticks`
+and `getup_ticks`, which the ''correct'' down-time branch also uses — fixing one
+path by breaking the other. The three specs caught exactly that, which is why
+they were left alone.
+
+''The shortfall was in the safe direction'' — the projection under-stated, so the
+panel said "not yet" slightly too long rather than "you are free" too early. The
+probe asserts `C <= A` for that reason and still does, because over-stating
+would be a new and worse bug.
+
+!!! The fix: walk the phases, do not sum two of them `[MEASURED]`
+
+The pre-slide branch now projects the machine phase by phase, and each term is
+visible in the probe's own per-phase dump rather than being a number chosen
+until the total landed:
+
+|term |where it comes from |h
+|the waits still ahead |''one tick each'', from the handler's own successors |
+|the slide |the ROM constant already decoded per character |
+|the recovery ''phase'' |the animation block ''plus its exit tick'' |
+|the trailing tick |`LANDED_STATE` returns to 0 before the machine hands back |
+
+''How many waits are ahead is read, not counted.'' The chain is not "+2 each
+time": Zabel goes `0 → 4 → 6`, Bulleta `0 → 2 → 4`, and for Gallon and Lei-Lei
+the phase that phase 0 hands to ''is'' the slide, so there is only one wait. The
+model takes it from `roll_next_state` against `slide_state`
+(`waits_before_slide`, `reference/phobos/scripts/state/wakeup-model.lua`).
+
+''One tick each is measured across the cast, not fitted to a case.'' Every
+`LANDED_STATE` run in the countdown sweep shows `0 x1`, and `4 x1` or `2 x1`
+wherever a second wait exists. They are waits on `+0x23`, so a longer one is
+possible in principle — which would make this projection //short// rather than
+long, and short is the safe direction.
+
+''The recovery needed a second name, not a changed one.'' `recovery_ticks` is
+the animation BLOCK and is load-bearing in the down-time branch, whose totals
+are pinned to the correct 36/55. `recovery_phase_ticks` is the block plus the
+exit tick and is used only here. Two numbers, two names — collapsing them is
+precisely the earlier attempt that fixed one path by breaking the other.
+
+''Measured, all three exact'' (`verify_actionable_total.lua`, tick clock,
+A = end-to-end, B = sum of phases, C = the projection):
+
+```
+morrigan roll    1 + 1 + 24 + 21 + 1   A 48   B 48   C 48
+zabel roll       1 + 1 + 20 + 16 + 1   A 39   B 39   C 39
+morrigan getup   1 +     26 +      1   A 28   B 28   C nil
+```
+
+Both mechanisms (timer and animation) and both branches. The get-up run reports
+`C = nil` ''and that is correct'': at the first downed tick the player has not
+chosen roll-or-not, and the two chains differ by twenty ticks, so there is no
+honest figure to give. The probe asserts the withholding rather than skipping
+the block, because "all passed" while verifying no projection at all is how this
+would come back.
+
+```bash
+VSAV_ROLL_CHAR=morrigan VSAV_WAKEUP_MODE=roll lemalta test --alongside \
+  --lua scripts/probes/wakeup/verify_actionable_total.lua \
+  --log actionable_total-morrigan-roll.log --marker TOTAL_DONE --timeout 300
+```
+
+!!! Then the same defect turned up in three more branches `[MEASURED 2026-08-03]`
+
+Fixing the pre-slide branch made the model ''inconsistent with itself'', and the
+geometry dump showed it in one line:
+
+```
+LANDED_STATE 6   roll slide 0..24 | roll recovery 24..44   -> actionable in 44
+```
+
+Phase 6 measures 24 ticks, phase 2 measures 21, then the trailing tick — so the
+true answer there is 46, not 44.
+
+''The check that was missing.'' Every claim was verified at the FIRST tick of
+the machine and at no other, so the branches //behind// that tick — different
+code, reached once the slide is armed and again once the recovery runs — were
+never checked at all. Checking every tick against `finish - i`, an oracle from
+the recording:
+
+```
+per-tick: 45 exact claim(s), 45 wrong, 3 withheld
+  first disagreement: row 111  LANDED_STATE 6  claimed 44, truth 46
+```
+
+Four branches describe one wait; three counted to the end of an ''animation''
+instead of to the moment the machine hands back:
+
+|branch |claimed |short by |h
+|mid-slide |slide left + recovery ''block'' |2 |
+|mid-recovery |recovery left |1 |
+|get-up |get-up left |1 |
+|down-time (`MOVE_SUBSTATE 4`) |down + dispatch + slide + ''block'' |2 |
+
+The missing pieces are the ones the pre-slide branch already had: the
+recovery/get-up ''exit tick'', and the ''trailing tick''. In the down-time
+branch the lanes drew the block while the total counted the phase, so one tick
+of the wait belonged to neither.
+
+''After, per tick, 0 wrong'' — all three roll mechanisms, plus a character whose
+phase layout is not the common one:
+
+```
+morrigan roll   timer      45 claims   machine 48   down-time 54 == 54
+morrigan getup  --         26 claims   machine 28   down-time 35 == 35
+zabel roll      animation  36 claims   machine 39   down-time 45 == 45
+bulleta roll    physics    29 claims   machine 29   down-time 38 == 38
+                           (slides in phase 4, chain 0->2->4)
+```
+
+!!! The 36 / 55 figures were the instrument, and are now 38 / 57
+
+Three specs pinned 36 (no roll) and 55 (rolling) as //live measurements//, and
+this doc previously said they "must not be touched". That was right about the
+model and wrong about the numbers.
+
+They came from `verify_roll_timeline`, which sampled once per ''drawn frame''
+and stopped at the end of the recovery ''animation''. Two separate one-tick
+errors, in the same direction, neither visible as a total that looks odd. This
+doc had already caught the first (the inclusive boundary) and attributed the
+whole gap to it.
+
+The replacements are `down timer + the measured machine` — `9 + 48 = 57` and
+`10 + 28 = 38` — so they are not fitted to the model that produces them.
+
+''`span` is no longer equal to `actionable`.'' The extent is where the last
+segment ends; actionable is one tick later. The trailing tick belongs to no
+lane, exactly like the dispatch ticks between phases, and asserting the two
+equal is what would quietly push it back out of the total.
+
+''The lesson is the check, not the constant.'' A total asserted at one tick and
+nowhere else passed while 45 of 45 were wrong. Any claim that varies over time
+needs an oracle that varies with it.

@@ -1,0 +1,171 @@
+title: How the Pieces Fit — the VSAV ROM, nbneo-rr, phobos and gouki (and Where gouki Mixes Four Jobs)
+tags: master orientation architecture VSAV CPS2 OPEN
+type: text/vnd.tiddlywiki
+created: 20261004180000000
+modified: 20261004220000000
+
+!! In one minute
+
+* ''The game files (ROMs) are the ground truth.'' Nothing here ever modifies them; everything else is measured against them.
+* ''Three projects read them:'' nbneo-rr ''runs'' the game (our emulator), phobos is the older ''notebook'' of findings, and gouki ''reads the files offline and writes down what they mean'' — in this wiki.
+* ''Knowledge moves between them through small generator scripts'' that copy facts from one project into another and fail a check if the copy goes stale.
+* ''gouki has quietly taken on a fourth job'' — building a modified game, `vsavjx` — and that job is tangled up with the research. §3 shows where; §4 proposes how to untangle it. ''Step 1 is done (2026-10-04): the hack now lives in its own folder, `hacks/vsavjx/`; the rest of §4 is still a proposal.''
+
+!! Words you will see on this page
+
+|!word |!meaning here |
+| ''ROM'' | a game's original program and graphics files, from the arcade board |
+| ''emulator'' | software that runs those files like the arcade hardware does |
+| ''RE'' (reverse engineering) | working out what the game's code and data do, without its source code |
+| ''disassembly'' | turning the program's raw bytes back into readable processor instructions |
+| ''annotation / label'' | a name attached to an address, e.g. "this is the sprite-drawing routine" |
+| ''generator'' | a script that writes a file from a source, plus a `--check` that fails if the written copy no longer matches |
+| ''tiddler'' | one page of this wiki — one `.tid` file under `wiki/tiddlers/` |
+| ''`vsavj` / `vsav2` / `vsavjx`'' | Japanese Vampire Savior / Vampire Savior 2 / our modified `vsavj` with three `vsav2` characters moved in |
+
+More project jargon: [[Gouki RE Glossary]]. How to read the `[ROM]` / `[MEASURED]` / `[SOURCE]` / `[OPEN]` badges: [[How to Read a Claim in This Wiki]].
+
+!! 1. The pieces
+
+|!piece |!what it is |!what it owns |!read more |
+| ''the ROMs'' | `vsavj.zip`, `vsav2.zip` in `~/ROMs` | nothing we write — the ground truth | [[VSAV as the Permanent Control]] |
+| ''nbneo-rr'' | our CPS2 emulator (in ~/dev/anita/nbneo-rr): runs the game, with Lua scripting, a debugger and a headless test harness | ''running'' the game: live tests, tours, measurements, the debugger's labels | §2a below; [[Static Decode and Dynamic Confirmation]] |
+| ''phobos'' | the older VSAV training mode and RE notebook (live copy in ~/dev/anita/phobos; read-only copy in `reference/phobos`) | the deep VSAV research record and the address catalogue the debugger shows | [[phobos docs copied into gouki]] |
+| ''fbneo-rr'' | the earlier Fightcade/FBNeo emulator fork (read-only, `reference/fbneo-rr`) | historical; nbneo-rr still links to its `annotations/` files | — |
+| ''vsav-knowledge'' | the community/PalMod knowledge base (`reference/vsav-knowledge`) | outside knowledge: palettes, move lists, frame data — cross-checked, never trusted blindly | [[Tiddler Stores — Inventory and Consolidation]] |
+| ''gouki'' | this repo: CPS2 RE tooling plus this wiki | reading ROMs offline and recording what they mean, with evidence — and, today, also building `vsavjx` | [[Gouki — CPS2-General Reverse-Engineering Tooling]] |
+
+''`vsavjx` lives in its own folder, `hacks/vsavjx/` — inside gouki, not a separate repo.'' Its configs are in `hacks/vsavjx/ports/`, its generated build inputs in `hacks/vsavjx/data/`, its tools in `hacks/vsavjx/tools/`. How it is built: [[Porting a Character — The Recipe After Huitzil]] and [[The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest]].
+
+!! 2. How data flows between them
+
+```
+                    ~/ROMs  (vsavj.zip, vsav2.zip — never modified)
+                       │
+        ┌──────────────┼───────────────────────────────┐
+        │ read          │ read                          │ read
+        ▼               ▼                               ▼
+   gouki .cache/     nbneo-rr                        phobos / Ghidra
+   (decrypted        (runs them)                     (address catalogue)
+    images)              ▲                               │
+        │                │ runs vsavjx.zip               │ annotations
+        ├─ RE + docs ────┼──► wiki (this)                ▼
+        │                │                       vsavj-hw.json ──► nbneo-rr debugger
+        ├─ build-port ───┴──► ~/ROMs/vsavjx.zip          ▲
+        │                                                │
+        ├─ gen-annotations ──► phobos overlay ───────────┘
+        │
+        └─ attempt-table ──► nbneo-rr move-table generators ──► Lua move tables
+```
+
+The four arrows out of gouki, one per line:
+
+# ''Research → this wiki.'' gouki's tools read the decrypted ROM images and the findings are written up here. Process: [[Building RE / DASM / Decomp Documentation — The Process]].
+# ''gouki → a modified ROM.'' `hacks/vsavjx/tools/build-port.py` writes `vsavjx.zip`, which nbneo-rr runs. Example of what goes wrong when its inputs go stale: [[The Donovan CSS Portrait Drew Two Pieces Off-Screen — a Stale Reloc List, Then a Wrong Palette Donor]].
+# ''gouki → the debugger's labels.'' `tools/gen-annotations.py` merged about 100 gouki labels into phobos's overlay (2026-10-03); the debugger's label file is rebuilt from that overlay.
+# ''gouki → nbneo-rr's move tables.'' nbneo-rr's move-table generators run gouki's `tools/attempt-table.py`. What those tables mean: [[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]] and [[Move Priority Lists — the Order Each Character's Special Moves Are Checked]].
+
+<<ev SOURCE>> Each arrow is real code, not a plan: nbneo-rr's tools/gen-stock-patterns.py and tools/gen-huitzil-moves.py call gouki's `tools/attempt-table.py`; nbneo-rr's annotations/vsavj-hw.json is a symlink into fbneo-rr; `hacks/vsavjx/tools/build-port.py` output is deployed to `~/ROMs` and `~/dev/anita/fbneo-rr/roms`.
+
+!! 2a. Inside nbneo-rr — how the emulator uses all of this
+
+<<ev SOURCE>> From nbneo-rr's README.md ("Lua", "Layout"), docs/ARCHITECTURE.md §2, and the headers of its tools/gen-*.py and lua/lib/know.lua, read 2026-10-04. A reading of its documents, not an audit of its code.
+
+''The one idea: the emulator at the bottom knows nothing about any game; everything about Vampire Savior is Lua code on top, fed by generators.''
+
+```
+ lua/            what you use: panels, training modes, tours, ~50 *-check.lua tests
+ lua/lib/        game models: vsav.lua (one player's state), situation, wakeup, guard,
+                 hitbox, phase-*, and know.lua (the knowledge joiner)
+ ── generated ──  palettes, wiki-moves, wiki-frames, wakeup-rom, tours/*-patterns.lua
+                  (written by tools/gen-*.py, each with a --check that fails if stale)
+ observe/ timeline/   the per-frame "derive" graph, and the git-like history of states
+ shell/ script/       window, input, debugger, the LuaJIT host
+ core/           the CPS2 machine — depends on nothing, enforced by a test
+```
+
+''Where its knowledge comes from'' — each source has its own way in:
+
+|!comes from |!how it gets in |!what it becomes |
+| ''gouki'' | generator: tools/gen-stock-patterns.py, gen-huitzil-moves.py (run gouki's `tools/attempt-table.py`) | each character's move-input tables |
+| ''vsav-knowledge'' | generator: tools/gen-palettes.py, gen-wiki-frames.py, gen-wiki-moves.py | palettes, community frame data, move pages |
+| ''the ROM directly'' | generator: tools/gen-wakeup-rom.py, with nbneo-rr's own ROM dumper | knockdown/wakeup tables |
+| ''phobos'' | ''hand-ported'' into Lua models with source notes (lua/lib/vsav.lua follows phobos's player-state reader) — the one way in that is not a generator | the game-state models |
+| ''phobos + Ghidra + gouki'' | symlink: annotations/vsavj-hw.json → fbneo-rr's copy | the debugger's address names |
+
+''The joiner, lua/lib/know.lua'' (2026-09-25). Ask it "what is happening at this moment?" — which character, which animation, which named table — and it answers from every source at once:
+* ''every answer says which source it came from'';
+* ''when two sources disagree it returns both'' — a wrong source is itself a finding, so it never picks a winner;
+* it reads no files itself (sources are handed in), so it can be tested without the emulator.
+
+''What this means for §4:''
+* nbneo-rr already behaves like a good consumer: knowledge flows ''in'' through checked generators and never back out.
+* It has to draw from five places because no single archival layer exists yet; gouki's proposed layer 2 (§4) is the natural one place to read from.
+* It finds gouki by folder position (three levels up from its tools/) — fragile: an off-by-one in exactly that lookup kept one of its checks silently skipping until 2026-10-04.
+* The ROM hack has a foothold here too: annotations/vsavjx-hw.json (1.8 MB) sits beside the files for the original game.
+* <<ev OPEN>> nbneo-rr is being reorganised now (into "studies" and small single-purpose tools, approved 2026-10-04) — a good moment to decide where it reads research facts from.
+
+!! 3. gouki's four jobs, and where they mix
+
+<<ev SOURCE>> gouki's own design ([[Gouki — CPS2-General Reverse-Engineering Tooling]], §5 "Repository layout" and §8 "Capabilities") covers ''reading and documenting'' ROMs only. ''Building modified ROMs is not in it'' — that job arrived with the character transplant and never got its own place.
+
+|!job |!in plain words |!where it lives today |!read more |
+| ''1. Documentation'' | writing up what we found, with evidence | `wiki/`, importers (`tools/phobos_docs_import.py`, `tools/palmod_import.py`), generators (`tools/attempt_block_wiki.py`) | [[Building RE / DASM / Decomp Documentation — The Process]] |
+| ''2. Reverse engineering'' | working out what the original game does | `cps2/` core, `tools/` analysis scripts, `probes/`, `games/<game>/` packs | [[Gouki Tooling — Game Packs and Absent-Not-Zero]], [[CPS2 Sprite-Engine Pattern Library]] |
+| ''3. Disassembly'' | bytes → readable 68000 code, with names | `cps2/dasm.py`; the `redb` database prototype on branch `redb-prototype` | [[Annotated Disassembly as a Tool-Neutral Interchange Format]] |
+| ''4. ROM creation'' | building `vsavjx` | `hacks/vsavjx/tools/build-port.py` + 8 helpers (`port_config.py`, `port-closure.py`, `new-port.py`, `gen-thunk-patch.py`, `thunk-map.py`, `anim-relocs.py`, `gen_port_annotations.py`, `check-compose.sh`), all in `hacks/vsavjx/tools/`, with configs in `hacks/vsavjx/ports/` and build inputs in `hacks/vsavjx/data/` | [[Porting a Character — The Recipe After Huitzil]] |
+
+''Where they mix'' — one problem per line, each with a way to check it yourself:
+
+# ''Fixed 2026-10-04 — the hack's files lived in the original game's folder.'' `games/vsav2/` held 63 `vsavjx` build files and one file of `vsavj` labels beside `game.toml`. They moved to `hacks/vsavjx/` (the labels to `games/vsav/vsavj-labels.json`, since they describe `vsavj`); `games/vsav2/` now holds only `game.toml`. Check: `ls games/vsav2`.
+# ''Facts about the original game are only written down inside the hack's config files — knowledge flows backwards.'' Where `vsavj`'s portrait-palette table lives (`0x3AC000`), what its CSS sprite walker is: often only a `why` note in `hacks/vsavjx/ports/*.json`. `tools/gen-annotations.py` then extracts research labels ''from the hack's config'' (into `games/vsav/vsavj-labels.json`). Check: `grep -c '"why"' hacks/vsavjx/ports/*.json`.
+# ''Some tools do both jobs.'' `tools/attempt-table.py` has a `--port` mode (the hack) and a `--stock` mode (the original game); `tools/id_table_audit.py` is both a survey of `vsavj` and the hack's build gate. Since 2026-10-04 each such tool is pinned by name in `tools/deps.py` (`HACK_IMPORT_EXCEPTIONS`), so no new one can appear unnoticed.
+# ''The wiki doesn't separate them.'' Up to 69 of the 164 pages under `wiki/tiddlers/vsav/` and `vsav2/` mention the hack, but only 3 carry the `port` tag. Example of a page that is both: [[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]]. Check: `grep -rlE 'port|huitzil|vsavjx|donovan|pyron' wiki/tiddlers/vsav wiki/tiddlers/vsav2 | wc -l` (an upper bound: "port" has other meanings).
+# ''The hack reaches into the emulator.'' nbneo-rr keeps `vsavjx` debugger labels beside the original game's (§2a).
+# ''Fixed 2026-10-04 — leftovers nobody read.'' The unread `donovan-rows-patch.json` and `pyron-rows-patch.json` build byproducts were deleted with the move, as the Huitzil one had been earlier that day.
+
+Why it matters: a change in one job keeps surprising another — e.g. regenerating the debugger labels on 2026-10-03 broke two of nbneo-rr's checks.
+
+!! 4. Proposal: four layers, and knowledge flows one way
+
+<<ev OPEN>> A proposal. ''Step 1 is done'' (2026-10-04, below); steps 2–4 await a decision.
+
+```
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 4. ROM HACKS — vsavjx (own repo or own top-level package)    │
+  │    hack decisions only: which slot, which donor, patches;     │
+  │    the vsav2→vsavj "translation layer" (engine map) lives here│
+  └──────────────▲──────────────────────────────────────────────┘
+                 │ reads facts, never writes them
+  ┌──────────────┴──────────────────────────────────────────────┐
+  │ 3. DOCUMENTATION — the wiki, generated from layer 2 + prose   │
+  └──────────────▲──────────────────────────────────────────────┘
+  ┌──────────────┴──────────────────────────────────────────────┐
+  │ 2. ARCHIVAL KNOWLEDGE — per game, read-only on stock ROMs:    │
+  │    labels, tables, routines, each with evidence.              │
+  │    The single source of truth.                                │
+  └──────────────▲──────────────────────────────────────────────┘
+  ┌──────────────┴──────────────────────────────────────────────┐
+  │ 1. PLATFORM — cps2/: ROM loading, encryption views, dasm,     │
+  │    graphics. Knows CPS2, knows no game.                       │
+  └─────────────────────────────────────────────────────────────┘
+```
+
+* ''The one rule: anything learned while hacking is written into layer 2 with its evidence, and the hack reads it from there.'' A hack config may say "use the portrait-palette table"; it may not be the only place that says where that table is.
+* ''Disassembly is not its own layer'' — it is layer 1's disassembler plus layer 2's per-game names and code/data regions. `redb` is a candidate store for layer 2.
+* ''The translation layer'' (mapping `vsav2`'s engine onto `vsavj`'s) exists today as `hacks/vsavjx/ports/_engine-vsavj.json` plus `hacks/vsavjx/tools/build-port.py`. It belongs in layer 4, built only from layer-2 facts about ''both'' games. Why the two engines differ at all: [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]].
+* ''Checks follow the layers'': layers 1–3 are checked on every commit (`python3 tools/check_all.py`); layer-4 builds keep their own gates and need ROMs, so they stay outside it.
+* ''Consumers read layer 2'': nbneo-rr (§2a) would read research facts from gouki's archival layer rather than from hack configs or five separate places.
+
+!!! Open questions — yours to decide
+
+# ''Decided 2026-10-04: a separate folder.'' The hack lives in `hacks/vsavjx/`. `python3 tools/deps.py --check` (and the unit test `test_archival_layers_do_not_reach_into_hacks`) fails if `cps2/` or `tools/` imports a hack module or names a path into `hacks/` — except the dual-mode tools pinned in `HACK_IMPORT_EXCEPTIONS`, and a pin that is no longer needed fails too. It can still become its own repo later.
+# ''Which name is the Japanese game?'' The pack is `games/vsav/`, but its image is the Japanese `vsavj` set.
+# ''Migration order.'' (1) ~~move hack data out of `games/vsav2/`~~ ''done 2026-10-04''; (2) move archival facts out of hack configs into `games/vsav/`, so `gen-annotations` reads layer 2; (3) split the dual-mode tools, emptying `HACK_IMPORT_EXCEPTIONS`; (4) tag or namespace hack pages so the research wiki reads cleanly.
+
+!! Where to go next
+
+* New to the project: [[CPS2 From Scratch — A Reading Order]].
+* How claims are tagged: [[How to Read a Claim in This Wiki]].
+* How a game is described to the tools: [[gouki Game-Pack Contract, Derived From phobos]].
+* Why the VSAV control matters before trusting any tool on a new game: [[VSAV as the Permanent Control]].

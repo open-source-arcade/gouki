@@ -1,0 +1,16 @@
+{
+ "game": "vsav2",
+ "character": "donovan",
+ "char_id": "0x13",
+ "block": "0x08B0DA-0x08B1FC",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  }
+ ]
+}

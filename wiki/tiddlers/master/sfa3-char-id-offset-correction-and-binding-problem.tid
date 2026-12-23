@@ -1,0 +1,60 @@
+title: SFA3 CHAR_ID — Offset, Correction, and the Binding Problem
+tags: SFA3 finding ROM MEASURED OBSERVED correction char-id MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.4 (original).
+
+> ''Newer findings exist past this section.'' ''docs/sfa3/char-id.md'' (converted separately into its own tiddler set, tagged `char-id`) carries a roster-order hypothesis, that hypothesis's own slot-19 correction, and a user-supplied identification of 22 of 27 animation-table slots — all dated 2026-08-07, after this MASTER section was last written. Look there for the current state of the binding problem; this tiddler is the 2026-08-06 finding it built on.
+
+''`+0x102`, not VSAV's `+0x382`'' `[ROM]`, found 2026-08-06. Assuming VSAV's offset on SFA3 would read a live field and return plausible garbage with no error — the exact "phase-multiplexed address" trap this project's method warns about.
+
+|! |!vsav |!sfa3 |h
+|CHAR_ID offset |`+0x382` |`+0x102` |
+|reading site |`0x003C22` |`0x003DD6` |
+|per-character table |`0x003C3A` |`0x003DEA` |
+|table entries |16 |32 |
+|distinct values |15 |26 non-zero (27 incl. `0000`) |
+
+```docs-check
+cps2.claims.char_id_table_length(game="sfa3") == 32
+cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26
+```
+
+The reading routine is instruction-for-instruction, register-for-register identical between the two games — same `moveb`/`addw Dn,Dn`(×2 word-table scaling)/`movew (pc,Dn:w)` idiom, at nearly the same address — the only thing that changed is the field offset and the table it points to.
+
+!! The correction, preserved in full because it is this project's flagship case
+
+An earlier version of this finding claimed the table held ''28'' distinct values and called that "the load-bearing corroboration" against PalMod's 28-character count. ''It is 26.'' The 28 came from reading ''34 words instead of the table's 32'' — the `4EB9` (`jsr`) terminator opcode was counted as a distinct table value, in a document that had, two lines above, just correctly identified `4EB9` as the terminator. The number that made the finding feel safe was an artefact of overrunning the table this very document had just correctly bounded. ''Worse: after the prose was corrected, the document's own reproduce script still read `n=34`'', so the command a reader would run to check the claim contradicted the corrected claim — the gap `tools/docs_check.py` now exists specifically to close.
+
+What still stands: `+0x382` has ''0 sites'' in SFA3 across every `move.b/move.w (d16,An),Dn` form, against ''196'' in VSAV — the field genuinely is not there; the reading routine is the same routine; the table terminates cleanly at 32 entries on `4EB9`; the values are a regular ascending sequence on a ~`0x20` step, the shape of a per-character parameter table, not noise. What is gone: "two independent sources converge on 28" — the ROM contributes 26, not a third source at 28 (see ''SFA3 Roster Reconciliation — 28, After Two Corrections'').
+
+''Holes and duplicates:'' indices 18, 20, 23 are `0x0000`; value `0x05C5` repeats at indices 22, 30, 31; value `0x0525` repeats at 17, 19. These are ''independently cross-validated'' against a completely different, separately-discovered 32-entry table — `BOX_TABLE_C` at `0xDD012` (see ''SFA3 Box-Table Pointer Provenance (CONFIRMED)''), a table of 4-byte pointers, not word codes, found by a different method in a different session. `BOX_TABLE_C[18] == BOX_TABLE_C[20] == BOX_TABLE_C[23] == BOX_TABLE_C[0]`, and `BOX_TABLE_C[19] == BOX_TABLE_C[17]`, `BOX_TABLE_C[30] == BOX_TABLE_C[31] == BOX_TABLE_C[22]` — the exact same pattern at the exact same indices, `[MEASURED]`, independently re-run:
+
+```
+[OK] alias: base[18] == base[0]   (char-id.md: slot 18 is 0x0000)
+[OK] alias: base[20] == base[0]   (char-id.md: slot 20 is 0x0000)
+[OK] alias: base[23] == base[0]   (char-id.md: slot 23 is 0x0000)
+[OK] alias: base[19] == base[17]  (char-id.md: 0525 at 17,19)
+[OK] alias: base[30] == base[22]  (char-id.md: 05C5 at 22,30,31)
+[OK] alias: base[31] == base[22]  (char-id.md: 05C5 at 22,30,31)
+```
+
+Two independently discovered 32-entry tables agreeing on which CHAR_ID slots are aliases, without either having been built to match the other, is strong evidence both are really indexed by `player+0x102` — but ''which characters these are is still `[OPEN]`'' as of this finding (see the newer document for progress).
+
+!! Three ruled-out binding approaches, recorded so they are not retried
+
+`[MEASURED]` 2026-08-06:
+
+! ''Silhouette identification from rendered sprites.'' Six decoded animation tables rendered as visibly *distinct* characters — confirming the tables are per-character — but naming them from the render is not defensible: the palette applied is arbitrary (no palette↔table binding exists — see ''SFA3 Piece Descriptor and Palette Selection''), so colour carries no information and silhouette alone at a single 88–104px frame is not enough to distinguish visually similar characters in this cast. A subagent independently reached the same conclusion and rejected the approach. ''Not used for anything'' — no character name derived this way appears anywhere in this repo.
+! ''Tile-range separation.'' If each character owned a disjoint block of GFX tiles, the ranges would order the tables. They don't: the six decoded tables use 1,187–1,913 distinct tiles each and their ranges ''overlap on 10 of 15 pairs''. Only one table separates cleanly, and only by accident of tile page.
+! ''Portrait-pointer search.'' PalMod names 25 characters against portrait-palette offsets on a clean `0x300` stride. Searched both as raw file offsets and as ROM addresses (`+0x300000`): ''0 of 10 found, both forms'' — consistent with CPS2 tables generally storing relative offsets rather than absolute addresses, so a relative-offset search remains untried.
+
+!! What did work, weeks later
+
+Table `0x146218` was identified by the ''user'', looking at a rendered sprite, as ''Ryu'' `[OBSERVED]` 2026-08-06 — the only anchor SFA3's CHAR_ID table has ever had. It agrees with an independent structural line: PalMod's portrait table is ordered Ryu/Ken/Akuma/Charlie/Chun-Li/Adon/… on a `0x300` stride, with Ryu at index 0 — two independent lines placing Ryu first. This does ''not'' yet prove animation-table order equals portrait order: the portrait table's empty slots are `[18, 19]`, the CHAR_ID table's are `[18, 20, 23]` — they agree at 18, disagree after. Notably, CHAR_ID index 19 duplicates index 17's value, and 17 is Gen — whose two stances (忌流/喪流) are independently confirmed by the wiki's own name-collision finding (see ''The Wiki Scrape's Internal Disagreements — Decomposed'', bucket B). Two slots sharing one parameter value with a single portrait is exactly what a two-stance character should look like — but the mismatch at 20 is unexplained.
+
+Because this project's own leverage math says one confirmed anchor could in principle unlock 27 more slots through the box-table mechanism, and because the CHAR_ID→character binding is the single highest-leverage open item in the project, this is treated at length rather than summarised — see ''SFA3 Open: CHAR_ID → Character Binding (Highest Priority)''.
+
+//Further source: ''docs/sfa3/char-id.md'' in full; the human-identification generalisation of this problem is specified (not built) in ''docs/superpowers/specs/2026-08-07-human-identification-tasks-design.md''.//

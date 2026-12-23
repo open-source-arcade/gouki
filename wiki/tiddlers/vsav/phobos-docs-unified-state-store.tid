@@ -1,0 +1,494 @@
+title: phobos: Pull by frame key: a verdict on the unified state store
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808224921000
+modified: 20260808224921000
+
+> ''Copied 2026-09-18 from phobos docs/unified-state-store.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+!! The verdict
+
+''Confirmed, and it is much smaller than proposed — but the count is wrong and
+the mechanism is off by one step.'' The direction is right: the publications
+should be keyed by a monotonic frame identifier instead of judged by age against
+the game's `0xFF8081` tick byte, and ''no new store is needed'' to do it. One
+such identifier already exists, is already correct across every event that
+matters, and is already used elsewhere in this codebase for exactly this purpose:
+`SpecConfirmedFrame()` / `fba.frame_confirmed()`. The change is five one-line
+stamp swaps in two C++ files with ''no Lua change at all''.
+
+Three corrections to the framing:
+
+# ''It is five publications, not four.'' `vsav.publishreadout` carries the same stamp, the same `((now - stamp) + 256) % 256 > 8` test, and is covered by //neither// of tonight's two fixes. It is a live instance of tonight's bug right now. → §1
+# ''A monotonic key does not make staleness disappear; it makes it //honest//.'' It removes the false-STALE (tonight's bug) completely. It does ''not'' remove the false-FRESH — a machine jump still moves the machine without moving the key — so the `MachineJump` republish seam stays. It is not redundant work. → §3
+# ''"Pull by frame key" and "push with a timestamp" is a distinction without a difference here, and the real fault is neither.'' All five are //latches// — one slot, last-write-wins — not stores, and a latch with a correct identity stamp is a perfectly good design. The fault is the ''clock'', not the direction of the arrow. Converting these to a keyed store with retention would be a much larger change that fixes nothing extra. → §6
+
+''Do not build a unified store.'' Swap the clock. The tiers, the archive and the
+capture work stay optional, exactly as you suspected.
+
+---
+
+!! §0. Which of the four earlier claims survived
+
+|# |Claim |Ruling |h
+|1 |The real defect is push-with-timestamp rather than pull-by-frame-key |''Confirmed in effect, refuted in diagnosis.'' The lever is real and it is the one to pull. But the defect is that the stamp is read from a clock that moves backwards and wraps at 256 — not that the value is pushed. A pushed stamp read from `SpecConfirmedFrame()` is correct; a pulled record keyed on `0xFF8081` would be just as broken. → §6 |
+|2 |Uniform per-frame capture collides with retention |''Confirmed'', arithmetic checked (§7). Now moot — no store is being built. |
+|3 |ROM does not change, so per-frame ROM capture is waste |''Confirmed'', trivially. Moot for the same reason. |
+|4 |"Every //interesting// bit of RAM" hides the decode problem |''Confirmed, and already known.'' fbneo-rr/TODO.md's frame-archive thread states it as that feature's load-bearing rule: tier 1 must be reproducible from tier 0. Not a new finding. |
+
+---
+
+!! §1. The count is five, and the fifth is unfixed
+
+`[MEASURED 2026-08-08]` Every stamp/test pair in the tree. Found with
+`grep -rn --binary-files=text "256) % 256" src/` and cross-checked against
+`grep -rn --binary-files=text "GAME_TICK_COUNTER" src/`, which returns the same
+five and nothing else.
+
+|# |Publication |Stamped in |Tested in |Republished on a jump? |Converted |h
+|1 |`vsav.publishlanes` |`VsavPublishLanes` |`VsavPublishedLanes` |yes — `PhaseFeed.republish()` |2026-08-08 |
+|2 |`margin.publish` (band) |`MarginPublishBand` |`MarginBandStatus` |yes — `Margin.republish()` |2026-08-08 |
+|3 |`margin.publishtape` |`MarginPublishTape` |`MarginTapeStatus` |yes — `Margin.republish()` |2026-08-08 |
+|4 |`margin.publishconfig` |`MarginPublishConfig` |`MarginConfigIsPublished` |yes — `Margin.republish()` |2026-08-08 |
+|5 |''`vsav.publishreadout`'' |`VsavPublishReadout` |`VsavReadoutStatus` |''added 2026-08-08'' |2026-08-08 |
+
+Named by FUNCTION rather than by line, because the line numbers in the original
+table were already wrong by a few by the time the conversions landed — the two
+files are the first thing every fix in this thread edits. `[MEASURED 2026-08-08]`
+the census re-run after all five conversions returns `256) % 256` in ''comments
+only'', and `GAME_TICK_COUNTER` only at the surviving witness stamps. ''There was
+no sixth.''
+
+`[OBSERVED]` #5 is written only by `Publish.tick()`
+(`reference/phobos/scripts/state/video/publish.lua:28`), wired at
+`reference/phobos/scripts/hooks/register-after.lua:48` — i.e. once per ''frame''. It has no
+entry in `reference/phobos/scripts/hooks/machine-jump-policy.lua`'s subscription list. Its
+consumer refuses it past 8 ticks
+(`READOUT_MAX_AGE_TICKS`, `vsav_readout_panel.cpp:53`, used at `:159` and `:197`).
+
+`[MEASURED 2026-08-08]` ''The prediction held, and is now fixed.'' Run on the
+tree as it stood, with `vsav.publishedreadout(8)` added to
+`reference/phobos/scripts/probes/engine/verify_scrub_keeps_the_band.lua`'s phase-B poll,
+30-tick backwards seek, machine paused on the landing frame:
+
+```
+# B/wired: tick=207 cframe=152 cfg=yes band=yes tape=yes cells=37 lanes=yes readout=NO
+```
+
+`readout=NO` beside ''four'' `yes` — exactly the shape this section predicted.
+It stayed NO through all five paused polls and recovered at `# C/resume`, which
+is the same "it comes back when advancing frames" sentence the user said twice
+about the timeline, on a different panel.
+
+''Fixed 2026-08-08'' by a `readout republish` entry in
+`reference/phobos/scripts/hooks/machine-jump-policy.lua`, on `anchors_survive`, last of the
+three republishes. It calls `videoPublish.tick()` directly: unlike Margin and
+PhaseFeed the readout holds no model of its own, so `tick` re-samples memory and
+publishes, which //is// the republish, and a second name for it would be a seam
+that can drift. Post-fix the same line reads `readout=yes`, and it holds at
+every paused poll.
+
+This is the finding that matters most about //process//: the bug was fixed twice,
+by two people, and the count was under by one both times. A design where the
+publications cannot be enumerated is a design where "fix all of them" is a list
+somebody has to remember. §5 makes it a loop.
+
+---
+
+!! §2. Does a monotonic frame identifier exist? Yes — exactly one
+
+`[MEASURED 2026-08-08]` `nSpecConfirmedFrame`, src/burner/spec/spec_step.cpp:22,
+read through `SpecConfirmedFrame()` (`spec_step.h:59`) and exposed to Lua as
+`fba.frame_confirmed()` / `emu.frame_confirmed()` (`lua_fba.cpp:147`).
+
+''It has exactly three writes in the entire tree'', and only one of them ever
+executes:
+
+```
+spec_step.cpp:22   int nSpecConfirmedFrame = 0;                   // static init
+spec_step.cpp:30   void SpecSetConfirmedFrame(int f) { ... }      // ZERO callers
+spec_step.cpp:60   if (!SpecIsResim()) nSpecConfirmedFrame++;     // the only one
+```
+
+`SpecSetConfirmedFrame()` has no callers anywhere — the only non-comment hits are
+its own definition and its declaration at `spec_step.h:67`. Nothing resets it,
+not even `BurnDrvInit` (which //does// zero `nCurrentFrame`, `burn.cpp:662`).
+Therefore it only ever increments.
+
+The codebase already documents both the property and its consequence, in two
+places written by earlier threads:
+
+* `src/burner/vsav_timeline_record.h:31-35` — "it comes from `SpecConfirmedFrame()` … that counter only ever goes up, including when the machine has been put back in time by a rewind seek or a savestate load. Nothing calls `SpecSetConfirmedFrame()`".
+* src/burner/lua/lua_rewind.cpp:109 — "the ENGINE's counters are not restored with the machine (`nSpecConfirmedFrame` is a bare int, `spec_step.cpp`), so after a seek the machine has gone back while `emu.framecount()` keeps climbing."
+
+''Every other candidate fails.'' `[MEASURED 2026-08-08]`
+
+|Counter |Rewind seek |Savestate FILE load |Monotonic? |h
+|`0xFF8081` (game tick) |''goes backwards'' |jumps arbitrarily |No — and wraps at 256 |
+|`nCurrentFrame` (`burn.cpp:39`) |unchanged |''restored from the file → decreases'' (`state.cpp:173`) |''No'' |
+|`nFramesEmulated` (`burn.cpp:41`) |unchanged |unchanged |''No'' — decremented on every GGPO rollback re-advance (`fbn_ggpo.cpp:270`) |
+|`nSpecConfirmedFrame` |unchanged |unchanged |''Yes'' |
+|a session/generation epoch |— |— |''Does not exist'' |
+
+`nCurrentFrame` deserves a flag: it is restored because the frame number lives in
+the FS1 chunk header at offset `0x30` (`state.cpp:171-173`, written at `:374`),
+//outside// the compressed ACB blob. So a file load moves it and an in-memory load
+(`SpecLoadFrom`, used by the rewind ring and by Lua savestate slots) does not.
+Anything stamping with `emu.framecount()` is broken in one of those two paths and
+fine in the other, which is the worst available failure shape.
+
+---
+
+!! §3. Does it survive the events that matter?
+
+`[MEASURED 2026-08-08]` unless marked.
+
+|Event |`0xFF8081` today |`SpecConfirmedFrame()` |Verdict for the key |h
+|''Rewind seek'' |218 → 187 on a 31-tick scrub; read as ''225 ticks old'' → refused. This is tonight's bug. |unchanged. Independently measured at fbneo-rr/docs/vsav-timeline-recorder-findings.md:105 — "seeked 253 → 212 … confirmed frame 253 → 253" |''Survives.'' Age becomes 0, publication accepted. |
+|''Savestate file load'' |lands on an unrelated tick count; strands the stamp exactly as a seek does |unchanged (`state.cpp` contains zero `Spec` references) |''Survives.'' |
+|''In-memory slot load'' |same |unchanged |''Survives.'' |
+|''Pause'' |frozen — and so is `now`, so an already-fresh publication //stays// fresh |frozen, same reason: `RunFrame`'s `if (bPause && !bAppDoFast)` branch (`run.cpp:223`) skips the entire emulation path — `nCurrentFrame++` at `:227` and every `SpecStep` below it — in favour of a bare `GetInput(false)` |''Survives.'' |
+|''Macro play / run-ahead resim'' |moves with the machine |''stalls'' — the `++` is gated on `!SpecIsResim()` |''Hole.'' See below. |
+|''Counter wrap'' |wraps every 256 ticks ≈ 4 s. A key that wraps is not a key. |`int`, one increment per confirmed frame: `2^31 / 60 / 86400` ≈ ''414 days'' of continuous emulation |''Survives.'' |
+
+''The one hole, stated plainly.'' During a re-simulation burst the machine moves
+and the key does not. A publication made before the burst therefore reads as
+age 0 afterwards — a ''false FRESH''. This is the mirror image of tonight's bug
+and it is strictly less bad (stale content briefly shown, versus a UI region
+ceasing to exist), but it is real and the key does not close it.
+
+It is already closed by something else. `reference/phobos/scripts/hooks/machine-jump-policy.lua`
+subscribes to `anchors_survive`, which is false for ''every'' jump, and the two
+republish entries regenerate the publications at the point the machine landed.
+''So the republish work done tonight is not made redundant by this change — it is
+the other half of it.'' Key handles "is this publication from a different
+moment"; the jump seam handles "the machine moved without the clock moving".
+
+---
+
+!! §4. What each consumer does, and what "no record" must mean
+
+Every publication has exactly two consumers: one C++ panel and one Lua read-back
+binding. `[MEASURED 2026-08-08]` The blast radius is 10 call sites total.
+
+|Publication |C++ consumer |Lua read-back |Today's fallback when refused |h
+|lanes |`vsav_wakeup_panel.cpp:257` |`lua_vsav.cpp:218` |`NULL` → panel draws nothing |
+|band |`margin_panels.cpp:1386` |`lua_margin.cpp:598` |`NULL` → no band content |
+|tape |`margin_panels.cpp:1102`, `input_history_panel.cpp:220` |`lua_margin.cpp:500` |`NULL` → no tape |
+|config |`margin_panels.cpp:1666` |`lua_margin.cpp:875` |''`DefaultConfig()`'' — see below |
+|readout |`vsav_readout_panel.cpp:197` |`lua_vsav.cpp:403` |`NULL` → "STALE" banner, no rows |
+
+''The config fallback is the whole visible symptom, and it is a separate defect
+from the clock.'' `MarginEffectiveConfig` (`margin_publish.cpp:458`) returns
+`DefaultConfig()` when the config is stale, and `DefaultConfig()` deliberately
+has ''no band at all'' (`margin_publish.cpp:106`: "with nothing published a band
+would be an empty stripe taking space off the game for no reason"). So a stale
+config does not grey the timeline out — ''it deletes the region the timeline is
+drawn in'', and the game image grows to fill the space. That is why the user saw
+the timeline //disappear// rather than go blank.
+
+''A key-based design must have a defined answer for "I have no record for frame
+N", and for the config that answer must not be `DefaultConfig()`.'' The correct
+answer per publication:
+
+* ''config → the last published layout, regardless of age.'' Layout is //furniture//, not a reading. A publisher that stopped should leave the margins where it put them. `DefaultConfig()` is right for "no script has //ever// published", and wrong for "a script published and then went quiet". These are different states and the code currently conflates them — `s_configValid` already distinguishes them and the test throws that away.
+* ''band / tape / lanes / readout → refuse, and say so.'' These are //readings//. A stale reading must not be drawn as current; the existing NONE/STALE/FRESH reporting is the right shape and should stay.
+
+That split — refuse readings, retain furniture — is worth writing down
+independently of anything else in this document.
+
+---
+
+!! §5. The incremental path
+
+''Convert `margin.publishconfig` first, alone.'' The other four stay on the tick
+byte and keep working; nothing else needs to move in the same change.
+
+Why that one:
+
+# ''It is the user-visible symptom.'' It is the publication whose staleness deletes the region (§4). Fixing it alone turns "the timeline disappears" into "the timeline is briefly one tick behind", which is a different class of complaint.
+# ''The stamp is taken C++-side'', inside `MarginPublishConfig` (`margin_publish.cpp:446`) — not passed in from Lua. So the swap is invisible to every caller. ''Zero Lua changes.'' The same is true of all five, which is what makes this cheap.
+# ''It is a singleton'', not a per-region array like the band and tape, so there is one slot and one test.
+# ''Two consumers'', one of which (`lua_margin.cpp:878`) is a boolean read-back.
+# ''It carries the fallback fix'', which is a behaviour improvement on its own merits and testable offline.
+
+The change, concretely:
+
+```c
+// margin_publish.h:264   int tick;  →  keep, and add:
+int cframe;              // SpecConfirmedFrame() at publication
+
+// margin_publish.cpp:446 add beside the existing tick stamp:
+s_config.cframe = SpecConfirmedFrame();
+
+// margin_publish.cpp:454 the test becomes a plain subtraction — no modulo,
+// because an int does not wrap in 414 days:
+return (SpecConfirmedFrame() - s_config.cframe) <= maxAgeFrames;
+```
+
+Keep `tick` alongside for one release. It is the ''independent witness'': the
+same reasoning `vsav_timeline_record.h:31-42` already gives for storing both in
+`VsavTimelineSample`. Two clocks that should advance together are a check that
+can fail, and per `reference/phobos/docs/measurement.md` that is worth more than either
+clock alone.
+
+Note the parameter changes units — `maxAgeTicks` becomes `maxAgeFrames`, and
+`8` stays `8`. `[MEASURED]` publishers run at least once per frame (band/tape/
+lanes ride the frameskip service at one call per logic tick; readout runs on
+`register-after`, one call per frame), so the observed age is 0 or 1 in every
+healthy case and the budget is not tight in either unit. Rename the parameter so
+the units are not a lie.
+
+Then #5 (`vsav.publishreadout`, the unfixed one), then lanes, band, tape.
+
+''`[MEASURED 2026-08-08]` That staging is what the rollout actually followed, and
+it paid a second time.'' The four remaining conversions are mechanically
+identical to the first — a `cframe` field beside the `tick` field, a stamp beside
+the stamp, `((now - stamp) + 256) % 256` replaced by a subtraction — but they
+were still landed and reverted ''one at a time'', five builds and six runs. A
+single five-in-one change would have produced one green run and no evidence about
+any of the five. See §10 for the four-revert table.
+
+Two things the mechanical repeat turned up that the first conversion had not:
+
+* ''The units leak past the function signature.'' `maxAgeTicks` → `maxAgeFrames` is not the whole rename: `MARGIN_MAX_AGE_TICKS` (`margin_panels.cpp`) and `READOUT_MAX_AGE_TICKS` (`vsav_readout_panel.cpp`) are the //callers//, the `@luadoc` strings say "how many of the game's logic ticks ago", and the readout panel's STALE banner prints `"last published %d logic ticks ago"` ''on screen''. All renamed. The banner also said a stale readout can mean "the game is paused", which the conversion makes false — a paused machine confirms no frames, so the age cannot grow.
+* ''`MARGIN_BAND_NODRIVER` / `VSAV_READOUT_NODRIVER` now guard nothing about the clock'', since `SpecConfirmedFrame()` is driver-agnostic. They are kept anyway, for the reason the config already gave: those states are Lua-visible reason strings, and dropping them would change what every non-VSAV driver reports as a //side effect// of a clock change. That is a separate decision.
+
+---
+
+!! §6. Why //not// a unified pull-by-frame-key store
+
+The proposal's shape — "something that loads and makes efficient a representation
+of state that can then be subscribed to" — describes a ''keyed store with
+retention''. All five publications are ''latches'': one slot, last write wins,
+no history. The question is whether making them keyed stores would buy anything.
+
+It would not, and there is a specific reason: ''after a rewind seek, the same
+game moment has a different `SpecConfirmedFrame()` value.'' The counter is
+emulation-order identity ("which step of the emulator is this"), not
+machine-position identity ("where in the game timeline am I"). So "give me the
+record for frame N" cannot retrieve the pre-seek publication for the moment you
+just scrubbed back to — that record is filed under a number the machine will
+never be at again. A keyed store would still have to regenerate on a jump, which
+is exactly what the republish already does.
+
+`vsav_timeline_record.h:31-42` calls this exact property a //bug// for the
+recorder, and it is right to: for a ''history ring'' you want machine-position
+identity, and the confirmed frame gives you emulation-order. That is why
+`VsavTimelineSample` stores ''both'' `frame` and `gameTick`, and why the tape's
+`(frame delta == tick delta)` invariant is the discontinuity detector. For a
+''freshness latch'' the requirement is inverted — you want to know whether the
+publication was made for the step you are on — and emulation-order identity is
+exactly correct.
+
+''Two different jobs, two different clocks, and the code already has both.''
+Tonight's bug is a latch using the ring's clock.
+
+Worth noting what was //not// broken: `[MEASURED 2026-08-08]`, in
+`reference/phobos/scripts/probes/engine/investigate_scrub_blanks_the_tape.lua`, the ring
+came through the seek untouched — `recent 100 → 100, seq 130 → 130`. The store
+was fine. Only the latch lied. A new store would have replaced the part that
+worked.
+
+One more piece of evidence that the store already exists: the rewind ring is
+//already// pull-by-frame-key. `RewindCapture(SpecConfirmedFrame())`
+(`run.cpp:266`, `:325`) files each machine state under the confirmed frame, and
+`RewindSeek(frame)` looks it up by linear scan (`rewind_buffer.cpp:39-48`,
+`:164`). The architecture the proposal asks for is in the tree, keyed by the
+counter this document recommends, and has been for some time.
+
+---
+
+!! §7. The retention arithmetic, for the record
+
+`[MEASURED 2026-08-07]`, from fbneo-rr/TODO.md. Recorded because it is the
+reason the uniform-capture half of the proposal does not close, and so nobody
+re-derives it:
+
+|Tier |Per frame |15 s (900 f) |5 min (18,000 f) |h
+|picture |344,064 B |~310 MB |''~6.2 GB'' |
+|work RAM (CPS2, 64 KB) |65,536 B |~59 MB |~1.2 GB |
+|phase tape (~25 B/side) |~50 B |~45 KB |''~900 KB'' |
+
+The three existing stores have the retention they have //because// of their size,
+not by oversight: the rewind ring holds ~15 s because a CPS2 machine state is
+~349 KB (`run.cpp:264-265` targets a duration under a 384 MB cap); the phase tape
+holds 5 minutes because it is ~50 B/tick. A uniform per-frame tier flattens that
+deliberate trade. Delta-against-keyframe helps RAM and not pictures.
+
+None of this is load-bearing for the recommendation, because the recommendation
+builds no store.
+
+---
+
+!! §8. Relationship to the frame-archive thread
+
+''Different thread. Not the same work under another name, and it should not be
+funded as one.'' fbneo-rr/TODO.md "the frame archive — every frame, raw and
+decoded, behind a build flag" (status: //specified, nothing built//, 2026-08-08) is
+an ''archival / preservation'' feature: build-flagged, additive, writes a
+container to disk so a better decoder can be re-run over a five-year-old capture.
+This document is about a ''liveness'' defect in the publish seam: five latches
+using a clock that moves backwards. They share the word "frame" and no code.
+
+They do touch at exactly one point, and this work ''answers one of the archive's
+three open format decisions'':
+
+> `[OPEN]` ''Per-frame or per-tick.'' … These do NOT index the same way. Decide
+> the mapping, do not discover it.
+
+The answer, from §6: index every record by ''both'' `SpecConfirmedFrame()` and
+the `0xFF8081` tick byte, exactly as `VsavTimelineSample` already does
+(`vsav_timeline_record.h:24-43`). The confirmed frame is emulation-order identity
+and never repeats; the tick byte is the independent witness that moves with the
+machine; `(frame delta == tick delta)` is the assertable invariant that catches a
+recording whose clock has parted company from the machine. Neither alone is
+sufficient and the recorder already demonstrates why.
+
+The other two archive decisions (clean `XBuf` vs composited, how much raw RAM)
+are untouched by this.
+
+---
+
+!! §9. The smallest change that would have prevented tonight's bug
+
+''Stamp the five publications with `SpecConfirmedFrame()` instead of the game's
+wrapping `0xFF8081` byte'' — five one-line changes in two C++ files, no Lua
+change, the `+ 256) % 256` deleted as dead arithmetic — after which a backwards
+seek leaves every publication at age 0 and the entire bug class is unrepresentable.
+
+Trace it against the measured numbers, since a fix that cannot be checked against
+the failure is a claim. `[MEASURED 2026-08-08]`,
+`reference/phobos/scripts/probes/engine/verify_scrub_keeps_the_band.lua`, 30-tick backwards
+seek, machine paused on the landing frame:
+
+```
+                    tick byte (today)          confirmed frame (proposed)
+  before seek       stamp = 218                stamp = C
+  after seek        now   = 187                now   = C   (seek steps no frame)
+  paused, polled    now   = 187 (unchanged)    now   = C   (pause skips SpecStep)
+  age               (187-218+256)%256 = 225    C - C = 0
+  verdict           225 > 8  -> REFUSED        0 <= 8 -> ACCEPTED
+```
+
+The observed run is `cfg=NO band=NO tape=NO cells=0`. The right-hand column is
+`cfg=yes band=yes tape=yes` with no republish involved at all.
+
+Two things it is worth being exact about:
+
+* ''This does not make the republish redundant'' (§3). It fixes the false-STALE; the republish fixes the false-FRESH, and both are needed.
+* ''The second-smallest change is independent and also worth doing'': make `MarginEffectiveConfig` fall back to the last published layout rather than `DefaultConfig()` (§4). That alone would have turned the disappearance into a brief staleness, on the tick byte, with no key involved.
+
+---
+
+!! §10. How to check any of this
+
+Nothing was measured live ''for the review itself'' — the game was not launched
+for it, so every live-behaviour claim above was sourced to an existing
+`[MEASURED]` run or marked `[OPEN]`.
+
+''That is no longer the state of this document.'' The two checks below were run
+on 2026-08-08, before and after the change, and both predictions held; §1 and §5
+now carry the numbers. Anything still marked `[OPEN]` here is still open.
+
+The existing probe already reproduces and asserts the whole cure, and is the
+right place to extend:
+
+```
+lemalta test vsavj --alongside \
+  --lua scripts/probes/engine/verify_scrub_keeps_the_band.lua \
+  --log verify_scrub_keeps_the_band.log \
+  --marker SCRUB_BAND_DONE --timeout 240
+```
+
+`lemalta status` must be EMPTY first — a second instance stalls inside
+`Dev.begin`'s settle and looks exactly like a hang. `--alongside` is not
+optional; without it the harness tears down every instance of this checkout on
+every display (`reference/phobos/CLAUDE.md` gate 4). A timeout is ''not'' a result; only a
+pass is trustworthy — re-run before believing anything.
+
+''Two checks that would settle the open questions here — BOTH NOW RUN, BOTH
+CONFIRMED.'' `[MEASURED 2026-08-08]`, both as additions to that existing probe
+rather than new files (`reference/phobos/CLAUDE.md` gate 2):
+
+# ''The fifth publication (§1).'' `vsav.publishedreadout(8)` added to the phase-B poll. Predicted `readout=NO` beside four `yes`; ''that is what it returned'', on the tree before any change. §1 stands. Now fixed — see §1.
+# ''The key's behaviour across the seek (§3).'' `emu.frame_confirmed()` logged at every point the tick byte is. Predicted unchanged everywhere; ''that is what it returned'': `cframe 132 → 132` across phase A's seek, `152 → 152` across phase B's, and `UNCHANGED` at all five paused polls, against a tick byte that moved `218 → 187` and then held. §2 stands.
+
+''§5 IS DONE — ALL FIVE.'' `margin.publishconfig` alone was converted on
+2026-08-08, plus the `DefaultConfig()` fallback fix from §4. `margin.publish`
+(band), `margin.publishtape`, `vsav.publishlanes` and `vsav.publishreadout`
+followed on 2026-08-08. ''The count really was five'': re-running §1's census
+(`grep -rn --binary-files=text "256) % 256" src/` and the same grep for
+`GAME_TICK_COUNTER`) after the conversion returns the arithmetic ''in comments
+only'', and no sixth publication ever appeared.
+
+''Each conversion was reverted on its own, rebuilt, and re-run'', which is what
+makes any single green line attributable to any single C++ edit. `[MEASURED
+2026-08-08]`, every one `43 passed, 1 failed`, four reverts and four //different//
+reds:
+
+|reverted (fbneo-rr) |the one red |`# A/control` |h
+|`MarginBandStatus` |DEFECT 4 |`band=NO` |
+|`MarginTapeStatus` |DEFECT 5 |`tape=NO cells=0` |
+|`VsavPublishedLanes` |DEFECT 6 |`lanes=NO` |
+|`VsavReadoutStatus` |DEFECT 7 |`readout=NO` |
+
+and, from 2026-08-08, `MarginConfigIsPublished` → DEFECT 1 and
+`MarginEffectiveConfig` → DEFECT 3, at `40 passed, 1 failed` each.
+
+The single measurement, from phase A, with ''nothing wired at all'' — no
+republish, no policy, no mirror:
+
+```
+# A/control: tick=187 cframe=132 cfg=yes band=yes tape=yes cells=43 lanes=yes readout=yes
+# A/clocks:  tick 218 -> 187 (-31), cframe 132 -> 132 (UNCHANGED)
+```
+
+Five `yes` across a seek that carried the old clock backwards by 31 — which that
+clock's modular test reads as ''225 ticks old against a limit of 8''. `cells=43`
+on both sides of the seek says it is the //same latch//, not a rebuilt one: §6's
+argument that these are latches and that a latch with a correct identity stamp is
+a perfectly good design, measured rather than asserted.
+
+''The control had to be rebuilt, and this is the part worth copying.'' While four
+publications were still on the tick byte they //were// the control — their
+staleness proved the config's freshness came from the clock and not the rig. With
+all five converted nothing goes stale in phase A, and ''"all five fresh" and "the
+freshness test was deleted" are the same green run''. So the probe now asks each
+read-back again at `maxAge = -1`, which no age can satisfy, and requires all five
+to come back refused:
+
+```
+# A/refusal: cfg=yes band=yes tape=yes lanes=yes readout=yes (all must be REFUSED at maxAge=-1)
+```
+
+That line stayed all-yes through all four reverts, which is what says those reds
+were the clock and not the rig. A conversion that retires its own control has to
+supply a new one in the same change.
+
+''No republish entry was removed, and removing one would introduce a different
+bug.'' §3's hole is unchanged by any of this: the `++` is gated on
+`!SpecIsResim()`, so during a resim burst the machine moves while the key stalls
+— a false FRESH. The clock kills false STALE; the jump seam kills false FRESH.
+The observable consequence of the conversion is that ''the probe's phase B no
+longer discriminates the republish'' (its publications survive the seek unaided),
+so the only thing that fails when a policy entry is deleted is now
+`reference/phobos/scripts/tests/scrub_rebuild_spec.lua`. That file says so, at the entry.
+
+''§4's fallback fix, checked by FORCING the branch.'' The clock fix means a seek
+no longer reaches the stale path, and an unreached branch is an unchecked one, so
+the probe calls `margin.publishedconfig(-1)` — a max age no age can satisfy — to
+take the same branch the renderer takes. Before: `published=false
+bottom.content=none want_px=0` (DefaultConfig, no band, region gone). After:
+`published=false bottom.content=band want_px=129` — the reading is still refused
+and the ''furniture is retained'', so the band draws empty rather than vanishing.
+
+`[OPEN]` ''Read back, not photographed.'' The retained-furniture path is now
+genuinely hard to reach live: a scrub no longer strands the config, so the only
+way to see it is a publisher that stops (`Margin.detach()`, or the trainer
+quitting) followed by more than 8 confirmed frames. What the read-back proves is
+that `MarginEffectiveConfig` — the exact function `MarginPanelsLayout` calls at
+`margin_panels.cpp:1666` to reserve each region from `content[i]`/`want_px[i]` —
+returns a band region. That the resulting empty region then draws "publisher
+stopped" is `DrawBand`'s existing `if (!band)` branch and is not new here, but no
+pixel of it was captured.

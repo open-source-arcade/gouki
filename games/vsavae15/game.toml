@@ -1,0 +1,41 @@
+# games/vsavae15/game.toml
+# "Vampire Savior The Lord of Vampire Euro 970519 Aesthetic Mod" v1.5 (2024-10-31, VMP_KyleW and VMP_MBD) -- a ROM
+# hack of the Euro 970519 set (games/vsaveuro). The user's copy is ~/ROMs/"VSAVAE v1.5.zip"; the ROM repo
+# (cps2/roms.py find_rom_repo) holds the byte-identical vsavae15.zip (sha1 9529d44f...), which is also nbneo's set
+# name for it. MAME "vsav" file names; only vm3e.03d (0c0a7bcc), vm3e.04d (77092ed5) and vm3.10b (1a3c517c) differ
+# from the clean Euro set (tools/vsavae15_rebase.py --check). Fields present are MEASURED; absent means unmeasured,
+# never zero. THE CONTROL FOR THIS GAME IS VSAV (games/vsav).
+# See the wiki tiddler "VSAV Aesthetic Edition 1.5 -- Rebased onto vsavj".
+[game]
+id    = "vsavae15"
+title = "Vampire Savior Aesthetic Edition 1.5 (hack of Euro 970519)"
+
+[rom]
+set          = "vsav"       # the hack keeps the vsav file names; mbdcps2 assembles it with the "vsav" layout
+zip          = "vsavae15.zip"
+program_size = 0x400000
+
+[encryption]                # vsav.key is byte-identical to the Euro set's (crc a6e3b164), so the same bound
+lower = 0x000000
+upper = 0x100000
+
+[parts]
+vm3e_03d = 0x000000
+vm3e_04d = 0x080000
+vm3_05a  = 0x100000
+vm3_06a  = 0x180000
+vm3_07b  = 0x200000
+vm3_08a  = 0x280000
+vm3_09b  = 0x300000
+vm3_10b  = 0x380000
+
+# NO [gfx]: vm3.11m..20m are byte-identical to the Euro set's (crc, tools/vsavae15_rebase.py --check), so the tiles
+# are games/vsav's. The hack changes no graphics ROM; its palette edits are program-ROM data in vm3.10b.
+
+[control]                   # [MEASURED] 2026-10-05 `python3 tools/control.py --game vsavae15` (base vsaveuro: 1,044,502 / 2 / 11,074 / 7)
+code_data_diff_below = 1044502
+code_data_diff_above = 2
+abs_branch_below     = 11094
+abs_branch_above     = 7
+
+# NO [wiki]: this pack builds no wiki of its own; its findings are VSAV-tagged tiddlers in the vsav wiki.

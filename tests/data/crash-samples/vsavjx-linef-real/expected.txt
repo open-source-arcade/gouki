@@ -1,0 +1,11 @@
+# tools/crash_report.py --check pins these readings of capture.json: a REAL vsavjx crash, found by
+# probes/nbneo/crash-capture.lua with PROBE_INPUT=random:11 from fixtures/vsavjx/vsavjx_huitzil_roundstart.nbs
+# (frame 8527; seeds 13 and 14 reach the same registers). The PC is ODD and in the donor image outside every port
+# block: the CPU was executing garbage (nbneo raises no address error), and USP = 1, so there is no call chain.
+# Classes are read with the fact DB OFF: without the port tables a donor-mirror address is `donor-image` (which
+# port block: absent) -- tests/test_crash_report.py checks `donor-unported` with the port tables built.
+pc=0xA1E86D
+pc_class=donor-image
+insn=movew
+chain=
+chain_classes=

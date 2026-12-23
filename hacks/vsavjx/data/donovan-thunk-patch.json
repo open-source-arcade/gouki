@@ -1,0 +1,2666 @@
+[
+{
+"site": "0594DC",
+"old": "028778",
+"new": "02947E",
+"why": "signature-32"
+},
+{
+"site": "0594FC",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "059518",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "059530",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "05954E",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "0595A4",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0595CC",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0595E4",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0595EA",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0595FE",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "05960C",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "059612",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059640",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "05965E",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "059674",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "059696",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "0596C0",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0596D6",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0596FA",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "059700",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05970E",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "059714",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05976E",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "059774",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05977E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0597B4",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0597BE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0597CA",
+"old": "C6014E",
+"new": "00014E",
+"why": "palette state 0xC6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "0597D0",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "059870",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0598B8",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "0598CC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0598D2",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "0598E4",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "0598EA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0598F0",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "059902",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "059908",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05990E",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "05991C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05992E",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "059934",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "05993A",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "059940",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "0599A8",
+"old": "028708",
+"new": "029406",
+"why": "signature-16-bounded"
+},
+{
+"site": "0599B8",
+"old": "028EE6",
+"new": "029BB4",
+"why": "signature-32"
+},
+{
+"site": "059A28",
+"old": "02916C",
+"new": "029E42",
+"why": "recogniser-table-10"
+},
+{
+"site": "059A36",
+"old": "02915C",
+"new": "029EBA",
+"why": "recogniser-table-10"
+},
+{
+"site": "059A44",
+"old": "029164",
+"new": "029EBA",
+"why": "recogniser-table-10"
+},
+{
+"site": "059A52",
+"old": "029124",
+"new": "029DEA",
+"why": "recogniser-table-16"
+},
+{
+"site": "059A60",
+"old": "029184",
+"new": "A29184",
+"why": "NEW recogniser: mirror stub, bra.w redirected to jmp 029F4A"
+},
+{
+"site": "059A6E",
+"old": "02918C",
+"new": "A2918C",
+"why": "NEW recogniser: mirror stub, bra.w redirected to jmp 029F4A"
+},
+{
+"site": "059A7C",
+"old": "029114",
+"new": "029DDA",
+"why": "recogniser-table-24"
+},
+{
+"site": "059A8A",
+"old": "02911C",
+"new": "029DE2",
+"why": "recogniser-table-24"
+},
+{
+"site": "059A98",
+"old": "02911C",
+"new": "029DE2",
+"why": "recogniser-table-24"
+},
+{
+"site": "059AA6",
+"old": "0291D4",
+"new": "029E82",
+"why": "recogniser-table-24"
+},
+{
+"site": "059AB0",
+"old": "029950",
+"new": "02A606",
+"why": "signature-8-bounded"
+},
+{
+"site": "059ACE",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059AEA",
+"old": "028FA0",
+"new": "029C6E",
+"why": "signature-32"
+},
+{
+"site": "059AF0",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "059AF6",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "059B14",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059B24",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "059B2A",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "059B40",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059B50",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "059B56",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "059B74",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "059B96",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "059BCA",
+"old": "028484",
+"new": "02918A",
+"why": "signature-32"
+},
+{
+"site": "059C02",
+"old": "028708",
+"new": "029406",
+"why": "signature-16-bounded"
+},
+{
+"site": "059C0C",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059C3E",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059C4E",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "059C54",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "059C78",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059C90",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "059CA6",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "059CBE",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "059CCC",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059D0A",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "059D1A",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "059D20",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "059D38",
+"old": "028534",
+"new": "02923A",
+"why": "signature-32"
+},
+{
+"site": "059D50",
+"old": "02622A",
+"new": "027008",
+"why": "signature-24-bounded"
+},
+{
+"site": "059D90",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "059D9C",
+"old": "B2014E",
+"new": "00014E",
+"why": "palette state 0xB2 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "059DAC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "059DBA",
+"old": "00BD16",
+"new": "00D6CA",
+"why": "signature-32"
+},
+{
+"site": "059DC0",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "059DDE",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "059DEA",
+"old": "B4014E",
+"new": "00014E",
+"why": "palette state 0xB4 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "059DFA",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "059E00",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059E12",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "059E3C",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "059E4C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059E6A",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "059E7C",
+"old": "B6014E",
+"new": "00014E",
+"why": "palette state 0xB6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "059E9C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "059EAA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059EF2",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "059F04",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "059F3C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059F6A",
+"old": "B8014E",
+"new": "00014E",
+"why": "palette state 0xB8 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "059F84",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "059F98",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "059FC4",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "059FCE",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "059FF2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A000",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A03A",
+"old": "BA014E",
+"new": "00014E",
+"why": "palette state 0xBA -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05A040",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05A056",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05A06E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A0BE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A102",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A120",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A168",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05A17C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A19E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A1BC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A1D0",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A204",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A228",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A23E",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05A256",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A264",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A276",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A27C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A28A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A2B6",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "05A2E2",
+"old": "013F3E",
+"new": "015838",
+"why": "signature-32"
+},
+{
+"site": "05A3C8",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "05A3DE",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05A3EC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A3FE",
+"old": "028778",
+"new": "02947E",
+"why": "signature-32"
+},
+{
+"site": "05A40E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A420",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05A432",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A44A",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "05A450",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A45C",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "05A470",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "05A496",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05A4B4",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A4F8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A504",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05A50E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A53A",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A57C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A58C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A592",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05A59C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A5BE",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05A5C4",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A60C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A612",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05A61C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A63E",
+"old": "B6014E",
+"new": "00014E",
+"why": "palette state 0xB6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05A64A",
+"old": "B2014E",
+"new": "00014E",
+"why": "palette state 0xB2 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05A662",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A678",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A686",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A6A6",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05A6BC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A6DC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A6EA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A6F0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05A6FA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A71A",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "05A72C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A74A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A768",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05A774",
+"old": "BE014E",
+"new": "00014E",
+"why": "palette state 0xBE -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05A790",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A7B4",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A7C2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A7F0",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A7FE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A86E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A876",
+"old": "06E4A6",
+"new": "A6E4A6",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "05A890",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A8AC",
+"old": "0266A4",
+"new": "0274BA",
+"why": "signature-32"
+},
+{
+"site": "05A8B8",
+"old": "02CB50",
+"new": "02D374",
+"why": "KNOWS-HUITZIL: the Dark-Force-style gate that special-cases Anakaris AND Hu"
+},
+{
+"site": "05A8CA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A8EC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A90A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05A966",
+"old": "026760",
+"new": "027576",
+"why": "signature-32"
+},
+{
+"site": "05A974",
+"old": "0262A8",
+"new": "0270DC",
+"why": "signature-32"
+},
+{
+"site": "05A98C",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "05A9C4",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05A9F6",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05AA04",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AA16",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AAD4",
+"old": "027114",
+"new": "027EC0",
+"why": "signature-32"
+},
+{
+"site": "05AAF0",
+"old": "027114",
+"new": "027EC0",
+"why": "signature-32"
+},
+{
+"site": "05AAFC",
+"old": "027114",
+"new": "027EC0",
+"why": "signature-32"
+},
+{
+"site": "05AB60",
+"old": "027114",
+"new": "027EC0",
+"why": "signature-32"
+},
+{
+"site": "05AB7A",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "05ABC4",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05ABD8",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05ABE6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AC04",
+"old": "C6014E",
+"new": "00014E",
+"why": "palette state 0xC6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05AC0C",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05AC28",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AC54",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05AC5E",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "05AC7E",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "05ACF8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AD0C",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05AD24",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AD38",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05AD50",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AD64",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05ADA4",
+"old": "C6014E",
+"new": "00014E",
+"why": "palette state 0xC6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05ADB8",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05ADBE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05ADD2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05ADEE",
+"old": "C6014E",
+"new": "00014E",
+"why": "palette state 0xC6 -> 0x00 (vsavj's +0x14E table has 89 states; the donor-only effect palette is not shown)"
+},
+{
+"site": "05AE02",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05AE08",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AE1C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AE30",
+"old": "08A5A8",
+"new": "A8A5A8",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "05AE36",
+"old": "01572E",
+"new": "016FE6",
+"why": "allocator-pool-4"
+},
+{
+"site": "05AE4C",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "05AE64",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "05AE6E",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "05AE86",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "05AEB6",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05AEC4",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AEE4",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05AEF2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05AF16",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05AF80",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "05AF86",
+"old": "025EE8",
+"new": "026D64",
+"why": "signature-32"
+},
+{
+"site": "05AF8C",
+"old": "026282",
+"new": "0270B6",
+"why": "signature-32"
+},
+{
+"site": "06E4AA",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "08A2D0",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "08A2F4",
+"old": "28ED08",
+"new": "C8ED08",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08A300",
+"old": "36784A",
+"new": "D6784A",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08A306",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08A332",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "08A374",
+"old": "0050EE",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "08A38C",
+"old": "0050A0",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "08A39A",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A3F0",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A406",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A43E",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A466",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A494",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A574",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "08A580",
+"old": "0050D4",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "08A586",
+"old": "0050BA",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "08A59E",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A5A4",
+"old": "0157C2",
+"new": "01707A",
+"why": "signature-24-exact"
+},
+{
+"site": "08A5BC",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "08A5D4",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "08B0F8",
+"old": "0E0009",
+"new": "0C0009",
+"why": "draw layer 0x0E -> 0x0C (vsavj has seven layers)"
+},
+{
+"site": "08B102",
+"old": "60000018",
+"new": "70000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "08B15A",
+"old": "2B8060",
+"new": "CB8060",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08B172",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066EE4",
+"old": "05C940",
+"new": "A5C940",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "066F10",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "066F34",
+"old": "013B8E",
+"new": "01549A",
+"why": "signature-32"
+},
+{
+"site": "066F3A",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066F9E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066FD0",
+"old": "05C91C",
+"new": "05473C",
+"why": "signature-32"
+},
+{
+"site": "066FE6",
+"old": "05C97E",
+"new": "054760",
+"why": "signature-8-bounded"
+},
+{
+"site": "067038",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067058",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067060",
+"old": "05C97E",
+"new": "054760",
+"why": "signature-8-bounded"
+},
+{
+"site": "067066",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "0670EA",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "0670F2",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "06711A",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "067126",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "067152",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "08858A",
+"old": "027524",
+"new": "0282C8",
+"why": "signature-16-bounded"
+},
+{
+"site": "08859A",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "0885AA",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "0885C0",
+"old": "1D7428",
+"new": "BD7428",
+"why": "data immediate -> mirror"
+},
+{
+"site": "0885C6",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "0885CC",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "088740",
+"old": "60000018",
+"new": "70000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "08874C",
+"old": "2B7EF4",
+"new": "CB7EF4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "088752",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "088758",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "088828",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "08885A",
+"old": "281696",
+"new": "C81696",
+"why": "data immediate -> mirror"
+},
+{
+"site": "088860",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08951A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0895E6",
+"old": "005052",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "089634",
+"old": "005052",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0896B8",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0896D4",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0896DA",
+"old": "01374E",
+"new": "01505A",
+"why": "signature-32-exact"
+},
+{
+"site": "0896E0",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "089734",
+"old": "0157C2",
+"new": "01707A",
+"why": "signature-24-exact"
+},
+{
+"site": "08977C",
+"old": "289B14",
+"new": "C89B14",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089782",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089788",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08978E",
+"old": "289B14",
+"new": "C89B14",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089794",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08979A",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "0897A0",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0897A6",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "090F5A",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "090F9E",
+"old": "289A68",
+"new": "C89A68",
+"why": "data immediate -> mirror"
+},
+{
+"site": "090FA4",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "090FEE",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "065EAE",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "065EB6",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "065F02",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "065F1A",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "065F62",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "065FBC",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "065FC2",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066008",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066038",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "06603E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066054",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "066068",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "06607A",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "0660BA",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "0660D4",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "0660FE",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "066126",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "06612C",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066144",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "06614A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066162",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066168",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "06617A",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066180",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066186",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0661AE",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066212",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066218",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066236",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "06626C",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066272",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0662AC",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "0662C0",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0662D2",
+"old": "005086",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0662FC",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066330",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06640C",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066412",
+"old": "00506C",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "06642A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0664B0",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0664E8",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066532",
+"old": "013F3E",
+"new": "015838",
+"why": "signature-32"
+},
+{
+"site": "066586",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0665A6",
+"old": "013F3E",
+"new": "015838",
+"why": "signature-32"
+},
+{
+"site": "0665EE",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0666A2",
+"old": "00506C",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0666E0",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0666E6",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06671E",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066724",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066742",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066778",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "0667D6",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "0667F6",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066836",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066840",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066850",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066878",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "06687E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0668DC",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0668E2",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066A02",
+"old": "00506C",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "066B54",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066B82",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066BCA",
+"old": "013F3E",
+"new": "015838",
+"why": "signature-32"
+},
+{
+"site": "066C12",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066CAA",
+"old": "289EF6",
+"new": "C89EF6",
+"why": "data immediate -> mirror"
+},
+{
+"site": "066D0E",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "066D3A",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066D62",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066D7A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "066DE4",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "066DF8",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "066E3A",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "066E4C",
+"old": "05C77E",
+"new": "A5C77E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "066E60",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "066E88",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0671AE",
+"old": "05C936",
+"new": "054756",
+"why": "signature-8-bounded"
+},
+{
+"site": "0671D2",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "067206",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067222",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "067234",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06724A",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067250",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06725A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0672A0",
+"old": "005052",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0672A6",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "0672BE",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0672C6",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "069690",
+"old": "05C936",
+"new": "054756",
+"why": "signature-8-bounded"
+},
+{
+"site": "0696B4",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "0696E8",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "069704",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "069716",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "069730",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "069736",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "069740",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0697AC",
+"old": "005052",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0697B2",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "0697CA",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0697D2",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "0697D8",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "069848",
+"old": "000018",
+"new": "10000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "069864",
+"old": "3BE07C",
+"new": "DBE07C",
+"why": "data immediate -> mirror"
+},
+{
+"site": "069872",
+"old": "01AE14",
+"new": "01C3A4",
+"why": "signature-32"
+},
+{
+"site": "06987E",
+"old": "2A055C",
+"new": "CA055C",
+"why": "data immediate -> mirror"
+},
+{
+"site": "069884",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "0698A8",
+"old": "003554",
+"new": "003554",
+"why": "signature-32"
+},
+{
+"site": "0698BE",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "0698C4",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0698CC",
+"old": "01579C",
+"new": "017054",
+"why": "signature-24-exact"
+},
+{
+"site": "0698FE",
+"old": "000018",
+"new": "10000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "069924",
+"old": "003574",
+"new": "003574",
+"why": "signature-32"
+},
+{
+"site": "06993E",
+"old": "2A055C",
+"new": "CA055C",
+"why": "data immediate -> mirror"
+},
+{
+"site": "069944",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "069984",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "06998A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0699C6",
+"old": "01579C",
+"new": "017054",
+"why": "signature-24-exact"
+},
+{
+"site": "0699DE",
+"old": "01AE14",
+"new": "01C3A4",
+"why": "signature-32"
+},
+{
+"site": "069A2A",
+"old": "000018",
+"new": "10000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "05C78C",
+"old": "0D7218",
+"new": "0BD07A",
+"why": "vsav2 family table -> vsavj family table (same index)"
+},
+{
+"site": "059F16",
+"old": "0D609E",
+"new": "AD609E",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "05A2C8",
+"old": "0D609E",
+"new": "AD609E",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "05A348",
+"old": "0D15BE",
+"new": "AD15BE",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "05A372",
+"old": "0D15BE",
+"new": "AD15BE",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "08945C",
+"old": "0D19BE",
+"new": "AD19BE",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "089486",
+"old": "0D1BBE",
+"new": "AD1BBE",
+"why": "data address load below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "0663BE",
+"old": "0D15BE",
+"new": "AD15BE",
+"why": "data pointer store below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "0663FA",
+"old": "0D153E",
+"new": "AD153E",
+"why": "data pointer store below the encryption bound -> mirror (the donor's data view)"
+},
+{
+"site": "029188",
+"old": "6000011A",
+"new": "6000000A",
+"why": "bra.w -> spare stub 029194 (jmp 029F4A)"
+},
+{
+"site": "029190",
+"old": "60000112",
+"new": "60000002",
+"why": "bra.w -> spare stub 029194 (jmp 029F4A)"
+},
+{
+"site": "029194",
+"old": "47FA087C",
+"new": "4EF90002",
+"why": "spare stub overwritten: jmp common.l"
+},
+{
+"site": "029198",
+"old": "600001F0",
+"new": "9F4A4E71",
+"why": "...low half of the jmp + nop"
+}
+]

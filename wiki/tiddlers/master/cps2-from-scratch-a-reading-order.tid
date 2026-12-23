@@ -1,0 +1,38 @@
+title: CPS2 From Scratch — A Reading Order
+tags: index CPS2 onboarding
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+A numbered path through this wiki for someone learning how a CPS2 fighter is
+built, in the order that makes each later step legible. Every step links a
+tiddler that already exists; nothing here is new reverse-engineering, only a
+route. Before you trust any single claim along the way, read
+[[How to Read a Claim in This Wiki]] — the three provenance streams and the
+confidence tags decide how much weight a sentence carries. Unfamiliar term?
+[[Gouki RE Glossary]].
+
+The spine is deliberately cross-game: gouki's central thesis is that a CPS2
+fighter is a shared engine kernel wearing per-game clothes, so the reading
+order teaches the kernel once (mostly from VSAV, the permanent control) and
+then shows the same shapes on SFA3 and in a live character port.
+
+!! The path
+
+# ''What transfers across CPS2 games'' — start with the thesis the whole project rests on: [[CPS2 Thesis: What Transfers Across Games]]. It names what is identical between games (the scheduler, the TCB array, the `A5`-relative kernel spine) and what is per-game (the constants, the roster, the image layout). Everything below is either kernel (learn once) or clothing (learn per game). See also [[Method: Validate on VSAV First]] for why VSAV is the control that proves a tool before SFA3 is trusted.
+# ''CPS2 encryption — the code view and the data view'' — before you read a single ROM address, learn that below `0x100000` the same address holds two different bytes and the addressing mode decides which the CPU sees: [[CPS2 Encryption — The Code View and the Data View]]. Every later step that names an address depends on this; picking the wrong view returns plausible garbage rather than an error.
+# ''Video hardware'' — how pixels reach the screen: [[phobos: CPS2 video hardware registers, and what the CPS-1 SDK tells us about them]], then [[phobos: VSAV's video layers, the HUD, and what can be switched off]]. This is the hardware surface every later subsystem writes into.
+# ''The game loop / scheduler'' — the frame's spine and the cooperative scheduler that drives it: [[SFA3 Game Loop — Method and Kernel Spine]] and [[SFA3 Game Loop vs VSAV]] for the kernel shape across two games, then [[phobos: VSAV's per-frame game loop, from the disassembly]] and [[phobos: What actually runs each frame, measured]] for what the loop actually executes tick by tick.
+# ''Memory map and the state cluster'' — where a fighter's live state lives: [[SFA3 Memory Map]] for the address space, then the per-player state bytes in [[SFA3 State Cluster (+0x04..+0x07)]] and [[SFA3 State Cluster — The +0x04..+0x07 Reconciliation]]. These offsets are the ones every later probe reads. The same layout on the control game — the full per-player struct, scene words and match fields — is [[VSAV Memory Map]]; the two share their kernel-side bases and diverge in the per-player offsets.
+# ''Sprites and animation'' — how a character is drawn and how the drawing advances: [[SFA3 Sprite-List Jump Table and Piece Descriptor]] and [[SFA3 Animation Record Layout and the Sprite-List Jump Table]] for the data shapes, then [[SFA3 Animation Record Chain and Method]] and [[phobos: The VSAV animation pipeline, decoded]] for how a frame's sprite list is walked, and [[phobos: When a move is over: the animation terminator, decoded]] for where an animation ends.
+# ''Palettes'' — how those sprites get their colours: [[Color System · RGB444BE]] (one colour), [[Palette Tree Model]] (how palettes are organised), then how the game picks one at runtime in [[SFA3 Palette Selection — Runtime, Not Animation Data]] and [[SFA3 Piece Descriptor and Palette Selection]].
+# ''The input recognizer'' — how a motion becomes a move: [[phobos: How VSAV reads your inputs]], with [[phobos: Measuring the shape of VSAV's motion recognisers — a plan]] for the method of measuring recogniser shape.
+# ''Combat systems'' — the mechanics built on top of state and animation: chains and renda in [[phobos: Chain combos and renda, decoded and kept apart]], blockability in [[phobos: Guardability — when a player can block, and when they cannot]], knockdown and getup in [[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]], throws and invulnerability in [[SFA3 Throw-Legality Dispatch (unthrowable)]] and [[SFA3 Invulnerability Predicate]], and VSAV's defining install-super in [[VSAV Dark Force — The Install Super, Its Fields, and One Character Measured]] (a per-character effect on a shared set of observation fields).
+# ''The character-port toolchain — the capstone'' — the proof that the model is right is that a character can be moved between games with it. Read the contract first, [[gouki Game-Pack Contract, Derived From phobos]], then the recipe [[Porting a Character — The Recipe After Huitzil]], then [[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]] for how the port's inputs are derived rather than hand-listed. [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]] is the test that a port actually reproduces the original.
+
+!! Where to go next
+
+The full subsystem index — every subsystem, not just the spine — is the
+''By CPS2 subsystem'' section of [[Gouki]]. The standing open questions are
+`<<toc 'open'>>` from there; the documented wrong turns, the most valuable
+reading in the wiki, are `<<toc 'correction'>>`.

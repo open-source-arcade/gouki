@@ -1,0 +1,17 @@
+title: sDescTreeNode
+tags: VSAVwiki [[Data structures]] struct source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The tree node behind every menu level</em></p>
+<pre><code><span class="kw">struct</span> sDescTreeNode {
+    wchar_t szDesc[MAX_DESCRIPTION_LENGTH];
+    DescNodeType uChildType = DESC_NODETYPE_TREE;
+    void* ChildNodes = nullptr;
+    uint32_t uChildAmt = 0;
+    size_t nROMShift = 0;   <span class="cm">&#47;&#47; reuse loose-ROM units in a merged ROM</span>
+};</code></pre>
+    <p><code>DescNodeType</code>: <code>DESC_NODETYPE_TREE</code> (0, a branch), <code>DESC_NODETYPE_NODE</code> (1, a palette leaf as [[sGame_PaletteDataset]]), <code>DESC_NODETYPE_NODE_REF</code> (2, a loaded reference). The whole [[Palette Tree Model]] is nested arrays of these. <code>nROMShift</code> is how Steam merges reuse arcade unit arrays.</p>

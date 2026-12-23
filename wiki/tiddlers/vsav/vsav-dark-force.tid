@@ -1,0 +1,124 @@
+title: VSAV Dark Force — The Install Super, Its Fields, and One Character Measured
+tags: VSAV finding ROM MEASURED OPEN
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+Dark Force is one of VSAV's defining mechanics, yet until now it had ''no home''
+in this wiki — it was mentioned in passing across roughly fifteen tiddlers
+(game loop, guardability, chain/renda, the animation pipeline, wakeup,
+knockdown, several character palette pages) with no page that said what it is or
+how to watch it. This is that hub: the mechanism, the fields that observe it
+live regardless of character, and ''one character measured'' as a concrete
+instance. Read [[How to Read a Claim in This Wiki]] first for what the
+confidence tags carry.
+
+!! 1. What Dark Force is
+
+Dark Force is an ''install / super'': a character spends meter to enter a timed
+enhanced mode whose effect is ''per character''. It is dispatched by the engine
+— every character passes through the same activation sub-states and the same
+per-frame flag propagation — but the enhancement itself is character code, so
+its cost and its effect differ from one character to the next. That per-
+character-effect-on-a-shared-frame is exactly the kernel-vs-clothing split of
+[[CPS2 Thesis: What Transfers Across Games]]: the //observation fields// below
+are engine-general; the //effect// is not.
+
+!! 2. The fields — how to observe Dark Force live, for any character
+
+Player-struct-relative (P1 base `0xFF8400`, so `IN_DARK_FORCE` is the literal
+`0xFF8510`). Source: `reference/phobos/scripts/state/memory-map.lua`.
+
+|!Offset |!Field |!W |!Meaning |!Confidence |h
+|`+0x110` |`IN_DARK_FORCE` |b |`~= 0` while in Dark Force |ROM / OPEN |
+|`+0x111` |(unnamed) |b |paired with `+0x110`; read every frame into the global flag |ROM |
+|`+0x006` |`ACTION_SUB_STATE` |b |sub-state machine; the Dark-Force values are below |ROM |
+|`+0x190` |`DARK_FORCE_ON_CRAB` |b |`~= 0` = Aulbath's Dark-Force mount ("on the crab") |ROM |
+|`+0x176` |`INFINITE_DARK_FORCE` |w |''WRITE'' target for a cheat (`0x60` keeps the meter maxed) — not a read of current state |ROM |
+
+''`IN_DARK_FORCE` is P1-confirmed, P2 UNCONFIRMED — a real gap, not a
+formality.'' Every one of the 45 Dark-Force annotation comments in the ROM
+cites the literal P1 address `0xFF8510`; ''zero'' cite `0xFF8910` (what P2's copy
+would be under a plain player stride), and this project already has a confirmed
+case of a field whose P1/P2 copies are //not// a simple stride apart. Do not
+trust `MemoryMap.addr(2, IN_DARK_FORCE)` for P2 without checking live.
+`[ROM/OPEN]` (`reference/phobos/scripts/state/memory-map.lua`; see also the
+Dark-Force row of [[VSAV Memory Map]]).
+
+!!! `ACTION_SUB_STATE` (`+0x006`) — the Dark-Force vocabulary
+
+From `reference/phobos/scripts/state/vsav-status-vocab.lua` (`STATUS_2_NAMES`):
+
+|!Value |!Label |!Note |h
+|`0x16` |DarkForce Activate |`memory-map.lua` also calls this "dark force startup" |
+|`0x18` |Dark Force w/ Flight Activate | |
+|`0x1A` |Dark Force Deactivate |`memory-map.lua` also calls this "dark force recovery" |
+|`0x1C` |Dark Force w/ Sting Ray |Aulbath |
+|`0x1E`..`0x26` |Vic Dark Force Grab (whiff + four animation states) |Victor |
+
+The `0x1C`/`0x1E`..`0x26` rows are already visible proof that the //effect// is
+per character: Aulbath's Dark Force enters a Sting-Ray sub-state and Victor's
+enters a grab, from the same `ACTION_SUB_STATE` machine. `[ROM]`
+
+!!! The per-frame flag
+
+Once per frame the game loop folds both players' Dark-Force bit into a single
+match-wide flag:
+
+```
+009424..942C   0xFF8133 = P1+0x111 | P2+0x111   ("Dark Force")
+```
+
+That is a ''read'' of `+0x111` from each player OR-ed into the global
+`0xFF8133`, //not// a write back into `+0x111` — the source is
+`DARK_FORCE_FLAG_0xFF8133 = P1[0x111] | P2[0x111]`
+(`reference/phobos/docs/game-loop/03-mode-dispatch.c`; the loop listing is in
+[[phobos: VSAV's per-frame game loop, from the disassembly]]). The
+`+0x111`/`+0x110` pair is also the equality gate that `Renda_Decide` and
+`canPlayerDoSpecialMove` share (`move.b 0x111(a6),d0 ; cmp.b 0x110(a6),d0`);
+see [[phobos: Chain combos and renda, decoded and kept apart]].
+
+!! 3. Where Dark Force already surfaces (cross-references, not duplicated)
+
+* Per-frame propagation into `0xFF8133`: [[phobos: VSAV's per-frame game loop, from the disassembly]].
+* Blocking: an attacker in Dark Force (`+0x190`) diverts to the block arm at `0x01833A` — [[phobos: Guardability — when a player can block, and when they cannot]].
+* The `+0x111` vs `+0x110` special/renda gate: [[phobos: Chain combos and renda, decoded and kept apart]].
+* Dark Force as a condition in the pursuit / OTG nine-condition gate (`+0x111`/`+0x110`, `+0x190`): [[phobos: The VSAV animation pipeline, decoded]].
+* The field row in the address space: [[VSAV Memory Map]].
+
+!! 4. One character measured — Huitzil / "Phobos" `[MEASURED 2026-09-25]`
+
+''This is one character measured, not how every character's Dark Force works.''
+The instance is the ported character Huitzil (nicknamed "Phobos" in this
+project) — vsav2 char `0x10`, running in ''vsavj slot `0x18`'' on the vsavjx
+set, measured live.
+
+* ''Activation:'' P+K.
+* ''Cost:'' 1 stock. (This may be a VSAV1-vs-VSAV2 difference — vsav2 is
+  documented as costing 2 stocks. The exact VSAV1 cost is `[OPEN]` pending a
+  clean measurement.)
+* ''On activation:'' `IN_DARK_FORCE` (`+0x110`) sets to `1`; `ACTION_SUB_STATE`
+  (`+0x006`) walks `0x16` → `0x18` ("Dark Force w/ Flight Activate").
+* ''Duration:'' the state lasts ~383 ticks.
+* ''Effect:'' the character goes airborne / into flight — he ascends while up
+  is held.
+* ''Critically, it is NOT the hover.'' During Dark Force the hover engine arm —
+  the jump-state switch at vsavj `0x022A0E` — takes ''0 hits''. Dark-Force
+  flight is a separate code path from the jump/hover machine
+  ([[The Hover Is an Engine Arm, and the Jump Was Two Pixels High — CHAR_ID Tables Outside the Family]]).
+
+The conclusion generalises the shape without over-claiming the instance: Dark
+Force is ''per-character engine code'' — activation cost and effect vary by
+character (Huitzil's is flight; Aulbath's is the Sting-Ray mount / "on the
+crab"; Victor's is the Dark-Force grab). The §2 fields are how you ''observe''
+any character's Dark Force live; they do not tell you what the effect will be.
+The port context is [[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]].
+
+!! Provenance
+
+The fields and the sub-state vocabulary are `[ROM]` from
+`reference/phobos/scripts/state/memory-map.lua` and
+`reference/phobos/scripts/state/vsav-status-vocab.lua`; the per-frame flag is
+`[ROM]` from `reference/phobos/docs/game-loop/03-mode-dispatch.c`. The worked
+example is `[MEASURED 2026-09-25]` on the vsavjx set. The P2 side of
+`IN_DARK_FORCE` and the exact VSAV1 stock cost are `[OPEN]`.

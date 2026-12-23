@@ -1,0 +1,268 @@
+title: phobos: A character laboratory for VSAV — a documentation spike
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260918143542000
+modified: 20260918143542000
+
+> ''Copied 2026-09-18 from phobos docs/character-lab-spike.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+> ''Ported to gouki 2026-09-18'' (`~/dev/gouki`, commit `36e4cad`): the wiki
+> tiddler //Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab
+> Against VSAV// is the maintained copy, beside the MvC control result this
+> document asked for as spike A (//MvC Debug Master Block at ROM $C0 —
+> Reproduced, and the Idiom That Hides It//: `movea.l #$c0,A0` reaches the
+> block through an address register, which no absolute-EA search can see;
+> VSAV has zero such sites). gouki is the archive for CPS2 RE across games;
+> this file is left as it was written so its commits keep meaning something.
+
+Cross-reference of morphus56k's CPS-2 "character lab" (a retail debug menu
+driven headlessly as a per-character oracle, built for porting fighters into
+Marvel vs. Capcom) against what VSAV already has decoded — in this repo, in
+vsav-knowledge, in fbneo-rr, and in `~/dev/gouki` (the CPS2-general tooling
+repo whose first non-VSAV target is SFA3, with VSAV as its permanent control)
+— and what a VSAV equivalent would be built from. Also read for this:
+`~/dev/emuapi` (the emulator-neutral Lua interface and its three-layer model),
+vsav-knowledge's data/animation-pipeline.json, `vsav_etc.json` and
+`vampire_savior_palmod_knowledge.json`, `~/dev/anita/cps2-dispatch`,
+`mbdcps2`, `fightcade-quark-dl`, `vsav-rewiki`, `a3`, `vsav-assets`. ''Documentation only: nothing here has run.''
+Every VSAV claim below is a citation into this repo, vsav-knowledge or
+fbneo-rr; every MvC claim is a citation into the blog mirror. Where the two
+disagree in shape, the VSAV side is tagged `[OPEN]` rather than assumed.
+
+Written 2026-09-18. Source for the MvC side: the 58-post mirror at
+`~/dev/anita/reference/morphus56k/morphus56k.com/blog/<slug>.html`
+(`README.md` there has the fetch receipt). Posts are cited by slug. They are one
+author's write-ups with self-reported receipts — a ''method'' reference, not a
+source of fact for this game (`CLAUDE.md` gate 1: the ROM is the source of
+truth).
+
+---
+
+!! 1. What the blog built, and why the menu
+
+`cps2-secret-test-menu` (the canonical account, "Capcom Hid a Character
+Laboratory Inside CPS-2. We Automated It."). Their problem was porting
+characters between CPS-2 games (`dark-sakura-native-port`,
+`shuma-gorath-native-port`, `magneto-xsf-to-mvc`, `storm-jin-stock-port-measured`,
+`cable-mvc2-to-mvc1`). Every port failed the same way at first: bytes moved into
+plausible places, a convincing screenshot, a move that did not work in a match.
+The root cause was always semantic — //which animation group is this// inferred
+from bytes rather than known. The retail debug menu fixed that because it
+exposes ''Capcom's own vocabulary'':
+
+|room |what it exposes |what it bought the port |h
+|HIT EDITER |per slot: internal name (plain ASCII), animation group index, live graphics pointer (the spritelist pointer at `+4` of each 16-byte anim record), frame counters, eight collision-slot ids; single-steps animations |the group id the //engine// uses — convergence check: HIT EDITER says Dark Sakura's `$2C` is `SPECIAL 00`; her fireball ends `moveq #$2c,d0 / jmp $1175e` |
+|CATCH EDITER |a throw as a ''pair'': thrower runs CATCH (`$20`), victim runs HOLD (`$22`), separate offsets each |"porting a throw needs a working HOLD on every opponent she can throw. The ROM alone would not have told me that." |
+|ENEMY SENSEI |idle / wake-up / library AI decision tables |AI is a lane of "complete character" |
+|ENDING / MESSAGE / KAO TEST |story text, portraits |narrative lanes |
+|SCRL MOVE + 3 scroll viewers, HIT TEST |layers, move-property matrices |stage and property lanes |
+
+Four results, each independently corroborated in the post:
+
+# ''The animation taxonomy is shared'' — both games use exactly the same 30 group ids; a port maps groups 1:1 and only per-character sub-tables differ.
+# ''The roster ceiling, twice'' — the editor cycles 23 characters in MvC, 26 in MSHvSF; the per-character handler tables have exactly 23 and 26 rows. "Every past-end bug in this port descends from that difference."
+# ''The labels are static ROM data'' — a 256×20-byte animation-name table (`$0E1308`) and a 23×16 character-name table (`$0DBE72`, `00 Dachi`, `05 GAMBIT?`); the menu was how they were //found//, not how they are read.
+# ''The gate'' — the master debug flag is a ROM data word (`$C0`, bit 15, `tst.w`/`bpl`), read once at boot from `$000F2E`, with `$C4..$CF` per-feature sub-flags copied into work RAM. Static search for it found nothing in either game; a ''read tap over low ROM during boot'' found it in one 59-second run. Entry: flag set, then Service Mode toggled with P1 Button 1 held.
+
+Then two disciplines on top: the editors as an ''export format'' (sweep every
+character through both editors in both games — 104 runs, 3,224 screenshots,
+exact-glyph OCR → 1,981 JSON records), and a ''completeness permit'': 33
+required lanes per character (identity, movement, all 18 normal families, every
+special/super, defence + throws incl. the paired HOLD, voice matrix, AI
+families, intro/quotes/ending) where OBSERVED ≠ ACCEPTED and the empty template
+reporting `0/33` is a feature ("define the whole character before admiring one
+move"). Under the screen, ten live streams per run (state, collision resolved to
+world rectangles, child objects, QSound writes with caller PC, reached
+pointers with hashes, entities, inputs, events, globals, narrative), and a
+comparator that reduces source and destination to ''address-independent event
+signatures'' and reports the first divergent frame.
+
+Their limit: the editor is bounded by the same roster ceiling as the engine, so
+the //ported// characters never appear in it; the port side had to come from
+static tree reads.
+
+---
+
+!! 2. Cross-reference: what VSAV already has
+
+|lab component |MvC (blog) |VSAV — what exists |gap |h
+|''gate'' |ROM word `$C0` bit 15, copied to work RAM at boot |`0xFF8085`; the only write is `Clear-Debug_Flag` `0x00175A` writing 0; four `tst.b` gates; A5-relative + absolute scan only (`secret-test-menu-decoded.md` §5) |`[OPEN]` how it gets set — ''the blog's shape (a boot-time copy from a ROM data word, through a register that is not A5) is exactly the scan's stated blind spot'' |
+|''entry'' |flag + Service Mode toggled with P1 Button 1 held |nine live runs: TEST mid-match opens neither menu; boot-with-TEST untested; force-PC untested (§9, fbneo-rr/TODO.md "SECRET TEST" thread `Next:`). ''gouki's synthesis'' (wiki/tiddlers/cps2/vsav-scene-css-hud-and-stage-reference.tid §0.1): `0x005EA6` is `TestMenu_CursorDispatch`, a case of the ''front-end loop `0x005050`'' — the same loop whose cases are intro, title, attract, CSS and stage select, all dispatched on `0xFF8008`/`0xFF8004` (`TestMenu_DepthDispatch` `0x005A46`); nobody has enumerated the jump table at `0x005A4E` |`[OPEN]` narrows: the engine is reached by the front-end loop's case index, i.e. by the phase words, not by a switch mid-match — which is why every mid-match route failed. Enumerate `0x005A4E` first; the blog's //service-mode toggle with a button held// is a third live route |
+|''menu'' |12 rooms |9 items: OBJECT, SCROLL 1-3, CHARACTER, BLOCK 1-3, MESSAGE (`0x01214E`); sub-dispatchers `0x006258` (9), `0x006A32` (25), `0x00729A` (33), `0x007E16` (7) mapped by size only (§2) |`[OPEN]` which is which; ''CHARACTER TEST (33 entries) is the HIT EDITER candidate''; no CATCH or ENEMY SENSEI equivalent is visible in the text block |
+|''character names'' |`$0DBE72`, 23×16 |MESSAGE TEST player table `0x0111F8`, ''32 entries, second 16 alias the first'', dev-internal romaji (`Akazukin`, `Hyper Zabel`) (§3) |done — and the 32/16 aliasing is the roster-ceiling fact, from the menu's own table |
+|''animation names'' |`$0E1308`, 256×20 |none found; what exists is the annotation-derived `reference/phobos/scripts/state/anim-index.lua` (828 animations; ''index stable across the roster'': `[0]` idle, `[2]` walk_forward — `animation-pipeline-decoded.md` "The animation index"). ''gouki measured the cross-game half'': VSAV→SFA3 the kernel is byte-identical, gameplay data is schema-only with every constant moved, the frame record is a different //size// (24→20 bytes), the six-slot box list is reordered not rebased (`cps2-thesis-what-transfers-across-games.tid`) — and SFA3 has ''four'' animation tables per character (movement / hit-reactions / specials / normals, per-column semantics pinned by call-site census, `sfa3-specials-column-semantics.tid`) — and ''VSAV has the same four-table shape, indexed'': master `0xBCE7A` (`anim-index.lua`, 828), Attacks `0xBCEFA` (`anim-attacks.lua`, 1,276), Hurt `0xBCF7A`, Throw `0xBCFFA` (`anim-throw.lua`, 726), Projectile `0xBD07A` (`anim-projectile.lua`), each 32 longwords by CHAR_ID with the second sixteen repeating (vsav-knowledge data/animation-pipeline.json `sibling_tables_indexed`; `animation-pipeline-decoded.md`'s "the Attacks table is the next target" sentence predates them) |`[OPEN]` whether a VSAV //name// table exists; the blog's "30 groups identical across games" is the MvC-family version of gouki's thesis, which is //finer//: same shape, moved constants, and for SFA3 a changed dimension |
+|''roster ceiling'' |23 rows, editor wraps at 23 |tables sized 32, ids `0x00..0x18` used, `0x10..0x18` EX aliases sharing base banks (`cut-content-index.md`); `Special_Attempt_Handlers` `0x0BD57A` entries 16..31 duplicate 0..15 (`per-character-tables.md`). gouki, SFA3: 32 slots / 26 distinct, aliases cross-validated against a second independent 32-entry table (`BOX_TABLE_C` `0xDD012`), and the ''CHAR_ID→name binding was unreachable by three structural methods and solved by a human's eye'' (`sfa3-roster-identification-user-supplied.tid`, 22 of 27; then 31 of 32 by palette-block agreement) |done for VSAV — and gouki names //why// VSAV never had the binding problem: "its 15 CHAR_ID-indexed tables are labelled because a human labelled them in Ghidra". The blog's HIT EDITER name table is exactly the artefact that makes that human step unnecessary; VSAV's MESSAGE TEST player table (`0x0111F8`) is the same artefact and already decoded |
+|''palettes / cut characters'' |palettes edited in the menu |PalMod's 4,194 rows as `vsav_palettes.json` (nbneo `lua/lib/palettes/`, live swatches), `vsav_etc.json` carrying the ''rejected rows'' — Anita's ten `Unused` buttons commented out at `0x02BA6A..`, Phobos's cut AP/AK — and the `- 0xf6` status convention; `vsav-rewiki` is the PalMod knowledge base and holds no engine RE by measurement |done; Anita's lanes start from `vsav_etc.json`, not from the active data |
+|''live graphics pointer'' |CG_Ptr from the editor |`player+0x1C` anim cursor → 24-byte frame record → `+0x04` sprite-list block (`0x0002` header) → arrangement table — decoded end to end, `[MEASURED]` |done, and //better//: no editor needed to read it |
+|''collision slots'' |8 ids per frame resolved to world rectangles |box ids ''in the frame record'' (`animation-pipeline-decoded.md` "Hitboxes are in the frame record"), `MemoryMap.MoveRecord` 32-byte records (1315, 180 named) (`character-move-data.md`); nbneo lua/hitbox.lua + `hitbox-check.lua` |done |
+|''throws as a pair'' |CATCH/HOLD |the Throw table `0xBCFFA` is indexed per character (`anim-throw.lua`, 15 characters, Hyper Zabel absent) and the Hurt table `0xBCF7A` holds the reactions; the wiki's `+0x117` Throw-Tech Failed Indicator is decoded (`animation-pipeline-decoded.md`). ''Not decoded:'' which Hurt entry is the //held// animation for a given thrower's Throw entry — the pairing itself |`[OPEN]` the pairing, not the tables; a permit lane |
+|''AI tables'' |ENEMY SENSEI |`[OPEN]` — not decoded here |lane |
+|''state stream'' |action/anim/motion/cancels/reactions |`vsav.observe` sixteen fields, `situation.lua`, the phase/verdict/wakeup models, tick-clock sampling (`scenario-rollout` at `0x008E10`) |done, on the ''tick'' clock — the blog samples per frame |
+|''child objects'' |projectile table walk |fbneo-rr `objtap` (Cps2ObjDraw tap) + live-confirmed anim fields; nbneo: `[OPEN]` not ported |partial |
+|''audio'' |QSound-bus writes with caller PC |nbneo shell/gui/qsound_panel.cpp |present; caller-PC attribution `[OPEN]` |
+|''inputs + events'' |bitmask transitions, semantic edges |nbneo `scenario.path`/`emit_edges`, macro rows, `InputSemantics` |done |
+|''replays as a corpus'' |7,554 Fightcade replays re-emulated (memorial bot) |`~/dev/anita/fightcade-quark-dl` fetches quark replays; fbneo-rr `.fr` movies (memory: they miss macro input); `VSAV_MatchDB` catalogues match footage |tooling present, no re-emulation pipeline |
+|''comparator'' |event signatures, first divergent frame |nbneo checks pin `[MEASURED]` tables and go red on drift; no source-vs-destination diff because there is no second game |n/a until there is a port |
+|''permit'' |33 lanes, fail-closed |nothing per-character; `cut-content-index.py --check` is the nearest shape |to write (§4) |
+|''disposable build'' |copy the set, change one byte, synthesize a key, hash the result |`~/dev/anita/mbdcps2` (decrypt → `.bin`, encrypt → MAME set, `.mra` diff/patch; region-aware validation fixed locally 2026-08-06 so a maincpu-only set works) |present — spike A outcome (ii) is one `mbdcps2` patch |
+|''dispatch blindness'' |(not discussed) |`~/dev/anita/cps2-dispatch`: Ghidra cannot follow `jmp/jsr (d8,PC,Xn)` offset tables or data-view pointer tables, so dispatch targets have zero xrefs — which is why the SECRET TEST handlers are `case_N` and why "which dispatcher is which item" is open at all; `reference/phobos/tools/jump_tables.py` is the resolver |known; spike A0/D run through it |
+|''two ROM views'' |raw data view vs decrypted opcode view; "patching only the opcode image produces convincing bytes and nonsense at runtime" |`reference/phobos/.ghidra-cache/program-image-data.bin` vs `program-image-true.bin`; nbneo `prog_data` is the ''raw'' view (palettes read through it correctly for that reason) |known; worth one line in the nbneo `prog_data` doc |
+|''instrument'' |MAME read tap; "this FBNeo build's registerexec/registerwrite hooks never fire" → PC ring buffer in the core |nbneo `nb.dbg.on_watch` (read watches see ''data reads only'', not PC-relative/opcode fetches — docs/API.md), `on_exec`, `reg_write('pc')`, `wp_last()` with PC |present |
+
+!!! What emuapi names, and why the lab is a //profile//
+
+`~/dev/emuapi` (`ARCHITECTURE.md`, `MODEL.md`, profiles/README.md) has
+three layers — ''the tool'' (concepts → workflows, portable across emulators
+//and// games), ''the game profile'' (machine bytes → concepts, per game,
+portable across emulators), ''emuapi'' (emulator → abstract machine) — with
+one rule: //the tool never reads a memory address//. Its `MODEL.md` chain ends
+"the counterfactual diff → the profile → the tool", and states `[2026-09-08]`
+that everything down to the diff is built and measured and ''the profile and
+the tool are not started''. Its one profile (`smb1.lua`) is `[DERIVED, NOT
+RUN]`.
+
+Read against that, the blog's lab decomposes cleanly:
+
+|blog |emuapi layer |VSAV source |h
+|the ten live streams (state, boxes, children, sound, pointers…) |''profile'' — `p1.phase`, `p1.boxes`, `p1.anim` read through the surface |`reference/phobos/scripts/state/memory-map.lua` + `anim-*.lua` + the move records; nbneo's `lua/lib/` already takes an injected byte reader, which is the profile shape |
+|"compare semantics, not addresses; first divergent frame" |''the counterfactual diff'' — two edges from one node control for time (`serve_diff.py`) |nbneo `scenario-rollout` is the same primitive on the tick clock |
+|HIT EDITER as export format |''the tool'' — steps an animation and reads the profile; never an address |not started anywhere; emuapi's stated frontier |
+|the debug menu itself |none — it is a //machine// feature the profile can drive |this thread |
+
+So the VSAV lab is: ''a VSAV profile'' (the first real one emuapi would have;
+its profiles/README.md rule — //the oracle must not be the profile//, every
+address cites a source outside the project and carries its `verify`
+experiment — is already satisfied by phobos's map, which is the source), and
+''one tool'' above it. The animation-pipeline JSON's own open thread says the
+same from the other end: //"forcing a known move (`+0x106`, phobos
+`char-moves/*.lua`) and recording the resulting pointer yields a direct
+animptr→move table with no image correlation"// — that is HIT EDITER's export
+without the menu, and it is a tool over a profile.
+
+!!! What gouki adds that neither phobos nor the blog has
+
+* ''The entry mechanism, in outline.'' The three published readings of `0xFF8004`/`0xFF8008` — phobos's mode-dispatch state words, fbneo-rr's `Test Menu Cursor / Depth` annotations, peon2's "is a match active" longword test — reconcile: one phase-multiplexed pair, and the SECRET TEST dispatcher is a //case// of the front-end loop. The unenumerated jump table at `0x005A4E` is the door's lock; phobos's byte-offset warning applies (state 4 is case index 2).
+* ''The failure catalogue'' (process/failure-catalogue-how-this-repo-has-actually-been-got-wrong.tid, nine shapes). Three bear directly on a lab: *one instance published as a property of the class* (the blog's "30 groups shared" is one game-family; gouki's box-list reorder is the counter-example), *a check pointed at the wrong artefact* (an OCR'd screen is the artefact, the RAM the menu reads is the generator), and //a citation gains specificity as it travels// — which is the rule this document is held to about the blog.
+* ''The human-identification interface'' (`specs/human-identification-tasks-…tid`, built as `games/sfa3/sources/human-*.json` + tools/identify_page.py): what static analysis cannot answer is captured as tagged `[OBSERVED]` data with provenance, never as prose. A VSAV lab's "which item is CHARACTER TEST" and Anita's permit lanes are that shape.
+* ''`docs-check` blocks.'' Every numeric claim in a tiddler recomputes from committed data (cps2/claims.py). nbneo's claims ledger gates citations, not numbers; a permit generator wants gouki's shape.
+
+Net: VSAV is ''ahead on the data'' (frame records with boxes, move records, a
+stable anim index, palettes live, a tick clock) and ''behind on the door'' —
+the menu has never run, and the flag's writer is unfound. The blog's one
+genuinely new contribution to this thread is //how they found the writer//.
+
+---
+
+!! 3. Spikes, in order, each with its falsifier
+
+All of these are nbneo checks in the `tools/check-*.sh` shape (headless,
+sabotage arm, ctest). Cold boot, no fixture, `--set vsavj`. Either host could
+run spike A: fbneo-rr has `memory.registerread` / `memory.hookread` /
+`cpu.setbreak(addr,"read")` (docs/LUA_API.md:955, `:854`, `:1456`), hooked
+in `ReadByte/Word/Long` before the page lookup so ROM data reads at
+`0x000000-0x001FFF` are seen and opcode fetches are not — the same limit as
+nbneo's `on_watch`. No probe in either repo has ever used a read watch, and
+nothing watches the EEPROM restore block `0x00E9E2..0x00EA5A` live. ''The real
+question is the same on both hosts: arming the watch before the ROM's init
+runs.'' Under `lemalta test` a probe starts against an already-booted rig, and
+Reset from Lua ends the run (`harness.md` §7; the probe's `SECRET_TEST_BOOT=1`
+path calls `emu.hardreset()`, untested); nbneo's `'start'` fires "AFTER the
+machine is up". So the first measurement is whether the watch sees the boot at
+all, with the vector-table reads at `$0000-$0008` as the positive control.
+
+''A0. Enumerate the front-end loop's jump table `0x005A4E`'' (static,
+phobos tooling: `tools/jump_tables.py --at 0x005A4E`, then
+`m68k_english.py` on each case). Which case index reaches `0x005EA6`, and
+what `0xFF8008`/`0xFF8004` must read for it. gouki names this "the obvious
+next job" and nobody has done it. If a case reaches the SECRET TEST engine,
+spike C becomes "set the phase words", not "force PC" — a state the machine
+can be put in legitimately, judged by the same criterion.
+
+''A. Find the writer of `0xFF8085` by watching the boot.'' The blog's method.
+`nb.dbg.on_watch(0xFF8085, 'write')` plus `on_watch(0x000000, 0x001FFF,
+'read')` from `nb.on('start')`, run through boot and the first attract loop,
+log `wp_last().pc` for every hit. Also watch the EEPROM shadow copy
+`0xFF2F13` block, phobos's own first candidate. Outcomes: (i) a write to
+`0xFF8085` from a PC other than `0x00175C` — the writer, and the ROM word it
+copies is the switch; (ii) reads of a zeroed low-ROM word from a boot cluster
+with no write following — the check exists and the shipped word is 0, so a
+disposable set with that word flipped is the door; (iii) nothing but the
+clear — settle "RAM is the only route" as //measured//, which closes the
+`[OPEN]`. Caveat the doc states: a `tst.w (d16,PC)` read would not be seen;
+the MvC shape was absolute (`4A78 00C0`), which is. Sabotage: watch a byte
+the boot never touches and require zero hits + the wrapper's "watch hits were
+zero" refusal.
+
+''B. The blog's entry route.'' Flag forced to 1 (or the ROM word from A), then
+Service Mode toggled with P1 Button 1 held via `nb.hold` before the switch —
+the one route not in the thread's list. Judge by `bp_hits(0x005EA6)` and the
+cursor word `0xFF8004` moving under `nb.hold('p1 down')`, never by pixels.
+
+''C. Force-PC, as the thread's fallback.'' `reg_write('pc', 0x004E8A)` with
+`0xFF8085 = 1` and the `0xFFF422` bit 1 palette gate open (§6 of the decode:
+without it the screen is unreadable, not absent). Same judge as B.
+
+''D. Decode `0x00729A` (33 entries) statically'' — is CHARACTER TEST the HIT
+EDITER? The tell is what it //reads//: `player+0x1C`, `+0x382`, the frame
+record's box ids. `tools/m68k_english.py 0x00729A`. Closes "which dispatcher
+is which" for one item and says whether the vocabulary room exists at all.
+gouki's `cps2.dasm.verify_offsets(pack, addr, expected, count, view)` is the
+admission shape for the answer — with a deliberate absent value appended so
+the check is seen to return PARTIAL.
+
+''E. `0xFFF421` bit 5.'' One overhead against a standing guard, bit clear vs
+set, `bp_hits(0x018348)` and the block/hit outcome. Two hours; it is a
+gameplay switch and unpublished.
+
+''F. Anita's permit'' (documentation). Write the 33 VSAV lanes and fill them
+from `cut-content-index.md`: palettes OBSERVED 23/30; id, graphics bank, anim
+table, handler block, throw HOLD on fifteen opponents, voice, AI, ending —
+all absent. The blog's point is that this reads `0/33` honestly and names
+what "liberating Anita" would cost: //authoring//, not unlocking — the same
+sentence the index already has, made a checklist.
+
+Not worth copying: the OCR glyph atlas (we read the fields the menu reads,
+from RAM), MAME's tap (nbneo has watches), and the hash-receipt bureaucracy
+(the claims ledger and `_can_fail` arms are the same guarantee in this house).
+
+---
+
+!! 4. What a VSAV lab would be, once the door opens
+
+Not a new stack, and not only nbneo's. The panel is the //tool//; what it
+reads is a //profile// in emuapi's sense, and the profile is what makes the
+same panel run on fbneo-rr and flycast through their adapters
+(emuapi/adapters/nbneo.lua, `fbneo.lua`). `lua/panels/` already hosts
+Lua-owned ImGui panels reading generated tables (wiki, palettes); a
+"character" panel is the same shape:
+select `CHAR_ID` → the anim index for that character (`anim-index.lua`) → step
+the cursor `player+0x1C` through a chosen animation with `nb.mem.set_u32` on
+the work view → draw the frame record's boxes (`hitbox.lua`) and the move
+record (`move-data.lua`) beside the picture → export as JSON. That is HIT
+EDITER without the menu, and it is not bounded by the roster ceiling because it
+never asks the engine to cycle. What the //menu// adds, if it runs, is the
+ground truth for the same fields from Capcom's side — the convergence check.
+
+gouki's design already fixes the cross-game shape: a per-game pack
+(`games/<id>/game.toml` + `sources/*.json`, absent-not-zero, `view=` on
+every ROM read) with VSAV as the control that every reader must reproduce
+before its SFA3 answer counts. A lab panel that reads the pack instead of
+`vsav.lua`'s constants is the one that works on the second game.
+
+The permit is a generator: `tools/gen-permit.py --char <name>` reading the
+index, the move-record inventory, the palette catalogue and the wiki page,
+emitting lanes with OBSERVED/ACCEPTED/OPEN and refusing to mark ACCEPTED
+without a `[MEASURED]` check behind it. `cut_content_index.py --check` is the
+precedent for "the tool owns the numbers".
+
+---
+
+!! 5. Threads this touches
+
+* fbneo-rr/TODO.md "the SECRET TEST menu, and a debug flag nothing sets" — spikes A–D are its `Next:`, reordered: A before the boot-with-TEST launch question, because A answers whether there is anything for a held switch to read.
+* fbneo-rr/TODO.md "cut content — what is in the ROM and cannot run" — spike F.
+* nbneo docs/phobos-port-scope.md — a character panel is the next Lua-owned panel after wiki and palettes.
+* emuapi `MODEL.md` "the frontier is the last two lines" — a VSAV profile is that frontier; profiles/README.md's verification rule is the contract.
+* vsav-knowledge data/animation-pipeline.json `open_threads` — the animptr→move table by forced move id; the ImGui live-tag and Ghidra-export threads (TRACKED, not started).
+* gouki wiki/tiddlers/cps2/vsav-scene-css-hud-and-stage-reference.tid §0.1 — spike A0 is its stated open item; the result belongs in both places.
+* gouki master/sfa3-what-has-not-been-looked-at.tid — SFA3 has its own retail debug menu (the blog lists MvC/MSH/MSHvSF/XMvSF; SFA3 is `[OPEN]`). Whatever A0–D establish for VSAV is the method to run on SFA3 second, per gouki's "validate on VSAV first".

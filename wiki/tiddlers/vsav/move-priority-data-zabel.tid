@@ -1,0 +1,96 @@
+title: $:/gouki/move-priority/data/zabel
+type: application/json
+gouki-game: VSAV
+slug: zabel
+char-id: 0x04
+char-name: Zabel
+page: Move Priority — Zabel
+inputs: 623+PP 6324+KK 623+K 4123+K 6324+P 214+K 64+PP 28+K Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "623+PP",
+   "keys": "623+PP",
+   "move": "Hell Dunk — needs a meter stock",
+   "handler": "0x036A34",
+   "refused": "skips to #4 (#2–#3 not checked this frame) (see the note on the character's page)",
+   "resume": "4"
+  },
+  {
+   "n": 2,
+   "input": "6324+KK",
+   "keys": "6324+KK",
+   "move": "Death Voltage — needs a meter stock",
+   "handler": "0x03699E",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "623+K",
+   "keys": "623+K",
+   "move": "Guard Cancel (ES: two buttons + a stock)",
+   "handler": "0x036A6E",
+   "refused": "skips to #5 (#4 not checked this frame) (see the note on the character's page)",
+   "resume": "5"
+  },
+  {
+   "n": 4,
+   "input": "4123+K",
+   "keys": "4123+K",
+   "move": "Hell Gate",
+   "handler": "0x036A50",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "Skull Punish (ES: two buttons + a stock)",
+   "handler": "0x0369E0",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "214+K",
+   "keys": "214+K",
+   "move": "Air Death Hurricane (ES: two buttons + a stock)",
+   "handler": "0x036960",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "64+PP",
+   "keys": "64+PP",
+   "move": "Evil Scream — needs a meter stock",
+   "handler": "0x036A18",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "28+K",
+   "keys": "28+K",
+   "move": "Skull Sting (ES: two buttons + a stock)",
+   "handler": "0x036926",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x036A94",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

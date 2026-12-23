@@ -1,0 +1,153 @@
+title: phobos: Savestate API and the block-stun-recovery investigation: where this stands
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/savestate-api-handoff.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Handoff for whoever picks this up next. Read `reference/phobos/docs/game-loop.md` §8 first
+(block-stun recovery, the hit/block-registration site, the per-move
+properties table) — that's the investigation this savestate work is in
+service of. Claims marked `[ROM]` (decoded, not in doubt), `[MEASURED]`
+(observed live, reproducible), `[OPEN]` (a question).
+
+---
+
+!! The original problem
+
+The block-stun-recovery investigation in `game-loop.md` §8 wanted a
+determinism check: replay identical scripted input against an identical
+snapshot several times, confirm byte-identical outcomes. Two savestate-API
+mysteries blocked it:
+
+# `savestate.save(filename)` reported success (`pcall` returned `true`) but no file ever appeared on disk.
+# `savestate.save_mem`/`load_mem` (in-RAM snapshot slots) stalled after one repetition.
+
+!! Mystery 1: resolved — `[ROM]`+`[MEASURED]`
+
+Read fbneo-rr/src/burner/lua/lua_savestate.cpp and `state.cpp` directly.
+''`savestate_save`'s Lua binding discards `BurnStateSave`'s return value
+entirely'' — it calls `BurnStateSave(_AtoT(filename), 1)` and returns `0`
+unconditionally, no matter what. `BurnStateSave` itself does
+`fopen(szName, "wb")` and returns error code `1` if that fails (e.g. the
+parent directory doesn't exist relative to whatever the emulator's actual
+cwd is at that moment) — but that failure is invisible from Lua. ''A check
+that cannot fail reads exactly like a passing one.''
+
+Confirmed empirically, not just from reading the source: the other agent's
+`fbneo-rr` macro-editor session produced a real file, macros/macro1.fs
+(3012 bytes, header bytes `FB1 FS1 ` — `BurnStateSave`'s actual header,
+`const char szHeader[] = "FB1 "`), via a plain `savestate.save` call. So the
+API itself works; the original script's relative path
+(`"../dev-scripts/savestates/vsavj_p1_demitri_pointblank.fs"`) almost
+certainly resolved against a cwd that didn't have that directory, and the
+"success" was the swallowed-error case above, not a real write.
+
+''Fix applied'' (`reference/phobos/scripts/probes/savestate/make_pointblank_savestate.lua`, uncommitted as of
+this doc — see "What's uncommitted" below):
+
+* Resolve `SOURCE`/`DEST` from the script's own location (`devtools.script_path()`, in `reference/phobos/scripts/utilities/devtools.lua` — already existed, had zero callers before this) instead of a bare relative path, so it no longer depends on what FBNeo's cwd happens to be.
+* Never trust `pcall(savestate.save, ...)` alone. After the call, independently reopen the destination file and check: it exists, is non-trivially sized, and starts with the real `"FB1 "` header. Only THAT is asserted as the "did it actually save" check.
+
+This fix has ''not been runtime-verified yet'' — see "New blocker" below,
+which prevented testing it before this handoff. `luac -p` syntax-checks
+clean.
+
+!! Mystery 2: not revisited
+
+`save_mem`/`load_mem`'s stall wasn't re-investigated this session — mystery
+1 turned out to be the more fundamental blocker (a plain `.fs` file plus
+`savestate.hash()`, below, may make the in-RAM slots unnecessary anyway for
+the determinism check specifically).
+
+!! A tool nobody's used yet: `savestate.hash()`
+
+Also found reading `lua_savestate.cpp`: `savestate.hash()` — a CRC-32 over
+the full emulated-machine state via `BurnStateHash()`, explicitly documented
+in its own `@luadoc` comment as "the determinism oracle." ''Zero callers
+anywhere in phobos.'' This is very likely the right tool for the original
+determinism check (hash before/after a save+load round-trip, or across a
+re-run of identical scripted input) instead of fighting `save_mem`/`load_mem`
+further — no file I/O, no slot bookkeeping, just an integer to compare.
+`[OPEN]`: not yet tried.
+
+!! Mystery 3, found later (separate session): `savestate.load()` also has an unreportable-failure mode
+
+Same class of bug as Mystery 1 (`.save`), different symptom, found via
+`reference/phobos/docs/move-record-notes.md`'s per-move-properties-table work. ''This time
+`lemalta test --lua` executes fine'' (not Mystery 2/the blocker below) --
+scripts run, produce logs, pass their own `Dev.check` assertions -- but
+`savestate.load(path)` silently does not change the emulated machine's
+actual state, for ANY path other than whatever was already active.
+
+Reproduced 3 times with 3 different files
+(`vsavj_p1_morrigan.fs`, `vsavj_p1_zabel.fs`, `vsavj_p1_bulleta.fs`), via
+two independent scripts (this session's `investigate_move_advantage_sweep.lua`
+and the pre-existing `investigate_char_tables.lua`, unrelated to this
+session): every single one reports `CHAR_ID 0x01 (Demitri)`, `P1=Demitri
+P2=Morrigan`, and even unrelated field values (`player+0x44` ground/jump
+readings) identical down to the number -- i.e. genuinely the same
+underlying state every time, not just "the character read happens to
+agree." `pcall(savestate.load, path)` returns `true` (no error) every
+time, and the harness's own log line ("loading savestate: &lt;path&gt;") prints
+the correct, per-file path each time -- the failure is entirely inside
+`savestate.load`, invisible to the caller, exactly like Mystery 1.
+
+''Not yet root-caused'' -- same suspect file as Mystery 1
+(fbneo-rr/src/burner/lua/lua_savestate.cpp), not read again this pass.
+Whether this is the SAME underlying binding bug as `.save` (a discarded
+return value) or a distinct issue in the load path specifically is open.
+
+''Practical fallout:'' every earlier `investigate_*.lua` script in this repo
+that reloads a savestate mid-run to get several reps from a clean state
+(`investigate_blockstun_recovery_sweep.lua`, this session's
+`investigate_move_advantage_sweep.lua`, `investigate_char_tables.lua`'s own
+per-character sweep) has had no way to detect whether that reload actually
+happened, because "reloaded back to the same state" and "reload silently
+no-op'd, state was already that" are indistinguishable from inside the
+script. This was invisible in every single-character session so far
+because the loaded character never needed to CHANGE mid-session. It only
+surfaced once a script tried to load a genuinely different character.
+
+!! New blocker, found while testing the fix: `lemalta test --lua` isn't executing scripts
+
+While trying to runtime-verify the `make_pointblank_savestate.lua` fix,
+''every'' `lemalta test --lua <script>` run timed out with the harness log
+never created — including a trivial smoke-test script with no requires, no
+harness, just `io.open`/`write`/`print`. Confirmed ''not'' specific to:
+
+* this particular script (a bare 4-line smoke test reproduces it identically)
+* worktree isolation (reproduces identically run from a plain, non-worktree checkout of phobos)
+* a stale build (reproduces on a fresh `fbneo-rr` rebuild, confirmed by the build timestamp/size changing between runs)
+* config/fbneo-active.lua-errors.log — empty every time, so whatever's happening isn't a Lua-level error either
+
+''But per the user, this reproduces only in this agent's invocations — not
+for the user or other agents/processes right now.'' That's the live open
+thread: something specific to how these test runs were launched (this
+session's `lemalta test` invocations specifically, not `launch`/`play`, not
+manual use) is the remaining suspect, not a global broken build. Not yet
+narrowed further — this is where to pick up:
+
+* Compare a manual `lemalta launch`/`play` run against `lemalta test --lua` in this same environment, same build, to see if `test` specifically has a problem the interactive path doesn't.
+* Worth checking whether `lemalta test`'s own nuke-then-launch sequencing (confirmed via this session: ''`lemalta test` also does a bare "nuke: killing this repo's FBNeo instances" before launching — same default-teardown behavior CLAUDE.md's safety hook currently only guards for `launch`/`play`/`training`/`versus`/`nuke`, not `test`.'' This killed a live session on display `:1` once this session already, unrelated to the timeout bug itself but worth fixing in the hook regardless.''
+* `lemalta status` between runs currently shows a clean state (no lingering processes), so it isn't simply a stuck leftover instance from a previous run occupying the display.
+
+!! What's uncommitted right now
+
+* `reference/phobos/scripts/probes/savestate/make_pointblank_savestate.lua` — the path-resolution + real on-disk-verification fix described above. Not yet runtime-verified (blocked by the `lemalta test` issue above). `luac -p` clean.
+* `reference/phobos/.claude/settings.json` — added `"worktree": {"bgIsolation": "none"}`. This was added deliberately (by the user directly, not by this agent — the isolation guard blocking an agent from disabling its own guard is by design) after this session's own background-isolation state got stuck requiring worktree isolation even after a clean `EnterWorktree`/ `ExitWorktree` cycle in the same session. Root cause of //that// stuck state was not identified either — see "other open ends" below.
+
+Both should be reviewed and committed once the `lemalta test` issue is
+understood, rather than committed blind.
+
+!! Already committed and pushed, unrelated to the open items above
+
+* `phobos` `main` (`be4f9bc`): the full block-stun-recovery investigation — `reference/phobos/docs/game-loop.md` §8 additions, `memory-map.lua`'s corrected `PUSHBACK_TIMER` comment, all `investigate_*.lua` probe scripts.
+* `phobos` PR #1 (draft, not merged): docs/game-loop-pseudocode.md — a C-like pseudocode rendering of everything `[ROM]`-decoded in `game-loop.md`. Reading aid only, carries the same confidence tags forward.
+* `vsav-knowledge` `master` (pushed): amended the stale `0x164` wiki entry (was documented as a countdown timer; it's an ascending pushback-curve index), added the `0x0182D8` hit/block-registration function, added the per-move-properties-record section under Data Tables.
+
+!! Other open ends, lower priority
+
+* This session's own background-isolation guard got stuck requiring worktree isolation for `phobos` even after `EnterWorktree` → (commit+push+PR) → `ExitWorktree(keep)` completed cleanly in the same turn. Checked: no other job/process actually held a conflicting lock on this checkout (`~/.claude/jobs/*/state.json` — the only other jobs referencing "phobos" were for a different, no-longer-existent path and an unrelated repo). Worked around via the `bgIsolation: "none"` settings override above; the underlying state-tracking bug itself is unexplained.
+* `lemalta test`'s bare nuke-before-launch isn't covered by .claude/hooks/bash-safety-check.sh, which currently only warns on bare `launch`/`play`/`training`/`versus`/`nuke`. Worth adding `test` to that list given it killed a live session once this session already (confirmed low-cost this time — the user said the killed session was disposable — but the hook exists specifically because this class of mistake keeps recurring).

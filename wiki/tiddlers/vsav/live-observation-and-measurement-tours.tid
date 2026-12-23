@@ -1,0 +1,136 @@
+title: Live Observation and Measurement Tours
+tags: VSAV CPS2 finding MEASURED tooling nbneo frame-data OPEN
+type: text/vnd.tiddlywiki
+created: 20261006120000000
+modified: 20261006120000000
+
+One recorder for a live VSAV run, one derivation per fact, and a tour that stops on the ticks and instructions that define a number. Built on [[VSAV Frame Data — Measured at Normal Speed, Every Boundary a Game Byte]], whose definitions it reuses unchanged. The plan is the approved "live observation layer + generated measurement tours"; this tiddler covers its steps 1–3 (observe, derive + regression, the Demitri close 5HP tour).
+
+!! In one minute
+
+* <<evd MEASURED 2026-10-06>> ''The new layer re-measures every normal and reproduces `games/vsav/frame-data-measured.json` exactly'': 407 of 407 rows (233 ground, 174 air, all 15 characters), 8,031 compared cells, 0 mismatches. 249 of those cells are ABSENT on both sides (a knockdown has no on-hit advantage, a whiffing guard leg has no height); they are counted, not hidden. Command: `python3 tools/observe_run.py --run --name all` then `python3 tools/observe_run.py --regress --name all`.
+* <<evd MEASURED 2026-10-06>> ''Every guard was made to fail once.'' A run whose game speed was left at the fixture's (menu 5, byte 6) is VOID on all 18 of 18 streams (`speed: 0xFF8116 = 0x06`, and the referee: 36 ticks over 29 frames on one leg). A run whose PC hooks were disarmed after arming is VOID on 18 of 18 (`liveness: no free hook fired`). Adding 1 to one derived startup turns the regression into 1 mismatch and `FAIL`. A changed embedded DB value turns the tour gate into `GATE FAIL startup: startup live 8, DB 9` (exit 1).
+* <<evd MEASURED 2026-10-06>> ''Tick facts do not depend on game speed'': the 18 Demitri ground rows recorded at speed byte 6 (the VOID run above, read with the void override) give the same startup, active, active runs, recovery, on-hit and on-block advantage, hitstop, hitstun and blockstun as the normal-speed table on 162 of 162 cells. An input-unit fact does differ: frames from the press frame to the read tick is 1 for a crouching normal at normal speed and 2 at byte 6 — which is why `facts.comparable` refuses `frame` and `input` facts across speed bytes.
+* <<evd MEASURED 2026-10-06>> ''`0x02383C` is not on the guard path.'' Over the 407-row run, the defender's reaction compare `0x02383C` ran on all 286 legs that ended in a hit and on 0 of the 362 guarded legs; the guard branch `0x02393A` ran on 362 of 362 guarded legs and on no hit leg. See the open callout below.
+* <<evd MEASURED 2026-10-06>> ''The Demitri close 5HP tour reaches all 15 stops headless with every live value equal to the embedded DB value'' (startup 8, active 5, recovery 26, hitstop 11, hitstun 24, on hit −6).
+
+<<callout open "''0x02383C does not pick hit or guard for a guarded attack.'' The frame-data tiddler says the defender reacts on tick N+1 with `0x02383C` picking hit or guard (`cmpi.b #$FF,+0x54 / beq 0x02393A`). The exec hooks say a guard reaches `0x02393A` without executing `0x02383C` (0 of 362 guarded legs). Where a guard enters `0x02393A` from is not established; the tiddler sentence is not corrected until it is.">>
+
+!! The pipeline
+
+```
+fixture + scenario ─▶ OBSERVE (probes/nbneo/lib/observe.lua, per tick) ─▶ stream .jsonl ─▶ DERIVE (cps2/observe/facts.py)
+                                                                              │                       │
+                                                                              └──▶ tools/gen_tour.py ◀┘ ─▶ probes/nbneo/tours/*.lua
+```
+
+|!Part |!File |!What it is |h
+|PC registry |`probes/nbneo/lib/pcs.lua` |Every hooked instruction by name: `tick` `0x008E0C`, `collision` `0x0182D8`, `hit_count` `0x01841C`, `hitstop_attacker` `0x0188FE`, `hitstop_defender` `0x018902`, `reaction` `0x02383C`, `guard_init` `0x02393A`, `free_stand` `0x026D54`, `free_crouch` `0x026D72`, `free_other` `0x026D8A`, `getup_handoff` `0x027D52`, `pursuit_accept` `0x027B32`. Each row carries its evidence level and the tiddler it was checked against (`free_other` and `getup_handoff` are SOURCE: gouki has not hooked them on a run that reached them) |
+|recorder |`probes/nbneo/lib/observe.lua` |A header (schema `gouki.observe/1`, run, set, fixture, `nb.version`, every ROM file's CRC from `nb.rom.files`, `nb.rom.verified`, the zip's sha256, the speed expected), then per leg one record per game tick with both players' NAMED fields and one record per registered PC execution (tick, a6 / a1 player, d0 / d1, instructions since the tick top), a `leg_end` with hook hit counts, and an `end` record that says VOID with reasons |
+|legs |`probes/nbneo/lib/legs.lua` |`probes/nbneo/frame-data.lua`'s measuring legs (whiff, hit, blocks, blockc, air) as a library, shared by the run and the tour so both play the same inputs on the same frames |
+|run |`probes/nbneo/observe-run.lua`, `tools/observe_run.py` |Scenarios come from the measured rows; at most two headless nbneo instances; one stream per scenario under the cache directory |
+|derive |`cps2/observe/stream.py`, `cps2/observe/facts.py` |The reader refuses a VOID stream, a schema mismatch, a wrong-speed tick and a tick-hook count that disagrees with the records; each fact is one function with a unit and a written definition |
+|tour |`tools/gen_tour.py`, `probes/nbneo/lib/tour-walk.lua`, `probes/nbneo/tours/measure-demitri-close-5hp.lua` |A literal table of stops and a walker that replays the legs, reaches each stop, and asserts the live tick and value |
+|tests |`tests/test_observe.py` |A synthetic stream: the facts computed, VOID / schema / speed / dead-hook refused, units refused across speeds |
+
+!!! Fields: nbneo's names, not gouki's offsets
+
+<<evd OBSERVED 2026-10-06>> The recorder reads every field nbneo-rr's lua/game/vsav.lua names through `vsav.field` (`st2` is +0x05 and `status2` +0x06 — nbneo's names are off by one against the addresses, documented there), and the four it does not name through nbneo's generated offset table by phobos name: `Player.ACTION_STATE` (the state long +0x04..07), `Player.INPUT_PRESSED` (+0x126), `HudPlayer.COMBO_HITS_RECEIVED` (+0x144) and `Player.OTG_RESTRICTION` (+0x18A). The attack id (anim +0x0A) and hurt set (anim +0x08) are data-view reads through `probes/nbneo/lib/cps2-rom.lua`, so a pointer no region covers is `null` (ABSENT), never 0. A disagreement with nbneo is then about a derivation, never about which byte was read.
+
+!!! The guards
+
+|!guard |!rule |!made to fail by |h
+|speed |the game's own `0xFF8116` read at the tick top ''before'' the pin must equal the expected byte on every tick; at normal speed, ticks = frames stepped per leg |`OBSERVE_SABOTAGE=speed`: menu 5 / byte 6 left after the load → 18 / 18 VOID |
+|liveness |the tick hook's hit count must be non-zero and equal the tick records; every expected group (`free` on a ground leg) must have fired |`OBSERVE_SABOTAGE=hook`: every PC hook disarmed after arming → 18 / 18 VOID |
+|borrowed frame |a hook call on a card's frame is counted and voids the run |not exercised (a `--script` run has no cards; the tour declares `cards = false`) <<ev OPEN>> |
+|reader |`stream.py` re-checks the speed byte per tick and the tick count, so a recorder that forgot to void still cannot pass |`tests/test_observe.py` (a byte-6 tick, a zero tick-hook count) |
+
+Reading the pin's value instead would have made the speed assertion unable to fail; that is why the byte is read first.
+
+!! The regression
+
+<<evd MEASURED 2026-10-06>> `python3 tools/observe_run.py --regress --name all` compares, per ground row, `anim`, `distance`, startup, active, active runs, box ids, recovery, the read / state / free / active ticks, hit outcome, hits, hitstop, hit kind, on-hit advantage, hitstun (and total), both guard outcomes, guard height, guard leg, on-block advantage, blockstun (and total), block hitstop and pushback (27 cells); per air row, `anim`, startup, active, active runs, box ids, cut-by-landing and the read / airborne / landing / active ticks (10 cells).
+
+|!character |!ground rows |!air rows |!cells |!mismatches |h
+|anakaris |12 |6 |384 |0 |
+|aulbath |17 |12 |579 |0 |
+|bishamon |12 |12 |444 |0 |
+|bulleta |15 |12 |525 |0 |
+|demitri |18 |12 |606 |0 |
+|felicia |18 |12 |606 |0 |
+|gallon |16 |12 |552 |0 |
+|jedah |12 |12 |444 |0 |
+|leilei |18 |12 |606 |0 |
+|lilith |18 |12 |606 |0 |
+|morrigan |18 |12 |606 |0 |
+|qbee |12 |12 |444 |0 |
+|sasquatch |18 |12 |606 |0 |
+|victor |17 |12 |579 |0 |
+|zabel |12 |12 |444 |0 |
+|''total'' |''233'' |''174'' |''8,031'' |''0'' |
+
+Not regressed: the `validation` block (the whiffj / hitj / blockj / again legs are not replayed by the observe run). The two runs of 407 scenarios took about 31 s wall clock on two instances.
+
+!! The Demitri close 5HP tour
+
+`probes/nbneo/tours/measure-demitri-close-5hp.lua` is GENERATED from the run `demitri-hp-standing-near` (anim `0x12D40A`, P2 = Morrigan at point blank). The DB values in it are copied from `games/vsav/frame-data-measured.json` — the source of the fact DB's `normal_measured` rows — because the tour runs inside nbneo, which cannot open SQLite; `tools/gen_tour.py` refuses to write it if the stream's own derived facts differ. All numbers are ticks; at normal speed (byte 0) the fact DB's `frames_at_speed` gives frames = ticks.
+
+<<evd MEASURED 2026-10-06>> Headless gate output (an instruction stop shows the machine at the end of the frame the instruction ran in, i.e. what the next snapshot reads):
+
+|!# |!leg |!stop |!tick |!live |!DB |h
+|1 |whiff |press (R): +0x126 has a button bit |4 |press `0x0400` | |
+|2 |whiff |anim start (S): +0x06 = `0x0A` |4 |anim `0x12D40A` |`0x12D40A` |
+|3 |whiff |first attack id (A1) — startup = A1 − R + 1 |11 |id `0x05`; startup 8 |8 |
+|4 |whiff |last attack id — active |15 |id `0x06`; active 5 (runs 2,3) |5 |
+|5 |whiff |`0x026D54` free write, a6 = P1 |40 |state `0x02000000` after | |
+|6 |whiff |attacker free (F) — recovery = F − last active |41 |recovery 26 |26 |
+|7 |hit |`0x0182D8` collision, a1 = P2 |10 |P2 state `0x02020002` after | |
+|8 |hit |`0x0188FE` attacker hitstop write |10 |P1 +0x5C 11 after | |
+|9 |hit |`0x018902` defender hitstop write |10 |P2 +0x5C 11 after | |
+|10 |hit |contact (C): P2 +0x05 = 2, +0x54 not `0xFF` |11 |hitstop 11 |11 |
+|11 |hit |`0x02383C` defender reaction, a6 = P2 |11 |+0x54 `0x01` | |
+|12 |hit |`0x026D54` free write, a6 = P2 |45 |state `0x02000000` after | |
+|13 |hit |defender free (F2) — hitstun = F2 − C − hitstop |46 |hitstun 24 |24 |
+|14 |hit |`0x026D54` free write, a6 = P1 |51 |state `0x02000000` after | |
+|15 |hit |attacker free (F) — advantage = F2 − F |52 |−6 |−6 |
+
+!!! Run it
+
+Headless, as a gate (exit 0 and `tour| GATE PASS 15 stop(s) reached`; `TOUR_SABOTAGE=1` must exit 1). Use a COPY of the nbneo config, never the real one:
+
+```
+cd ~/dev/anita/nbneo-rr && unset DISPLAY I3SOCK SWAYSOCK && \
+  TOUR=~/dev/gouki/probes/nbneo/tours/measure-demitri-close-5hp.lua timeout 300 xvfb-run -a ./build/nbneo-gui \
+  --set vsavj --rom-dir ~/ROMs --config <copy of nbneo.conf> --script ~/dev/gouki/probes/nbneo/tour-gate.lua
+```
+
+Watched, in the GUI: nbneo loads tours only from its own `lua/tours` and `lua/studies`, and gouki does not write there, so `probes/nbneo/tour-define.lua` defines the tour in a running nbneo (the same `nb.tour.define` call the loader makes, with `nb.tour._file` set so the Tours panel shows this file's source). Then Tours > `tour/measure-demitri-close-5hp` > START, and Next at each stop:
+
+```
+cd ~/dev/anita/nbneo-rr && TOUR=~/dev/gouki/probes/nbneo/tours/measure-demitri-close-5hp.lua \
+  ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs --config <copy of nbneo.conf> \
+  --script ~/dev/gouki/probes/nbneo/tour-define.lua
+```
+
+Regenerate after a new run:
+
+```
+python3 tools/observe_run.py --run --chars demitri --name all
+python3 tools/gen_tour.py            # --check is in tools/check_all.py; it SKIPS (77) without the stream
+```
+
+!! Open
+
+* <<ev OPEN>> ''The watched path has not been run.'' The headless gate exercises the walker outside a program tour (it steps with `nb.step` and skips `nb.tour.step` / `nb.tour.stop`); in the GUI it uses `nb.wait`, `nb.tour.step` and `nb.tour.stop`, and asserts the Tours panel highlights the tour's `run` line (`nb.tour.source_line`). nbneo-rr's README warns that a green headless tour licenses only the unwatched path; `--pace 1` reproduces the watched branch but needs `--capture`, which cannot be combined with `--script`. Only `tour-define.lua`'s `nb.tour.define` was checked headless (`TOUR_DEFINE_CHECK=1`: defined, exit 0).
+* <<ev OPEN>> `insn_in_frame` is reported by `nb.dbg.last_hit` only for a HALTING breakpoint; the recorder's exec events carry `insn`, the instructions since the tick top (`nb.dbg.probe_calls` differences), instead.
+* <<ev OPEN>> Not yet observed: get-up, pursuit and the ported characters' mirror reads (plan step 5), and the cross-check against `move_box` and nbneo's lanes (plan step 4).
+* <<ev MEASURED>> ''`+0x54` at contact is `0xFF` on every guard and a hit TYPE on every hit.'' At the contact tick of the 648 contact legs it was `0xFF` on all 362 guarded ones, and 0, 1, 2, 3, 4, 5, 10, 55, 67 or 73 on the 286 hits (0 on 42, 1 on 128). <<ev SOURCE>> The reason, from nbneo-rr's wakeup model (its lua/model/wakeup-model.lua: "hit_type u8 +0x054 GET_HIT_TYPE, indexes the down-time tables"): `+0x54` is an INDEX into the down-time tables, not a flag. 0 is the first hit type, not a sentinel, so a `+0x54 == 0` test would accept 42 of these 286 hits and silently miss 128. Only `0xFF` at the contact tick means blocked. nbneo-rr's hurt lane says the same and adds that `+0x54` is rewritten afterwards, so it says nothing across the stun; nbneo-rr separates hit from block by `+0x05 == 2` plus `+0x140` in {2, 0x12}. Before this run that `0xFF` note came from phobos with no measurement behind it; 362 of 362 is its first.
+
+!! The human verification pass
+
+<<evd OBSERVED 2026-10-06>> ''The user watched the Demitri tour in the GUI as its verification pass, and it found what the automated gates could not.''
+* The watched run came out VOID: `46 ticks over 40 frames` on the whiff leg and `56 over 47` on the hit leg, at normal speed (`0xFF8116` read 0 on every tick). The cause was in the walker: in the watched path it advanced with `nb.wait(1)`, which yields to a shell that steps against wall-clock time, so one wait could span more than one emulated frame. The headless gate (`nb.step`) and the offscreen capture never see that. Fixed in commit 285579c: the watched walk pauses the shell and steps with `nb.shell.advance(1)`, failing on anything but one frame.
+* The capture gate passed while the Tours panel never drew the tour's source. Generated tours now require `tour_source` to draw at least 120 px tall (`lua.kit.oracle drew()`). The panel defect itself was nbneo-rr's, fixed there in 4642d01: the source view is drawn first, at a bounded height. Capture after both fixes: exit 0, 15 of 15 stops with live equal to DB, `tour_source` 482x160.
+* <<ev OPEN>> Two things the user reported, sent to nbneo-rr: right after a loadstate the hitbox overlay may show the previous frame's boxes, and the tour did not load by itself in the GUI and had to be loaded by hand.
+* <<ev OPEN>> The user's second pass on the fixed tour is still to do.
+

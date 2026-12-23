@@ -1,0 +1,235 @@
+title: phobos: The scenario feature: wiring, and who owns the key table
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260806113246000
+modified: 20260806113246000
+
+> ''Copied 2026-09-18 from phobos docs/wakeup-scenario.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Status: ''wired, specced offline, NEVER RUN LIVE.'' Written 2026-08-06 in a
+session that could not touch the emulator. Everything under
+What is measured is offline; everything under
+What is open is a prediction.
+
+Three modules were built, specced, and left with no production caller between
+them. They are not three features:
+
+|module |was |now |h
+|`reference/phobos/scripts/dev/macro-triggers.lua` |zero callers |decides when to record and when to stop |
+|`reference/phobos/scripts/state/fill-policy.lua` |probes only |answers for the defender in the open region |
+|`reference/phobos/scripts/state/macro-oracle.lua` |zero production callers |the counterfactual, as an explicit action |
+
+The caller that makes them one is
+`reference/phobos/scripts/state/wakeup-scenario.lua`.
+
+!! How a user reaches it
+
+* ''Hotkey 6'' — go. Off or blocked → record a new take. Ready or done → replay the take already recorded. Mid-recording or mid-replay → disarm. (A fresh take from a finished one is therefore press-to-stop, press-to-record; that costs one press and buys "the same situation again, immediately", which is what a training loop is for.)
+* ''Hotkey 7'' — ask the oracle.
+* ''Where you see it:'' the ''VSAV Readout'' tab, group ''Scenario''. `Alt+L` opens the second window; find the tab by NAME — the panels are ImGui docks the user can rearrange, so there is no stable position to quote. It publishes a row even when idle (`state: off -- hotkey 6 arms it`), because a feature nobody can see is not reachable.
+
+Hotkeys 1–5 were already taken
+(`reference/phobos/scripts/hooks/hotkeys.lua`);
+`input.registerhotkey` accepts 1–9
+(fbneo-rr/src/burner/lua/lua_input.cpp:27).
+
+''A menu entry is still wanted and is not blocked on anything.'' It would set the
+same option the hotkey path already reads,
+`globals.config.options.wakeup_scenario_policy` — a 1-based index into
+`WakeupScenario.POLICY_NAMES` (`live`, `neutral`, `roll toward`, `roll away`,
+`hold back`), default 3. The list is owned by that module and must not be
+restated in the menu tree; `WakeupScenario.policy_name(i)` maps index → name.
+
+!! The cycle
+
+```
+off  --hotkey 6-->  recording  --trigger stop edge-->  ready
+                                                         |
+                              play trigger, or hotkey 6  v
+                    done  <--playback ends--  playing (the policy fills)
+```
+
+Each transition is gated on state the game publishes, never on "wait N frames":
+
+* ''stop recording'' — the rising edge of *the defender's downed machine has ended*: `MOVE_SUBSTATE` (`+0x140`) having been `10` and then not. `macro-triggers` is edge-triggered, which is what makes that expressible; a level test would be true on the first tick and stop the take immediately. Bounded at `RECORD_MAX_TICKS` (900), and hitting the bound is a ''reported outcome'' (`reason = "bound"`), not a silent nothing.
+* ''sub-state 10, not 4'' — 4 is the knockdown //reaction// and spans the airborne launch, where the model's actionable figure does not decrement one per tick. Same reason `reference/phobos/scripts/state/wakeup-coach.lua` picked 10.
+* ''the open region'' — rows `entered_downed .. last`. Both ends are observed: the first is stamped on the tick sub-state became 10 (via `macro.frame() - macro.base_frame()`, which is the row the frame in flight belongs to — ''not'' `emu.framecount()`, which subtracts the replay start frame and is silently offset during a replay). `macro.set_open`'s return is checked: 0 changed rows is a caller bug, not success, and it blocks rather than proceeding.
+
+!! The key-ownership decision
+
+''This was the blocker, and it is the part most likely to be wrong.''
+
+`FillPolicy.apply_to_keys` writes ''every bit, releases included''
+(`fill-policy.lua:142-156`) — it has to, or a policy that "presses nothing"
+inherits the last frame's buttons and the dummy mashes. So a policy and
+`autoguard`/`dummyNeutral` writing the same player on one frame is
+last-writer-wins, decided by the order of two lines: the C++ input-ordering
+defect reproduced one layer up in Lua.
+
+The rule lives in `reference/phobos/scripts/state/key-owner.lua`
+and is pure. Three roles, because there are three genuinely different kinds of
+writer:
+
+|role |who |outcome against a fill policy |h
+|`filler` |the fill policy itself |— |
+|`explicit` |MacroLua playback; a queued reversal sequence (`controller.process_pending_input_sequence`) |''the policy REFUSES.'' Nothing is written; the other writer's frame stands exactly as it does today |
+|`standing` |dummy neutral, auto-guard, throw tech — menu defaults |''the policy WINS'', and every displaced writer is named and counted |
+
+Justification, in one line each:
+
+* ''An explicit per-frame declaration beats a standing default.'' An open macro row is a statement made at record time about //this player on these rows//; a menu toggle is a standing opinion about every frame. The displacement is finite — the trainers resume the instant the region closes.
+* ''Two deliberate statements disagreeing is a configuration error, not an arbitration problem.'' Picking a winner would be the arbiter inventing an intent neither writer expressed. So it refuses and says which writer it deferred to. This is the same shape as the existing prior art: `register-before.lua:131-139` already makes MacroLua mutually exclusive with every dummy trainer by `if/else`.
+* ''"Compose instead of overwrite" was considered and is unimplementable.'' Composing means OR-ing, and OR-ing a policy's `false` against a trainer's `true` makes //release// inexpressible — so `FillPolicy.neutral()`, whose whole job is to suppress whoever is pressing, would stop existing. `verify_fill_policies.lua` measures exactly that distinction (`neutral vs nobody-pressing-at-all: 0 differing`), so composition would silently delete a measured behaviour.
+
+''A losing writer is never silent.'' `KeyOwner.decide` returns the losers;
+`KeyOwner.note` folds them into a tally that survives the frame; `KeyOwner.rows`
+turns the tally into readout rows — `displaced: auto-guard | P2, 14 frame(s), by
+dummy: roll toward` (`warn`), or `deferred to: MacroLua playback | P2, 14
+frame(s) -- the policy did NOT write` (`bad`). A clean frame still gets a row
+(`key owner | uncontended over 14 frame(s)`), so absence of a warning means
+something.
+
+!!! Where the call sits, and why
+
+`WakeupScenario.step_frame` is called from
+`reference/phobos/scripts/hooks/register-before.lua` ''after
+`process_pending_input_sequence` and immediately before the single
+`joypad.set`'' — physically last, so that the arbiter's verdict is the one that
+actually holds. A rule the pipeline can override by ordering is not a rule.
+
+Two clocks: the ''fill'' runs on the frame clock (that is where the shared key
+table is, and `FillPolicy.step`'s one-row `LEAD` is calibrated against
+`joypad.set` landing on the //next// frame); the ''judgement'' runs on the tick
+clock (a verdict counted in frames is a different answer at a different speed).
+A press is latched by the frame hook and consumed by the next tick. The order is
+fixed, not a race: `register-before` runs before the frame is stepped, and the
+tick hook is a `memory.registerexec` inside it.
+
+!!! The coach is a private one
+
+`WakeupCoach.attach()` already runs a pair in `register-start.lua`, and those
+read `joypad.getdown()` — the ''physical pad''. A policy's press is never on the
+physical pad; it is a value this module computed and wrote into the key table.
+Judging the policy there would report "nothing was pressed" on every run and look
+exactly like a policy that is not wired. So the scenario steps its own
+`WakeupCoach` state with `pressed` taken from the intent the policy produced,
+and the shared pair keep doing their job for the human.
+
+!! The oracle is an explicit action, not a per-frame surface
+
+Three measurements, not a preference:
+
+* a rollout is capped at `spec.max_steps()` (200) — about 3.3 s at speed 0;
+* it has ''no closed-loop control'': the whole plan is fixed before step 1 ([[docs/handoff-scenario-pipeline.md|phobos: Handoff: the scenario pipeline]] §9);
+* the question is only well-posed from the take's ''own anchor'', which `macro.seek(0)` restores — and `seek` is deferred to a frame boundary, so asking takes two frames and visibly moves the machine back to the situation.
+
+So hotkey 7 //requests//; the frame hook //performs// at the next rest point (not
+recording, not replaying). This mirrors `verify_macro_oracle.lua`'s proven
+arrangement exactly — seek, then baseline / determinism control / candidate —
+rather than inventing a rollout-during-playback path nothing has measured.
+
+''The question it asks:'' //"would the press on row N ALSO landing on row N-1
+have changed the outcome?"// — the input-buffer question, which
+`reference/phobos/scripts/state/verdict.lua` explicitly refuses to answer from
+theory because VSAV's buffer is not decoded. It is worded "ALSO" and not
+"instead" because `MacroOracle.variant` changes exactly ''one'' step; phrasing it
+as "instead of" would need two edits and would be a different, unasked
+experiment reported under this one's name.
+
+The determinism control runs ''first'' and its failure aborts: two runs of the
+identical plan from one anchor disagreeing makes every verdict noise wearing a
+step number.
+
+!! What is measured
+
+Offline only. `lua scripts/tests/run.lua`, plus the two new specs once they are
+registered (see below): ''40 cases'', and ''six perturbations re-instated and
+confirmed to fail'' on 2026-08-06:
+
+|# |perturbation |what fails |h
+|1 |treat an `explicit` claim as `standing` (delete the deferral branch) |8 cases, incl. //a filler DEFERS to an explicit writer// — this is the ownership rule itself |
+|2 |report the conflict ''and'' write anyway |//a refusal means the policy wrote NOTHING// — the near-miss: report looks right, input still clobbered |
+|3 |`KeyOwner.rows` returns `{}` on an empty tally |//a clean tally still reports// — an empty list renders identically to a feature that never ran |
+|4 |`policy_for` falls back to `live` on an unknown name |//an unknown policy is refused// — `live` declines every row, so a typo reads as "wired and silent" |
+|5 |claim MacroLua as `standing` |//MacroLua playback is claimed as EXPLICIT// — the policy would win against a replay in flight |
+|6 |drop the rollout-horizon guard |//a press past the rollout horizon is refused// — a confident verdict about a row the experiment never touched |
+|7 |put `macro.row_count()` on the readout path's region branch |//the readout path CANNOT reach a rollout, the macro, or memory// — `reached macro.row_count` |
+|8 |key the tally per frame instead of per writer |//readout_rows accumulates nothing// — 5 rows becomes ''504'' over 500 frames, which is the superlinear shape exactly |
+|9 |call `spec.rollout{steps=60}` from `readout_rows` |same case as 7 — this is the failure the guard was written for |
+
+Perturbation 7 also ''found a weakness in the guard itself'': the first version
+of that spec set only `phase = "playing"`, so it never reached the region branch
+and the perturbation was caught by an unrelated case whose message said nothing
+about per-frame cost. The trap case now builds a state that reaches //every//
+push, and asserts it produced more rows than the idle case — a guard has to fail
+in the case that explains it.
+
+
+!! The per-frame contract
+
+`reference/phobos/scripts/state/video/publish.lua` calls `WakeupScenario.readout_rows()` ''once
+per frame'', unconditionally, on both sides of the match gate. So:
+
+> ''Nothing on the readout path may call `spec.*`, `macro.*`, or `memory.*`'',
+> and nothing on it may walk a structure that another per-frame call grows.
+
+Anything expensive is computed ''once behind the explicit action and cached'';
+the readout reads the cached value. That is exactly how the oracle works —
+`pump_oracle` computes a string, `view()` hands it over, `rows()` renders it
+verbatim.
+
+Two reasons, both measured:
+
+* ''A rollout is 1.78 frames of wall clock.'' One 60-step `spec.rollout` is 29,715 µs `[MEASURED, speculation-engine-plan.md Stage 0/1: advance 494.8 µs, save 13.7 µs, load 13.0 µs]`. One per frame makes the emulator run backwards. [[docs/predictive-rerecord-sdd.md|phobos: A predictive rerecord engine — software design document]] reaches the same conclusion from the other end — 4 branches × 60 steps is 7.1 frames per tick, a 12–36× shortfall. ''The cost model forbidding per-tick rollouts is now written in two places and they agree.''
+* ''Accumulation is superlinear and looks fine in testing.'' Ten frames healthy, forty not. `KeyOwner`'s tally keys by //writer//, never by frame: 500 replay frames produce ''one'' entry with `count = 500`.
+
+Measured offline 2026-08-06 (`lua`, this machine), against a 16,667 µs frame:
+
+|path |cost |shape |h
+|`readout_rows`, idle |''1.3 µs/call'' |flat from 10 calls to 100,000 |
+|`readout_rows`, worst case (playing, full tally, verdict, oracle line) |''9.1 µs/call'' |flat |
+|`step_frame`, idle |''0.093 µs/call'' |two comparisons and a return |
+|`WakeupScenario.frame()`, idle |''0.1 µs/call'' |`pump_oracle` returns on `oracle_phase == "idle"` |
+
+`WakeupScenario.frame()` is the one hook from which a rollout genuinely //can// be
+reached — that is the deferred explicit action. It is safe because `pump_oracle`
+clears its own phase ''before'' rolling out, so a request costs three rollouts
+once rather than three per frame forever.
+
+!!! The reported 65× regression was not this path
+
+A bisect attributed a `verify_margin_geometry` timeout (262 s vs 4 s) to the
+per-frame `readout_rows()` append. ''Measured, and it is not the cause'' —
+the numbers above are four orders of magnitude short of a frame, and flat. Three
+independent checks:
+
+* ''Cost:'' a 40-frame loop makes 40 calls. At the worst-case 9.1 µs that is 0.00036 s. There is no mechanism here that reaches 262 s.
+* ''Growth:'' the row count is flat across 500 frames, and 5,000 noted frames produce ''2'' tally entries. Nothing is superlinear.
+* ''Reachability:'' `view()`, `rows()` and `KeyOwner.rows()` contain no `spec.`, no `macro.`, no `memory.` and no `require` — verified statically //and// with a trap that raises on any index of those three globals.
+
+Two things a successor should check instead, neither of which is disproved here:
+
+* ''262 s ≈ the probe's own `--timeout 240` plus teardown. That is a timeout, not a duration.'' CLAUDE.md's most expensive lesson is that a timeout reports a HANG on a run that succeeded, and *this specific probe's header records exactly that happening on its first run*, from a `--log`/`--marker` mismatch rather than from slowness. (`probe_headers.py --check` is clean now, so if it is still timing out the cause is elsewhere.)
+* ''`verify_margin_geometry.lua` requires only `scripts.dev.harness` and `scripts.ui.margin-layout`'' — it never requires `scripts.state.video.publish`, so `Publish.tick` runs in that probe only if the training stack is loaded alongside it. Worth confirming before attributing anything in `publish.lua` to it.
+
+!! What is open
+
+* ''[OPEN] Nothing here has run live.'' `reference/phobos/scripts/probes/macro/verify_wakeup_scenario.lua` carries its command and its pass condition; every number in its header is a prediction derived from the code and from `drive_knockdown_for_panel.lua`'s measured `0 -> 4 -> 10 -> 0`. Its cases 3 and 4 are the ones worth the run: displacement (the policy writes, the loser is named) and refusal (the policy writes ''nothing'') point in opposite directions, and without case 4 case 3 cannot be told apart from having no arbiter at all.
+* ''[OPEN] `macro-triggers.record_until` mixes two clocks.'' `max` is counted in logic ''ticks'' by `Triggers.step`, but it is also passed straight to `macro.record_frames`, which counts ''rows'' (frames). At `game_speed 0` they are the same; above it a frame is one or two ticks, so the engine-side bound ends the take ''earlier'' than the trigger's own bound. Pre-existing, not introduced here, and it means the recording length is speed-dependent.
+* ''[OPEN] Rolling out while macro playback is in flight is untested.'' `verify_macro_oracle.lua:202` stops playback first (`settle(macro.stop)`), so this does too. Whether a rollout's staged plan and an in-flight replay's `MacroInjectRowVerbatim` fight on resim steps is unknown.
+* ''[OPEN] `reference/phobos/scripts/trainers/rolling.lua` is a semantic collision the arbiter does not see.'' It drives a tech-roll by writing `ROLL_DIRECTION` in RAM and presses nothing, so it never touches the key table and never appears as a claim — but a `roll toward` policy and the rolling trainer both making the defender roll is a genuine double-drive. It needs a different mechanism than key ownership (or a refusal at arm time), and it has one today: neither.
+* ''[OPEN] The oracle question converts nothing between clocks, deliberately.'' `first_press_row` is the macro row the policy's first press landed on, taken straight from the fill loop, so there is no tick↔row conversion to get wrong. But the //verdict's// `delta` is in ticks, so the two numbers are only comparable at `game_speed 0`. Nothing currently asserts the speed before presenting them side by side in the readout.
+* ''[OPEN] No menu entry.'' Reachable by hotkey today; see above for the exact option a menu item should bind to.
+
+!! Registering the specs
+
+`reference/phobos/scripts/tests/run.lua` was not edited (it was off-limits in the session that
+wrote this). Two lines are needed in its `specs` list, next to `fill_policy_spec`
+and `macro_oracle_spec`:
+
+```lua
+  "key_owner_spec",
+  "wakeup_scenario_spec",
+```
+
+That takes the suite from ''990 passed, 0 failed'' to ''1030 passed, 0 failed''.

@@ -1,0 +1,374 @@
+title: Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki
+tags: VSAV reference attribution-external ROM open correction
+type: text/vnd.tiddlywiki
+created: 20261005000000000
+modified: 20261005000000000
+
+''What this is.'' A claim-by-claim cross-reference of the reverse-engineering
+notes inside the upstream training mode ''VSAV_Training'' (vampiresavior001,
+tag v11.7.22.3, one author, written mostly in Japanese) against gouki's wiki,
+`tools/vsav_names.py` and the vsavj ROM. Same discipline as
+[[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]]: ''nothing
+upstream says is adopted because upstream says it.'' A claim is <<ev ROM>> only
+where it was re-derived here from the image; otherwise it is <<ev SOURCE>>
+(upstream's own measurement or listing, not re-run), and a real disagreement
+that the ROM cannot settle is <<ev OPEN>>.
+
+<<callout note "ROM set. Upstream targets vsavj (Japan 970519): //analysis/VSAV_ENGINE.md// line 11, //README.md// line 61, and its launch line //fcadefbneo.exe vsavj//. Every address below is therefore directly comparable with gouki's vsavj addresses; no Euro (vsav) rebasing applies to any claim in this tiddler.">>
+
+Sources read (clone at ~/dev/anita/VSAV_Training-upstream, read-only):
+//analysis/VSAV_REFERENCE.md// (the author's own "confirmed items only" digest),
+//analysis/VSAV_ENGINE.md// (the 6,000-line work log the digest was cut from —
+it keeps abandoned hypotheses on purpose), //docs/development/VSAV_MEMORY_NOTES.md//
+(the newest, user-facing digest), //analysis/COMMAND_TABLE.md//, and the Lua
+(//scripts/guardCancel.lua//, //scripts/vsavscriptv2.lua//,
+//scripts/debugKnockdown.lua//, //scripts/actionSequenceRunner.lua//) where a
+comment carries a claim. Upstream's offset notation `$122` is gouki's `+0x122`.
+
+Every <<ev ROM>> below was re-derived with:
+
+```
+python3 -c "import cps2.gamepack as g, cps2.dasm as d; p=g.load_pack('vsav')
+for i in d.iter_disassembly(p, 0x02207E, 0x022200, view='code'): print(i)"
+python3 -c "import cps2.gamepack as g, cps2.image as im; p=g.load_pack('vsav')
+c=im.load(p,'code'); d=im.load(p,'data'); print(c[0x02A55A:0x02A57A].hex(' ')); print(d[0x02A55A:0x02A57A].hex(' '))"
+```
+
+(changing the range per claim), plus a whole-image operand scan over
+`iter_disassembly(pack, 0, 0x100000, view='code')` for "every reader/writer of
+`+0xNNN`" questions.
+
+---
+
+!! 1. The scoreboard
+
+''103 upstream claims of substance were classified.'' One row per claim in
+§3; the counts are those rows, recounted after the last edit.
+
+|!class |!count |!what it means |h
+|CONFIRMS |38 |upstream independently reaches what gouki already has |
+|CHALLENGES |14 |a real disagreement, re-derived from the ROM: ''gouki right 7, upstream right 5, split/open 2'' |
+|ADDS |46 |upstream knows something gouki did not: ''21 re-derived here <<ev ROM>>'', 25 still <<ev SOURCE>> |
+|GOUKI AHEAD |5 |upstream has the claim, gouki has it with more structure or more measurement |
+
+''Reading the numbers honestly.'' gouki is ahead on ROM discipline: it has the
+code-view/data-view rule upstream lacks (§3.1 M3), the right per-character
+table for the special-move list (C6), the right names for the RNG and the
+costume-colour fields (D8b, M19, M20), and whole-cast generated move-priority
+pages. ''Upstream is ahead on the in-match combat machine'': guard, push
+block, blockstun-as-a-pushback-script, the camera, the life floor's
+symptom, per-character get-up timing, air-dash timing — 46 ADDS, most of them
+measured on the tick clock over hundreds of spans. And upstream caught ''five
+things gouki had wrong'' (C8, K1, I6, M17, G2), all now corrected in place
+with a callout. "Our RE is more thorough" is true for the engine's
+structure and its data tables; it is ''not'' true for the player-state
+machine between "hit" and "free", where upstream has spent most of its
+effort.
+
+---
+
+!! 2. The five relayed claims, answered
+
+# ''"The pad read (`0x008EB2`) sits at the end of the main loop and stage 2 (`0x014E52`, write at `0x014E7A`) at the start, so the pad is one tick late."'' — ''split.'' <<ev ROM>> The loop order is right (`0x008E16 jsr 0x014E52` near the top, `0x008E2C bsr 0x008EB2` last). But `0x008EB2` is the frame gate: on the normal path it sleeps in TRAP #3 (`0x008EC6 jmp 0x001416`) and the pad is read by the vblank ISR — vector `0x68` (data view) is `0x00122C`, and `0x0012F8 jsr 0x001528` is `Get_CPS2_Inputs`. The port reader that does sit at the loop's end (`0x008ECC`) only runs on a skipped or late tick ([[phobos: VSAV's per-frame game loop, from the disassembly]] §7 already says so). `0x014E7A` is P2's write; P1's is `0x014E6C`. The ''effect'' — a `joypad.set()` lands one tick after a direct write to `+0x394` — is plausible for an emulator reason, not a ROM one: FBNeo latches the ports at the top of `Cps2Frame` and raises the vblank IRQ at its tail (reference/fbneo-rr src/burn/drv/capcom/cps_run.cpp, the `CpsRwGetInp()` and `SekSetIRQLine(2, …)` lines), so the ISR that reads frame N+1's pad runs at the end of frame N+1. <<ev OPEN>> Cheapest test: in nbneo, press one button for one frame via the pad and record `+0x126` per tick with `nb.step`.
+# ''"`0x02211A` copies the input word to `+0x122` and is not executed while a character is knocked down."'' — ''the copy is right, the "not while down" part is wrong.'' <<ev ROM>> `0x022114` (whose second instruction is `0x02211A`) is called for both players from `0x0220A6`/`0x0220B4` (or the swapped order at `0x0220CC`) on every call of `0x02207E`; the only gate is the global byte `0xFF8137` at `0x02207E`, which skips //both// players. Nothing on that path reads the player's state. Upstream itself wrote this as a guess (//scripts/vsav_training_master_script.lua//: 「The likely reason is…」) and its own later notes hook `0x02211A` every tick. Why its knockdown injection did not show in `+0x122/+0x123` is <<ev OPEN>> — the ROM does not explain it.
+# ''"The press edge is computed at `0x0221B4`."'' — ''confirmed.'' <<ev ROM>> `0x0221AA move.w $124,d0 / not.w d0 / and.w $122,d0 / 0x0221B4 move.w d0,$126` — after the facing swap at `0x022194`, so the edge is on the facing-corrected word. Release is `0x0221C2` into `+0x128`. gouki's `PLAYER.INPUT_PRESSED`/`INPUT_RELEASED` are these words.
+# ''"Per-tick dummy input injection at `0x02211A`, keyed on the tick counter `0xFF8081`."'' — ''confirmed as sound.'' <<ev ROM>> `+0x394` is read at exactly two places on the player path, `0x02211A` (lane A, `+0x122`) and `0x022126` (lane B, `+0x12A`), so one write before `0x02211A` reaches both lanes. Its writers are `0x014E6C`/`0x014E7A` (BufferInput), `0x014E80`/`0x014E84` (clear, P1 only) and `0x0090AE` (init). `0xFF8081` is incremented once per main-loop iteration at `0x008E10` (and by the other top-level loop at `0x005050`). Two cautions upstream already knows: the hook fires once per player (check `a6`), and which player goes first is a coin flip every tick (`0x02209A jsr 0x014E8A`, bit 0).
+# ''"Emergency life refill stays at 144 because writing 288 does not bring the second bat back. Is the bat count a separate field?"'' — ''yes; three of them.'' <<ev ROM>> See §4. Writing 288 to `+0x50`/`+0x52` holds (nbneo's measurement is right) but leaves the ''life floor'' `+0x138` at 0 and the bat icon state untouched, so the HUD still shows one bat and the next KO threshold is 0 rather than 144.
+
+---
+
+!! 3. Claim by claim
+
+Class abbreviations: ''C'' confirms, ''X'' challenge, ''A'' adds, ''G'' gouki
+ahead. "gouki" in the evidence column names the tiddler or tool that already
+holds it.
+
+!!! 3.1 Memory map and player layout
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|M1 |P1 `0xFF8400`, P2 `0xFF8800`, `a5` = `0xFF8000`, `a6` self, `a4` = opponent via `+0x32` |C |`tools/vsav_names.py`; [[phobos: VSAV's per-frame game loop, from the disassembly]] §8 (`0x022140`) |
+|M2 |projectile/effect objects at `0xFF9400`, 32 × `0x100` |C |[[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]] |
+|M3 |MAME listings are opcode space, so ''every'' data table in them is garbage; dump data at run time |X — gouki right |<<ev ROM>> true for absolute and register-indirect reads, ''false for PC-relative reads'', which see the code view: `0x0221C8` reads `00 02 01 03` in the code view and `d6 8d 5b b6` in the data view; `0x02A55A` reads `0e 0f 0e 10…` vs `03 e8 47 a7…`; `0x0092B6` reads `00 90 01 20 01 b0 02 40` vs `2f e1 bd 77…`. Upstream's listing values for these three are right, and its planned run-time dump of `0x0221C8`/`0x02A55A` (//scripts/debugKnockdown.lua// `rom_dump`, `memory.readbyte` = data view) would return the wrong bytes. gouki: [[CPS2 Encryption — The Code View and the Data View]]; `CLAUDE.md` rule 2 |
+|M4 |`$04..$07` written as one long; `$04` dispatch at `0x0222AE`, table `0x0222C0` = `0008/00DE/44CA/44CA` |C |gouki `PLAYER.ACTION_STATE`; `0x0222C0`+`0x00DE` = `0x02239E` (live) <<ev ROM>> |
+|M5 |`$05` values `00`…`12` (Normal, Hurt-or-Block, Throw, Be-Thrown, Win, Time-Up-Lose, Trigger-Win, Intro, Cursed, Time-Up-Win) |C |phobos Status 1; `STATUS_1` |
+|M6 |`$06` dispatch `0x0225EE`, 15 handlers for `0x00`…`0x1C` (walk `0x04`, jump `0x06`, normal `0x0A`, proximity guard `0x0C`, special `0x0E`, ES `0x10`, EX `0x12`, dash `0x14`, DF `0x16`, DF release `0x1A`, locked `0x1C`) |A |<<ev ROM>> table resolves to `0x02260C 0x02275A 0x02289E 0x022A0E 0x022EF4 0x022FC0 0x022FDA 0x0231DC 0x0231F4 0x02321C 0x023244 0x023258 0x02326A 0x023500 0x023514`. gouki names only `0x0E/0x10/0x12` |
+|M7 |`$0B` facing is set from `$120` ("face the opponent", ~299 sites) |C |`PLAYER.FACING`; `0x025FBE move.b $120,$b` <<ev ROM>> |
+|M8 |`$3A` ground Y, `$40`/`$44` X/Y velocity (16.16), `$48`/`$4C` acceleration |A |<<ev ROM>> for `+0x40`: `0x024F40 move.l $40,d0 / add.l d0,$10`; the rest <<ev SOURCE>> |
+|M9 |`$54` (hit type received) is the attack record's `+0x17` |A |<<ev ROM>> `0x01868C`/`0x01869A move.b $17(a3),$54(a1)`; a second path maps it through the PC-relative table at `0x018B3C` (`0x018B30`). This promotes MBD's `+0x17 hit_type` from <<ev OPEN>> |
+|M10 |`$59` = received strength 0/1/2 |C |phobos `MOVE_STRENGTH_RECEIVED`; written `0x01897A` <<ev ROM>> |
+|M11 |`$5C` hitstop comes from the table `0x0195A2` (attacker then defender), indexed by the attack's `+0x13` × 4 |A |<<ev ROM>> `0x0188CA lea 0x195A2(pc)` then `0x0188FE`/`0x018902` write attacker/defender `+0x5C`; data view `0b 0b 0b 0b 01 01 01 01 02 02…` (indexed through `a0`, so data view). The `+0x13` index is <<ev SOURCE>>. Promotes MBD's `+0x13 hitstop` |
+|M12 |`$121` crouch flag |C |phobos `IS_CROUCHING` |
+|M13 |`$140` = which recovery (00 hit, 02 ground guard, 04 air hit, 0A down, 0E throw, 12 air guard), dispatched at `0x0247F2` |C |phobos `RECOVERY_SUBSTATE`; [[phobos: The VSAV animation pipeline, decoded]] |
+|M14 |`$174` is not a gate: only one character's code reads it (`0x0416EE`, `0x041800`); `+5` per pass at `0x025FCA` |G |same conclusion, plus gouki measured who opens it per character and what frameskip does: [[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]] |
+|M15 |`$190` is a general 「行動禁止ラッチ」 (//action-forbidden latch//) |X — open |gouki: `DARK_FORCE_ON_CRAB`, Aulbath's Dark-Force mount ([[VSAV Dark Force — The Install Super, Its Fields, and One Character Measured]]). <<ev ROM>> both readings meet in `0x023514` (the `$06 = 0x1C` handler): it sets `+0x190`, `+0x143 = 0x7F`, `+0x15E = 0x7FFF`, and one of its writers (`0x02356A`) is gated on `+0x110` IN_DARK_FORCE; ~30 hurt handlers clear it. That leans to gouki; <<ev OPEN>> whether any non-Aulbath path sets it |
+|M16 |`$194` non-zero skips the whole get-up tick |C |phobos `PURSUIT_EXEMPT` (Anakaris); `0x024E7E` → `0x024E9E jmp 0x03BB68` <<ev ROM>> |
+|M17 |`$1A7` is the 「ダウンクロック」 (//down clock//): +1 every get-up tick, terminal values 22–47 |X — upstream right |gouki said "pursuit count, capped at 4". <<ev ROM>> sole increment `0x024E84 addq.b #1` in the per-tick get-up dispatcher, cleared `0x027D7C`, set `0x026F4E`; the only compare is the pursuit gate `0x027B06 cmpi.b #4,$1A7(a4) / bhi refuse`. It counts ticks; pursuit is allowed while the defender's count ≤ 4. Corrected in [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]] |
+|M18 |char ids `0x00`…`0x0F`, plus `0x0B` (a second Zabel slot), `0x12` Dark Gallon, `0x18` Oboro |C |`CHAR_ID`; [[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]] |
+|M19 |`$3AE` is the 「プレイヤー番号」 (//player number//, P1 0 / P2 1) |X — gouki right |gouki: costume colour (Mizuumi). <<ev ROM>> the 0/1 writes at `0x00A580`/`0x00A58E` are one init path; the CSS compares it with the //opponent's// `+0x3AE` (`0x020BFC`, `0x020FFA`) and palette code adds it into a palette index (`0x02A946`, `0x02AB88`…) — a costume colour, defaulting to 0/1 |
+|M20 |`$3E1` is the 「決定した」の旗 (//"decided" flag//) |X — gouki right |<<ev ROM>> a copy of `+0x3AE` (`0x009BD0`, `0x02101A`), restored at `0x02053C`. Upstream's own data agrees: it read 0 after Bulleta was chosen with LP and "changes per session" — it is the colour, not a flag |
+|M21 |`$3BD`/`$3E0` are copies of `$382` |C |[[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]] |
+|M22 |the round init `0x0222D0` zeroes `+0x80`…`+0x37F` and stops before `+0x382` |A |<<ev ROM>> `lea $80(a6),a0 / move.w #$BF,d6 / clr.l (a0)+ dbf` = 0x300 bytes |
+
+!!! 3.2 Dispatcher, ticks and turbo
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|D1 |three dispatch forms; a PC-relative table has no terminator, so the first entry's target ends it, and an odd target is a misread |C |[[phobos: VSAV's per-frame game loop, from the disassembly]] §6; [[Decompiler Evaluation on CPS2 Dispatch Code]] |
+|D2 |`0xFF8081` is the tick counter, `0x008E10` (and `0x005050`) |C |`ROUTINE.MAIN_LOOP_TICK`; game-loop tiddler |
+|D3 |main-loop order `0x008E0C`…`0x008E30` |C |game-loop tiddler §1 |
+|D4 |the pad is read at the loop's end, so `joypad.set` is a tick late |X — split |mechanism wrong, effect plausible: §2 item 1 |
+|D5 |turbo thins the display; `0xFF8116` = 0/6/7/8 |C |game-loop frameskip section; `0x008E4C` reads `0xFF8116 & 0x0F` <<ev ROM>> |
+|D6 |normal speed is one tick per frame; turbo 3 is 3 frames = 4 ticks (after upstream retracted 3.0 and 1.6 ticks/frame) |C |gouki's normal-speed rule ([[Jump Timing, Per Character — Measured at Normal Speed]]); upstream's earlier numbers were run-ahead and turbo artefacts, by its own §8.6.185 |
+|D7 |run-ahead re-runs ticks; detect it as `0xFF8081` stepping backwards |C |phobos measured run-ahead at 2.000×; game-loop tiddler (SpecConfirmedFrame) |
+|D8a |player update order is a coin flip per tick (`0x02209A jsr 0x014E8A`, bit 0) |C |game-loop §8 |
+|D8b |//VSAV_REFERENCE.md// §2 calls `jsr 0x014E8A` 「入力ステージ2」 (//input stage 2//) and §10 "corrects" the stage-2 entry from `0x014E7A` to it |X — gouki right |<<ev ROM>> `0x014E8A` is `Get_Next_RNG` (seed `0xFF80D4`, ×3 >> 8); the same call feeds the command timeout at `0x02A528`. Upstream's newer //VSAV_MEMORY_NOTES.md// §7 calls it a random number, so upstream disagrees with itself |
+|D9 |`0x02246E` is one guarded-decrement ladder for `$147 $174 $143 $158 $1AB $15E $160 $162…` |C |[[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]] |
+
+!!! 3.3 The input path
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|I1 |BufferInput `0x014E52` builds `+0x394` |C |game-loop §4 |
+|I2 |`0xFF8B94` has one writer, `0x014E7A` (and `0x0090AE`) |C |plus `0x014E6C` (P1) and the P1-only clears `0x014E80`/`0x014E84` <<ev ROM>> |
+|I3 |`0x022114`: `$124←$122`, `$122←$394`, `$12C←$12A`, `$12A←$394` |C |game-loop §8 |
+|I4 |`0x02211A` does not run while knocked down |X — gouki right |§2 item 2 |
+|I5 |`$126` at `0x0221B4`, `$128` at `0x0221C2` |C |§2 item 3 |
+|I6 |lane A swaps the two low ''lever'' bits only when `$0B` ≠ 0, through `0x0221C8` |X — upstream right |gouki's game-loop tiddler said "when facing left the low two ''attack'' bits are remapped". <<ev ROM>> the low byte of `+0x122` is the lever (`0x008F14`: `0xFF8059 = ~0x804001 & 0x0F`), and `0x02218E tst.b $b / beq` skips the swap when `FACING` = 0 (facing left). Corrected in place |
+|I7 |lane B (`$12A`) is swapped by `$0B` when airborne (`$38`) or dashing (`$115`), otherwise by `$120` |A |<<ev ROM>> `0x0221CC`…`0x0221F6`. Answers the <<ev OPEN>> in [[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]] §4: yes, `+0x12A` is facing-normalised, and after normalisation bit 0 = back, bit 1 = forward |
+|I8 |`$120` = side relative to the opponent, kept while the distance is within `0x16` |C |phobos `INPUT_SIDE` ("with hysteresis"); `0x022160` <<ev ROM>> |
+|I9 |`$120` is refreshed //after// the copy in the same tick, so a hook before `0x022130` sees last tick's side |A |<<ev ROM>> `0x02211A` copy → `0x022130 bsr 0x022160` → `0x022134 bsr 0x02218E` |
+|I10 |word layout: high byte LP `01` MP `02` HP `04` LK `10` MK `20` HK `40`; low byte lever, bit 2 down, bit 3 up |C |game-loop port table; gouki also has bit 15 = START (phobos `INPUT_RAW`) |
+|I11 |`$123` flips left/right while held (20.3%), `$125` does not (4.2%) |A |<<ev SOURCE>>; cause <<ev OPEN>> |
+|I12 |injecting: write both bytes every time, and ''assign'' the lever rather than OR it (an OR leaves a diagonal the 360 matcher rejects) |A |<<ev SOURCE>>; the reason is <<ev ROM>> (C5) |
+|I13 |inject at `0x02211A` keyed on `0xFF8081` |C |§2 item 4 |
+
+!!! 3.4 Command recognition
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|C1 |`0x029F4A` compares `$12A & 0xF` exactly, or as any-of when element bit 7 is set; buttons are masked off |C |[[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]] §4 |
+|C2 |per-element timeout 14–19 from `0x02A55A`, RNG-indexed |C |[[phobos: How VSAV reads your inputs]] §1 (same table, same distribution) |
+|C3 |「中立のティックで進行がクリアされます」 (//a neutral tick clears the progress//) |X — gouki right |<<ev ROM>> upstream quotes the ''first-element'' case (`0x029F78 bne 0x02A57A`, clear — harmless, the state is already 0). For every later element a mismatch is `0x029FBC bne 0x02A57C` (return 0, state and index kept); only the timer (`0x029F9A`) or completion clears |
+|C4 |trackers `$300`…`$358`, 8 bytes (`+0` state, `+1` element, `+4` timer) |C |phobos input tiddler §1 |
+|C5 |the rotary matcher `0x02A1B4` reads the raw `$394`, accepts only the four cardinals, starts anywhere and walks one neighbour at a time |A |<<ev ROM>> `0x02A1CA move.w $394,d0 / andi #$F / cmpi #8,#2,#4,#1`; neighbours via the PC-relative table at `0x02A2E6`; button stage reads `$1AC` OR `$1AE`, masked `0x7700`. gouki had only the name `Check360720Input` |
+|C6 |the special-move list is reached through `0x0BD3FA` (//COMMAND_TABLE.md// header) |X — gouki right |<<ev ROM>> `0x0BD3FA` is read at `0x02614C`, the handler for `STATUS_1 = 0x04` (Throw): the `0x02244E` table sends `$05 = 4` to `0x026144`. Bishamon's entry `0x041586` is a state switch on `+0x100`/`+0x06`, not a list. The list is `0x0BD57A` via `0x027B6C` (`ROUTINE.SPECIAL_ATTEMPT_DISPATCH`), Bishamon `0x04173C` = `lea $330(a6) / jsr 0x029DCA / bne…`. Upstream read forward from the wrong entry into the right code, so its ''orders'' are right while its addresses are not |
+|C7 |the list order is the priority |G |[[Move Priority Lists — the Order Each Character's Special Moves Are Checked]] pages: every row named (upstream has `?` rows), refusal branches, meter costs, measured shadowing |
+|C8 |「ダウン中・硬直中でもコマンド認識は進む」 (//recognition advances even while down or in hitstun//) |X — upstream right |gouki's [[phobos: How VSAV reads your inputs]] said a motion ''freezes'' while un-actionable. <<ev ROM>> `0x0223B4 bsr 0x027B6C` runs on every live tick (`$04 = 2` → `0x02239E`) ''before'' the `STATUS_1` switch at `0x02244E`; only `+0x3B4` or the global `0xFF8137` stop it. gouki's newer attempt-block tiddler had already measured the walk during knockdowns. Corrected in place |
+|C9 |dash recogniser `0x02A4C8`, `$1F0`/`$1F8`, fixed 12 + 12 |G |gouki also knows `88`/`22` share those trackers and are dead code ([[phobos: How VSAV reads your inputs]] §5) |
+|C10 |the dash recognisers run every tick (`0x0223E4`…`0x022400`, before the hitstop test), raise `$113`/`$114` for one tick, and only a `$06` handler takes them through `0x027B80` (refuses when crouching `$121`, and when airborne below a per-character height) |A |<<ev ROM>> the clear/raise sequence at `0x0223E4`; `0x027B92 movea.l #0xBE23A`. Data view `0x0BE23A`: 24 for ids `0x04`, `0x0D`, `0x0F`, `0x14`, 0 elsewhere — upstream left it unverified because its listing read the code view |
+|C11 |players feel 11–15 ticks, not the table's 14–19 |A |<<ev SOURCE>> (the author's player lore); <<ev OPEN>> |
+|C12 |mash: `$15C` is cut by a direction edge and a button edge through `0x0283C4`/`0x028404`, then −1 per tick |A |<<ev ROM>> both tables read `00 01` words in the data view (deterministic, max −3 a tick); the code path <<ev SOURCE>>. phobos `MASH_TIMER` |
+|C13 |renda `0x028FB0`: grounded, `$110 == $111`, cell flag bit 0, a press in `$126 & 0x7700`, sets `$11A`; chain sets `$119` |C |[[phobos: Chain combos and renda, decoded and kept apart]] |
+|C14 |`$11A` survives into hit processing: hitstop row `+0x60` and `$59` forced to 1 |A |<<ev ROM>> `0x0188EE`…`0x0188F8` (`moveq #$60`), `0x01896E`…`0x01897A` |
+|C15 |`$1B8` = attacks started this round; `0x00D348` divides `$1B6` by it for the round-end hit rate |A |<<ev SOURCE>> |
+|C16 |`$1A6` = buttons already used this airborne arc (one attack per button) |A |<<ev SOURCE>> |
+|C17 |`0x0277BE`: an air attack needs a minimum height; table `0x0BE1BA`, or `0x0BE1FA` while `$115` |A |<<ev ROM>> reads `+0x14 − +0x3A` against a per-character word; skipped when `+0x44` is negative on the non-dash path. Data view `0x0BE1BA` = 16 (Anakaris 32); `0x0BE1FA` = 8, Morrigan 3, Anakaris 0, Sasquatch 4. Resolves gouki's `[HYPOTHESIS]` on `0x0BE1FA` ([[phobos: Per-character data tables in VSAV]]) for one of its six readers |
+
+!!! 3.5 Hit, knockdown, get-up and wake-up
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|K1 |`0x02244E`: `$05 = 2` → `0x0237C6`, `$05 = 4` → `0x026144` |X — upstream right |gouki's game-loop tiddler said value 2 dispatches to `0x026144`. <<ev ROM>> the table at `0x02245A` resolves 0→`0x022552`, 2→`0x0237C6`, 4→`0x026144`, 6→`0x026162`… Corrected in place |
+|K2 |the hurt dispatch `0x0237C6` has three entries only (`0x0237DC`, `0x0247F2`, `0x025FBA`) |A |<<ev ROM>> `0006 / 101C / 27E4` at `0x0237D6`; the next word is code |
+|K3 |knockdown start `0x027D52`: state `0x02020200`, `$140 = 0x0A`, `$1A7` cleared |A |<<ev ROM>> for `0x027D7C clr.b $1A7`; rest <<ev SOURCE>> |
+|K4 |get-up: `0x024E5C`, per-character table `0x0BD47A` |C |`Roll_Handlers` in the knockdown tiddler |
+|K5 |generic get-up `0x024EA4`: `$0A` sign picks in-place (anim `0x44`) or roll (`0x45`→`0x46`, `0x47`→`0x48`) |C |knockdown tiddler (roll kinds) |
+|K6 |the one-tick `0x02020400` "free-1 signature" then free (69/69, 249/250) |C |knockdown tiddler (the `0x04` tick, measured whole cast) |
+|K7 |Q-Bee skips it (`$23`, not `$21`; `0x04A7A0` writes `0x02000002`) |C |knockdown tiddler, "Why Q-Bee has no `0x04` tick" |
+|K8 |Demitri's get-up ends on landing (`0x0310E0 jsr 0x0273E2`) |C |knockdown tiddler ("a hop under physics") |
+|K9 |in-place get-up length = sum of anim `0x44`'s cell lengths + 2 (8/8 characters) |A |<<ev SOURCE>> measured + data dump |
+|K10 |terminal `$1A7` per character and get-up kind (Gallon 29/31 … Jedah 24/39) |A |<<ev SOURCE>> measured |
+|K11 |only three instructions return a player to `$05 = 0` (`0x026D54`/`0x026D72`/`0x026D8A`); `0x0270DC` = "holding down?" picks crouch vs stand, `0x0272D2` its "holding up?" twin |A |<<ev SOURCE>>; consistent with the game-loop tiddler's "`0x0270DC` is a shared helper" |
+|K12 |hitstun class from the attack table `0x0764EA`, byte `+5`, read in the data view |A |<<ev SOURCE>>; data view samples are 0/1/2, code view garbage <<ev ROM>> |
+|K13 |air-hit recovery `$140 = 0x04` → `0x024B24`, landing test `0x0273E2` |A |<<ev SOURCE>> |
+|K14 |long reactions (`$07 = 0x0C`): `$15C` decreases deterministically |A |<<ev SOURCE>> |
+
+!!! 3.6 Guard and guard cancel
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|G1 |guard init `0x02393A`: `$140 = 0x12`, then on the ground `$140 = 0x02`, `$158 = 14`, `$1AB = 14`, anim `0x0C`/`0x0D` by `$121`; in the air `$158`/`$1AB` are never armed |A |<<ev ROM>> |
+|G2 |`$158` is the 「ガードキャンセルの受付」 (//guard-cancel acceptance//) window, not the blockstun length |X — upstream right |phobos and gouki call it `BLOCK_STUN_TIMER`. <<ev ROM>> it is the constant 14 (`0x023960`) for every guarded hit; blockstun ends when the pushback script runs out (G3). gouki's own use of it (Kienzan's GC path, knockdown tiddler) is a GC-window test, so only the name misleads |
+|G3 |blockstun //is// a pushback script: `0x027DE4` indexes `0x0285DE` by `$59`, steps `$164` one byte per tick, adds the byte to X, ends on a negative byte (11/16/20 ticks for L/M/H) |A |<<ev ROM>> mechanism (`0x027DEA`…`0x027E2C`); lengths <<ev SOURCE>>. phobos `PUSHBACK_TIMER` agrees on `+0x164` |
+|G4 |guard-pose `$07` states `00/02/04/06/08` (`0x022FDA`); the guard condition `0x027694` is `$12B` bit 0 (back) |A |<<ev SOURCE>> |
+|G5 |height rules by attack hit type: lows `02 03 38 39`, overheads `2C 37 42 48 4A 4D`, `2D` unblockable |G |[[phobos: Guardability — when a player can block, and when they cannot]] has the same lists plus the air arm, autoguard `+0x3B2` and the DIP |
+|G6 |proximity guard `0x02766A`: any live foreign projectile in `0xFF9400`'s 32 slots (no distance test), or the opponent's box within `+0x80` |A |<<ev SOURCE>>; gouki names `0x027694` only |
+|G7 |air guard → `0x025286`, jump state `02 00 06 02`, `$143 = 10` on both, no GC or push block in the air |A |<<ev SOURCE>> |
+|G8 |on the contact tick `$140` still holds the previous value; `$54 = 0xFF` already marks a guard |A |<<ev SOURCE>>; the `0xFF` write is <<ev ROM>> (`0x0183FC`, in the guardability tiddler) |
+
+!!! 3.7 Push block
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|P1 |window `$1AB` (14, 12 usable), count `$170` (one per tick, any of six buttons via `$126 & 0x77`), latch `$184`, probability table `0x028D50`: 1–2 presses 0%, 3 25%, 4 50%, 5 75%, 6 100% |A |<<ev ROM>> `0x0275D8`…`0x02762A`; data view `0x028D50` = `00000000 ×3, 000000FF, 0000FFFF, 00FFFFFF, FFFFFFFF ×2`, tested against `rng & 31` |
+|P2 |success writes `$171 = 0x10`, `$184 = 1`, `$5C = 1`, banner `$3B5 = 4`; the guard switches to `$07 = 6` with `$26 = 10` |A |<<ev ROM>> `0x02762C`…`0x02763E`, `0x024A66`…`0x024A7E` |
+|P3 |`$171` means "push block succeeded" |A |<<ev ROM>> its only writer is `0x02762C`; it counts down at `0x022510`, and while non-zero `METER_CHECK` refuses (`0x029254`) and so does the can-act check (`0x0290CC`). phobos/gouki `IS_TECH_HIT` is not wrong — the game prints TECH HIT for a push block — but the field is narrower: a 16-tick post-push-block lockout |
+
+Found while verifying, in neither source: <<ev ROM>> ''Anakaris cannot push
+block'' — `0x0275CE cmpi.b #6,$382 / beq refuse` is the first test.
+
+!!! 3.8 Dashes
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|Da1 |`$06 = 0x14` is the dash state |C |phobos `IS_DASHING` (`+0x115`); M6 |
+|Da2 |first tap may be as early as free−10; the second must be free+0 |A |<<ev SOURCE>> measured |
+|Da3 |air-dash timing for every (jump direction, dash direction) pair, four characters, 18 cells |A |<<ev SOURCE>> measured |
+|Da4 |`$10B` is not a move-start marker (moves on hit); a move starts when `$1C` leaves its `+0x18` stride |A |<<ev SOURCE>> |
+
+!!! 3.9 Stage and camera
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|S1 |the camera is the object at `0xFF8280`: `+0x20` (`0xFF82A0`) is the real X, `+0x10` (`0xFF8290`) a public copy rewritten from it each frame, `+0x28` the previous X |A |<<ev ROM>> `0x01E4F0 move.w $20,d0 / 0x01E4F8 move.w d0,$10`. Resolves the "three claimants" <<ev OPEN>> in [[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]] §5.4 |
+|S2 |one background column is drawn per flip of camera-X bit 4, so the camera can move 16 px a frame without tearing |A |<<ev ROM>> `0x01E466`…`0x01E486` |
+|S3 |walls at 280 / 1000 on every stage; round start 554 / 728 |A |<<ev SOURCE>> (two stages) |
+|S4 |camera target = clamp((P1x+P2x)/2 − 192, 256, 640), chased at ≤ 5 px a tick |A |<<ev SOURCE>> |
+|S5 |a written `$10` is not clamped; each player is boxed by the camera window |A |<<ev SOURCE>> |
+
+!!! 3.10 Life and gauge
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|L1 |round-start life comes from `0xFF815A`, filled from `0x0092B6` = 144/288/432/576 by the VITALITY DIP |G |gouki had `Round_InitHealth 0x022374` and the bats fields; <<ev ROM>> `0x0092AE move.w 0x92B6(pc,d0),$15A(a5)` — PC-relative, code view, which is why upstream's listing value is right |
+|L2 |writing 288 does not restore the second bat |A |the observation is upstream's; the mechanism is §4 |
+
+!!! 3.11 Animation engine and character select
+
+|!id |!upstream claim |!class |!verdict / evidence |h
+|A1 |loaders `0x027EC0`/`0x027EC8`/`0x027FA2` → tables `0x0BCF7A`/`0x0BCE7A`/`0x0BCFFA` |C |[[The Per-Character Table Family — 27 Tables in Both Games, and the Census Oboro and Huitzil Give]] |
+|A2 |24-byte cells; `+1` flags: bit 7 jump through `+0x18`, bit 6 end (`st $21`) |C |MBD cross-check §3 (24-byte stride measured) |
+|A3 |`$21` bit 0 = this cell may be cancelled, bit 1 = may move (`0x022BBC`) |A |<<ev ROM>> `0x022BC2 btst #0,$21` gates the jump check `0x0272D2`, `0x022BD6 btst #1` the walk |
+|A4 |`0x015030` is a different stepper with 8-byte cells |A |<<ev SOURCE>> |
+|X1 |at the CSS `$04` reads 00 (not yet accepting), 02 for one frame on confirm, 04 chosen |A |<<ev SOURCE>> measured |
+
+---
+
+!! 4. The bats: what a full refill must also write <<ev ROM>>
+
+''Life is two words plus a floor, and the bats are their own state.''
+
+```
+022374  move.w $15A(a5),d1      ; 0xFF815A, from 0x0092B6 by the VITALITY DIP
+        move.w d1,$50(a6)       ; white life
+        move.w d1,$52(a6)       ; red life
+        subi.w #$90,d1
+        move.w d1,$138(a6)      ; LIFE FLOOR = start - 144
+
+018A42  move.w $52(a1),d0       ; on damage (throws: the twin at 0x0297D4)
+        cmp.w  $138(a1),d0
+        bhi    no_bat_lost
+        move.w $138(a1),$52(a1) ; clamp both words to the floor --
+        move.w $138(a1),$50(a1) ;   excess damage is discarded
+        subi.w #$90,$138(a1)    ; next floor 144 lower
+        ...  0x018B1E move.b #1,$11F(a1)   ; this bar is K.O.'d
+
+00A684  (when +0x11F changes)  +0x39A[+0x3B0] = 8 ; that bat icon starts vanishing
+                               subq.b #1,+0x3B0    ; bats left; negative = match lost
+089816  lifebar draw: 0 while +0x11F is set, else life reduced mod 144
+```
+
+So after the first bat is lost, `+0x138` is 0, `+0x3B0` is one lower and
+that bat's icon byte is `0xFF`. A refill that writes only `+0x50`/`+0x52 = 288`
+leaves all three: the bar draws full (288 reduces to 144), one bat shows, and
+the next K.O. threshold is 0 — the player holds 144 life the gauge cannot
+show, exactly upstream's complaint. <<ev OPEN>> the minimal extra writes for
+a clean restore (`+0x138 += 0x90`, `+0x3B0 += 1`, the icon byte back into its
+0–6 animation range) are untested; one nbneo run settles it.
+
+Side result: the defender byte `+0x11F` that
+[[phobos: Guardability — when a player can block, and when they cannot]]
+leaves unnamed at `0x0183F2` <<ev OPEN>> is this K.O. flag — it is set at
+`0x018A88` (final K.O.) and `0x018B1E` (bat lost). <<ev ROM>>
+
+---
+
+!! 5. Semantics — upstream's names against gouki's
+
+''Agree'' = same meaning; ''none'' = gouki has no name; ''conflict'' = the two
+names mean different things (verdict in §3).
+
+|!field |!upstream's name (gloss) |!gouki / phobos name |!status |h
+|`+0x04` |オブジェクト・ライフサイクル状態 (object lifecycle) |`ACTION_STATE` byte 0 |agree |
+|`+0x05`/`+0x06` |status_1 / status_2 (行動カテゴリ, action category) |`STATUS_1` / `SUB_STATE` |agree; gouki lacks most `+0x06` value names (M6) |
+|`+0x07` |sub-state (advanced by `addq.b #2` at ~564 sites) |`LANDED_STATE` (phobos) |''conflict'': it is the generic lowest-level step for every state, not a landing state |
+|`+0x20` |セル内の残りティック (ticks left in the cell) |none |propose `ANIM_CELL_TICKS` |
+|`+0x21` |セルのフラグ (cell flags; `0xFF` = script ended) |none |propose `ANIM_CELL_FLAGS` |
+|`+0x32` |相手オブジェクトへのポインタ (opponent pointer) |none in `vsav_names` |propose `OPPONENT_PTR` |
+|`+0x3A` / `+0x40` / `+0x44` |地面 Y / X 速度 / Y 速度 |none |propose `GROUND_Y`, `X_VEL`, `Y_VEL` |
+|`+0x52` |(red life) |phobos red health; not in `vsav_names` |propose `RED_LIFE` |
+|`+0x54` |hit type received |none (MBD `hit_type` on the attack record) |propose `HIT_TYPE_RECEIVED` |
+|`+0x59` |食らった技の強さ (strength of the move taken) |phobos `MOVE_STRENGTH_RECEIVED` |agree |
+|`+0x5C` |ヒットストップ |phobos `HITFREEZE_TIMER` |agree |
+|`+0x108` |— |none |propose `PLAYER_INDEX` (1 or 2, `0x02215A`) |
+|`+0x113` / `+0x114` |前/後ダッシュ成立 (dash recognised, one tick) |none |propose `DASH_FWD_SEEN`, `DASH_BACK_SEEN` |
+|`+0x11A` |連打 (renda) |phobos `RENDA_FLAG` |agree |
+|`+0x11F` |— |gouki: unnamed defender byte |propose `BAR_KO` (§4) |
+|`+0x120` |実際の左右関係 (actual left/right relation) |phobos `INPUT_SIDE` |agree |
+|`+0x124` |前ティックの `$122` |none |propose `INPUT_HELD_PREV` |
+|`+0x12A` / `+0x12C` |コマンド認識が読む入力 (the input recognition reads) |phobos `INPUT_HELD_B` |agree |
+|`+0x138` |— |annotation only ("health − 0x90") |propose `LIFE_FLOOR` |
+|`+0x140` |復帰種別 (recovery kind) |phobos `RECOVERY_SUBSTATE` |agree; upstream supplies the value meanings |
+|`+0x158` |ガードキャンセルの受付 (GC acceptance) |phobos `BLOCK_STUN_TIMER` |''conflict'' → upstream (G2); propose `GUARD_CANCEL_WINDOW` |
+|`+0x164` |押し戻しのカーソル (pushback cursor) |phobos `PUSHBACK_TIMER` (ascending index) |agree |
+|`+0x170` / `+0x184` / `+0x1AB` |PB 押した回数 / PB 成立 / PB 受付窓 |phobos `PUSHBLOCK_COUNTER` / none / `TECH_HIT_TIMER` |`+0x184` none → `PUSHBLOCK_DONE`; `+0x1AB` is the push-block window (the game's word for a push block //is// "TECH HIT") → `PUSHBLOCK_WINDOW` |
+|`+0x171` |PB 成立時 0x10 |`IS_TECH_HIT` |''narrower than the name'' (P3) → `PUSHBLOCK_LOCKOUT` |
+|`+0x174` |初版「受付ウィンドウ」→ 訂正 (first called the acceptance window, then retracted) |`REVERSAL_WINDOW` |agree (both: only Bishamon reads it) |
+|`+0x190` |行動禁止ラッチ (action-forbidden latch) |`DARK_FORCE_ON_CRAB` |''conflict'', leaning gouki (M15) |
+|`+0x194` |起き上がり処理を飛ばす (skips get-up) |phobos `PURSUIT_EXEMPT` |agree, different angle |
+|`+0x1A6` |この滞空で使った技 (moves used this arc) |none |propose `AIR_BUTTONS_USED` (<<ev SOURCE>>) |
+|`+0x1A7` |ダウンクロック (down clock) |`PURSUIT_COUNT` |''conflict'' → upstream (M17); propose `DOWN_TICKS` |
+|`+0x1AC` / `+0x1AE` |ボタン歩が読む (what the button step reads) |phobos `INPUT_PRESSED_B` / released |agree |
+|`+0x1B8` |攻撃を始めた回数 (attacks started) |none |propose `ATTACKS_STARTED` (<<ev SOURCE>>) |
+|`+0x1F0` / `+0x1F8` |ダッシュのワークブロック |gouki dash trackers |agree |
+|`+0x394` |生の入力語 (raw input word) |phobos `INPUT_RAW` |agree; propose adding |
+|`+0x39A` / `+0x3B0` |— |phobos `BATS_LOST` (`+0x3B0`) |`+0x3B0` counts bats ''left'' (decremented, negative = lost the match); propose `BAT_ICONS`, `BATS_LEFT` |
+|`+0x3AE` |プレイヤー番号 (player number) |costume colour (Mizuumi) |''conflict'' → gouki (M19) |
+|`+0x3B4` |(measured 0) |phobos `INPUT_LOCK_2` |gouki ahead |
+|`+0x3E1` |「決定した」の旗 ("decided" flag) |character palette |''conflict'' → gouki (M20) |
+|`0xFF8081` |lg, tick counter |(routine only) |propose `GLOBAL.TICK_COUNTER` |
+|`0xFF8137` |— |"hit-stop gate" |skips both players' update (`0x02207E`); propose `GLOBAL.PLAYER_UPDATE_FREEZE` |
+|`0x014E8A` |入力ステージ2 (//REFERENCE//) / 乱数 (//MEMORY_NOTES//) |`Get_Next_RNG` |''conflict inside upstream'' → gouki (D8b) |
+|`0x0BD3FA` |コマンド判定の表 (command table) |per-character table, census row 11 |''conflict'' → it is the `STATUS_1 = 4` handler table (C6) |
+|— |free / free−1 / arm (first actionable tick, the tick before, scheduling a reversal) |"F", "the `0x04` tick" |terminology worth adopting: "free−1 signature" for the `0x02020400` tick is shorter than gouki's phrasing |
+
+!!! Proposed additions to `tools/vsav_names.py` (verified here, not applied)
+
+Each is <<ev ROM>> unless marked; the Lua twin needs the same lines with the
+source on each.
+
+* `PLAYER`: `ANIM_CELL_TICKS 0x020`, `ANIM_CELL_FLAGS 0x021`, `OPPONENT_PTR 0x032`, `X_VEL 0x040`, `RED_LIFE 0x052`, `HIT_TYPE_RECEIVED 0x054`, `STRENGTH_RECEIVED 0x059`, `HITFREEZE 0x05C`, `PLAYER_INDEX 0x108`, `DASH_FWD_SEEN 0x113`, `DASH_BACK_SEEN 0x114`, `RENDA_FLAG 0x11A`, `BAR_KO 0x11F`, `INPUT_SIDE 0x120`, `IS_CROUCHING 0x121`, `INPUT_HELD_PREV 0x124`, `INPUT_HELD_B 0x12A`, `INPUT_HELD_B_PREV 0x12C`, `LIFE_FLOOR 0x138`, `RECOVERY_KIND 0x140`, `GUARD_CANCEL_WINDOW 0x158`, `PUSHBACK_CURSOR 0x164`, `PUSHBLOCK_COUNT 0x170`, `PUSHBLOCK_DONE 0x184`, `DOWN_TICKS 0x1A7`, `PUSHBLOCK_WINDOW 0x1AB`, `INPUT_PRESSED_B 0x1AC`, `INPUT_RELEASED_B 0x1AE`, `DASH_FWD_TRACKER 0x1F0`, `DASH_BACK_TRACKER 0x1F8`, `INPUT_RAW 0x394`, `BAT_ICONS 0x39A`, `BATS_LEFT 0x3B0`, `BANNER 0x3B5`.
+* Renames to consider: `IS_TECH_HIT 0x171` → `PUSHBLOCK_LOCKOUT`; `LANDED_STATE 0x007` → a generic `STEP` (keep the phobos name in the comment, as the file's rule asks).
+* `SUB_STATE` values: `WALK 0x04` (also the one-tick free−1 value — read with `STATUS_1`), `JUMP 0x06`, `NORMAL 0x0A`, `PROXIMITY_GUARD 0x0C`, `DASH 0x14`, `DARK_FORCE 0x16`, `DF_RELEASE 0x1A`, `DF_LOCKED 0x1C`. `STATUS_1`: `THROW 0x04`, `BE_THROWN 0x06`.
+* `GLOBAL`: `TICK_COUNTER 0x081`, `FRAMESKIP_SETTING 0x116`, `PLAYER_UPDATE_FREEZE 0x137`, `ROUND_START_LIFE 0x15A`, `BATS_PER_GAME 0x108`.
+* `ROUTINE`: `BUFFER_INPUT 0x014E52`, `GET_NEXT_RNG 0x014E8A`, `INPUT_LATCH 0x022114`, `INPUT_COPY 0x02211A`, `PRESS_EDGE_WRITE 0x0221B4`, `STATUS_1_DISPATCH 0x02244E`, `HURT_DISPATCH 0x0237C6`, `RECOVERY_DISPATCH 0x0247F2`, `GETUP_CLOCK 0x024E5C`, `GENERIC_GETUP 0x024EA4`, `FREE_MINUS_1_WRITE 0x024F0A`, `GUARD_INIT 0x02393A`, `GUARD_PUSHBACK_STEP 0x027DE4`, `PUSHBLOCK_CHECK 0x0275CE`, `ANIM_LOAD 0x027EC0`, `ANIM_STEP 0x027F70`, `DASH_ACCEPT 0x027B80`, `AIR_ATTACK_HEIGHT 0x0277BE`, `CHECK_ARC 0x029F4A`, `CHECK_360 0x02A1B4`, `CHECK_DASH 0x02A4C8`, `ROUND_INIT_HEALTH 0x022374`, `KO_DECREMENT_BAT 0x00A684`.
+* `TABLE`: `FACING_SWAP 0x0221C8` (code view), `STEP_TIMEOUT 0x02A55A` (code view), `VITALITY 0x0092B6` (code view), `PUSHBLOCK_PROB 0x028D50` (data view), `GUARD_PUSHBACK 0x0285DE` (data view), `HITSTOP 0x0195A2` (data view), `GETUP_HANDLERS 0x0BD47A`, `THROW_STATE_HANDLERS 0x0BD3FA`, `SPECIAL_ATTEMPT 0x0BD57A`, `ANIM_SCRIPTS 0x0BCF7A`, `AIR_ATTACK_MIN_HEIGHT 0x0BE1BA`, `AIR_DASH_ATTACK_MIN_HEIGHT 0x0BE1FA`, `AIR_DASH_MIN_HEIGHT 0x0BE23A`.
+
+---
+
+!! 6. Upstream's own revisions, and which survived
+
+Upstream marks revisions with 「訂正」 (//correction//) and 「※初版の解釈は誤りだった」
+(//the first reading was wrong//). Checked against the ROM:
+
+* ''`$120` is not input but the side towards the opponent'' (ENGINE §2.5) — survives <<ev ROM>>.
+* ''The `0x0237C6` table has three entries, not eight'' (§4.2) — survives (K2).
+* ''`$174` is a counter, not a gate'' (§5) — survives; gouki agrees (M14).
+* ''`0x0270DC` is "can crouch", not "can act"'' (§6) — survives as far as read.
+* ''`0x02A4C8` is the dash recogniser, not the special one'' (§8.6.25) — survives (C9).
+* ''`0xFF8081` is one per loop iteration after all'' (§8.6.1, a correction of a correction) — survives (D2).
+* ''Normal speed is ~1 tick per frame'' (§8.6.185) — survives; the 3.0 and 1.6 figures it replaced were run-ahead/turbo (D6).
+* ''The special-move table is `0xBD3FA`, not `0xBD47A`'' (§8.6.168) — half survives: `0xBD47A` was wrong, but `0xBD3FA` is wrong too; it is `0xBD57A` (C6).
+* ''The stage-2 entry is `jsr $14e8a`, not `0x014E7A`'' (REFERENCE §10) — ''does not survive'': that call is the RNG (D8b).
+* ''Blockstun is `$26` → is in the animation → is a pushback script'' (REFERENCE §8.49–8.51) — the last survives (G3).
+
+---
+
+!! 7. What remains open
+
+* <<ev OPEN>> D4's effect: one nbneo run (pad press, `nb.step`, `+0x126` per tick).
+* <<ev OPEN>> why upstream's knockdown injection never reached `+0x122` (I4) — not the ROM.
+* <<ev OPEN>> `+0x190` beyond Aulbath (M15).
+* <<ev OPEN>> the minimal bat-restore write set (§4).
+* <<ev OPEN>> the 25 <<ev SOURCE>> ADDS — each row names its upstream measurement; the cheapest to promote are G4 (`0x022FDA` table), G6 (`0x02766A`) and K11 (`0x026D54`/`0x026D72`/`0x026D8A`), all static.
+
+!! Corrections to the imported phobos docs
+
+The imported tiddlers [[phobos: VSAV's per-frame game loop, from the disassembly]] and [[phobos: How VSAV reads your inputs]] are GENERATED from phobos's notebook by `tools/phobos_docs_import.py` and must stay byte-identical to it, so the corrections this cross-check found in them live here instead:
+
+<<callout correction "2026-10-05: the 0x02218E line above has two errors, found by cross-checking the upstream training mode's notes and re-derived from the ROM. (1) The two remapped bits are the LEFT/RIGHT LEVER bits, not attack bits: the low byte of +0x122 is the lever (0x008F14 writes 0xFF8059 = ~0x804001 & 0x0F; the high byte is the buttons). (2) The swap is skipped when FACING (+0x0B) is 0, i.e. it runs when facing RIGHT (0x02218E tst.b $b / beq 0x0221AA). Lane B (+0x12A) has its own swap at 0x0221CC, keyed on +0x0B when airborne (+0x38) or dashing (+0x115) and on +0x120 otherwise. See [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]] (I6, I7).">>
+
+<<callout correction "2026-10-05: the next paragraph says STATUS_1 value 2 dispatches to 0x026144. It is value 4. The table after 0x022456 (at 0x02245A) resolves 0 -> 0x022552, 2 -> 0x0237C6, 4 -> 0x026144, 6 -> 0x026162, 8 -> 0x0261DC, 0x0A -> 0x026202, 0x0C -> 0x026238, 0x0E -> 0x026244, 0x10 -> 0x026258, 0x12 -> 0x026754 [ROM]. So the per-character table 0xBD3FA read at 0x02614C belongs to the Throw state (phobos Status 1 value 4), not to block/hit; its entries (Demitri 0x02FCC6, Morrigan 0x03AFEA) are read correctly. Hurt-or-block (value 2) goes to 0x0237C6, a three-entry switch on +0x06. Found through the upstream training mode's notes, which had the table right: [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]] (K1, C6).">>
+
+<<callout correction "2026-10-05: the next bullet (and 'per actionable tick' in section 0) is wrong. 0x0223B4 bsr 0x027B6C walks the special-attempt block on EVERY live tick (+0x04 = 2, body 0x02239E), BEFORE the STATUS_1 switch at 0x02244E [ROM]; only +0x3B4 non-zero or the global 0xFF8137 (which skips the whole player update at 0x02207E) stop it. So the +4 windows keep counting down in hitstun, blockstun and knockdown, and a motion is not frozen: it is buffered only while each gap stays inside its 14-19 tick window. The handlers, not the walk, refuse while un-actionable. gouki measured the walk during knockdowns on 2026-10-04 ([[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]]); the upstream training mode's notes say the same. See [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]] (C8).">>

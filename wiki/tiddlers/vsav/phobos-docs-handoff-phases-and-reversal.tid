@@ -1,0 +1,279 @@
+title: phobos: Handoff: the live phase visualiser, and the reversal seam
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260804232916000
+modified: 20260804232916000
+
+> ''Copied 2026-09-18 from phobos docs/handoff-phases-and-reversal.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+State as of 2026-08-04. Everything below is committed on `main`; ''two commits
+may still be unpushed'' (`8829335`, `c486db2`) — an SSH key expired mid-session,
+retry `git push fgc main`.
+
+Read §4 first if you are short of time. It is the part most likely to save you a
+day, because it cost one.
+
+---
+
+!! 1. What ships, and what it is verified against
+
+```
+scripts/state/anim-block.lua    pure block walk, read_byte injected
+scripts/state/phase-model.lua   pure; role dispatch, lanes, actionable, advantage
+scripts/state/phase-feed.lua    publishes per TICK, frameskip-shaded
+scripts/ui/phase-strip.lua      the same stream, drawn over the game
+```
+
+Wired in `reference/phobos/scripts/hooks/register-start.lua`, so `lemalta training --alongside`
+brings all of it up. ''Alt+L'' opens the second window; find the tab by NAME —
+the docks are rearrangeable, so no position is stable.
+
+|claim |evidence |h
+|the `+0x00` frame-duration byte is right |''516 frames, all 15 characters, 0 wrong'' (`verify_anim_dwell.lua`) |
+|a `0x40` terminator is spent for duration ''+1'' |88 of 88 loop-backs, cast-wide; mechanism visible (`ANIM_TIMER` counts `…1, 0`) |
+|attack phases reach the panel per tick |10 of 15 characters, 0 wrong on both boundaries (`verify_phase_lanes.lua`) |
+|the defender's countdown |''20 walking ticks, 20 exact; 14 pinned, 0 claimed exact'' (`verify_defender_lanes.lua`) |
+|attacker's actionable == `block_end` |`IS_ATTACKING` run 12/12, 28/28, 36/36, delta 0 — ''but see §4.3'' |
+|ROM tables vs published data |10/10 Demitri anchors + 501 cross-character agreements (`--check-phases`) |
+
+```bash
+lua scripts/tests/run.lua                            # 636
+python3 tools/box_tables_from_rom.py --check-phases
+python3 tools/doc_links.py && python3 tools/deps.py --check
+```
+
+''Frame advantage is wired [2026-08-04]'', to the in-game strip — not to the
+ImGui panel, and that distinction is the finding. `vsav.publishlanes` is
+''per-player and has no field for a pair property''
+(`fbneo-rr src/burner/lua/lua_vsav.cpp:88`), and `publishedlanes` returns
+`frames` only when the claim is exact (`:275`), so the strip could not even
+recompute an inexact figure from what it receives. Putting advantage in the
+ImGui panel therefore needs a C++ change and a rebuild in `fbneo-rr`; it was not
+made.
+
+What ships instead:
+
+|piece |where |h
+|`PhaseModel.exchange(m1, m2)` — decides WHICH side is attacking and orients the figure to them |`reference/phobos/scripts/state/phase-model.lua` |
+|computed once per tick, where both models already exist |`reference/phobos/scripts/state/phase-feed.lua` (`PhaseFeed.advantage`) |
+|drawn as `ADV P1+2` / `ADV P2~-5` above both blocks |`reference/phobos/scripts/ui/phase-strip.lua` |
+
+`exchange` ''refuses a trade'' (both attacking) rather than picking a side, and
+inherits the withholding rather than relaxing it. The `~` marks a figure with an
+estimated term — the defender's is `freeze + curve` and not exact while
+hit-freeze counts.
+
+''[OPEN] The drawing has NOT been run live.'' `advantage_text` and `exchange`
+are pure and specced (643 offline, up from 636, and both new rules were made to
+fail once — inverting the orientation gives `+8 -> -8`, disabling the trade
+guard returns `{}` where `nil` is required). The DRAW path is not covered by
+that: it needs both players publishing in the same tick, and it is a gui
+//layer//, so every offline check can pass while nothing is ever drawn.
+
+''The probe that closes it is written and has itself never run'' —
+`reference/phobos/scripts/probes/anim/verify_advantage_line.lua`. It was authored on a rig
+already holding another instance of this checkout, and §4.6 is the reason it was
+not started anyway.
+
+```bash
+VSAV_ROLL_CHAR=morrigan lemalta test --alongside \
+  --lua scripts/probes/anim/verify_advantage_line.lua \
+  --log advantage_line-morrigan.log --marker ADVANTAGE_DONE --timeout 300
+```
+
+Expect `SUMMARY: 6 passed, 0 failed`, and the log line
+`neutral 50 ticks / 0 figures | exchanges N (P1 0, P2 N) | drew N, text mismatch 0, offscreen 0`.
+The two that matter: ''`P1 0`'' — every exchange must name the attacking side,
+and a figure oriented to the wrong player is still plausible, still updates, and
+is wrong by its sign — and ''`exchanges` non-zero'', because 0 passes four of
+the six checks vacuously. A first failure may well be the probe's own; it is
+modelled on `verify_defender_lanes.lua` but has not executed.
+
+`moves-panel.lua`'s `project()` is marked superseded but ''not deleted'' — its
+only caller is `reference/phobos/scripts/probes/wakeup/verify_timeline_predicts_actionable.lua`,
+which is the check that would have to be re-run live to decide whether it moves
+to `PhaseModel` or retires. Its "stun difference" line no longer claims frame
+advantage is uncomputable, which it was still teaching.
+
+---
+
+!! 2. Open, in order of value
+
+# ''Five characters fail `verify_phase_lanes`'' — Aulbath 99/115, Anakaris 27/79, Felicia 25/89, Jedah 20/95, Lei-Lei 17/98. Four chain ''two animation blocks'' in one attack (Aulbath `0x1DA89C → 0x1DAA20`); the model walks the block under the cursor and cannot see the second coming. ''Felicia chains nothing and still fails'', so chaining is not the whole cause. Next step: `VSAV_LANE_DUMP=1` and see //where// in the run the delta starts.
+# ''Wire frame advantage to the panel'', and retire `moves-panel.lua`'s `project()` — it has no curve-walk gate at all and never applied the blockstun/pushback overlap its own comment promises. One caller plus specs.
+# ''Verify `freeze + #curve`'' on the tick clock. It is the defender's pinned figure, offered NOT exact because Phase 31's log gives 19 where the truth was 17 — and that log was on the doubled clock.
+# ''`0x022478`'' — see §3.
+# ''Legibility in real play.'' Colours and rows were judged from held frames (`playground_hold_attack.lua`, `VSAV_HOLD=1` on the defender probe). Nobody has read the strip mid-combo.
+
+---
+
+!! 3. The reversal seam — what is real and what is a label
+
+Chased as a candidate "is this player actionable" oracle. ''It is not one'', and
+the useful part of this section is how that was established.
+
+''Verified, from instructions:''
+
+* `0x024ADA` writes `ACTION_STATE = 0x02020400` and clears `+0x117`, `+0x118`, `+0x18E`, `+0x184`, `PUSHBLOCK_COUNTER`, `TECH_HIT_TIMER`. Reached once, by `bra.w` from `0x024A54` — block state 2, when the pushback curve reports done.
+* `0x0290FE` compares `ACTION_STATE` against `0x02020400`, then `0x0200`, then excludes Status 2 ∈ {`0x0E`, `0x10`, `0x12`}.
+* ''`0x0290FE` has 0 direct callers'' and appears ''nowhere as an absolute longword'' in either image view. Scan validated against a control (`0x027DE4`, 4 callers, including one read by hand).
+
+!!! `0x022478` is the decrementer, not a consumer — and `+0x174` is a countdown
+
+''[MEASURED 2026-08-04] The "one shared-engine reader" does not read `+0x174`
+for its meaning at all.'' `0x022478` is the FIRST RUNG of
+`Reduce_Player_Timers` (`0x02246E`), a straight-line ladder of roughly twenty
+`tst.b / beq / subq.b #1` triples over unrelated player timers —
+`THROW_INVULN_TIMER`, `BLOCK_STUN_TIMER`, `TECH_HIT_TIMER`, `RENDA_WINDOW`,
+`CANCEL_TIMER`, `HITFREEZE_TIMER`, the Dark Force counter. Ghidra's own comment
+at `0x0224A0` already says so: //"the RENDA_WINDOW (+0x15E) step of
+Reduce_Player_Timers"//.
+
+```bash
+python3 tools/m68k_english.py 0x022478 --max-insns 90
+```
+
+So `+0x174` is a ''per-tick countdown'', and the ladder tells you nothing about
+what it is for. The previous framing — //"the consuming state decides the
+meaning, and the consumer is `0x022478`"// — is withdrawn.
+
+''The real consumers are two Bishamon move gates'', and the second is
+unambiguous:
+
+```
+0x041800  BI_SPCL_Kienzan-Uppercut   tst.b  0x174(a6)   ; ghidra: "Reversal Timer"
+0x041804                             beq.b  BI_KarameDama-Air_Attempt
+0x041806                             jsr    canPlayerDoGroundedSpecialMove
+```
+
+Non-zero `+0x174` is a ''precondition for one specific special coming out'';
+at zero the code falls through and tries a different move. That is a reversal
+window, not general actionability — and it agrees with independent community
+documentation the annotations do not derive from: `Vampire_Savior_Esoterics.md`
+§Reversals describes a frame on which //only// a reversal comes out, with walk,
+jump and throw unavailable until the frame after.
+
+!!! The site tally was wrong, and the same bug caused it as last time
+
+''[MEASURED 2026-08-04] `+0x174`: 16 write sites, 2 semantic readers, 1
+decrement ladder.'' Not "13 writes, 3 reads".
+
+|kind |n |sites |h
+|`move.b #imm` write |13 |5 → `024BE6 024F12 039180 04D150 04DBC8` · 10 → `022A8C 022C22 026A08 026AD2 026C1E 042B9C` · 16 → `04CA9A 04CCF8` |
+|`addq.b #5` — ''missed by the old scan'' |3 |`025FCA 02CFD2 04A77C` (`04A77C` is Ghidra-labelled //"Reversal Timer"//) |
+|decrement ladder rung |1 |`022478` (`tst.b`) + `02247E` (`subq.b #1`) |
+|semantic gate |2 |`0416EE`, `041800` — ''both Bishamon'' |
+|false positive |1 |`032F2E` — `0x00EE` is an `ORI` with size bits `11`, not a legal encoding |
+
+Two things fall out. ''`+0x174` takes three distinct values — 5, 10 and 16'' —
+so the window length is situational, which a boolean reading cannot express.
+And the old scan missed the three `addq` sites for ''the same reason §4.5
+records'': it enumerated one instruction shape and not the others.
+
+''The scan was validated against a control with an independently-known answer'',
+which is what makes the count usable. Scanning `+0x158` the same way returns the
+ladder pair, exactly one immediate write (`0x023960`), a `clr.b`, and ''20''
+`tst.b` gate sites — and Ghidra's comment at `0x023960`, written by someone
+else, says `+0x158`'s readers are //"the decrement ladder at `0x02246E` and
+twenty guard-cancel/special gates"//. 20 against 20, on a figure the scan did not
+supply.
+
+''[OPEN] Only Bishamon reads it by displacement, and that is odd.'' If `+0x174`
+gates reversals generally, every character's move code should consult it. Two
+readings, not distinguished: the reversal window is genuinely a Bishamon-only
+mechanism, or a shared routine reads it through a register-computed offset
+(`move.b (0,a6,d0.w)` and friends), which a `(d16,A6)` displacement scan
+''cannot see'' — the same class of blind spot as the PC-relative jump table
+above. Do not report "2 readers" without this sentence attached.
+
+''`[ANNOTATION]`, not established'' — these are investigatory Ghidra labels and
+two of them literally read //"Write Reversal R-Frame. When?"//:
+
+* that the ~15 "Write Reversal R-Frame" sites are one uniform mechanism
+* that `0x0290FE` means "can act"
+* that `0x0290FE` is ''dead''. Zero absolute references is not proof: a PC-relative jump table stores //offsets//, and neither scan shape can see one.
+* that `0x02020400` is the actionable moment. `wakeup-decoded.md` §11 already records a mashing player acting ''2–3 ticks after'' it, never before.
+
+''Next step:'' `0x022478` is done — it was the decrementer, above. What is left
+is the `[OPEN]` at the end of the tally: decide whether the reversal window is
+Bishamon-only or read indirectly by shared code. The cheapest discriminator is
+''live, not static'' — set `+0x174` non-zero on a non-Bishamon character during
+a state the gates would care about and see whether anything changes, or watch
+the value on a real wakeup reversal. A static scan has already been asked for
+more than it can give twice in this section.
+
+---
+
+!! 4. What went wrong, four times, and it was the same thing
+
+Written at length because the pattern repeated within one session and the
+individual mistakes are less useful than the shape.
+
+''The shape: taking an inherited artifact at face value instead of asking what
+it actually measures or says.''
+
+!!! 4.1 A stale summary beat the working log
+
+`hit-interactions-handoff.md` presented a 20/30/38-tick "post-curve gap" as
+measured fact. `move-record-notes.md` ''Phase 30'' had already deleted it —
+//"the defender becomes actionable exactly when the pushback curve is exhausted…
+four phases of looking for one found nothing"// — and the figure came off a
+stream firing ~1.937× per logic tick.
+
+Cost: most of a day, including a ROM hunt that excluded two candidate mechanisms
+for a quantity that does not exist. It also shipped: `phase-model.lua` drew a
+`then a gap` lane and therefore ''withheld a defender countdown it already
+held''.
+
+''Rule: when a handoff and the working log disagree, the log wins.'' The handoff
+is a summary and summaries go stale. This is now written into that handoff.
+
+!!! 4.2 The commit log answers "has this been done?"
+
+`39d740b` (//"Attack recovery found: it was never a move-record field"//) had
+already solved attacker recovery and named its two blockers. ''Both were removed
+earlier the same day without realising they were the named blockers'' — the
+`+0x01` terminator rule, and re-keying `_anim_windows` by block address, which
+is literally Phase 21's own recommended fix.
+
+''Rule: `git log --grep` before investigating. `re_search.py` covers
+annotations, not intent.''
+
+!!! 4.3 An inherited instrument answered a different question
+
+`investigate_attacker_actionable.lua` used //"hold UP, watch `AIR_STATE` flip"// as
+ground truth. That measures ''when a jump comes out'' = actionable + prejump.
+Prejump is per-character (4 for 14 of 15, 3 for Anakaris) — so three runs went
+into subtracting a confound instead of replacing the instrument.
+
+Worse: ''Anakaris floats.'' Holding up does not flip `AIR_STATE` the way it does
+for anyone else, so his numbers measured his float. Discarded, not explained.
+
+`IS_ATTACKING` clearing has no such confound and gave delta 0 immediately.
+''But that is a weaker result than it looks'' — `IS_ATTACKING` and `block_end`
+are both driven by the animation cursor, so agreement is partly structural. The
+strongest available test is a ''double-tap'': press the same normal twice, and
+measure input-edge to input-edge. Its confound is input latency, which is
+already measured per rep as `started`. That has not been run.
+
+!!! 4.4 A check that measured itself
+
+The bit-7 census scored every multi-box window and reported ''153 of 154
+"against"'' — which reads as decisive refutation. Bit 7 is on 9% of records, so
+151 of those windows contained no bit-7 box at all: //the hypothesis says nothing
+about them//. Only ''3'' windows in the whole roster can test it.
+
+''Rule: before believing a lopsided result, ask how many cases could have gone
+the other way.''
+
+!!! 4.5 Two smaller ones, same family
+
+* ''`git add -A scripts/`'' swept another session's uncommitted `training_settings.json` into an unrelated commit. Undone in `bd68ac7`. Stage by name.
+* ''A scan that finds nothing needs a control.'' The caller scan got one; the first `+0x174` scan did not, reported 0 writes, and was wrong — for `move.b #imm,(d16,An)` the displacement is at `i+4`, not `i+2`.
+
+!!! 4.6 One rig fact worth more than it looks
+
+''A second FBNeo instance on another display blocks every headless run.'' It
+stalls inside `Dev.begin`'s settle with `wined3d_swapchain_resize_buffers
+Something's still holding back buffer 0`, and looks exactly like a hang in your
+probe. Cost three runs before `lemalta status` named it. Never run two.

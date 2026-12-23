@@ -1,0 +1,45 @@
+title: Anakaris's Spell of Turning — What Is Stored, What Comes Out
+tags: VSAV CPS2 finding ROM MEASURED anakaris projectiles OPEN
+type: text/vnd.tiddlywiki
+created: 20261004050000000
+modified: 20261004050000000
+
+!! In one minute
+
+* ''Spell of Turning IN (214+K) swallows an opponent's projectile; Spell of Turning OUT (236+K) spits it back as Anakaris's own.''
+* ''What is stored is the projectile's object type and its owner's character'' — six bytes on Anakaris at `+0xA6`–`+0xAB`, copied from the projectile itself as it is destroyed. `0xFF` everywhere means nothing is stored.
+* ''Ten projectile types can be spat'': Bulleta's two (`0x00`, `0x02`), Demitri's Chaos Flare (`0x04`), Morrigan's Soul Fist and air Soul Fist (`0x0B`, `0x0C`), Anakaris's own Royal Judgement (`0x12`), Aulbath's Sonic Wave (`0x1E`), Lei-Lei's Ankihou (`0x2D`), Lilith's Soul Flash (`0x33`) and Jedah's Dio Sega (`0x38`). Anything else, Spell OUT refuses.
+* ''One swallow is not used up by spitting'': two Spell OUTs in a row both spat a Soul Fist, and the stored projectile stayed.
+* Anakaris himself has no throws (the user's note; see [[Throw Range — Throw Boxes, Push Boxes, and the 12-Pixel Rule]]); his ES and EX moves are on [[Move Priority — Anakaris]].
+
+!! What is stored
+
+<<ev ROM>> ''The swallow happens in the collision code, `0x01AAA8`'' (`ROUTINE.SPELL_SWALLOW`): when Spell IN's object meets a projectile whose `+0x9F` is 0, the projectile is destroyed (`+0x04 = 0x06000000`), Anakaris is found through the object's `+0x30`, and five fields are copied into him; `+0xB7 = 1` marks it. A projectile with `+0x9F` set is not swallowed. (`0x01AAFA` is the same copy with the roles of `a6`/`a1` swapped.)
+
+|!Anakaris |!copied from the projectile |!meaning |
+| `+0xA6` | `+0x02` | its ''object type'' — the type the projectile dispatcher (`0x054458`) switches on |
+| `+0xA7` | `+0x9C` | its owner's character id (Morrigan `05`) |
+| `+0xA8`, `+0xA9` | `+0x0E`, `+0x0F` | <<ev OPEN>> not identified |
+| `+0xAA` (word) | `+0x18` | its graphics bank |
+
+<<ev ROM>> `0x03E53A` sets all six to `0xFF` (empty) — part of Anakaris's set-up.
+
+<<callout correction "2026-10-04: two inherited readings of these bytes do not hold. The Mizuumi Reverse Engineering page labels +0xA8 'Opponent ID'; the ROM copies the projectile's own +0x0E there. phobos's memory map says +0xA8 is 'always 0xFF0A' (and Mizuumi's and the training mode's value table use FF0A): measured here, a swallowed Morrigan Soul Fist stores FF10. What decides the value is open.">>
+
+!! What comes out
+
+<<ev ROM>> Spell OUT's handler (`0x03B978`) first calls `0x03E626` (`ROUTINE.SPELL_OUT_CHECK`): the stored type indexes a byte table at `0x03E644` (`TABLE.SPITTABLE`, read PC-relative — opcode view); `0xFF` refuses. Then `0x03E7E0` (`ROUTINE.SPELL_OUT_SPAWN`) indexes a second table (`0x03E7F8`) into the handler table Ghidra labels `AN_projectile_type_jump_table` (`0x03E838`), which creates a ''new'' object of the ''same type'' (`+0x02 = +0xA6`) with Anakaris's button strength (`+0x9A = +0x102`). Both tables accept exactly the same ten types (listed above); that list agrees with Mizuumi's, the training mode's and phobos's value tables. It is also why Spell OUT "does nothing" until something has been swallowed, as Mizuumi says: `+0xA6 = 0xFF` refuses at once.
+
+<<ev OPEN>> the ES version of Spell OUT (two kicks + a stock — the handler reads the strength through `0x029062` and ends in `0x02984C`, so it is ES-capable) and what the strength changes in the spat projectile.
+
+!! Measured
+
+<<evd MEASURED 2026-10-04>> `probes/nbneo/spell-of-turning.lua`: Anakaris's knockdown fixture with P2 (Morrigan) driven too; Morrigan does 236+LP, Anakaris 214+LK a delay D after her button, normal speed. Delays 4 to 26 frames swallowed nothing; ''at D = 28 the Soul Fist was swallowed'' and Anakaris stored `0B 05 FF 10 00 00` (type `0x0B`, Morrigan's id `05`). Spell OUT then created a type-`0x0B` object in projectile slot 2 ''owned by Anakaris'' (its `+0x30` = `0x8400`, P1's base). A second Spell OUT 80 frames later spat another, and the stored bytes were unchanged after both.
+
+<<evd MEASURED 2026-10-04>> ''The swallow window against Morrigan's LP Soul Fist, from 170 pixels apart: Spell IN pressed 28 to 44 frames after her button swallows it (17 frames); 27 and 45 miss.'' `probes/nbneo/chunks/spell-swallow-window.lua` through the live loop (`probes/nbneo/live.sh`): every delay branches from one in-memory state taken just before her input, normal speed; three iterations (16–40 step 1, 40–120 step 4, the edges step 1).
+
+<<ev OPEN>> the window at other distances and against other projectiles (it is where the projectile is when Spell IN's swallow is out, so it should move with the gap and the projectile's speed); whether every one of the ten types behaves the same; what `+0xA8`/`+0xA9` encode.
+
+!! Sources compared
+
+From a survey of the Mizuumi wiki, the VSAV training mode, phobos, the Ghidra annotations and KyleW's tweets (2026-10-04): the `+0xA6` store, `0xFFFF` = empty and the ten-projectile value table are agreed by all four sources that have them, and the ROM now agrees too. The training mode can set the stored projectile directly (it writes `+0xA6`–`+0xAB`), which is how its "projectile eaten" menu works.

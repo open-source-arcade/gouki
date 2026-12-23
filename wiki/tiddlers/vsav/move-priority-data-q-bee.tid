@@ -1,0 +1,87 @@
+title: $:/gouki/move-priority/data/q-bee
+type: application/json
+gouki-game: VSAV
+slug: q-bee
+char-id: 0x0C
+char-name: Q-Bee
+page: Move Priority — Q-Bee
+inputs: 623+PP 214+K 4123+P 4123+KK 6324+P 623+K [[K x5]] Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "623+PP",
+   "keys": "623+PP",
+   "move": "QJ — needs a meter stock",
+   "handler": "0x049308",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "214+K",
+   "keys": "214+K",
+   "move": "Delta-A (ES: two buttons + a stock)",
+   "handler": "0x049266",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "4123+P",
+   "keys": "4123+P",
+   "move": "C>R (ES: two buttons + a stock)",
+   "handler": "0x0492EC",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "+B — needs a meter stock",
+   "handler": "0x049330",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "OM (ES: two buttons + a stock)",
+   "handler": "0x0492AC",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "623+K",
+   "keys": "623+K",
+   "move": "R.M. (ES: two buttons + a stock)",
+   "handler": "0x049382",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "K x5",
+   "keys": "KX5",
+   "move": "SxP",
+   "handler": "0x049280",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x049360",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

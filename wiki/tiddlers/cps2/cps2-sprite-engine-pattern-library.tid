@@ -1,0 +1,260 @@
+title: CPS2 Sprite-Engine Pattern Library
+tags: CPS2 VSAV spec OPEN sprites animation-records tooling
+type: text/vnd.tiddlywiki
+created: 20260929000000000
+modified: 20260929000000000
+
+''What this is.'' A design / feasibility report on codifying the ''game-side''
+CPS2 sprite-emission logic — the 68K patterns that turn an actor's state into
+sprite records in object RAM — as a reusable library of ''schemas + interpreters'',
+and on how to lift that logic into a higher-level language. It is also the
+''first worked exemplar'' of
+[[Building RE / DASM / Decomp Documentation — The Process]]: read it as Steps
+A–G applied. The hardware pixel pipeline (the `cps_obj` / `cps_scr` / `cps_pal`
+draw side) is treated as ''context'' only — it is the //consumer// of what the
+game-side writes, and the two halves compose into the full path: the game fills
+object RAM at `0x708000`, the renderer draws it.
+
+<<callout note "Provenance. This tiddler captures a read-only feasibility report produced by a delegated subagent on 2026-09-29; nothing was built or modified to produce it. The game-side *structural facts* it cites carry `[ROM]`/`[MEASURED]` provenance in their upstream sources (phobos's ROM-decoded game-loop docs and the live objtap correlation), and are badged here with the level their *source* established. Every LOE figure, generalizability judgement, and library-shape recommendation is an *estimate or proposal* and is badged <<ev OPEN>>. The report's own `[GUESS]` marks — a level this wiki does not have — are rendered as <<ev OPEN>> or as plain prose, per [[Wiki Style Vocabulary — One Meaning Per Style]].">>
+
+!! The one-paragraph answer
+
+<<ev OPEN>> ''The game-side sprite-emission logic in VSAV is a data-driven object
+engine with a very small number of generic interpreter routines'' — exactly the
+shape that generalizes into //schemas + interpreters//. It is understood end to
+end: phobos has it decoded at ROM level and the objtap has it confirmed live,
+and gouki's `hacks/vsavjx/ports/_engine-vsavj.json` plus `hacks/vsavjx/tools/build-port.py` is
+already a working ''partial instance'' of the library — it declares the
+structures as data (pools, draw dispatchers, animation/family tables,
+allocators, the mini-face walker) with vsavj and vsav2 addresses side by side,
+and drives generic code from them. So //can we codify it// is a qualified
+''yes, partially — and the seed exists.'' The open items are (a) how far the
+schema generalizes past the vsav/vsav2 pair to vhunt2 / SFA3 and other CPS2
+titles, and (b) a handful of per-game deltas in the animation / dispatch
+encoding.
+
+!! 1. Game-side sprite-emission pattern inventory
+
+The per-frame chain, from actor state to object RAM. Each stage carries the
+badge its source established.
+
+!!! 1a. The per-frame sprite-list build
+
+<<ev ROM>> ''Objects append themselves to one of ~20 priority buckets during
+their own update; a single routine drains the buckets into object RAM.''
+`build_sprite_list` at `0x01ABC8` (phobos docs/game-loop/07-sprites.c) zeroes
+32 bytes of object RAM, sets a sprite budget of `0x380`, runs 20 `drain_bucket`
+calls (bucket heads around `0xFF79BA`, counts around `0xFF79D3`), each draining
+its list through `emit_sprites` (`0x01B7E8`) into `0x708000`, writes a `0x8000`
+terminator, and flips `OBJECT_RAM_BANK` (`+0x94`) — the double buffer the
+renderer reads. On a skipped tick nothing is built and last tick's bank is
+scanned out again.
+
+!!! 1b. The object-RAM record format — the interface between the two halves
+
+<<ev MEASURED>> ''One sprite is 8 bytes / 4 words, and this format is fixed CPS2
+silicon shared by every CPS2 game.'' From `Cps2ObjDraw`
+(nbneo core/src/burn/drv/capcom/cps_obj.cpp:543) and `cps_obj_tap.h`: w0 = x
+(10-bit signed) with priority `w0>>13`; w1 = y plus tile-high `(w1 & 0x6000)<<3`
+and, in the vsavjx build, the 19th bank bit `(w1 & 0x1000)<<6` (`cps_obj.cpp:633`);
+w2 = tile low 16; w3 = attr, with palette `& 0x1F`, flip `(>>5)&3`, and the
+piece dimensions `bx`/`by`. Tile-block arithmetic is the //pgear fix// at
+`cps_obj.cpp:684`; palette select is `CpstPal = CpsPal + ((a & 0x1F)<<4)` at
+`cps_obj.cpp:639`.
+
+!!! 1c. Actor struct and animation cursor
+
+<<ev MEASURED>> ''A live cursor at `player+0x1C` walks the current animation in
+24-byte steps, one step per displayed frame.'' Confirmed by the objtap
+correlation (memory //objtap-anim-re//, 1185 samples): per-player struct at P1
+`0xFF8400` (stride `0x400`), `+0x1C` (`0xFF841C`) the animation-frame pointer
+(217/219 lockstep), `+0x20` (`0xFF8420`) the timer/driver (972/983 lockstep),
+`+0x21` the new-animation flag, `+0x18` the tile page.
+
+!!! 1d. Animation-table format
+
+<<ev ROM>> ''An animation is a chain of 24-byte frame records pointing at
+page-less sprite-list blocks, decoded and verified 48/48 live.'' From phobos
+docs/animation-pipeline-decoded.md: the 24-byte record's `+0x01` flags (bit 7
+= last frame), `+0x04` points at a sprite-list block, `+0x09..+0x0B` box ids and
+pursuit flag, `+0x10` a state flag; the block's `+0x00` is the `0x0002`
+validator, `+0x05` the piece count, `+0x06` points at an arrangement table, and
+`+0x0A` begins a run of `[tile#(word)][size][unused]`; the arrangement table is
+4 bytes per piece `[int16 x][int16 y]` with flip applied at spawn, not stored.
+The tile is page-less — on-screen tile = page + tile, page = `(w1 & 0x6000)<<3`.
+The whole game's animation data is already extracted to
+phobos docs/vsav-animations.json (940 KB, via tools/anim_names_from_rom.py).
+
+<<callout open "The 24-byte record is only partially decoded. The box ids, last-frame flag and state flag are known <<ev ROM>>; the exact per-frame *duration* field and the in-script branch / loop control bytes are not. `animation-pipeline-decoded.md` decodes the sub-state *dispatch* at `0x0247F2` (a table of word offsets relative to `0x0247FE`) but not every control byte.">>
+
+!!! 1e. Draw dispatchers by header type
+
+<<ev MEASURED>> ''Three draw dispatchers are already codified as config, each
+with its vsavj and vsav2 addresses.'' `_engine-vsavj.json` key `draw`:
+player-object `0x01AFB0` (compound header `0x0C`), effect-object `0x01B7FA`
+(header 4), pool-6800 `0x01BA80`, each with entry, handler list, and the twin's
+address. `build-port.py` detours these so a mirror object gets the right tile
+page.
+
+!!! 1f. Object pools and allocators
+
+<<ev MEASURED>> ''Six allocators and their pools are codified, and the twins
+differ only in bookkeeping-RAM offsets — direct evidence of one shared engine.''
+`_engine-vsavj.json` keys `pools` (projectiles base `0x1400`, effects `0x3800`,
+`0x5400`, …, each with dispatcher, per-type table, and entry count) and
+`allocators` (6 pools with vsav2 / vsav addresses; the note records the twins
+//"differ only in bookkeeping-RAM offsets `7A42` vs `79BE`"//).
+
+!!! 1g. Specialized batch builders and walkers
+
+<<ev ROM>> ''The walker/emitter family is enumerable, and two members are
+already codified.'' The CSS honeycomb mini-face walker (`0x01B29E`, block
+`0x272A68`, coord list `0x32A50A`) reads a coord list plus a tile/attr stream
+and OR's one global bank field (`fp+0x18`) into every face's Y-word, emitting
+`movem d0-d3,(a2)` records (memory //vsav-css-miniface-walker-bank//). It is
+codified as `css_miniface_bank12`; the file also carries `bank_bit12_loaders`
+(the recurring `41F000FC…` name/face-loader idiom) and `hud_converter` (the
+`0x01BB1E` tile→object converter loop).
+
+!! 2. Generalizability across the engine family
+
+<<ev MEASURED>> ''vsav ↔ vsav2 share one engine: the schema is written once and
+the addresses are the only delta.'' Every pattern in the engine map carries both
+games' addresses at the same structural offsets — `tables.family` (vsavj
+`0xBCE7A` / vsav2 `0xD7018`, both stride `0x80`), `bank_table`, `palette_table`,
+all three pools, all six allocators. The allocator note and the thunk mechanism
+(a ported vsav2 `jsr 0x28534` runs as vsavj `jsr 0x02923A`, signature-matched —
+memory //feedback-dasm-runtime-family-tree//) are the strongest evidence, and
+gouki already ships working Huitzil / Pyron / Donovan ports on this basis
+(memory //huitzil-port-vsavjx//).
+
+<<ev OPEN>> ''vhunt2 and SFA3 are asserted to be the same family but are not yet
+address-mapped'' — extending the library to them is a per-game
+''address-recovery'' job, not a re-derivation, but it is unproven until an
+address map is built and a probe confirms the offsets line up. The one-family
+rule is the user's standing instruction (//"vsav / vsav2 / vhunt2 (+a3) are one
+family tree; document shared mechanisms once with per-game addresses"//), which
+is exactly why this is worth doing — but the claim carries no measurement yet.
+
+<<callout open "Other CPS2 Capcom titles are genuinely unknown. The object-RAM record format and the hardware side ARE universal CPS2 (fixed silicon; `cps_obj.cpp` serves every CPS2 game), but the *game-side* object engine — the 24-byte anim record, the pool layout, the bucket build — is the Capcom fighting-engine lineage, and whether e.g. the Marvel series or Darkstalkers 1 share the exact byte layout is unmeasured. It is plausible the bucket-based build and priority bands are broadly shared (they mirror the hardware) while the record byte layout varies — but that is a hypothesis, not a result.">>
+
+!! 3. Proposed library shape — schemas + interpreters
+
+Because the engine is //data plus a few walkers//, the natural library is two
+layers.
+
+<<ev OPEN>> ''Layer A — declarative schemas (data):'' `ObjectRecord` (the
+8-byte obj-RAM format, §1b — known, CPS2-general); `ActorStruct` (player base
+plus field offsets: anim cursor `+0x1C`, timer `+0x20`, page `+0x18`, move table
+`+0x8C`, … — known for VSAV, per-game map); `AnimFrameRecord` (24 bytes) with
+`SpriteListBlock` and `ArrangementTable` (§1d); `MoveRecord` (32 bytes,
+phobos `08-move-record.h`); `Pool` / `Allocator` / `DrawDispatcher` descriptors;
+and `Walker`/`Batch` descriptors — the last two are already the shape of the
+engine-map keys.
+
+<<ev OPEN>> ''Layer B — generic interpreters (a small code set):'' an
+''animation stepper'' (walk the cursor, resolve block → arrangement → tile
+pieces, apply page and facing — exactly what objtap does live and
+`anim_names_from_rom.py` does statically); an ''emitter / bucket walker''
+(replicate `build_sprite_list`, or for an offline consumer just read object RAM);
+a ''batch walker'' (consume the mini-face / HUD-converter descriptors); and a
+''dispatcher resolver'' (header type → handler, with the thunk resolver for
+ported code).
+
+<<ev OPEN>> ''gouki's `_engine-vsavj.json` + `build-port.py` is the seed of this
+library, but only for the porting use case.'' It already implements Layer A for
+pools, allocators, draw dispatchers, family / bank / palette tables and two
+walkers, and Layer B for //patch generation// (`build-port.py`). What it is not
+yet: a ''reader/interpreter'' library (it writes patches, it does not expose
+"give me the sprite list for this actor" — objtap and the phobos Python tools do
+that separately); generalized past the vsav2→vsavj donor/target pair; or a
+schema spec independent of the porting workflow. Growing it into the general
+library means ''factoring the schema out of the port tool into a standalone
+spec, adding the reader interpreters, and adding a second family member's
+address map to prove the schema generalizes.''
+
+!! 4. Translation methodology — the recommendation
+
+<<ev OPEN>> ''Recommended: a declarative schema plus generic interpreters,
+seeded by gouki's config — NOT decompilation or transpilation.'' The engine is
+data tables walked by a few routines, so schemas capture the tables and ~4
+interpreters capture the walkers; the result is portable to any host language
+and testable against objtap / a live capture as the oracle. Targets "a reusable
+pattern library" and "a translation methodology" turn out to be the same answer.
+
+|!approach |!fit for this code |!verdict |h
+|Data-schema + generic interpreter (declarative) |the engine //is// tables walked by a few routines; schemas + ~4 interpreters capture it; portable and oracle-testable |''recommended'' |
+|Decompile / transpile the 68K to a HLL |CPS2-encrypted (opcode-space), thunked across ports, "logic" is mostly table indexing; a transpile yields opaque pointer arithmetic that reproduces bugs without explaining them, and needs the whole ROM |not recommended — keep FBNeo's C as the //oracle//, not the translation target |
+|A small DSL for the engine idioms |a DSL is the declarative approach with added syntax; premature while the idiom set is ~6 schemas + ~4 walkers that JSON already expresses |defer |
+|Config-driven codification (what gouki does) |proven for the //porting// use case; it //is// the declarative approach applied to patch generation |already in use — generalize it, don't replace it |
+
+<<callout note "The accuracy discipline is the same one this whole wiki runs on: every schema field is [ROM]-cited and every interpreter is confirmed <<ev MEASURED>> against a live capture (objtap, `vsav-animations.json`) before it is trusted. FBNeo's C and the running emulator are the accuracy oracle, never the thing being transpiled — the same 'feed, don't mod' conclusion reached in [[Decompiler Evaluation on CPS2 Dispatch Code]] and [[Recomp LOE — CPS2 to C++/JS]].">>
+
+!! 5. Level of effort — estimate only
+
+<<ev OPEN>> ''All figures below are rough estimates, not commitments'' (person-days):
+
+|!work |!rough effort |h
+|Formalize the VSAV-family schema spec from what is already decoded (§1, engine map, phobos docs) — mostly transcription + cross-check; the RE is done |2–4 days |
+|Write the ~4 generic interpreters in a host language, validated against objtap + `vsav-animations.json` |5–10 days |
+|Factor gouki's config into a standalone library (decouple schema from the port tool, add the reader side) |4–8 days |
+|Extend the schema to a second family member (vhunt2 or a3): build its address map, confirm offsets via probe — ''where the generalization claim is proven or broken'' |5–10 days / game |
+|Total for a VSAV-family library with one proven second member |''~20–35 days'' |
+
+!! 6. Open RE gaps
+
+<<callout open "What would need RE before the library is complete.">>
+
+* <<ev OPEN>> ''Frame-duration and loop-branch control bytes'' in the 24-byte
+  record are only partially decoded (§1d).
+* <<ev OPEN>> ''Facing / spawn-time transforms'' — flip is applied at
+  object-spawn time, not stored per piece; the exact spawn path that sets it is
+  not fully written down.
+* <<ev OPEN>> ''vhunt2 / SFA3 address maps'' — asserted same family, not built.
+  This is the load-bearing generalization risk (§2).
+* <<ev OPEN>> ''Pool / dispatcher coverage'' — the engine map has 3 pools + 3
+  draw dispatchers, while `07-sprites.c` names ~20 priority buckets and 6
+  allocators, so not every object class is enumerated in config yet.
+* <<ev OPEN>> ''Non-VSAV CPS2 titles'' — schema untested; the record format may
+  diverge.
+
+<<callout warn "Two interface facts from the renderer side that a consumer must know. The object list the renderer draws is one frame lagged and double-buffered (`cps_obj.cpp:389`): an interpreter reading live actor state gets *next* frame, one reading object RAM gets *this* frame — pick deliberately. And in this build sprite alpha-blend / shadow is dead (`nCpsBlend==0`; the `.bld` table was removed 2026-09-14, `cps_obj.cpp:116`), so the path is plain 4bpp transparency — a known divergence from stock-hardware CPS2 shadow.">>
+
+!! Showing the output
+
+<<ev ROM>> ''The end of this pipeline is a rendered sprite, and the wiki can
+show one.'' The `<<sprite>>` / `<<spriterow>>` components (see
+[[$:/gouki/macros/sprite]]) render real ROM pixels through the `$goukisprite`
+widget — [[SFA3 Open Roster Slots, Rendered Inline]] is the worked example. The
+animation stepper of §3 produces exactly the (tile, x, y, flip, size, palette)
+list those components consume, which is why a rendered frame is the natural
+acceptance check for an interpreter.
+
+!! See also
+
+* [[Building RE / DASM / Decomp Documentation — The Process]] — the workflow this tiddler exemplifies.
+* [[phobos: The VSAV animation pipeline, decoded]] — the ROM-level decode of §1c–§1d.
+* [[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]] — the family mechanisms and the port toolchain that codifies them.
+* [[The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated]] — the walker/relocation failure the schema must respect.
+* [[CPS2 Encryption — The Code View and the Data View]] — why a table read needs the right view.
+* [[CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode]] — how the tile a piece descriptor names is decoded from the gfx ROM.
+* [[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]] — external labels for the 24-byte anim record and 32-byte move-record fields, including the collinear fields phobos could not disambiguate.
+* [[Recomp LOE — CPS2 to C++/JS]] and [[Decompiler Evaluation on CPS2 Dispatch Code]] — the sibling "feed, don't mod" conclusion.
+* [[How to Read a Claim in This Wiki]] — the provenance/confidence key this tiddler is written against.
+
+!! Key paths
+
+```
+Game-side 68K (phobos, ROM-decoded):
+  ~/dev/anita/phobos/docs/game-loop/07-sprites.c   (build_sprite_list 0x01ABC8)
+  ~/dev/anita/phobos/docs/game-loop/08-move-record.h
+  ~/dev/anita/phobos/docs/animation-pipeline-decoded.md
+  ~/dev/anita/phobos/docs/vsav-animations.json     (extracted anim data)
+Codified patterns (the seed):
+  ~/dev/gouki/games/vsav2/ports/_engine-vsavj.json (draw/pools/allocators/tables/
+    css_miniface_bank12/bank_bit12_loaders/hud_converter)
+  ~/dev/gouki/tools/build-port.py
+Renderer interface (context, read-only reference):
+  ~/dev/anita/nbneo-rr/core/src/burn/drv/capcom/cps_obj.cpp  (Cps2ObjDraw :543,
+    palette :639, tile bits :633/:684, double buffer :389)  + cps_obj_tap.h
+```

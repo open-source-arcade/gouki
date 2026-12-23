@@ -1,0 +1,13 @@
+title: SFA3 Meter Field — Right Value, Wrong Structure
+tags: SFA3 finding MEASURED correction meter MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.8 (original). Preserved in full deliberately — this is the clearest cautionary case in the whole repo of a source being right about the //value// and wrong about the //structure//.
+
+peon2 claims `p1meter = 0xFF851F` (player-base `+0x11F`, a byte). A displacement sweep for `+0x11F` finds ''six'' hits, and ''all six'' are `%a5@(287)` — the //global// address `0xFF811F`, zero player-relative reads anywhere. On its own, unsupported.
+
+Searching instead for peon2's separately-claimed cap (`p1maxmeter = 0x90`, 144) against a displacement resolves it immediately: the real field is a ''16-bit word at player `+0x11E`'' — one byte //before// where peon2 said, and twice as wide (229 references, 199 via `%fp`). ''Why the Lua worked anyway:'' `+0x11F` is the low-order byte of the big-endian word at `+0x11E`; since the value is clamped to 144 and never negative, the low byte alone happens to carry the full displayed value by construction. A training-mode overlay reading it this way shows the right number on screen — but the annotation names the wrong offset, the wrong width, and collides with an unrelated global use at the same displacement.
+
+''Verdict: PARTIAL, not CONFIRMED, even though the game-visible value produced is correct'' — correctness of the observed number is not the same claim as correctness of the structural description, and this distinction is why peon2's own verdict scheme keeps PARTIAL as a category distinct from CONFIRMED rather than folding a "works but is structurally wrong" claim into a pass.

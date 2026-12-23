@@ -1,0 +1,16 @@
+title: Stage naming convention
+tags: VSAVwiki Stages stages reference VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Reading 16BG.2.1.3 and friends</em></p>
+<p class="lead">Stage palette rows are named <code>&lt;depth&gt;BG.&lt;layer&gt;.&lt;variant&gt;.&lt;frame&gt;</code>.</p>
+    <ul>
+      <li><b>depth</b> — color depth of the tile bank: <code>8BG</code>, <code>16BG</code>, <code>32BG</code>.</li>
+      <li><b>layer / variant / frame</b> — which background layer, which color variant, and which animation frame.</li>
+      <li><code>SS.0.0.0</code> — the scrolling / select-screen palette.</li>
+    </ul>
+    <p>Frames within an animation are grouped with [[Pair Pointers]] so editing one recolors the whole cycle. Worked example: [[Abaraya]].</p>

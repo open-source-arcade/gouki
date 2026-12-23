@@ -1,0 +1,399 @@
+title: phobos: Q-Bee's Float, decoded
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260806011002000
+modified: 20260806011002000
+
+> ''Copied 2026-09-18 from phobos docs/qbee-float-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Decoded 2026-08-06, entirely from the program image. Every claim below is
+tagged, and every tagged claim names the address or the command it came from.
+
+Re-derive and audit the committed constants with:
+
+```bash
+python3 tools/qbee_float_from_rom.py            # decode + audit the Lua module
+python3 tools/qbee_float_from_rom.py --check    # exit 1 on any disagreement
+lua scripts/tests/run.lua                       # the offline spec
+```
+
+''Nothing here has been observed live.'' `reference/phobos/scripts/probes/physics/verify_qbee_float.lua`
+is written and carries its command, but was not run — see
+What is still open.
+
+---
+
+!! Lead finding: the prejump table's Q-Bee row is fine. Its ''Anakaris'' row is not.
+
+`reference/phobos/scripts/state/prejump.lua` was committed 2026-08-01 with a full-cast table
+denominated against "`AIR_STATE` (+0x038) going non-zero" on a neutral jump —
+fourteen characters at 4 ticks and ''Anakaris at 3'', flagged in the file as
+"THE ONLY EXCEPTION, and it is FASTER".
+
+The question this investigation was opened on was whether Q-Bee's row (0x0C = 4)
+measures something other than what its label claims, since she is the character
+CLAUDE.md describes as hovering on up. The answer is ''no — her row is correct
+and correctly labelled'', and the premise behind the question is inverted.
+
+!!! Q-Bee's row is sound `[ROM]`
+
+The airborne state machine is entered at `0x022A0E` and dispatches on
+`LANDED_STATE` (+0x007) through the jump table at `0x022A24`. Phase 0
+(`0x022A38`) is prejump:
+
+```
+022A38  tst.b   $21(A6)          ; ANIM_NEW_FLAG
+022A3C  bpl.w   Animate_Frame    ; not finished -> stay in prejump another tick
+022A40  addq.b  #2,$07(A6)       ; LANDED_STATE 0 -> 2  (airborne)
+022A44  clr.b   $121(A6)         ; IS_CROUCHING
+022A48  move.b  #1,$38(A6)       ; AIR_STATE := 1   <-- the table's boundary
+...     anim 0x10 / 0x11 / 0x12 chosen from ROLL_DIRECTION (+0x00A)
+```
+
+Q-Bee reaches this code like everyone else, and her Float is a ''different
+state entirely'' (`LANDED_STATE` = 0x10) that can only be entered from phase 2,
+in the air, at the apex of the jump. Float cannot occur during prejump, so it
+cannot contaminate the measurement. ''The row is correct and merely incomplete
+in the way the file already says it is'' (neutral jump only).
+
+!!! Anakaris's row measures a different event `[ROM]`
+
+The very first instruction of the airborne handler vectors him out:
+
+```
+022A0E  cmpi.b  #6,$382(A6)      ; CHAR_ID == Anakaris?
+022A14  beq.w   $02678C          ; -> a separate state machine, own jump table at 0x0267BA
+```
+
+Ghidra's own name for `0x022A0E` is `Status2_6_AN_Unique_AirOptions` — "AN"
+being Anakaris. His machine's phase 0 (`0x0267C4`) is:
+
+```
+0267C4  addq.b  #2,$07(A6)       ; advance IMMEDIATELY -- no ANIM_NEW_FLAG gate
+0267C8  clr.b   $121(A6)
+0267CC  move.b  #1,$38(A6)       ; AIR_STATE := 1, unconditionally
+0267D2  move.b  #1,$151(A6)
+0267D8  move.b  #$77,$152(A6)    ; Anakaris Float-State Timer   (wiki RAM map, 0xFF8952)
+0267DE  clr.b   $153(A6)         ; Anakaris Float-State Action Counter
+0267E2  moveq   #$34,D0          ; a different animation from the cast's 0x10/0x11/0x12
+```
+
+And he only reaches it on a ''neutral'' up input — `0x0267A6` sends
+`ROLL_DIRECTION` (+0x00A) != 0 to a different routine at `0x026A76`, which is
+his 7/9 jump.
+
+So for the fourteen, `AIR_STATE := 1` means //"the prejump animation finished and
+the character left the ground"//. For Anakaris it means //"Float was entered"//,
+set unconditionally on the first tick of the handler, with no prejump animation
+involved at all. ''The two numbers are not denominated against the same event'',
+even though both are literally "AIR_STATE goes non-zero".
+
+This is corroborated by the community wiki, independently of the ROM:
+
+> Anakaris does not have a Neutral Jump, and pressing Up will place him in a
+> hovering state.
+> — vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Controls.md:119
+
+!!! The change `reference/phobos/scripts/state/prejump.lua` needs
+
+''Not edited here, per instruction.'' The recommendation, in order of
+importance:
+
+# ''Row `[0x06] = 3` should be removed, or re-labelled and moved out of the table.'' It is not a prejump. Leaving it in a table whose header defines prejump as "the ground phase between the jump input registering and the character actually leaving the ground" publishes a number under a definition it does not satisfy. `Prejump.ticks_for(0x06)` returning `nil` — the file's own convention for "not measured" — is more honest than 3, and `Prejump.is_outlier` then correctly reports that the cast is uniform.
+# ''The header's framing must change.'' "THE ONLY EXCEPTION, and it is FASTER" presents Anakaris as a fast prejump. He has no prejump on this input. The real finding — that one character is routed to a different state machine before the prejump phase exists — is more useful and is what a successor needs in order not to re-measure it.
+# ''`prejump_spec.lua` asserts the outlier'' ("Anakaris is 3 and everyone else is 4"). It will fail on any of the above and must move with the table. That spec's stated purpose — "a table that lost the outlier reads as a perfectly plausible constant" — is still right; it is the //interpretation// of the outlier that was wrong, not the instinct to pin it.
+# ''The `[OPEN]` note about ROM derivation can be partly closed.'' The file says prejump is "NOT DERIVED FROM ROM, AND THE OBVIOUS ROUTE IS REFUTED", having tested and rejected the hypothesis that prejump is an animation block reachable from the main `<XX>_anim_table` index. `0x022A38` shows the mechanism ''is'' the animation terminator (`ANIM_NEW_FLAG` +0x21 going negative) — the earlier refutation was of the //index//, not of the mechanism, and its own conclusion ("it is not one the main `<XX>_anim_table` index reaches") is exactly right. The blocks to look for are the ones `LoadNonAttackAnimation` (`0x027EC8`) resolves for `d0` = 0x10 / 0x11 / 0x12.
+# ''The per-direction `[OPEN]` is now well-founded rather than speculative.'' Prejump loads ''three different animations'' by `ROLL_DIRECTION`, and its length is that animation's length — so a per-direction prejump is the expected case, not a curiosity. The file's caution against reading a row as "this character's prejump" should be strengthened accordingly.
+
+---
+
+!! What Float is, and where
+
+Float is a distinct value of `Player.LANDED_STATE` (+0x007), ''not'' a modifier
+on the airborne state. `[ROM]`
+
+| |value |handler |h
+|airborne (ordinary jump) |`LANDED_STATE` = 2 |`0x022A6C` |
+|''Float'' |`LANDED_STATE` = ''0x10'' |''`0x022DDA`'' |
+
+Both are arms of the same jump table at `0x022A24`, dispatched from
+`0x022A0E`. `AIR_STATE` (+0x038) stays 1 throughout — Float is airborne for
+every purpose that reads that byte. `[ROM]`
+
+Four addresses are the whole mechanic:
+
+|address |what |overlay label |h
+|`0x027446` |entry predicate: Q-Bee, apex tick, up held |`QBee_Float_EntryPredicate` |
+|`0x027466` |entry action: sets the state, picks the variant, arms the timer |`QBee_Float_Enter` |
+|`0x022DDA` |the state: countdown, drift, bob — and ''no gravity'' |`QBee_Float_State` |
+|`0x022E42` |32-longword Y-offset wave |`QBee_Float_YOffsetTable` |
+
+Plus two tables: `0x027498` (durations) and `0x0BDB7A` (jump kinematics, already
+documented in `reference/phobos/docs/character-move-data.md`).
+
+!!! Is it a per-character branch, and is there a dispatch table?
+
+''It is a bare character-id compare, not a table.'' `[ROM]`
+
+```
+027446  cmpi.b  #$0C,$382(A6)    ; CHAR_ID == Q-Bee
+02744C  bne.b   $027462          ; everyone else: moveq #0,D0 / rts
+```
+
+No mask, no table, no index — one equality against one id. So ''Float is
+Q-Bee's alone and no other character can reach `LANDED_STATE` 0x10 through this
+path'', which the probe's cross-character control is written to demonstrate.
+
+There //are// per-character dispatch masks in the same ladder, and because the
+task asked "who else is special", they are recorded in
+`reference/phobos/scripts/state/qbee-float.lua` and audited by the tool. They govern the ''air
+dash'', not Float: `[ROM]`
+
+```
+022AF2  move.l  #$28102810,D1 / btst.l D0,D1   ; D0 = CHAR_ID
+022B0A  move.l  #$90009000,D1 / btst.l D0,D1
+```
+
+`btst.l` takes its bit number mod 32, so each mask is a 32-slot roster in the
+same ordering as the walk-speed table at `0x0BD87A` (which
+`fbneo-rr/annotations` labels per character, and which is how slot 0x0B is
+identified below).
+
+|mask |gate |characters |h
+|`0x28102810` |dash input in the air (`Is_Player_Dashing`, `0x027B80`) |0x04 Zabel, ''0x0B Hyper-Zabel'', 0x0D Lei-Lei (+ EX aliases 0x14, 0x1B, 0x1D) |
+|`0x90009000` |the flag at +0x113 |0x0C Q-Bee, 0x0F Jedah (+ EX aliases 0x1C, 0x1F) |
+
+The `+0x10` mirroring in both masks is the unused EX slots, matching the
+walk-speed table's `EX-<name>_Unused` labels exactly. `[ROM]`
+
+> ''Incidental correction.'' `reference/phobos/docs/character-move-data.md` carries an `[OPEN]`:
+> //"Slot 11 duplicates slot 4 byte for byte… a placeholder is the obvious
+> reading — but it is a guess."// The walk-speed table annotations name
+> `0x0BD8D2` ''Hyper-Zabel'' (slot 11) and `0x0BD8DA` Q-Bee (slot 12). Slot 11
+> is not a placeholder; it is Zabel's second slot, which is why it duplicates
+> his jump row and why it appears alongside him in the air-dash mask. `[ROM]`
+> `game_memory.character_names` reads 0x0B as "Random Select" — correct on the
+> select screen, and the documented phase-dependence of that id.
+
+!!! The airborne action ladder, in priority order `[ROM]`
+
+From `0x022ADC`, reached when `Physics_IntegrateAndGroundTest` reports the
+character has not landed:
+
+# `AirState_ProxyBlock` → air attack
+# ''`QBee_Float_EntryPredicate` → Float''
+# mask `0x28102810` → dash-input air dash
+# mask `0x90009000` → flag-gated air dash (Q-Bee, Jedah)
+# `Jump` (`0x0272F6`) → double jump
+# `Wall-Jump` (`0x027BD8`)
+# proximity block
+# otherwise, animate
+
+''Float is tested before Q-Bee's own air dash.'' On the apex tick with up held,
+Float wins. `[ROM]`
+
+---
+
+!! How it is entered
+
+Three conditions, all on the same tick. `[ROM]` — `0x027446`
+
+```
+027446  cmpi.b  #$0C,$382(A6)    ; 1. CHAR_ID == Q-Bee
+02744C  bne.b   +
+02744E  move.l  $44(A6),D0       ; Y_VELOCITY
+027452  bpl.b   +                ; 2a. must be FALLING now  (bpl skips on zero too)
+027454  sub.l   $4C(A6),D0       ;     D0 = Y_VEL - Y_ACC = last tick's Y velocity
+027458  bmi.b   +                ; 2b. must have been RISING last tick (bmi skips only on negative)
+02745A  btst.b  #3,$123(A6)      ; 3. UP held  (bit 3 of INPUT_HELD's low byte)
+027460  rts                      ;    Z clear == enter Float
+```
+
+''Condition 2 is the apex, and it is exactly one tick wide.'' Velocity crossing
+from non-negative to negative happens once per uninterrupted jump arc, so the
+window opens once. The two comparisons are deliberately asymmetric — `bpl`
+skips on zero, `bmi` does not — which matters for jumps whose velocity lands
+exactly on zero (Q-Bee's back jump does; see the table below). `[ROM]`
+
+Combined with the per-character jump kinematics at `0x0BDB7A`
+(`reference/phobos/docs/character-move-data.md`, already `[ROM]` + `[VERIFIED]`), the window is
+computable offline:
+
+|jump | Y velocity| Y accel| ''apex tick''| X vel at apex|variant | ''float ticks''|h
+|neutral (8) | 557056| −24576| ''23''| 0|neutral | ''24''|
+|forward (9) | 532480| −24576| ''22''| +233984|forward | ''32''|
+|back (7) | 565248| −24576| ''24''| −133120|back | ''16''|
+
+Ticks are counted from `AIR_STATE` going 1, i.e. after prejump. The back jump
+is the seam: 565248 is exactly 23 × 24576, so tick 23 has Y velocity exactly
+zero and is //rejected//; the apex is tick 24. `[ROM]`
+
+!!! "In various ways" — the entry paths
+
+There are ''two'' call sites, and they reach the same entry action. `[ROM]`
+
+|call site |branch condition |gate |h
+|`0x022AEA` |+0x3B4 == 0 |UP held (`0x027446`) |
+|`0x022B52` |+0x3B4 != 0 |`+0x23B` != 0 (`0x02749C`) |
+
+`0x02749C` — Ghidra name ''`Homing_AirDash2`'' — is byte-for-byte the same apex
+predicate, and its caller branches to the same `0x027466`. It is neither a dash
+nor, as far as can be determined, reachable:
+
+* `player+0x23B` is ''never set''. Its only writes in the program region are two `clr.b` on landing (`0x022A88`, `0x022C1E`) and the bulk `MassClearing` reset (`0x026F36`, which stores a zeroed D0). Its only read is the gate itself. `[ROM]`
+* The `0x02BE3C  move.b #1,$23B(A6)` that a naive byte scan finds is a ''different field'': A6 is `SYSTEM_BASE` in that routine (it is loading camera edges into +0x242/+0x244/+0x246), so it writes `0xFF823B`, not `player+0x23B`. `[ROM]`
+* ''The scan was validated against a control.'' The first version of it missed the known single setter of `PURSUIT_EXEMPT` at `0x02922E`, because `move.b #imm,(d16,An)` puts the immediate //between// opcode and displacement. The corrected scan finds `0x02922E`, then finds no equivalent for +0x23B. A scan that finds nothing is indistinguishable from a broken scan without this. `[ROM]`
+
+So ''the second entry path is dead code in this revision'', and Ghidra's name
+for it is doubly misleading — it names Q-Bee's signature mechanic (the homing
+air dash, which actually lives at `0x022B0A`) on a routine that is not a dash
+and never runs. Renamed in `annotations-overlay.json` with `"override": true`.
+
+`[OPEN]` a write through a pointer register (`lea` + `move.b (a0)`) is not ruled
+out by a displacement scan.
+
+!!! What does //not// enter it
+
+* ''Not from the ground.'' There is no path from a standing state; the predicate requires a Y velocity sign change, which only happens in the air. `[ROM]`
+* ''Not by the direction held.'' See below — the //variant// is chosen from momentum. The held direction only has to contain the up bit, so 7, 8 and 9 all qualify. `[ROM]`
+* ''Buttons are irrelevant.'' No button is tested anywhere in the entry path. `[ROM]`
+
+---
+
+!! How the variant is chosen — momentum, not input
+
+The community wiki says //"Float (hover) — hold 7/8/9"//, which reads as though
+the held direction picks the variant. ''It does not.'' `0x02746E` picks it from
+the sign of `X_VELOCITY` against `FACING`: `[ROM]`
+
+```
+02746E  tst.w   $40(A6)          ; X_VELOCITY -- the HIGH word only
+027472  beq.b   ->  D0 = 0       ; neutral
+027474  bmi.b   ...
+        X_VEL > 0 : FACING != 0 -> D0 = 1 (forward) ; FACING == 0 -> D0 = 2 (back)
+        X_VEL < 0 : FACING == 0 -> D0 = 1 (forward) ; FACING != 0 -> D0 = 2 (back)
+02748C  move.b  $027498(PC,D0.W),$26(A6)   ; arm the float timer
+027492  moveq   #$1C,D0                    ; float animation
+027494  bra.w   LoadNonAttackAnimation
+```
+
+Consequences worth stating plainly:
+
+* ''Holding 7 out of a forward jump still gives the FORWARD float.'' The input only supplies the up bit. `[ROM]`
+* ''`tst.w` reads the high word'', so a horizontal speed below one pixel per tick reads as //zero// and yields the neutral float. `[ROM]`
+* `FACING` (+0x00B) is 1 facing right, 0 facing left (`memory-map.lua`), which is the same condition `Jump_StartUp` uses to negate the kinematics table's X fields — so the two agree by construction. `[ROM]`
+
+!!! Durations `[ROM]` — table at `0x027498`
+
+|variant | ticks| net vertical change over the float|h
+|0 neutral | 24| ''+2.25 px''|
+|1 forward | 32| ''0.00 px''|
+|2 back | 16| ''+4.00 px''|
+
+The forward float being much the longest matches the wiki independently:
+
+> Both the neutral and backward float are rather short but her forward float
+> allows her to cover about half screen distance.
+> — vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Q-Bee.md:87
+
+That is an independent source agreeing on the ''order'' as well as the
+existence, which is what makes the three-byte read a decode rather than a guess.
+
+---
+
+!! What the state actually does — gravity is suspended, not counteracted
+
+`0x022DDA`, once per tick: `[ROM]`
+
+```
+022DDA  subq.b  #1,$26(A6)       ; float countdown
+022DDE  beq.b   exit
+        ... Walking_HumanRoutine (up still held?) / attack / block ladders ...
+022E18  move.l  $40(A6),D0
+022E1C  add.l   D0,$10(A6)       ; X_POS += X_VELOCITY   -- drift continues
+022E20  move.b  $26(A6),D0
+022E24  andi.w  #$1F,D0
+022E28  lsl.w   #2,D0
+022E2A  move.l  $022E42(PC,D0.W),D1
+022E2E  add.l   D1,$14(A6)       ; Y_POS += bob
+022E32  bra.w   InMatchRoutine
+```
+
+''There is no call to `Physics_IntegrateAndGroundTest` (`0x0273E2`).'' The
+ordinary airborne handler calls it every tick; this one never does. So during a
+float:
+
+* `Y_VELOCITY` and `Y_ACCELERATION` are ''frozen'' — gravity is not applied at all, rather than being cancelled by an equal upward force. On exit she resumes falling from exactly the velocity she had at the apex. `[ROM]`
+* `X_POS` still accumulates `X_VELOCITY`, and `X_VELOCITY` itself is //not// integrated either, so ''air drag stops too'' and the horizontal drift is constant for the whole float. `[ROM]`
+* ''The floor is never tested.'' A float cannot land. `[ROM]`
+
+!!! The bob is decoration, but it does not cancel `[ROM]`
+
+`0x022E42` is 32 signed 16.16 longwords indexed by `timer & 0x1F` — a symmetric
+triangle, `0 → +0.5 px → 0 → −0.5 px → 0`, summing to ''exactly zero'' over its
+full 32-tick period. It ends precisely where `case_9` (`0x022EC2`) begins, which
+fixes its length.
+
+The counterintuitive part: the handler decrements the timer //first// and exits
+the tick it reaches zero, so a float of N ticks uses indices N−1 down to 1.
+''Only the 32-tick forward float runs the whole period'', so only it nets zero.
+The shorter floats stop partway up the rising half and keep the difference —
+which is why the //shorter// float gains more height (back: 16 ticks, +4.00 px).
+
+---
+
+!! What ends it
+
+Two conditions, either of which exits to `0x022E36`. `[ROM]`
+
+# ''The countdown.'' `+0x026` reaches zero after 24 / 32 / 16 ticks.
+# ''Releasing up.'' `Walking_HumanRoutine` (`0x0272D2`) is called each tick and the handler `beq`s straight to the exit on it. Despite the name it tests `btst #3,$123(A6)` — the same up bit as the entry — after first bailing if `DISARMAMENT`, `TIME_OVER_WIN`/`LOSE` or `are_jump_crouch_disabled` is set.
+
+Exit restores `LANDED_STATE` = 2 (ordinary airborne) and loads animation 0x1D.
+There is ''no'' height or velocity limit, and no floor test.
+
+''Float can fire at most once per uninterrupted jump arc'' `[ROM]`, because
+after the exit `Y_VELOCITY` continues integrating downward and the "was rising
+last tick" half of the predicate can never be true again. `[OPEN]` anything that
+rewrites `Y_VELOCITY` to a non-negative value mid-air — an air block, which the
+wiki says "cuts your jump arc", or an air attack — would re-arm the window. The
+wiki's note that //"(Q-Bee) Float is possible, but behaves strangely"// after an
+air block (`Vampire_Savior_Controls.md:336`) is consistent with exactly that,
+and it is the most promising lead here.
+
+---
+
+!! What the training stack currently gets wrong for her
+
+`[ROM]`-derived predictions about existing code. ''None of these were reproduced
+live'' — they are what the decode implies, listed so they can be checked.
+
+# ''Anything testing `LANDED_STATE == 2` for "airborne" reports false while she floats.'' Float is a //different value// of the same byte, so a jump that contains a float looks like it ended and restarted. `AIR_STATE` (+0x038) is the safe byte — it stays 1 throughout. `reference/phobos/scripts/state/dummyState.lua`'s `is_jumping()` is named in `memory-map.lua` as a `LANDED_STATE` reader and is the first place to look.
+# ''`+0x026` now has three claimants'', and the third is hers. It is the knockdown down-timer, the TIMER-kind roll slide length, //and// the float countdown. Q-Bee is a TIMER-kind roll character, so ''both meanings are live for the same character'' — reading it by character alone is not enough, it must be qualified by `LANDED_STATE`. Added to `memory-map.lua` as `FLOAT_TIMER` with that warning; the existing `DOWN_TIMER` comment already documents the roll meaning.
+# ''Any frame-advantage figure spanning her apex is off by up to 32 ticks'', because a float suspends the arc without changing `AIR_STATE` or any velocity field. A model that predicts landing from Y position and velocity — which is what freezing gravity breaks — will predict it early.
+# ''`prejump.lua`'' — see the lead finding. The defect there is Anakaris's row, not hers.
+
+---
+
+!! What is still open
+
+* `[OPEN]` ''Nothing here is `[MEASURED]`.'' `verify_qbee_float.lua` exists, carries its exact command and pass condition, and passes `tools/probe_headers.py --check` — but was ''not run'' (the task forbade launching the emulator). Its numbers are predictions; the first run is evidence about this document.
+* `[OPEN]` ''The prejump arithmetic does not decompose.'' The cast's phase 0 waits for the prejump animation and Anakaris's does not, and the measured difference is exactly 1 tick (4 vs 3). That is //consistent// with the animation gate costing one tick, but the split is not bound to an observable boundary, so it is not claimed. (CLAUDE.md: "a matching total is not a confirmed decomposition".) What would settle it: the length of the prejump blocks `LoadNonAttackAnimation` resolves for indices 0x10/0x11/0x12.
+* `[OPEN]` ''What writes `+0x113`'', the flag gating Q-Bee's and Jedah's air dash. Not chased.
+* `[OPEN]` ''What `+0x3B4` means to the game.'' `memory-map.lua` calls it `INPUT_LOCK_2` because `controller.lua` writes it, but the game branches the whole airborne ladder on it, and the restricted branch is where the dead `0x02749C` path lives. Whether the game sets it itself was not established.
+* `[OPEN]` ''Re-arming after an air block.'' See "What ends it".
+* `[OPEN]` ''Anakaris's float is only partly decoded.'' His timer (+0x152 = 0x77 = 119) and action counter (+0x153, indexing a sub-machine at `0x026804`) are identified and named, but the two-tier behaviour the wiki describes was not traced. His diagonal jump is at `0x026A76`. This is a whole second mechanic and deserves its own pass.
+* `[OPEN]` ''Animation indices 0x1C / 0x1D'' are Q-Bee's float and float-exit blocks (`anim-index.lua`, "QB"). Zabel, Felicia, Bishamon and Jedah also have distinct non-placeholder blocks at those indices, reached by their own code — so the index is not "the float index" globally.
+
+!! Which characters each claim was checked against
+
+Stated explicitly, because the standing lesson is that a rule measured on one
+character is that character's rule.
+
+|claim |checked against |h
+|Float entry, state, exit, durations, bob |''Q-Bee only'' — the routine tests `CHAR_ID == 0x0C` and returns immediately otherwise |
+|Float is unreachable for everyone else |''whole cast, by construction'' — a bare equality against one id admits no one else |
+|prejump phase 0 is animation-gated |''all 14 non-Anakaris ids'', by construction — one shared routine, no per-character branch inside it |
+|prejump phase 0 is //not// reached by Anakaris |''Anakaris'', from the `CHAR_ID == 6` vector at `0x022A0E` |
+|air-dash masks |''all 32 roster slots'', read from the masks themselves |
+|jump kinematics (apex ticks) |''Q-Bee's three rows''; the table itself was previously verified live on ''Demitri'' (`reference/phobos/docs/character-move-data.md`) |

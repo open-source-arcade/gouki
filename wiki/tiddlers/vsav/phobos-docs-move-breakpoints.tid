@@ -1,0 +1,242 @@
+title: phobos: Move breakpoints: when a special or a normal actually initiates
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260806232219000
+modified: 20260806232219000
+
+> ''Copied 2026-09-18 from phobos docs/move-breakpoints.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+What to hook if you want to know //the moment a move starts//, per character —
+and why the obviously-named addresses are the wrong ones.
+
+Sources: `reference/phobos/tools/attempt_tables_from_rom.py`, `reference/phobos/tools/input_checks_from_rom.py`,
+`reference/phobos/scripts/state/breakpoint-catalog.lua`, `reference/phobos/scripts/state/input-checks.lua`,
+`reference/phobos/scripts/probes/moves/verify_move_breakpoints.lua`.
+
+''To look one up rather than derive it'', use `reference/phobos/scripts/state/move-index.lua` —
+the join of this catalogue with the motion decode, the move lists and the
+animation names, keyed `character -> move`. `MoveIndex.trigger(char, move)`
+returns the handler address //and// its confidence, and refuses an unverified one
+unless the caller opts in. → `reference/phobos/docs/move-index.md`
+
+---
+
+!! 1. The `_Attempt` addresses are a poll, not an event `[ROM]`
+
+`reference/phobos/scripts/state/breakpoint-catalog.lua` carries 155 entries named
+`<XX>_<Move>_Attempt`, one per special per character. The name reads like an
+event. It is not one.
+
+Each is a single entry in that character's ''special-attempt block'', reached
+from `Special_Attempt_Handlers` (`0x0BD57A`, indexed by `CHAR_ID*4`). The block
+is straight-line code, and the canonical entry is three instructions and
+fourteen bytes:
+
+```
+0x03981A   lea.l   0x308(a6), a4        ; this move's motion-tracker slot
+           jsr     INPUT_236+P_Check    ; did that motion just complete?
+           bne.w   0x039920             ; matched -> MO_SPCL_SoulFist
+```
+
+The block is walked top to bottom on ''every actionable tick'', so the
+recogniser entries execute constantly whether or not any move comes out.
+
+`[MEASURED]` scripts/probes/engine/bp_isolate.log: `MO_SoulFist_Attempt`
+fires ''2.55 times per frame while idle and 2.56 while driving qcf+P''. That is
+not a broken input and not a defect — it is what a poll looks like.
+`reference/phobos/scripts/state/input-checks.lua`'s header states the same thing from the ROM
+side: //"hooking one does not tell you what matched"//.
+
+''So an `_Attempt` breakpoint can never be flipped to `verified` by "do the move
+and watch it fire".'' It fires either way. The only claim it supports is a
+liveness one: //the character is actionable and the block is being walked.//
+The probe uses it for exactly that, and for nothing else.
+
+!! 2. The initiation event is the branch target — the handler `[ROM]`
+
+The `bne.w` destination is the move's handler, and it is reached ''only'' when
+the motion matched. Those are catalogued as `kind = "handler"`, and
+`reference/phobos/scripts/state/input-checks.lua`'s `MOVE_MOTION[char_id][move_id].handler`
+carries the address per character per move id.
+
+|character |motion |recogniser (`_Attempt`) |handler — hook THIS |h
+|Morrigan |236+P |`0x03981A` |`0x039920` `MO_SPCL_SoulFist` |
+|Morrigan |623+P |`0x03980C` |`0x0398EE` `MO_SPCL_ShadowBlade` |
+|Demitri |236+P |`0x02FF7C` |`0x030026` `DE_SPCL_ChaosFlare` |
+|Demitri |623+P |`0x02FF6E` |`0x02FFE2` `DE_SPCL_DemonCradle` |
+
+Regenerate the full mapping for any character with:
+
+```bash
+python3 tools/attempt_tables_from_rom.py --char MO
+```
+
+''Two witnesses are available, and using both is the point.'' The hook is one.
+The other is `+0x106` (`INCOMING_MOVE_VALUE`), which the game writes itself and
+which `MOVE_MOTION` keys its rows on — so "the Soul Fist handler ran" and "the
+game says the move that started was Soul Fist" are independent statements.
+
+!! 3. Normals do not go through any of this `[ROM]`
+
+Normals never enter the attempt block. The shared entry point is
+''`LoadAttackAnimation` (`0x027EB8`)'', reached by fall-through from
+`LoadCancelableAttackAnimation` (`0x027E86`) for the cancelable ones — taking
+the earlier entry point is //what makes// a normal cancelable, since it loads
+`CANCEL_TIMER (+0x167)` and `EX_CANCEL_TIMER (+0x168)` first.
+
+`LoadAttackAnimation` is not character-scoped, carries no `<XX>_` prefix, and so
+never appears in the generated catalogue at all. Hook it by address —
+`reference/phobos/scripts/core/breakpoints.lua`'s `on()` accepts a number for this reason.
+
+!! 4. Verifying an entry, and where the result lives
+
+`reference/phobos/scripts/state/breakpoint-catalog.lua` is ''generated''. A `verified = true`
+typed into it survives until the next `reference/phobos/tools/gen_breakpoints.py` and then
+disappears with no error. Results therefore live in ''`breakpoint-verified.json`''
+at the repo root, which the generator merges by address — the same shape as
+`annotations-overlay.json`, and carrying the same hazard: several agents write
+to it and a wholesale write silently drops entries. Merge additively;
+`reference/phobos/tools/bp_verify_ingest.py` does that from a probe log.
+
+```bash
+# 1. run the rig  (VSAV_BP_HOOKS=min is required today -- see §7)
+VSAV_BP_CHAR=morrigan VSAV_BP_HOOKS=min lemalta test --alongside \
+  --lua scripts/probes/moves/verify_move_breakpoints.lua \
+  --log verify_move_breakpoints-morrigan.log \
+  --marker MOVE_BP_DONE --timeout 300
+
+# 2. merge its BPVERIFY lines (dry run first; --apply to write)
+python3 tools/bp_verify_ingest.py \
+  scripts/probes/moves/verify_move_breakpoints-morrigan.log --apply
+
+# 3. regenerate, and see the coverage line
+python3 tools/gen_breakpoints.py
+```
+
+''Both halves are required for a `verified`.'' The address must fire in the leg
+that drives its own motion //and// fire in no other leg, including a 90-tick idle
+control. An address that fires on everything is as wrong as one that never
+fires, and only the negative control tells them apart. The vocabulary the
+overlay and the probe share:
+
+|result |meaning |h
+|`verified` |fired for its own move, and only for its own move |
+|`disproved` |fired while the move was ''not'' performed — not an initiation breakpoint whatever its label says |
+|`ambiguous` |fired in a leg that is not its own |
+|`unreached` |armed, but no leg drove its motion — a denominator, ''not'' a pass |
+|`unarmed` |not watched at all this run |
+
+!!! Coverage today — 4 of 585 `[MEASURED 2026-08-06]`
+
+Both runs `SUMMARY: 12 passed, 0 failed`; Morrigan identical on three
+consecutive runs.
+
+|address |name |idle |236+P |623+P |result |h
+|`0x039920` |`MO_SPCL_SoulFist` |0 |3 |0 |verified |
+|`0x0398EE` |`MO_SPCL_ShadowBlade` |0 |0 |2 |verified |
+|`0x039944` |`MO_SoulFist_Air` |0 |3 |0 |''ambiguous'' (§5) |
+|`0x030026` |`DE_SPCL_ChaosFlare` |0 |3 |0 |verified |
+|`0x02FFE2` |`DE_SPCL_DemonCradle` |0 |0 |3 |verified |
+
+''4/585 overall, 4/388 handlers, 2 of 9 (MO) and 2 of 8 (DE) per character.''
+Six handlers per character are `unarmed` — no leg drives their motion. The two
+legs are all there is today; adding motions (214+P, 360+P, 263+PP …) is the way
+up, and each is a new `Harness.*_program`.
+
+''The remaining 155 `attempt` entries are unverifiable by construction'' (§1),
+so the realistic ceiling for this method is the 388 handlers, not 585.
+
+!! 5. The hook may not be its own witness `[MEASURED 2026-08-06]`
+
+The first completing run scored on "fired in the leg driving its own motion, and
+in no other leg". That rule called ''three'' Morrigan handlers verified, and one
+of them was wrong.
+
+```
+# leg 236+P  120 ticks: +0x106 started 0x00, changed to [0x04(236+P)] | specials=2 (68 frames)  meter=0..33
+# BPVERIFY verified   0x039920 MO_SPCL_SoulFist    motion=236+P  ids=04  idle=0 236+P=3 623+P=0 normal=0
+# BPVERIFY verified   0x039944 MO_SoulFist_Air     motion=236+P  ids=06  idle=0 236+P=3 623+P=0 normal=0
+```
+
+The probe ''never jumps'', so no air Soul Fist happened — yet the air handler
+fired three times, exactly as often as the ground one, 0x24 bytes away. That is
+the fall-through signature: the ground handler's body runs on into the next
+address. Two adjacent handlers with identical counts cannot be told apart by
+hook counts alone.
+
+The game's own witness //can// tell them apart: `+0x106` became `0x04`
+(→ `0x039920`) and never `0x06` (→ `0x039944`). So `verified` now requires a
+third condition — ''the game must have published a move id that resolves to this
+handler through `MOVE_MOTION`''. Under that rule `MO_SoulFist_Air` is
+`ambiguous`, which is the honest answer: it fires, but nothing in this run shows
+it firing //because an air Soul Fist started//.
+
+''Generalise from this rather than from the specific pair.'' Handler bodies are
+contiguous in ROM for every character, so any handler immediately following one
+you drive is a fall-through candidate.
+
+!!! Sample `+0x106` on the rising edge, never as a //change// `[MEASURED 2026-08-06]`
+
+The same witness has a second trap. Watching `+0x106` for a ''change'' reported
+Demitri's 236+P leg as `changed to []` — nothing — while the move watch on that
+same leg said `specials=2 (71 frames) meter=0..33`. A special plainly came out
+and the witness saw none, so `DE_SPCL_ChaosFlare` was scored `ambiguous` on an
+artefact.
+
+''Chaos Flare's move id //is// `0x00`, and `+0x106` was already `0x00`.'' The byte
+keeps whatever the last move wrote, so "did it change" is unanswerable for any
+move whose id equals the resting value — and `0x00` is the first id in most
+characters' tables, so this hits a headline move on most of the cast.
+
+Sample it on the `ACTION_SUB_STATE == 0x0E` ''rising edge'' instead: that asks
+the question actually meant — //what id was published at the moment a special
+started// — and cannot pick an id up off an idle tick.
+
+!! 6. Two things that cost runs, recorded so they do not again
+
+''A probe that resolves its own joypad names will press nothing.''
+`[MEASURED 2026-08-06]` `bp_prove_move.lua`'s committed negative
+(`INPUT NOT CONFIRMED`, `special_entries=0` in both phases) was a fact about
+that probe, not about the qcf motion. It matched key names with
+`n:find("p1")` — lowercase — and had no fallback; FBNeo names them
+`"P1 Weak Punch"`, so every role went unresolved and `joypad.set({})` ran for
+900 frames. Three pieces of evidence, none needing a new run:
+
+* `bp_isolate.log` carries the same lowercase test //plus// a fallback, and logs what the fallback found: `# resolved input keys: P1 Down / P1 Right / P1 Weak Punch`.
+* `bp_variant.log` drives the ''same'' motion at the ''same'' timing via `Dev.PROGRAMS.qcf_punch` and keys from `Dev.begin`, and reports `# idle phase: specials=0` against `# input phase: specials=9 (474 frames) meter=0..135`.
+* `bp_prove_move.lua` had no harness at all — no savestate, no character precondition — so even the character was unknown.
+
+Consequence: ''the qcf program is not broken'', and `bp_isolate.lua`'s phase 2
+was not pressing nothing, so it is not void for the reason recorded against it.
+Always take keys from `Dev.begin` with `require.inputs = true`, which stops the
+run rather than producing this answer.
+
+''`emu.frameadvance()` loops stall.'' `[MEASURED 2026-08-06]` Two versions of
+the rig drove their legs with `for _ = 1, n do Dev.drive(d); emu.frameadvance() end`
+and both hung before completing a single tick; lemalta timed out at 240s and the
+evidence bundle (`fbneo-rr/logs/evidence/20260806-190945-timeout`) shows the game
+still alive with five windows, so it is a stall inside the advance, not a crash.
+fbneo-rr/TODO.md already carries this against `verify_margin_geometry`.
+
+''The hook-count theory was wrong and is recorded because it was nearly
+published.'' The first stall came with 11 armed hooks, which looked like a
+measured ceiling on `memory.registerexec`. Re-running with 5 stalled at exactly
+the same point — zero ticks — so the hook count is not the variable. Drive from
+an `emu.registerafter` callback instead, which is what `bp_variant.lua` (900+
+frames per phase, nine specials landed) has always done.
+
+!! 7. `[OPEN]` The default hook set stalls, so NORMALS are unmeasured
+
+Every completing run so far used ''`VSAV_BP_HOOKS=min`'' (3 armed: the handlers
+under test). The default `std` set (5 armed — adding `LoadAttackAnimation` and
+the liveness recogniser) reached `# armed: 5 address(es)` and then completed
+''zero ticks'', twice, under both frame pumps.
+
+So ''§3 is `[ROM]`-derived and has never been confirmed live''. Do not read a
+`min` run as covering normals — the probe skips that check rather than failing
+it, precisely so an unarmed address cannot masquerade as a measured one.
+
+Next step is a two-way bisect: arm `LoadAttackAnimation` alone, then the
+recogniser alone. `LoadAttackAnimation` is also the only address armed //by
+number// through `Breakpoints.on(<address>)`, so that code path is a suspect as
+well as the address itself.

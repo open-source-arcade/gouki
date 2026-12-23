@@ -1,0 +1,86 @@
+# games/vsav2/game.toml
+# Vampire Savior 2: The Lord of Vampire (CPS2, Japan 970913). Fields present
+# are MEASURED on 2026-09-19; absent means unmeasured, never zero. Onboarded
+# because it carries the cast VSAV 1 cut -- Huitzil (PalMod's "Phobos
+# (Unplayable)" in VSAV 1), Donovan, Pyron -- on what looks like the same
+# engine relaid: see the wiki tiddler "VSAV2 vs VSAV -- Same Kernel, Relaid
+# Image". THE CONTROL FOR THIS GAME IS VSAV.
+[game]
+id    = "vsav2"
+title = "Vampire Savior 2: The Lord of Vampire"
+
+[rom]
+set          = "vsav2"      # keys into mbdcps2 roms.json; ~/ROMs/vsav2.zip
+zip          = "vsav2.zip"
+program_size = 0x400000
+
+[encryption]                # [MEASURED] 2026-09-19: `mbdcps2 -d -z ~/ROMs/vsav2.zip -n vsav2`
+lower = 0x000000            #   "Lower limit = 0x000000 / Upper limit = 0x100000"
+upper = 0x100000
+
+[parts]                     # roms.json operations, as mbdcps2 printed them
+vs2j_03 = 0x000000
+vs2j_04 = 0x080000
+vs2j_05 = 0x100000
+vs2j_06 = 0x180000
+vs2j_07 = 0x200000
+vs2j_08 = 0x280000
+vs2j_09 = 0x300000
+vs2j_10 = 0x380000
+
+[sprite_list]               # vsav's layout (cps2/sprites.py), MEASURED on vsav2: see below
+last_index         = 0x05   # u8: index of the last piece
+tile_total         = 0x02   # u16: total 16x16 tiles over all pieces (checksum)
+arrangement        = 0x06   # u32: pointer to per-piece (s16 x, s16 y)
+pieces             = 0x0A   # first piece descriptor: tile word, size byte, ctrl byte (flips + palette line)
+piece_stride       = 4
+arrangement_stride = 4
+# [MEASURED 2026-10-05] over the header-0x0000/0x0002 blocks the three vsavjx ports' animations reach
+# (`python3 hacks/vsavjx/tools/port_anim_export.py --write`, 3,921 blocks): every one of the 3,831 header-0x0002
+# lists adds up to its +0x02 tile total with u8(+0x05) + 1 pieces, none with u8(+0x05) as the count; of the 90
+# header-0x0000 blocks 13 add up (vsav's own: 6 of 11). Same layout as vsav, as the shared kernel predicts.
+
+# NO [player], [char_id], [anim], [ghidra]: unmeasured. The kernel
+# finding below predicts 0xFF8000/0xFF8400/0xFF8800 transfer; a prediction.
+
+[gfx]
+zip = "vsav2.zip"
+set = "vsav2"
+
+[character_tables]        # one long per char id, except pages (one word). hacks/vsavjx/ports/_engine-vsavj.json "tables"
+main       = 0x0D7018   # animation tables: s16 offsets from the table's own start
+attacks    = 0x0D7098   # 0..29 are the normals, in one order on all 15 characters [MEASURED games/vsav/frame-data-measured.json]
+hurt       = 0x0D7118
+throw      = 0x0D7198
+projectile = 0x0D7218
+pages      = 0x027530   # graphics page: (word & 0x6000) << 3; read PC-relative, so from the code view
+palettes   = 0x396B94   # colour sets of 0x80 bytes, in button order; the tile index counts from 2 bytes before
+
+[move_box]                # vsav's layout at this game's addresses: the four directories from the port config above,
+                          # the damage table where vsav's 1,024 bytes occur once in this ROM. The boxes sit on the
+                          # sprites of Donovan, Huitzil and Pyron (tools/viewer_build.py --check). Not checked live.
+player_dir         = 0x0D7B18
+player_schemes     = 0x0D7B98
+projectile_dir     = 0x0D7C18
+projectile_schemes = 0x0D7C98
+dir_hurt           = [0, 2, 4]
+dir_push           = 6
+dir_attack         = 8
+rec_hurt_set       = 0x08
+rec_attack_id      = 0x0A
+scheme_stride      = 4
+hurt_stride        = 8
+attack_stride      = 32
+damage_table       = 0x0D22BE
+damage_row         = 32
+damage_level_mask  = 0x1F
+
+[control]                   # [MEASURED] 2026-09-19 `python3 tools/control.py --game vsav2`
+code_data_diff_below = 1044319
+code_data_diff_above = 2
+abs_branch_below     = 12314   # VSAV 11,075; MvC 17,317
+abs_branch_above     = 7       # VSAV 11; MvC 3
+
+[wiki]
+tag   = "VSAV2"
+index = "Gouki"

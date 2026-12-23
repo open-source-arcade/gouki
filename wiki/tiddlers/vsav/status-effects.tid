@@ -1,0 +1,22 @@
+title: Status Effects
+tags: VSAVwiki Format format source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The transformation &amp; effect palettes</em></p>
+<p class="lead">Beyond button colors, every playable character carries effect palettes and a full <code>_STATUS</code> array. The generic label vector is <code>DEF_LABEL_STATUS_EFFECTS</code>:</p>
+    <p><span class="pill r">Burn 1</span><span class="pill r">Burn 2</span><span class="pill">Shock 1</span><span class="pill">Shock 2</span><span class="pill o">Dark 1</span><span class="pill o">Dark 2</span><span class="pill g">Kinetic 1</span><span class="pill g">Kinetic 2</span></p>
+    <h2>Per-character effect rows</h2>
+    <p>Inside each button collection: <code>Poisoned</code>, <code>Zapped</code>, <code>Burned</code>, <code>Pharaoh's Curse</code>, and the transformation <code>Midnight Bliss</code> (which points at the shared [[CPS2 Sprite Index Table|VSAV1_MidnightBliss]] sprite).</p>
+    <h2>The _STATUS array — a fixed 16-row pattern</h2>
+    <p>Every character's <code>_STATUS</code> array repeats the same shape:</p>
+    <pre><code>ES 1..4        <span class="cm">&#47;&#47; energy/super states</span>
+EX 1..8
+Prova di Servo <span class="cm">&#47;&#47; Jedah's servant transform</span>
+Finale Rosso
+Stone          <span class="cm">&#47;&#47; petrified</span>
+Q-Bee's QJ Honey</code></pre>
+    <p>All status rows use the [[The -0xf6 offset convention|−0xf6 offset form]]. Examples: [[Bulleta]], [[Morrigan]], [[Jedah]].</p>

@@ -1,0 +1,41 @@
+title: SFA3 Open Roster Slots, Rendered Inline
+tags: SFA3 finding OBSERVED OPEN roster palette
+
+Rebuild: `python3 tools/wiki_data.py --game sfa3 && python3 tools/wiki_build.py --game sfa3`
+
+! What this tiddler is
+
+The five animation-table slots nobody has identified, rendered //here//, with the palette each is predicted to use. Before the sprite widget existed a tiddler could describe a sprite or link to a page holding one; it could not contain one. So the argument and its evidence lived in different files, and the evidence was the part nobody opened.
+
+Every sprite below is drawn from the same data this tiddler cites — the atlas, the animation tables and the palette blocks in `wiki/generated/sfa3/`. Nothing here is a screenshot.
+
+! The prediction under test
+
+Pairing the palette-block ordering with the animation-table ordering leaves every disagreement explained by a character holding //more than one// animation slot. Across the 18 human-confirmed anchors the offset is monotonic, and the model reproduces two answers it was never given — the second sprite sets at slots 5 and 8, which the user had independently reported as "4 and 5 are both Chun-Li" and "8 is Sodom in X-ism only". See ''SFA3 Palette Blocks Located Against An External Colour Reference''.
+
+|!slot |!predicted |!palette block |!sprite |
+|12 |M. Bison |10 — `0x32E652` |<$goukisprite table="12" entry="0" frame="0" palette="M. Bison - X-Ism Punch" scale="2"/> |
+|13 |M. Bison, 2nd set |10 — `0x32E652` |<$goukisprite table="13" entry="0" frame="0" palette="M. Bison - X-Ism Punch" scale="2"/> |
+|14 |M. Bison, 3rd set |10 — `0x32E652` |<$goukisprite table="14" entry="0" frame="0" palette="M. Bison - X-Ism Punch" scale="2"/> |
+|19 |Rolento, 2nd set |14 — `0x32F552` |<$goukisprite table="19" entry="0" frame="0" palette="Rolento F. Schugerg - X-Ism Punch" scale="2"/> |
+|26 |Blanka |21 — `0x330F92` |<$goukisprite table="26" entry="0" frame="0" palette="Blanka - X-Ism Punch" scale="2"/> |
+
+''Slot 13 is the strong one.'' Rendered with palette block 10 it gives M. Bison charging Psycho Power — purple cape, gold shoulder rings, gold-trimmed boots, blue energy at the hands. Colours that coherent from a palette chosen by an independent argument are not a coincidence.
+
+<<spriterow table:"13" entry:"0" frames:"0 1 2 3 4 5" palette:"M. Bison - X-Ism Punch" scale:"2">>
+
+''Slot 26 is corroborated from the other side.'' The user reported seeing "Blanka's electricity at 0x300000" in this slot before any of this analysis existed.
+
+<<spriterow table:"26" entry:"0" frames:"0 1 2" palette:"Blanka - X-Ism Punch" scale:"2">>
+
+! A confirmed slot, for calibration
+
+Slot 0 is Ryu — identified by a human from a rendered sprite before any of this tooling existed, and the anchor everything else is measured against. If Ryu below does not look like Ryu in the right colours, distrust every other sprite on this page rather than the identification.
+
+<<ismrow table:"0" entry:"0" frame:"0" character:"Ryu" scale:"2">>
+
+! Status
+
+`[OPEN]`. These five are ''predictions awaiting a human verdict'', not identifications — the repo's central rule. `games/sfa3/sources/human-char-id.json` still records all five as unanswered, and the roster contact sheet renders them as "not yet identified" rather than showing a name.
+
+Answer them through ''SFA3 Default-Palette Human Identification Tasks'' and merge with `python3 tools/human_tasks.py --merge <file>`; the names here and on the contact sheet will follow automatically, because both read that one file.

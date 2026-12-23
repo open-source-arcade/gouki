@@ -1,0 +1,63 @@
+title: Porting a Character — The Recipe After Huitzil
+tags: VSAV2 VSAV CPS2 spec method roster
+type: text/vnd.tiddlywiki
+created: 20260920130000000
+modified: 20261005200000000
+
+''One config per port, four tools, one oracle.'' Everything Huitzil taught
+is now a rule in a tool or a field in `hacks/vsavjx/ports/huitzil.json`;
+the next character (Pyron `0x11`, Donovan `0x13` from vsav2, or Anita from
+vsav1's own leftovers) is a new config, not a new investigation. The engine
+facts of the game pair live in `hacks/vsavjx/ports/_engine-vsavj.json` and
+are character-independent.
+
+<<callout correction "2026-10-05: SUPERSEDED. This recipe predates the CSS cell, the mini-face, the 13 per-opponent tables, composition of several ports, the stride fix, and the finding that the hooks are not invisible to stock play. The current end-to-end procedure is [[Adding a Character to vsavjx — The Procedure]]. Paths: configs are hacks/vsavjx/ports/<name>.json, and generated JSON is in hacks/vsavjx/data/ (commit 2e837c3), not games/<donor>/. The step-5 description of anim-relocs.py is incomplete: the stride is chosen by a score, and a loop counts only if it targets a record in the same row (the 2026-10-05 fix).">>
+
+!! 1. The config (`games/<donor>/ports/<name>.json`)
+
+|!field |!what |!how it is found |h
+|`donor_char_id`, `target_slot` |donor CHAR_ID, target slot |the player-name tables (`0x0111F8` / `0x00F87C`); the slot is whoever you replace |
+|`family`, `bank_table`, `palette_table`, `box_rows` |the per-character tables of both games |the loader idiom `e548 207c <addr> 2070 0000` (`probes/static/per-character-table-family.py`); `SetPlayerGraphicsBank`; the palette table found by an `on_watch` read |
+|`blocks`, `claimed_types`, `anim_roots` |the donor code ranges, object types and animation rows that are the character's |''derived'' by `hacks/vsavjx/tools/port-closure.py --port P --write` from the CHAR_ID alone — see [[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]]. It also reports `mirror_if_owner` candidates (shared types whose handler the donor changed); that field stays a decision |
+|`fixed_stride_rows` |the player rows |tables 0-4 (24-byte steppers); the rest is detected |
+|`char_tables`, `hud_tables` |the name/face tables by CHAR_ID (CSS name blocks; the HUD face icon and name plate) |[[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]]; the portrait needs nothing (it is main[0]); the bank bits come from two hooks the builder installs (`hooks` entries after the four name loaders; the HUD converter hook is synthesized from the tile words) |
+|`engine_arms` |engine code of the donor's own, reached by a CHAR_ID test in the engine (his jump state = the hover) |every `cmpi.b #id,(0x382,aN)` in the donor engine is a candidate; [[The Hover Is an Engine Arm, and the Jump Was Two Pixels High — CHAR_ID Tables Outside the Family]] |
+|`char_structs` |raw per-CHAR_ID records (physics, speeds, status palettes) |`tools/char-id-tables.py --port P --write` (pairs the two games' lookups by scaling code) |
+|`recogniser_new` |input-pattern stubs the target lacks |`hacks/vsavjx/tools/thunk-map.py` reports them as `recogniser-NEW`; pick an unused neighbour stub |
+|`hand` |resolutions the four passes cannot make |each with the evidence that settled it |
+
+!! 2. The tools, in order
+
+# `tools/char-id-tables.py --port P --write` — every CHAR_ID-indexed table in both games, paired; the raw ones become `char_structs`.
+# `hacks/vsavjx/tools/port-closure.py --port P --write` — `blocks`, `claimed_types`, `anim_roots` from the donor image (the contiguous code block bounded by the next character's row, the pool handlers of every type his code stamps, the leaf helpers the thunk-map resolver cannot place, the immediates in all of them).
+# `hacks/vsavjx/tools/thunk-map.py --port P --block LO-HI --json > games/<donor>/thunk-map-<name>-LO-HI.json` per block. Unresolved targets are either a `hand` entry (delta family, entry point, leaf) or a missing block.
+# `hacks/vsavjx/tools/gen-thunk-patch.py --port P` — every rewrite in the mirror, with explicit rules (voice stubs → mirror copy; family tables → the target's; data immediates, bank immediates, draw layers). It refuses on an unresolved call.
+# `hacks/vsavjx/tools/anim-relocs.py --port P` — every pointer inside the animation data, stride detected per animation on the effect rows, compound blocks walked, and the slots a handler reaches by INDEXING past an end-flagged record filled in at the row's stride (the type-0x02 effect does `entry + subtype*8`).
+# `hacks/vsavjx/tools/build-port.py --port P --out ~/ROMs/<set>.zip` — derives the rows (data → mirror; mapped block → mirror; shared engine routine → the target's twin by signature; per-character data below `0x100000` → mirror, with a warning if it looks shared), patches the bank word and the dispatcher/draw detours in the decrypted target image and re-encrypts, applies thunks and relocations to the mirror and re-encrypts that.
+
+!! 3. The oracle
+
+`probes/nbneo/vsav2-boot.lua` (donor, the same CHAR_ID poke) against
+`probes/nbneo/huitzil-select-slot.lua` (target). `probes/nbneo/huitzil-smoke.lua`
+runs the same special sequence and soak on either side (`FIXTURE=`, `OBJMAIN=`
+for the donor's player-object main, `SOAK=`) and prints, per move, the object
+census over three pools and the SET OF P1 ANIMATION POINTERS (mirror addresses
+folded back), which is the comparison that survives the two engines numbering
+their ambient effect types differently: `[MEASURED 2026-09-20]` all six moves
+play the same animation sets on vsav2 and vsavjx. It also detects a stall
+(the CPU in one small loop of the mirror or the draw code for three frames
+while the object main is idle) and dumps the object it was drawing. Diff, in
+this order: that animation set, the object-type census over the seven pools
+(`probes/static/object-pools.py` gives the pools), the per-frame
+victim/attacker trace, screenshots at fixed frames. A type that exists on the donor and not on the port is an unclaimed
+type; an object whose sprites carry the wrong bank is a fixed-page or
+data-bank block; a reset is decoded from `0xFF0000`/`0xFF0054`.
+
+!! 4. What is still Huitzil-shaped
+
+* `mirror_if_owner` is still a decision: the closure reports the candidates
+  (`0x02`, `0x52`), the config keeps `0x02` (the glow, parked).
+* the smoke probe's move list is his.
+* The nbneo `vsavjx` driver appends ONE donor's GFX and mirrors ONE donor
+  program; a second donor (or a second character from the same donor) is
+  the same mirror with more slots claimed.

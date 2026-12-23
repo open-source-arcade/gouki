@@ -1,0 +1,22 @@
+title: Glossary
+tags: VSAVwiki Reference reference VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Terms in one place</em></p>
+<div class="kvcard"><dl>
+      <dt>CPS2</dt><dd>Capcom Play System 2 arcade board — the VSAV hardware</dd>
+      <dt>RGB444BE</dt><dd>12-bit color, 4 bits/channel, big-endian — [[Color System · RGB444BE]]</dd>
+      <dt>unit</dt><dd>top-level tree entry: a character, Stages, or Bonus</dd>
+      <dt>collection</dt><dd>a unit's per-button grouping of palette arrays</dd>
+      <dt>palette</dt><dd>one 16-color / 32-byte table — an [[sGame_PaletteDataset]] row</dd>
+      <dt>sub-index</dt><dd>which subsprite in a sprite collection a palette recolors</dd>
+      <dt>EX</dt><dd>alternate stage lighting; also EX super states in [[Status Effects]]</dd>
+      <dt>Midnight Bliss</dt><dd>Demitri's transform of the opponent — a per-character palette</dd>
+      <dt>−0xf6</dt><dd>the status-offset correction — [[The -0xf6 offset convention]]</dd>
+      <dt>pair pointer</dt><dd>links palettes edited together — [[Pair Pointers]]</dd>
+      <dt>shift</dt><dd>per-ROM offset delta — [[ROM Offset Rebasing]]</dd>
+    </dl></div>

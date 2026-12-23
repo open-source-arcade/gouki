@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gouki sprite and stage viewer</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Gouki viewer</div>
+  <nav id="games" class="tabs" aria-label="Game"></nav>
+  <a href="https://fractal.mom/gouki/wiki/">Wikis</a>
+  <button id="theme" class="btn">Theme</button>
+</header>
+<div id="fail" class="fail" hidden></div>
+<nav id="sections" class="tabs sections" aria-label="Section"></nav>
+<section id="roster" class="roster" aria-label="Entries"></section>
+<div class="main" id="scene" hidden>
+  <div class="head">
+    <div><h1 id="scenetitle"></h1><div id="scenesub" class="faint"></div></div>
+    <button id="scenecopy" class="btn">Copy link</button>
+  </div>
+  <div class="row controls" id="sceneviews">
+    <button class="btn" data-view="screen">As on screen</button>
+    <button class="btn" data-view="whole">Whole stage</button>
+    <label>Colours <select id="scenecolours"></select></label>
+    <label id="scenezoomlabel">Zoom <select id="scenezoom"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="3">3x</option></select></label>
+  </div>
+  <div class="scenebox" id="scenebox"><canvas id="scenecanvas" aria-label="Stage"></canvas></div>
+  <div class="cards">
+    <section class="card"><h2>Layers, front to back</h2><div id="scenelayers"></div></section>
+    <section class="card"><h2>About this stage</h2><ul id="scenenotes" class="plain"></ul></section>
+    <section class="card wide"><h2>How a stage is put together</h2>
+      <ol>
+        <li>A stage is three layers of tiles, 8, 16 and 32 pixels wide. Each tile picks one of its layer's 32 lines of 15 colours.</li>
+        <li>The screen shows a window of 384 by 224 pixels on each layer. The layers move at different speeds as the camera moves, which gives depth, so they line up exactly only at the captured camera.</li>
+        <li>The 16 pixel layer can also shift every screen row by its own amount, which makes the floor look tilted.</li>
+        <li>Moving objects, the fighters and the energy bars are sprites, so they are not here.</li>
+      </ol></section>
+  </div>
+</div>
+<div class="app" id="app">
+  <aside class="side">
+    <input id="search" type="search" placeholder="Search name, number or address" aria-label="Search animations">
+    <div class="row" id="filters">
+      <button class="btn" data-filter="all">All</button>
+      <button class="btn" data-filter="named">Named</button>
+      <button class="btn" data-filter="unnamed">Unnamed</button>
+      <button class="btn" data-filter="attack">Attacking</button>
+    </div>
+    <div id="count" class="faint"></div>
+    <div id="list" class="list" tabindex="-1"></div>
+  </aside>
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1 id="title"></h1>
+        <div id="sub" class="faint"></div>
+      </div>
+      <button id="copy" class="btn">Copy link</button>
+    </div>
+    <div id="charnote" class="note" hidden></div>
+    <div class="stage"><canvas id="stage" aria-label="Animation"></canvas><div id="stagenote" class="stagenote" hidden></div></div>
+    <div id="timeline" class="timeline" aria-label="Frames, width = time shown"></div>
+    <div class="row controls">
+      <button id="prev" class="btn" title="Left arrow">Prev frame</button>
+      <button id="play" class="btn" title="Space">Pause</button>
+      <button id="next" class="btn" title="Right arrow">Next frame</button>
+      <label>Speed <select id="speed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+      <label>Zoom <select id="zoom"><option value="0">Fit</option><option value="1">1x</option><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="6">6x</option></select></label>
+      <button id="loop" class="btn on">Repeat</button>
+      <button id="flip" class="btn" title="F">Flip</button>
+      <button id="grid" class="btn on" title="G">Grid</button>
+      <button id="outline" class="btn" title="P">Pieces</button>
+    </div>
+    <div class="row controls" id="boxes">
+      <span class="faint">Boxes</span>
+      <button class="btn on" data-role="hurt"><i class="dot hurt"></i>Hurt</button>
+      <button class="btn on" data-role="push"><i class="dot push"></i>Push</button>
+      <button class="btn on" data-role="attack"><i class="dot attack"></i>Attack</button>
+    </div>
+    <div class="row controls">
+      <label>Colours <select id="palette"></select></label>
+      <div id="swatches" class="swatches"></div>
+    </div>
+    <div class="cards">
+      <section class="card"><h2>Animation</h2><div id="about"></div></section>
+      <section class="card"><h2>Frame</h2><div id="frame"></div></section>
+      <section class="card wide"><h2>Pieces in this frame</h2>
+        <p class="faint">Drawn top to bottom, so a later piece covers an earlier one. Point at a row to find it on the sprite.</p>
+        <div class="scroll"><table id="pieces"></table></div></section>
+      <section class="card wide"><h2>How a sprite is put together</h2>
+        <ol>
+          <li>An animation is a run of frames. Each frame names a sprite list and says how many ticks to show it.</li>
+          <li>A sprite list is a set of pieces. A piece is a block of 16 by 16 pixel tiles, placed relative to the character's position, which is where the two dashed lines cross.</li>
+          <li>Each piece can be mirrored inside its own block, and picks one line of 15 colours out of the character's colour set.</li>
+          <li>Boxes belong to the frame, not to the art. Hurt boxes can be hit, the push box keeps characters apart, and the attack box hits.</li>
+        </ol>
+        <ul id="notes" class="faint"></ul></section>
+    </div>
+  </main>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>

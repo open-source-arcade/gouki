@@ -1,0 +1,33 @@
+title: Engine Hooks — the Round Counter, the Gate, and a CSS Entry for the Slot
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED roster method
+type: text/vnd.tiddlywiki
+created: 20260920170000000
+modified: 20260920170000000
+
+<<callout correction "2026-10-05: A HOOK IS NOT FREE FOR STOCK CHARACTERS. Every hook here sits on code every character runs (the round start, the gate, the select screen), so a stock character now executes a jsr into the mirror and a failed test before the original work: the same result, more 68000 cycles. VSAV's frame pacing makes those cycles visible: nbneo-rr's vsavjx_room gate (stock play must be hash-identical to vsavj) fails from frame 1 on every ported build, and the players run a tick apart by frame 13. The mechanism, the measurements and the per-site routes are in [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+''The three places a ported character's behaviour lives in the target's
+engine rather than in his own code, and the one mechanism for all of
+them.'' A hook = a few bytes of vsavj code replaced by `jsr HOOK.l` (plus
+nops if the displaced run is longer than six bytes), the displaced
+instructions re-emitted in the mirror followed by the addition, `rts`.
+The hook body lives over the donor's dead copy of the same routine when
+there is one, else in a scratch area of the donor image the mirror never
+executes (`_engine-vsavj.json` `scratch`, `0x020000..0x021000`, a bump
+allocator). Config: `hooks` in the port, `{SLOT}` substituted with the
+target slot. All `[ROM 2026-09-20]`, executed-and-verified where noted.
+
+|!hook |!vsavj site |!displaced |!addition |h
+|round counter |`0x027910` (round-start handler; vsav2 `0x026B56`) |`cmpi.b #6,(0x382,a6) ; bne ; addq.b #1,(0x1bc,a6)` |the same for the slot — what vsav2 added for Huitzil |
+|the gate |`0x02D384` (vsav2 `0x02CB62`) |`cmpi.b #6 … ; cmpi.b #3,(0x1bc,a6) ; bcc deny` |`cmpi.b #SLOT ; tst.b (0x1bc,a6) ; bne deny`. The hook ''denies'' by dropping its own return address and returning `d0 = 0` to the gate's caller, which is exactly what the displaced `bcc 2d3ee` (`moveq #0,d0 ; rts`) did |
+|CSS entry |`0x020B9C` (the Dark Gallon secret: Gallon highlighted + Start on confirm → `0x12`) |the six-byte `cmpi.b #2,(0x382,a6)` only — the `bne` after it stays and consumes the hook's flags |Bishamon (`0x08`) highlighted + Start held (`+0x394` bit 7) on confirm → the slot; then the original compare, so the Gallon path is unchanged |
+
+Round 1 leaves `+0x1BC` at 0 on the oracle too, so the first two hooks
+are installed but only exercised from round 2 / by the once-per-match
+resource; their bodies match vsav2's instruction for instruction. The CSS
+hook is `[MEASURED]`: `probes/nbneo/huitzil-css-select.lua` boots vsavjx
+with credits, BFS-discovers the cursor graph (`player+0x03` moves through
+the neighbour table `0x0211E4`, 8 bytes per character — from Demitri:
+right Victor, left Morrigan, down Anakaris, up Victor; Bishamon is two
+downs), holds Start on Bishamon and confirms: `CHAR_ID = 0x18`, the round
+starts on his animation and bank. No poke anywhere in the path.

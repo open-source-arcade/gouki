@@ -1,0 +1,532 @@
+title: SFA3 — Where Are the Special Moves
+tags: SFA3 finding ROM MEASURED OBSERVED OPEN correction animation-records char-id box-tables tooling
+type: text/vnd.tiddlywiki
+created: 20260808000000000
+modified: 20260808000000000
+
+A human looked at the 27 animation tables the sprite viewer decodes and said:
+''there are no special moves in here''. That observation is correct, and this
+tiddler locates the missing data.
+
+''The short answer.'' Every character has ''four'' animation tables, not one.
+`cps2/anim.py`'s `SLOT_TABLES` carries only the first of the four. The two
+tables that hold the attacking animations are reached through a per-CHAR_ID
+pointer table at `0x0DD412` (data view) that nothing in this repo had found,
+and one of those two — the largest and most attack-dense set in the game — is
+''invisible to `tools/anim_from_rom.py --scan` by construction'', so it was
+never even a discarded candidate. It was never a candidate at all.
+
+!! 1. The problem, measured
+
+`python3 tools/sprite_viewer.py` prints, before it reaches the (currently
+broken, unrelated) HTML stage:
+
+```
+  tables=27 anims=1944 frames=7143 pieces=74280 distinct_abs_tiles=40768 ctrl_nonzero=7899
+  frames_with_attack_id=242 frames_with_vuln_id=6686 anims_with_an_attack_frame=126/1944
+```
+
+`[MEASURED]` Per table, decoding every entry of every `SLOT_TABLES` address
+with `cps2.anim.decode_table` and counting frames whose `atk_id != 0`:
+
+|!slot |!name (human answers) |!table |!entries |!frames |!atk frames |!density |
+|0 |Ryu |0x146218 |75 |254 |1 |0.4% |
+|1 |Ken |0x152DD4 |73 |276 |14 |5.1% |
+|2 |Gouki (Akuma) |0x15C5FC |66 |239 |0 |0.0% |
+|3 |Charlie |0x167CE0 |66 |266 |0 |0.0% |
+|4 |Chun-Li |0x1713D8 |68 |252 |0 |0.0% |
+|5 |Chun-Li |0x176A36 |64 |240 |0 |0.0% |
+|6 |Adon |0x1856A6 |67 |270 |2 |0.7% |
+|7 |Sodom |0x18EFFC |65 |227 |0 |0.0% |
+|8 |Sodom |0x193060 |64 |228 |0 |0.0% |
+|9 |Guy |0x1A5F1C |71 |302 |0 |0.0% |
+|10 |Birdie |0x1AF816 |67 |257 |0 |0.0% |
+|11 |Rose |0x1BB422 |64 |362 |0 |0.0% |
+|12 |(unidentified) |0x1C0874 |129 |103 |87 |84.5% |
+|13 |(unidentified) |0x1CA20E |87 |334 |31 |9.3% |
+|14 |(unidentified) |0x1CF38A |74 |59 |52 |88.1% |
+|15 |Sagat |0x1DE8AE |68 |327 |5 |1.5% |
+|16 |Dan |0x1E94A2 |70 |294 |12 |4.1% |
+|17 |Sakura |0x1F1142 |74 |400 |0 |0.0% |
+|18 |Rolento |0x1FE392 |70 |340 |0 |0.0% |
+|19 |(unidentified) |0x2044B8 |70 |13 |13 |100.0% |
+|20 |Dhalsim |0x20D396 |68 |269 |0 |0.0% |
+|21 |Zangief |0x21BE14 |72 |377 |11 |2.9% |
+|22 |Gen |0x229478 |67 |251 |4 |1.6% |
+|23 |Balrog (Boxer) |0x23881C |65 |238 |0 |0.0% |
+|24 |Cammy |0x23FE30 |71 |268 |0 |0.0% |
+|25 |E. Honda |0x24BE3A |71 |246 |6 |2.4% |
+|26 |(unidentified) |0x254B6C |78 |451 |4 |0.9% |
+
+''Fourteen of the twenty-seven tables contain ZERO attacking frames.'' Ryu's
+75-entry table contains ''one''. Of the three tables with a high density
+(slots 12, 14, 19), none is a character table at all — see §6.
+
+The names are the committed `char-id` human answers, `attribution-external`.
+Note the duplicates: slot 4 and slot 5 are both answered "Chun-Li", slot 7 and
+slot 8 both "Sodom". §3 explains why — they are not two characters, they are
+two ISM variants of one.
+
+!! 2. The structure that was missing
+
+`[ROM]` There is a ''32-entry per-CHAR_ID table of pointers to per-character
+animation HEADER BLOCKS''. Each header block is 0x30 bytes: ''three rows of
+four longwords''. The row is chosen by the ISM/variant selector at
+`player+0x132`; each row's four longwords are four animation-table addresses.
+
+The table exists twice in the image, in the two views, because it is read
+through both addressing modes (`CLAUDE.md` rule 2):
+
+|!address |!view |!read by |
+|`0x0ACDE0` |code |PC-relative, two routines at `0x0ACD68` / `0x0ACD94` |
+|`0x0DD412` |data |absolute, address-register indirect, six-plus routines |
+
+`code[0x0ACDE0:+128]` and `data[0x0DD412:+128]` are byte-identical, and each
+byte string occurs exactly once in its own view. `0x0DD412` sits 0x400 past
+`boxes.table_c` (`0x0DD012` in `games/sfa3/game.toml`) — the same block of
+per-CHAR_ID pointer tables the hitbox work already landed in.
+
+Two further copies exist in the data view at `0x011776` and `0x014534`; they
+are identical to `0x0DD412` except at CHAR_ID 18, 19 and 20. Which context
+uses which copy is `[OPEN]`.
+
+!! 3. The resolver, annotated
+
+This is the routine that reads it. It sits immediately before
+`anim.bank_setter` (`0x02FC84`) and `anim.bank_table` (`0x02FC94`), already
+declared in `games/sfa3/game.toml` — the brief's instruction to "study what
+else sits near it" is what found it.
+
+`m68k-linux-gnu-objdump` via `cps2.dasm.iter_disassembly(pack, view="code")`:
+
+```
+0002FC4A: 7000            moveq  #0,%d0
+0002FC4C: 102e 0102       moveb  %fp@(258),%d0     ; d0 = player+0x102 = CHAR_ID
+0002FC50: e548            lslw   #2,%d0            ;      * 4 (longword index)
+0002FC52: 207c 000d d412  moveal #0x000DD412,%a0   ; a0 = per-CHAR_ID header-block table
+0002FC58: 2070 0000       moveal %a0@(0,%d0:w),%a0 ; a0 = THIS character's header block
+0002FC5C: 7000            moveq  #0,%d0
+0002FC5E: 4a2e 0132       tstb   %fp@(306)         ; player+0x132 = ISM / variant selector
+0002FC62: 670a            beqs   0x2fc6e           ;   == 0        -> row offset 0x00
+0002FC64: 7010            moveq  #16,%d0
+0002FC66: 4a2e 0132       tstb   %fp@(306)
+0002FC6A: 6b02            bmis   0x2fc6e           ;   negative    -> row offset 0x10
+0002FC6C: 7020            moveq  #32,%d0           ;   otherwise   -> row offset 0x20
+0002FC6E: 41f0 0000       lea    %a0@(0,%d0:w),%a0 ; a0 = block + row
+0002FC72: 2d58 02b0       movel  %a0@+,%fp@(688)   ; player+0x2B0 <- column 0
+0002FC76: 2d58 02b8       movel  %a0@+,%fp@(696)   ; player+0x2B8 <- column 1
+0002FC7A: 2d58 02b4       movel  %a0@+,%fp@(692)   ; player+0x2B4 <- column 2
+0002FC7E: 2d50 02bc       movel  %a0@,%fp@(700)    ; player+0x2BC <- column 3
+0002FC82: 4e75            rts
+```
+
+''The four table pointers are cached into the player object'' at `+0x2B0`,
+`+0x2B8`, `+0x2B4`, `+0x2BC`. That is why grepping the code for a second
+per-character pointer table finds nothing: after this routine runs, no code
+ever indexes the header block again.
+
+The same three-way test on `player+0x132` picks the hitbox variant, using the
+already-documented offsets 0/4/8 — the animation row stride is 0x10 for the
+same selector:
+
+```
+0002AD46: 207c 000d d012  moveal #0x000DD012,%a0   ; boxes.table_c
+0002AD4C: 2070 0000       moveal %a0@(0,%d0:w),%a0 ; d0 = CHAR_ID * 4
+0002AD50: 7000            moveq  #0,%d0
+0002AD52: 4a2e 0132       tstb   %fp@(306)
+0002AD56: 670c            beqs   0x2ad64           ;   == 0    -> variant 0
+0002AD58: 7004            moveq  #4,%d0
+0002AD5A: 0c2e 00ff 0132  cmpib  #-1,%fp@(306)
+0002AD60: 6702            beqs   0x2ad64           ;   == 0xFF -> variant 4
+0002AD62: 7008            moveq  #8,%d0            ;   else    -> variant 8
+0002AD64: 2070 0000       moveal %a0@(0,%d0:w),%a0
+```
+
+The four cached pointers are consumed by a four-way dispatch. Each stub loads
+one of them and falls into the common "index the table, set player+0x1C"
+tail:
+
+```
+0002A708: 206e 02b0       moveal %fp@(688),%a0     ; bank 0 -> column 0
+0002A70C: 6000 0054       braw   0x2a762
+...
+0002A74E: 206e 02bc       moveal %fp@(700),%a0     ; bank 3 -> column 3
+0002A752: 600e            bras   0x2a762
+0002A758: 206e 02b4       moveal %fp@(692),%a0     ; bank 2 -> column 2
+0002A75C: 6004            bras   0x2a762
+0002A75E: 206e 02b8       moveal %fp@(696),%a0     ; bank 1 -> column 1
+0002A762: 0240 00ff       andiw  #255,%d0          ; d0 = animation index
+0002A766: d040            addw   %d0,%d0
+0002A768: 3030 0000       movew  %a0@(0,%d0:w),%d0 ; self-relative word offset
+0002A76C: 41f0 0000       lea    %a0@(0,%d0:w),%a0 ; -> the frame-record chain
+0002A770: 2d48 001c       movel  %a0,%fp@(28)      ; player+0x1C = current frame record
+0002A774: 2d50 0032       movel  %a0@,%fp@(50)
+```
+
+The last five instructions are exactly `tools/anim_from_rom.py`'s
+`table_entries()` — the self-relative word table this repo already decodes
+correctly. The decoder was never wrong; it was pointed at one quarter of the
+data.
+
+The generic form of that tail lives at `0x01B6E0` and is reached from 248
+call sites:
+
+```
+0001B6E0: 0240 00ff       andiw  #255,%d0
+0001B6E4: d040            addw   %d0,%d0
+0001B6E6: 3030 0000       movew  %a0@(0,%d0:w),%d0
+0001B6EA: 41f0 0000       lea    %a0@(0,%d0:w),%a0
+0001B6EE: 2d48 001c       movel  %a0,%fp@(28)
+0001B6F2: 2d50 0032       movel  %a0@,%fp@(50)
+0001B6F6: 4e75            rts
+```
+
+Two routines bypass the cache and go straight to the header block
+PC-relative, hardwired to row 0 and to columns 1 and 3:
+
+```
+000ACD82: 7000            moveq  #0,%d0
+000ACD84: 102e 0070       moveb  %fp@(112),%d0            ; animation index
+000ACD88: d040            addw   %d0,%d0
+000ACD8A: 7200            moveq  #0,%d1
+000ACD8C: 122e 007f       moveb  %fp@(127),%d1            ; character index (+0x7F)
+000ACD90: d241            addw   %d1,%d1
+000ACD92: d241            addw   %d1,%d1
+000ACD94: 207b 104a       moveal %pc@(0xacde0,%d1:w),%a0  ; header-block table, CODE view
+000ACD98: 2068 000c       moveal %a0@(12),%a0             ; row 0, COLUMN 3
+000ACD9C: 3030 0000       movew  %a0@(0,%d0:w),%d0
+000ACDA0: 41f0 0000       lea    %a0@(0,%d0:w),%a0
+000ACDA4: 2d48 001c       movel  %a0,%fp@(28)
+000ACDA8: 2d50 0032       movel  %a0@,%fp@(50)
+000ACDAC: 4e75            rts
+```
+
+The sibling at `0x0ACD56` is identical but reads `%a0@(4)` — row 0, column 1.
+Both index by `player+0x7F`, not `player+0x102`; whether those two fields are
+always equal is `[OPEN]` (`0x0AABC0` also indexes `boxes.table_c` by
+`player+0x7F`, so the two index spaces are at least interchangeable there).
+
+A third per-CHAR_ID table, `0x0AA644` (code view, PC-relative, one reader at
+`0x0AA63A`), holds ''column-0 addresses directly'' — 32 longwords, all of
+them column-0 tables. It agrees with row 0 column 0 of the header blocks for
+30 of 32 CHAR_IDs and differs at 19 and 21, where it points at Ryu's table
+instead. Unexplained, `[OPEN]`.
+
+!! 4. The four columns, per CHAR_ID
+
+`[MEASURED]` Row 0 of every header block, with each table's entry count and
+its count of frames carrying a non-zero attack id:
+
+|!CHAR_ID |!name |!col0 |!e |!atk |!col1 |!e |!atk |!col2 |!e |!atk |!col3 |!e |!atk |
+|0 |Ryu |0x146218 |75 |1 |0x1463A0 |48 |0 |0x1462B0 |49 |48 |0x146314 |34 |41 |
+|1 |Ken |0x152DD4 |73 |14 |0x152F1A |48 |0 |0x152EAA |55 |82 |0x152E68 |32 |43 |
+|2 |Gouki (Akuma) |0x15C5FC |66 |0 |0x15C76C |48 |0 |0x15C6CA |80 |56 |0x15C682 |35 |43 |
+|3 |Charlie |0x167CE0 |66 |0 |0x167E12 |48 |0 |0x167DAC |50 |61 |0x167D66 |34 |41 |
+|4 |Chun-Li |0x1713D8 |68 |0 |0x17150C |48 |0 |0x1714AA |48 |103 |0x171462 |35 |39 |
+|5 |Adon |0x1856A6 |67 |2 |0x1857C0 |48 |0 |0x185770 |39 |102 |0x18572E |32 |36 |
+|6 |Sodom |0x18EFFC |65 |0 |0x18F12E |48 |0 |0x18F0BE |55 |54 |0x18F080 |30 |34 |
+|7 |Guy |0x1A5F1C |71 |0 |0x1A606C |48 |0 |0x1A5FF6 |58 |53 |0x1A5FAC |36 |41 |
+|8 |Birdie |0x1AF816 |67 |0 |0x1AF978 |48 |0 |0x1AF8E2 |74 |63 |0x1AF89E |33 |37 |
+|9 |Rose |0x1BB422 |64 |0 |0x1BB53E |48 |0 |0x1BB4A4 |43 |24 |0x1BB4FC |32 |45 |
+|10 |— |0x1CA20E |87 |31 |0x1CA3B4 |48 |0 |0x1CA2BE |61 |108 |0x1CA33A |60 |85 |
+|11 |Sagat |0x1DE8AE |68 |5 |0x1DE9EA |48 |0 |0x1DE976 |57 |167 |0x1DE938 |30 |38 |
+|12 |Dan |0x1E94A2 |70 |12 |0x1E95D2 |48 |0 |0x1E956E |49 |70 |0x1E9530 |30 |36 |
+|13 |Sakura |0x1F1142 |74 |0 |0x1F127C |48 |0 |0x1F1218 |49 |75 |0x1F11D8 |31 |56 |
+|14 |Rolento |0x1FE392 |70 |0 |0x1FE4A2 |48 |0 |0x20008C |65 |33 |0x200110 |31 |40 |
+|15 |Dhalsim |0x20D396 |68 |0 |0x20D4EC |48 |0 |0x20D496 |42 |28 |0x20D420 |58 |73 |
+|16 |Zangief |0x21BE14 |72 |11 |0x21BF72 |48 |0 |0x21BEEC |66 |30 |0x21BEA6 |34 |39 |
+|17 |Gen |0x229478 |67 |4 |0x22A7CE |10 |0 |0x22D530 |15 |11 |0x22B2B2 |30 |58 |
+|18 |Ryu (alias) |0x146218 |75 |1 |0x1463A0 |48 |0 |0x1462B0 |49 |48 |0x146314 |34 |41 |
+|19 |— (Gen, 2nd block) |0x229500 |64 |1 |0x22A830 |10 |0 |0x22D530 |15 |11 |0x22B2F0 |32 |51 |
+|20 |Ryu (alias) |0x146218 |75 |1 |0x1463A0 |48 |0 |0x1462B0 |49 |48 |0x146314 |34 |41 |
+|21 |Balrog (Boxer) |0x23881C |65 |0 |0x2389C2 |48 |0 |0x2388A0 |56 |55 |0x238984 |30 |47 |
+|22 |Cammy |0x23FE30 |71 |0 |0x23FFCC |48 |0 |0x23FEFE |102 |233 |0x23FEC0 |30 |35 |
+|23 |Ryu (alias) |0x146218 |75 |1 |0x1463A0 |48 |0 |0x1462B0 |49 |48 |0x146314 |34 |41 |
+|24 |E. Honda |0x24BE3A |71 |6 |0x24C03E |48 |0 |0x24BFD2 |53 |75 |0x24BF4C |32 |42 |
+|25 |— |0x254B6C |78 |4 |0x254D56 |48 |0 |0x254C94 |63 |157 |0x254D14 |32 |42 |
+|26 |— |0x262374 |72 |1 |0x2624E6 |48 |0 |0x262406 |75 |42 |0x26249E |35 |47 |
+|27 |— |0x270F46 |73 |15 |0x2710B2 |48 |0 |0x270FDA |59 |59 |0x271052 |47 |49 |
+|28 |— |0x27DC7A |69 |3 |0x27DDFC |48 |0 |0x27DD86 |58 |81 |0x27DD06 |31 |51 |
+|29 |— |0x28A2A4 |70 |2 |0x28A40A |48 |0 |0x28A332 |75 |133 |0x28A3CA |31 |68 |
+|30 |— |0x298F3C |73 |2 |0x299102 |48 |0 |0x299010 |120 |253 |0x298FD0 |31 |38 |
+|31 |— |0x2A82A0 |73 |2 |0x2A8466 |48 |0 |0x2A8374 |120 |256 |0x2A8334 |31 |38 |
+
+Names are the committed `char-id` human answers, re-keyed from slot index onto
+CHAR_ID by table address. Note that this re-keying ''resolves the duplicate
+answers'': CHAR_ID 4 is Chun-Li and CHAR_ID 5 is Adon. The two "Chun-Li"
+tables and the two "Sodom" tables in §1 are ISM row 0 and ISM row 1 of ''one''
+character each. `cps2/anim.py`'s clustering could not tell those apart.
+
+Aggregated over the 131 distinct tables the structure names (three rows for
+32 CHAR_IDs, heavily shared):
+
+|!column |!distinct tables |!entries |!frames |!frames with an attack id |!density |
+|0 |34 |2361 |10153 |116 |1.1% |
+|1 |31 |1412 |5238 |0 |0.0% |
+|2 |31 |1898 |15596 |2708 |''17.4%'' |
+|3 |35 |1192 |8667 |1593 |''18.4%'' |
+|all four |131 |6863 |39654 |4417 |11.1% |
+
+Against the 27-table baseline of 1944 entries / 7143 frames / 242 attack
+frames, that is ''3.5x the entries, 5.5x the frames and 18x the attacking
+frames''.
+
+!! 5. What each column looks like
+
+''SUPERSEDED IN PART, 2026-08-09.'' The identification left open below is now
+established structurally in [[SFA3 — Which Animation Column Is Which]]:
+column 0 is movement, column ''1'' is the hit/throw reaction bank (48 entries
+for 30 of 32 CHAR_IDs, 0 attack frames in 5415, driven from the `+0x54` reel
+state machine and read off the //opponent's// struct), column ''2'' is the
+specials/command bank (1220 of its 1223 call sites are inside per-CHAR_ID
+code, and the projectile is thrown out of it), and column ''3'' is the normals
+grid (it is the only column with per-animation cancel windows, and the ROM's
+own developer overlay prints those two bytes under the literal label
+`CANCEL`). The shape evidence in this section stands and was the first
+signal; it is no longer the only one.
+
+`[OBSERVED]` — shape evidence from the decoded frame chains, ''not'' a
+verified identification. Nothing below has been rendered or matched against a
+known move.
+
+''Column 0'' (64–87 entries, ~1% attack density) is the set the viewer already
+shows: stances, walks, jumps, turns.
+
+''Column 1'' is 48 entries for 29 of 31 tables and carries ''zero'' attack
+frames in every single one. A fixed-size, attack-free per-character set.
+
+''Column 3'' is 30–36 entries for 28 of 35 tables, with attack ids running
+1, 2, 3, 4, 5 ... in table order. Ryu's (`0x146314`, 34 entries):
+
+```
+  # 0 @0x147BDE  4f atk=[0, 1, 0, 0]
+  # 2 @0x147C7E  7f atk=[0, 0, 2, 0, 0, 0, 0]
+  # 4 @0x147E22  8f atk=[0, 3, 3, 4, 0, 0, 0, 0]
+  # 6 @0x14808E  7f atk=[0, 0, 5, 0, 0, 0, 0]
+  #11 @0x1483D6  8f atk=[0, 0, 0, 9, 0, 0, 0, 0]
+  #13 @0x1484C6  6f atk=[0, 0, 11, 0, 0, 0]
+```
+
+A near-constant entry count across the whole roster and sequentially numbered
+single-hit attack ids is the shape of a fixed normals grid.
+
+''Column 2'' is the variable one — 15 entries for Gen, 120 for CHAR_ID 30/31,
+102 for Cammy — and it is where the multi-strength and multi-hit animations
+are. Ryu's (`0x1462B0`, 49 entries), abridged:
+
+```
+  # 4 @0x149AA2  9f atk=[0, 31, 32, 60, 60, 0, 0, 0, 0]
+  # 5 @0x149B5A  8f atk=[0, 33, 34, 61, 0, 0, 0, 0]
+  # 6 @0x149BFE  8f atk=[0, 35, 36, 62, 0, 0, 0, 0]
+  # 9 @0x149DDA  5f atk=[37, 0, 0, 0, 0]
+  #10 @0x149E42  5f atk=[39, 0, 0, 0, 0]
+  #11 @0x149EAA  5f atk=[41, 0, 0, 0, 0]
+  #16 @0x148F2A 16f atk=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  #17 @0x14906E 16f atk=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  #18 @0x1491B2 16f atk=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  #29 @0x14A2BE  9f atk=[58, 0, 59, 0, 51, 0, 52, 0, 0]
+  #30 @0x14A206  9f atk=[64, 0, 65, 0, 66, 0, 67, 0, 0]
+  #31 @0x14A14E  9f atk=[68, 0, 69, 0, 70, 0, 71, 0, 0]
+  #42 @0x14AAF2  9f atk=[0, 0, 0, 0, 81, 0, 0, 0, 0]
+  #43 @0x14ABA6 10f atk=[0, 0, 0, 82, 83, 0, 0, 0, 0, 0]
+  #44 @0x14AC6E 13f atk=[0, 84, 0, 0, 0, 0, 85, 86, 0, 0, 0, 0, 0]
+```
+
+Three signatures are visible, all of which a normals table does not have:
+''identical-length triplets with stepped attack ids'' (#4/#5/#6, #9/#10/#11,
+#29/#30/#31 — three button strengths of one move); ''alternating attack ids
+within one animation'' (#29–#31 — a multi-hit); and ''long, entirely
+attack-free animations'' repeated three or four times (#16–#18, 16 frames
+each — the shape of a throw motion whose damage lives on a separate
+projectile entity). Attack ids in the eighties (#42–#44) sit above everything
+else the character uses.
+
+`[MEASURED]` Distinct attack-box ids referenced by all four of a character's
+columns, versus by column 0 alone: Ryu 81 vs 1, Ken 111 vs 8, Chun-Li 149 vs
+0, Sagat 135 vs 5, Cammy 137 vs 0. The animations that reference the rest of
+each character's attack-box table were exactly the ones not being decoded.
+
+!! 6. The 157 `--scan` candidates, reconciled
+
+`python3 tools/anim_from_rom.py --scan` finds 157 tables. Decoding all of them
+and counting attack frames:
+
+|!group |!tables |!frames |!attack frames |!density |
+|the 27 `SLOT_TABLES` leaders |27 |7143 |242 |3.4% |
+|the ~130 discarded candidates |130 |18830 |3408 |18.1% |
+|all 157 |157 |25973 |3650 |14.1% |
+
+So the brief's hypothesis was right in direction: ''the discarded candidates
+are five times more attack-dense than the kept ones''. It was wrong about
+where they sit. Cross-referencing the 157 against the 131 tables the
+per-CHAR_ID structure names:
+
+|!column |!distinct tables |!found by `--scan` |!missed |
+|0 |34 |33 |1 |
+|1 |31 |23 |8 |
+|2 |31 |''2'' |''29'' |
+|3 |35 |29 |6 |
+
+''29 of the 31 column-2 tables — the largest and most attack-dense set in the
+game — are not in the 157 at all.'' They were never discarded; the scan cannot
+see them. 87 of the 131 structure tables are in the 157; the other 70 of the
+157 are something else (§7).
+
+''Why the scan is blind to column 2.'' `_table_score` in
+`tools/anim_from_rom.py` rejects a candidate whose own first word exceeds
+0x2000:
+
+```
+    first = u16(b, tab)
+    if first == 0 or first % 2 or first > 0x2000 or first < 8:
+        return 0
+```
+
+The guard encodes "a self-terminating table ends where its own data begins,
+and that gap is small". Column-2 tables break it: their animation data sits
+much further away. All 29 missed column-2 tables have a first word above
+0x2000 — Ryu's `0x1462B0` reads 0x2A66, and the missed set runs 0x21D6 to
+0x466C. Feeding the same address to `table_entries()` (which has no such
+guard) decodes 49 entries cleanly. Nothing about the table is malformed; the
+heuristic's bound is simply too tight.
+
+!! 7. The other 70 candidates are entity tables, not character tables
+
+`[ROM]` 51 distinct addresses in 0x100000–0x400000 are passed to the shared
+setter `0x01B6E0` as ''hard-coded immediates'' — `moveal #imm,%a0; jmp
+0x1b6e0` — rather than through any per-CHAR_ID table. 23 of them are among the
+70 leftover `--scan` candidates. These are the non-player entities: the brief's
+angle 3 is confirmed structurally. Examples: `0x2F4284`, `0x2E50A0`,
+`0x26889C`, `0x196FB6`, `0x290590`, `0x2F2DE8`, `0x2044B0`.
+
+This resolves three of the 27 `SLOT_TABLES` entries, which are ''not character
+tables at all'':
+
+|!slot |!address |!in the per-CHAR_ID structure? |!hard-coded entity table? |
+|12 |0x1C0874 |no |''yes'' |
+|14 |0x1CF38A |no |''yes'' |
+|19 |0x2044B8 |no |no — `0x2044B0`, 8 bytes earlier, is |
+
+Their high attack density (84.5%, 88.1%, 100%) and high decode-error counts
+(83 of 129, 15 of 74, 57 of 70 entries) are consistent with a shared-effect
+table read at a wrong base or under wrong assumptions, not with a roster slot.
+
+!! 8. Corrections this forces on `cps2/anim.py`
+
+* `SLOT_TABLES` holds 27 addresses. 24 are genuine column-0 tables; ''3 are
+  not character tables'' (slots 12, 14, 19 — §7).
+* 10 genuine column-0 tables are ''missing'': `0x1FE420`, `0x229500`,
+  `0x24BECA`, `0x254C0A`, `0x262374`, `0x270F46`, `0x27DC7A`, `0x28A2A4`,
+  `0x298F3C`, `0x2A82A0`.
+* The slot index is not CHAR_ID. The header-block table gives the
+  table-to-CHAR_ID binding directly — the binding this wiki has carried as
+  `[OPEN]` throughout the animation and box-table work. See §4.
+* The duplicate human answers (two "Chun-Li", two "Sodom") are ISM rows of one
+  character, not two characters.
+
+None of this has been applied — this tiddler does not touch code.
+
+!! 9. What this does NOT establish
+
+Stated plainly, because the temptation to round these up is the exact failure
+this repo keeps recording.
+
+* ''No move has been identified by name.'' `[UPDATED 2026-08-09]` The column
+  identification is no longer open — see
+  [[SFA3 — Which Animation Column Is Which]] — and one animation ''entry'' is
+  now tied to a mechanism: CHAR_ID 0's column-2 entry `16 + strength` is the
+  animation after which its handler allocates a class-0 object whose animation
+  table (`0x14AEC0`) lies inside CHAR_ID 0's own graphics block. Still open:
+  no animation has been ''rendered'', no move has been matched to a name, and
+  nothing has been cross-checked against `games/sfa3/sources/peon2-sfa3.json`
+  or the wiki scrape's 1,924 moves.
+* ''The ISM row order is unknown.'' `[ROM]` `player+0x132 == 0` selects row 0,
+  a negative value selects row 1, anything else row 2. Which of X / A / V each
+  value is has ''not'' been measured. Row 1 is the one that differs (rows 0 and
+  2 are byte-identical for all 32 CHAR_IDs; row 1 differs for 9 of them), and
+  CHAR_ID 4's row-1 set is an entirely separate sprite set — but naming it
+  "X-Ism" would be a guess.
+* ''No projectile has been tied to its throwing animation.'' `[RESOLVED
+  2026-08-09]` — but by a different route than the 51 hard-coded entity
+  tables. A projectile is not reached through a hard-coded `moveal #imm,%a0`
+  at all: the character's handler allocates an object via `0x01C1C8`, writes a
+  ''class'' byte to the object's `+0x02`, and the object's own animation
+  routine (`0x0331D0`) looks the table up in a per-class table at `0x03327A`.
+  See [[SFA3 — Which Animation Column Is Which]] §6.
+  `games/sfa3/sources/human-entity-class.json` was still not consulted.
+* ''The 1,924-move figure has not been reconciled'' with 6,863 animation
+  entries. No attempt was made.
+* ''`player+0x7F` vs `player+0x102`.'' Two different fields index the same
+  32-entry per-character tables in different routines. Whether they always hold
+  the same value is `[OPEN]`.
+* ''`0x0AA644` disagrees with the header blocks at CHAR_ID 19 and 21'',
+  pointing at Ryu's column-0 table where the header block has a real one.
+  Unexplained.
+* ''The three data-view copies'' of the header-block table (`0x0DD412`,
+  `0x011776`, `0x014534`) differ at CHAR_ID 18/19/20. Which copy serves which
+  game mode is unknown.
+
+!! 10. Dead ends
+
+* ''`moveal %a0@(8),%a0` is not a column-2 read.'' A first pass classified 17
+  such sites (`0x01B6D4`, `0x01B716`, `0x01B81E`, `0x01B89C`, `0x01B91A`, ...)
+  as header-block column-2 loads. They are not: they are the ''loop-target
+  fetch of the 8-byte frame record'' used by non-player entity classes — the
+  8-stride counterpart of the player's 20-byte record, whose loop target is at
+  `+0x14` (`0x01B6B0: moveal %a0@(20),%a0`). This is the same pair of strides
+  `tools/anim_from_rom.py --check` already asserts ("SFA3 strides seen:
+  [8, 20]"). Anyone re-walking this will hit the same false positive.
+* ''Searching for a 32-entry pointer table of column-2 addresses finds
+  nothing.'' Both views were swept for any run of six or more consecutive
+  longwords all belonging to the column-2 set: zero hits, in either view.
+  Column 2 is never addressed by its own table — only through the header block
+  and then only via the `player+0x2B4` cache (§3). The same sweep found exactly
+  one column-0 table (`0x0AA644`) and exactly one header-block table per view.
+  Do not repeat this search.
+* ''Clustering by address gap cannot recover this structure.'' `SLOT_TABLES`
+  was derived by keeping candidates with 60+ entries and clustering on gaps
+  above 0x2000. All four of a character's tables are adjacent — column 0 is
+  always lowest, and the remaining three follow within a few hundred bytes
+  (order 0,3,2,1 for 18 CHAR_IDs and 0,2,3,1 for 11) — so the cluster is
+  correct and the leader-picking is what discards the rest. But no threshold
+  tuning recovers column 2, because column 2 is not in the candidate list at
+  all (§6). The pointer table is the only route to it.
+* ''The 128-byte match between `code[0x0ACDE0]` and `data[0x0DD412]` is not a
+  view artifact.'' Both views are 4 MB and differ in 2 bytes above 0x100000
+  (at the bound itself). The table is genuinely stored twice in the program,
+  once in each form, because it is read both PC-relative and
+  address-register-indirect. Time was spent suspecting a decoder bug; there
+  isn't one.
+
+!! 11. Reproduce
+
+```
+python3 tools/anim_from_rom.py --scan --limit 200
+python3 tools/anim_from_rom.py --decode 0x1462B0 4       # Ryu column 2, entry 4
+python3 tools/anim_from_rom.py --decode 0x146314 0       # Ryu column 3, entry 0
+python3 tools/anim_from_rom.py --boxes 0                 # Ryu's five box tables
+```
+
+`--decode` works on a column-2 address even though `--scan` will not report
+one, because `table_entries()` carries no first-word guard (§6).
+
+The header-block table itself:
+
+```
+python3 -c "
+import sys; sys.path.insert(0,'.')
+from tools import anim_from_rom as A
+bc = A._buf('sfa3','code'); bd = A._buf('sfa3','data')
+for i in range(32):
+    h = A.u32(bc, 0x0ACDE0 + i*4)
+    rows = [[A.u32(bd, h + r*0x10 + c*4) for c in range(4)] for r in range(3)]
+    print('CHAR_ID %2d hdr=0x%06X' % (i, h),
+          ['0x%06X' % v for v in rows[0]])
+"
+```
+
+`view` note, per `CLAUDE.md` rule 2: the pointer table is read from the
+''code'' view at `0x0ACDE0` (the game reaches it PC-relative) and from the
+''data'' view at `0x0DD412` (address-register indirect). The header blocks
+themselves and every animation table are above 0x100000, where the two views
+are identical.

@@ -1,0 +1,18 @@
+title: ROM Offset Rebasing
+tags: VSAVwiki [[Builds & ROMs]] rom offsets VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>How one palette table serves many ROMs</em></p>
+<p class="lead">PalMod authors palette offsets once (against a reference ROM) and shifts them per build. The shift lives in [[sCRC32ValueSet]]<code>::nROMSpecificOffset</code>.</p>
+    <h2>Three shift styles seen in the family</h2>
+    <ul>
+      <li><b>Small region deltas</b> — arcade revisions differ by a few bytes: Japan VSAV = <code>0x00F4</code>; Night Warriors Euro 09 = <code>-0x2450</code>.</li>
+      <li><b>Steam rebase expressions</b> — <code>0x38c2de - 0xc1aa</code> maps the arcade base into the big Steam file. Every Steam build uses this <code>newBase - oldBase</code> form.</li>
+      <li><b>Merged split-ROM shifts</b> — [[Darkstalkers: Night Warriors]] Steam pulls the portrait units back by <code>0x27DB46</code> (JP) / <code>0x27db8c</code> (US) in <code>LoadSpecificPaletteData</code>.</li>
+    </ul>
+    <h2>Same-CRC disambiguation</h2>
+    <p>Two cases reuse identical CRCs across rows: [[Vampire Hunter 2]] (resolved by <code>VHunt2LoadingKey</code> ROM09/ROM10) and the [[Darkstalkers: Night Warriors]] Boss Hack (resolved by matching <code>ROMRevisionLookupData</code> header bytes). See also the [[The -0xf6 offset convention]] used inside VSAV itself.</p>

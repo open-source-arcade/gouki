@@ -1,0 +1,398 @@
+title: SFA3 Hitbox and Box-Table Disassembly
+tags: SFA3 VSAV finding reference ROM MEASURED OPEN correction box-tables char-id memory-map
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/disassembly-notes.md'' §3, §4, §5 (original). Read
+[[SFA3 Disassembly — Orientation]] first for the register conventions this
+section relies on.
+
+!! 3. CHAR_ID and its per-character table — summary
+
+Full writeup already exists at ''docs/sfa3/char-id.md'' (see
+[[SFA3 CHAR_ID Offset]]); this section summarizes it and cross-references
+rather than repeating it.
+
+''What it is.'' A per-object byte at player `+0x102` that identifies which
+character this object is, read at `0x003DD6` and used to index a
+per-character word table starting at `0x003DEA`:
+
+```
+0x003dd6:  122e 0102       moveb %fp@(258),%d1          ; CHAR_ID, +0x102 (258 decimal)
+0x003dda:  d241            addw  %d1,%d1                 ; x2 -- word-sized table
+0x003ddc:  323b 100c       movew %pc@(0x3dea,%d1:w),%d1  ; table lookup
+```
+
+''Why this matters for the register-mirroring point in the orientation
+tiddler and the VSAV delta below'': VSAV's equivalent field sits at player
+`+0x382`, read by the //same// instruction sequence (same register allocation,
+same `addw %d1,%d1` doubling, same PC-relative word-table indexing pattern)
+at `0x003C22`. SFA3 did not simply move the field by a constant — a naive
+"apply the VSAV delta" port would read garbage. This is consistent with
+[[SFA3 Throw-Legality Dispatch (Disassembly)]]'s finding: the //shape// (a
+byte CHAR_ID feeding a word-table lookup) transfers between the two games;
+the //specific offset// does not.
+
+''The table itself'' runs 32 entries from `0x003DEA` to a `4EB9` (jsr opcode)
+terminator, with 26 distinct non-zero values — NOT matching PalMod's
+independently-derived 28-character SFA3 roster exactly `[MEASURED]`. Three
+indices (18, 20, 23) are `0x0000`, and value `0x05C5` repeats at indices 21,
+30, 31 — plausibly aliased/special-form character slots, per the pattern
+VSAV shows for its own duplicate entries, but which SFA3 indices alias which
+characters is `[OPEN]`. What the table's non-zero //values themselves// mean
+(they look like small pointers or IDs on a roughly `0x20` step) is also
+`[OPEN]`. See ''docs/sfa3/char-id.md'' for the full derivation, including two
+wrong turns caught by cross-checking against the known-good VSAV answer
+before trusting the SFA3 result.
+
+!! 4. The system and player bases
+
+''What it is.'' The addressing scaffold everything else in this document
+sits on top of: one system-wide base register, and the arithmetic that turns
+it into per-player struct pointers.
+
+`%a5` is loaded once, early in boot, and never changed for the rest of the
+routines examined here:
+
+```
+0x000168:  4bf9 00ff 8000  lea 0xff8000,%a5              ; A5 = 0xFF8000, the system base
+```
+
+Player struct bases are computed as fixed offsets from `%a5` inside the
+object-iteration code that also does anim-table setup:
+
+```
+0x0251be:  43ed 0400       lea %a5@(1024),%a1            ; P1 = A5+0x400 = 0xFF8400
+0x0251c2:  4a2e 0059       tstb %fp@(89)                  ; running object's +0x59 (side flag?)
+0x0251c6:  6604            bnes 0x251cc
+0x0251c8:  43ed 0800       lea %a5@(2048),%a1            ; P2 = A5+0x800 = 0xFF8800
+```
+
+The branch on `+0x59` picks P1 vs. P2 as the "other side" — this is a
+generic "which player owns this object" resolver, not throw- or
+hitbox-specific; it appears just before an attack-box lookup that mirrors
+the one in §5.3 below. `[ROM]`
+
+Projectile pools follow the same `%a5`-relative scheme, further from the
+system base:
+
+```
+0x024fe6:  43ed 1400       lea %a5@(5120),%a1            ; pool A = A5+0x1400 = 0xFF9400
+0x02501c:  43ed 2000       lea %a5@(8192),%a1            ; pool B = A5+0x2000 = 0xFFA000
+```
+
+Both pools are walked with `moveq #11,%d7` / `dbf %d7,...` — 12 iterations
+each — and a `lea %a1@(256),%a1` stride between iterations, giving 24
+contiguous projectile-object slots of `0x100` bytes apiece. `[ROM]`
+`[MEASURED]`
+
+All four addresses (`0xFF8400`, `0xFF8800`, `0xFF9400`, and the object stride
+`0x100`) match peon2's Lua constants exactly, and are byte-identical to
+VSAV's — this part of the memory layout transfers unchanged between the two
+games (design spec §3).
+
+!! 5. The hitbox table reads
+
+''What a box table is.'' Every player and projectile object carries up to
+six independent "box lists" — push (used for character-to-character
+separation), three vulnerability boxes, a throwable box, and an attack box.
+Each box list is looked up the same way: a byte id is read from the struct,
+shifted left (by 3 for the five small box types, by 5 for the attack box —
+because the attack table's entries are twice as wide, 32 bytes vs. 8), and
+added to a base pointer read from a second struct field to get the actual
+box-geometry address, which then feeds into an overlap/collision test.
+
+Concretely, this pattern repeats six times in the disassembled routines:
+
+```
+addr_table_ptr = *(struct + TABLE_OFFSET)      ; a pointer field
+id              = *(struct + ID_OFFSET)         ; a byte (or packed longword) index
+box_addr        = addr_table_ptr + (id << SHIFT)
+```
+
+!!! 5.1 Vulnerability boxes — three slots packed into one longword
+
+The three vulnerability-box ids are read as a //single longword// at `+0xC8`,
+then consumed one byte at a time — this is why the throw-legality prefix
+(§1 of [[SFA3 Throw-Legality Dispatch (Disassembly)]]) can test "are all
+three vulnerability boxes disabled" with one `andil #-256,%d1` and a zero
+test, rather than three separate byte tests:
+
+```
+0x022fee:  2b69 00c8 a332  movel %a1@(200),%a5@(-23758)  ; +0xC8 longword -> scratch
+0x022ff4:  6700 00f8       beqw  0x230ee                  ; whole longword zero -> skip all 3
+0x022ff8:  102d a332       moveb %a5@(-23758),%d0         ; byte 0 = vuln-box-1 id
+0x022ffc:  674c            beqs  0x2304a                  ; id 0 -> skip this box
+...
+0x023002:  e748            lslw  #3,%d0                    ; id_shift = 3
+0x023004:  2469 0090       moveal %a1@(144),%a2            ; addr_table_ptr, +0x90
+0x023008:  45f2 0000       lea   %a2@(0,%d0:w),%a2         ; box addr = table + (id<<3)
+0x02300c:  6100 16ee       bsrw  0x246fc                    ; overlap test
+
+0x02304a:  102d a333       moveb %a5@(-23757),%d0          ; byte 1 = vuln-box-2 id
+...
+0x023056:  2469 0094       moveal %a1@(148),%a2            ; addr_table_ptr, +0x94
+
+0x02309c:  102d a334       moveb %a5@(-23756),%d0          ; byte 2 = vuln-box-3 id
+...
+0x0230a8:  2469 0098       moveal %a1@(152),%a2            ; addr_table_ptr, +0x98
+```
+
+Three vulnerability box tables, at `+0x90`/`+0x94`/`+0x98`, each id-shifted
+by 3, ids packed as the low three bytes of the `+0xC8` longword. `[ROM]`
+
+!!! 5.2 Push box — mutual, tested on both parties at once
+
+```
+0x024a80:  7000            moveq #0,%d0
+0x024a82:  102e 00cb       moveb %fp@(203),%d0            ; running obj's push-box id, +0xCB
+0x024a86:  6700 0128       beqw  0x24bb0
+0x024a8a:  7200            moveq #0,%d1
+0x024a8c:  122c 00cb       moveb %a4@(203),%d1            ; other obj's push-box id
+0x024a90:  6700 011e       beqw  0x24bb0
+0x024a94:  4a2e 0067       tstb  %fp@(103)                ; unpushable flag, +0x67
+0x024a98:  6600 0116       bnew  0x24bb0
+0x024a9c:  4a2c 0067       tstb  %a4@(103)                ; same flag, other party
+0x024aa0:  6600 010e       bnew  0x24bb0
+0x024aa4:  4a6e 0050       tstw  %fp@(80)                 ; KO check, own health
+0x024aa8:  6b00 0106       bmiw  0x24bb0
+0x024aac:  4a6c 0050       tstw  %a4@(80)                 ; KO check, other party
+0x024ab0:  6b00 00fe       bmiw  0x24bb0
+0x024ab4:  206e 009c       moveal %fp@(156),%a0            ; addr_table_ptr, +0x9C
+0x024ab8:  226c 009c       moveal %a4@(156),%a1            ; same table, other party
+```
+
+The push box is the only one of the six tested symmetrically on //both//
+objects before doing anything — makes sense, since pushing is inherently
+mutual (both fighters separate from each other, not one pushing a passive
+target). The unpushable flag `+0x67` is the same byte offset the
+invulnerable predicate ([[SFA3 Invulnerability Predicate (Disassembly)]])
+tests first (`+0x067`) — it isn't the same //check// (unpushable here is
+tested alone, not OR'd with the other three), but it is literally the same
+struct field doing double duty as both "can't be pushed" and one of the four
+terms of "can't be hit". `[ROM]`
+
+!!! 5.3 Attack box — the offset that lives on a different struct
+
+```
+0x024fce:  7000            moveq #0,%d0
+0x024fd0:  206e 001c       moveal %fp@(28),%a0            ; anim_ptr, +0x1C  <- NOT the attack table
+0x024fd4:  1028 0009       moveb %a0@(9),%d0              ; attack id, ANIM struct +0x9
+0x024fd8:  6776            beqs  0x25050                   ; id 0 -> no active attack box
+0x024fda:  eb48            lslw  #5,%d0                    ; id_shift = 5 (double width)
+0x024fdc:  266e 00a0       moveal %fp@(160),%a3            ; addr_table_ptr, PLAYER struct +0xA0
+0x024fe0:  47f3 0000       lea   %a3@(0,%d0:w),%a3          ; box addr
+```
+
+This is the one worth calling out explicitly: the attack table pointer
+(`+0xA0`) is read off the ''player'' struct via `%fp`, but the attack ''id''
+(`+0x9`) is read off the object's ''anim struct'', reached indirectly through
+`anim_ptr` at player `+0x1C` (`%a0 = *(fp+0x1C)`, then `%a0@(9)`). Every
+other box in this section — push, all three vulnerability boxes, throwable —
+has both its table pointer and its id on the player struct directly. Attack
+is the exception, and it's the shift-5 exception too (double-width table
+entries, versus shift-3 for everything else). `[ROM]`
+
+!!! 5.4 Throwable box — "identical to pushbox," confirmed
+
+```
+0x02e3b4:  266e 00a0       moveal %fp@(160),%a3            ; attack table, thrower side
+0x02e3b8:  47f3 0000       lea   %a3@(0,%d0:w),%a3
+0x02e3bc:  2469 009c       moveal %a1@(156),%a2            ; addr_table_ptr, +0x9C — victim
+0x02e3c0:  1429 00cb       moveb %a1@(203),%d2             ; id_ptr, +0xCB — victim
+0x02e3c4:  6700 0164       beqw  0x2e52a
+0x02e3c8:  0242 00ff       andiw #255,%d2
+0x02e3cc:  e74a            lslw  #3,%d2                     ; shift 3
+0x02e3ce:  45f2 2000       lea   %a2@(0,%d2:w),%a2          ; throwable box addr
+```
+
+The throwable box's table (`+0x9C`) and id (`+0xCB`) are read off the
+''victim'' — literally the same two offsets the push box (§5.2) uses on the
+running object. This confirms peon2's own comment that the throwable box "is
+identical to pushbox": in SFA3 it's not merely conceptually similar, it's
+//the same table//, just read from the opponent side of the throw pair rather
+than symmetrically. `[ROM]`
+
+!!! 5.5 One box_list slot that could not be confirmed
+
+peon2 also names a `throw_box_list[2]` "tripwire" box with claimed id `+0x82`.
+A structural sweep found ''1,260'' references to displacement `0x82`
+somewhere in the code, but //none// of them sit next to a `0xA0` table load or
+inside the throw routine examined in [[SFA3 Throw-Legality Dispatch (Disassembly)]] — `+0x82` is evidently a heavily reused generic offset
+elsewhere in the engine, and disassembly alone cannot separate a
+tripwire-specific use from the noise. Verdict: `[OPEN]`
+(UNCONFIRMED in `peon2-sfa3.json`), not silently dropped.
+
+Not independently strengthened by re-reading `cps2-hitboxes.lua` directly
+(rather than through the `peon2-sfa3.json` import) this session: its
+`throw_box_list` for `games = {"sfa3"}` states the same claim in the same
+shape peon2 already carries — `{addr_table_ptr = 0xA0, id_ptr = 0x82,
+id_shift = 0x5, type = "tripwire", clear = true}`, i.e. tripwire reuses the
+//attack// table (§5.7's `BOX_TABLE_C`-derived `+0xA0`) rather than having its
+own — but it is the same author's claim, not a second source, so this does
+not move the verdict off `[OPEN]`.
+
+!!! 5.6 The VSAV delta: reordered, not rebased
+
+The six-slot box_list //shape// — same six roles, same order, same id-shift
+pattern (3,3,3,3,3,5), attack the only one with an `anim_ptr` — is
+byte-identical between SFA3 and VSAV (design spec §3). ''The offsets within
+that shape are not a uniform rebasing:''
+
+|!slot |!vsav |!sfa3 |!delta |h
+|vuln 1/2/3 table |`0x80`/`0x84`/`0x88` |`0x90`/`0x94`/`0x98` |''+0x10'' |
+|push table |`0x90` |`0x9C` |''+0x0C'' |
+|attack table |`0x8C` |`0xA0` |''+0x14'' |
+|vuln id bytes |`0x94`-`0x97` |`0xC8`-`0xCB` |''+0x34'', still 4 consecutive bytes |
+|attack id |`0x0A` |`0x09` |''−0x01'', and on the animation struct, not the player struct |
+
+Three different deltas for the table pointers because ''attack and push swap
+slots'': VSAV's array order is `[vuln1, vuln2, vuln3, attack, push]`;
+SFA3's is `[vuln1, vuln2, vuln3, push, attack]`. No single additive constant
+expresses that — you cannot "port" the table by adding a fixed number, you
+have to know the slots moved past each other. Combined with §5.3's finding
+that the attack id doesn't even live on the same struct in either game, this
+is the concrete case behind the design spec's conclusion that SFA3 and VSAV
+share a //data grammar//, not a //code path// — a structure-transfer tool can
+predict where a table's //shape// will be, and must not assume the offsets
+inside it move by one constant.
+
+> ''CORRECTION.'' This is the same box-table-offset correction as
+> ''docs/MASTER.md'' §4.5.4 (the "`+0x10`" over-generalisation): an earlier
+> draft of this project's own design spec said "+0x10" for the whole box
+> table, generalised from the vulnerability row alone. MASTER.md's §4.5.4
+> summarises the fix; the table above is the byte-level register/address
+> evidence behind it — three different deltas, not one, because the table's
+> internal slot //order// changed (attack and push swap places), which no
+> single additive constant can express. Recorded rather than quietly fixed,
+> because publishing one row's arrangement as a property of the whole table
+> is this project's signature failure mode, and it was committed into the
+> very document warning against it.
+
+!!! 5.7 Where the box table pointers come from — CONFIRMED `[ROM]`
+
+§5.1–§5.4 establish that every box lookup reads a table POINTER off the
+player struct (`+0x90`/`+0x94`/`+0x98`/`+0x9C`/`+0xA0`) — but not where
+those five pointers themselves come from. This section answers that: a
+per-CHAR_ID ROM table, found by searching the low code region for `movel`
+STORES to those five displacements (the earlier search for byte/word
+stores at the same displacements found only unrelated hits — `+0x90..+0xA0`
+are common generic offsets elsewhere in the engine, same trap as `+0x82`
+in §5.5 — restricting to `movel` writing all five in sequence is what
+found the real setter).
+
+''Two independent setter routines, same field order, same mechanism.''
+`0x02AD64`–`0x02ADA0` (the initial load, run once per character) and
+`0x03323A`–`0x033278` (a refresh, re-deriving the same five pointers from a
+cached base at player `+0x60`) both write `+0x90`/`+0x94`/`+0x98`/`+0x9C`/
+`+0xA0` in that exact order — matching §5.6's independently-derived slot
+order `[vuln1, vuln2, vuln3, push/throw, attack]` exactly:
+
+```
+0x02AD64  moveal %a0@(0,%d0:w),%a0     ; a0 = box-anchor BASE (see below)
+0x02AD68  moveal %a0,%a1
+0x02AD6A  movel  %a0,%fp@(96)          ; cache BASE at player+0x60 (refresh routine reads it back)
+0x02AD6E  movew  %a0@+,%d0             ; word 0: self-relative offset
+0x02AD70  lea    %a1@(0,%d0:w),%a2
+0x02AD74  movel  %a2,%fp@(144)         ; player+0x90 = BASE + word0  (vuln1)
+0x02AD78  movew  %a0@+,%d0             ; word 1
+0x02AD7E  movel  %a2,%fp@(148)         ; player+0x94 = BASE + word1  (vuln2)
+0x02AD82..0x02AD88                     ; player+0x98 = BASE + word2  (vuln3)
+0x02AD8C..0x02AD92                     ; player+0x9C = BASE + word3  (push/throw)
+0x02AD96..0x02AD9C                     ; player+0xA0 = BASE + word4  (attack)
+```
+
+''Where BASE comes from — CHAR_ID → table → variant, traced back to the
+function's own start at `0x02AD26`:''
+
+```
+0x02AD26  moveb  %fp@(258),%d0         ; CHAR_ID, player+0x102 (char-id.md)
+0x02AD2C  lslw   #2,%d0                ; ×4, longword index
+0x02AD46  moveal #0xDD012,%a0          ; BOX_TABLE_C -- code-view address, but this
+                                        ; is a register-indirect DATA read (cps2/dasm.py's
+                                        ; view rule), not PC-relative -- read via the DATA view
+0x02AD4C  moveal %a0@(0,%d0:w),%a0     ; a0 = BOX_TABLE_C[CHAR_ID] -- a per-character pointer P
+0x02AD50  moveq  #0,%d0
+0x02AD52  tstb   %fp@(306)             ; costume/variant selector (player+0x132)
+0x02AD56  beqs   0x2ad64               ; -> d0 = 0
+0x02AD58  moveq  #4,%d0                ;    ...or 4
+0x02AD5A  cmpib  #-1,%fp@(306)
+0x02AD60  bmis   0x2ad64
+0x02AD62  moveq  #8,%d0                ;    ...or 8
+0x02AD64  moveal %a0@(0,%d0:w),%a0     ; a0 = BASE = *(P + variant)
+```
+
+So: `CHAR_ID → BOX_TABLE_C[CHAR_ID] (0xDD012, 32 × 4-byte pointers) → P →
+BASE = *(P + variant), variant ∈ {0,4,8} → 5 self-relative word offsets
+from BASE → the five box table addresses`, in the fixed order
+`[vuln1, vuln2, vuln3, push_throw, attack]`. Only variant 0 is worked below
+and in `tools/anim_from_rom.py`'s `box_char_base()`/`box_tables_for_char()`;
+variants 4/8 (plausibly alternate costumes) share the mechanism but were
+not separately verified.
+
+''`id_shift` matches `cps2-hitboxes.lua`'s SFA3 block exactly.'' Vuln1/2/3
+and push_throw are 8 bytes/entry (`id_shift 3`); attack is 32 bytes/entry
+(`id_shift 5`) — the same shifts `reference/fbneo-rr/fbneo-training-mode/
+hitboxes/cps2-hitboxes.lua`'s `box_list` table declares for `games =
+{"sfa3"}` (`addr_table_ptr = 0xA0, id_ptr = 0x9, id_shift = 0x5, type =
+"attack"`, etc.) — an independent source (peon2, already cross-referenced
+throughout this document) agreeing with a mechanism derived here from
+scratch by static analysis.
+
+''Worked example: CHAR_ID 0, real numeric boxes.'' `[MEASURED]`
+
+```
+python3 tools/anim_from_rom.py --boxes 0 --n 3
+```
+
+```
+vuln1        table @ 0x100256  (8 bytes/entry)
+    id=  0  x=    0 y=    0 w=    0 h=    0     <- id 0 = disabled, matches §5.1
+    id=  1  x=   -6 y=   83 w=    9 h=    8
+    id=  2  x=   -6 y=   55 w=    9 h=    8
+attack       table @ 0x10082E  (32 bytes/entry)
+    id=  0  x=    0 y=    0 w=    0 h=    0
+    id=  1  x=  -32 y=   85 w=   10 h=    6      <- leading 4 words read as (x,y,w,h);
+                                                     the remaining 24 bytes are other move
+                                                     properties (damage/hitstun/etc, by the
+                                                     shape of the values), NOT decoded here
+```
+
+Small, plausible pixel-scale (x,y,w,h) values, `id=0` reading as an
+explicit all-zero disabled box (matching the `beqs`-on-zero-id skip §5.1
+disassembles) — this is box geometry, not noise. `[OPEN]` the attack
+table's remaining 24 bytes/entry.
+
+''Cross-validation: the same holes and duplicates as `char-id.md`'s
+independently-derived table, at the same indices.'' `char-id.md` (found in
+an earlier, separate session, from the CHAR_ID //word// table at `0x3DEA`,
+never cross-referenced against this one) reports zero slots at indices
+`18, 20, 23` and duplicate values at `17≡19` and `22≡30≡31`. `BOX_TABLE_C`
+(a completely different table — 4-byte pointers, not word codes, at a
+different ROM address) shows ''the exact same pattern at the exact same
+indices'': `BOX_TABLE_C[18] == BOX_TABLE_C[20] == BOX_TABLE_C[23] ==
+BOX_TABLE_C[0]`, and `BOX_TABLE_C[19] == BOX_TABLE_C[17]`,
+`BOX_TABLE_C[30] == BOX_TABLE_C[31] == BOX_TABLE_C[22]`. Two independently
+discovered 32-entry tables agreeing on which CHAR_ID slots are aliases,
+without either having been built to match the other, is strong evidence
+both really are indexed by the same `player+0x102` byte — `[MEASURED]`, see
+`tools/anim_from_rom.py --check`'s "box table CHAR_ID holes/duplicates"
+section.
+
+''What this does and does not close.'' This resolves
+`animation-pipeline-decoded.md`'s open question for VSAV ("Resolving an id
+to a rectangle still needs the live box tables... those are per-character
+live state, so the ROM browser can say WHICH box a frame uses but not yet
+where it is") — for SFA3, the table addresses are NOT purely runtime state,
+they are a static per-CHAR_ID ROM table. ''What it does not close'': which
+CHAR_ID any particular decoded animation table (e.g. `sfa3-sprites.html`'s
+six) belongs to — that identity problem (`animation-records.md` §8/§12,
+`char-id.md`, ''docs/sfa3/game-loop.md'') is untouched by this section.
+`[OPEN]` resolving id→rectangle for a //named// character still needs that
+binding.
+
+```
+python3 tools/anim_from_rom.py --check    # reproduces the CHAR_ID-0 example
+                                           # and the hole/duplicate cross-check
+```

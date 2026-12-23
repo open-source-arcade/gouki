@@ -1,0 +1,193 @@
+title: SFA3 Throw-Legality Dispatch (Disassembly)
+tags: SFA3 finding ROM MEASURED throw-legality
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/disassembly-notes.md'' §1 (original). Read
+[[SFA3 Disassembly — Orientation]] first — this section depends on its
+register-role mirror (`%a1` is the Lua `obj`/victim, `%fp` is the Lua
+`opp`/thrower).
+
+''What it is.'' A routine, entered on the //thrower's// turn, that decides
+whether the potential victim (`%a1`, fetched via `+0x38`) can legally be
+thrown this frame. It runs as part of throw-attempt resolution — whenever a
+throw input connects with an opponent in range, the game calls into this
+logic before committing to the grab animation.
+
+''What it decides'', at a high level: is the victim already flagged
+un-grabbable for some other reason (invulnerability, being in a state that
+already blocks throws), and — this is the interesting part — ''is the victim
+grounded or airborne'', because SFA3 asks materially different questions
+depending on which.
+
+!! 1.1 The shared five-term prefix
+
+Every throw attempt starts here, regardless of victim state `[ROM]`:
+
+```
+0x02e37c:  326e 0038       moveaw %fp@(56),%a1        ; a1 = victim, opp ptr +0x38
+0x02e380:  4a69 0050       tstw   %a1@(80)             ; victim health, +0x50
+0x02e384:  6b00 01a4       bmiw   0x2e52a               ; health < 0 (KO'd) -> unthrowable
+0x02e388:  4a29 025d       tstb   %a1@(605)             ; +0x25D
+0x02e38c:  6600 019c       bnew   0x2e52a               ; set -> unthrowable
+0x02e390:  2229 00c8       movel  %a1@(200),%d1         ; +0x0C8, longword
+0x02e394:  0281 ffff ff00  andil  #-256,%d1             ; & 0xFFFFFF00
+0x02e39a:  6700 018e       beqw   0x2e52a               ; all 3 low bytes zero -> unthrowable
+0x02e39e:  4a29 0031       tstb   %a1@(49)               ; +0x031
+0x02e3a2:  6600 0186       bnew   0x2e52a
+0x02e3a6:  4a29 0067       tstb   %a1@(103)              ; +0x067
+0x02e3aa:  6600 017e       bnew   0x2e52a
+```
+
+Five conditions, all on the victim: not KO'd (`+0x50` sign), not flagged
+`+0x25D`, not carrying any vulnerability id in the `+0x0C8` longword (the
+same longword the hitbox system reads three vulnerability-box ids out of —
+see [[SFA3 Hitbox and Box-Table Disassembly]] §5; masking off the low three
+bytes and testing for zero is asking "are all three vulnerability boxes
+disabled"), not flagged `+0x031`, not flagged `+0x067`. `[ROM]`
+
+Immediately after this prefix (`0x02e3ae`-`0x02e3d8`) the code computes the
+attacker's attack-box lookup (table `+0xA0`, shift 5) and the victim's
+throwable-box lookup (table `+0x9C`, id `+0xCB`, shift 3) and calls a box
+overlap test at `0x24936` — i.e. the prefix gates //legality//, and only then
+does the code check //proximity//. This is the throwbox lookup described fully
+in [[SFA3 Hitbox and Box-Table Disassembly]] §5.
+
+!! 1.2 The branch: custom-combo, ground, or air — three different rulesets
+
+Above the five-term prefix, before any of it runs, sits the real dispatch:
+
+```
+0x02e366:  4a2e 003e       tstb %fp@(62)               ; thrower's VC latch, +0x3E
+0x02e36a:  6700 01be       beqw 0x2e52a                 ; latch clear -> unthrowable (!)
+0x02e36e:  4a2e 00b9       tstb %fp@(185)               ; thrower's +0xB9 ("VC" flag)
+0x02e372:  6608           bnes 0x2e37c                 ; VC set -> fall into the prefix
+0x02e374:  4a2d 010e       tstb %a5@(270)               ; GLOBAL +0x10E (not player-relative!)
+0x02e378:  6600 01b0       bnew 0x2e52a
+0x02e37c:  326e 0038       moveaw %fp@(56),%a1          ; <- prefix begins here
+```
+
+`+0x3E` is not a raw flag — it's a //latch// the game itself writes. Tracing
+its only write site:
+
+```
+0x02e4f8:  4a2e 00b9       tstb %fp@(185)               ; thrower's +0xB9
+0x02e4fc:  6706           beqs 0x2e504
+0x02e4fe:  1d7c 0001 003e  moveb #1,%fp@(62)            ; latch +0x3E := 1
+```
+
+So `+0x3E` is set from `+0xB9` earlier in the same call, and then re-read at
+`0x02e366`/`0x02e402`/`0x02e646` to decide which of the three branches below
+to take. `[ROM]` peon2's Lua asserts `opp.VC = rb(opp.base + 0xB9)` at line
+227 but cites no address; the actual read is four instructions //above// the
+address the Lua comments cite for the VC branch (`0x02E37C`), not inside it.
+The tests performed at the cited address are on the //derived// latch `+0x3E`,
+a field the Lua never names. Both are real fields; the Lua's citation is
+imprecise about which one the branch condition actually reads.
+
+Three destinations fall out of this and the two branches immediately
+downstream of the shared prefix's box-overlap call:
+
+''Ground entry'' (`0x02E3FE`) and ''ground body'' (`0x02E422`) `[ROM]`:
+
+```
+0x02e3fe:  1d40 032f       moveb %d0,%fp@(815)          ; throw-box id -> +0x32F
+0x02e402:  4a2e 003e       tstb %fp@(62)                ; VC latch again
+0x02e406:  6700 001a       beqw 0x2e422                 ; latch clear -> ground body
+0x02e40a:  0c6e 0200 0004  cmpiw #512,%fp@(4)           ; thrower status != 0x200
+0x02e410:  6600 0118       bnew 0x2e52a
+0x02e414:  0c2e 000e 0006  cmpib #14,%fp@(6)            ; thrower substate != 0xE
+0x02e41a:  6600 010e       bnew 0x2e52a
+0x02e41e:  6000 ff46       braw 0x2e366                 ; <- loops back to the dispatch!
+0x02e422:  326e 0038       moveaw %fp@(56),%a1          ; ground-body: re-fetch victim
+0x02e426:  4a29 023f       tstb %a1@(575)               ; +0x23F
+0x02e42a:  6600 00fe       bnew 0x2e52a
+0x02e42e:  4a29 025d       tstb %a1@(605)               ; +0x25D again
+0x02e432:  6600 00f6       bnew 0x2e52a
+0x02e436:  0c69 0204 0004  cmpiw #516,%a1@(4)            ; victim status vs 0x204
+0x02e43c:  6724           beqs 0x2e462
+0x02e43e:  0c69 0200 0004  cmpiw #512,%a1@(4)            ; ...or 0x200
+0x02e444:  671c           beqs 0x2e462
+0x02e446:  4a29 024e       tstb %a1@(590)                ; +0x24E == 0 required otherwise
+0x02e44a:  6600 0016       bnew 0x2e462
+0x02e44e:  0c69 0202 0004  cmpiw #514,%a1@(4)            ; ...or 0x202
+0x02e454:  6600 00d4       bnew 0x2e52a
+0x02e458:  0c29 000c 0054  cmpib #12,%a1@(84)            ; +0x54 must == 0xC in this arm
+0x02e45e:  6600 00ca       bnew 0x2e52a
+0x02e462:  4a2d 010e       tstb %a5@(270)                ; GLOBAL, again
+0x02e466:  6600 00c2       bnew 0x2e52a
+0x02e46a:  4a29 0031       tstb %a1@(49)                 ; +0x031, again
+```
+
+That's the //ground-victim// ruleset: the victim must be in status `0x200`,
+`0x202`, or `0x204` (with `0x202` additionally requiring `+0x54 == 0xC`, and
+non-`0x200`/`0x204` requiring `+0x24E == 0`), plus the same `+0x23F`/`+0x25D`
+gates seen nowhere else. It is materially different logic from the shared
+prefix, not just extra checks on top of it — status codes `0x200`/`0x202`/
+`0x204` look like specific ground-recovery/knockdown-adjacent states, and this
+whole branch exists only to ask "is this specific ground state throwable".
+
+Note the loop-back at `0x02e41e: braw 0x2e366` — if the thrower's status/
+substate check fails on the //entry// arm, control returns to the top-level
+dispatch rather than falling through, meaning this routine can re-evaluate
+VC/ground/air more than once per call depending on thrower state. `[ROM]`
+
+''Air entry'' (`0x02E636`) and ''air body'' (`0x02E66E`) `[ROM]`:
+
+```
+0x02e636:  1d40 032f       moveb %d0,%fp@(815)          ; throw-box id -> +0x32F
+0x02e63a:  326e 0038       moveaw %fp@(56),%a1          ; victim ptr
+0x02e63e:  4a29 0031       tstb %a1@(49)                 ; +0x031 == 0 -> unthrowable
+0x02e642:  6700 fee6       beqw 0x2e52a
+0x02e646:  4a2e 003e       tstb %fp@(62)                 ; VC latch
+0x02e64a:  6700 0022       beqw 0x2e66e                  ; <- the air-body branch
+0x02e64e:  4a29 024e       tstb %a1@(590)                ; +0x24E
+0x02e652:  6600 001a       bnew 0x2e66e
+0x02e656:  0c6e 0200 0004  cmpiw #512,%fp@(4)            ; thrower status != 0x200
+0x02e65c:  6600 fecc       bnew 0x2e52a
+0x02e660:  0c2e 000e 0006  cmpib #14,%fp@(6)             ; thrower substate != 0xE
+0x02e666:  6600 fec2       bnew 0x2e52a
+0x02e66a:  6000 fcfa       braw 0x2e366                  ; loops back again
+0x02e66e:  4a29 025d       tstb %a1@(605)                 ; +0x25D
+0x02e672:  6600 feb6       bnew 0x2e52a
+0x02e676:  4a29 00d6       tstb %a1@(214)                 ; +0x0D6
+0x02e67a:  6600 feae       bnew 0x2e52a
+0x02e67e:  4a29 023f       tstb %a1@(575)                 ; +0x23F
+0x02e682:  6600 fea6       bnew 0x2e52a
+0x02e686:  4a29 02ce       tstb %a1@(718)                 ; +0x2CE
+0x02e68a:  6600 fe9e       bnew 0x2e52a
+0x02e68e:  0c69 0204 0004  cmpiw #516,%a1@(4)             ; status 0x204 / 0x202 / 0x200
+0x02e696:  0c69 0202 0004  cmpiw #514,%a1@(4)
+0x02e69e:  0c69 0200 0004  cmpiw #512,%a1@(4)
+```
+
+The air ruleset needs the victim actually airborne (`+0x031 != 0`), then
+applies four flag checks (`+0x25D`, `+0x0D6`, `+0x23F`, `+0x2CE`) that don't
+all appear together in the ground arm, plus the same three-status check. It
+converges back into the shared five-term prefix's box-overlap test
+afterward.
+
+!! 1.3 The reading, in one sentence
+
+This isn't "check five flags and decide" — it's a dispatch that asks *what
+kind of throw situation this is* (custom-combo override, victim grounded, or
+victim airborne) before it even asks the ordinary legality questions, and the
+ground and air arms genuinely test different fields (status-code sets that
+overlap but aren't identical, `+0x0D6`/`+0x2CE` only in the air arm, `+0x54`
+only in the ground arm). `[ROM]` `[MEASURED]`
+
+''This is the clearest evidence in the whole seed that SFA3 and VSAV share
+data layout but not code.'' VSAV's equivalent `unthrowable` predicate,
+per ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §3,
+is a ''flat five-term OR'' with no branch at all — one ruleset, always
+evaluated. SFA3 restructured this into a genuine three-way dispatch with
+per-branch rulesets. Same //kind// of fields (status codes, flag bytes,
+struct offsets in the same numeric neighborhood), completely different
+//control flow//. A port that assumes "same engine, same algorithm, just
+retuned constants" would drop the entire branch structure and be wrong.
+
+Cross-reference: all five cited addresses (`0x02E37C`, `0x02E3FE`,
+`0x02E422`, `0x02E636`, `0x02E66E`) are CONFIRMED in
+`games/sfa3/sources/peon2-sfa3.json`, each with every constant the peon2 Lua
+cites for it found at the cited address in the cited order.

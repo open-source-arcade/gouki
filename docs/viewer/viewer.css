@@ -1,0 +1,79 @@
+:root{--bg:#0c0910;--panel:#120c1a;--surface:#160f20;--raised:#221830;--border:#2a2138;--strong:#3a2f4b;--text:#ece7f2;
+  --muted:#b3a9c2;--faint:#9489a6;--accent:#ec2a8f;--violet:#a17bff;--grid:#241b33;--hurt:#7f8cff;--push:#4ccf6a;--attack:#ff5a5a;
+  --stage:#160f20;--mono:ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme="light"]{--bg:#efe9f4;--panel:#e7dff0;--surface:#fff;--raised:#f5effa;--border:#e2d7ee;--strong:#cdbde0;--text:#1b1424;
+  --muted:#5f5372;--faint:#6f6283;--accent:#c4147c;--violet:#6d3fe0;--grid:#e6dcf0;--hurt:#3d4be0;--push:#1f8f3c;--attack:#d11f2f;--stage:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans)}
+.top{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--border)}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.btn,select,input{font:13px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--strong);border-radius:7px;padding:6px 10px}
+.btn{cursor:pointer;color:var(--muted)}
+.btn:hover{border-color:var(--accent);color:var(--text)}
+.btn.on{border-color:var(--accent);color:var(--text);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+a{color:var(--accent)}
+.faint{color:var(--faint);font-size:13px}
+.sections{padding:10px 18px 0}
+.fail,.note{margin:12px 18px;padding:10px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--surface)}
+.note{margin:0 0 10px}
+.roster{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid var(--border)}
+.face{flex:none;width:92px;padding:4px;border:1px solid var(--border);border-radius:8px;background:#160f20;cursor:pointer;color:#ece7f2;font:12px var(--sans);text-align:center}
+.face img,.face .none{display:block;width:100%;height:72px;object-fit:contain;image-rendering:pixelated}
+.face span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face:hover,.face.on{border-color:var(--accent)}
+.face.on{box-shadow:0 0 0 1px var(--accent)}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.side{border-right:1px solid var(--border);background:var(--panel);padding:12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.side input{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.list{overflow-y:auto;flex:1;margin:0 -6px}
+.list h3{margin:12px 8px 4px;font-size:12px;color:var(--faint);font-weight:600}
+.item{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:3px 8px;color:var(--text);font:13px/1.3 var(--sans);cursor:pointer}
+.item:hover{background:var(--surface)}
+.item.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.item canvas{width:44px;height:44px;flex:none}
+.item small{display:block;color:var(--faint);font:11px var(--mono)}
+.item .un{color:var(--faint)}
+.main{padding:16px 22px 80px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+h1{margin:0;font-size:22px;line-height:1.2}
+h2{margin:0 0 8px;font-size:15px}
+.stage{position:relative;background:var(--stage);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:440px}
+.stagenote{position:absolute;inset:auto 12px 12px;background:var(--raised);border:1px solid var(--strong);border-radius:7px;padding:6px 10px;font-size:13px}
+.timeline{display:flex;gap:2px;margin:8px 0;height:26px}
+.timeline button{flex:1 1 0;min-width:3px;border:0;border-radius:3px;background:var(--strong);cursor:pointer;padding:0;color:var(--text);font:11px var(--mono);overflow:hidden}
+.timeline button.hit{background:color-mix(in srgb,var(--attack) 60%,var(--strong))}
+.timeline button.on{outline:2px solid var(--accent);outline-offset:0}
+.controls{margin:8px 0}
+.controls label{color:var(--muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.dot.hurt{background:var(--hurt)}.dot.push{background:var(--push)}.dot.attack{background:var(--attack)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{display:flex;align-items:center;gap:4px;font:11px var(--mono);color:var(--faint)}
+.swatch.used{color:var(--text)}
+.swatch b{display:inline-flex;border:1px solid var(--strong);border-radius:3px;overflow:hidden}
+.swatch i{width:9px;height:14px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;min-width:0}
+.wide{grid-column:1/-1}
+.scenebox{overflow:auto;max-height:72vh;border:1px solid var(--border);border-radius:10px;background:var(--stage)}
+.scenebox canvas{display:block;image-rendering:pixelated;margin:0 auto}
+.layer{display:flex;align-items:center;gap:8px;padding:3px 0}
+.layer small{color:var(--faint);font:11px var(--mono)}
+.plain{margin:0;padding-left:18px}
+.face.place{width:138px}
+.card p{margin:0 0 8px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px}
+dt{color:var(--faint)}dd{margin:0}
+.tag{display:inline-block;font:11px var(--mono);border:1px solid var(--strong);border-radius:5px;padding:1px 6px;color:var(--muted);margin-left:6px}
+.scroll{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{border-collapse:collapse;font:12px var(--mono);width:100%}
+th,td{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--faint);font-weight:500;position:sticky;top:0;background:var(--surface)}
+tbody tr:hover,tbody tr.on{background:var(--raised)}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:340px;border-right:0;border-bottom:1px solid var(--border)}
+  .cards{grid-template-columns:minmax(0,1fr)}.main{padding:14px}.stage canvas{height:320px}}

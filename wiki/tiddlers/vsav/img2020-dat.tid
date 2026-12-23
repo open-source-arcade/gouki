@@ -1,0 +1,20 @@
+title: img2020.dat
+tags: VSAVwiki Sprites sprites source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The packed preview-sprite binary</em></p>
+<p class="lead">There are no loose sprite images in the repo. Every game's preview art is packed into one file, <code>IMGDATFILE = L"img2020.dat"</code> (<code>palmod/PalMod.h</code>), git-ignored and shipped with releases.</p>
+    <div class="kvcard"><dl>
+      <dt>Expected size</dt><dd>176,960,719 bytes</dd>
+      <dt>Datestamp</dt><dd>2026-07-03 → 0x07E60703</dd>
+      <dt>Check</dt><dd>CImgDat::SanityCheckImgDat()</dd>
+    </dl></div>
+    <h2>File format</h2>
+    <p>Header: <code>year(2) month(1) day(1) revision(1) numSections(1)</code>. Then per game section: <code>flag(1) numImgs(2) nextImgLoc(4)</code>. Images form a linked chain via <code>nextImgLoc</code> (0 terminates). Each record: <code>unitId(2) imgId(1) w(2) h(2) compression(1) dataSize(4) nextLoc(4)</code>, then pixel data at the current position.</p>
+    <h2>Decompression &amp; decode</h2>
+    <p><code>GetImgData</code> reads <code>dataSize</code> bytes then inflates by <code>compression</code>: 0 none · 1 RLE · 2 BitmaskRLE · 3 ZLib. <code>DecodeImg(src, size, w, h, bpp)</code> then unpacks the indexed bitstream <code>bpp</code> bits at a time, emitting runs of transparent pixels when it reads a zero (run width = <code>16 − bpp</code> bits).</p>
+    <p>What VSAV pulls from it: [[VSAV_A_IMGIDS_USED]]. How a row addresses a sprite: [[CPS2 Sprite Index Table]].</p>

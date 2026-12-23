@@ -1,0 +1,103 @@
+title: SFA3 Wiki-Scrape Disagreements — Decomposed
+tags: SFA3 finding MEASURED OPEN correction dead-end roster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/source-reconciliation.md'' (original), §3-§6.
+
+See [[SFA3 Roster Reconciliation — Sources and the Bison/Vega/Balrog Check]] for §1-§2 of this same source document — the roster reconciling at 28 and the Bison/Vega/Balrog naming check that these sections build on.
+
+!! 3. What can now be cross-validated
+
+''Frame data as a ROM answer key.'' The scrape carries per-move `startup`, `active`, `adv_block`, `adv_hit`, `adv_counter`, `damage`, `stun` and `cancel`. Anything decoded out of the ROM has a published number to be wrong against ''before'' it is published under our name — which is the role phobos's wiki played for VSAV.
+
+''Move census against palette names.'' PalMod's 2,896 palette labels are one author's naming (`"X-Ism Punch Extra 2: Fire Hadouken"`). The scrape's 1,924 moves are two other authors'. Disagreements are informative both ways: a palette naming a move the wiki lacks (an unlisted effect or projectile), or a wiki move with no palette (shared palette, or a PalMod coverage gap).
+
+''CHAR_ID index → character name.'' Currently no ROM index is bound to a name (''docs/sfa3/char-id.md'', `[OPEN]`). With a 28-name roster agreed by PalMod and the wiki, this becomes a matching problem — but note the ROM offers only 26 distinct values across 32 slots, so the mapping is not a clean bijection.
+
+!! 4. The scrape's own internal disagreements
+
+The scrape merges two sources — the Japanese `sfzero3.web.fc2.com` guide and the SuperCombo wiki — and already tracks their conflicts:
+
+```
+characters 37   moves 1,924   combos 794   matched 111   disagreements 59
+glossary terms 1,012
+```
+
+Only ''111 of 1,924'' moves are matched across both sources; Ryu alone has 13 fc2 moves, 69 wiki moves, 6 matched, and 5 disagreements. So the scrape is mostly two parallel corpora rather than one reconciled one.
+
+!!! The 59, decomposed `[MEASURED]` 2026-08-06
+
+They are not 59 errors. Three systematic causes account for over half:
+
+''A — the advantage triple shifts by one constant (12 rows). STRONG: 5 of 5.''
+
+```
+bison cr.MP   adv_block +3  adv_hit +3  adv_counter +3
+gen   st.LP   adv_block +4  adv_hit +4  adv_counter +4
+gen   cr.HP   adv_block -3  adv_hit -3
+cody  cr.HP   adv_block +3  adv_hit +3
+ryu   cl.HK   adv_block +4  adv_hit +4
+```
+
+''Every'' move with two or more advantage disagreements shifts all of them by the same constant. That is two sources measuring recovery from a ''different reference frame'', not thirteen mistakes — the same shape as "a matching total is not a confirmed decomposition", inverted: differing numbers describing identical behaviour.
+
+''B — Gen's 19 are a stance name-collision (19 rows, 5 shared with A). CONFIRMED `[MEASURED]` 2026-08-06.'' Upgraded from `[OPEN]`; the evidence is decisive.
+
+Gen alone is 32% of all disagreements, across only 5 moves, and `cr.HP` startup `8 → 22` is +14 frames — not measurement variance. The scrape settles it: ''every one of Gen's five disagreeing moves carries a stance-prefixed Japanese name, while its wiki counterpart carries no stance qualifier at all.''
+
+```
+name_en   name_jp (fc2, stance-prefixed)   wiki variant / section
+st.LP     忌流立小P                          None / "Moves List > Ground Normals"
+cr.HP     喪流下大P                          None / "Moves List > Ground Normals"
+cr.HK     忌流下大K                          None / "Moves List > Ground Normals"
+j.HK      喪流J大K                           None / "Moves List > Ground Normals"
+j.MK      忌流J中K                           None / "Moves List > Ground Normals"
+```
+
+The English name (`st.LP`, `cr.HP`) ''drops the stance prefix entirely'', so the merge matched a stance-specific fc2 row against a stance-agnostic wiki row. The numbers differ because they describe different stances.
+
+The stances differ materially, so this is not a distinction without a difference — `character_data.variants` records per-stance walk speed (`喪流` 2.8 vs `忌流` 3.5), jump airtime (45 vs 44) and hurtbox dimensions.
+
+`[OPEN]` Which stance maps to the English "Mantis"/"Crane" (both terms appear elsewhere in the scrape) is not verified here.
+
+''Consequence for any move-name matcher:'' English move names are not unique keys for Gen. A matcher keyed on them will silently merge distinct moves. This generalises — any character with stances, styles or ISM-specific normals is exposed to the same collision.
+
+''C — one duplicate row (1).'' `bison cr.MP` appears twice with identical values. A merge bug in the scrape, inflating the count by one.
+
+''REJECTED — damage differences are the X-ISM +25% modifier.'' Proposed and tested; it fails. Only 4 of 16 damage rows sit in the 1.20–1.30 band, and four go the ''other'' direction (ratios 0.57, 0.75, 0.81, 0.84), which a one-directional modifier cannot produce. It survives only for Bison, whose six damage rows cluster at 1.18–1.25. Recorded as a dead end so it is not re-proposed.
+
+```
+59 total
+  12  advantage-reference convention   systematic, not error
+  19  Gen stance name-collision        likely
+  -5  OVERLAP: gen st.LP (3) and gen cr.HP (2) are in BOTH buckets
+   1  duplicate merge row              scrape bug
+ ----
+  27  explained (union)
+  32  genuine field-level conflicts    <- the ROM must settle these
+```
+
+> ''CORRECTION 2026-08-06.'' An earlier version of this ledger listed the buckets as ~13 / ~19 / 1 and a residue of ~26. It ''double-counted'': `gen st.LP` and `gen cr.HP` appear in both the advantage-convention bucket and Gen's stance bucket, and the advantage bucket is 12 rows, not 13. The non-overlapping residue is ''32'', not 26. Buckets that share members do not subtract independently.
+
+The 32-row residue is where the tooling earns its keep: damage and stun live in the ROM's move records, startup and active in the animation data, so the ROM is a real tiebreaker rather than a third opinion.
+
+`[OPEN]` ''Do not treat this rate as the dataset's rate.'' All 59 arise from ''matched'' moves, and only ''111 of 1,924'' moves matched at all — a ~23% disagreement rate among matched moves. The unmatched 94% could hide a far higher or far lower rate. Unmeasured.
+
+!! 5. The rule for disagreements
+
+Stated once, so it is not re-litigated per case:
+
+* ''The ROM is authoritative for what the code does.'' A frame count decoded from the ROM beats a published number.
+* ''The wiki is authoritative for what players observe.'' If the ROM says 4 frames and every player says 5, the decode is probably measuring a different boundary — not the players being wrong.
+* ''A disagreement is a finding to investigate, not an error to reconcile in either direction.'' Record both values and the source of each.
+
+!! 6. Open
+
+* `[OPEN]` No index-to-character binding for CHAR_ID. Still true as of the hitbox/frame-data session (2026-08-06): `tools/sprite_viewer.py`'s six decoded animation tables now carry per-frame startup/active/recovery in the exact shape needed to check against this scrape's `startup`/`active`/`adv_block`/etc. columns (''docs/sfa3/animation-records.md'' §7), but ''0 of 1,924 moves were matched'', for exactly this reason — there is no ROM index bound to a character name to match ON. Reported as a number (`sfa3-sprites.html`'s "wiki moves matched" stat), not left silent.
+* `[DEAD END]` ''Visual (pixel) character identification, tried and rejected this session.'' Rendered one representative frame per decoded table to a PNG (silhouette + whatever palette row happened to be assigned, not the character's own palette — palette assignment has the same identity problem) and inspected it by eye. Two or three tables produced silhouettes suggestive of specific characters, but: (1) the palette used was not known to be that character's own, so colour is not evidence: (2) a single 88–104px frame at an arbitrary pose is not enough to distinguish visually similar characters (SFA3's cast reuses body types); (3) most importantly, this repo's own standard (CLAUDE.md #1, "one instance published as a property") is precisely what a confident-looking guess from one image would violate — an eyeballed name, once written down under a `[MEASURED]` or `[OBSERVED]` tag, reads as stronger evidence than it is and would poison every downstream frame-data comparison keyed on it. ''Not used for anything.'' No character name derived this way appears anywhere in this repo's docs or code.
+* `[OPEN]` The 59 fc2-vs-wiki disagreements are uncategorised.
+* `[OPEN]` The scrape's frame data is not yet keyed to anything in the ROM; matching move names to palette names to ROM records is unbuilt.
+* `[OPEN]` Whether the 9 console-only characters share engine structure with the 28 — irrelevant for this ROM, relevant if Alpha 3 Upper is ever added.
+* `[OPEN]` PalMod's 28 vs the CHAR_ID table's 26 distinct values: 6 of 32 slots are `0000` or duplicated. Whether these are aliases (as in VSAV's Dark Gallon / Oboro) is untested. → ''docs/sfa3/char-id.md''

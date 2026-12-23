@@ -1,0 +1,407 @@
+# games/sfa3/game.toml
+# Street Fighter Alpha 3 (CPS2). Fields present here are MEASURED.
+# A field that has not been measured is ABSENT, never zero.
+[game]
+id    = "sfa3"
+title = "Street Fighter Alpha 3"
+
+[rom]
+set          = "sfa3"       # keys into mbdcps2 roms.json
+zip          = "sfa3.zip"
+program_size = 0x400000
+
+[encryption]                # [MEASURED] 2026-08-06 via mbdcps2 key decode
+lower = 0x000000
+upper = 0x100000
+
+# file -> base offset in the concatenated maincpu image.
+# TOML bare keys cannot contain '.', so '.' becomes '_'.
+[parts]
+sz3e_03c = 0x000000
+sz3e_04c = 0x080000
+sz3_05c  = 0x100000
+sz3_06c  = 0x180000
+sz3_07c  = 0x200000
+sz3_08c  = 0x280000
+sz3_09c  = 0x300000        # PalMod keys its offsets to this file
+sz3_10b  = 0x380000
+
+[player]                    # [MEASURED] peon2 cps2-hitboxes.lua, ROM-verified
+base         = 0xFF8400
+object_space = 0x100
+flip_x       = 0x0B
+
+[char_id]                   # [MEASURED] docs/sfa3/char-id.md 2026-08-06
+count        = 32           # entries the table is read for; past 31 is garbage.
+                             # tools/anim_from_rom.py used to declare this (and
+                             # table_base) a second time as CHAR_ID_TABLE_COUNT.
+offset       = 0x102        # player+offset holding this character's CHAR_ID
+table_base   = 0x3DEA       # code-view address of the per-character lookup
+                             # table this CHAR_ID indexes into (word entries,
+                             # terminates on a 0x4EB9 jsr opcode -- see
+                             # cps2.claims.char_id_table_length)
+
+# NO [ghidra] SECTION. There is no Ghidra image for A3, so there is no shift
+# to declare. If one is ever made, the shift is MEASURED then, not assumed.
+# NO [multiplexed] SECTION. No phase-dependent address is known for A3 yet.
+
+# Animation-record chain. [ROM]/[MEASURED] -- derivation in the wiki tiddler
+# "SFA3 Animation Record Chain and Method"; every value here is recomputed by
+# `python3 tools/anim_from_rom.py --check`.
+#
+# These lived as module globals in tools/anim_from_rom.py, which is why that
+# tool could only ever address SFA3: every call site passed the literal
+# "sfa3". VSAV deliberately declares NO [anim] section -- these are not
+# constants of the CPS2 kernel, they are addresses in THIS program, and
+# pack.get() raising MissingField is the correct answer for a game where
+# nobody has measured them yet.
+[anim]
+frame_stride     = 0x14        # 20-byte player animation frame record
+offset_table     = 0x0229AE    # shared 16px-grid piece-offset table
+bank_table       = 0x02FC94    # per-CHAR_ID tile-page table
+bank_setter      = 0x02FC84    # the routine that writes player+0x1A from it
+bank_table_count = 32          # bounded by garbage past index 31
+header_max       = 0x16        # sprite-list header dispatch table decodes to
+                                # plausible code below this, garbage above
+traced_headers   = [0x0002, 0x0006]   # the two traced to an actual decoder
+
+[anim.demo]                    # the worked example --check reproduces
+table   = 0x146218
+entries = 75
+
+# Hitbox tables. [ROM] -- CHAR_ID -> {vuln1,vuln2,vuln3,push_throw,attack}.
+# `shift` is log2 of the entry size: 3 (8 bytes) for the four small box types,
+# 5 (32 bytes, double width) for attack -- matching peon2's own sfa3 box_list
+# id_shift values exactly. The entry SIZE is not declared: it is 1 << shift,
+# arithmetic rather than measurement, and stays in Python.
+[boxes]
+table_c         = 0xDD012      # code-view address; read through the DATA view
+table_c_count   = 32
+variant_offsets = [0, 4, 8]    # 0x02AD52-0x02AD62; variant 0 is the default
+slots           = ["vuln1", "vuln2", "vuln3", "push_throw", "attack"]
+
+[boxes.shift]
+vuln1 = 3
+vuln2 = 3
+vuln3 = 3
+push_throw = 3
+attack = 5
+
+# How this game's wiki is assembled. `tag` is the game axis value from
+# wiki/tiddlers/process/tiddler-conventions.tid -- tiddlers carrying a
+# DIFFERENT game's tag are excluded; untagged tiddlers (CPS2-general
+# findings, process, specs, the framework) are included in every game's wiki.
+[wiki]
+tag   = "SFA3"
+index = "Gouki"
+
+# capcomcolors.neocities.org's SFA3 page, and the ROM palette layout its
+# colour sets were matched against. [MEASURED] -- reproduced by
+# `python3 tools/capcomcolors_import.py --game sfa3 --check`.
+#
+# The strides are NOT CPS2 constants. A palette line is 16 words in any CPS2
+# game, but how many lines make a group and how many groups make a character
+# is a property of THIS game's palette table: SFA3 has 3 ISMs x 2 buttons
+# because SFA3 has ISMs. VSAV declares no [capcomcolors] section and must
+# not inherit these.
+[capcomcolors]
+page         = "sfa3.html"
+line_stride  = 0x20         # 16 words: 1 counter word + 15 colours
+group_stride = 0xA0         # 5 lines -- one ISM/button pairing
+block_stride = 0x3C0        # 6 groups -- one character
+group_order  = [
+  ["X", "Any Punch"], ["X", "Any Kick"],
+  ["A", "Any Punch"], ["A", "Any Kick"],
+  ["V", "Any Punch"], ["V", "Any Kick"],
+]
+
+# The four animation-set columns: where the loader caches each one, and which
+# stub plays out of it. [ROM] 2026-08-09 -- derivation in the wiki tiddler
+# "SFA3 -- Which Animation Column Is Which".
+#
+# `cached_at` IS NOT ASCENDING and that is not a typo: the loader at 0x02FC4A
+# reads the header's four longwords with post-increment, in column order, but
+# writes column 1 to +0x2B8 BEFORE it writes column 2 to +0x2B4. Assuming
+# struct order swaps columns 1 and 2, and with them "reactions" and
+# "specials". cps2.claims.anim_column_cached_offset re-derives this list from
+# the instruction stream so the swap cannot silently rot back.
+[anim.column]
+loader        = 0x02FC4A          # caches the four columns into the player
+cached_at     = [0x2B0, 0x2B8, 0x2B4, 0x2BC]     # index = header column
+stub          = [0x02A708, 0x02A75E, 0x02A758, 0x02A74E]
+stub_col3_attr = 0x02A710         # column 3 only: also loads the cancel windows
+role          = ["movement", "reactions", "specials", "normals"]
+
+# Per-animation CANCEL windows -- column 3 only. The two bytes are what the
+# ROM's own developer overlay prints under the literal label "CANCEL"
+# (0x01C992), and both are decremented once per tick at 0x0287B0, so they are
+# windows and not flags.
+[anim.cancel]
+attr_table = 0x0DCB12             # per-CHAR_ID, then per-ISM, then per-animation
+window_a   = 0x23E                # player+ ; first  CANCEL readout
+window_b   = 0x293                # player+ ; second CANCEL readout
+suppress   = 0x0EB                # player+ ; non-zero skips the attribute load
+tick       = 0x0287B0             # decrements both, once per tick
+
+# Tables the column work needed that are per-CHAR_ID but not animation tables.
+[anim.percharacter]
+code_table         = 0x0DCB92     # CHAR_ID -> that character's CODE region
+reaction_index_map = 0x02D5B2     # player+0x55 (reel class) -> column-1 index
+pair_table         = 0x0DD212     # CHAR_ID x CHAR_ID; victim-animation select
+
+# Non-player entities (projectiles, effects). A projectile is NOT reached
+# through a hard-coded table address: the thrower allocates an object, writes
+# a CLASS byte to the object's +0x02, and the object's own play-animation
+# routine looks the table up by class.
+[anim.entity]
+allocator        = 0x01C1C8       # -> free object in %a4; Z set when the pool is empty
+set_animation    = 0x0331D0       # object play-animation, class-indexed
+class_anim_table = 0x03327A       # object class -> animation table
+class_dispatch   = 0x032F46       # object class -> per-tick handler
+
+# HUD object pool and the player fields the HUD reads. [ROM] -- derivation in
+# the wiki tiddler "SFA3 HUD Decoded — The Object Pool, The Three HUD Objects,
+# and a Refuted Claim". Every value is recomputed by cps2.claims (§2 below).
+#
+# These are addresses in THIS program, not CPS2 kernel constants. VSAV must
+# declare NO [hud] section: nobody has measured its HUD, and pack.get() raising
+# MissingField is the correct answer for a game where nobody has looked.
+[hud]
+pool_base       = 0xFFD000     # 7 slots x 0x200, driven from 0x0336D6
+pool_slots      = 7
+pool_stride     = 0x200
+pool_driver     = 0x0336D6
+class_table     = 0x033704     # code-view; long per class, indexed by obj+0x02
+class_count     = 16           # entries the table is read for
+render_pass     = 0x02188A     # this pool's OWN render loop
+header_table    = 0x0218F6     # its OWN sprite-list header jump table --
+                               # NOT 0x020F84, which is the player-object one
+sprite_stride   = 0x08         # HUD header-0x0004 form: tile/attr/X/Y words
+tile_bank_bias  = 0x6C00       # added to every HUD tile number at 0x0219B2
+
+# The guard-power bar. Three tile tables, then the two cap-position tables.
+guard_max_table = 0x0DF932     # DATA view, one byte per CHAR_ID
+bar_tile_tables = [0x0BBF56, 0x0BC748, 0x0BCF3A]
+bar_tile_rows   = 113          # 7 cells x 16 sub-steps + 1
+bar_tile_stride = 0x12         # 9 words; only the first 7 are read
+bar_cells       = 7
+bar_x_table_p1  = 0x0BD72C     # X = 190 - i, i = 0..144
+bar_x_table_p2  = 0x0BD84E     # X = 194 + i, i = 0..143
+
+spawner         = 0x01FF52     # allocates the whole in-match HUD in one run
+free_count      = 0xFFEEBC     # free-slot count; spawner needs >= 4 or spawns none
+free_head       = 0xFFEE90     # free-list head built by 0x01C162
+
+[hud.classes]                  # obj+0x02 values whose handler is IDENTIFIED.
+ism_meter    = 5               # 0x0B4DF2
+health_timer = 6               # 0x0B8E88
+guard_bars   = 9               # 0x0BB31C
+spawn_order  = [6, 9, 2, 5]    # what 0x01FF52 allocates, in order. Class 2
+                               # (0x0B3B38) is a real fourth HUD object and is
+                               # listed here because the ORDER is measured; it
+                               # gets no name because it is not identified.
+# classes 0, 1, 3, 4, 8 and 15 have live handlers that are NOT identified, and
+# are therefore absent here rather than named speculatively.
+
+[hud.handles]                  # a5-relative words holding each object's address
+ism_meter    = 0xFF8150        # 0x01FF9A
+health_timer = 0xFF8152        # 0x01FF68
+guard_bars   = 0xFF816E        # 0x01FF7A
+# class 2 gets no handle -- nothing stores its address.
+
+[hud.player]                   # player-struct fields the HUD reads, reached
+                               # through the two word pointers below
+p1_pointer     = 0xFF8156      # -> 0xFF8400   (0x009230 / 0x0092B8)
+p2_pointer     = 0xFF8158      # -> 0xFF8800   (0x009236 / 0x0092E0)
+guard_max      = 0x24C         # per-CHAR_ID from guard_max_table
+guard_used     = 0x24D         # increments on block, decays 1/tick
+guard_snapshot = 0x296         # pre-crush copy of guard_max
+guard_crushed  = 0x2C7         # set by the crush handler at 0x02EE7E
+guard_floor    = 16            # guard_max is clamped here, 0x02EE8C
+health         = 0x50          # word -- agrees with peon2 p1health 0xFF8450
+red_health     = 0x52          # word -- agrees with peon2 p1redhealth
+meter          = 0x11E         # WORD. peon2's p1meter 0xFF851F is its low byte.
+ism            = 0x132         # signed: <0 X, ==0 A, >0 V
+side           = 0x0F0         # agrees with peon2 "flip: player +0x0F0"
+
+[hud.timer]
+address        = 0xFF8109      # agrees with peon2 infiniteTime
+reset_value    = 99            # 0x0090D0, 0x00A46C
+low_threshold  = 21            # 0x0B940A -- below this the digits flash
+
+# CPS-B registers of this board [MEASURED stage-captures.json: with them the three planes, drawn in the order the register
+# gives, reproduce the emulator's picture on 32 stages]
+# The top 16 rows of every scroll3 map: speed lines, bursts, a spiral and a flat block, the same on every stage, all on line 31.
+[stage.flash]
+layer = "scroll3"
+line  = 31
+rows  = 16
+note  = "The effects strip is the same on every stage: speed lines, bursts, a spiral and a flat block, thought to be the super move flash. Its colours here are the ones stored with the stage."
+
+[video]
+layer_control = 0x66
+layer_enable  = [0x02, 0x04, 0x08]   # scroll1, scroll2, scroll3
+
+[gfx]                       # the romset that carries the graphics ROMs: the same zip as the program
+zip = "sfa3.zip"
+set = "sfa3"
+
+# Stage tilemap. [ROM]/[MEASURED] -- derivation in the wiki tiddler
+# "SFA3 Stage Tilemap and Scroll Layers". The stage id is CHAR_ID: 0xFF8100
+# holds 2 * CHAR_ID and every table below is indexed by it as a byte offset
+# into 32-word tables.
+#
+# VSAV declares NO [stage] section. These are addresses in THIS program.
+[stage]
+# by id / 2 = CHAR_ID; whose stage it is [LABEL: the character ids]. Ids that load the same maps and colours are one stage.
+# 28 has no identified character
+names            = ["Ryu", "Ken", "Akuma", "Charlie", "Chun-Li", "Adon", "Sodom", "Guy", "Birdie", "Rose", "M. Bison", "Sagat", "Dan",
+                    "Sakura", "Rolento", "Dhalsim", "Zangief", "Gen", "", "", "", "Balrog", "Cammy", "", "E. Honda", "Blanka",
+                    "R. Mika", "Cody", "", "Karin", "Juli", "Juni"]
+count            = 32          # one entry per CHAR_ID; the tables are 0x40 bytes
+id_word          = 0xFF8100    # = 2 * CHAR_ID, written at 0x01EC1E
+gfx_scroll_off   = 0x800000    # bytes into the GFX ROM before scroll tiles
+                                # start; objects take no such offset. NOT a
+                                # gouki measurement of SFA3 specifically --
+                                # it is CPS2-wide, from FBNeo cps.cpp:2108,
+                                # and is confirmed here only by the renders
+                                # coming out right with it and wrong without.
+
+# The three per-layer loaders, all the same eleven instructions.
+[stage.loader]
+scroll1 = 0x018902
+scroll2 = 0x018DA4
+scroll3 = 0x018F56
+
+# Low byte of word[CHAR_ID] selects the map shape. scroll1: 0 -> 4 ids,
+# 2 -> 8 ids. scroll2 and scroll3 are mode 0 for all 32 stages.
+[stage.mode_table]
+scroll1 = 0x019106
+scroll2 = 0x019232
+scroll3 = 0x019462
+
+# word[CHAR_ID] is an offset RELATIVE TO THIS TABLE'S OWN BASE, to an array
+# of one-byte superblock ids.
+[stage.offset_table]
+scroll1 = 0x019146
+scroll2 = 0x019272
+scroll3 = 0x0194A2
+
+# The page of 32 colour lines each plane loads: a word per stage, an offset from the table's own start; first word of the
+# page = palette RAM entry 0. [ROM 0x01F994, 0x01F9E8] [MEASURED stage-captures.json]
+[stage.colours]
+scroll1 = { offsets = 0x33C474 }
+scroll2 = { offsets = 0x340954 }
+scroll3 = { offsets = 0x3477B4 }
+# tools/stage_capture.py: the attract-mode demo fight, with the stage id replaced after every write of it
+[stage.capture]
+set       = "sfa3"
+from      = 2752
+at        = 3500
+id_offset = 0x8101
+after     = [0x4052, 0x4882, 0x4B70, 0x5AC4, 0x90BE, 0xD24C, 0xD2C0, 0xD30E, 0xDDD4, 0x10C98, 0x1EC22, 0x26958, 0x26972]
+
+# Superblock ids per stage. scroll1 depends on the mode byte; the other two
+# are fixed, and 4/8, 16 and 64 superblocks of 256x256 px tile exactly the
+# 512x512, 1024x1024 and 2048x2048 px CPS2 scroll planes.
+[stage.id_count]
+scroll1_mode0 = 4
+scroll1_mode2 = 8
+scroll2       = 16
+scroll3       = 64
+
+# id / 2 of the stages whose scroll2 list is twice as long: a second whole map, loaded into the second half of video RAM
+# [MEASURED stage-captures.json: 0x2C, the only list with 32 ids before the next one starts]
+[stage.second_map]
+stages = [22]
+
+# Where the loaders stage the id array before expanding it.
+[stage.id_buffer]
+scroll1 = 0xFFA14C
+scroll2 = 0xFFA1D2
+scroll3 = 0xFFA252
+
+# id -> (tile code, attribute) libraries. scroll1 is two levels deep:
+# superblock (0x80 bytes = 64 block ids) -> block (0x40 bytes = 16 pairs).
+[stage.superblock]
+scroll1       = 0x367494
+scroll1_block = 0x36A394
+scroll2       = 0x391014
+scroll3       = 0x3AC614
+
+[stage.superblock_stride]
+scroll1       = 0x80
+scroll1_block = 0x40
+scroll2       = 0x300      # 256 code words then 256 attribute bytes
+scroll3       = 0x0C0      # 64 code words then 64 attribute bytes
+
+# Constant added to every stored tile code by the expander.
+[stage.record_format]         # SFA3 stores codes then attrs (split);
+scroll1 = "interleaved"        # scroll1 blocks are (code,attr) pairs
+scroll2 = "split"
+scroll3 = "split"
+
+[stage.code_base]
+scroll1 = 0x0000           # 0x018D14's addi.w #0 -- stored absolute
+scroll2 = 0x6C00           # 0x018F44
+scroll3 = 0x0B00           # 0x0190F4
+
+# CPS2 video registers, and the 0xFF80xx words the per-frame code copies
+# into them. Boot writes are at 0x00096C..0x0009DC, per-frame at
+# 0x0011AE..0x00158C. Register value = base address >> 8.
+[stage.vram]
+scroll1 = 0x900000
+scroll2 = 0x904000
+scroll3 = 0x908000
+rowscroll = 0x90E000
+palette   = 0x90C000
+bank2_scroll1 = 0x910000
+bank2_scroll2 = 0x914000
+bank2_scroll3 = 0x918000
+
+[stage.reg]
+obj_base       = 0x804100
+scroll1_base   = 0x804102
+scroll2_base   = 0x804104
+scroll3_base   = 0x804106
+rowscroll_base = 0x804108
+palette_base   = 0x80410A
+scroll1_x      = 0x80410C
+scroll1_y      = 0x80410E
+scroll2_x      = 0x804110
+scroll2_y      = 0x804112
+scroll3_x      = 0x804114
+scroll3_y      = 0x804116
+rowscroll_off  = 0x804120
+video_control  = 0x804122
+layer_control  = 0x804166
+palette_enable = 0x804170
+
+[stage.reg_source]                # the 0xFF80xx word each is written from
+scroll1_base   = 0xFF8040
+scroll2_base   = 0xFF8042
+scroll3_base   = 0xFF8044
+rowscroll_base = 0xFF8046
+palette_base   = 0xFF8048
+scroll1_x      = 0xFF804A
+scroll1_y      = 0xFF804C
+scroll2_x      = 0xFF804E
+scroll2_y      = 0xFF8050
+scroll3_x      = 0xFF8052
+scroll3_y      = 0xFF8054
+rowscroll_off  = 0xFF8056
+layer_control  = 0xFF8032
+palette_enable = 0xFF8034
+
+# The sprite viewer (docs/viewer/, tools/viewer_build.py); adapter cps2/viewer/sfa3.py.
+[viewer]
+adapter       = "sfa3"
+tick_hz       = 59.63
+first_palette = "A-Ism Punch"   # a choice, not a finding: the main tables are the A-ism row
+palette_lines = 5       # [ROM] a colour set is 0xA0 bytes = 5 lines; the piece's ctrl byte picks one (0x02113A..0x0211EE)
+notes = [
+  "No animation here has a name yet. The four groups come from the ROM's own table layout.",
+  "Each piece picks one of the 5 palette lines of the colour set, as the draw routine at 0x02113A does.",
+  "The page opens in the A-Ism Punch colours, because the main tables are the A-ism ones. The game picks by mode and button.",
+  "Three animation tables belong to no known character. They are listed last, in borrowed colours.",
+]

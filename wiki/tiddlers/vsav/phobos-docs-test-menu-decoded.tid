@@ -1,0 +1,221 @@
+title: phobos: The operator test menu, decoded
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260815212044000
+modified: 20260815212044000
+
+> ''Copied 2026-09-18 from phobos docs/test-menu-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+What the cabinet's own TEST MENU stores, what a human sitting at it can
+actually select, and where each setting reaches the game. Written because
+eleven of these offsets sat in `reference/phobos/scripts/trainers/vsav-test-menu.lua` behind a
+`luacheck: ignore` line for a long time, described as "one function hook away"
+from being features. They were not one hook away — they are three different
+hooks and one open question, and that is the finding.
+
+''Companion doc:'' `reference/phobos/docs/secret-test-menu-decoded.md` covers the menu
+//structure// rather than its settings — the page/row dispatchers, the on-screen
+text blocks that cross-check them, a second nine-item developer menu titled
+`SECRET TEST` that this one does not list, and the debug flag (`0xFF8085`) that
+gates it and is never set by the shipped program.
+
+Everything here is `[ROM]` unless marked otherwise, read out of
+.ghidra-cache/program-image-true.bin (the decrypted opcode view) and
+`program-image-data.bin` (data reached through an address register). Every
+address below is also in `annotations-overlay.json`, so it shows up in the
+debugger — run `python3 tools/rewrite_annotations_hw.py` to merge, and
+`--verify` to check all fifteen against the ROM.
+
+!! 1. The block
+
+`0xFF8000` + these offsets. Owned by `MemoryMap.TestMenu`; do not restate them.
+
+|offset |address |setting |legal bytes |clamp |h
+|0x096 |0xFF8096 |monitor Y-axis flip |''0x00 / 0x80'' |`EORI.B #$80` @0x00FC78 |
+|0x097 |0xFF8097 |coin mode |''[OPEN]'' |@0x00F684, region-dependent |
+|0x098 |0xFF8098 |continues enabled |0 / 1 |`EORI.B #$01` @0x00FC1C |
+|0x099 |0xFF8099 |demo sound |0 / 1 |`EORI.B #$01` @0x00FCE4 |
+|0x09A |0xFF809A |sound stereo/mono |0 / 1 |`EORI.B #$01` @0x00FD32 |
+|0x0A0 |0xFF80A0 |difficulty |0..7 |`ANDI.B #$07` @0x01016C |
+|0x0A1 |0xFF80A1 |damage level |0..3 |`ANDI.B #$03` @0x010310 |
+|0x0A2 |0xFF80A2 |timer (clock) speed |0..3 |`ANDI.B #$03` @0x0103D4 |
+|0x0A3 |0xFF80A3 |game speed |0..6 |wrapping, @0x01048A..0x0104A4 |
+|0x0A4 |0xFF80A4 |bats per game |0..3 |`ANDI.B #$03` @0x0105E4 |
+|0x0A5 |0xFF80A5 |event mode |0 / 1 |`EORI.B #$01` @0x010668 |
+|0x0BB |0xFF80BB |auto-guard free select |0 / 1 |`EORI.B #$01` @0x0106FA |
+
+The offsets themselves are not new — they came from the Mizuumi RAM map and
+are in the annotations as `wiki_*` data labels (`tools/re_search.py --addr
+FF80A0`). ''The ranges are new'', and they are the part that decides whether
+a write is legal. Ghidra corroborates the block independently: 0x01014E is
+`case_0`, 0x010178 `DifficultySelection`, 0x0104AE
+`GameSpeedSelectionMenuDisplay`.
+
+!!! Y-flip is why a range is a LIST, not a min and a max
+
+`EORI.B #$80` — the setting toggles ''bit 7'', so its two legal bytes are
+0x00 and 0x80. A min/max check would accept 0x40 as readily as 0x80, and
+writing 1 (the obvious guess for a boolean) produces a config the cabinet
+menu cannot reach. That is the single cheapest mistake this table prevents.
+
+!!! Game speed is a WRAPPING clamp, and offers seven settings over four behaviours
+
+```
+010486  MOVE.B (A5+$00A3),D2
+01048A  MOVEQ  #6,D1              ; the maximum
+010492  SUBQ.B #1,D2 / BCC / MOVE.B D1,D2   ; below 0 wraps to 6
+01049E  ADDQ.B #1,D2 / CMP / BLS / MOVEQ #0 ; above 6 wraps to 0
+0104A6  MOVE.B D2,(A5+$00A3)
+```
+
+Seven settings, 0..6. But `speed_table` at 0x00A7F0 reads
+`00 06 07 08 00 06 07`, so ''4, 5 and 6 repeat 0, 1 and 2'' — seven menu
+positions over four distinct frameskip patterns. The trainer's own Game
+Speed item deliberately still exposes only 0..3 (the four distinct ones);
+the module handles the full 0..6 because the game does.
+
+!!! Coin mode has no fixed range, and that is the answer, not a gap
+
+Its handler at 0x00F684 clamps against registers selected by the ''game
+region'' word at 0xFF8090 (`CMPI.W #$0004,0x90(a5)` / `#$000C` at 0x00F696
+and 0x00F69E), and event mode overwrites the byte outright at 0x010678. So
+"what a human could select" is not a constant. Nothing writes 0xFF8097 until
+that is measured — it is named in `MemoryMap.TestMenu` and absent from the
+module's `SETTINGS`.
+
+!! 2. Where each setting reaches the game — three answers, not one
+
+This is the part the old TODO ("find and hook function that updates test menu
+config") assumed was a single function. It is not.
+
+!!! (a) Translated through a ROM table — game speed
+
+`0x009050`, and ''the annotations already named it'': `SPEED_SETTING_TO_GAME_SPEED`,
+with per-instruction comments "load the game speed setting from the test menu
+into D0" and "move speed_table[game_speed] into A5+0x116". Gate 1 would have
+found this without a single probe.
+
+```
+009050  MOVEQ  #0,D0
+009052  MOVE.B (A5+$00A3),D0        ; GAME_SPEED, 0..6
+009056  LEA    ($00A7F0,PC),A0
+00905A  MOVE.B (A0,D0.W),(A5+$0116) ; FRAMESKIP
+```
+
+0x009050 is a verified instruction boundary — 0x00902E branches to it — which
+matters because the surrounding disassembly was reached linearly.
+
+''Read `speed_table` from the DATA image.'' The fetch is `MOVE.B (A0,D0.W)`
+through a LEA'd pointer, not a PC-relative instruction fetch, so it is //not//
+decrypted; the code view reads as noise there. This is the opposite of the
+frameskip pattern table at 0x8E6C, which `frameskip_from_rom.py` correctly
+reads with `view="code"` because that one //is// fetched PC-relative. Getting
+the view wrong returns plausible bytes rather than an error — the raw view
+here even returns the right four values in the wrong order, which is exactly
+the kind of near-miss that gets committed.
+
+!!! (b) Copied verbatim at match init — difficulty, bats, continues
+
+```
+008FBC  MOVE.B (A5+$00A0),(A5+$00BE)   difficulty -> 0xFF80BE
+008FC2  MOVE.B (A5+$00A4),(A5+$0108)   bats       -> 0xFF8108
+008FC8  MOVE.B (A5+$0098),(A5+$011F)   continues  -> 0xFF811F
+```
+(the same three recur at 0x009216/0x00921C and 0x00A55E/0x00A564.)
+
+So a mid-match write to the setting lands ''next match''. ''Do not write the
+working copy to force it sooner'' — those are values the match itself counts
+down, and pinning one every frame is a stuck match, not a faster setting.
+0xFF8116 is the single exception, and only because nothing counts with it.
+
+!!! (c) Read at the point of use — damage level, auto-guard, y-flip
+
+Damage level is the clearest, and the most useful in training:
+
+```
+018E14  MOVEQ  #0,D0
+018E16  MOVE.B (A5+$00A1),D0
+018E1A  ADD.W  D0,D0
+018E1C  MOVE.W ($018E24,PC,D0.W),D1
+018E20  JMP    ($018E24,PC,D1.W)      ; Ghidra: switch
+```
+Table `0008 0010 0012 001A`; Ghidra labels the four targets `case_0`..`case_3`.
+A write to 0xFF80A1 therefore changes the ''next hit''.
+
+Auto-guard free select is read on the ''character-select screen'', not
+mid-match: `TST.B 0xBB(a5)` at 0x020AF8 and 0x020B10, each followed by
+`CMPI.B #$12,0x382(a6)` — and Ghidra's comment there is "Character ID =
+Shadow Gallon", i.e. Shadow (0x12) is excluded from free select. A write
+lands at the ''next character select''.
+
+Y-flip is read at 0x01EAE0, where a set byte adds 0x40 to a Y-scroll table
+index (0x001372 is Ghidra's `PostVBlankYScrollHandler?`).
+
+!!! `[OPEN]` — timer/clock speed's apply path
+
+0x00A3EA has the right shape and is almost certainly it:
+
+```
+00A3EA  MOVEQ  #0,D1
+00A3EC  MOVE.B (A5+$00A4),D1     ; bats
+00A3F0  LSL.W  #2,D1             ; *4
+00A3F2  MOVE.B (A5+$00A2),D1     ; timer speed -- OVERWRITES the low byte
+00A3F6  MOVE.B ($00A3FE,PC,D1.W),(A5+$010A)
+```
+
+A 4x4 table indexed by `bats*4 + timer_speed` would fit the 16 bytes at
+0x00A3FE exactly — but the `MOVE.B` discards the shifted term instead of
+OR-ing it, and those 16 bytes are high-entropy in ''every'' image view rather
+than plausible clock rates. Ghidra marks 0x00A3E2 `Investigate-Me`. Treat the
+region as undecoded. The //range// (0..3) is unaffected and solid.
+
+`reference/phobos/scripts/probes/engine/verify_test_menu_settings.lua` records whether
+0xFF810A moves when 0xFF80A2 does, and deliberately does not assert either
+way. That observation is what would close this.
+
+!! 3. Event mode is not independent
+
+Its handler at 0x010664 toggles 0xFF80A5 and then ''forces coin mode
+(0x010678) and continues (0x010690) from it''. Three bytes, one setting.
+Anything treating them as three free options is wrong about the machine.
+
+!! 4. The shadow copy at 0xFF2F13
+
+0x00E9E2..0x00EA5A copies the whole config block out to 0xFF2F13.., and every
+display routine in the menu diffs against it (`CMP.B -0x50DF(A5),D0` →
+0xFF2F21, then `MOVEQ #$1E` vs `#$1C`) to colour a changed line differently.
+Not needed to drive a setting; needed if you ever want to know what the
+cabinet's saved defaults were.
+
+!! 5. What the trainer does with this
+
+`reference/phobos/scripts/trainers/vsav-test-menu.lua` is table-driven off `MemoryMap.TestMenu`.
+Ten of the eleven are declared with their exact selectable bytes (coin mode is
+not, per above), and `enforce()` ''refuses'' a byte outside them rather than
+writing it.
+
+Five are wired to the training menu, under a ''Test Menu'' category: damage
+level, difficulty, bats per game, auto-guard free select, and flip screen
+vertically. Every list's first choice is "Game Default", which writes nothing
+— so the defaults change nobody's cabinet config until asked.
+
+The enforcement runs from `emu.registerafter`, ''before'' that hook's
+`match_begun` gate, because match init and character select both happen on the
+far side of it — asserting from `register-before` would always be one match
+late. Game speed stays on `register-before` for its ordering guarantee with
+macro-timing.
+
+It gates on `GamePhase.in_match(1) or GamePhase.on_css()` and is silent
+everywhere else. That is the other half of the old TODO ("so that making a new
+selection in the actual game test menu isn't overridden ... literally all the
+time"): asserting a byte every frame inside the cabinet's own test menu would
+make the operator's cursor unusable, and those two phases are the only ones
+`game-phase.lua` has characterised, so silence elsewhere is the conservative
+direction.
+
+!! 6. Leads not chased
+
+* ''Coin mode's region-dependent range.'' One disassembly of 0x00F65C..0x00F684 (where D1 and D3 are loaded) plus the meaning of 0xFF8090's 0x0004/0x000C closes it. There is more evidence now than when this was written: the SYSTEM CONFIGURATION page has ''four'' parallel row-dispatch tables (0x00EF32, 0x00EF3A, 0x00EF42, 0x00EF4A) and four matching text variants (0x011ACF onward), so the same region word reshapes the whole page, not just this one clamp — `reference/phobos/docs/secret-test-menu-decoded.md` §7.
+* ''Whether demo sound and stereo/mono take effect without a sound re-init.'' Their only reads are `TST.B` at 0x0031DA and 0x003138, in the boot region. The probe's "survives a frame" check does not answer this; a sound test does.
+* ''What the four damage-level cases actually scale by.'' The targets at 0x018E2C/34/36/3E are short multiplier routines (0x018E0C is `damage + floor(damage / 2)`, i.e. x1.5). Decoding all four would let the menu label them by effect instead of by position — right now they are labelled "1".."4" because that is the cabinet menu's own ordering and nothing has measured which is hardest.
+* ''A pre-existing overlay claim disagrees with the ROM'', found by `tools/rewrite_annotations_hw.py --verify` while adding these entries: `0x0221C8 Input_FacingSwapTable` declares `view: "data"` but its recorded bytes `00020103` are what the ''code'' view holds (`data` holds `d68d5bb6`). Almost certainly a one-word fix to the declared view — but it is another session's claim and flipping a view on a hunch is how a wrong claim gets laundered, so it is reported here rather than edited.

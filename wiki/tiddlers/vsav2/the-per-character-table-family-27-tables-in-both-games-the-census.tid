@@ -1,0 +1,94 @@
+title: The Per-Character Table Family — 27 Tables in Both Games, and the Census Oboro and Huitzil Give
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED char-id roster
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' Everything the engine indexes by `CHAR_ID` through
+its one loader idiom — the complete list of per-character pointer tables —
+in both games, with the same internal layout; which of them Oboro owns a
+row in (the ROM's own "added character"); and Huitzil's rows in every one.
+This is the census morphus56k's ports got by crashing ("185 tables, one
+master defect"), obtained statically. Output of
+`probes/static/per-character-table-family.py` (2026-09-19).
+
+!! 1. The loader idiom finds the family `[ROM]`
+
+`lsl.l #2,d0 ; movea.l #table,a0 ; movea.l (a0,d0.l),a0` (`e548 207c <addr>
+2070 0000`), d0 = `CHAR_ID`. Every distinct `<addr>` in the first 1 MB:
+
+```
+vsavj loader-idiom targets (24): 0BCE7A 0BCF7A 0BD0FA 0BD17A 0BD1FA 0BD27A 0BD2FA 0BD37A 0BD3FA 0BD47A 0BD4FA 0BD57A 0BD5FA 0BD67A 0BD6FA 0BD77A 0BD7FA 0BF09A 0BF29A 0BF31A 0BF39A 0BF49A 0BF59A 0BF61A
+vsav2 loader-idiom targets (24): 0D7018 0D7118 0D7298 0D7318 0D7398 0D7418 0D7498 0D7518 0D7598 0D7618 0D7698 0D7718 0D7798 0D7818 0D7898 0D7918 0D7998 0D9238 0D9438 0D94B8 0D9538 0D9638 0D9738 0D97B8
+```
+
+Two families, ''identical internal spacing'' in both games: twenty tables at
+`0x80` strides (`0xBCE7A..0xBD7FA` ↔ `0xD7018..0xD7998`) and seven more
+(`0xBF09A..0xBF61A` ↔ `0xD9238..0xD97B8`, gaps `+0x200 +0x80 +0x80 +0x100
++0x100 +0x80` in both). Enumerating the first family from its base while 24
+of 32 rows are ROM pointers stops at exactly 20 in each:
+
+```
+vsavj family: 20 tables 0BCE7A..0BD7FA   vsav2 family: 20 tables 0D7018..0D7998
+ k  vsavj   Oboro  Bishamon own | vsav2   Huitzil Bulleta  r0x18  r8     own18
+ 0  0BCE7A  1C4C7E 1C4C7E     | 0D7018  245872 10346A  1B0608 1B0608    
+ 1  0BCEFA  1CBCCA 1C6578 OWN | 0D7098  24A3CE 10826C  1B7E24 1B24D8 OWN
+ 2  0BCF7A  1CBDBA 1CBDBA     | 0D7118  247EDC 105770  1B807A 1B7F16 OWN
+ 3  0BCFFA  1CBEAE 1CBEAE     | 0D7198  247E66 105862  1B816E 1B800A OWN
+ 4  0BD07A  1CE572 1CE572     | 0D7218  24FED6 10F336  1BABC4 1BABC4    
+ 5  0BD0FA  05438A 0436D6 OWN | 0D7298  057450 02F3CE  05C526 0448E0 OWN
+ 6  0BD17A  053186 04104C OWN | 0D7318  054C9C 02CE9C  05AF96 04223C OWN
+ 7  0BD1FA  0537D4 041AAC OWN | 0D7398  055560 02DAC2  05B646 042CC6 OWN
+ 8  0BD27A  0537D4 041AAC OWN | 0D7418  055560 02DAC2  05B646 042CC6 OWN
+ 9  0BD2FA  0537D4 041AAC OWN | 0D7498  055560 02DAC2  05B646 042CC6 OWN
+10  0BD37A  053192 041272 OWN | 0D7518  056D84 02EE80  05AFA2 04246A OWN
+11  0BD3FA  053488 041586 OWN | 0D7598  054EB6 02D58C  05B2A6 04277E OWN
+12  0BD47A  053CC0 042F2E OWN | 0D7618  023AFE 02D68E  05BAB0 04415A OWN
+13  0BD4FA  05348E 041684 OWN | 0D7698  0550E2 02D76E  05B2AC 04287C OWN
+14  0BD57A  0534E8 04173C OWN | 0D7718  05522E 02D802  05B31E 042944 OWN
+15  0BD5FA  05318C 041220 OWN | 0D7798  054E42 02D4BE  05AF9C 042418 OWN
+16  0BD67A  0541C2 0431AC OWN | 0D7818  0571D4 02F122  05C07A 0443D8 OWN
+17  0BD6FA  0542C8 0434E6 OWN | 0D7898  0573F0 02F2B0  05C464 044712 OWN
+18  0BD77A  054320 0435E0 OWN | 0D7918  057420 02F2E0  05C4BC 04480C OWN
+19  0BD7FA  053CC6 042FE0 OWN | 0D7998  057020 02F07E  05BAB6 04420C OWN
+Huitzil code pointers: min 023AFE max 057450 (211282 bytes span); outliers: ['023AFE']
+```
+
+(Not every table is loaded by this exact idiom — the Attacks/Throw/Projectile
+masters and tables 8–9 are reached otherwise — but the family is contiguous
+and the stride is uniform, so the enumeration finds them.)
+
+!! 2. What the columns say
+
+* Tables 0–4 are the five animation masters (data pointers into
+  `0x10xxxx–0x28xxxx`); tables 5–19 are ''code'' pointers — per-character
+  handler entry points in `0x02xxxx–0x05xxxx` (Bishamon's in `0x041xxx–0x043xxx`,
+  Oboro's in `0x053xxx–0x054xxx`, Huitzil's in `0x054C9C–0x057450`). Tables
+  12, 13, 14 are phobos's `Roll_Handlers`, `Pursuit_Handlers`,
+  `Special_Attempt_Handlers` (`0xBD47A/0xBD4FA/0xBD57A`); the other twelve
+  code tables are `[OPEN]` to name — each is one disassembly.
+* ''Oboro owns 16 of 20 rows'': every code table and the Attacks table;
+  he shares main, hurt, throw and projectile animations with Bishamon. That
+  is Capcom's add-a-character recipe, in full: alias the slot, give it its
+  own code and its own attack animations, share the rest.
+* ''Huitzil's rows'' are all his own (nothing aliases `0x10` in vsav2). His
+  handler code spans about ''10 KB'' (`0x054C9C–0x057450`) plus one shared
+  routine (`0x023AFE`, table 12 — the same value several characters use, a
+  common roll handler). Bulleta's block is the same size class
+  (`0x02CE9C–0x02F3CE`).
+* In vsav2, row `0x18` ALSO owns rows in hurt and throw (tables 2, 3),
+  which vsavj's Oboro does not: vsav2's `0x18` is a fuller character than
+  VSAV's Oboro `[OPEN]` who.
+
+!! 3. What this means for the port
+
+The Huitzil→`0x18` swap is ''27 longword writes'' in vsavj's tables (rows
+`0x18` of tables 0–19 and the seven of the second family) — each to
+Huitzil's vsav2 value `+0xA00000` under the room proposal — and then the
+code-side work is bounded: his handler block is ~10 KB whose absolute
+branches into the vsav2 engine are the thunk list. The "donor first"
+milestone writes only tables 0–4 (his art and animations on Oboro's own
+code, which drives Bishamon-shaped moves) and the bank row.
+
+`[OPEN]` the seven second-family tables' meaning; the twelve unnamed code
+tables; whether the second family is also `0x80`-strided with rows past 32.

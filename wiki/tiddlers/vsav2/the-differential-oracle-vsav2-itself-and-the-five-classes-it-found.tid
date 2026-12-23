@@ -1,0 +1,64 @@
+title: The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found
+tags: VSAV2 VSAV CPS2 finding MEASURED ROM roster objects method
+type: text/vnd.tiddlywiki
+created: 20260920120000000
+modified: 20260920120000000
+
+''The standing test for a port: the same scripted inputs on the original
+game and on the port, then diff.'' vsav2 runs Huitzil through the same
+CHAR_ID poke (`probes/nbneo/vsav2-boot.lua`: power-on, two coins, start,
+poke `0x10` in the CSS window, fixture `vsav2-huitzil.nbs`), so vsav2 is
+the oracle. Three diffs, cheapest first: the per-frame player-struct trace
+(`+0x04..+0x07`, `+0x54`, `+0x140`, cursor), the object-type census over all
+seven pools, and screenshots at fixed frames. All `[MEASURED 2026-09-20]`.
+
+!! 1. What the oracle settled in one run
+
+QCF+P's ice block is ''authentic'': vsav2 writes hit type `0x14` from the
+same move record (`+0x17`), enters sub-state `0x14`, spawns effect `08/02`
+(the ice) for ~50 frames and five `08/0C` shards — frame for frame what
+vsavjx does. The hit-type switch (`+0x54`, vsavj `0x02384E` / vsav2
+`0x02237A`; 80 vs 84 entries) and the hit-type→hurt-animation table
+(`0x028D00` / `0x027FD8`) are identical where they overlap; vsav2's extra
+hit type `0x4F` is the electric paralysis and shares the `0x14` arm with
+31 frames of hitstop. The name plate in vsav2 says "Phobos".
+
+!! 2. The five classes the diff exposed
+
+|!class |!symptom |!rule now |h
+|''effect types spawned indirectly'' |`0x75` (his companion) and `0x77` never existed on vsavjx |his types are those stamped by his code ''or by helpers his code calls'' (`0x08ACD8` → `0x75`, `0x75` → `0x77`); claim them in the effects pool, thunk-map their handlers (`0x08A5EC/0x08B0DA`), walk their rows (`0x25111E/0x2B8060`). ''RETRACTED 2026-09-20 (evening):'' this row also claimed `0x76` via `0x05946A` and walked `0x2695D0` as "fx76". `0x05946A` is inside Pyron's (`0x11`) table-18 arm and `0x2695D0` is Pyron's ATTACKS row; `hacks/vsavjx/tools/port-closure.py` found it when the contiguous block stopped at Pyron's first row `0x0574CE`. The hand list had also swallowed Pyron's `0x0574CE..0x057C50`, his tail stubs and his `0x76` handler — harmless in the mirror (nothing reached them), wrong as a claim |
+|''draw layers'' |line-A at `0x017685` in the intro: `+0x09 = 0x0E` |vsav2 has eight draw layers (`0x015618`-style table, `0x00..0x0E`), vsavj seven; `move.b #0x0E,(9,aN)` in his blocks → `0x0C` |
+|''bank immediates'' |his effects drew vsavj's tiles |`move.w #bank,(0x18,aN)` in his blocks → `bank | 0x1000` (seven sites) |
+|''a replaced handler in an equal-length table'' |the beam object existed in vsav2 only |pool `0x5400` (`0xFFD400`, 32 × `0x80`) has 38 types in both games but vsav2 replaced `0x10/0x11/0x13/0x1F`; `0x10` is his beam, stamped at `0x057464`. Detour rule: ''his types override vsavj's entry'' |
+|''fixed-page and compound sprite blocks'' |beam sprite emitted with vsavj page-1 tiles, then not at all |header `0004` forces page `0x2000` in the engine handler; header `000C` is a vsav2-only COMPOUND block (`+2` count-1, entries `[x][y][sub-block]`, recursive). All three draw dispatchers are detoured to mirror trampolines: mirror objects (bank bit 12) with header 4 → a handler copy with `0x3000`; header `0x0C` → a re-assembled `0x01A1FC` re-entering the trampoline; everything else → vsavj's handlers through `jmp abs.l` stubs |
+
+Wrong turns, kept: rewriting `0x0C` headers to `0x0A` (right for the
+effect dispatcher, where vsav2 renders `0x0C` as nothing; wrong for the
+player dispatcher, which also draws pool-`0x5400` objects). The walker now
+relocates the sub-block pointers and never touches the header.
+
+!! 3. Seven pools, one shape
+
+Every pool dispatcher in both games is the same eight instructions (`lea
+(base,a5),a6 ; move.b #n,(0xb5,a5) ; tst.b (a6) ; … movea.l (0x12,pc,d0.w),a0
+; moveq #0,d0 ; jsr (a0)`), so they can be enumerated and their tables
+sized mechanically (`probes/static/object-pools.py`, which also lists the types whose handlers differ):
+
+|!pool |!objects |!vsavj dispatcher/table/entries |!vsav2 |h
+|`0x1400` |32 × `0x100` |`0x054458` / `0x054484` / 59 |`0x05C5F4` / `0x05C620` / 76 |
+|`0x3400` |8 |`0x05D816` / `0x05D842` / 6 |`0x0697DC` / `0x069808` / 6 |
+|`0x3800` |32 × `0x80` |`0x05E52A` / `0x05E556` / 114 |`0x06A4F0` / `0x06A51C` / 124 |
+|`0x4800` |24 |`0x07D240` / `0x07D26C` / 58 |`0x08B97A` / `0x08B9A6` / 58 |
+|`0x5400` |32 × `0x80` |`0x080A80` / `0x080AAC` / 38 |`0x08F1AA` / `0x08F1D6` / 38 |
+|`0x6400` |16 |`0x08473E` / `0x08476A` / 11 |`0x09397A` / `0x0939A6` / 11 |
+|`0x6800` |6 × `0x200` |`0x088FE8` / `0x089014` / 7 |`0x098832` / `0x09885E` / 7 |
+
+!! 4. Still different from the oracle
+
+* The beam's colours (white/blue for yellow/white) and a few trailing
+  tiles: shared-page effects take vsav2's shared palettes, which vsavj's
+  palette RAM does not hold.
+* Voices are vsav2 sample ids on vsavj's QSound; the name plate.
+* The compound handler's three scratch longwords at `a5-0x4A80..-0x4A88`
+  are vsav2's choice; nothing in vsavj is known to use them during a draw,
+  not proven.

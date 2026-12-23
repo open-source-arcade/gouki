@@ -1,0 +1,3450 @@
+{
+ "meta": {
+  "_generator": "tools/vsav_getup.py",
+  "census": "games/vsav/sources/getup-census.txt",
+  "probe": "probes/nbneo/getup-length.lua",
+  "game": "vsav",
+  "rom_set": "vsavj",
+  "speed": "normal (forced, NS.check'd)",
+  "units": "game ticks (MainGameLoop 0x008E0C), differences of tick-top snapshots",
+  "getup_ticks": "standing (+0x04/05 = 0x0200) - handoff (+0x140 = 0x0A, 0x027D52)",
+  "rows": 90
+ },
+ "rows": [
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 95,
+    "standing": 96
+   }
+  },
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 32,
+    "standing": 33
+   }
+  },
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 25,
+    "standing": 26
+   }
+  },
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 99,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 139,
+    "standing": 140
+   }
+  },
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 74,
+   "ticks": {
+    "hit": 95,
+    "landing": 131,
+    "handoff": 141,
+    "getup_last": 168,
+    "standing": 169
+   }
+  },
+  {
+   "slug": "anakaris",
+   "char_id": 6,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 108,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 155,
+    "standing": 156
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     27
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 60,
+    "handoff": 67,
+    "getup_last": 95,
+    "standing": 96
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     27
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 33,
+    "standing": 34
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 25,
+    "standing": 26
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     27
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 100,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 140,
+    "standing": 141
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     27
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 75,
+   "ticks": {
+    "hit": 95,
+    "landing": 131,
+    "handoff": 141,
+    "getup_last": 169,
+    "standing": 170
+   }
+  },
+  {
+   "slug": "aulbath",
+   "char_id": 9,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     27
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 109,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 157,
+    "standing": 158
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 91,
+    "standing": 92
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 4,
+    "getup_last": 27,
+    "standing": 28
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 20,
+    "standing": 21
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 95,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 135,
+    "standing": 136
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 70,
+   "ticks": {
+    "hit": 98,
+    "landing": 134,
+    "handoff": 144,
+    "getup_last": 167,
+    "standing": 168
+   }
+  },
+  {
+   "slug": "bishamon",
+   "char_id": 8,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 104,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 152,
+    "standing": 153
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 34,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020206",
+     5
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 62,
+    "handoff": 69,
+    "getup_last": 102,
+    "standing": 103
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 34,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020206",
+     5
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 38,
+    "standing": 39
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 31,
+    "standing": 32
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 34,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020206",
+     5
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 105,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 145,
+    "standing": 146
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 34,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020206",
+     5
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 80,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 173,
+    "standing": 174
+   }
+  },
+  {
+   "slug": "bulleta",
+   "char_id": 0,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 34,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020206",
+     5
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 114,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 161,
+    "standing": 162
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 60,
+    "handoff": 67,
+    "getup_last": 95,
+    "standing": 96
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 4,
+    "getup_last": 32,
+    "standing": 33
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 25,
+    "standing": 26
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 100,
+   "ticks": {
+    "hit": 40,
+    "landing": 104,
+    "handoff": 111,
+    "getup_last": 139,
+    "standing": 140
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 75,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 168,
+    "standing": 169
+   }
+  },
+  {
+   "slug": "demitri",
+   "char_id": 1,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 29,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     9
+    ],
+    [
+     "02020204",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 109,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 156,
+    "standing": 157
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "0202020A",
+     10
+    ],
+    [
+     "0202020C",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 97,
+    "standing": 98
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "0202020A",
+     10
+    ],
+    [
+     "0202020C",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 4,
+    "getup_last": 33,
+    "standing": 34
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 27,
+    "standing": 28
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "0202020A",
+     10
+    ],
+    [
+     "0202020C",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 101,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 141,
+    "standing": 142
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "0202020A",
+     10
+    ],
+    [
+     "0202020C",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 76,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 169,
+    "standing": 170
+   }
+  },
+  {
+   "slug": "felicia",
+   "char_id": 7,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 18,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "0202020A",
+     10
+    ],
+    [
+     "0202020C",
+     18
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 110,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 157,
+    "standing": 158
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     28
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 97,
+    "standing": 98
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     28
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 4,
+    "getup_last": 33,
+    "standing": 34
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 26,
+    "standing": 27
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     28
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 101,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 141,
+    "standing": 142
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     28
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 76,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 169,
+    "standing": 170
+   }
+  },
+  {
+   "slug": "gallon",
+   "char_id": 2,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 30,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     28
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 110,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 158,
+    "standing": 159
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 25,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     23
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 92,
+    "standing": 93
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 25,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     23
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 29,
+    "standing": 30
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 22,
+    "standing": 23
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 25,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     23
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 96,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 136,
+    "standing": 137
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 25,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     23
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 71,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 164,
+    "standing": 165
+   }
+  },
+  {
+   "slug": "jedah",
+   "char_id": 15,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 25,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     23
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 105,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 152,
+    "standing": 153
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020204",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 98,
+    "standing": 99
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020204",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 35,
+    "standing": 36
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 28,
+    "standing": 29
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020204",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 102,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 142,
+    "standing": 143
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020204",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 77,
+   "ticks": {
+    "hit": 95,
+    "landing": 131,
+    "handoff": 141,
+    "getup_last": 171,
+    "standing": 172
+   }
+  },
+  {
+   "slug": "leilei",
+   "char_id": 13,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020204",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 111,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 159,
+    "standing": 160
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 95,
+    "standing": 96
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 6,
+    "getup_last": 33,
+    "standing": 34
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 25,
+    "standing": 26
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 99,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 139,
+    "standing": 140
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 74,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": 167,
+    "standing": 168
+   }
+  },
+  {
+   "slug": "lilith",
+   "char_id": 14,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 108,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 156,
+    "standing": 157
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 62,
+    "handoff": 69,
+    "getup_last": 96,
+    "standing": 97
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 6,
+    "getup_last": 33,
+    "standing": 34
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 25,
+    "standing": 26
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 99,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 139,
+    "standing": 140
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 74,
+   "ticks": {
+    "hit": 95,
+    "landing": 131,
+    "handoff": 141,
+    "getup_last": 168,
+    "standing": 169
+   }
+  },
+  {
+   "slug": "morrigan",
+   "char_id": 5,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 28,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     26
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 108,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 156,
+    "standing": 157
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 16,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     15
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 62,
+    "handoff": 69,
+    "getup_last": null,
+    "standing": 85
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 16,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     15
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": null,
+    "standing": 21
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": null,
+    "standing": 14
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 16,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     15
+    ]
+   ],
+   "hit_to_standing": 87,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": null,
+    "standing": 128
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 16,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     15
+    ]
+   ],
+   "hit_to_standing": 62,
+   "ticks": {
+    "hit": 94,
+    "landing": 130,
+    "handoff": 140,
+    "getup_last": null,
+    "standing": 156
+   }
+  },
+  {
+   "slug": "qbee",
+   "char_id": 12,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 16,
+   "getup_last": false,
+   "last_to_standing": null,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     15
+    ]
+   ],
+   "hit_to_standing": 96,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": null,
+    "standing": 144
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 62,
+    "handoff": 69,
+    "getup_last": 92,
+    "standing": 93
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 6,
+    "getup_last": 29,
+    "standing": 30
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 19,
+    "standing": 20
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 95,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 135,
+    "standing": 136
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 70,
+   "ticks": {
+    "hit": 291,
+    "landing": 327,
+    "handoff": 337,
+    "getup_last": 360,
+    "standing": 361
+   }
+  },
+  {
+   "slug": "sasquatch",
+   "char_id": 10,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 24,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     22
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 104,
+   "ticks": {
+    "hit": 49,
+    "landing": 119,
+    "handoff": 129,
+    "getup_last": 152,
+    "standing": 153
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020206",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 62,
+    "handoff": 69,
+    "getup_last": 99,
+    "standing": 100
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020206",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 5,
+    "getup_last": 35,
+    "standing": 36
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 26,
+    "standing": 27
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020206",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 102,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 142,
+    "standing": 143
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020206",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 77,
+   "ticks": {
+    "hit": 96,
+    "landing": 132,
+    "handoff": 142,
+    "getup_last": 172,
+    "standing": 173
+   }
+  },
+  {
+   "slug": "victor",
+   "char_id": 3,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 31,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020206",
+     29
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 111,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 158,
+    "standing": 159
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "kd_air",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 23,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     21
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": 61,
+    "handoff": 68,
+    "getup_last": 90,
+    "standing": 91
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "kd_down",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": 23,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     21
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": 4,
+    "getup_last": 26,
+    "standing": 27
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "kd_getup",
+   "attack": "fixture: P2 Morrigan 2+HK",
+   "driven": false,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [],
+   "down_time_loaded": null,
+   "ground_ticks": null,
+   "getup_ticks": null,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": null,
+   "getup_phases": null,
+   "hit_to_standing": null,
+   "ticks": {
+    "hit": null,
+    "landing": null,
+    "handoff": null,
+    "getup_last": 20,
+    "standing": 21
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "drive_sweep",
+   "attack": "P2 Morrigan 2+HK",
+   "driven": true,
+   "hit_type": 3,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 7,
+   "ground_ticks": 7,
+   "getup_ticks": 23,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     21
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 94,
+   "ticks": {
+    "hit": 41,
+    "landing": 105,
+    "handoff": 112,
+    "getup_last": 134,
+    "standing": 135
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "drive_throw",
+   "attack": "P2 Morrigan 6+HP",
+   "driven": true,
+   "hit_type": 17,
+   "knockdown_type": 0,
+   "machine": [
+    14
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 23,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     21
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 69,
+   "ticks": {
+    "hit": 95,
+    "landing": 131,
+    "handoff": 141,
+    "getup_last": 163,
+    "standing": 164
+   }
+  },
+  {
+   "slug": "zabel",
+   "char_id": 4,
+   "leg": "drive_blade",
+   "attack": "P2 Morrigan 623+HP",
+   "driven": true,
+   "hit_type": 5,
+   "knockdown_type": 0,
+   "machine": [
+    4
+   ],
+   "down_time_loaded": 10,
+   "ground_ticks": 10,
+   "getup_ticks": 23,
+   "getup_last": true,
+   "last_to_standing": 1,
+   "getup_airborne_ticks": 0,
+   "getup_phases": [
+    [
+     "02020200",
+     1
+    ],
+    [
+     "02020202",
+     21
+    ],
+    [
+     "02020400",
+     1
+    ]
+   ],
+   "hit_to_standing": 103,
+   "ticks": {
+    "hit": 48,
+    "landing": 118,
+    "handoff": 128,
+    "getup_last": 150,
+    "standing": 151
+   }
+  }
+ ]
+}

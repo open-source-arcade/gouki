@@ -1,0 +1,87 @@
+title: $:/gouki/move-priority/data/lei-lei
+type: application/json
+gouki-game: VSAV
+slug: lei-lei
+char-id: 0x0D
+char-name: Lei-Lei
+page: Move Priority — Lei-Lei
+inputs: 623+P 4123+PP 4123+KK 6324+P 236+P 214+P [[LK HK MP MP 8]] Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Senpuubu (ES: two buttons + a stock)",
+   "handler": "0x04B3FA",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "4123+PP",
+   "keys": "4123+PP",
+   "move": "Chuukadan — needs a meter stock",
+   "handler": "0x04B4EC",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Chireitou — needs a meter stock",
+   "handler": "0x04B47E",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "Houtengeki",
+   "handler": "0x04B448",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Ankihou (ES: two buttons + a stock)",
+   "handler": "0x04B39E",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "214+P",
+   "keys": "214+P",
+   "move": "Henkyouki (ES: two buttons + a stock)",
+   "handler": "0x04B3C6",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "LK HK MP MP 8",
+   "keys": "LKHKMPMP8",
+   "move": "Tenraiha — needs a meter stock",
+   "handler": "0x04B4AC",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x04B518",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

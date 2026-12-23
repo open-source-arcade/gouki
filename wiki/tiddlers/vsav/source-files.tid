@@ -1,0 +1,26 @@
+title: Source Files
+tags: VSAVwiki Reference reference source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Where each thing lives</em></p>
+<div class="tbl"><table>
+      <thead><tr><th class="m">Path</th><th>Contents</th></tr></thead>
+      <tbody>
+      <tr><td class="m">Game/Game_VSAV_A.h</td><td>[[VSAV Arcade ROM]] + [[VSAV Steam ROM]] config</td></tr>
+      <tr><td class="m">Game/VSAV_A_DEF.h</td><td>The palette map — units, characters, [[Stages]], [[Bonus Palettes]] (~3,966 rows)</td></tr>
+      <tr><td class="m">Game/GameDef.h</td><td>[[sGame_PaletteDataset]], game enum, sprite-display enum</td></tr>
+      <tr><td class="m">Game/GameClassByDir.h</td><td>[[sCoreGameData]], [[sDirectoryLoadingData]]</td></tr>
+      <tr><td class="m">Game/GameClass.h</td><td>[[sCRC32ValueSet]] + ROMRevisionLookupData</td></tr>
+      <tr><td class="m">Game/DescTree.h</td><td>[[sDescTreeNode]]</td></tr>
+      <tr><td class="m">Game/ButtonDef.h</td><td>[[Button Labels]], [[Status Effects]] labels</td></tr>
+      <tr><td class="m">Game/ImgIdDef.h</td><td>[[CPS2 Sprite Index Table]]</td></tr>
+      <tr><td class="m">Game/Default.h</td><td>PALWriteOutputOptions (WRITE_16 / WRITE_MAX)</td></tr>
+      <tr><td class="m">ColorSystem.h/.cpp</td><td>[[ColMode formats]], [[Color System · RGB444BE|CONV_xRGB4444BE]]</td></tr>
+      <tr><td class="m">ImgDat.cpp · PalMod.h</td><td>[[img2020.dat]] loader + constant</td></tr>
+      <tr><td class="m">*files.cpp</td><td>[[Import / Export Formats]]</td></tr>
+      </tbody>
+    </table></div>

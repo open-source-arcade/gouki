@@ -1,0 +1,132 @@
+title: vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle
+tags: VSAV2 VSAV CPS2 finding correction MEASURED OPEN port vsavjx donovan pyron huitzil
+type: text/vnd.tiddlywiki
+created: 20261005160000000
+modified: 20261005200000000
+
+''What this settles.'' nbneo-rr's `vsavjx_room` gate — "the room changes NOTHING about stock play", 120 frames of a scripted plan from a vsavj state, per-frame machine and video hashes compared against vsavj — fails at frame 1 on every vsavjx build that carries a ported character, and has done since the first port (2026-09-20). It was measured true for the ''room'' alone (nbneo-rr `2d79f34`, 2026-09-19, before any port existed) and then skipped silently for two weeks because its rom dir lacked `vsav2.zip`. The cause is not one patch: it is the port's mechanism. Seventeen sites in vsavj's own code are replaced by `jsr`/`jmp` into the mirror, nine of them run for stock characters every in-match frame, every one adds 68000 cycles, and VSAV's interrupt-driven frame pacing turns cycles into game-visible timing. <<ev MEASURED>> The fix the user asked for — stock play identical however many ports are composed — is ''not done'': it needs a zero-cost route per site, and several have no known one (see the last sections). Commit `bbf9d4f` (the 13 per-opponent tables) is ''not'' the cause.
+
+<<callout correction "2026-10-05: WHAT THE WHOLE-STATE HASH SHOWED. vsavjx_room hashes the whole savestate per emulator frame: the 68000 register file, nbneo's cycle counters and the stack residue. Two different programs always differ there, so its frame-1 failure says the CPU timing differs, not that the GAME differs. Compared per game tick over all of work RAM, excluding only the dead stack below the live SSP (tools/stock_play_check.py, probe probes/nbneo/vsavjx-gameplay-ticks.lua), the deployed vsavjx is IDENTICAL to vsavj for 6,000 ticks at normal speed (seeded inputs, KOs and new rounds). It does differ in two places. At turbo speed (menu 5, vsavj's factory default) one tick is dropped: tick 1007 starts in frame 819, not 818, and the build without the hooks does not drop it. In attract mode the stock bytes overwritten by the loader C/D rows changed the intro's animation (tick 1073) and a stage-select name. Those rows are removed in [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]]; after that, attract shows a 2-frame lag at tick 1446. The user ruled the stock-play question closed: informational, no further proof work.">>
+
+!! 1. The failure, reproduced
+
+<<ev MEASURED>> From nbneo-rr's root, with `vsav`, `vsavj`, `vsav2` and `vsavjx` zips in `<dir>` (the deployed `~/ROMs/vsavjx.zip`, which `build-port.py --verify` matches to `donovan-huitzil-pyron.expected-roms.json`):
+
+```
+NBNEO_VSAVJX_MODE=record  NBNEO_VSAVJX_SIDECAR=<s> ./build/nbneo-gui --set vsavj  --rom-dir <dir> --script $PWD/lua/checks/vsavjx-check.lua
+NBNEO_VSAVJX_MODE=compare NBNEO_VSAVJX_SIDECAR=<s> ./build/nbneo-gui --set vsavjx --rom-dir <dir> --script $PWD/lua/checks/vsavjx-check.lua
+```
+
+prints `stock play differs from vsavj at frame 1 (4E4D0C5E:2CF933AF vs E43112DA:2CF933AF)` — exactly nbneo-rr's report. The first hash is `nb.state.hash()`: a CRC over the ''whole savestate blob'' (`~/dev/anita/nbneo-rr/shell/state/savestate.cpp`, `state_hash`), so it covers work RAM, the 68000 register file and nbneo's CPU cycle counters, not just game variables. The second is the video CRC; it agrees at frame 1 but differs on 111 of the 120 frames, first at frame 5.
+
+!! 2. What differs — the first three frames
+
+<<ev MEASURED>> `probes/nbneo/vsavjx-state-diff.lua` (record on vsavj, compare on vsavjx) names every differing byte per savestate region:
+
+|!frame |!region |!vsavj → vsavjx |!what it is |h
+|0 |— |nothing |the loaded state is identical |
+|1 |work RAM `0xFF7FE1` |`3C` → `1C` |low byte of the saved `a0`. `0xFF7FDE`..`0xFF7FE1` is where the vblank handler's `movem.l d0-d7/a0-a6,-(a7)` at `0x001234` pushes `a0` (written from `ppc 0x001234` on both sets, a watch on `0xFF7FE0`). `a0` there is the idle loop's task-slot pointer (`0x0011B0`..`0x0011CA`, `lea (0x20,a0),a0` per slot): `0x00FF033C` on vsavj, `0x00FF031C` on vsavjx — ''the interrupt caught the idle loop one task slot earlier'' |
+|1 |`nSekCycles`, `nSekCyclesTotal`, `nSekCyclesSegment`, `nCpsCyclesExtra` |low bytes differ |nbneo's own 68000 cycle accounting for the frame |
+|2 |work RAM `0xFF06CF`/`0xFF06D0`, the 68000 register file (14 bytes) |`0002264A` → `0003984A` at `0xFF06CC` |a task stack (`a7 = 0xFF06CE` at every write): the task was suspended at a different point |
+
+''The frame-1 difference is pure timing''. The game had less of the frame left over for its idle loop when vblank arrived, because the patched build spent more cycles on the same work. Without the port's code sites the same probe reads `IDENTICAL over every frame` (section 4).
+
+!! 3. It reaches the game
+
+<<ev MEASURED>> `probes/nbneo/vsavjx-gameplay-diff.lua` replays the gate's own plan and records both players' `x_pos`, `substate`, `anim` and `red_life` each frame. On the deployed vsavjx, 106 of 120 frames differ. At frames 13 and 14 vsavjx's row equals vsavj's row ''one frame later'' (vsavjx a game tick ahead: P1 `x_pos` `0x23D` where vsavj still reads `0x240`); from frame 15 the two no longer match at any offset (P1 settles at `0x238`, vsavj at `0x23A`). So the cycles move a tick boundary, and the scripted input then lands on different game ticks. ''This is a change to stock play a player could see'', not a hash artifact.
+
+!! 4. The bisect
+
+<<ev MEASURED>> Each row is the gate compare (both hashes, all 120 frames) against the same vsavj recording:
+
+|!build |!command (below) |!first differing frame |h
+|room only (no port) |A |none — 120/120 agree (the gate's ROM-identity leg objects, correctly, that it verifies clean) |
+|deployed composed build (`~/ROMs/vsavjx.zip`, 2026-10-04) |— |1 |
+|`vsavjx.zip.stale-20260920` (Huitzil alone, before CSS, mini-faces, composition) |kept in `~/ROMs` |1 |
+|`vsavjx.zip.pre-miniface`, `vsavjx.zip.miniface` (2026-09-27) |kept in `~/ROMs` |1 |
+|current configs, all 17 jsr/jmp sites left out |B |none — 120/120 agree, both hashes; the state-diff and gameplay-diff probes read IDENTICAL |
+|only the three draw detours left out |C |1 |
+|only the three pool dispatcher detours left out |D |1 |
+|only the HUD converter hook left out |E |1 |
+|only the draw detours kept |F |1 |
+|only the pool detours kept |G |1 |
+|only the HUD hook kept |H |1 |
+
+```
+P="--port hacks/vsavjx/ports/donovan.json --port hacks/vsavjx/ports/huitzil.json --port hacks/vsavjx/ports/pyron.json"
+A  python3 hacks/vsavjx/tools/build-port.py --port hacks/vsavjx/ports/huitzil.json --stock --out <s>/stock.zip
+B  python3 hacks/vsavjx/tools/build-port.py $P --out <s>/b.zip --drop-code-sites 'detour|hook:'
+C  ... --drop-code-sites 'draw detour'
+D  ... --drop-code-sites 'dispatcher detour'
+E  ... --drop-code-sites 'HUD converter'
+F  ... --drop-code-sites 'dispatcher detour|hook:'
+G  ... --drop-code-sites 'draw detour|hook:'
+H  ... --drop-code-sites 'detour|hook: (?!HUD)'
+then the gate compare (section 1) with the built zip as <dir>/vsavjx.zip
+```
+
+* <<ev MEASURED>> ''Every class alone breaks it, and nothing else does.'' The passing experiment keeps everything else the port writes into vsavj's image: the 424 rows, 65 palette copies, the slot bank words, the CSS ring entries, and all 69 per-opponent table words from `bbf9d4f` — so that commit is exonerated. The two `cmpi.b #$18` → `#$FF` operand patches (`0x026FC0`, `0x0293AA`) also stay in the passing build: same instruction, same cycles, different only for `CHAR_ID` `0x18`.
+* <<ev MEASURED>> The break dates from the first port: the 2026-09-20 single-Huitzil build fails exactly as today's composed one does. `--drop-code-sites` is an experiment switch added for this bisect; it writes no manifest, because the build it makes is not the port.
+
+!! 5. The seventeen sites, and which ones stock play runs
+
+<<ev MEASURED>> `build-port.py` now prints them on every build (`STOCK PATH: 17 target code site(s) leave vsavj's instruction stream`). `probes/nbneo/vsavjx-stock-path-census.lua` puts an exec hook on each and plays 31 all-stock fixtures (`vsavj_kd_*_getup`, `vsavj_p1_*`) for 300 frames apiece with walking, jumping and all four buttons on both sides (control: MainGameLoop's top `0x008E0C`, 11,437 hits; `PROBE_CONTROL=000001` makes it FAIL, as it should):
+
+|!site |!what the build put there |!stock hits |h
+|`0x01AFB0` |player-object draw detour (`jmp` to the mirror; tests bank bit 12, then `jmp` to the vsavj handler) |31,215 |
+|`0x01B7FA` |effect-object draw detour |61,433 |
+|`0x01BA80` |pool-6800 draw detour |18,560 |
+|`0x01BB26` |HUD converter hook (in the pool-6800 header-4 handler; checks every tile word against the ported HUD tiles) |607,919 |
+|`0x01B2C6` |CSS mini-face walker-tail hook — the walker is player-draw handler `0x01B234`, so it runs in matches too |7,186 |
+|`0x05E542` |effects (0x3800 pool) dispatcher detour |65,252 |
+|`0x080A98` |pool 0x5400 dispatcher detour |28,041 |
+|`0x054470` |projectiles (0x1400 pool) dispatcher detour |3,410 |
+|`0x022A0E` |engine arm, jump state (hold up = hover; the Anakaris `CHAR_ID` test) |8,073 |
+|`0x027910` |+0x1BC round counter (round start) |not reached by this run |
+|`0x02D384` |the +0x1BC gate |not reached by this run |
+|`0x020B9C` |CSS entry (the Dark Gallon secret path) |not reached (CSS) |
+|`0x05F334` |face-icon loader |not reached by this run |
+|`0x05FC3C` `0x05FCE6` `0x05FD98` `0x05FFB2` |name loaders A–D (bank bit 12 by block address) |not reached (CSS / VS screen) |
+
+"Not reached" is a property of the run, not of the site: the round counter runs at every round start and the CSS hooks on every select screen, for every character. All seventeen are on paths stock characters share.
+
+!! 6. Why a hook can never be free here
+
+<<ev ROM>> Each hook is the same shape: some vsavj instructions become `jsr`/`jmp abs.l` into the mirror, where the displaced instructions run again beside a test for the ported case. For a stock object the test fails and the original work is done — so the ''result'' matches and the ''time'' does not. A draw dispatcher's original `move.w (d8,pc,d0.w),d0 ; jmp (d8,pc,d0.w)` becomes `jmp abs.l` + `btst #4,(0x18,a6)` + `bne` + the same two instructions + a `jmp abs.l` stub, once per object drawn per frame. No rearrangement recovers the cycles: the replacement `jmp abs.l` alone already costs a large share of what it replaces, before any test. And if an interrupt arrives inside the mirror code the saved PC on the stack differs even when the cycle total matches.
+
+<<ev OBSERVED>> So the rule a stock-invisible port has to follow is stricter than "same result": ''a stock character must execute exactly vsavj's instruction stream''. The port may change only data stock never reads (rows for the ported slots, mirror code, table entries no stock object indexes) and operands whose cycles and effect are the same for every stock character.
+
+!! 7. What a zero-cost route would be, per site — and what is open
+
+|!site(s) |!route that keeps vsavj's instruction stream |!status |h
+|pool 0x5400 `0x080A98` |data only. The four claimed types `0x10` `0x11` `0x13` `0x1F` index vsavj's table at `0x080AAC` where vsavj itself has the shared no-op `0x080B44` (`rts`) <<ev ROM>>. Write the mirror handler addresses into those four longs and drop the detour. Behaviour is the same as the trampoline's combined table, because this pool has no owner-keyed types |ready to implement; not done (it alone does not make the gate pass, and it would make the deployed zip stop matching its manifest) |
+|projectiles `0x054470`, effects `0x05E542` |the ported types (`0x3D`–`0x48`, `0x4B`; `0x4F`, `0x72`–`0x77`) are past vsavj's tables (59 and 114 entries, every one a distinct live handler — no free slots). The only table-only route is to restamp ported objects with a type byte whose out-of-table long (the dispatcher reads `table + 4·type` for any byte) happens to point at free space: 8 such bytes for projectiles land in vsavj's free `0x0BF69A`..`0x0FFFFF`, 12 more in the opcode mirror; only 3 for effects, against 8 needed (Huitzil's owner-keyed `0x02` needs its own) <<ev MEASURED>>. It also means rewriting every stamp and every type compare in the ported code — `hacks/vsavjx/tools/port-closure.py` finds immediate stamps only |<<ev OPEN>> no complete route for effects |
+|draw `0x01AFB0` `0x01B7FA` `0x01BA80` |only header 4 (and the player's compound `0x0C`) behaves differently for a ported object. A ported sprite definition could carry an alias header word whose PC-relative table read lands in vsavj free code space (code-view `FF` runs at `0x01EDC2` +0x60 and `0x01F5AE` +0xA0) holding a `jmp` to the mirror handler. A definition drawn through more than one dispatcher needs one alias valid for all three table bases (`0x01AFBA`, `0x01B802`, `0x01BA88`); the free space found covers two |<<ev OPEN>> |
+|HUD `0x01BB26`, mini-face `0x01B2C6`, name/face loaders |the page bits (`ori.w #$2000`) are code constants applied to shared batches mixing stock and ported records — no data route in ROM. Either the ported HUD/CSS tiles are copied into vsavj tile space no stock frame uses (needs a census that proves "unused"), or the emulator takes the extra tile bit from a sprite ''attribute'' bit that comes from data — the MvC precedent in [[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] §6 — which is nbneo-rr's driver, not gouki's |<<ev OPEN>> decision |
+|engine arm `0x022A0E`, round counter `0x027910`, gate `0x02D384`, CSS entry `0x020B9C` |`CHAR_ID` compares inside shared code. No same-cycle in-place form exists. The only route is upstream: if a per-character table row leads to the enclosing routine, point the ported slot's row at a mirror copy of that routine with the test built in |<<ev OPEN>> each needs its call chain traced |
+
+<<ev OBSERVED>> Two consequences that stand whatever is chosen. The slots the ports take are themselves stock content: slot `0x18` is Oboro Bishamon in vsavj, so a build with Huitzil there cannot be "stock play" for Oboro. And Pyron claims effect type `0x4F`, which is inside vsavj's own table (vsavj's handler `0x072F34`). The combined table sends ''every'' object of that type to Pyron's handler, so if a stock character ever spawns `0x4F` that is a behaviour change, not only a timing one (`port-closure.py` found no static stamp of it in vsavj; not proven live).
+
+!! 8. Fixed in the same pass: 33 animation loop pointers the relocation walk skipped (a separate bug)
+
+<<ev MEASURED>> The crash-capture work ([[Crash Capture — Every Fault, Written Down]], sample `tests/data/crash-samples/vsavjx-linef-real/`) found a real vsavjx crash in a Huitzil match: vsav2's frame record `0x2512DC` (`0280 0000 0026 3E8C 0025 12C4`, 8-byte records, loop flag `0x80` at +1) had its +4 block pointer relocated but not its loop pointer at `0x2512E4`, so the stock stepper `0x015092` followed `0x002512C4` into vsavj's own bytes. ''The cause was the stride guess, not the loop rule'': `hacks/vsavjx/tools/anim-relocs.py` `detect_stride` gave an animation a bonus for reaching an end/loop record within three steps, and at stride 0x10 the entry `0x2512BC` lands on the looping record `0x2512DC` (its +0x10 and +0x20 happen to hold valid blocks), so 0x10 beat the true 8 and the walker relocated `rec+0x10` (`0x2512EC`, a harmless block pointer) instead of the loop pointer. A loop now earns the bonus only if its target is a frame record inside the same animation row.
+
+* <<ev MEASURED>> Regenerated lists: Huitzil +8, Donovan +15, Pyron +10 relocations (31 of them `rec+0x8 loop`, plus Pyron's two `rec+4` at `0x2BA04C`/`0x2BA054` the corrected stride reaches); ''no existing entry changed value''. Audit afterwards: every relocated frame record with the loop flag has its loop pointer relocated, except four (`0x249D9A`, `0x24F2A6`, `0x24F31E`, Donovan `0x288F7C`) whose loop slot holds no pointer at all.
+* <<ev MEASURED>> `probes/nbneo/crash-capture.lua` from nbneo-rr's `~/dev/anita/nbneo-rr/fixtures/vsavjx/vsavjx_huitzil_roundstart.nbs`: on the deployed build `PROBE_INPUT=random:11` crashes at frame 8527 (replay OK); on the rebuilt set seeds 11, 13 and 14 run 13,000 frames with `NOCRASH`.
+* <<ev MEASURED>> ''Seed 12 still crashes (frame 1362) and is not a relocation''. Stock `0x018438` reads byte `+0x17` of the record in `a3 = 0xAD0746` (vsav2 `0x0D0746`, data view, correct view): `0x52`, and indexes vsavj's word table at `0x018468`, which has 0x50 entries — entry 0x52 is the next dispatcher's code (`4EFB`), so `jmp (pc,d1.w)` goes to the odd `0x01D363` (ILLEGAL reported at `0x01D365`). A donor per-type table longer than the target's, the same class as the object pools (section 7). <<ev OPEN>> which character's record it is, and its fix.
+* <<ev MEASURED>> ''Where the fix is recorded.'' The rule and its reason are in `hacks/vsavjx/tools/anim-relocs.py` (its docstring's STRIDE RULE and the comment in `detect_stride`). The new rows are in the fact database's `port_reloc` table, and `cps2/db/known.py` has a known answer that fails if `0x2512E4` stops being relocated. That answer was made to fail once by deleting the row. Running the pre-fix walker with `--check` against today's lists reports `STALE` (Huitzil: regenerated 7093, 8 fewer). The one kept crash capture, `games/vsav/crashes/vsavjx-linef-fuzz11/`, was taken on the pre-fix build, so it records the crash this section fixed.
+* The relocation fix touches only mirror data, so the stock-play gate reads exactly as before on the rebuilt set (first differing frame 1). It is a separate cause from sections 1–6.
+
+!! Dead ends, recorded
+
+* ''`bbf9d4f` as the cause'' — the leading suspect. Its 69 operand words are table data read only for the opponent's slot. The bisect build that keeps them and drops only the jsr/jmp sites agrees 120/120 (section 4).
+* ''A ROM-derived RAM difference from loading a vsavj state into vsavjx'' — frame 0 (the state just loaded) is byte-identical on both sets, and nothing differs until the first vblank.
+* ''Matching the cycle count instead of the instruction stream'' — impossible for any site here (section 6), and even an exact match would leave a different saved PC whenever an interrupt lands in the mirror code.
+
+!! Related
+
+* [[Adding a Character to vsavjx — The Procedure]] — the port procedure, with the stock-path rule and the stride rule as steps.
+* [[Crash Capture — Every Fault, Written Down]] — the capture that found section 8's crash.
+* [[Engine Hooks — the Round Counter, the Gate, and a CSS Entry for the Slot]] and [[Huitzil's Specials and Projectiles — Two More Object Pools, Three Record Sizes, and Eleven Landmines]] — where the hook and detour mechanisms were introduced.
+* [[VSAV ROM-Set Map — One Entry per Address per Set (vsavj base; vsavjx and vsavjxae15 measured, Euro passed on)]] — its vsavjx work-RAM caveat is this divergence.
+* [[The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest]] — the manifests; all four were regenerated for section 8's relocation fix (`vs2j.06`–`vs2j.08` change in the composed set), none for the stock-play finding.

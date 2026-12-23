@@ -1,0 +1,151 @@
+title: phobos: Starting a second game, cannibalistically
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260807110635000
+modified: 20260807110635000
+
+> ''Copied 2026-09-18 from phobos docs/second-game.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+A lift-and-adapt guide for building game-loop analysis for a game that is not
+VSAV, taking what works here and leaving what does not. The full investigation is
+in [[game-bindings.md|phobos: Making the game loop analysis per-game]]; this is the operational half.
+
+''The headline, so nobody reads to the end for it:'' the interface question is
+the easy half. The expensive half is that ''published bindings for other games
+are unverified'' — peon2's `fbneo-training-mode`, already checked out in-tree and
+already cited by `reference/phobos/scripts/state/memory-map.lua`, ships per-game modules for ''86
+games across 17,759 lines with zero address verification'' (its only `assert` is
+a load-order guard). ''Our own map is barely better'': 251 hex entries, exactly
+one carrying a status tag on its own line. The two already disagree on `+0x120`
+and `+0x144/0x145`, unresolved since July.
+
+So the thing worth cannibalising is not the addresses. It is ''the machinery that
+can refuse a wrong one''.
+
+---
+
+!! 0. Run this before deciding anything
+
+```bash
+# Only the driver name and the savestate change.
+lemalta test <otherdriver> --alongside \
+  --lua scripts/probes/engine/investigate_clock_binding.lua \
+  --log clock_binding.log --marker CLOCK_BINDING_DONE --timeout 240
+```
+
+`reference/phobos/scripts/probes/engine/investigate_clock_binding.lua` scans all 65536 work-RAM
+bytes for anything satisfying the `frame_counter` contract, ''given no address''.
+On VSAV it returns ''4 candidates'', including the known `0xFF8081`.
+
+''What the number means, and it is the whole decision:''
+
+|result on a second game |reading |h
+|a small class (single digits) |the technique generalises. An interface is worth building. |
+|hundreds |the contract is too weak off VSAV. ''Fix the contract before designing anything around it.'' |
+|zero |either the game has no such counter, or the contract encodes a VSAV assumption. Both are findings. |
+
+''The probe's two controls are VSAV-specific and MUST be expected to fail loudly
+on another game.'' Do not edit them away to get a green run — a control that has
+been adjusted until it passes is not a control. Port them deliberately or mark
+them skipped with a reason.
+
+---
+
+!! 1. What travels unchanged
+
+These carry no game knowledge and are the reason this is worth cannibalising at
+all.
+
+|take |why it travels |h
+|`reference/phobos/scripts/core/binding-contract.lua` |pure. A contract is a name, a judge, and cases that must be REFUSED. |
+|`reference/phobos/tools/game_coupling.py` |classifies any Lua tree by how game-specific each module is |
+|`reference/phobos/scripts/dev/harness.lua` |`Dev.begin/check/hold/finish`. Coupled by ''two character-name tables and nothing else'' — 137 requires, that is the whole bill. |
+|`reference/phobos/scripts/dev/recorder.lua`, `tape.lua`, `investigate.lua` |per-tick capture, change-only logs, RAM/CPU experiments |
+|`scripts/core/` entirely |''zero DIRECT files.'' Nothing in it names VSAV. |
+|the tool shape |read the authoritative source, audit the committed copy, report what disagrees, with `--check` |
+|`reference/phobos/tools/probe_headers.py`, `doc_links.py`, `deps.py`, `selftest_check.py` |infrastructure, no game in them |
+
+''`tools/` is stdlib-only'' — 35 files, zero third-party imports, which is why any
+of them runs on a bare clone with no venv and no install step. Keep that property;
+`deps.py --check` enforces it.
+
+---
+
+!! 2. What needs rewriting per game
+
+|rewrite |current size |note |h
+|`reference/phobos/scripts/state/memory-map.lua` |''required 154 times'' |already base+offset shaped, which is why 163 files port when it is swapped |
+|character ids |— |`game_memory.get_character()`. A hand-written copy here once had Demitri and Morrigan inverted. |
+|`reference/phobos/scripts/state/game-phase.lua` |— |''has zero hex literals and is pinned to VSAV just as hard.'' Counting "files with no literals" as portable is the trap. |
+|the driver check |''8 sites, 3 policies'' |see below |
+
+!!! The driver check is the existing "interface", and it has already drifted
+
+`grep -rn --binary-files=text 'kSupported\[\]' src/` finds ''five'' copies, each
+in its own anonymous namespace so there is no symbol to share — plus three more
+driver checks on two other policies. ''Eight sites, three policies, and they
+disagree'': the five exact-list copies exclude `vsav2` while `vsav_clock.cpp:99`
+deliberately includes it.
+
+''The drift is the finding, not the duplication.'' `struct BurnDriver` already
+carries per-driver function pointers and is the natural carrier for a real one.
+
+---
+
+!! 3. What does not port at all
+
+* ''Every `*_from_rom.py` extractor.'' They encode where things live in //that// ROM. `qbee_float_from_rom.py`, `roll_handlers_from_rom.py`, `box_tables_from_rom.py` and friends are VSAV-shaped even where the string "vsav" never appears — do not be fooled by a name-based count.
+* ''Annotations.'' A label is one input and a hypothesis, not a source of truth. Measured here: a label's `frames` disagreed with the terminator-bounded run on ''20 of 111'' blocks, and a generator that trusted a label's pointer without testing the record header wrote ''33 pieces of nothing''.
+* ''The 251-entry RAM map'', obviously — but note the discovery scan surfaced ''`0xFF8080` (+1/frame) and `0xFFF041` (+2/frame) which the map does not name'', so it is not even complete for the game it was built for.
+
+---
+
+!! 4. The measured numbers, so you can size the job
+
+498 Lua modules: ''150 DIRECT'' (name VSAV themselves) · ''163 INDIRECT''
+(coupled only through a `require`) · ''185 AGNOSTIC''.
+
+The middle column is the payoff — those port when a dependency is swapped — and
+it is almost exactly as large as the bill. `tools/game_coupling.py --why <file>`
+explains any single classification.
+
+---
+
+!! 5. Traps already paid for here
+
+Each of these cost real time. They are not hypothetical.
+
+* ''`readbyterange` costs >20s per frame.'' `watchrange` + `snapshot` does the same work at ''0.02s/frame'' — a thousandfold. Use the second.
+* ''A capability that matches three addresses must SAY so.'' All four VSAV candidates are recorded `ambiguous`, not `verified`, because three pass the identical contract at the identical rate: behaviour ''narrows'' but does not ''name''. That is a required `class_size` field, not a caveat. Without it, the one the scan happens to return reads as the answer.
+* ''A capability without refusal cases launders a guess into a `verified` row.'' A test that accepts everything is worse than none.
+* ''A vacuous search can print a confident class and still pass its positive control.'' Found here by a third check that existed only to catch it.
+* ''Grep C++ with `--binary-files=text`.'' One stray byte makes grep classify a file as binary and silently suppress every match; that produced a confident "this function does not exist" about a function called on every drawn frame.
+* ''Sample on the TICK clock, not the frame clock.'' A frame is one to two ticks; every duration otherwise comes out ~2x. Whether "a logic tick" even exists as a concept in another game is itself an open question worth answering rather than assuming.
+
+---
+
+!! 6. The one gate to take with you
+
+```bash
+python3 tools/game_coupling.py --check
+```
+
+A ''ratchet'', not a count match: //"185 baseline AGNOSTIC modules still
+game-agnostic"//. New game-specific code does not trip it; a module that ''was''
+portable becoming coupled does. It guards the one property invisible in a diff —
+one added `require` re-couples a file and everything downstream of it.
+
+When something legitimately becomes game-specific, `--write-baseline` and say so
+in the commit. ''Never delete rows to make it pass'' — silently shrinking the
+baseline is how an agnostic core disappears one file at a time.
+
+---
+
+!! 7. What not to do
+
+''Do not build the interface yet.'' 163 files move when five seams are swapped,
+which is encouraging — but 150 need per-game work and nothing ROM-derived ports
+at all. An interface designed now is abstracted from ''a sample of one'', which
+is the same mistake as a rule measured on Demitri and published as the cast's.
+
+Run §0 against a real second game first. The answer changes the design.

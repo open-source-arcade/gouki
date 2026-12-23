@@ -1,0 +1,534 @@
+{
+  "name": "pyron",
+  "prefix": "PY",
+  "donor": "vsav2",
+  "donor_char_id": 17,
+  "target": "vsavj",
+  "target_slot": 30,
+  "mirror": "0xA00000",
+  "blocks": [
+    [
+      "0x0574CE",
+      "0x05949A",
+      "handler block"
+    ],
+    [
+      "0x06D9D4",
+      "0x06DA56",
+      "spawn helper called from 0574CE..05949A"
+    ],
+    [
+      "0x07E4A6",
+      "0x07E6FA",
+      "pool 0x3800 type 0x4F handler"
+    ],
+    [
+      "0x067550",
+      "0x067846",
+      "pool 0x1400 type 0x41 handler"
+    ],
+    [
+      "0x0897CC",
+      "0x08A26E",
+      "pool 0x3800 type 0x73 handler"
+    ],
+    [
+      "0x067A00",
+      "0x06800C",
+      "pool 0x1400 type 0x43 handler"
+    ],
+    [
+      "0x0672D0",
+      "0x067550",
+      "pool 0x1400 type 0x40 handler"
+    ],
+    [
+      "0x08ACF8",
+      "0x08B0DA",
+      "pool 0x3800 type 0x76 handler"
+    ],
+    [
+      "0x093766",
+      "0x093B66",
+      "pool 0x5400 type 0x11 handler"
+    ],
+    [
+      "0x067846",
+      "0x067A00",
+      "pool 0x1400 type 0x42 handler"
+    ],
+    [
+      "0x05C7BE",
+      "0x05C81A",
+      "leaf helper (copy-routine) called from 0574CE..05949A"
+    ],
+    [
+      "0x05C77A",
+      "0x05C7BE",
+      "leaf helper (mirror-leaf) called from 067550..067846"
+    ],
+    [
+      "0x028F5C",
+      "0x028FA0",
+      "leaf helper (mirror-leaf) called from 067A00..06800C"
+    ]
+  ],
+  "claimed_types": {
+    "0x3800": [
+      "0x4F",
+      "0x73",
+      "0x76"
+    ],
+    "0x1400": [
+      "0x40",
+      "0x41",
+      "0x42",
+      "0x43"
+    ],
+    "0x5400": [
+      "0x11"
+    ]
+  },
+  "anim_roots": {
+    "root_26D4BE": "0x26D4BE",
+    "root_2B7EF4": "0x2B7EF4",
+    "root_24EDD4": "0x24EDD4",
+    "root_24A3CE": "0x24A3CE",
+    "root_26D476": "0x26D476",
+    "main": "0x264086",
+    "attacks": "0x2695D0",
+    "hurt": "0x266554",
+    "throw": "0x265FD0",
+    "projectile": "0x26D5B4"
+  },
+  "char_structs": [
+    {
+      "vsavj": "0x0B8940",
+      "vsav2": "0x0D2ABE",
+      "stride": 32,
+      "why": "CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)"
+    },
+    {
+      "vsavj": "0x0BC880",
+      "vsav2": "0x0D6A1E",
+      "stride": 32,
+      "why": "CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)"
+    },
+    {
+      "vsavj": "0x0BD87A",
+      "vsav2": "0x0D7A18",
+      "stride": 8,
+      "why": "CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)"
+    },
+    {
+      "vsavj": "0x0BDB7A",
+      "vsav2": "0x0D7D18",
+      "stride": 48,
+      "why": "CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)"
+    },
+    {
+      "vsavj": "0x0BE17A",
+      "vsav2": "0x0D8318",
+      "stride": 2,
+      "why": "CHAR_ID-indexed record, scaling `4880 d040`, 1 lookup site(s) (vsavj 028DD4)"
+    },
+    {
+      "vsavj": "0x0BE1FA",
+      "vsav2": "0x0D8398",
+      "stride": 2,
+      "why": "CHAR_ID-indexed record, scaling `d040`, 6 lookup site(s) (vsavj 0318BC)"
+    },
+    {
+      "vsavj": "0x0BE2FA",
+      "vsav2": "0x0D8498",
+      "stride": 8,
+      "why": "CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)"
+    },
+    {
+      "vsavj": "0x0BE3FA",
+      "vsav2": "0x0D8598",
+      "stride": 32,
+      "why": "CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)"
+    },
+    {
+      "vsavj": "0x0BE7FA",
+      "vsav2": "0x0D8998",
+      "stride": 2,
+      "why": "CHAR_ID-indexed record, scaling `4880 d040`, 8 lookup site(s) (vsavj 02407A)"
+    },
+    {
+      "vsavj": "0x0BE83A",
+      "vsav2": "0x0D89D8",
+      "stride": 2,
+      "why": "CHAR_ID-indexed record, scaling `4880 d040`, 2 lookup site(s) (vsavj 026394)"
+    },
+    {
+      "vsavj": "0x0BE87A",
+      "vsav2": "0x0D8A18",
+      "stride": 1,
+      "why": "CHAR_ID-indexed record, scaling `none`, 1 lookup site(s) (vsavj 02238C)"
+    }
+  ],
+  "char_tables": [
+    {
+      "what": "CSS side-name block, loader A (vsavj 0x05FC36 / vsav2 0x06BDCC): a table of block pointers by CHAR_ID, entry = base + 4*id; the object gets base - 4 + 4*id, a record pointer whose block is at +4",
+      "vsavj": "0x26752A",
+      "vsav2": "0x2A0862"
+    },
+    {
+      "what": "CSS name block, loader B (0x05FCE0 / 0x06BE76): the object at (0x40|0x140, 0x18) with bank 0x2000",
+      "vsavj": "0x2675AA",
+      "vsav2": "0x2A08E2"
+    },
+    {
+      "what": "CSS cursor face icon, P1 side (loader vsavj 0x05F328 / vsav2 0x06B3DE: base + 0x180 + 4*id; the object stores the record view, block at +4)",
+      "vsavj": "0x26742A",
+      "vsav2": "0x2A0762"
+    },
+    {
+      "what": "CSS cursor face icon, P2 side (same loader, base + 0x200 + 4*id)",
+      "vsavj": "0x2674AA",
+      "vsav2": "0x2A07E2"
+    },
+    {
+      "what": "VS-screen portrait, P1 side (loader 0x05F328 / 0x06B3DE with d0 = id: base + 4*id)",
+      "vsavj": "0x2672AA",
+      "vsav2": "0x2A05E2"
+    },
+    {
+      "what": "VS-screen portrait, P2 side (d0 = id + 0x20: base + 0x80 + 4*id)",
+      "vsavj": "0x26732A",
+      "vsav2": "0x2A0662"
+    },
+    {
+      "what": "in-match per-char positional table (loader vsavj 0x06E78E / vsav2 0x07B0F0): base + 4*CHAR_ID -> per-char block; the block is indexed by opponent id (x2) + sub-pose (x8) to yield x/y word-pairs (fp+16/fp+20, facing-flipped) fed to the positioner at 0x15546/0x15030. Donor block is LOW (0x0Cxxxx), inside the whole-vs2-program mirror, so donor_min lets it past the 0x100000 CSS-block floor. Audit 0x0BE27A.",
+      "vsavj": "0xBE27A",
+      "vsav2": "0xD8418",
+      "donor_min": "0x1000"
+    }
+  ],
+  "hud_tables": [
+    {
+      "vsavj": "0x089884",
+      "vsav2": "0x0990CE",
+      "stride": 2,
+      "tile_off": 0,
+      "why": "face icon beside the timer (builders vsavj 0x089370 / vsav2 0x098BBA: a word by CHAR_ID)"
+    },
+    {
+      "vsavj": "0x0898C4",
+      "vsav2": "0x09910E",
+      "stride": 8,
+      "tile_off": 0,
+      "copy": [
+        2,
+        4,
+        6
+      ],
+      "why": "in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)"
+    }
+  ],
+  "recogniser_new": {
+    "stubs": [
+      "0x029184",
+      "0x02918C"
+    ],
+    "spare_stub": "0x029194",
+    "vsavj_common": "0x029F4A",
+    "note": "REUSED FROM HUITZIL, verified applicable: thunk-map detected the same two vsav2-only recogniser stubs for Pyron (patterns 0001 0004 0015 0f00 / f000, 47 vs 42 stubs). spare_stub 0x029194 + vsavj_common 0x029F4A are engine facts (gen-thunk-patch asserts spare is free). [OPEN - confirm live: verify Pyron's motions actually exercise these two patterns]"
+  },
+  "mirror_if_owner_candidates": {},
+  "hand_methods": {
+    "0156D6": {
+      "vsavj": "016F8E",
+      "method": "allocator-pool-0",
+      "note": "engine object allocator, pool 0x1400 (_engine-vsavj.json allocators); character-independent; no masked-signature twin"
+    },
+    "015702": {
+      "vsavj": "016FBA",
+      "method": "allocator-pool-2",
+      "note": "engine object allocator, pool 0x3800; character-independent"
+    },
+    "01572E": {
+      "vsavj": "016FE6",
+      "method": "allocator-pool-4",
+      "note": "engine object allocator, pool 0x5400; character-independent"
+    },
+    "02839A": {
+      "vsavj": "0290B2",
+      "method": "entry-point",
+      "note": "same routine (a 40-instruction can-act check); the 48 bytes before each entry are byte-identical, the body identical from +0x24; my earlier '+0x167 vs +0x175' reading misaligned by four instructions [shared engine routine; same donor->target mapping as Huitzil, caller-independent]"
+    },
+    "05C77A": {
+      "vsavj": null,
+      "method": "mirror-leaf",
+      "note": "projectile-row loader by the owner's char id, a leaf; its `lea $d7218.l` (vsav2 table 4) is rewritten to vsavj's table 4 0x0BD07A by the patch generator [shared leaf; Pyron calls it too]"
+    },
+    "05C7BE": {
+      "vsavj": null,
+      "method": "copy-routine",
+      "note": "init-child-from-parent: a run of moves (a6)->(a4) ending in rts, sitting in a NEIGHBOUR's block; five near-copies in vsavj (0545DE ...); part of the closure -- copy it with the block, no thunk [shared leaf; Pyron calls it too]"
+    },
+    "028F5C": {
+      "vsavj": null,
+      "method": "mirror-leaf",
+      "note": "Pyron-specific self-contained leaf 028F5C..028FA0 (68 bytes; preceded by rts; no inner abs calls; reads only a6-relative shared struct at +0x75E6/+0x70/+0xAE, writes obj fields +0xB/+0xF/+0x10). No target twin (0 signature hits at 32/24/16/12). Called from 067B28 (his projectile type-0x43 handler). Run from the mirror. [OPEN - confirm live (T14): run-from-mirror rests on the identical player/work struct]"
+    }
+  },
+  "hand_manual": {
+    "0289BE": {
+      "vsavj": "029690",
+      "method": "manual-62/64",
+      "note": "vsav2 PREPENDS `clr.b (-$4B3D,a5)` (a new global) before code that is vsavj's 029690 byte-for-byte (62/64 with branches masked); throw start, victim state 0x202 [shared engine routine; reused mapping]"
+    },
+    "028A6A": {
+      "vsavj": "02973C",
+      "method": "manual-62/64",
+      "note": "same added clr.b; the rest is vsavj's 02973C (62/64) [shared engine routine; reused mapping]"
+    }
+  },
+  "mirror_if_owner": {},
+  "word_rows": [
+    {
+      "vsavj": "0x208234",
+      "new": "0x0068",
+      "why": "0x208234: self-relative word-offset animation table (loader 0x083896 -> 0x015084, opponent id x2). A donor offset is meaningless here (relative to vs2's table), so row 0x1E keeps the record the port inherited at its former echo slot 0x15"
+    }
+  ],
+  "voices": "mute",
+  "palette_copies": [
+    {
+      "why": "CSS mini-face palette: vsav2's Pyron honeycomb-icon palette (vs2 live CSS obj page base 0x3BAF3C, bank 0x11 @ 0x3BB15C) -> vsavj CSS obj palette source 0x3A3800 FREE bank 0x17 (@ 0x3A3AE0). Ported face uses free obj bank 0x17 (attr 0x1217, unused grayscale placeholder), stock faces (banks 0x05-0x14) untouched. RE 2026-09-29 (obj palette page @ video 0xC000; vsavj src 0x3A3800, vs2 src 0x3BAF3C).",
+      "target": "0x3A3AE0",
+      "target_stride": "0x20",
+      "donor": "0x3BB15C",
+      "donor_stride": "0x20",
+      "colours": 1,
+      "palettes": 1
+    }
+  ],
+  "css_cell": {
+    "slot": "0x1E",
+    "xy": [
+      "0xD7",
+      "0x52"
+    ],
+    "neighbours": {
+      "up": "0x09",
+      "left": "0x1A",
+      "down": "0x1E",
+      "right": "0x1E"
+    },
+    "into": {},
+    "why": "Pyron's navigable cell at slot 0x15, BELOW Aulbath/Rikuo and RIGHT of the '?' (ring xy=(0xE0,0x46) calibrated so the cursor FRAME centers on Pyron's bottom-row mini-face (frame_x=ring_x+64, frame_y=256-ring_y, INVERTED Y); Aulbath 0x09 directly above at 224,112). PURE-CELL ENTRY (no Start secret): cursor writes neighbour-graph result to +0x382 and cell id==CHAR_ID, so walking onto 0x15 selects Pyron. left->'?' 0x0B, up->Aulbath 0x09, right/down loop; '?' 0x0B right->0x15. Bottom row Huitzil|?|Pyron.  [NAV-RESTORE (RE 2026-09-29): stop clobbering '?' 0x0B right. Reach Pyron from row ABOVE: Aulbath 0x09 down->Pyron 0x15. Own: up->Aulbath, left->Donovan 0x13, right/down self.]"
+  },
+  "css_miniface": {
+    "block": "0x272A68",
+    "block_ptr": "0x2689FE",
+    "coord_list": "0x32A50A",
+    "n": 18,
+    "tiles_off": "0xA",
+    "count_off": "0x4",
+    "budget_off": "0x2",
+    "a1_off": "0x6",
+    "add": {
+      "tile": "0xB0F5",
+      "attr": "0x1217",
+      "x": "0x0005",
+      "y": "0xFFF6"
+    },
+    "why": "grow the honeycomb mini-face batch by one for Pyron cell 0x15 (right of '?', below Aulbath). Unified formula face_x=ring_x-0xD0, face_y=0x34-ring_y: ring (0xE0,0x60) -> (0x0010,0xFFD4). SEED tile 0xB513/attr 0x1211 PLACEHOLDER; real mini-face tile replaces it before shipping [LATER]."
+  },
+  "hooks": [],
+  "engine_arms": [],
+  "_static_findings": {
+    "slot_choice": "Pyron -> vsavj slot 0x15 (base 0x05 Morrigan). EVIDENCE it is FREE: (1) no native immediate secret -- the ONLY `move.b #S,(0x382,aN)` in the whole image for any S in 0x10-0x1F is 0x12 (Dark Gallon, 0x020BB6/0x020BC6); 0x15 has none. (2) not produced by the cursor->CHAR_ID table 0x020C88 (15 entries = roster ids {00-0A,0C-0F}, no 0x10-0x1F). (3) no engine special-case: 0 `cmpi.b #0x15,(0x382/0x9C,aN)` sites (vs 0x12=9, 0x18=4). (4) records safe to overwrite: slot 0x15 is a PURE value-alias of base 0x05 in all 32 family tables (0 distinct) and its char_structs are the base's -- an unused EX-echo, so writing Pyron's records into index 0x15 touches only CHAR_ID 0x15; Morrigan (0x05) reads separate memory and is untouched. (5) in-bounds: index 0x15 (21) < Huitzil-proven 0x18 (24), so every id-indexed table has room (0x1F would overrun the 12-entry name-loader-C table 0x26772A). Base 0x05 Morrigan IS selectable (cursor table). Avoided: 0x12 (Dark Gallon, live), 0x18 (Huitzil), 0x1B (base 0x0B HyperZabel, not selectable), and 0x19/0x1C (1 cmpi site each).",
+    "roster": "vsavj CHAR_ID->name (name table 0x011238, 16 entries): 00 Akazukin,01 Demitri,02 Gallon,03 Victor,04 Zabel,05 Morrigan,06 Anakaris,07 Felicia,08 Bishamon,09 Aulbath,0A Sasquatch,0B HyperZabel,0C QBee,0D LeiLei,0E Lilith,0F Jedah. Confirms 0x02=Gallon (Dark Gallon 0x12), 0x08=Bishamon (Oboro 0x18).",
+    "no_mode_bit": "Pyron's code reads NONE of +0x3C2, +0x1BC, +0x23A, +0x245; engine has no `cmpi.b #0x11` at the round-counter (0x026B56) or KNOWS gate (0x02CB50). => No +0x3C2 confirm hook, no round-counter hook, no KNOWS gate (unlike Huitzil). [confirm live T10]",
+    "plan_matches": "port-closure reproduced the three items retracted from Huitzil's config as Pyron's: block starts 0x0574CE; ATTACKS anim row 0x2695D0 (exact); claimed type 0x76 handler 0x08ACF8..0x08B0DA (exact). These are donor-side and unchanged by the re-slot.",
+    "thunk_closure_complete": "gen-thunk-patch resolves all 590 sites, ZERO unresolved. Thunk maps + thunk-patch + data-relocs are DONOR-side and SLOT-INDEPENDENT: unaffected by the 0x12->0x15 change. NOTE: the ~470 automatic signature resolutions are best-guess matches to spot-check against the T14 oracle."
+  },
+  "_open_needs_live": {
+    "palette_copies": "CORRECTED 2026-09-27 (see wiki 'CSS/VS Portrait Palette Is Table-Addressed'): the portrait/face/VS palette is NOT an open gap -- it is table-addressed via 0x38C198 + 4*CHAR_ID and build-port already repoints slot 0x15's row (0x38C1EC) to Pyron's donor block (vsav2 0x396BD8 -> 0x39C19C) + mirror. Only the FORMULA-addressed effect-type-4 (ES/status) palettes still need palette_copies entries, derived from vsav2 like Huitzil's two; measure the effect sets with probes/nbneo/palette-slot-sources.lua. The blank grid badge (if any) is the lattice-face record, not a palette. [T8/T12]",
+    "css_entry_and_cell": "PURE-CELL, no secret (user 2026-09-27): the Morrigan+Start hook was deleted. Selection relies solely on css_cell making cell 0x15 reachable in the neighbour graph 0x0211E4; navigating onto it sets +0x382=0x15 (0x020A80) and confirm picks Pyron. LIVE: (a) walk the cursor to Pyron's cell and confirm -> Pyron loads; (b) roster navigation elsewhere is unbroken; (c) the exact xy/neighbours match the grid. Dark Gallon's built-in 0x12 secret is untouched (we no longer hook 0x020B9C). T11",
+    "engine_arms": "Static scan of vsav2 for `cmpi.b #0x11,(0x382/0x9C,aN)`: 8 sites; 0225E4 (a6, beq.w -> 0225F0) is the ONLY one matching build-port's engine-arm idiom (the others 0178F4/0179C2/06A8F6/06AA6C=a1, 06D308=a0, 085A5A/085AAC=a3 compare an object/owner id). Each needs its vsavj site paired + playability confirmed via oracle. Donor-side, unaffected by the re-slot. [T9]",
+    "boss_hooks_and_pools": "No static round-counter/gate dependency, but confirm no CHAR_ID-indexed jump table / boss-AI/intro path gates Pyron, and that his claimed_types cover boss moves exercised only under CPU control (oracle: poke CHAR_ID 0x11 into a player slot in vsav2). [T10/T14, long pole]",
+    "recogniser_new": "Reused Huitzil's (donor stubs 0x029184/0x02918C, spare 0x029194, common 0x029F4A); thunk-map detected the same two vsav2-only stubs for Pyron. Confirm Pyron's motions exercise these patterns. [T5]",
+    "name_face_loader_hooks": "The 4 name-loader + 1 face-loader hooks are INCLUDED here (copied from Huitzil; character-INDEPENDENT, keyed on block addr >=0xA00000). build-port currently synthesizes ONLY the HUD converter + engine arms, NOT these -- so they must stay in the config until the refactor synthesizes/hoists them. Flagging per coordinator; not fixing build-port."
+  },
+  "notes": "Pyron (vsav2 'Pyron', CHAR_ID 0x11) into vsavj slot 0x15 (base 0x05 Morrigan, a FREE EX-echo). STATIC-DERIVATION DRAFT to the shrunk schema (engine bases in _engine-vsavj.json; hand_methods/hand_manual; css_cell). No ROM built, emulator not run. Re-slotted from 0x12 (Dark Gallon) per user: 0x12 displaces a live variant; 0x15 displaces nothing playable.",
+  "target_patches": [
+    {
+      "at": "0x02E9E8",
+      "old": "001B",
+      "new": "0016",
+      "why": "PC-relative per-char table 0x02E970 (Bulleta throw: per-opponent hold offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x02E9EA",
+      "old": "0007",
+      "new": "0010",
+      "why": "PC-relative per-char table 0x02E970 (Bulleta throw: per-opponent hold offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x033226",
+      "old": "0010",
+      "new": "0018",
+      "why": "PC-relative per-char table 0x0331EA (per-opponent Y offset written to fp+0x360): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 1."
+    },
+    {
+      "at": "0x040332",
+      "old": "FFFE",
+      "new": "FFFD",
+      "why": "PC-relative per-char table 0x0402BA (per-opponent offset (x,y), Felicia code region): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x040334",
+      "old": "0056",
+      "new": "0076",
+      "why": "PC-relative per-char table 0x0402BA (per-opponent offset (x,y), Felicia code region): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x0424F2",
+      "old": "0000",
+      "new": "FFFF",
+      "why": "PC-relative per-char table 0x04247A (per-opponent offset (x,y), Bishamon code region): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x0424F4",
+      "old": "000B",
+      "new": "0010",
+      "why": "PC-relative per-char table 0x04247A (per-opponent offset (x,y), Bishamon code region): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x0553BC",
+      "old": "FFEC",
+      "new": "FFEA",
+      "why": "PC-relative per-char table 0x055344 (per-opponent offset (x,y) read via a3): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x0553BE",
+      "old": "0049",
+      "new": "0050",
+      "why": "PC-relative per-char table 0x055344 (per-opponent offset (x,y) read via a3): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x0586C6",
+      "old": "0024",
+      "new": "0025",
+      "why": "PC-relative per-char table 0x05868A (per-opponent word): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 1."
+    },
+    {
+      "at": "0x058778",
+      "old": "0006",
+      "new": "0000",
+      "why": "PC-relative per-char table 0x058700 (per-opponent offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x05877A",
+      "old": "0052",
+      "new": "0058",
+      "why": "PC-relative per-char table 0x058700 (per-opponent offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x058B50",
+      "old": "000C",
+      "new": "0002",
+      "why": "PC-relative per-char table 0x058AD8 (per-opponent offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x058B52",
+      "old": "0051",
+      "new": "007A",
+      "why": "PC-relative per-char table 0x058AD8 (per-opponent offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x059A44",
+      "old": "0000",
+      "new": "FFFE",
+      "why": "PC-relative per-char table 0x0599CC (per-opponent offset (x,y) read via a3): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x059A46",
+      "old": "FFF9",
+      "new": "FFFA",
+      "why": "PC-relative per-char table 0x0599CC (per-opponent offset (x,y) read via a3): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x05B098",
+      "old": "0080",
+      "new": "008D",
+      "why": "PC-relative per-char table 0x05B01E (per-opponent offset (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x05F278",
+      "old": "0068",
+      "new": "00C0",
+      "why": "PC-relative per-char table 0x05F200 (CSS/VS screen: per-character portrait position (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 2."
+    },
+    {
+      "at": "0x05F27A",
+      "old": "00A0",
+      "new": "0094",
+      "why": "PC-relative per-char table 0x05F200 (CSS/VS screen: per-character portrait position (x,y)): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 2."
+    },
+    {
+      "at": "0x06D8BA",
+      "old": "FFFF",
+      "new": "0006",
+      "why": "PC-relative per-char table 0x06D7CA (per-opponent 4-word record): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 1 of 4."
+    },
+    {
+      "at": "0x06D8BC",
+      "old": "0005",
+      "new": "000E",
+      "why": "PC-relative per-char table 0x06D7CA (per-opponent 4-word record): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 2 of 4."
+    },
+    {
+      "at": "0x06D8BE",
+      "old": "0016",
+      "new": "001F",
+      "why": "PC-relative per-char table 0x06D7CA (per-opponent 4-word record): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 3 of 4."
+    },
+    {
+      "at": "0x06D8C0",
+      "old": "0027",
+      "new": "0030",
+      "why": "PC-relative per-char table 0x06D7CA (per-opponent 4-word record): the port's row at its id 0x1E = vs2's values for the donor (the row it had at 0x15 before the id move; tools/id_table_audit.py --pcrel). Word 4 of 4."
+    },
+    {
+      "at": "0x042478",
+      "old": "02",
+      "new": "00",
+      "why": "PC-relative byte table 0x04245A (per-opponent, read at 0x04241A into fp+0x363): row 0x1E takes the value the port inherited at its former echo slot 0x15 (base 0x05). The id move would otherwise switch it to base 0x0E. [OPEN] vs2 twin not compared."
+    },
+    {
+      "at": "0x076ACE",
+      "old": "4E",
+      "new": "21",
+      "why": "PC-relative byte table 0x076AB0 (per-opponent anim index, read at 0x076A98): row 0x1E takes the value the port inherited at its former echo slot 0x15 (base 0x05). The id move would otherwise switch it to base 0x0E. [OPEN] vs2 twin not compared."
+    }
+  ],
+  "inherit_ok": [
+    {
+      "table": "0x02B650",
+      "slot": "0x1E",
+      "why": "PC-relative JUMP table 0x02B650 (per-opponent special cases; default 0x0040 -> rts, i.e. nothing). Slot 0x15 inherits the default. REVIEWED and CORRECT: vs2's twin (0x02ADC4, read at 0x02ADBC; 14/15 shared entries agree, Jedah's offset differs by code layout) also gives pyron (vs2 id 0x11) the default 0x0040."
+    }
+  ],
+  "palette_rows": {
+    "A": {
+      "donor_base": "0x3C117C",
+      "c_mul": 1,
+      "add": "0xBC",
+      "row": "0x20"
+    },
+    "B": {
+      "donor_base": "0x3C2BBC",
+      "c_mul": 18,
+      "add": "0x10",
+      "row": "0xA0"
+    },
+    "why": "effect type 4 palettes (set A = slots 0x1B/0x1C and the VS portrait, set B = 5 per colour): read straight from the donor image through the mirror, donor address = donor_base + (c_mul*c + add)*row, c = button colour +0x3AE. vs2 0x06B156 (A) / 0x06B29C (B) special-case this character exactly this way [ROM]. build-port installs one hook per formula (engine palette_formulas) that returns a pre-compensated a0 for the port ids; no stock row is written."
+  }
+}

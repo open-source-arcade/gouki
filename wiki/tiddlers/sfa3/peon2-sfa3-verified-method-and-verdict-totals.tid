@@ -1,0 +1,67 @@
+title: peon2-sfa3-verified — Method and Verdict Totals
+tags: SFA3 method reference ROM MEASURED attribution-external peon2
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/peon2-sfa3-verified.md'' (original), intro, "Verdict totals", §0, §3.
+
+Target image: `/home/nbee/dev/anita/mbdcps2/sfa3.bin` (4194304 bytes, big-endian m68k). Addresses are ''hardware addresses with zero shift'' — image offset == address.
+
+Sources audited:
+
+* `/home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua` lines 173-244 (`games = {"sfa3"}`)
+* `/home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/games/sfa3/sfa3.lua`
+* comparison block: same file, lines 400-448 (`games = {"vsav","vhunt2","vsav2"}`)
+
+Machine-readable companion: `peon2-sfa3.json` (78 entries). Raw disassembly appendix: `disasm_appendix.md`.
+
+!! Verdict totals
+
+|Verdict |Count |h
+|CONFIRMED |61 |
+|PARTIAL |14 |
+|UNCONFIRMED |3 |
+|''Total entries'' |''78'' |
+
+> ''Superseded figures, not re-verified as current.'' These verdict counts (61/14/3 of 78) are this document's ''original'' hand-authored pass. ''docs/MASTER.md'' §8 flags that they have since been superseded by a later 130-entry seed with a 99/22/9 CONFIRMED/PARTIAL/UNCONFIRMED split (verified via the `peon2_entry_count`/`peon2_verdict_count` registry functions), and that the original 78-entry/61-14-3 figures on this page are historical — preserved for their method and worked examples, not re-verified as the current count. See [[peon2 Verification — Unthrowable, Invulnerable and box_list Entries]] and [[peon2 Verification — Flip Predicate, reel054 and Misc Entries]] for the newer 99-CONFIRMED ledger.
+
+---
+
+!! 0. Two facts established first, because everything else hangs on them
+
+''A5 = 0xFF8000.'' Loaded literally in four places:
+
+```
+     168:	4bf9 00ff 8000 	lea 0xff8000,%a5
+     b5c:	4bf9 00ff 8000 	lea 0xff8000,%a5
+     f80:	4bf9 00ff 8000 	lea 0xff8000,%a5
+    11a4:	4bf9 00ff 8000 	lea 0xff8000,%a5
+```
+
+Every `%a5@(N)` in this document is therefore the absolute address `0xFF8000+N`. `%fp` (A6) is the current object-struct base; `%a1`/`%a4` are the other party.
+
+''Role mirroring in the throw routine.'' In the Lua, `unthrowable(obj)` is asked about the //potential victim//. In the ROM the routine runs with `%fp` = the //thrower// and `%a1 = *(fp+0x38)` = the victim. So ''ROM `%a1` == Lua `obj`, ROM `%fp` == Lua `opp`.'' Because +0x38 is a mutual opponent pointer, the Lua's `opp = 0xFF0000 + rw(obj+0x38)` is the same relation read the other way, and it is correct. Getting this backwards would make every offset below look misattributed, so it is stated up front.
+
+---
+
+!! 3. Non-vacuity check — Task 4
+
+A verifier that cannot fail proves nothing. The check below deliberately corrupts a ''CONFIRMED'' entry and shows the verifier rejecting it. Tooling: `verify.py`.
+
+Control (truth): address `0x02E37C`, offsets `{0x38, 0x25D, 0xC8, 0x31, 0x67, 0xA0, 0x9C, 0xCB}`.
+
+|Run |Mutation |Found |Verdict |h
+|BEFORE |none |8/8 |''CONFIRMED'' |
+|AFTER-A |offset `0x25D` → `0x25E`, address correct |7/8 |''PARTIAL'' — `0x25E` NOT FOUND |
+|AFTER-B |address `0x02E37C` → `0x02E97C`, offsets correct |2/8 |''UNCONFIRMED'' |
+|AFTER-C |both corrupted |2/8 |''UNCONFIRMED'' |
+|AFTER-D |address → `0x300000` (graphics data) |0/8 |''UNCONFIRMED'' |
+
+A one-bit change to a single offset (`0x25D` → `0x25E`, one increment) is detected and downgrades the verdict; a wrong address collapses it. AFTER-B is the informative case: it still scores 2/8 because `+0x38` and `0xA0` are ubiquitous engine idioms that appear in almost any object routine — which is precisely why a verdict is only ever awarded on the ''conjunction'' of all claimed constants, never on a lucky single match.
+
+The verifier also failed //unprompted// during the run: the `player_space` entry was first asserted with `0x400`/`0x800` as ''immediate'' operands and came back ''PARTIAL 3/5''. They are in fact `%a5` displacements (`lea %a5@(1024),%a1`). Re-asserted with the correct operand kind it returned 5/5. That was a real caught error, not a staged one.
+
+---
+
+See also: [[peon2-sfa3-verified — Cited Code Address Verification]] (§1-§2), [[peon2-sfa3-verified — VSAV/SFA3 Delta Table and Residual Gaps]] (§4-§5), and [[peon2-sfa3-verified — Raw Disassembly Appendix]] (§A-§G) for the rest of this source document.

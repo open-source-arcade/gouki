@@ -1,0 +1,126 @@
+title: How to Read a Claim in This Wiki
+tags: CPS2 reference process index
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+This wiki is three different bodies of work pooled into one navigable tree.
+A claim's weight depends on ''which stream it came from'' and ''what
+confidence tag it carries'' — and the two use overlapping-but-different
+vocabularies. This tiddler is the key. Read it once and every other tiddler
+becomes legible.
+
+The one-line version: a bracketed tag like `[ROM]` or `[MEASURED]` next to a
+sentence tells you ''how that sentence was established''; the stream tells you
+''who established it and whether it has been re-checked here''.
+
+!! 1. The three provenance streams
+
+!!! Stream A — gouki-native reverse-engineering
+
+This project's own work: the analysis done in this repo, against the CPS2
+ROMs, with its own tools and controls. It lives under `master/`, `cps2/`,
+`sfa3/`, `vsav2/`, `mvsc/`, `specs/` and `process/` in the source tree.
+
+* ''How to recognise it:'' the tiddler carries a ''kind'' tag (`finding`,
+  `method`, `spec`, `reference`, `open`, or `dead-end`) and usually a game
+  tag (`SFA3`, `VSAV`, `VSAV2`, `MVSC`, or `CPS2` for kernel-level content).
+  Many begin with a `Source: docs/…` line naming the original document they
+  were converted from, or an "Output of `tools/…`" / "`[MEASURED] python3 …`"
+  provenance line.
+* ''Authority:'' this is gouki's own claim, stands or falls on gouki's own
+  evidence, and is the only stream gouki asserts as its own discovery.
+
+!!! Stream B — phobos-docs (verbatim upstream copies)
+
+On 2026-09-18 the entire VSAV reverse-engineering notebook from the pinned
+`phobos` submodule (50 documents) was ''copied'' — not moved — into
+`wiki/tiddlers/vsav/` so the VSAV wiki carries the whole notebook. See
+[[phobos docs copied into gouki]] for the inventory and the check that keeps
+the copy honest.
+
+* ''How to recognise it:'' the tiddler is tagged `phobos-docs`
+  (with `VSAV attribution-external`), its ''title is prefixed'' `phobos: `,
+  and its ''first body line'' is a blockquote reading //"Copied 2026-09-18
+  from phobos docs/… ; syntax converted (Markdown → wikitext), content
+  unchanged. The phobos file remains authoritative."//
+* ''Authority: phobos stays authoritative.'' A gouki copy that disagrees
+  with its source is a copy that has drifted and is regenerated from phobos,
+  not a correction of it. ''Do not cite a phobos-docs tiddler as a gouki
+  finding.''
+* ''Many are not run live.'' These are phobos's working notes. Some are live
+  measurements; many are source-only audits (e.g.
+  [[phobos: The machines: what every executable and every doc belongs to]]
+  opens "No emulator was launched … every claim here is read from the tree"),
+  and several handoff/plan/SDD documents are proposals that were never
+  enacted. The confidence tag inside each claim, not the fact that it is
+  written down, tells you which.
+
+!!! Stream C — PalMod / VSAVwiki imports
+
+~40 tiddlers under `vsav/`, imported 2026-09-18 from the VSAVwiki
+single-file PalMod TiddlyWiki. These describe how Vampire Savior is
+represented ''inside PalMod, the palette editor'' — characters, palettes,
+ROM offsets, CRCs and structs — not gouki's own RE.
+
+* ''How to recognise it:'' tagged `VSAVwiki` and `palmod` (with
+  `attribution-external`), and the first body line is a blockquote reading
+  //"Imported 2026-09-18 from VSAVwiki … body unchanged."// Their overview is
+  [[Overview]] and their term list is the PalMod [[Glossary]].
+* ''Authority:'' external labels, verified into the wiki but not discovered
+  here — never launder them as gouki's own.
+
+!! 2. The confidence tags, by stream
+
+A bracketed tag sits inline at the specific claim (and the tiddler carries
+its strongest level as a tag). The vocabularies differ:
+
+!!! gouki-native (Stream A)
+
+Defined in [[Gouki Wiki — Tiddler Conventions]]:
+
+* `[ROM]` — read directly from the decrypted image.
+* `[MEASURED]` — a reproducible scan or count; the command that produced it
+  is quoted so you can re-run it.
+* `[OBSERVED]` — a human judgement (e.g. "this sprite is Ryu's stance").
+* `[OPEN]` — a real, stated, unanswered question.
+
+!!! phobos-docs (Stream B)
+
+phobos's notebook uses a superset of the same words. `[ROM]`, `[MEASURED]`,
+`[OBSERVED]` and `[OPEN]` mean what they do in Stream A, and in addition you
+will see:
+
+* `[VERIFIED]` — a claim phobos re-checked (roughly gouki's `[MEASURED]`
+  applied after the fact).
+* `[ANNOTATION]` — sourced from the Ghidra/annotation database rather than a
+  fresh run.
+* `[SOURCE]` — read from a file in the tree, no emulator launched (as used by
+  the source-only audits).
+
+//(Do not assume phobos uses only `[VERIFIED]`/`[ANNOTATION]`: `[ROM]`,
+`[OPEN]` and `[MEASURED]` are in fact its most common tags. Read the tag at
+the claim, not a rule about the stream.)//
+
+!!! PalMod / VSAVwiki (Stream C)
+
+''No confidence tags at all.'' Treat the whole stream as
+`attribution-external`: PalMod's own labels, useful as a cross-reference and
+a source of offsets, but not independently confirmed here unless a
+Stream-A tiddler says it re-derived them.
+
+!! 3. Quick decision table
+
+|!you see… |!stream |!weight |h
+|title starts `phobos: `, first line "Copied … from phobos" |B (phobos-docs) |phobos-authoritative; check the inline tag; may be source-only or an unenacted plan |
+|first line "Imported … from VSAVwiki", tags `VSAVwiki palmod` |C (PalMod) |external label, cross-reference only |
+|a `finding`/`method`/`spec` kind tag, `Source: docs/…` or `Output of tools/…` line |A (gouki-native) |gouki's own claim; weight = the inline confidence tag |
+|`[ROM]` |any |read from the decrypted image |
+|`[MEASURED]` / `[VERIFIED]` |any |reproducible; a command is quoted |
+|`[OBSERVED]` |any |human judgement |
+|`[SOURCE]` / `[ANNOTATION]` |B |read from tree / from the annotation DB, not a live run |
+|`[OPEN]` |any |an unanswered question, not a result |
+
+See [[Failure Catalogue — How This Repo Has Actually Been Got Wrong]] for why
+this discipline exists: the recurring failure here is a summary sentence
+outliving the measurement it summarised. Recompute before you restate.

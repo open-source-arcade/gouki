@@ -1,0 +1,40 @@
+-- GENERATED for probes/nbneo/meter-move-gates.lua: every VSAV stock handler that calls the meter check 0x02923A,
+-- read from gouki's generated move-priority pages (tools/attempt_block_wiki.py meter_check, commit 60eb4ff).
+-- split = press the button a frame after the last direction (one recogniser step per tick).
+-- cost = meter stocks the move takes when more than one (attempt_block_wiki.py stock_cost).
+-- input = the corrected label: motion + PP/KK; [2]8 = charge; 720 = two rotations.
+return {
+  { slug = 'anakaris', handler = 0x03BA30, motion = '4123', family = 'K', name = 'Pit to Underworld' },
+  { slug = 'aulbath', handler = 0x044D52, motion = '623', family = 'P', name = 'Water Jail' },
+  { slug = 'aulbath', handler = 0x044D0C, motion = '4123', family = 'P', name = 'Sea Rage' },
+  { slug = 'aulbath', handler = 0x044CA4, motion = '632', family = 'K', name = '(no name in phobos)' },
+  { slug = 'aulbath', handler = 0x044CD8, motion = '632', family = 'P', name = 'Aqua Spread' },
+  { slug = 'aulbath', handler = 0x044DBE, motion = '22', family = 'P', name = 'Direct Scissors', split = true, cost = 3 },
+  { slug = 'bishamon', handler = 0x04192A, motion = '4123', family = 'K', name = 'Bricks' },
+  { slug = 'bishamon', handler = 0x04190E, motion = '6324', family = 'P', name = 'Oni Kubi' },
+  { slug = 'bishamon', handler = 0x041952, motion = '22', family = 'P', name = 'OTG Slap Chop', split = true },
+  { slug = 'bulleta', handler = 0x02E104, motion = '4123', family = 'K', name = 'Beautiful Memory' },
+  { slug = 'bulleta', handler = 0x02E128, motion = '4123', family = 'P', name = 'Cool Hunting' },
+  { slug = 'bulleta', handler = 0x02E0E8, motion = '6324', family = 'K', name = 'Apple 4 You' },
+  { slug = 'demitri', handler = 0x0300C4, motion = '263', family = 'P', name = 'Midnight Bliss' },
+  { slug = 'demitri', handler = 0x0300A8, motion = '263', family = 'K', name = 'Demon Billion' },
+  { slug = 'felicia', handler = 0x03F364, motion = '4123', family = 'P', name = 'Dancing Flash' },
+  { slug = 'felicia', handler = 0x03F380, motion = '4123', family = 'K', name = 'Please Help me' },
+  { slug = 'gallon', handler = 0x031DF2, motion = '4123', family = 'K', name = 'Dragon Cannon' },
+  { slug = 'jedah', handler = 0x050CE8, motion = '4123', family = 'K', name = 'Prova di servo' },
+  { slug = 'jedah', handler = 0x050CC6, motion = '22', family = 'P', name = 'Finale Rosso', split = true },
+  { slug = 'leilei', handler = 0x04B4EC, motion = '4123', family = 'P', name = 'Chuukadan' },
+  { slug = 'leilei', handler = 0x04B47E, motion = '4123', family = 'K', name = 'Chireitou' },
+  { slug = 'lilith', handler = 0x04DEC2, motion = '623', family = 'K', name = 'Splendor Love' },
+  { slug = 'lilith', handler = 0x04DDA6, motion = '4123', family = 'K', name = 'Puppet Show', cost = 2 },
+  { slug = 'sasquatch', handler = 0x046E32, motion = '720', family = 'K', name = 'Big Sledge' },
+  { slug = 'sasquatch', handler = 0x046DFA, motion = '4123', family = 'P', name = 'Big Freezer' },
+  { slug = 'sasquatch', handler = 0x046E6A, motion = '4123', family = 'K', name = 'Big Eisban' },
+  { slug = 'victor', handler = 0x034612, motion = '720', family = 'K', name = 'Gerdenheim 3' },
+  { slug = 'victor', handler = 0x03456C, motion = '[2]8', family = 'K', name = 'Thunder Break' },
+  { slug = 'zabel', handler = 0x036A34, motion = '623', family = 'P', name = 'Hell Dunk' },
+  { slug = 'zabel', handler = 0x03699E, motion = '6324', family = 'K', name = 'Death Voltage' },
+  { slug = 'zabel', handler = 0x036A18, motion = '64', family = 'P', name = 'Evil Scream' },
+  -- button-sequence supers (0x02918A family): require and spend their own stocks; no meter check
+  { slug = 'demitri', handler = 0x030106, motion = 'LP MP 6 MK MK', family = 'P', name = 'Midnight Pleasure', cost = 2 },
+}

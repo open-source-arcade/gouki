@@ -1,0 +1,82 @@
+title: Merged-Build Play-Check Harness
+tags: VSAV2 VSAV tooling finding MEASURED OBSERVED OPEN hack vsavjx port donovan pyron huitzil
+type: text/vnd.tiddlywiki
+created: 20261005220000000
+modified: 20261005230000000
+
+''What this settles.'' A VSAV hack build can now be played by a script and judged check by check: do the ported characters load and fight, do AE 1.5's select routes, screens and TOREMO work, do the stock characters still play, and do the colours come out right. Each check passes or fails with the values it read and screenshots. Each was made to fail once, on a build or input where it must fail. It was proven on the deployed `vsavjx` and on AE 1.5 (`vsavae15`) before it ran on the merged build [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]].
+
+```
+python3 tools/merged_play_check.py --rom-dir <dir with vsavjx.zip -> vsavjxae15.zip> --set vsavjx --jobs 2
+python3 tools/merged_play_check.py --zip ~/ROMs/vsavjx.zip --set vsavjx --ports 0x13,0x15,0x18 --checks ports,fuzz,stock
+python3 tools/merged_play_check.py --zip ~/ROMs/"VSAVAE v1.5.zip" --set vsavae15 --checks ae-select,ae-screens,toremo,dogs --dogs-expect ae
+python3 tools/merged_play_check.py --selftest          # no ROMs; MPC_SELFTEST_SABOTAGE=1 must fail
+```
+
+The runner drives `probes/nbneo/merged-play-check.lua` (shared code in `probes/nbneo/lib/play-check.lua`) and `probes/nbneo/crash-capture.lua`. It runs one nbneo per check, at most two at once, each with a scratch copy of the config. Input is `nb.hold` + `nb.input.commit` + `nb.step`, never `nb.wait`. Every fight runs at normal game speed. Screenshots are written as PPM by the probe and turned into PNG with `cps2/png.py`. The set name, ROM dir, port ids, stock ids, version text and title colour are all parameters. The default port ids are the merged build's: Donovan `0x1A`, Pyron `0x1E`, Huitzil `0x1D`. It is not in `check_all`, because it needs ROMs and an emulator.
+
+!! The checks
+
+|!check |!what passes |!how it was made to fail |h
+|`ports` |for each port id: CHAR_ID (+0x382) is the id at round-start init and at the end; P1's health fell (took a hit); P2's health fell (dealt one); P1 entered sub-state `0x0E`/`0x10`/`0x12` (+0x06, a special); no fault stub ran and a loop head ran at least every 300 frames, over 1,800 frames |`--sabotage idle` (P1 presses nothing): dealt-hit and special FAIL for all three ports. `--sabotage fault` (an ILLEGAL at `0x017C52` jumped to): no-fault FAILS with stacked pc `0x017C52`, which also proves the stacked-PC read |
+|`fuzz` |`crash-capture.lua` from each port's round-start state (saved by `ports`), `PROBE_INPUT=random:11/13/14`, 1,800 frames: NOCRASH |fails on its own: Donovan and Pyron (below) |
+|`stock` |the `ports` check over the 15 stock characters, selected by walking the select cursor (`--stock-route css`), 1,200 frames each |the same sabotages; before P2 stood still for the first half, Q-Bee's dealt-hit failed for want of a landed hit (fixed, recorded as a dead end) |
+|`ae-select` |COIN MODE set to value 0 in the service menu ("OBORO MODE" on AE). Then Bishamon + Down + LP gives +0x382 = `0x18`, read after the confirm. Gallon + Up + LP gives `0x12`. Each `-match` item: the 1P path then reaches round-start init with that id and no fault |`--sabotage coin-keep` (Free Play left on): Oboro FAILS, because Down from Bishamon lands on "?" and the spin gives `0x09`. On stock vsavj both FAIL: Down gives "?", and Up from Gallon gives Jedah `0x0F` |
+|`ae-screens` |the version screen at frame 150: its scroll1 text contains `VSAVAE v1.5`, and its dominant lit colour is `FF6622` |on vsavj: text `V A M P I R E   S A V I O R / 9 7 0 5 1 9 / J A P A N`, colour `FFFFFF`; both FAIL |
+|`toremo` |`0xFF80A4` = 1 at boot. Setting LIVES to value 0 in the service menu makes it 0 after save and reboot. In a versus match the clock `0xFF8109` never falls, P2's health returns to its start after hits, and P1's meter stocks (+0x109) read 99 |`--sabotage toremo-skip`: timer (99 → 89), health (no refill) and meter (0) FAIL. On vsavj the same three FAIL |
+|`gallery` |screenshots for an eye check: each of the ports, Dark Gallon, Oboro, Victor, Morrigan and Bulleta, at the effect-type-4 palette picks (`on_exec` on `0x05F136` and `0x05F1B6`) and in the fight on a pinned stage. PASS = loaded with no fault |the colours are not judged automatically (below) |
+|`dogs` |Bishamon on Abaraya (stage `0x0A` poked into `0xFF8101`). The expected build's normal dog palette reaches palette RAM, and the other build's does not |`--dogs-expect stock` on AE 1.5: both items FAIL. AE's bytes are in palette RAM at `0x90C360` |
+
+Shared facts the checks rest on. All are <<ev MEASURED>> on vsavj and vsavae15 by the probes named.
+* ''The service menu keeps its cursor in work RAM as 2 × the row'': `0xFF8005` on the main menu, `0xFF800D` on the configuration menu, `0xFF8015` on a configuration page. On a page, Up from the first row wraps to EXIT. SAVE & EXIT returns to the TEST MENU, whose EXIT row reboots. The values change live in RAM (`0xFF8097` coin mode, `0xFF80A4` lives).
+* ''vsavj's service menu is Japanese, drawn on another layer.'' Only the Euro set's text is ASCII on scroll1. So the harness navigates by the cursor bytes and checks values by RAM, and the menu text is evidence only on a Euro build. On the merged build the LIVES row reads ダメージゲージ数 1本 ("1 gauge"), not TOREMO <<ev OBSERVED>> (`toremo-menu-LIVES.png`): AE's "TOREMO" text replaced the Euro text table, which a Japan-region build does not show.
+* ''The boot, version, warning and test-menu screens write plain ASCII tile codes to scroll1'' (map at CPS-B register `0x02`, entry row + col × 32), so the version text is read off the tile map, not by OCR.
+* ''The stage copier ORs `0xF000` into every colour word'' (`0x01C3AA`..`0x01C3B6`: `movem.l (a0)+` / `or.l #0xF000F000` / `movem.l` to `0x90CC00`). So a ROM palette is found in palette RAM with each word's brightness nibble forced to F.
+
+!! Results
+
+<<ev MEASURED>> ''AE 1.5 itself'' (`vsavae15`, sha256 `3544d231…`), checks `ae-select,ae-screens,toremo,dogs --dogs-expect ae`: 16 results, 0 FAIL.
+* Oboro: walk 01→06→08, Down → cursor `0x18`, LP → +0x382 `0x18`. The match starts after 520 frames.
+* Dark Gallon: 01→05→04→02, Up → `0x12`, LP → `0x12`. The match starts after 521 frames.
+* Version text `VSAVAE v1.5  241031`; `FF6622` on 799 of 799 lit pixels.
+* TOREMO: `0xFF80A4` 01 at boot, row "5. LIVES TOREMO", 00 after save and reboot. Clock 99 throughout 1,000 frames; P2 144 → 124 → 144; meter 0 → 99.
+* Dogs: AE's `00000222…0420` from `0x3A03AC` is in palette RAM at `0x90C360`; vsavj's is absent.
+
+<<ev MEASURED>> ''Deployed vsavjx'' (`~/ROMs/vsavjx.zip`, sha256 `35a91242…`, ports at `0x13`/`0x15`/`0x18`), checks `ports,fuzz,stock`: 99 results, 7 FAIL.
+* Pyron `0x15` and Huitzil `0x18` pass all five `ports` items. Huitzil did 6 specials, one of them ES.
+* All 15 stock characters pass all five items: 75 of 75.
+* ''Donovan `0x13` fails'': ILLEGAL, stacked pc `0x0319E2`, about 222 frames after round-start init, under the motion plan. With P1 idle he does not fault. So the fault is input-driven.
+* Fuzz: Donovan faults at stacked pc `0x02A83A` under all three seeds, at frames 187, 211 and 199. Pyron seed 13 faults at `0x018542`, frame 1,328. Huitzil: NOCRASH under all three.
+
+<<ev MEASURED>> ''The merged build'' (`vsavjxae15.zip`, sha256 `ce2af78e…`, loaded as `--set vsavjx`), all eight checks: 123 results, 8 FAIL. All eight are Donovan's and Pyron's known faults:
+* `ports`: Pyron `0x1E` and Huitzil `0x1D` pass. Donovan `0x1A` fails exactly as on vsavjx (ILLEGAL at `0x0319E2`, frame 1,413).
+* `fuzz`: the same faults as on vsavjx. Donovan `0x02A83A` under seeds 11, 13 and 14; Pyron `0x018542` under seed 13.
+* `stock`: 75 of 75.
+* `ae-select`: Oboro and Dark Gallon both pass. ''Oboro's path took 1,180 frames, against 520 on AE''. The extra time is a NORMAL/AUTO prompt that the Japan-region build shows after the confirm, sitting until it times out <<ev OBSERVED>> (screenshot `ae-select-oboro-after600.png`). It did not show for Dark Gallon. <<ev OPEN>> why only Oboro triggers it.
+* `ae-screens`, `toremo` and `dogs` all pass. The held-out dog palette shows vsavj's `0433…0642`, and AE's is absent.
+* `gallery`: everything except Donovan, who faults.
+
+<<callout correction "2026-10-05, evening: Donovan's and Pyron's faults are FIXED, and both builds pass ports + fuzz. The causes: Donovan wrote vsav2-only palette-effect states (+0x14E = 0xB2..0xC6) past vsavj's 89-entry dispatch table; Pyron's projectile box setup read vsav2's per-character box tables through two address immediates below the encryption bound, which were never relocated; and, once those were fixed, Donovan's projectile row held frame records whose block pointer carries a tag byte (0x0229D590), which the relocation walker skipped. Fixed in gen-thunk-patch.py and anim-relocs.py, mirror bytes only. Rebuilt ports-only build and rebuilt merged build: --checks ports,fuzz gives 24 results, 0 FAIL on each (before: 7 FAIL on each). Seeds 12, 15, 16 and 17 at 6,000 frames on the merged build: 27 results, 0 FAIL. Donovan's and Huitzil's donor-only palette flashes are clamped to the normal palette. Details: Crash Capture — Every Fault, Written Down.">>
+
+<<ev MEASURED>> ''Stock colours are unchanged on the VS screen.'' This is the `gallery` check with the stage pinned to `0x06`, run on vsavj and on the merged build. For Dark Gallon, Oboro, Victor, Morrigan and Bulleta, the VS-screen pictures (`gallery-<id>-pre-2-b.png`, 90 frames after the set A palette pick) are byte-identical PNGs on the two builds. The fight pictures differ, because the two builds do not play identical fights (AE's changes). Dark Gallon's and Morrigan's frame-1,500 pictures do match. <<ev OBSERVED>> The ports' VS portraits are in their own colours (Huitzil gold, `gallery-1D-pre-2-b.png`).
+
+!! What cannot be automated, and what is open
+
+* ''No type-4 effect was seen in a fight.'' Every effect-type-4 palette pick, on every character, came before the fight: 3 or 4 per character (select portrait, VS screen). There were none in 2,400 fight frames of the motion plan with 9 meter stocks held. So the port "effect" screenshots are the VS portraits (set A). <<ev OPEN>> which move draws a set-B effect.
+* ''Colours are judged by eye'', except where a stock reference exists. There, two builds' pictures are compared byte for byte, as above.
+* ''The dogs are loaded, not seen.'' The normal dog palette reaches palette RAM at the start of every Abaraya fight. No dog was on screen in the frames captured. The boss dog block (`0x3A1FC0` vsavj / `0x3A1ECC` AE) is never read in a versus match (a read watch: 0 reads). So it is not in the default check. <<ev OPEN>> what puts a dog on screen.
+* ''Oboro needs coin mode 0.'' The merged build boots with Free Play (`0x12`), so `ae-select` sets it through the service menu first. That is a precondition of the feature, not a defect.
+
+!! Dead ends
+
+* ''Navigating the service menu by its text.'' This works on the Euro set only; vsavj's menu is Japanese on another layer. Use the cursor bytes.
+* ''Searching palette RAM for raw ROM palette bytes.'' This fails: the copier sets every brightness nibble to F.
+* ''Reading the fault PC from the registers in the stub hook.'' That reads the stub address (`0x0000DE`). The faulting PC is in the exception frame at the SSP: +2 for groups 1 and 2, +10 for bus and address errors.
+* ''Counting health drops from round-start init.'' At init P2's bar can still read 0, so drops are counted only once both bars are filled.
+* ''An aggressive P2 for the whole fight.'' P1's attacks then rarely land, and Q-Bee's dealt-hit failed falsely. P2 now stands for the first half.
+
+!! Related
+
+* [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]]
+* [[VSAV Aesthetic Edition 1.5 — Rebased onto vsavj]]
+* [[Crash Capture — Every Fault, Written Down]]

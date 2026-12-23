@@ -1,0 +1,246 @@
+title: gouki Tooling — A Per-Tool Reference Index
+tags: CPS2 reference tooling index onboarding
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20261006120000000
+
+Every script in `tools/` and every module in `cps2/`, in one place: what it is
+for, what it reads, what it writes, and which check (if any) it feeds. The
+porting recipe [[Porting a Character — The Recipe After Huitzil]] and the
+process notes name these tools inline as they come up; this is the flat index
+that page assumes you can find. For the discipline behind them —
+stdlib-only, VSAV as the permanent control — see [[Working in Gouki]] and
+[[Method: Validate on VSAV First]].
+
+Everything here is stdlib-only by design: `python3 tools/deps.py --check`
+enforces that any tool runs on a bare clone with no venv. Usage strings below
+are taken from each tool's own `argparse`/docstring — where a tool takes no
+flags that is said explicitly; ''do not infer flags this table does not name.''
+
+!! How to read the table
+
+* ''Reads'' / ''Writes'' — the committed inputs and the artifacts produced. `.cache/<game>/program-*.bin` is the decrypted/raw image pair built by `cps2/image.py` (via `tools/control.py`); `games/<id>/…` is committed source JSON; `~/ROMs` (overridable, see `cps2/roms.py`) holds the encrypted zips.
+* ''Gate'' — ✓ means the tool has a `--check` (or is a check) that `tools/check_all.py` runs in order and stops on. A tool with no gate is a builder or a one-shot report.
+
+!! ROM readers and decoders — the differential-oracle floor
+
+These read a decrypted CPS2 image and re-derive a published number, so a tool is
+proven on VSAV (where the answer is known) before it is trusted on SFA3. See
+[[CPS2 Encryption — The Code View and the Data View]] for why `view` is required.
+
+|!Tool |!Purpose |!Reads |!Writes |!Gate |
+|`tools/control.py` |Reproduce phobos's published control numbers (the 1,044,428 code-vs-data diff; the 11,075/11 absolute-branch scan) from the ROM |game pack + decrypted image |stdout report |✓ `--check` |
+|`tools/anim_from_rom.py` |SFA3's animation-record chain, re-derivable — every number in the animation write-up regenerated from ROM |SFA3 image |stdout / JSON (`--emit`) |✓ `--check` |
+|`tools/palette_anchors.py` |Palette-anchored structure discovery (stated as a hypothesis, run on VSAV first as the control) |image + PalMod extract |stdout |— |
+|`tools/attempt-table.py` |A character's special-move list sniffed from the donor ROM (attempt block → motion + button + handler) |`.cache` images, port config |stdout / Lua (`--lua`) |— |
+|`tools/vsavae_diff.py` |Diff Aesthetic Edition 1.2/1.3 (`games/vsavae`) against the clean Euro set and pin where each change lands in vsavj. See [[VSAV Aesthetic Edition — What It Changes and How It Ports]] |`games/vsavae/changes.json`, the vsavae / vsaveuro / vsav images |stdout |✓ `--check` (`--sabotage` must fail; SKIP 77 unless the Euro base's `vm3e.03d` is the clean crc `f5962a8c`) |
+|`tools/vsavae15_rebase.py` |Diff Aesthetic Edition 1.5 (`games/vsavae15`) against the clean Euro set, classify every change, and rebase each onto vsavj (same address / +0xF4 / retarget / not applicable); check the authors' address lists and decrypted bytes. The vsavjx clash report is the hack-side `hacks/vsavjx/tools/ae15-clash.py`. See [[VSAV Aesthetic Edition 1.5 — Rebased onto vsavj]] |`games/vsavae15/changes.json`, the vsavae15 / vsaveuro / vsav images |stdout; `--record` rewrites the JSON's `measured` block |✓ `--check` (`--sabotage` must fail; SKIP 77 when a zip is absent or the Euro base is not clean) |
+
+Usage, verbatim:
+```
+python3 tools/control.py [--game vsav] [--check]
+python3 tools/anim_from_rom.py --check | --scan | --decode ADDR N | --emit ADDR N
+python3 tools/palette_anchors.py --game vsav      # the control, run first
+python3 tools/attempt-table.py --port hacks/vsavjx/ports/huitzil.json [--id 0x10] [--lua FILE]
+```
+
+!! The character-port toolchain — the flagship
+
+The four derivation tools plus the builder. Each is ''port-driven'': it takes
+`--port games/<donor>/ports/<name>.json` and works from the donor CHAR_ID, so
+the next character is a new config, not a new investigation. Read
+[[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]]
+for the derivation, [[Porting a Character — The Recipe After Huitzil]] for the
+order they run in.
+
+|!Tool |!Role |!Purpose |!Reads |!Writes |
+|`hacks/vsavjx/tools/port-closure.py` |derive |Code blocks, claimed object types and animation roots from the donor CHAR_ID — the part of a config that was hand-listed for Huitzil |`.cache` donor+target images, config |stdout diff; config lists on `--write` |
+|`tools/char-id-tables.py` |derive |Every table the engine indexes by CHAR_ID, paired between games — the raw per-character records (jump/dash physics…) copied verbatim |`.cache` images, config |config `char_structs` on `--write` |
+|`hacks/vsavjx/tools/thunk-map.py` |derive |Every engine routine the character's block calls in the donor, resolved to its target equivalent in four passes, each classified |`.cache` images, config |stdout table; `games/<donor>/thunk-map-<name>-*.json` on `--json` |
+|`hacks/vsavjx/tools/anim-relocs.py` |derive |Every ROM pointer inside the character's animation data, rebased into the mirror (`+0xA00000`) |`.cache/<donor>/program-data.bin`, config |`games/<donor>/<name>-data-relocs.json` |
+|`hacks/vsavjx/tools/gen-thunk-patch.py` |derive |Every rewrite the mirror needs so donor code runs against the target engine, generated from the thunk maps rather than hand-kept |thunk maps + decrypted image, config |`games/<donor>/<name>-thunk-patch.json` |
+|`hacks/vsavjx/tools/build-port.py` |''build'' |Assemble a PATCHED `vsavjx.zip` with the character in a target slot, consuming the thunk-patch and data-relocs JSON above. The output zip is byte-reproducible (Python `zipfile`, fixed timestamp); each build also emits the expected-ROMs manifest |config, `_engine-<target>.json`, both JSONs, `.cache` images, `~/ROMs` zips, `mbdcps2` |the output zip (outside the repo); `games/<donor>/ports/<name>.expected-roms.json` |
+|`hacks/vsavjx/tools/gen_port_annotations.py` |Generate a PORT set's hardware annotation corpus (e.g. vsavjx-hw.json) from the base set's corpus + the port's mirror layout, so live-memory symbol lookups resolve on the ported set |the base set's vsavj-hw.json + `hacks/vsavjx/ports/huitzil.json` |the ported set's -hw.json (outside the repo) |own `--check` (77 if base absent) |
+|`hacks/vsavjx/tools/build-port.py --verify` |''verify'' |Check a built or shipped zip against the port's expected-ROMs manifest: every ROM's CRC32, exit 0 = match, exit 1 = names each mismatched/missing ROM. The whole-zip sha256 is reported too (byte-identical only for a fresh deterministic rebuild). No build, no ROMs, no `mbdcps2` needed |a zip + `games/<donor>/ports/<name>.expected-roms.json` |stdout; exit code |
+|`hacks/vsavjx/tools/build-port.py --layers ae15[,toremo]` |''build'' |Compose AE 1.5 ON TOP of the three ports: the core layer (`vsavjxae15-core`) or core + TOREMO (the merged set `vsavjxae15`). A port write that AE overwrites refuses the build unless the engine map declares its move (`ae15_hook_relocations`). Writes the manifest and the write ledger `<set>.writes.json`. See [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]] |the port configs, `games/vsavae15/changes.json` via `ae15_layer.py`, the vsavae15 / vsav / vsav2 images |the zip; `hacks/vsavjx/ports/vsavjxae15[-core].expected-roms.json` and `.writes.json` |
+|`hacks/vsavjx/tools/layer-check.py` |''verify'' |The merged build's static per-layer oracle: ports vs room-only inside the ports ledger; AE core vs ports EXACTLY AE's enumerated changes (+ the one moved hook); merged vs core EXACTLY TOREMO's 20 sites. Decrypts both views with `mbdcps2`; `--sabotage` must fail |the four zips |stdout; exit code |
+|`hacks/vsavjx/tools/overwrites-check.py` |''verify'' |Every stock vsavj byte the merged build overwrites (as opposed to adding: port-id rows, free space) must be in the reviewed list `vsavjxae15.overwrites.json` with its reason; `--write` regroups the list from the ledger keeping each reviewed reason; `--sabotage` must fail. Static, no ROMs; in `check_all` |`<set>.writes.json`, `<set>.overwrites.json`, the manifest |stdout; `--write` the overwrites list |
+|`tools/stock_play_check.py` |''spot check'' |Informational: replays seeded inputs on vsavj and on a hack and compares all of work RAM per GAME TICK (the dead stack below the SSP excluded), the frame each tick began in, and the picture. Not a gate (user decision 2026-10-05). Probe `probes/nbneo/vsavjx-gameplay-ticks.lua` |a hack zip, `~/ROMs` zips, nbneo |stdout; exit code |
+|`tools/merged_play_check.py` |''spot check'' |Play checks for a VSAV hack build, one nbneo run per check: ported characters select, take and deal hits and do a special with no fault (`ports`, `stock`), crash-capture fuzz from each port's round start (`fuzz`), AE 1.5's Oboro and Dark Gallon select routes, version screen and TOREMO (`ae-select`, `ae-screens`, `toremo`), and colour screenshots plus the Abaraya dog palette (`gallery`, `dogs`). `--sabotage` and `--must-fail` make a named check fail. Probe `probes/nbneo/merged-play-check.lua`. See [[Merged-Build Play-Check Harness]] |a hack zip or rom dir, `~/ROMs` parents, nbneo |stdout, PNGs and logs in `--out`; exit code. `--selftest` needs no ROMs (`MPC_SELFTEST_SABOTAGE=1` must fail) |
+|`tools/gen-annotations.py` |''label'' |Every vsavj (TARGET) address the port configs name — engine tables, hooks, target patches, char tables — as `{addr: {label, comment}}` for fbneo-rr/nbneo-rr's `annotations_sync.py`. In `check_all` (`--check`) since 2026-10-05 |`hacks/vsavjx/ports/*.json` |`games/vsav/vsavj-labels.json` |
+
+<<callout correction "2026-10-05: PATHS. The port configs, their manifests and the generated JSONs moved to hacks/vsavjx/ in commit 2e837c3: configs and *.expected-roms.json are hacks/vsavjx/ports/, the data-relocs, thunk-patch and thunk-map JSONs are hacks/vsavjx/data/. The games/<donor>/ paths in the rows above are the old layout. Also: anim-relocs.py --check is run by build-port.py for every port before its list is applied, and tools/gen-annotations.py --check is now in check_all (it had been stale since bbf9d4f without anything noticing). gen_port_annotations.py takes --port once per port in a composed build; the vsavjx-hw.json in nbneo-rr was made with Huitzil alone. The consolidated procedure is [[Adding a Character to vsavjx — The Procedure]].">>
+
+Usage, verbatim:
+```
+python3 hacks/vsavjx/tools/port-closure.py   --port hacks/vsavjx/ports/huitzil.json [--write]
+python3 tools/char-id-tables.py --port hacks/vsavjx/ports/huitzil.json [--write]
+python3 hacks/vsavjx/tools/thunk-map.py      --port hacks/vsavjx/ports/huitzil.json [--block LO-HI] [--json]
+python3 hacks/vsavjx/tools/anim-relocs.py    --port hacks/vsavjx/ports/huitzil.json
+python3 hacks/vsavjx/tools/gen-thunk-patch.py --port hacks/vsavjx/ports/huitzil.json
+python3 hacks/vsavjx/tools/build-port.py     --port hacks/vsavjx/ports/huitzil.json --out ~/ROMs/vsavjx.zip [--stock] [--dummy-pose]
+python3 hacks/vsavjx/tools/build-port.py     --port hacks/vsavjx/ports/huitzil.json --verify ~/ROMs/vsavjx.zip
+```
+
+The build's output zip is not tracked, but the manifest it emits ''is'' —
+`hacks/vsavjx/ports/huitzil.expected-roms.json` is the committed statement of
+what a correct build contains (every ROM → CRC32, the 8 patched files, the
+deterministic zip sha256). `--verify` is how a consumer answers //is this the
+build the measurements were taken against//; see
+[[The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest]].
+
+''None of the port toolchain is in `check_all`'' — `build-port.py` writes
+outside the repo and needs ROMs and `mbdcps2`; the derive tools are driven per
+port. The port's own gate is the differential oracle
+([[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]]),
+not a `--check`.
+
+!! Wiki build, link and claim checks
+
+|!Tool |!Purpose |!Reads |!Writes |!Gate |
+|`tools/wiki_build.py` |Assemble `wiki/tiddlers/**/*.tid` into a single-file TiddlyWiki HTML (no `tiddlywiki` CLI; splices the vendored empty template) |`wiki/tiddlers/**/*.tid`, `wiki/vendor/tiddlywiki-empty.html` |`wiki/<game>-wiki.html` |✓ `--check` (round-trips to a temp file) |
+|`tools/doc_links.py` |Check that every repo path a doc names in backtick-quoted prose actually exists (URLs and fenced code excluded) |`CLAUDE.md` + `wiki/tiddlers/**/*.tid` |stdout |✓ (no flag; `--list` to show) |
+|`tools/docs_check.py` |Recompute every checkable numeric claim in the wiki from committed data, via inline `docs-check:` HTML-comment directives (and `docs-check` fenced blocks) |`wiki/tiddlers/**/*.tid`, `cps2/claims.py` |stdout |✓ (no flag; `--list` to show) |
+|`tools/wiki_data.py` |Emit one game's decoded ROM data as generated tiddlers (replaces the three standalone HTML page generators' shared core) |game image + decoders |`wiki/generated/<game>/*.tid` |`--check` (rebuild, report, write nothing) |
+
+Usage, verbatim:
+```
+python3 tools/wiki_build.py --game sfa3 | --check | --list [-o OUT]
+python3 tools/doc_links.py  [--list]
+python3 tools/docs_check.py [--list]
+python3 tools/wiki_data.py  --game sfa3 [--check]
+```
+
+!! Orchestration and dependency hygiene
+
+|!Tool |!Purpose |!Reads |!Writes |!Gate |
+|`tools/check_all.py` |Run every check this repo has, in order, as real subprocesses, stopping at the first failure |all of the below |stdout (`all checks ok`) |the umbrella |
+|`tools/deps.py` |Two-way dependency audit: everything `pyproject.toml` declares is present, and every `cps2/`+`tools/` import is declared (protects the stdlib-only property) |`pyproject.toml`, `cps2/`+`tools/` imports |stdout |✓ `--check` |
+|`tools/human_tasks.py` |Human-identification tasks — generate a task set from ROM data, render the page, merge answers, check for stale evidence |`games/<id>/sources/human-*.json` |the sources + `docs/sfa3/identify.html` |✓ `--check` |
+|`tools/db_build.py` |Build the SQLite fact database — every tracked file's bytes, every structured file parsed, typed per-game tables with evidence on every row; a read-only build artifact (see [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]]) |every `git ls-files` path |the git-ignored .cache directory (`--write`) or a temp file (`--check`) |✓ `--check` (lossless round trip; `--sabotage` must fail) |
+|`tools/db_schema.py` |Write the fact database's schema as one browsable page: tables grouped by domain with every column's type and comment, row counts and evidence levels per game, an SVG diagram of the columns that join tables, every view's SQL, and the example comparison queries with their real results |a database it builds itself for the tracked games (or `--db PATH`) |docs/db-schema.html |✓ `--check` (rebuild and compare; `--sabotage` must fail) |
+|`tools/db_serve.py` |Browse the fact database in a web browser on 127.0.0.1: starter queries, a query runner and a table explorer. Read-only three ways (SQLite `mode=ro` + `query_only`, one SELECT/WITH statement, an authorizer that allows only reads), with a row cap and a time limit; the page is tools/db_serve_page.html, self-contained (see [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]]) |.cache/gouki.sqlite (or `--db PATH`) |nothing |— (tests/test_db_serve.py; `--examples` runs the starter queries) |
+|`tools/db_publish.py` |Publish the whole fact database as a static site (fractal.mom/resavior): a `VACUUM INTO` copy at page_size 4096 and journal_mode DELETE, a manifest (row counts, schema hash, sha256, build commit), explorer.json (table docs, the starter queries and their rows) and the in-browser page from web/resavior/ with sql.js-httpvfs vendored and sha256-pinned in web/resavior/VENDOR.json. See [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]], "Published: fractal.mom/resavior" |the fact database (`--db`, `$GOUKI_DB`, else this checkout's or the main checkout's .cache); `--vendor DIR` or the pinned npm tarball |`--out DIR` |✓ `--check DIR` (against the source; `--sabotage` must fail) |
+|`tools/range_serve.py` |A static file server that does HTTP Range (206, 416, HEAD), for testing the published site locally; `--log` writes one JSON line per request, so the bytes a query fetches can be counted |a directory |stdout; `--log` JSONL |— (tests/test_db_publish.py) |
+|`tools/db_mcp.py` |MCP server over the fact database, so a Claude session can query it directly (registered in `.mcp.json` as `gouki-db`): read-only SQL with a row cap and time limit, tables / describe, `rom_read` with the view required, everything known about one address, claims by text and level, the to-measure list, and the build's provenance. See [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]], "Asking it from a Claude session" |the fact database (`--db`, `$GOUKI_DB`, else this checkout's or the main checkout's .cache) |stdout (JSON-RPC); log on stderr |— (tested by `tests/test_db_mcp.py` in the unittest step) |
+|`tools/observe_run.py` |Drive the live observation layer headless (nbneo-rr, `probes/nbneo/observe-run.lua`, at most two instances, a COPY of the nbneo config) and regress it: every measured normal replayed and re-derived by `cps2/observe/facts.py` must equal `games/vsav/frame-data-measured.json` cell for cell; `--void-check` proves a sabotaged run is refused (see [[Live Observation and Measurement Tours]]) |`games/vsav/frame-data-measured.json`, nbneo-rr |`.cache/observe/<name>/*.jsonl` |— (`--regress` exits 1 on any mismatch; `--sabotage-derive` must fail) |
+|`tools/gen_tour.py` |Generate a measurement tour (`probes/nbneo/tours/measure-demitri-close-5hp.lua`) from one observe stream: a literal table of stops (tick / instruction / claim / fields) with the DB values embedded, refusing when the stream's derived facts differ from the DB's |`.cache/observe/all/demitri-hp-standing-near.jsonl`, `games/vsav/frame-data-measured.json` |the tour `.lua` |✓ `--check` (exit 77 SKIPPED without the stream) |
+|`tools/sprite_render.py` |Render any ROM sprite list to PNG in any palette — the portable front end of `cps2/sprites.py` + `cps2/palette.py` |game pack, `games/<id>/palettes.json`, GFX ROMs |a PNG |— |
+|`tools/vsav_palette_snapshots.py` |Per palette content, one captured frame of the sprites drawn with it, composited at screen position (later entry on top) |the census `S` lines in `games/vsav/sources/palette-census.txt` |`games/vsav/palette-snapshots.json`, PNGs (`--png`) |✓ `--check` |
+|`tools/piece_attr_check.py` |What the fourth byte of a sprite piece does: every sprite word the game writes against the rule read from the ROM, 15 characters live (`probes/nbneo/piece-attr.lua`); `--sabotage` must refute the unused-byte claim |the live game |stdout |
+|`tools/vsav_anim_labels.py` |Copies hand-written animation labels from phobos's annotations; the viewer shows them as labels, not measurements |the annotations export |`games/vsav/sources/anim-labels.json` |
+|`tools/obj_draw_order.py` |Which sprite entry is on top where two overlap, decided against the emulator's picture (every half / moment / rule combination scored) |`probes/nbneo/obj-draw-order.lua` output |stdout |— (a measurement) |
+|`tools/vsav_stage_snapshots.py` |Per background palette line, one captured frame of the scroll-layer pixels it colours, as on screen; marks palettes never seen on sprites |`games/vsav/sources/scroll-scenes.json` (from `probes/nbneo/scroll-scenes.lua`) |`games/vsav/stage-snapshots.json`, PNGs (`--png`) |✓ `--check` |
+|`tools/vsav_unlisted_sprites.py` |The sprites no character's animation tables lead to: found by scan, grouped into runs of frames, with graphics page and colours as seen in play (`--observe` runs the emulator) |the program ROM, `games/vsav/sources/piece-colours.json` |`games/vsav/unlisted-sprites.json` |✓ `--check`, `--sabotage` |
+|`tools/stage_capture.py` |Every stage of a game in the emulator, and the ROM-only stage picture held to it; `--sabotage` reverses the layers |`[stage]`, `[stage.colours]`, `[stage.capture]`; needs nbneo-rr |`games/<id>/stage-captures.json` |by hand: needs an emulator |
+|`tools/crash_dump_png.py` |Turn a `probes/nbneo/crash-dump.lua` capture (the picture after a forced CPU fault, patched or not) into one PNG per capture; refuses a picture with missing or short rows |the probe output |PNGs |— |
+|`tools/crash_report.py` |Read a crash capture from `probes/nbneo/crash-capture.lua` and write the report: the fault, the stacked PC, a disassembly of the capture's own code bytes, and every return address on the faulting stack named as stock vsavj, hack-patched, a port thunk, donor code or unknown; `--finalize` turns the raw framebuffers into PNGs. See [[Crash Capture — Every Fault, Written Down]] |a capture directory; `games/vsav/vsavj-labels.json`; the fact DB's labels, move handlers and `port_*` tables (without it, port classes are reported absent) |stdout, `report.txt` and PNGs in the capture directory |✓ `--check` (the samples in `tests/data/crash-samples/`; `--sabotage` must fail) |
+|`tools/set_map.py` |Per-ROM-set address map for nbneo's training layer: every name in nbneo's offsets table gets an explicit status per set (same / moved / region-specific / patched-by-hack / unknown) with evidence, and the build layer (`phase`) behind each ROM entry — vsavjx and vsavjxae15 measured, Euro passed on; the source copy is compared with nbneo-rr's upstream |`games/vsav/sources/nbneo-vsav-offsets.lua`, `vsavj.zip`, `vsavjx.zip`, `vsavjxae15.zip`, `hacks/vsavjx/ports/*.expected-roms.json` + `*.writes.json`, `games/vsavae15/changes.json` |`games/vsav/set-map.json` |✓ `--check` |
+|`tools/scroll_fixture.py` |Pack a `probes/nbneo/scroll-frame.lua` capture (registers, video RAM, previous palette, single-layer pictures) into the compact fixture `tests/test_scroll.py` checks `cps2/scroll.py` against |the probe output |a JSON fixture |— |
+
+Usage, verbatim:
+```
+python3 tools/check_all.py
+python3 tools/deps.py [--check]
+python3 tools/human_tasks.py --generate | --render | --merge FILE | --check  [--game sfa3] [--topic char-id]
+```
+
+`check_all.py` runs, in this order: `unittest discover -s tests`, `deps.py
+--check`, `doc_links.py`, `docs_check.py`, `control.py --check`,
+`palmod_import.py --game sfa3 --check`, `peon2_import.py --check`,
+`anim_from_rom.py --check`, `palmod_kb_drift.py --check`,
+`phobos_docs_import.py --check`, `human_tasks.py --check`, `wiki_build.py
+--check`.
+
+!! External-source importers — seed, then verify against the ROM
+
+Each ''copies or matches'' an outside source (PalMod, peon2, capcomcolors,
+phobos, the VSAV PalMod KB) into committed gouki JSON or tiddlers, and each has
+a `--check` that re-derives and diffs so a drift is a red gate, not a silent
+divergence — the central rule of [[How to Read a Claim in This Wiki]]. Content
+they carry is tagged `attribution-external`.
+
+|!Tool |!Purpose |!Reads |!Writes |!Gate |
+|`tools/palmod_import.py` |Dump a PalMod title's palette definitions as gouki source JSON |a PalMod checkout |`games/<id>/sources/palmod-<id>.json` |✓ `--game sfa3 --check` |
+|`tools/peon2_import.py` |Turn peon2's SFA3 training-mode Lua into a disassembly-verified annotation seed (each RAM claim looked up in the decrypted image) |peon2 Lua + SFA3 image |committed annotation JSON |✓ `--check` |
+|`tools/capcomcolors_import.py` |Locate SFA3's per-character palette blocks by matching an external colour reference against ROM bytes |capcomcolors reference + image |`games/sfa3/sources/capcomcolors-sfa3.json` |`--game sfa3 --check` (not in `check_all`) |
+|`tools/palmod_kb_drift.py` |Do gouki's copies of the VSAV PalMod KB tiddlers still match the single-file source? |`vsav-knowledge` TiddlyWiki + `wiki/tiddlers/vsav/` |stdout |✓ `--check` (`--sabotage` self-test) |
+|`tools/phobos_docs_import.py` |Copy phobos's `docs/*.md` notebook into `wiki/tiddlers/vsav/` as `.tid` files |phobos `docs/*.md` |`wiki/tiddlers/vsav/*.tid` |✓ `--check` (`--sabotage` self-test) |
+
+Usage, verbatim:
+```
+python3 tools/palmod_import.py       --game sfa3 [--check]
+python3 tools/peon2_import.py        [--check]
+python3 tools/capcomcolors_import.py --game sfa3 [--check]
+python3 tools/palmod_kb_drift.py     --check [--sabotage]
+python3 tools/phobos_docs_import.py  --write | --check [--sabotage] | --stats
+```
+
+!! HTML page generators (build output, not tracked)
+
+These build the self-contained interactive pages linked from [[Gouki]]. They
+carry embedded pixel data a tiddler cannot; the output is git-ignored, rebuilt
+with the tool named beside each.
+
+|!Tool |!Purpose |!Writes |
+|`tools/viewer_build.py` |''The sprite viewer for every game'': one page (`docs/viewer/index.html`), one adapter per game (`cps2/viewer/`), a `[viewer]` section in each `game.toml`. `--check` validates, `--check --sabotage` proves the validator can fail |`docs/viewer/data/` (git-ignored) |
+|`tools/sprite_viewer.py` |SFA3 sprite/animation viewer (assembles anim records + palettes + `cps2/gfx.py` tiles; `--selfcheck` runs the VSAV tile cross-check) |`docs/sfa3/sfa3-sprites.html` |
+|`tools/roster_contact_sheet.py` |Roster contact sheet — all 27 animation-table slots against their GFX provenance (tests the order hypothesis, never asserts it) |`docs/sfa3/roster-check.html` |
+|`tools/identify_page.py` |The human-identification task page (normal entry point is `human_tasks.py --render`) |`docs/sfa3/identify.html` |
+|`tools/render_stage.py` |Renders a stage backdrop plane to PNG from ROM alone (config-driven from `[stage]`; grayscale, geometry not colour) — see [[VSAV Stage Tilemap and Scroll Layers]] |a PNG per `--out` |
+
+!! Imported interactive pages (from phobos, tracked in git)
+
+Unlike the generated pages above, these two VSAV viewers have ''no gouki
+generator''. They were authored in phobos and are imported verbatim into
+`docs/vsav/`; they are ''committed'' (not git-ignored) because a copy is the
+only way to have them, VSAV being the control gouki does not decode from ROM.
+Surfaced from [[Gouki]] and [[VSAV Interactive Viewers — Sprites and the Wakeup Timeline]]. Refresh = copy from `reference/phobos/docs/`, not a rebuild.
+
+|!Page |!What it is |!Imported from |
+|`docs/vsav/vsav-sprites.html` |VSAV sprite/animation viewer: annotated animations, canvas player, per-piece arrangement table, 18 ROM palettes; its embedded `ROM_ATLAS` is what `cps2/gfx.py` is cross-checked against |`reference/phobos/docs/vsav-sprites.html` |
+|`docs/vsav/wakeup-timeline.html` |VSAV wakeup timeline — the interactive companion to the wakeup write-ups (knockdown/getup, tech-roll) |`reference/phobos/docs/wakeup-timeline.html` |
+
+!! The `cps2/` library — imported, never a CLI
+
+`cps2/` is the decoder core the tools share; nothing here takes command-line
+arguments (except `cps2/image.py`'s one worked-example `-c` snippet).
+
+|!Module |!What it is |
+|`cps2/image.py` |The two images a program ROM presents (code view / data view) and ''which one to read''. `view` is a REQUIRED keyword — `ViewRequired` is raised when it is absent. ''This is the actual encryption guard in gouki'' — there is no ''tools/ghidra_rom.py''; the addressing mode decides the view, and both views return plausible bytes on a wrong pick |
+|`cps2/gamepack.py` |Per-game constants loaded strictly from TOML; an unmeasured field is ABSENT and `get()` raises `MissingField` rather than defaulting (`load_pack`, `opt`) |
+|`cps2/dasm.py` |Disassemble the decrypted image via `m68k-linux-gnu-objdump` into queryable `Insn` records (or bytes the caller already holds, `disassemble_bytes`), and `verify_offsets` — the formal admission test for a claimed struct offset. ''This is gouki's disassembler'' (there is no ''tools/dasm.py'') |
+|`cps2/crash.py` |Read a crash capture and name its addresses (`Symbols.describe`), validate return addresses against the call instruction that ends at each, and cross-check the game's own register save against the registers the probe read. Shared by `tools/crash_report.py` and the `crash` tables of the fact DB |
+|`cps2/roms.py` |Where the ROM set is — resolved BY CONTENT, never a hardcoded path; `GOUKI_ROMS` overrides |
+|`cps2/gfx.py` |CPS2 sprite-tile pixel decode (raw GFX ROM → palette-index nibbles), a from-scratch port of mbdcps2, VALIDATED byte-for-byte against VSAV |
+|`cps2/anim.py` |SFA3 animation, sprite-piece and palette decode — the shared core lifted out of the page generators |
+|`cps2/atlas.py` |Pack many 16×16 tiles into one indexed PNG (2.8× smaller than base64 nibbles) |
+|`cps2/png.py` |Minimal indexed-4bpp PNG codec, stdlib-only; the decoder exists to read `vsav-sprites.html`'s embedded atlas for the GFX selfcheck |
+|`cps2/claims.py` |The claim registry `tools/docs_check.py` resolves `docs-check` directives against |
+|`cps2/names.py` |Character-name reconciliation — the one place four differing source vocabularies for the same people are aligned |
+|`cps2/palmod.py` |CPS2-general reader for PalMod's `*_A_DEF.h` palette-definition headers |
+|`cps2/palmod_schema.py` |Legacy PalMod-JSON schema builder layered on `cps2.palmod` |
+|`cps2/capcomcolors.py` |The capcomcolors.neocities.org colour reference, matched back to the ROM so it is evidence, not a picture |
+|`cps2/jscheck.py` |Catch a generated page referencing a module-level constant that no longer exists (what `node --check` never resolves) |
+|`cps2/db/` |The fact database's library: `core` (schema, layer 0, build), `importers/` (one module per source kind, each claiming the tracked files it reads), `typed/` (one pure builder per domain, game specifics only through the pack), `roundtrip` and `known` (the lossless verifier and VSAV's known answers) |
+|`cps2/db/query.py` |Open the fact database with big-endian readers for BLOBs and the program ROM (`rom_u16('vsav','data',addr)`; the view is required) and a tile-pixel reader — so a question about the game is a query |
+|`cps2/db/readonly.py` |Open the fact database so it cannot be written (an authorizer that allows reads only, `mode=ro`, `query_only`) and run one SELECT under a row cap and a time limit, BLOBs previewed, the tables read reported — shared by `tools/db_mcp.py` and any web app over the same file |
+|`cps2/sprites.py` |Decode a ROM sprite list (layout from the pack's `[sprite_list]`) and compose its pieces in order — block layout, flip-at-spawn, measured overlap (later on top) |
+|`cps2/palette.py` |Palette words: index → ROM word `(16 − v) mod 16`, RAM entry `15 − v`, the ROM/RAM header offset, hardware brightness |
+|`cps2/scroll.py` |Redraw a frame's three scroll layers from video RAM + registers, composited in the frame's own layer order — pixel-exact against the emulator (`tests/test_scroll.py`) |
+|`cps2/observe/` |Live observation: `stream.py` reads an observe JSONL stream and REFUSES a VOID one, a schema mismatch, a wrong-speed tick or a dead tick hook; `facts.py` derives each frame-data fact by one named function with its unit (`tick` / `frame` / `input`) and refuses a frame or input comparison across speed bytes |
+|`cps2/errors.py` |`MissingField` — a loud absence, deliberately not a default-to-zero |
+|`cps2/__init__.py` |Empty package marker |
+
+!! A correction to the tool inventory
+
+The porting-recipe prose and `tools/attempt-table.py`'s own docstring name
+`attempt_tables_from_rom.py`, `box_tables_from_rom.py` and
+`input_checks_from_rom.py`. ''Those are phobos tools, cited as precedent — they
+do not exist in gouki'' `[MEASURED 2026-09-25]`. gouki's equivalent for the
+special-move list is `tools/attempt-table.py` (above); box rows and per-character
+records are derived inside the port toolchain (`port-closure.py`,
+`char-id-tables.py`), and gouki has ''no'' standalone box-table or
+input-check reader of its own. `[OPEN]` whether a native box-table reader is
+worth adding, or whether the port family-table derivation covers every case.
+|`tools/frames_fold.py` |Fold a producer-tour capture of tick-measured frame data into the frame-data DB -- measured cells supersede the wiki seed, with the wiki value kept in cross and a measured-vs-wiki disagreement RECORDED (never overwritten, never dropped) |a producer-tour capture JSON + `games/vsav/frames/` |`games/vsav/frames/` |own `--check` |

@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+*.bin
+*.zip
+scratch/
+.cache/
+.claude/worktrees/
+.superpowers/
+
+# Built from the ROM plus committed sources by tools/wiki_data.py.
+# Megabyte-scale and a pure function of its inputs -- committing it would put
+# a huge diff in every history entry that touches a sprite.
+wiki/generated/
+
+# Generated pages. Built from the ROM plus committed sources by
+# tools/{sprite_viewer,roster_contact_sheet,identify_page}.py, and superseded
+# by the per-game wiki. 7.5MB that was rewritten whole on every regeneration,
+# so every sprite-touching commit carried a megabyte-scale diff of bytes
+# nobody reads. Still written to disk -- untracked, not deleted.
+docs/sfa3/*.html
+
+
+# The sprite viewer's data: pixels decoded from the ROMs (tools/viewer_build.py). Never committed or published.
+docs/viewer/data/

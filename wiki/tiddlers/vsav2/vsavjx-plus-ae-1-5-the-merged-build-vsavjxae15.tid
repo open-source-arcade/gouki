@@ -1,0 +1,143 @@
+title: vsavjx + AE 1.5 — The Merged Build (vsavjxae15)
+tags: VSAV2 VSAV finding MEASURED ROM OPEN hack vsavjx port donovan pyron huitzil
+type: text/vnd.tiddlywiki
+created: 20261005200000000
+modified: 20261005230000000
+
+''What this settles.'' One ROM set, `vsavjxae15`: the vsavj base, vsavjx's three ported characters at new ids, Aesthetic Edition 1.5's core changes rebased onto vsavj, and AE's TOREMO training mode as a separate top layer. It is built in three layers, each with a static oracle that passed, and it was played. Pyron could not take the id first approved for him, 0x1B (section 2). The deployed Donovan and Pyron already crashed under the fuzz inputs; the causes are fixed in the generators since (section 6). The build is <<ev MEASURED>> unless a line says otherwise.
+
+```
+python3 hacks/vsavjx/tools/build-port.py --port hacks/vsavjx/ports/donovan.json --port hacks/vsavjx/ports/huitzil.json \
+    --port hacks/vsavjx/ports/pyron.json --layers ae15,toremo --out <dir>/vsavjxae15.zip
+```
+
+The build this page measured: `vsavjxae15.zip`, sha256 `ce2af78e219743586aa5db11b88e8aae220e67ede564350d74d829b23019b6fc` (the manifest's deterministic-build sha). The play checks of section 6 were re-run on exactly that zip. The deployed build has since been rebuilt with the Donovan and Pyron crash fixes: sha256 `05554126b81aad3fad0da229561cb8b3b7c463de42f554051c7325f7c8b2b461`, the manifest's and the ledger's sha (`sha256sum ~/ROMs/vsavjxae15.zip`, 2026-10-05). Its overwrite list is unchanged: the same 102 ranges, and `overwrites-check.py --check` now also fails when the list names another build's sha.
+
+`--layers ae15` builds the middle layer (`vsavjxae15-core`); no `--layers` builds the ports alone (the `vsavjx` set). Each build writes its manifest (`hacks/vsavjx/ports/<set>.expected-roms.json`) and a write ledger (`<set>.writes.json`). The ROM file names are vsavj's and vsav2's, as in vsavjx.
+
+!! 1. The char-id space
+
+<<ev ROM>> Every table the ports write, plus the 36 tables `tools/id_table_audit.py` finds over 0..0x100000, was checked for whether rows 0x19..0x1F exist. A table counts as 32 rows deep when rows 0x10..0x1F repeat rows 0x00..0x0F. All of them do, apart from the rows vanilla diverges on purpose (0x12, 0x18). The bank table `0x0282D4` is 32 words; code starts at `0x028314`. The CSS neighbour table `0x0211E4` and the ring table `0x05FAE2` have 32 rows.
+
+* <<ev ROM>> Vanilla CHAR_ID compares on ids past 0x18: `#0x19` at `0x003984` (treated as Aulbath), `#0x1C` at `0x02E742`, `#0x1F` at `0x06DE5A`. So 0x19, 0x1C and 0x1F are not free.
+* <<callout correction "2026-10-05: FIVE sites, not three, and now neutralised by build. A scan of every read of CHAR_ID (+0x382) followed by an andi (hacks/vsavjx/tools/id_mask.py) finds 7 masked reads in vsavj, 5 of which change a port id: 0x003E44 and 0x004086 (a voice request 0x360 + id, own id and opponent's), 0x0409F0 (Felicia's code: opponent == Anakaris), 0x04FAC8 (Lilith's code: a per-opponent sample before a move) and 0x00A442 (the arcade ending, via 0xFF8130). The first four now carry hooks; the ending is deferred to the endings work (user). The build refuses any unregistered masked read. See the section 'A masked char id can never act on a port' below. The line after this is the original.">>
+* <<ev ROM>> Code that masks the id with `andi #0x0F` (`0x004086`, `0x00A442`, `0x04FAC8`) gives a port id the behaviour of id & 0x0F. That was Victor, Morrigan and Bishamon at the old ids; it is now 0x0A, 0x0E and 0x0D. Nothing in data can change this. <<ev OPEN>> whether any of the three is visible.
+* <<ev ROM>> The effect-type-4 palette formulas have no row for any id past 0x18 (section 3).
+
+!! A masked char id can never act on a port
+
+<<ev ROM>> ''Seven places in vsavj read CHAR_ID (`+0x382`) and then mask it with `andi`, and five of the masks turn a port id into a stock character's id'' (0x1A → 0x0A Sasquatch, 0x1D → 0x0D Lei-Lei, 0x1E → 0x0E Lilith). The scan is `hacks/vsavjx/tools/id_mask.py`. The other two are safe for every port id: a 5-bit mask at `0x018C14` (a 32-row table) and an 8-bit one at `0x0282C8`. Each of the five is handled through the engine map's `char_id_masks` registry:
+
+|!masked read |!what it does |!port handling |h
+|`0x003E40`/`0x003E44` |voice request `0x360 + (own id & 0x0F)` through `0x004CE2` |''skip'': the hook jumps past the request (`0x003E58`); the ports' voices are muted |
+|`0x004082`/`0x004086` |the same request for the opponent's id |''skip'' (`0x00409A`) |
+|`0x0409EC`/`0x0409F0` |Felicia's code: opponent `& 0x0F == 6`, Anakaris |''unmasked'': the hook compares the real id for a port |
+|`0x04FAC4`/`0x04FAC8` |Lilith's code: a per-opponent sample from the 16-row table `0x04FFA8` (data view; every row non-zero), then the move's animation. A zero sample would refuse the move (`0x04FB18`) |''mute_call'': the move happens, and only the sample call `0x04FAFC jsr 0x4CF4` is skipped against a port |
+|`0x00A43E`/`0x00A442` |the arcade ending: `id & 0x0F` to `0xFF8130`, then the jump table `0x021B06` (16 ending routines) |''deferred'': endings are in scope, later (user, 2026-10-05). Until then a port that clears arcade mode gets Sasquatch's, Lei-Lei's or Lilith's ending. Every build prints this line |
+
+<<ev ROM>> ''The guard makes an unhandled mask impossible to ship.'' `build-port.py` scans the finished target program, with the ports, AE 1.5 and TOREMO all applied. It refuses the build if a masked read changes a port id and the registry does not name it, or if a registered skip, unmasked or mute_call site carries no hook. AE code that added a new mask would therefore stop the build. `hacks/vsavjx/tools/id-mask-check.py`, which runs in `tools/check_all.py`, checks three more things. Every registry entry still matches vsavj's bytes. No unregistered masked read exists in stock vsavj. And both committed write ledgers carry each hook.
+* Made to fail: dropping one registry entry makes the merged build print `REFUSED: masked char ids would act on a port id: UNREGISTERED masked char id: 003E40 ...`, and makes `id-mask-check.py --sabotage` exit 1. Before the rebuild, the check failed on the deployed builds' ledgers (no hook at the four sites).
+* <<ev MEASURED>> Rebuilt and deployed, 2026-10-05: vsavjx `7121372864a1ee70…`, vsavjxae15 `c680c86ad428e619…` (`sha256sum`, both ROM directories; `build-port.py --verify` OK). The overwrite list grows from 102 to 106 ranges: the four hooks, which have no additive route.
+* <<ev MEASURED>> `python3 tools/merged_play_check.py --zip ~/ROMs/<set>.zip --set vsavjx --ports 0x1A,0x1D,0x1E --checks ports,fuzz` on both rebuilt sets: 24 results, 0 FAIL each.
+* <<ev OPEN>> The guard reads `+0x382` only. A copy of the id held elsewhere and masked later is not covered by this scan; the readers of `0xFF8130` are the known case (the ending, deferred). Whether each hook is ever hit in play is not measured.
+
+!! 2. The ids
+
+|!character |!old id |!new id |!why |h
+|Donovan |0x13 |''0x1A'' |after AE's ids; no vanilla compare |
+|Pyron |0x15 |''0x1E'' |0x1B crashed (below); 0x1E has no vanilla compare |
+|Huitzil |0x18 |''0x1D'' |after AE's ids; frees Oboro's 0x18 |
+
+AE keeps Dark Gallon 0x12 and Oboro 0x18, so no id means two characters in any layer (`check-compose.sh` asserts every port id is at least 0x19).
+
+<<ev MEASURED>> ''Pyron at 0x1B faults on the way into the match'': LINEF at mirror PC `0xA1E86D` (vs2 `0x01E86D`, an odd address) inside the sprite draw loop, 758 frames after confirm. The capture replays. The same build with only Pyron moved to 0x1E reaches the match and plays. 0x1B is the 0x0B echo, and 0x0B as a CHAR_ID is the Random Select cell. <<callout correction "2026-10-05, evening: explained, by a rebuild with Pyron at 0x1B (scratch only) and write watches. The arcade-route table 0x00B268 (data view, 64 bytes per id) gives id 0x1B its echo 0x0B's row, Random Select's FF FF FF FF FF FF FF 18. The route screen spawns a name plate for opponent 0xFF. Name loader A reads row 0xFF past its table, whose +4 is the flag word 0x04000000. The bank-bit-12 hook's open-ended test (>= 0xA00000) sends that plate to the donor draw, which crashes as in the first fuzz crash. 0x1E echoes Lilith's real route. Neither the route row nor the hook test is changed. Crash Capture — Every Fault, Written Down has the trail.">>
+
+The move, per port (one-shot script, recorded here):
+* the 13 per-opponent PC-relative tables: the port's whole row at its new id is the vs2 value set it had before;
+* six per-opponent tables the ports never wrote (`0x02B650`, `0x04245A`, `0x06D6F4`, `0x06DE6C`, `0x076AB0`, `0x084576`): the new row copies the old echo slot's row, so the port keeps what it inherited;
+* `rows_override`, `css_cell` and `inherit_ok` move with the id;
+* Huitzil's two `#0x18→#0xFF` operand patches (`0x0293AA`, `0x026FC0`) are dropped. Oboro needs them stock, and they only existed because Huitzil sat on Oboro's id.
+
+!! 3. Palettes by special case, not by overwrite (user decision, option 3)
+
+<<ev ROM>> vsavj picks an effect-type-4 palette by arithmetic:
+* set A, at `0x05F136`: `0x3AC000 + (16c + id)·0x20`, which is also the VS-portrait palette;
+* set B, at `0x05F1B6`: `0x3AD700 + (17c + id)·0xA0`.
+
+Only Dark Gallon and Oboro are special-cased. vs2 special-cases its ports the same way (`0x06B156`, `0x06B29C`).
+
+The build installs one hook per formula (engine map `palette_formulas`, port config `palette_rows`). The hook replays `movea.l #base,a0`. For a port id it returns a0 pre-compensated for the generic arithmetic that follows, so that arithmetic lands on the donor's own palette in the mirror (`0xA00000 +` vs2's address). Donor rows `[ROM]`, as vs2 computes them:
+
+|!port |!set A |!set B |h
+|Huitzil |`0x3C117C + (16c + 0x0B)·0x20` |`0x3C2BBC + (18c + 0x0B)·0xA0` |
+|Pyron |`0x3C117C + (c + 0xBC)·0x20` |`0x3C2BBC + (18c + 0x10)·0xA0` |
+|Donovan |`0x3C117C + (c + 0xC6)·0x20` |`0x3C2BBC + (18c + 0x11)·0xA0` |
+
+''No stock palette row is written any more.'' Gone with it are the old overwrites of Victor's and Morrigan's colour-1 rows, Oboro's rows `0xB0..0xB7` (which hold Dark Gallon colours too), and Bulleta's colour-0 block in set B. The overwrites check (section 5) finds no write in the two tables. No stock id or colour can reach the new rows, because they are at `0xA00000` and above. The VS portraits drew in the ports' own colours (screenshots, section 6).
+
+!! 4. Bugs fixed in the shipped vsavjx (approved)
+
+* ''The loader C and D `char_tables` entries are gone'' (`0x26772A`, `0x26775A`). Neither is a CHAR_ID table: C indexes by `fp+0x0A`×2 (`0x05FD90`) and D by the stage number `a5+0x100` (`0x05FFA6`) <<ev ROM>>. The port rows written there overwrote the attract intro's animation record at `0x26778A` (read at `0x077EDE`) and a stage-select entry (vsavj shows WAR AGONY where vsavjx showed VANITY PARADISE) <<ev MEASURED>>. The bank-bit-12 hooks on those two loaders (`0x05FD98`, `0x05FFB2`) now had no purpose, so they are removed. One Huitzil relocation (`0x2A2856`, reachable only through loader C) goes too.
+* ''`0x208234` is a self-relative word-offset animation table'' (loader `0x083896` → `0x015084`, opponent id ×2), not a byte record. The stride-1 copy had overwritten the low byte of id 0x0A's row (`0x90`→`0x80`) <<ev MEASURED>>. A donor offset means nothing relative to vsavj's table, so each port's row now keeps the record of its old echo slot (`word_rows`).
+
+!! 5. Layers and their oracles
+
+Static, `python3 hacks/vsavjx/tools/layer-check.py --room R --ports A --core B --merged C`. It decrypts both views of each zip with `mbdcps2`. `--sabotage` flips a byte of C and fails <<ev MEASURED>>.
+
+|!layer |!oracle |!result |h
+|(a) ports at the new ids |every changed byte of the vsavj image vs the room-only build lies inside the ports ledger; Oboro's six stock sites (`oboro_relies_on`) are stock |1,884 changed byte-views, 0 outside the ledger; the six are stock |
+|(b) AE 1.5 core |the diff vs (a) is EXACTLY AE's enumerated core changes (derived from `games/vsavae15/changes.json` by `ae15_layer.py`), plus the one declared hook move |1,447 opcode + 549 data bytes expected; missing 0, unexpected 0, wrong value 0 |
+|(c) TOREMO |the diff vs (b) is exactly TOREMO's 20 sites |348 opcode + 6 data; missing 0, unexpected 0, wrong value 0 |
+
+One port write clashes with AE. Huitzil's CSS hook at `0x020B9C` sits inside the colour routine that AE replaces with `jsr 0x0110A4`. The hook moves to the same displaced `cmpi.b #2,(0x382,a6)` in AE's live copy at `0x011108` (engine map `ae15_hook_relocations`). Any other clash refuses the build.
+
+''Overwrites.'' User rule: "we shouldnt overwrite if we have a strategy for addition". `hacks/vsavjx/ports/vsavjxae15.overwrites.json` lists every range of the merged build that replaced stock vsavj code or data, with what it was, what it is now, and why no additive route exists. `python3 hacks/vsavjx/tools/overwrites-check.py --check` is in `check_all`. It fails on any overwrite missing from the list, on a stale entry, or on a port id below 0x19; `--sabotage` fails <<ev MEASURED>>.
+
+A write is additive when it is a table row at a port's own id (502 of the 608 ledger writes) or AE code in vsavj's free space from `0x0BF69A`. The overwrites, by kind:
+* AE 1.5 and TOREMO edits, as shipped (user decisions);
+* the crash-dump word `0x000166`;
+* 17 code hooks: the vsavjx hooks, plus the two palette-formula hooks;
+* the one CSS edge '?' Down → Donovan (`0x02123E`). Huitzil and Pyron are reached from Donovan's own row; Bishamon's Down stays `0x0B`, because AE's Oboro select tests exactly that;
+* the mini-face batch pointer `0x2689FE`;
+* the CSS mini-face palettes in banks `0x16`, `0x17` and `0x19` of the page loaded from `0x3A3800`, which no stock object draws.
+
+!! 6. Played (nbneo, `--set vsavjx`, the merged zip in a scratch rom dir)
+
+* <<ev MEASURED>> CSS graph by BFS over the P1 cursor:
+** '?' Down reaches Donovan 0x1A; Donovan Left reaches Huitzil 0x1D and Right reaches Pyron 0x1E;
+** Gallon Up reaches Dark Gallon 0x12 (AE);
+** Bishamon Down is `0x0B` with the default coin mode, and `0x18` (Oboro) with coin mode 0.
+* <<ev MEASURED>> Each port confirmed and reached the match (mode 4/4) with its own id, and played 1,200 more frames. Dark Gallon and Oboro did too. <<ev OBSERVED>> Screenshots of each port on the select screen and in a match: the portraits are in their own colours.
+* <<ev OBSERVED>> The version screen reads `VSAVAE v1.5  241031` / `EURO 970519` / `KyleW & MBD`. It and the warning screen are orange, where stock vsavj is white (decisions 2 and 3).
+* <<ev MEASURED>> A fresh NVRAM boots with coin mode `0x12` (Free Play), speed menu 3 and `0xFF80A4` = 1 (TOREMO off). ''So Oboro is not selectable on a fresh NVRAM'': AE's Oboro mode needs coin mode 0 (decision 7). With `0xFF8097` set to 0 he is selectable and plays.
+* <<ev MEASURED>> TOREMO on (`0xFF80A4` = 0): P1 picks P2's character too; in the match the clock stays at 99 and P1's meter at 99 stocks (a port too); life refills to the `0x90` floor. Off at boot, the clock runs.
+* <<ev MEASURED>> `probes/nbneo/crash-capture.lua` from a merged-build Huitzil round start, `PROBE_INPUT=random:11/12/13/14`, 13,000 frames each: NOCRASH for all four. The old seed-12 crash (`0x018438`) came from the old fixture. This fixture differs, so the cause is <<ev OPEN>>, not fixed.
+* <<ev MEASURED>> ''Donovan and Pyron crash under the same fuzz, and so do the deployed builds'':
+** Donovan, seeds 11 and 13: ILLEGAL at `0x02A83A` through the `jsr (pc,d0)` at `0x02A7D2`, at frame 162. The deployed vsavjx (Donovan 0x13) fails identically at frame 163.
+** Pyron: ILLEGAL in the `0x0185xx` box code on the merged build (`0x0185E4`, `0x018542`). On the deployed build (Pyron 0x15) it is `0x0186BB`, from `0x018AAA`.
+** These are older port defects, not caused by this build. <<ev OPEN>>
+<<callout correction "2026-10-05, evening: FIXED. Donovan's fault was a vsav2-only palette-effect state (+0x14E = 0xB2..0xC6) past vsavj's 89-entry table at 0x02A7E2. Pyron's was two box-table address immediates below the encryption bound that were never relocated (0x0D7C18 and 0x0D7C98, now vsavj's twins 0x0BDA7A and 0x0BDAFA). A third fault, found after the first fix, was Donovan's tagged frame-record pointers (0x0229D590). Fixed in gen-thunk-patch.py and anim-relocs.py, mirror bytes only; no new stock overwrite. The merged build rebuilt from the fixed configs passes merged_play_check --checks ports,fuzz (24/24), and passes seeds 12, 15, 16 and 17 at 6,000 frames (27/27). The vsavj image of the ports, core and merged layers is unchanged (layer-check: LAYERS OK, 1,884 / 1,447+549 / 348+6 as in section 5). The seed-12 record of the old fixture is Huitzil's projectile hit type 0x52, a vsav2-only reaction type, and is still open. Crash Capture — Every Fault, Written Down has the trails.">>
+
+!! 7. Held out, and why
+
+* ''The Abaraya dog palettes'' (`+0xF4` shift, `0x3A04A0` / `0x3A1FC0`): a low-confidence placement with no behavioural evidence yet. Under the brief's rule it is held out (`ae15_layer.py` `SKIP_IDS`). The ROM evidence is 32 identical bytes on each side.
+* The Victor and Bishamon censorship undos: not applicable to a Japan base (decision 6).
+* AE's crash-dump nops at `0x164`: replaced by gouki's `0x166` patch (decision 5).
+* The two near-restore palettes: vsavj's own colours are kept.
+
+Applied as decided: the version text by option A (`0x01C72A` `00E0`→`0210`, AE's text at the Euro entry, which overruns the Brazil entry); the title colour on the Japan entry `0x004F12`; the service defaults on the Japan row; and the colour routine's `bsr` bug at `0x011128`, reproduced as shipped.
+
+!! 8. Stock play, recorded (informational, not a gate)
+
+`python3 tools/stock_play_check.py --zip <zip>` compares all of work RAM per game tick against vsavj (probe `probes/nbneo/vsavjx-gameplay-ticks.lua`). The one exclusion is the dead supervisor stack below the live SSP: `[0xFF7F00, SSP)`, with SSP `0xFF7FF6` at every tick top. Its writer is the vblank handler's `movem` at `0x001234`. The ports layer:
+* <<ev MEASURED>> normal speed: identical, 6,000 ticks;
+* <<ev MEASURED>> turbo (menu speed 5, vsavj's factory default): one tick is dropped, tick 1007 starting in frame 819 instead of 818. The cause is the hooks' cycles: the hook-free experiment build has no dropped tick;
+* <<ev MEASURED>> attract: a 2-frame lag at tick 1446.
+
+The attract corruption from loader C (section 4) is gone. The user judged further proof work unnecessary.
+
+!! Related
+
+* [[VSAV Aesthetic Edition 1.5 — Rebased onto vsavj]]: the change list this build applies.
+* [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]]: the hooks, and the whole-state-hash correction.
+* [[The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest]]

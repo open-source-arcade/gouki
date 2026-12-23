@@ -1,0 +1,1605 @@
+<meta charset="utf-8"><title>wakeup timeline</title>
+<style>
+ :root { color-scheme: dark light; }
+ body { background:#14161a; color:#d8dde4; font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+        margin:0; padding:24px; }
+ h1 { font-size:17px; font-weight:600; margin:0 0 4px; letter-spacing:.01em; }
+ .sub { color:#8b95a3; font-size:12px; margin-bottom:22px; }
+ h2 { font-size:14px; font-weight:600; margin:26px 0 8px; }
+ .scroll { overflow-x:auto; padding-bottom:6px; }
+ .strip { display:flex; gap:1px; min-width:max-content; }
+ .cell { width:9px; height:30px; border-radius:1px; }
+ .cell.held { opacity:.62; }
+ .axis { display:flex; gap:1px; min-width:max-content; color:#6b7480; font-size:10px; margin-top:3px; }
+ .axis span { width:9px; display:inline-block; }
+ .legend { margin:10px 0 0; color:#8b95a3; font-size:12px; }
+ .legend i { display:inline-block; width:10px; height:10px; border-radius:2px;
+             margin:0 5px 0 14px; vertical-align:-1px; font-style:normal; }
+ .legend i:first-child { margin-left:0; }
+ /* --- lanes: one row per series, sharing the strip's tick pitch --- */
+ .lane { display:flex; align-items:flex-end; gap:1px; min-width:max-content; height:26px; margin-top:2px; }
+ .lane .b { width:9px; border-radius:1px 1px 0 0; }
+ .lane .b.held { opacity:.5; }
+ .lanelabel { color:#8b95a3; font-size:11px; margin:6px 0 0; }
+ .lanelabel b { color:#d8dde4; font-weight:600; }
+ .marks { display:flex; gap:1px; min-width:max-content; height:9px; margin-top:2px; }
+ .marks .m { width:9px; height:9px; border-radius:1px; }
+ .inrow { display:flex; gap:1px; min-width:max-content; margin-top:2px; }
+ .inrow span { width:9px; font-size:8px; color:#7ad0f0; text-align:center;
+               overflow:visible; white-space:nowrap; }
+ table { border-collapse:collapse; margin-top:12px; font-size:12px; }
+ td,th { padding:3px 12px 3px 0; text-align:left; vertical-align:top; }
+ th { color:#8b95a3; font-weight:600; }
+ .n { color:#7ad0f0; }
+ .warn { color:#e0b84a; }
+ @media (prefers-color-scheme: light) {
+   body { background:#f7f8fa; color:#23262b; }
+   .sub,.legend,.axis,th { color:#5d6672; }
+ }
+</style>
+<h1>Knockdown &rarr; wakeup, one cell per game tick</h1>
+<div class="sub">wakeup_detail-morrigan-roll.ndjson &middot; axis is the game&rsquo;s own logic-tick counter (0xFF8081), not drawn frames. Faded cells are held state between change-records.</div>
+<h2>morrigan_roll &mdash; 190 ticks</h2>
+<div class="scroll"><div class="strip">
+<div class="cell" style="background:#3c4048" title="tick 88 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 89 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 90 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 91 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 92 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 93 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 94 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 95 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 96 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 97 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 98 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 99 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 100 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 101 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 102 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 103 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 104 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 105 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 106 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 107 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 108 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 109 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 110 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 111 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 112 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 113 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 114 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 115 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 116 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 117 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 118 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 119 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 120 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 121 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 122 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 123 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 124 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 125 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 126 / neutral"></div>
+<div class="cell" style="background:#e0564a" title="tick 127 / airborne / actionable in 45"></div>
+<div class="cell" style="background:#e0564a" title="tick 128 / airborne / actionable in 44"></div>
+<div class="cell" style="background:#e0564a" title="tick 129 / airborne / actionable in 43"></div>
+<div class="cell" style="background:#e0564a" title="tick 130 / airborne / actionable in 42"></div>
+<div class="cell" style="background:#e0564a" title="tick 131 / airborne / actionable in 41"></div>
+<div class="cell" style="background:#e0564a" title="tick 132 / airborne / actionable in 40"></div>
+<div class="cell" style="background:#e0564a" title="tick 133 / airborne / actionable in 39"></div>
+<div class="cell" style="background:#e0564a" title="tick 134 / airborne / actionable in 38"></div>
+<div class="cell" style="background:#e0564a" title="tick 135 / airborne / actionable in 37"></div>
+<div class="cell" style="background:#e0564a" title="tick 136 / airborne / actionable in 36"></div>
+<div class="cell" style="background:#e0564a" title="tick 137 / airborne / actionable in 35"></div>
+<div class="cell" style="background:#e0564a" title="tick 138 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 139 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 140 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 141 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 142 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 143 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 144 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 145 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 146 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 147 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 148 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 149 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 150 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 151 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 152 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 153 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 154 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 155 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 156 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 157 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 158 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 159 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 160 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 161 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 162 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 163 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 164 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 165 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 166 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 167 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 168 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 169 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 170 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 171 / airborne"></div>
+<div class="cell" style="background:#d07a4a" title="tick 172 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 173 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 174 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 175 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 176 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 177 / knock"></div>
+<div class="cell" style="background:#d07a4a" title="tick 178 / knock"></div>
+<div class="cell" style="background:#e0564a" title="tick 179 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 180 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 181 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 182 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 183 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 184 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 185 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 186 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 187 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 188 / airborne"></div>
+<div class="cell" style="background:#e0564a" title="tick 189 / airborne"></div>
+<div class="cell" style="background:#b0603a" title="tick 190 / down / actionable in 54"></div>
+<div class="cell" style="background:#b0603a" title="tick 191 / down / actionable in 53"></div>
+<div class="cell" style="background:#b0603a" title="tick 192 / down / actionable in 52"></div>
+<div class="cell" style="background:#b0603a" title="tick 193 / down / actionable in 51"></div>
+<div class="cell" style="background:#b0603a" title="tick 194 / down / actionable in 50"></div>
+<div class="cell" style="background:#b0603a" title="tick 195 / down / actionable in 49"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 196 / roll / actionable in 48?"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 197 / roll / actionable in 47?"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 198 / slide / actionable in 46"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 199 / slide / actionable in 45"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 200 / slide / actionable in 44"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 201 / slide / actionable in 43"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 202 / slide / actionable in 42"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 203 / slide / actionable in 41"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 204 / slide / actionable in 40"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 205 / slide / actionable in 39"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 206 / slide / actionable in 38"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 207 / slide / actionable in 37"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 208 / slide / actionable in 36"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 209 / slide / actionable in 35"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 210 / slide / actionable in 34"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 211 / slide / actionable in 33"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 212 / slide / actionable in 32"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 213 / slide / actionable in 31"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 214 / slide / actionable in 30"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 215 / slide / actionable in 29"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 216 / slide / actionable in 28"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 217 / slide / actionable in 27"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 218 / slide / actionable in 26"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 219 / slide / actionable in 25"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 220 / slide / actionable in 24"></div>
+<div class="cell" style="background:#4aa3e0" title="tick 221 / slide / actionable in 23"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 222 / roll / actionable in 22"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 223 / roll / actionable in 21"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 224 / roll / actionable in 20"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 225 / roll / actionable in 19"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 226 / roll / actionable in 18"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 227 / roll / actionable in 17"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 228 / roll / actionable in 16"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 229 / roll / actionable in 15"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 230 / roll / actionable in 14"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 231 / roll / actionable in 13"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 232 / roll / actionable in 12"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 233 / roll / actionable in 11"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 234 / roll / actionable in 10"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 235 / roll / actionable in 9"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 236 / roll / actionable in 8"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 237 / roll / actionable in 7"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 238 / roll / actionable in 6"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 239 / roll / actionable in 5"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 240 / roll / actionable in 4"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 241 / roll / actionable in 3"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 242 / roll / actionable in 2"></div>
+<div class="cell" style="background:#7ad0f0" title="tick 243 / roll / actionable in 48?"></div>
+<div class="cell" style="background:#3c4048" title="tick 244 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 245 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 246 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 247 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 248 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 249 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 250 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 251 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 252 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 253 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 254 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 255 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 0 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 1 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 2 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 3 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 4 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 5 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 6 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 7 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 8 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 9 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 10 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 11 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 12 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 13 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 14 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 15 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 16 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 17 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 18 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 19 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 20 / neutral"></div>
+<div class="cell" style="background:#3c4048" title="tick 21 / neutral"></div>
+</div>
+<div class="lanelabel"><b>down timer</b> &middot; max 24 &middot; DOWN_TIMER +0x26, the roll window</div>
+<div class="lane">
+<div class="b" style="height:0px;background:#d07a4a" title="tick 88 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 89 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 90 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 91 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 92 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 93 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 94 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 95 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 96 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 97 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 98 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 99 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 100 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 101 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 102 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 103 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 104 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 105 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 106 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 107 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 108 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 109 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 110 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 111 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 112 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 113 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 114 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 115 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 116 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 117 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 118 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 119 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 120 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 121 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 122 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 123 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 124 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 125 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 126 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 127 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 128 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 129 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 130 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 131 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 132 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 133 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 134 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 135 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 136 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 137 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 138 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 139 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 140 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 141 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 142 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 143 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 144 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 145 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 146 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 147 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 148 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 149 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 150 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 151 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 152 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 153 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 154 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 155 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 156 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 157 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 158 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 159 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 160 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 161 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 162 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 163 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 164 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 165 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 166 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 167 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 168 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 169 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 170 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 171 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 172 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 173 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 174 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 175 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 176 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 177 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 178 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 179 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 180 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 181 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 182 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 183 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 184 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 185 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 186 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 187 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 188 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 189 / down timer 0"></div>
+<div class="b" style="height:6px;background:#d07a4a" title="tick 190 / down timer 6"></div>
+<div class="b" style="height:5px;background:#d07a4a" title="tick 191 / down timer 5"></div>
+<div class="b" style="height:4px;background:#d07a4a" title="tick 192 / down timer 4"></div>
+<div class="b" style="height:3px;background:#d07a4a" title="tick 193 / down timer 3"></div>
+<div class="b" style="height:2px;background:#d07a4a" title="tick 194 / down timer 2"></div>
+<div class="b" style="height:2px;background:#d07a4a" title="tick 195 / down timer 1"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 196 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 197 / down timer 0"></div>
+<div class="b" style="height:26px;background:#d07a4a" title="tick 198 / down timer 24"></div>
+<div class="b" style="height:25px;background:#d07a4a" title="tick 199 / down timer 23"></div>
+<div class="b" style="height:24px;background:#d07a4a" title="tick 200 / down timer 22"></div>
+<div class="b" style="height:23px;background:#d07a4a" title="tick 201 / down timer 21"></div>
+<div class="b" style="height:22px;background:#d07a4a" title="tick 202 / down timer 20"></div>
+<div class="b" style="height:21px;background:#d07a4a" title="tick 203 / down timer 19"></div>
+<div class="b" style="height:20px;background:#d07a4a" title="tick 204 / down timer 18"></div>
+<div class="b" style="height:18px;background:#d07a4a" title="tick 205 / down timer 17"></div>
+<div class="b" style="height:17px;background:#d07a4a" title="tick 206 / down timer 16"></div>
+<div class="b" style="height:16px;background:#d07a4a" title="tick 207 / down timer 15"></div>
+<div class="b" style="height:15px;background:#d07a4a" title="tick 208 / down timer 14"></div>
+<div class="b" style="height:14px;background:#d07a4a" title="tick 209 / down timer 13"></div>
+<div class="b" style="height:13px;background:#d07a4a" title="tick 210 / down timer 12"></div>
+<div class="b" style="height:12px;background:#d07a4a" title="tick 211 / down timer 11"></div>
+<div class="b" style="height:11px;background:#d07a4a" title="tick 212 / down timer 10"></div>
+<div class="b" style="height:10px;background:#d07a4a" title="tick 213 / down timer 9"></div>
+<div class="b" style="height:9px;background:#d07a4a" title="tick 214 / down timer 8"></div>
+<div class="b" style="height:8px;background:#d07a4a" title="tick 215 / down timer 7"></div>
+<div class="b" style="height:6px;background:#d07a4a" title="tick 216 / down timer 6"></div>
+<div class="b" style="height:5px;background:#d07a4a" title="tick 217 / down timer 5"></div>
+<div class="b" style="height:4px;background:#d07a4a" title="tick 218 / down timer 4"></div>
+<div class="b" style="height:3px;background:#d07a4a" title="tick 219 / down timer 3"></div>
+<div class="b" style="height:2px;background:#d07a4a" title="tick 220 / down timer 2"></div>
+<div class="b" style="height:2px;background:#d07a4a" title="tick 221 / down timer 1"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 222 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 223 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 224 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 225 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 226 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 227 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 228 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 229 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 230 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 231 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 232 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 233 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 234 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 235 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 236 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 237 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 238 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 239 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 240 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 241 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 242 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 243 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 244 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 245 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 246 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 247 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 248 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 249 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 250 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 251 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 252 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 253 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 254 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 255 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 0 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 1 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 2 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 3 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 4 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 5 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 6 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 7 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 8 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 9 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 10 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 11 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 12 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 13 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 14 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 15 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 16 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 17 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 18 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 19 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 20 / down timer 0"></div>
+<div class="b" style="height:0px;background:#d07a4a" title="tick 21 / down timer 0"></div>
+</div>
+<div class="lanelabel"><b>hit freeze</b> &middot; max 11 &middot; HITFREEZE_TIMER +0x5C</div>
+<div class="lane">
+<div class="b" style="height:0px;background:#e0564a" title="tick 88 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 89 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 90 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 91 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 92 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 93 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 94 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 95 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 96 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 97 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 98 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 99 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 100 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 101 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 102 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 103 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 104 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 105 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 106 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 107 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 108 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 109 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 110 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 111 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 112 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 113 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 114 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 115 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 116 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 117 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 118 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 119 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 120 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 121 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 122 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 123 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 124 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 125 / hit freeze 0"></div>
+<div class="b" style="height:26px;background:#e0564a" title="tick 126 / hit freeze 11"></div>
+<div class="b" style="height:26px;background:#e0564a" title="tick 127 / hit freeze 11"></div>
+<div class="b" style="height:24px;background:#e0564a" title="tick 128 / hit freeze 10"></div>
+<div class="b" style="height:21px;background:#e0564a" title="tick 129 / hit freeze 9"></div>
+<div class="b" style="height:19px;background:#e0564a" title="tick 130 / hit freeze 8"></div>
+<div class="b" style="height:17px;background:#e0564a" title="tick 131 / hit freeze 7"></div>
+<div class="b" style="height:14px;background:#e0564a" title="tick 132 / hit freeze 6"></div>
+<div class="b" style="height:12px;background:#e0564a" title="tick 133 / hit freeze 5"></div>
+<div class="b" style="height:9px;background:#e0564a" title="tick 134 / hit freeze 4"></div>
+<div class="b" style="height:7px;background:#e0564a" title="tick 135 / hit freeze 3"></div>
+<div class="b" style="height:5px;background:#e0564a" title="tick 136 / hit freeze 2"></div>
+<div class="b" style="height:2px;background:#e0564a" title="tick 137 / hit freeze 1"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 138 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 139 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 140 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 141 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 142 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 143 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 144 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 145 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 146 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 147 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 148 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 149 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 150 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 151 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 152 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 153 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 154 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 155 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 156 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 157 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 158 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 159 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 160 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 161 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 162 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 163 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 164 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 165 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 166 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 167 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 168 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 169 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 170 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 171 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 172 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 173 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 174 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 175 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 176 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 177 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 178 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 179 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 180 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 181 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 182 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 183 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 184 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 185 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 186 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 187 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 188 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 189 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 190 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 191 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 192 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 193 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 194 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 195 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 196 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 197 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 198 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 199 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 200 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 201 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 202 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 203 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 204 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 205 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 206 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 207 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 208 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 209 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 210 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 211 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 212 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 213 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 214 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 215 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 216 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 217 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 218 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 219 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 220 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 221 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 222 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 223 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 224 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 225 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 226 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 227 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 228 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 229 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 230 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 231 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 232 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 233 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 234 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 235 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 236 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 237 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 238 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 239 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 240 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 241 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 242 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 243 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 244 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 245 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 246 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 247 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 248 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 249 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 250 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 251 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 252 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 253 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 254 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 255 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 0 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 1 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 2 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 3 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 4 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 5 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 6 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 7 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 8 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 9 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 10 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 11 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 12 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 13 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 14 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 15 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 16 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 17 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 18 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 19 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 20 / hit freeze 0"></div>
+<div class="b" style="height:0px;background:#e0564a" title="tick 21 / hit freeze 0"></div>
+</div>
+<div class="lanelabel"><b>anim timer</b> &middot; max 255 &middot; ANIM_TIMER +0x20, the frame driver</div>
+<div class="lane">
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 88 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 89 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 90 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 91 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 92 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 93 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 94 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 95 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 96 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 97 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 98 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 99 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 100 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 101 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 102 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 103 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 104 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 105 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 106 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 107 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 108 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 109 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 110 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 111 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 112 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 113 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 114 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 115 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 116 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 117 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 118 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 119 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 120 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 121 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 122 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 123 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 124 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 125 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 126 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 127 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 128 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 129 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 130 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 131 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 132 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 133 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 134 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 135 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 136 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 137 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 138 / anim timer 12"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 139 / anim timer 11"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 140 / anim timer 10"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 141 / anim timer 9"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 142 / anim timer 8"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 143 / anim timer 7"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 144 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 145 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 146 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 147 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 148 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 149 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 150 / anim timer 1"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 151 / anim timer 0"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 152 / anim timer 255"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 153 / anim timer 254"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 154 / anim timer 253"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 155 / anim timer 252"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 156 / anim timer 251"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 157 / anim timer 250"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 158 / anim timer 249"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 159 / anim timer 248"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 160 / anim timer 247"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 161 / anim timer 246"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 162 / anim timer 245"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 163 / anim timer 244"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 164 / anim timer 243"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 165 / anim timer 242"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 166 / anim timer 241"></div>
+<div class="b" style="height:24px;background:#7ad0f0" title="tick 167 / anim timer 240"></div>
+<div class="b" style="height:24px;background:#7ad0f0" title="tick 168 / anim timer 239"></div>
+<div class="b" style="height:24px;background:#7ad0f0" title="tick 169 / anim timer 238"></div>
+<div class="b" style="height:24px;background:#7ad0f0" title="tick 170 / anim timer 237"></div>
+<div class="b" style="height:24px;background:#7ad0f0" title="tick 171 / anim timer 236"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 172 / anim timer 5"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 173 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 174 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 175 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 176 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 177 / anim timer 1"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 178 / anim timer 0"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 179 / anim timer 255"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 180 / anim timer 254"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 181 / anim timer 253"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 182 / anim timer 252"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 183 / anim timer 251"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 184 / anim timer 250"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 185 / anim timer 249"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 186 / anim timer 248"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 187 / anim timer 247"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 188 / anim timer 246"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 189 / anim timer 245"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 190 / anim timer 1"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 191 / anim timer 0"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 192 / anim timer 255"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 193 / anim timer 254"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 194 / anim timer 253"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 195 / anim timer 252"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 196 / anim timer 251"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 197 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 198 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 199 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 200 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 201 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 202 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 203 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 204 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 205 / anim timer 1"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 206 / anim timer 0"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 207 / anim timer 255"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 208 / anim timer 254"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 209 / anim timer 253"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 210 / anim timer 252"></div>
+<div class="b" style="height:26px;background:#7ad0f0" title="tick 211 / anim timer 251"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 212 / anim timer 250"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 213 / anim timer 249"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 214 / anim timer 248"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 215 / anim timer 247"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 216 / anim timer 246"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 217 / anim timer 245"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 218 / anim timer 244"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 219 / anim timer 243"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 220 / anim timer 242"></div>
+<div class="b" style="height:25px;background:#7ad0f0" title="tick 221 / anim timer 241"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 222 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 223 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 224 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 225 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 226 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 227 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 228 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 229 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 230 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 231 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 232 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 233 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 234 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 235 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 236 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 237 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 238 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 239 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 240 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 241 / anim timer 1"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 242 / anim timer 0"></div>
+<div class="b" style="height:0px;background:#7ad0f0" title="tick 243 / anim timer 0"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 244 / anim timer 6"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 245 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 246 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 247 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 248 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 249 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 250 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 251 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 252 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 253 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 254 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 255 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 0 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 1 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 2 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 3 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 4 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 5 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 6 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 7 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 8 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 9 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 10 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 11 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 12 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 13 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 14 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 15 / anim timer 4"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 16 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 17 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 18 / anim timer 1"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 19 / anim timer 3"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 20 / anim timer 2"></div>
+<div class="b" style="height:2px;background:#7ad0f0" title="tick 21 / anim timer 4"></div>
+</div>
+<div class="lanelabel"><b>reversal</b> &middot; max 9 &middot; REVERSAL +0x174, the post-reversal window</div>
+<div class="lane">
+<div class="b" style="height:0px;background:#c08ae0" title="tick 88 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 89 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 90 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 91 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 92 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 93 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 94 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 95 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 96 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 97 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 98 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 99 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 100 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 101 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 102 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 103 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 104 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 105 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 106 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 107 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 108 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 109 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 110 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 111 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 112 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 113 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 114 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 115 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 116 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 117 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 118 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 119 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 120 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 121 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 122 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 123 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 124 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 125 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 126 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 127 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 128 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 129 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 130 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 131 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 132 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 133 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 134 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 135 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 136 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 137 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 138 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 139 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 140 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 141 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 142 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 143 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 144 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 145 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 146 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 147 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 148 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 149 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 150 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 151 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 152 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 153 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 154 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 155 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 156 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 157 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 158 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 159 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 160 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 161 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 162 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 163 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 164 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 165 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 166 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 167 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 168 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 169 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 170 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 171 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 172 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 173 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 174 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 175 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 176 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 177 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 178 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 179 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 180 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 181 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 182 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 183 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 184 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 185 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 186 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 187 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 188 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 189 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 190 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 191 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 192 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 193 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 194 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 195 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 196 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 197 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 198 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 199 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 200 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 201 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 202 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 203 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 204 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 205 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 206 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 207 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 208 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 209 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 210 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 211 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 212 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 213 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 214 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 215 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 216 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 217 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 218 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 219 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 220 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 221 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 222 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 223 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 224 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 225 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 226 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 227 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 228 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 229 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 230 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 231 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 232 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 233 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 234 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 235 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 236 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 237 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 238 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 239 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 240 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 241 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 242 / reversal 0"></div>
+<div class="b" style="height:14px;background:#c08ae0" title="tick 243 / reversal 5"></div>
+<div class="b" style="height:26px;background:#c08ae0" title="tick 244 / reversal 9"></div>
+<div class="b" style="height:23px;background:#c08ae0" title="tick 245 / reversal 8"></div>
+<div class="b" style="height:20px;background:#c08ae0" title="tick 246 / reversal 7"></div>
+<div class="b" style="height:17px;background:#c08ae0" title="tick 247 / reversal 6"></div>
+<div class="b" style="height:14px;background:#c08ae0" title="tick 248 / reversal 5"></div>
+<div class="b" style="height:12px;background:#c08ae0" title="tick 249 / reversal 4"></div>
+<div class="b" style="height:9px;background:#c08ae0" title="tick 250 / reversal 3"></div>
+<div class="b" style="height:6px;background:#c08ae0" title="tick 251 / reversal 2"></div>
+<div class="b" style="height:3px;background:#c08ae0" title="tick 252 / reversal 1"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 253 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 254 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 255 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 0 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 1 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 2 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 3 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 4 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 5 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 6 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 7 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 8 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 9 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 10 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 11 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 12 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 13 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 14 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 15 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 16 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 17 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 18 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 19 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 20 / reversal 0"></div>
+<div class="b" style="height:0px;background:#c08ae0" title="tick 21 / reversal 0"></div>
+</div>
+<div class="lanelabel"><b>throw inv</b> &middot; max 5 &middot; THROW_INVULN_TIMER +0x143</div>
+<div class="lane">
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 88 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 89 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 90 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 91 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 92 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 93 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 94 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 95 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 96 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 97 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 98 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 99 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 100 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 101 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 102 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 103 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 104 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 105 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 106 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 107 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 108 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 109 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 110 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 111 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 112 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 113 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 114 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 115 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 116 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 117 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 118 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 119 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 120 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 121 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 122 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 123 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 124 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 125 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 126 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 127 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 128 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 129 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 130 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 131 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 132 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 133 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 134 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 135 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 136 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 137 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 138 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 139 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 140 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 141 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 142 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 143 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 144 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 145 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 146 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 147 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 148 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 149 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 150 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 151 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 152 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 153 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 154 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 155 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 156 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 157 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 158 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 159 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 160 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 161 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 162 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 163 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 164 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 165 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 166 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 167 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 168 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 169 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 170 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 171 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 172 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 173 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 174 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 175 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 176 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 177 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 178 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 179 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 180 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 181 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 182 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 183 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 184 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 185 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 186 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 187 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 188 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 189 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 190 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 191 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 192 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 193 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 194 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 195 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 196 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 197 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 198 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 199 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 200 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 201 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 202 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 203 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 204 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 205 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 206 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 207 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 208 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 209 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 210 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 211 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 212 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 213 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 214 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 215 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 216 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 217 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 218 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 219 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 220 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 221 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 222 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 223 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 224 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 225 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 226 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 227 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 228 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 229 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 230 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 231 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 232 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 233 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 234 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 235 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 236 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 237 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 238 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 239 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 240 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 241 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 242 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 243 / throw inv 0"></div>
+<div class="b" style="height:26px;background:#7ae0c0" title="tick 244 / throw inv 5"></div>
+<div class="b" style="height:21px;background:#7ae0c0" title="tick 245 / throw inv 4"></div>
+<div class="b" style="height:16px;background:#7ae0c0" title="tick 246 / throw inv 3"></div>
+<div class="b" style="height:10px;background:#7ae0c0" title="tick 247 / throw inv 2"></div>
+<div class="b" style="height:5px;background:#7ae0c0" title="tick 248 / throw inv 1"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 249 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 250 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 251 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 252 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 253 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 254 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 255 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 0 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 1 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 2 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 3 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 4 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 5 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 6 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 7 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 8 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 9 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 10 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 11 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 12 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 13 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 14 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 15 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 16 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 17 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 18 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 19 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 20 / throw inv 0"></div>
+<div class="b" style="height:0px;background:#7ae0c0" title="tick 21 / throw inv 0"></div>
+</div>
+<div class="lanelabel"><b>input</b> &middot; rising edge (+0x126), forward/back are facing-normalised</div>
+<div class="inrow">
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>←</span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+<span>LP</span>
+<span></span>
+</div>
+<div class="axis">
+<span>88</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>98</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>108</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>118</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>128</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>138</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>148</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>158</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>168</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>178</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>188</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>198</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>208</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>218</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>228</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>238</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>248</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>258</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span>268</span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+</div></div>
+<div class="legend">
+<i style="background:#e0564a"></i>airborne
+<i style="background:#4aa3e0"></i>slide
+<i style="background:#7ad0f0"></i>roll
+<i style="background:#e0b84a"></i>getup
+<i style="background:#b0603a"></i>down
+<i style="background:#d07a4a"></i>knock
+<i style="background:#8a8a8a"></i>block
+<i style="background:#3c4048"></i>neutral
+</div>
+<table><tr><th>tick</th><th>phase</th><th>claim</th></tr>
+<tr><td>88</td><td>neutral</td><td>&mdash;</td></tr>
+<tr><td>127</td><td>airborne</td><td><span class="n">actionable in 45</span></td></tr>
+<tr><td>172</td><td>knock</td><td>&mdash;</td></tr>
+<tr><td>179</td><td>airborne</td><td>&mdash;</td></tr>
+<tr><td>190</td><td>down</td><td><span class="n">actionable in 54</span></td></tr>
+<tr><td>196</td><td>roll</td><td><span class="n">actionable in 48</span> <span class="warn">(not exact)</span></td></tr>
+<tr><td>198</td><td>slide</td><td><span class="n">actionable in 46</span></td></tr>
+<tr><td>222</td><td>roll</td><td><span class="n">actionable in 22</span></td></tr>
+<tr><td>244</td><td>neutral</td><td>&mdash;</td></tr>
+</table>

@@ -1,0 +1,246 @@
+title: Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal
+tags: VSAV CPS2 finding ROM MEASURED wakeup knockdown pursuit roll reversal OPEN
+type: text/vnd.tiddlywiki
+created: 20261004010000000
+modified: 20261005210000000
+
+!! In one minute
+
+* ''A knockdown gives the two players different options.'' The ''attacker'' can ''pursue'' — hit the opponent while they are down. The ''defender'' can ''roll'' — move where (and change when) they get up — or ''reverse'': have a special come out on the first frame they can act.
+* ''Rolling is decided by a button press with left or right held while down''; it is not one byte, see "Is rolling" below.
+* ''The get-up lasts a fixed number of ticks per character'' — 16 (Q-Bee) to 34 (Bulleta) — whatever knocked them down; the hit type only sets the ground time before it (see "How long the get-up takes").
+* ''A reversal can be done with real inputs:'' the defender's special-move list keeps being checked while they are down, so a motion entered during the knockdown comes out the moment the button lands on the first tick the move is accepted. One press early, it is refused and lost.
+
+!! Two words this page keeps apart
+
+|!word |!what it is |!what it is not |
+| ''reversal'' | the standard fighting-game term: a special (or super) performed so it comes out on the ''very first frame'' the character can act — here, the first frame after getting up from a knockdown (the term applies equally after blockstun or hitstun). An ''attack'' option. | not a movement, and not the roll |
+| ''roll'' (ground recovery; phobos calls it the ''tech roll'') | a ''movement'' option chosen ''during'' the knockdown: the downed player rolls toward or away, which changes where — and when — they get up | not an attack, and not a reversal. A player may roll and ''then'' reverse at the end of the roll; that combination is <<ev OPEN>> (not tested here) |
+
+Deeper write-ups this page summarises and links to: [[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]] (the knockdown and roll machines), [[phobos: Handoff: the scenario pipeline]] §4.4 (the pursuit gate), [[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]] (the move list), [[VSAV Memory Map]].
+
+!! The knockdown, as three machines in a row
+
+<<ev SOURCE>> phobos wakeup-decoded §11, from `reference/phobos/docs/dasm/roll.asm`:
+
+```
+MOVE_SUBSTATE 4   knockdown       0x024B24   falling, bouncing, landing
+  -> 0x027D52 hands off: MOVE_SUBSTATE = 10, ACTION_STATE = 0x02020200
+MOVE_SUBSTATE 10  downed / getup  0x024E5C   dispatches PER CHARACTER
+<character>       roll handler    Roll_Handlers[CHAR_ID] at 0x0BD47A (Morrigan 0x039112)
+```
+
+While down, the player's state word `+0x04` reads `0x02020202`; it becomes `0x02000000` on the first tick they are standing <<ev MEASURED>> (`probes/nbneo/reversal-diag.lua`, Morrigan).
+
+!! How long the get-up takes
+
+<<evd MEASURED 2026-10-05>> ''Each character's get-up has one length in game ticks, whatever knocked them down.'' The probe is `probes/nbneo/getup-length.lua` (the exact command is in its header), run on vsavj. Normal speed is forced after every load, every leg is checked at one game tick per step, and the downed player presses nothing. There are 90 legs, 6 for each of the 15 characters:
+* the knockdown the kd fixtures hold (P2 Morrigan's 2+HK), loaded at three saved moments (`vsavj_kd_<name>_air`, `_down` and `_getup`);
+* three knockdowns driven from round start (`vsavj_p1_<name>`): P2 Morrigan's 2+HK, her 6+HP throw and her 623+HP Shadow Blade.
+
+`tools/vsav_getup.py` turns the probe's census (`games/vsav/sources/getup-census.txt`) into `games/vsav/getup.json`. In the fact database that is `getup`, `getup_leg` and the view `getup_compare`.
+
+Every tick below is a snapshot of P1 at the top of MainGameLoop (`0x008E0C`). Each event is the first snapshot that shows it:
+
+|!event |!the snapshot that marks it |
+| landing | the first tick of the grounded run (`+0x38` = 0) that ends at the hand-off. `GroundRollCheck` (`0x027D1A`) ran in the tick before it on all 60 legs that saw the landing |
+| hand-off | `+0x140` (MOVE_SUBSTATE) = `0x0A`. The probe also hooks `0x027D52`, which writes `0x02020200` and MOVE_SUBSTATE 10, and it ran exactly one tick earlier on all 75 legs that saw the hand-off |
+| get-up's last tick | state word `0x02020400` |
+| standing | `+0x04/05` = `0x0200` |
+
+''Get-up length = standing − hand-off'': the number of ticks that start in the downed / get-up machine (`0x024E5C`). Where the get-up has a last tick, standing came exactly one tick after it, on all 84 such legs (Q-Bee's 6 have none). The generator refuses the census otherwise. <<ev MEASURED>> Made to fail: `PROBE_SABOTAGE=state` reads the state word one byte late, and the generator then refuses all three Morrigan legs ("never stood after the get-up").
+
+|!character |!get-up (ticks) |!get-up states in order, ticks each |!ROM get-up animation (ticks) |!get-up − animation |!reversal first accepted (ticks after the hand-off) |
+| Bulleta | 34 | `0200` 1, `0202` 9, `0204` 18 (airborne), `0206` 5, `0400` 1 | 22 | +12 | 33 |
+| Demitri | 29 | `0200` 1, `0202` 9, `0204` 18 (airborne), `0400` 1 | 31 | −2 | 28 |
+| Gallon | 30 | `0200` 1, `0202` 28, `0400` 1 | 27 | +3 | 29 |
+| Victor | 31 | `0200` 1, `0206` 29, `0400` 1 | 28 | +3 | 30 |
+| Zabel | 23 | `0200` 1, `0202` 21, `0400` 1 | 20 | +3 | 22 |
+| Morrigan | 28 | `0200` 1, `0202` 26, `0400` 1 | 25 | +3 | 27 |
+| Anakaris | 28 | `0200` 1, `0202` 26, `0400` 1 | 25 | +3 | — (his tested special never comes out) |
+| Felicia | 30 | `0200` 1, `020A` 10, `020C` 18 (airborne), `0400` 1 | 22 | +8 | 29 |
+| Bishamon | 24 | `0200` 1, `0202` 22, `0400` 1 | 21 | +3 | 24 (first standing tick) |
+| Aulbath | 29 | `0200` 1, `0202` 27, `0400` 1 | 26 | +3 | 28 (Water Jail, two punches and a stock) |
+| Sasquatch | 24 | `0200` 1, `0202` 22, `0400` 1 | 21 | +3 | 23 |
+| Q-Bee | 16 | `0200` 1, `0202` 15 — no `0400` tick | loops; 15 ticks before its flag frame | — | 16 (first standing tick) |
+| Lei-Lei | 31 | `0200` 1, `0204` 29, `0400` 1 | 28 | +3 | 30 |
+| Lilith | 28 | `0200` 1, `0202` 26, `0400` 1 | 25 | +3 | 27 |
+| Jedah | 25 | `0200` 1, `0202` 23, `0400` 1 | 22 | +3 | 24 |
+
+(States are the low word of `+0x04..+0x07`; the high word is `0x0202` throughout. The reversal column applies this page's tick rule, from the reversal sweep below, to these lengths: the get-up's last tick for 12 characters, the first standing tick for Bishamon and Q-Bee.)
+
+<<evd MEASURED 2026-10-05>> ''The hit type changes the ground phase before the get-up, not the get-up.'' The hit type was read at contact, when the hit-reaction assigner `0x02384E` reads `+0x54`. It is 3 for Morrigan's 2+HK (as the fixtures' RECIPE.toml records), 5 for Shadow Blade and 17 for the throw.
+* Every character's get-up was the same on all 5 of its legs that include the hand-off: 15 of 15 characters, over hit types 3, 5 and 17. (The `_getup` fixtures load after the hand-off, so they give only "standing one tick after `0x02020400`".)
+* The throw does not run in the knockdown machine: `+0x140` is `0x0E` until the hand-off, not 4. It still hands off at `0x027D52`, and the get-up that follows is the same.
+* `+0x5A` (KNOCKDOWN_TYPE) read 0 on all 90 legs, so these three knockdowns differ by hit type only.
+
+<<ev ROM>> ''The ground phase is a table lookup by hit type.'' `GroundRollCheck` (`0x027D1A`, m68k-linux-gnu-objdump over the code view) picks a table by roll state and loads `+0x26` from `table[+0x54]`: `0x027D46 move.b $54(a6),d0` / `0x027D4A move.b (a0,d0.w),$26(a6)`. The address is built PC-relative, but the read goes through `a0`, so it is the DATA view. The no-roll table `0x028BE0` holds 10 at every one of its 96 indexes except index 3, which holds 7. The two roll tables hold 9 and 9 (6 and 2 at index 3). <<evd MEASURED 2026-10-05>> The probe logged `+0x26` just after that load (`0x027D50`). It was 7 for hit type 3 and 10 for 5 and 17, and the ground phase lasted exactly that long on all 60 legs that saw the landing (30 at 7 ticks, 30 at 10).
+
+<<evd MEASURED 2026-10-05>> ''Contact to standing is a sum of three parts, each set by one thing.'' On the driven legs:
+* the time in the air (from the assigner's tick to the landing) depends only on the attack: 64 ticks for 2+HK, 36 for the throw and 70 for Shadow Blade, the same for all 15 defenders;
+* the ground phase depends only on the hit type (7 or 10);
+* the get-up depends only on the character.
+For example, Morrigan stands 99 ticks after the 2+HK (64 + 7 + 28), 74 after the throw and 108 after Shadow Blade.
+
+<<ev ROM>> ''The ROM predicts the get-up of 11 characters from their get-up animation.'' Animation `0x44` is read through the hurt/wakeup directory `0x0BCF7A` (DATA view): one long per character id points at the character's table, and animation n starts at that table plus the word at n×2. Its frame durations (24-byte records, `+0x00`) are summed up to the last-frame flag `0x40`. The block addresses and frame durations agree with phobos's generated `wakeup-rom.lua` for all 15 characters. <<evd MEASURED 2026-10-05>> The measured get-up is the animation + 3 for Gallon, Victor, Zabel, Morrigan, Anakaris, Bishamon, Aulbath, Sasquatch, Lei-Lei, Lilith and Jedah. Those are the 11 whose handler ends the get-up when the animation ends (phobos's `getup_anim_driven`). The 3 extra ticks are: 1 at `0x02020200`, the animation + 1 in the get-up phase, and 1 at `0x02020400`. <<ev OPEN>> Why the get-up phase lasts one tick longer than the animation.
+* ''Bulleta, Demitri and Felicia hop as they get up'': 18 ticks with `+0x38` set. Their handlers are physics-driven (phobos), so the animation does not bound them. <<ev OPEN>> A prediction from the hop's kinematics.
+* <<ev ROM>> ''Q-Bee stops on a frame flag, not on the animation's end.'' Her handler (`0x04A764`) calls `0x027F70`, then tests `+0x23` (`tst.b $23(a6)` / `bpl` keeps getting up). When the byte goes negative it writes standing `0x02000002` (`0x04A7A0`). Her animation loops: after its 17 frames comes a jump record (flag `0x80`). Its byte `+0x03` turns `0xFF` on the 6th frame, after 5 frames of 3 ticks. <<evd MEASURED 2026-10-05>> That is 15 ticks; with the `0x02020200` tick, 16, which is what was measured.
+
+<<ev OPEN>> phobos measured Morrigan from the landing to `0x02020400` as 36 ticks with down-time 10 (wakeup-decoded §11, Demitri's 2HK). Here it is 37 (10 + 27). The two "landing" boundaries were not compared.
+
+<<ev OPEN>> ''Still not measured'': a get-up after a roll (the roll table's down-time is 9 or 6 by hit type, see "The defender: roll"); a knockdown with a non-zero KNOCKDOWN_TYPE; attackers other than Morrigan; and a knockdown from the air.
+
+Dead end, recorded: in the first full run, Sasquatch's throw leg ended before he stood. The probe took "knocked down" to mean `+0x140` = 4, but a throw runs in `0x0E`. The test became `+0x140` ≠ 0 before the census was taken, and the walk now also stops when walking no longer closes the distance (Sasquatch's width keeps Morrigan out of the throw's 40 px reach).
+
+!! The attacker: pursuit
+
+<<ev SOURCE>> The pursuit check is `Pursuit` at `0x027ACC` (`a6` = the attacker, `a4` = the downed defender). It has ''nine conditions and reads both players'' — among them: the attacker grounded and eligible (`canPlayerDoGroundedSpecialMove` `0x0290B2`), Dark Force state matching (`+0x110`/`+0x111`), the defender not K.O.'d (`+0x11F`), flags on the defender's current animation frame, and the defender's pursuit count `+0x1A7` not above 4. The full table is in [[phobos: Handoff: the scenario pipeline]] §4.4.
+
+<<callout correction "2026-10-05: the next paragraph's +0x1A7 is not a pursuit count. Re-derived from the ROM: its only increment is 0x024E84 addq.b #1,$1A7(a6), inside the get-up dispatcher that runs once per tick of the downed machine (skipped only when +0x194 or 0xFF815D is set); it is cleared at 0x027D7C and set at 0x026F4E, and nothing caps it. The pursuit check reads it once, on the defender: 0x027B06 cmpi.b #4,$1A7(a4) / bhi refuse. So +0x1A7 counts the defender's get-up ticks, and pursuit is refused once more than 4 have passed; it does not limit the number of pursuits. The upstream training mode measured it rising by one every get-up tick (2445/2445) to terminal values of 22-47. See [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]] (M17).">>
+
+<<ev SOURCE>> ''A knockdown sequence allows at most four pursuits'': `+0x1A7 PURSUIT_COUNT` is incremented in the downed machine (`0x024E84`), cleared at `0x027D7C`, capped at 4. ''Anakaris is exempt'': `+0x194 PURSUIT_EXEMPT` is set only for him (`0x02922E`) and skips the increment (phobos `memory-map.lua`).
+
+<<ev ROM>> ''The "pursuit already spent" state is a per-player timer, `+0x18A`, and it is in memory'' — not only observable by hooking. `0x027ACC` is the ''entry'' of the pursuit check, and its first test is the attacker's `+0x18A`: `0x027ACC tst.b $18A(a6) / bne refuse`. Starting a pursuit writes it: `0x027B32 move.b #$FF,$18A(a6)`, after all nine conditions pass and `0x0290B2` accepts. The per-tick player timer routine `0x02246E` (called from `0x022420`) counts it down: `0x022536 tst.b $18A / beq; subq.b #1,$18A`. Its other writers are `0x023A42`, which sets the ''opponent's'' `+0x18A` to `$FF` when this player's `+0x54` is `0x3B`, and `0x0260A6`, which clears the opponent's to 0 in a round reset block (`moveq #0,d0` at `0x026064`). Some per-character routines also gate on it and set it to `$80`: `0x03F43E`/`0x03F46E`, `0x041952`/`0x04198C` and `0x0536FC`/`0x053736`; `0x040510` adds `$40`. Found with `m68k-linux-gnu-objdump` over the vsav code view, grepping `@(394)`. `0x027B14` is not a separate "clear" routine: it is the check's attacker-input test, `btst #3,$123(a6)`, reached only once the defender-side conditions have passed. So phobos's two exec hooks bracket the check rather than marking "spent" and "restored".
+
+<<ev MEASURED>> ''Live, the pursuit check is refused at its `+0x18A` test on exactly the ticks the attacker's `+0x18A` is non-zero.'' The probe is `probes/nbneo/pursuit-latch.lua`, run on vsavj at normal speed from `vsavj_kd_morrigan_air` (P1 is the downed Morrigan, P2 the attacker). It counts per tick whether `0x027ACC` ran, whether `0x027AD4` (just past the test) was reached, and whether `0x027B32` accepted. The `early` leg has P2 hold up and tap LP every other tick:
+* The check runs every tick for ''both'' players (319–320 of 320). Before the accept, P2's check was refused at `0x0290B2` (36 ticks); P1's always at the downed-opponent conditions.
+* The pursuit was accepted at tick 37. `+0x18A` read `FE` at the next tick top and counted down by one per tick.
+* At tick 198 the reset block `0x0260A6` ran with `a6` = P1, the defender, and cleared P2's byte from `5E` to `00`. That is the ROM's opponent write, seen live; the timer did not run out on its own.
+* Over the leg, the check was refused at the test on exactly the 161 ticks the byte was non-zero: agreement on 320 of 320 check runs for P2, 319 of 319 for P1, and 240 of 240 on the no-input leg.
+* Made to fail: `PROBE_SABOTAGE=field` reads `+0x18B` instead, and agreement drops to 161 of 320 (P2) and 0 of 319 (P1).
+
+<<ev OPEN>> Not split yet: whether that pursuit connected or whiffed (the probe does not read the outcome), and a deliberate whiff. A second knockdown inside one leg is not covered either.
+
+!! The defender: roll
+
+<<ev ROM>> ''Whether a roll happens is decided by `Set_Player_Roll_Data` at `0x02986A`'' (phobos `roll.asm`): unless rolling is disabled (`+0x11B`) or input is locked (`+0x3B4`), a ''button press'' (`+0x126`) ''with left or right held'' (`+0x122 & 3`) sets `ROLL_DIRECTION` (`+0x0A`) to +1 (toward) or −1 (away), by bit 1 of the direction. A computer-controlled player rolls by the game's random-number generator instead (`0x0298A6`, once per knockdown via `+0x20D`). ''Directions alone never roll.''
+
+<<ev SOURCE>> ''Three kinds of roll, per character'' (`Roll_Handlers` `0x0BD47A`; phobos `memory-map.lua`, measured for the whole cast 2026-08-02): a fixed-length slide (Morrigan, Lilith, Q-Bee), one cycle of a roll animation (five characters share `0x024EA4`, plus Gallon and Lei-Lei), or a hop under physics (Bulleta, Demitri, Victor, Bishamon, Felicia). Slides last 24 ticks for most characters, 20 for Zabel, Gallon and Lei-Lei, 28 for Bishamon, 13 for Felicia (who hops twice). ''Rolling costs about 19–20 ticks more on the ground'' than getting up in place (phobos wakeup-decoded §11).
+
+!!! When the roll can be decided
+
+<<ev ROM>> `Set_Player_Roll_Data` (`0x02986A`) is called from 27 sites, all inside the knockdown machine (`0x024C20`–`0x025E92`): most of its phases end their per-tick work with `jsr 0x02986A`.
+
+<<ev MEASURED>> `probes/nbneo/roll-window.lua`: from a still-airborne fixture (`vsavj_kd_<name>_air`), one press of a direction + LP on frame k, every k in turn; normal speed, frame-exact input, every leg tick-checked. The knockdown machine's phase is the low byte of the state word (`+0x07`):
+
+|!press during phase (`+0x07`) |!Morrigan (`_air`, no input stands at frame 96) |!Demitri (`_air`, 95) |
+| `0x00`/`0x02` — airborne, and the first phase on the ground | no roll (frames 1–42) | no roll (to frame 40) |
+| `0x04` and `0x06` | ''roll'' — frames 43–59; it starts at frame 64 rolling toward, 68 rolling away | ''roll'' — frames 41–57; it starts at frame 62 |
+| `0x08` | ''roll'' — frames 61–67; it starts at frame 68 either way | ''roll'' — frames 59–65; it starts at frame 67 |
+| after the hand-off to the downed / get-up machine (`0x02020202` again) | no roll | no roll |
+
+* ''The roll is decided by a press during the knockdown machine's phases `0x04`–`0x08`'' — after the first phase on the ground and before the hand-off to the get-up machine; the decision lands on the press frame or the next. Nothing pressed in the air or during the get-up rolls (which is why none of the reversal legs rolled).
+* Each character missed one frame at each phase change (Morrigan 60 and 68, Demitri 58 and 66). <<ev OPEN>> Whether those ticks really skip the roll check or it is the frame-sampling effect found in the reversal measurements.
+* ''Cost, Morrigan'' (a timed-slide roller): standing 15 frames later rolling toward and 18 later rolling away when pressed in phases `0x04`/`0x06`, 19 later either way when pressed in phase `0x08` — the later the press, the later the roll and the later she stands. <<ev OPEN>> For Demitri (a hop roller) the probe's "standing" test (`+0x04/05 = 0x0200`) fires during the hop and reports him standing ''earlier'' when rolling, which is not credible, so no cost is given for him.
+
+!!! "Is rolling" — what to read
+
+There is ''no single "is rolling" value''; these are the pieces <<ev SOURCE>> (phobos `memory-map.lua`, `roll.asm`):
+
+|!field |!meaning |!caution |
+| `+0x0A` `ROLL_DIRECTION` | 0 = no roll, +1 toward, −1 away — the roll is ''decided'' | ''the same byte is the jump type'': it means "roll" only while the player is in the knockdown/downed machines |
+| `+0x186` `GROUND_ROLL_FLAG` | set to 1 when the roll ''starts'' (Morrigan's handler: `0x039134` forward, `0x039150` back) | |
+| `+0x11B` `DISABLE_GROUND_ROLL` | non-zero → `Set_Player_Roll_Data` returns early | |
+| `+0x1A8` `ROLL_FACING_NORM` | roll direction relative to facing; picks the down-time table | |
+| `+0x20D` `CPU_ROLL_LATCH` | once-per-knockdown gate on the computer's random roll | |
+
+So: ''a roll is decided'' when `+0x0A` ≠ 0 while downed; ''a roll is under way'' when `+0x186` = 1. <<ev MEASURED>> The caution is real: a probe that read `+0x0A` ≠ 0 as "rolled" reported a roll for Zabel ''after'' he had stood up — his jump type, not a roll (fixed in `probes/nbneo/reversal-sweep.lua`).
+
+nbneo-rr's wakeup model (lua/model/wakeup-model.lua in that repo) carries the roll as phases — `roll_slide`, `roll_recovery`, toward/away — reading `ROLL_DIRECTION`.
+
+!! The defender: reversal
+
+<<callout correction "2026-10-04: the F / F-1 column below (and the reading that nbneo-rr's downed role ends one frame late for 7 characters, and that its actionable figure is one frame late) is a FRAME-SAMPLING ARTEFACT, found by nbneo1001 measuring per tick and confirmed here: each game tick's P1 update runs sometimes in the same drawn frame the tick began in and sometimes in the next one, varying tick to tick within one run (Demitri tick 32 in frame 33 but tick 33 in frame 33; Morrigan tick 27 in frame 27 but tick 28 in frame 29). A first accepted FRAME therefore depends on which side of that boundary the deciding tick fell. The per-frame columns are kept as measured, but they do not describe a per-character rule. What does not depend on the boundary still stands: which characters reverse with real inputs, refusal one press early, the refusal reasons, charge building while down, and which characters publish no actionable figure.">>
+
+<<ev MEASURED>> ''In tick terms — the rule'' (first reported by nbneo1001; reproduced here with `PROBE_TICKS=1 probes/nbneo/reversal-sweep.lua`, which logs P1's state at the start of the tick whose move-list check first sees the button, `+0x126`, and whether the special sub-state `+0x06 == 0x0E` follows; button swept F−2…F+2, all 15 characters):
+
+|!state at the start of the button's tick |!outcome |
+| still in the get-up (`+0x04/05 = 0x0202`), sub-state `+0x06 = 0x02` | ''refused'' — every character, every press |
+| the get-up's last tick (`0x02020400`, `+0x06 = 0x04`) | ''accepted'' for 12: Bulleta, Demitri, Felicia, Gallon, Jedah, Lei-Lei, Lilith, Morrigan, Sasquatch, Victor, Zabel, and Aulbath (Water Jail with two punches and a stock — see the per-character table). ''Refused'' for Bishamon |
+| standing (`+0x04/05 = 0x0200`) | ''accepted'' for all 13 (35 presses); refused only for Anakaris and Aulbath, whose moves refuse for their own reasons (Aulbath's with one punch; with two and a stock it follows the rule above) |
+
+* So ''the first tick a reversal is accepted is the get-up's last tick'' (sub-state `0x04`, while the player still reads as down) for 12 characters, and ''the first standing tick'' for Bishamon (refused on his `0x04` tick) and Q-Bee (who has no `0x04` tick — she goes from `0x02` straight to standing).
+* ''Why Q-Bee has no `0x04` tick: her get-up skips that state.'' <<ev ROM>> Each character's get-up runs in its own `Roll_Handlers` entry (`0x0BD47A`). Morrigan's (`0x039112`) ends the get-up animation by writing the intermediate state `0x02020400` and opening the reversal window (`0x039178`, `0x039180`); the generic code stands her up the next tick. Q-Bee's (`0x04A6FA`), at the end of her get-up animation (`0x04A764`…), calls `0x026058`, sets wake-up throw protection `+0x143 = 5` and adds 5 to the reversal window `+0x174` — the same two things every other character gets from `RecoverFromHitstun`, done here only because her get-up bypasses it (see [[Throw Invulnerability and the Reversal Window — What They Are, Who Sets Them, and What Frameskip Does to Them]]) — then — unless `+0x3B4` (phobos: `INPUT_LOCK_2`) is set, which takes `0x04A7AA` and writes `0x02020400` — calls `0x026E16` and writes the ''standing'' state `0x02000002` directly (`0x04A7A0`). So a normal Q-Bee get-up goes from the get-up state straight to standing, and her first accepted tick is her first standing tick (measured above).
+* ''Why Bishamon is the exception: his Kienzan is a reversal-only move.'' <<ev ROM>> Kienzan's handler (`0x0417E4`) has two paths: in blockstun (`+0x158 BLOCK_STUN_TIMER` non-zero) it is a guard cancel that sets 11 ticks of invincibility (`+0x147 = 11`, `jsr 0x029C6E`); otherwise it ''requires `+0x174` non-zero'' and refuses straight back to the list if not, before the normal grounded check. phobos names `+0x174` `REVERSAL`; the code shows it is a ''reversal window countdown'': set to 5, 10 or 16 at 13 sites, decremented every tick at `0x02247E`, and ''read by nothing but Bishamon'' (`0x0416EE` and Kienzan at `0x041800`). Other characters' specials never look at it.
+* <<ev MEASURED>> ''Who opens the window, per character'' (write-watch on `+0x174`, no input, normal speed): Morrigan's own get-up code opens it ''during'' her last get-up tick (`0x039180`, value 5), and the generic standing transition (`0x025FCA`) then re-opens it at 10. Bishamon's get-up code never writes it: on his last get-up tick (`0x02020400`) the window reads 0, and it first opens through `0x025FCA` (value 5) at the end of that tick, so it is visible from his first standing tick. That is exactly the tick his Kienzan is first accepted. A Bishamon move that does not read the window would follow the 12-character rule (not tested).
+
+<<ev MEASURED>> ''The special-move list is checked while the player is down.'' Hooking the dispatcher `0x027B6C` and attributing each call to a player by `a6` shows the downed player's list walked at the same rate as when standing (`probes/nbneo/attempt-walk-census.lua`). What stops a special mid-knockdown is the move's own checks refusing it, not the list stopping — so the motion's tracker advances, and a motion entered while down is still "live" when the player can act.
+
+<<ev MEASURED>> ''Per character'' — `probes/nbneo/reversal-sweep.lua`: each stock character knocked down (`fixtures/vsavj/vsavj_kd_<name>_down.nbs`, ''forced to normal speed and checked at one game tick per frame''), one single-button special's motion entered during the knockdown with frame-exact input, the button swept from 4 frames before to 3 after F (F = the first frame nbneo-rr's phase model stops reporting `downed`). Accepted = the move's id at `+0x106`, a move sub-state at `+0x06` — the special's `0x0E`, or the meter move's `0x12` — and attacking.
+
+<<callout correction "2026-10-04: until today the accept test required `+0x06 == 0x0E` only. Every meter move enters `0x12` instead (measured on 30 of them — [[How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List]]), so the sweep could not have reported a meter move as accepted even had it come out. It now accepts either; `PROBE_BUTTONS=2` presses two buttons of the family together. Aulbath's row below is the one result this changed.">>
+
+|!character |!special tested |!first accepted press |!notes |
+| Bulleta | 214+P Basket | F+0 | — |
+| Demitri | 236+P Chaos Flare | F−1 | — |
+| Gallon | 236+P Beast Cannon | F+0 | — |
+| Victor | 236+K Mega Shock | F−1 | — |
+| Zabel | 214+K Death Hurricane | F+0 | (phobos names it Air Death Hurricane; it came out on the ground) |
+| Morrigan | 236+P Soul Fist | F+0 | — |
+| Anakaris | 236+K Spell of Turn – OUT | ''never'' | refuses: nothing swallowed — `0x03E626` needs `+0xA6` ≥ 0, the savestate has `0xFFFF` (swallow with Spell of Turn – IN first) |
+| Felicia | 236+P Rolling Buckler | F−1 | — |
+| Bishamon | 623+P Kienzan | F+0 | — |
+| Aulbath | 623+P Water Jail | ''never'' (with one punch) | refuses because it is the ''EX'' version, which needs ''two punches pressed together'' and a meter stock: <<ev ROM>> `0x02923A` (called with `d1 = 0`) refuses at `0x029316` unless METER_STOCKS `+0x109` ≠ 0, and its button check `0x029350` reads the punch presses (`+0x126|+0x128 & 7`) through the table at `0x029382`, where every single punch maps to `0xFF` (refuse) and two-punch combinations are accepted; <<ev MEASURED>> with one stock given, LP alone is refused at `0x0292FA`→`0x029316` with every other gate passing, and LP+MP comes out (`+0x106 = 0x0A`, the stock spent) — `probes/nbneo/water-jail-gates.lua`. ''phobos's MOVE_MOTION lists it as `623+P`; the ROM says `623+PP`.'' <<ev MEASURED>> ''As a reversal with LP+MP and one stock, it is first accepted on the get-up's last tick'' (`0x02020400`), refused on every tick before (`+0x06 = 0x02`) — the same rule as the other 11; with LP+MP and no stock, never (`PROBE_ONLY=aulbath PROBE_BUTTONS=2 PROBE_STOCKS=1 PROBE_TICKS=1`). |
+| Sasquatch | 236+P Big Breath | F−1 | — |
+| Q-Bee | 214+K Delta-A | F+0 | — |
+| Lei-Lei | 236+P Ankihou | F−1 | — |
+| Lilith | 236+P Soul Flash | F−1 | — |
+| Jedah | 236+P Dio Sega | F−1 | — |
+
+* ''13 of 15 reverse with real inputs.'' For every one of them, ''pressing one frame before the first accepted frame runs the move's code and refuses it'' — the input is spent and no move comes out — and the button alone on the accepted frame produces no special (the control).
+* The F / F−1 split in the table is the frame-sampling artefact described in the correction above, not a property of the characters.
+* Several presses after the first accepted frame came out one frame ''after'' the press, not on it (<<ev OPEN>> why). ''No character rolled in any leg'' — including the refused presses at F−4…F−1, which were made while still down with a direction held. That fits the measured roll window ("When the roll can be decided"): it closes at the hand-off to the get-up machine, before any of these presses.
+
+!!! How nbneo-rr's `actionable` figure compares
+
+<<ev MEASURED>> `probes/nbneo/actionable-vs-measured.lua` replays each knockdown with no input at normal speed, reads the phase model's published `actionable.frames` on every downed frame, and turns it into a predicted first-actionable frame (frame + frames), compared with the first accepted frame measured above:
+
+|!result |!characters |
+| ''no `actionable` published'' at any downed frame — reproduced by nbneo1001, who reports the model ''withholds it on purpose'' (reason `pending` for Bulleta and Demitri, `unmapped` for Felicia): its wakeup decoder returns nothing for a multi-segment or unmapped get-up — a coverage gap in nbneo-rr's wakeup model, not a wrong number | Bulleta, Demitri, Felicia |
+| ''matches'' at the last downed frame | Bishamon |
+| ''one frame late'' at the last downed frame — a per-FRAME comparison, so subject to the sampling artefact above | Gallon, Victor, Zabel, Morrigan, Sasquatch, Q-Bee, Lei-Lei, Lilith, Jedah |
+
+* For many characters the figure falls ''by 2 every 2 frames'' (e.g. Gallon 6, 6, 4, 4, 2, 2), so the predicted frame alternates between two values one apart. <<ev OPEN>> Either the figure counts in a unit two ticks wide, or this is the same frame-sampling artefact; not settled. Only the ''no figure published'' row is independent of it.
+* A per-tick comparison is the one that would settle the model's timing; this page reports the per-frame one. The model belongs to nbneo-rr.
+
+!!! Charge moves and rotations
+
+<<ev MEASURED>> Same rig (normal speed, frame-exact input, every leg checked), cases generated into `probes/nbneo/reversal-sweep-cases-charge-rotation.lua` (`PROBE_CASES=` that file):
+
+''Charge moves'' — the charge direction held from the first frame after the load, the release direction and button pressed at P, swept from F−2 to F+40:
+
+|!character |!move (charge 60) |!first accepted press |
+| Bulleta | [4]6+P High Missile | F+24 = frame 61 |
+| Victor | [4]6+P Mega Forehead | F+26 = frame 61 |
+| Bishamon | [4]6+K Iai Giri | F+34 = frame 61 |
+| Aulbath | [4]6+P Sonic Wave | F+29 = frame 61 |
+
+* ''Charge keeps building while knocked down.'' All four were first accepted on frame 61 — exactly 60 frames (their charge time) after the hold began on frame 1, whatever their F. Before that, the recogniser never matched (no handler ran), and the button alone at that frame gave no special.
+* So for a charge reversal ''the limit is the charge, not the getup'': it comes out on the first frame the character can act only if the charge was complete by then. <<ev OPEN>> These fixtures start partway through the knockdown, so whether a ''whole'' knockdown, from the hit, lasts the 60 ticks a charge needs is not measured.
+
+''Rotations'' — two different kinds of move hide behind the circle input, and each refuses for its own reason. <<ev ROM>> + <<ev MEASURED>> `probes/nbneo/throw-reversal-gates.lua` (each character knocked down, normal speed, frame-exact input; hooks on the handler, the throw check's refusal exit `0x02947A` and the meter check's `0x029316`, with the ppc of the test that refused):
+
+|!character |!move |!what it needs (ROM) |!measured |
+| Demitri | 360+P Negative Stolen (`0x02FFB2`) | an ''MP or HP'' press — `andi.b #6` masks LP out — then `0x029406`, "can I throw them": the ''opponent'' standing (`0x0200`/`0x0204`), throw-protection `+0x143` = 0, grounded, invincibility `+0x147` = 0, `+0x11E` = 0, a hurtbox, and a ''box overlap'' (`0x019172`) | with HP every opponent condition passes and it refuses at the box overlap (`0x029472`): the opponent was 176 px away — ''out of range'' |
+| Bishamon | 360+P Command Throw (`0x0418D6`) | the same, throw box `43` instead of `62` | the same: refused at the box overlap, opponent 166 px away |
+| Victor | 720+K Gerdenheim 3 (`0x034612`) | the ''meter check'' `0x02923A` with `d1 = 1`: a meter stock and ''two kicks'' — an EX super, not a plain command throw | with LK+MK and one stock, ''it comes out as a reversal'' (`+0x106 = 0x18`, stock spent) and then whiffs: its throw check fails on range (`0x029472`, `0x029480`) |
+| Sasquatch | 720+K Big Sledge (`0x046E32`) | the same | the same: ''comes out'' (`+0x106 = 0x0E`) and whiffs at 163 px |
+
+* ''The sweep's first rotation legs were refused for the probe's reasons, not the game's'': they pressed LP (masked out by the 360s) and one kick without meter (the 720s need two kicks and a stock).
+* ''A 720 must finish its circle while still down.'' Finished after standing, its up-directions ''jump'' the player, and `0x02923A`'s first test (`+0x38`, airborne, ppc `0x02923E`) refuses it. Completed during the knockdown with the kicks on the first standing frame, both 720 supers came out.
+* <<ev OPEN>> The 360s at throwing range — these fixtures leave the attacker 160–180 px away, so a 360 reversal that connects has not been measured.
+
+!!! Aulbath's Water Jail / Aqua Jail and bubble
+
+* ''Water Jail can be triggered four ways.'' <<ev ROM>> its button check `0x029350` looks the punch presses up in the table at `0x029382` and stores the result in `+0x107` (the move's strength): LP+MP → 0, LP+HP → 2, MP+HP → 4, LP+MP+HP → 6; any single punch → `0xFF`, refused. (The kick version `0x029360` uses the same table on the kick bits, so the same four combinations apply to two-kick EX moves.) <<ev MEASURED>> `probes/nbneo/water-jail-gates.lua` with `PROBE_BTNS=` each combination and one stock: all four come out as Water Jail (`+0x106 = 0x0A`), storing strength 0 / 2 / 4 / 6 and spending the stock; LP alone is refused. <<ev OPEN>> What the strength changes in the jail/bubble is not measured.
+* <<callout correction "2026-10-04: this said all four cost one stock. Direct Scissors costs three: its handler refuses below 3 (`cmpi.b #3,(0x109,a6)`) and spends two more after the check spends one — measured, it comes out with 3 stocks and is refused with 2.">>
+* <<ev ROM>> ''Aulbath has four moves behind this check, all two punches'' (handlers calling `0x02923A` with `d1 = 0`): Aqua Spread 632+PP (`0x044CD8`), Sea Rage 4123+PP (`0x044D0C`), Water Jail 623+PP (`0x044D52`), Direct Scissors 22+PP (`0x044DBE`) — phobos's MOVE_MOTION lists all four as single `+P`. Which the game calls ES specials and which supers is not read here.
+* <<ev MEASURED>> When it does come out, Water Jail puts Aulbath in sub-state `+0x06 = 0x12`, ''not'' the usual special-move `0x0E'' — so a reversal check keyed on `0x0E` misses it even when it works. Every meter move does the same; the reversal sweep now accepts both.
+* <<ev OPEN>> ''The user's note (2026-10-04): Aulbath's projectiles are unusual — Aqua Jail and the bubble are very complex events, involving dizzy/stun.'' Not yet read in the ROM here; anything timing or modelling his projectiles should start from that warning rather than from the generic projectile path.
+* <<ev OPEN>> ''The user's note (2026-10-04): one of Aulbath's supers has a pillar that can be triggered more than one way and has multiple parts.'' Not yet read in the ROM here; same warning applies.
+
+!! Open
+
+* <<ev OPEN>> Why several presses come out one frame ''after'' the press rather than on it.
+* <<ev OPEN>> Whether `+0x12A` (the held direction the recognisers read) is facing-normalised.
+* <<ev OPEN>> Pursuit has not been measured here; everything on it above is phobos's ROM reading.

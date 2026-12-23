@@ -1,0 +1,145 @@
+title: The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated
+tags: VSAV2 VSAV CPS2 finding MEASURED ROM roster animation
+type: text/vnd.tiddlywiki
+created: 20260920010000000
+modified: 20260920010000000
+
+<<callout correction "2026-10-05: THE WALK STILL MISSED LOOP POINTERS. anim-relocs.py guessed a row's record stride by how soon it reached an end/loop record, and a wrong stride (0x10 over a run of 8-byte records) relocated the wrong long and left the real loop pointer as a vsav2 address. 33 such pointers across the three ports, one of them (Huitzil 0x2512E4) a reproducible match crash. Fixed by accepting a loop only when its target is a record of the same row; see section 8 of [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+''Huitzil's attacks now run and draw in a vsavj match.'' All `[MEASURED
+2026-09-20]` on `vsavjx` built by `hacks/vsavjx/tools/build-port.py`.
+
+!! 1. The freeze, located in three measurements
+
+The previous tiddler left the 5LP "starting and never advancing" and blamed
+a per-frame dispatcher. The chain that actually found it:
+
+# ''Who decrements the animation timer.'' A debugger watchpoint on
+  `P1+0x20` (`nb.dbg.wp_add(..., 'write', true)` + `wp_last()` per frame):
+  on stock Oboro the loader `0x027EEC` writes the record's timer and
+  `0x027F70` (`subq.b #1,(0x20,a6)`) decrements it every frame. For Huitzil
+  `0x027EEC` wrote once and `0x027F70` never ran — although his code calls
+  `0x027F70` at 137 rewritten sites.
+# ''Whether his Attacks row is re-entered.'' Counting breakpoints on the
+  path `0x0222AC` object main → `0x02239E` state 2 → `0x02244C` Status 1
+  switch → `0x022552` Normal → `0x0225C4` Status 2 switch → `0x022FC0`
+  (Status 2 `0x0A`, the attack: `move.b #1,(0x105,a6)`, then
+  `movea.l #0xBD17A,a0 ; movea.l (a0,d0.w),a0 ; jmp (a0)` = table 6 by
+  CHAR_ID). Stock: 2 object-main entries per frame throughout, table 6 once
+  per frame during the attack. Huitzil: table 6 entered ONCE, then from the
+  next frame ''zero entries anywhere on the path — not even P2's''. The
+  round clock (`0xFF8109`) sat at `0x62`. The whole 68000 was gone.
+# ''Where it was.'' `nb.dbg.regs(FRAME_PLAYER)` at frame end, four frames
+  running: PC in `0x01B4B0..0x01B4EC`, the `dbra d5` sprite-piece loop of
+  the header-`0x0002` block walker (`0x01B4A4`), `d5 = 0xFE39 / 0xFACE /
+  0x944D` — a "piece count" of ~65,000 falling ~1,000 a frame, `a0 =
+  0x2584DA`, `a1 = 0x29FB5A`, `a2` writing the sprite list past the end of
+  work RAM.
+
+`0x2584DA` and `0x29FB5A` are vsav2 addresses: the sprite block and the
+arrangement table of his 5LP's first frame, reached through longwords
+''inside'' the animation data. The row patch moved the rows to
+`+0xA00000`; nothing had moved the pointers the rows lead to, so in vsavjx
+they resolved into vsavj's own image and the walker read a piece count out
+of Bishamon's data.
+
+!! 2. The relocation set, from the format
+
+phobos's animation-pipeline-decoded doc has the chain (frame record
+`+0x04` → sprite block → `+0x06` arrangement table). The two draw
+dispatchers were read to close it for every block type — player objects
+`0x01AF9E` (table `0x01AFBA`) and effect objects `0x01B7E8` (table
+`0x01B802`), every handler prologue disassembled; the two agree:
+
+|!block header |!pointer |h
+|`0000` |`+6` long |
+|`0002` |`+6` long (the arrangement table) |
+|`0004` |none (`+6`/`+A` are data) |
+|`0006` |`+8` long |
+|`0008` |`+6` long |
+|`000A` |draws nothing (`rts`) |
+
+plus, per 24-byte record: `+0x04` (block) and, when `+0x01` bit 7 is set,
+`+0x18` (the loop target; the stepper `0x027F8E` does `movea.l (0x18,a0)`).
+Bit 6 ends the animation; anything else steps `+0x18`.
+
+`hacks/vsavjx/tools/anim-relocs.py` walks his five rows (main
+`0x245872` 58 entries, attacks `0x24A3CE` 85, hurt `0x247EDC` 139, throw
+`0x247E66` 59 — its table ends where hurt's begins — projectile `0x24FED6`
+42), 1,715 records, 814 blocks, and writes
+`hacks/vsavjx/data/huitzil-data-relocs.json`: ''2,617 longwords'' (1,712
+`rec+4`, 813 `block02+6`, 92 loop targets), targets `0x2458FE..0x3449F4`,
+every one `+0xA00000`. Seven table entries are placeholders (an odd or
+zero offset, or a record whose `+4` is not a ROM address) and are
+abandoned, listed by the probe. Table entry sizing: the first entry's
+offset bounds the table, a later even entry pointing earlier shrinks it,
+and the next row's start caps it.
+
+The builder applies them to the mirror image above `0x100000` (not
+encrypted) and reads one back out of the zipped part to prove `mbdcps2 -e`
+carried the data parts from `-b`, not from `-z`.
+
+!! 3. And the tile bank, which the builder had been skipping
+
+With the walker fixed the match ran and his attacks came out of the
+mirror — drawn from ''vsavj's'' tiles: every sprite entry had Y bit 12
+clear because `P1+0x18` was `0x0000`. The rows patch carried a bank row
+`0x028304` with a wrong `old` (`0x4FDE`, the on-disk ENCRYPTED bytes) and
+the builder skipped it. The word is phobos's `SetPlayerGraphicsBank`
+(`0x0282B8`, table `0x0282D4`): vsavj slot `0x18` = `0x0000` (Oboro on
+Bishamon's page — phobos's `gfx-banks.lua` says `0x30000` for Oboro, the
+ROM word says `0x0000`), vsav2 `0x10` = `0x6000` (page `0x30000`). The
+mirror bank is `0x7000` = page 3 + the 19th bit.
+
+It is read PC-relative (`move.w (pc,d0.w,0x12),(0x18,a6)`), i.e. through
+the ''decrypted'' view — CPS2 encryption is opcode-space — so the builder
+patches the decrypted vsavj image and re-encrypts with `vsavj.key`
+(`mbdcps2 -e` wants the FULL set; vsavj is a clone, so the parent's files
+are merged into a temporary zip), then asserts the two encrypted parts
+differ from the originals at exactly that one word: the encryption is a
+per-address bijection and an unchanged image round-trips byte-identical.
+
+Screenshots (`nb.act.fire('shell.screenshot')`, the `shell.screenshot`
+action, `--state-dir` for the folder): with `+0x18 = 0x7000` LP, MP, HP,
+LK, HK are Huitzil — arm cannon, saw-blade, the sweep — in Bishamon's
+palette. Crouch/jump are the Bishamon stand-in rows, now mis-banked, which
+is expected until his main row goes in.
+
+!! 4. The main row and the palette, same day
+
+* ''Main row through the CSS'' (`probes/nbneo/huitzil-select-slot.lua`,
+  `--dummy-pose` now opt-in in the builder): init at f419 reads bank
+  `0x7000` from ROM and anim `C458FE` (his idle), the intro plays
+  (`C475F2 → C476E2`) and settles to idle. The VS-screen stall was this
+  same walker.
+* ''Palette.'' Not any of the 27 family tables. Found by `nb.dbg.on_watch`
+  (read) over Oboro's PalMod block with live `regs()` in the callback: the
+  read is at `0x3916A0 = 0x380000 + 0x115AA + 0xF6` (this region's shift is
+  `0xF6`, not the debugger panel's `0xF4`), copied 32 bytes at a time by
+  the shared copier `0x01C3A4` (`movem.l` × 2 per `dbra`) from the pre-fight
+  character object (type 7, handler `0x05F85A`, `+0x0A` = CHAR_ID, `+0x0F`
+  = palette slot `0x15` → `0x90C2A0`). The source is
+  ''the per-character palette table `0x38C198`'': 32 longwords by CHAR_ID,
+  `+ colour × 0x80` (four palettes per colour, PalMod's grid), entry `0x18`
+  = `0x3916A0` = Oboro. Eleven readers, `0x01BEC0` being round start
+  (`+0x3A4` source, `+0x3A8` destination, 4 palettes). vsav2's table is
+  `0x396B94`, Huitzil `0x10` = `0x39BC9C`. One data-bus row:
+  `0x38C1F8: 003916A0 → 00D9BC9C` (in the rows patch). Screenshots: gold.
+* ''Soak'': 771 frames of random motions and buttons from both sides on
+  the CSS-made fixture — no stall, clock ticking, both bars dented, his
+  hurt row ran (`C482DA`, `Status1 = 02`), eleven animation pages seen.
+
+!! 5. Open, in order
+
+* The name plate says "Bishamon" (player-name table `0x0111F8` row
+  `0x18`); the portrait and the win-quote art are vsavj's.
+* Specials and their projectiles: the soak's motions were not verified as
+  specials coming out; the effect-object draw path (`0x01B7E8`, header
+  `000A` on the player path) is relocated but unmeasured.
+* Status-effect palettes (PalMod's 16 per character) live in another
+  table, unpatched — hit flashes/dark force may show Bishamon's.
+* `+0x1BC` round-counter engine patch (his vsav2-only field); the CSS
+  cursor itself (the poke is still how he is selected).
+* vsav1 carries a ''Phobos (Unplayable)'' palette block of its own at
+  vm3.10b `0x0F8AA` (five per button) where roster slot `0x0B` would sit —
+  cut content, a candidate for a vsav1-native palette later.

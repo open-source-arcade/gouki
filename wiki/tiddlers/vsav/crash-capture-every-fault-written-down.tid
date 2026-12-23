@@ -1,0 +1,235 @@
+title: Crash Capture — Every Fault, Written Down
+tags: VSAV CPS2 tooling finding MEASURED OBSERVED OPEN debug vsavjx
+type: text/vnd.tiddlywiki
+created: 20261005120000000
+modified: 20261005230000000
+
+!! In one minute
+
+* ''A crash is now a directory, not a reboot.'' `probes/nbneo/crash-capture.lua` runs a game in nbneo with an `on_exec` hook on every fault stub. When one fires, before a single instruction of the stub has run, it writes everything the machine knew to a capture directory: the fault, the exception frame, every register, both stacks, work RAM, the code bytes as fetched, the input history, the game-speed byte, the last picture, and a savestate from up to three blob intervals earlier.
+* ''Every capture replays itself.'' After writing, the probe reloads that savestate, re-drives the recorded inputs, and checks that the same fault recurs with the same registers and the same 64 KB of work RAM. A capture that does not reproduce says so and the probe exits 1.
+* ''`tools/crash_report.py` names every address.'' The PC and each return address on the faulting stack are classed as stock vsavj, hack-patched, a port thunk, donor code, donor code no port claims, or unknown. Names come from the labels, the vsavjx port configs and their thunk tables, and the fact DB. The disassembly is of the capture's own bytes, so on vsavjx it shows what the CPU actually ran.
+* ''It found real vsavjx crashes on its first outing.'' Random input from Huitzil's round-start fixture crashed the set in four of four 20,000-frame runs. Three of the four are one deterministic failure. It is traced below to ''a single loop pointer in Huitzil's animation data that `huitzil-data-relocs.json` does not relocate'' (vsav2 `0x2512E4`): 13 frames after that loop is taken, the game is executing garbage.
+
+<<callout correction "2026-10-05, later the same day: FIXED. The missing loop pointer was not a one-off. hacks/vsavjx/tools/anim-relocs.py guessed the record stride of 0x2512BC's animation as 0x10 instead of 8, so it relocated rec+0x10 and skipped the loop pointer at rec+8. A loop now counts toward a stride only if its target is a frame record in the same animation row. That added 33 relocations: Huitzil 8, Donovan 15, Pyron 10 (31 loop pointers and 2 rec+4). On the rebuilt set, seeds 11, 13 and 14 run 13,000 frames without a fault. Seed 12 is a different bug and still crashes. Details: section 8 of the stock-play tiddler below.">>
+* ''Kept captures go in the fact DB.'' Copy a capture's `capture.json` under `games/vsav/crashes/<name>/` and commit it; the `crash`, `crash_register` and `crash_stack` tables then hold it next to the ROM bytes, the labels and the port tables.
+* ''The one kept capture, `games/vsav/crashes/vsavjx-linef-fuzz11/`, shows the crash from before the fix.'' It was taken on the vsavjx build whose zip sha256 starts `84094d02…`, which predates the relocation fix. Replaying it needs that zip: on a build from the current configs, seed 11 does not crash. The capture is kept as the worked example of a real fault. Whether it stays committed is the user's call.
+
+The screen this builds on is [[VSAV Crash-Dump Screen — Re-enabled, and What It Shows]]. The probe does not need that screen: it reads the same numbers off the machine and works with the shipped reboot in place. It records whether the screen patch was applied.
+
+!! Running it
+
+```
+cd ~/dev/anita/nbneo-rr
+PROBE_INJECT=illegal env -u DISPLAY SDL_VIDEODRIVER=offscreen timeout 600 ./build/nbneo-gui --set vsavj \
+  --rom-dir ~/ROMs --config <scratch>/nbneo.conf --script ~/dev/gouki/probes/nbneo/crash-capture.lua 2>&1 | grep '^crash|'
+python3 ~/dev/gouki/tools/crash_report.py ~/dev/gouki/.cache/crashes/<name>
+```
+
+The probe's header lists every variable. The ones that matter:
+
+|variable |what |h
+|`PROBE_FIXTURE` |the `.nbs` to start from, or `boot` |
+|`PROBE_FRAMES` |how long to look for a crash (default 600) |
+|`PROBE_INPUT` |`none`, `random:<seed>[:<hold>]` (a fuzzer: a direction and each button at p = 0.2, re-rolled every `<hold>` frames), or a Lua file returning `function(frame) -> {keys}` |
+|`PROBE_INJECT` |`illegal`, `zerodiv` or `linea`, at `PROBE_INJECT_AT`. The target bytes are checked first, and the probe refuses to inject into a ROM whose bytes differ |
+|`PROBE_PATCH=1` |apply the `0x166` dump-screen patch |
+|`PROBE_BLOB_EVERY` |frames between savestates in the 3-slot ring (default 60) |
+|`PROBE_REPLAY_SABOTAGE=1` |replay WITHOUT the recorded inputs and injections. The check must then fail, and it does |
+
+Always pass `--config`: `nbneo-gui` writes its config back on exit (`probes/nbneo/README.md`). The capture goes to the git-ignored `.cache` directory, under `crashes/<set>-<fault>-<utc stamp>` unless `PROBE_NAME` is set. `PROBE_REPLAY_FROM=<capture dir>` replays a capture in a fresh process.
+
+!! What a capture holds
+
+<<ev MEASURED>> Every field below is read off the live machine. The register file is read in the `on_exec` callback on the stub, before the stub runs, so d0–a7 and USP are the faulting values. PC is the stub, and SR is the exception-entry SR; the faulting SR and PC are the stacked ones.
+
+|file / field |what |h
+|`capture.json` `fault` |name, number (the word the stub stores at `0xFF0000`), stub address, exception group, and whether the stacked PC is the faulting instruction or the next one (68000 PRM) |
+|`exception_frame` |SR and PC from the stack; for a group-0 fault also the status word, access address and IR, otherwise those are absent, with the reason |
+|`registers` |d0–d7, a0–a7, usp, ssp, pc, ppc, sr, and nbneo's `at` (`exec_hook` = exact) |
+|`stacks` |a window of each stack. `fault_stack` says which stack the faulting code was on: the USP when the stacked SR has S = 0 |
+|`return_candidates` |every even longword on the faulting stack that lands in program bytes |
+|`code_windows` |program bytes ''as fetched'': `prog_opcode` below the decrypted bound and `prog_data` above it, plus `*_mirror` for the donor image on vsavjx. 112 bytes around the stacked PC and 16 around each candidate, so the report can disassemble offline |
+|`ram_windows` |work RAM around a6 and around each of a0–a5 that points into it |
+|`saved_block` |`0xFF0000..0xFF005B` read at `0x164`, after the game's own join has saved this fault. It is absent, with the reason, if the join never ran |
+|`speed` |`0xFF8116` at the start and at the trigger: every timing number depends on it |
+|`main_loop_last_frame` |the last frame the main-loop head `0x8E0C` ran in |
+|`input_history` |the keys the probe held on every frame from the savestate to the trigger, and any injection |
+|`pc_ring` |nbneo's PC ring, or `present: false` and the reason. The ring is never stood in for by an empty list |
+|`dump_patch`, `machine` |the word at `0x166`; nbneo's git commit, dirty-file count, binary, `nb.version`; the ROM's provenance and seal; the sha256 of the set's zip |
+|`replay` |reproduced or not, and the differences |
+|`pre-crash.blob` (+ `.nbs` when the ROM is pristine) |the oldest ring slot. A raw blob carries no set name, so the set and size are in the JSON and the replay refuses a mismatch |
+|`replay.tsv` |the frames the replay re-drives |
+|`work.bin` |all 64 KB of work RAM at the trigger |
+|`screen-at-fault.png` / `screen-after.png` |the last completed frame before the trigger, and the picture a few frames later (the reboot, or the dump screen) |
+
+<<ev MEASURED>> Two more triggers have no exception frame: ''hang'' (the main-loop head has not run for `PROBE_HANG` frames, default 300) and ''reset'' (`0x926` ran with no fault before it, fixture runs only).
+
+!! The report
+
+<<ev MEASURED>> From the vsavj injected zero-divide, patched (abridged):
+
+```
+FAULT  ZERODIV (number 3, stub 0x0000EC)
+  PC     0x00BA6A  stock           vsavj program
+         the stacked PC is the instruction AFTER the faulting one
+  SR     0x0004 user int0 --Z--  (stacked: the SR when it faulted)
+  ...
+  => 0x00BA6A  926e b7c4            subw %fp@(-18492),%d1
+  the faulting instruction is the one before the PC: 0x00BA68 divsw %d3,%d2
+REGISTERS (exec_hook)
+  ...
+  the game's own save (0xFF0018..0xFF0057) vs these registers: agrees, register for register
+CALL CHAIN (return addresses on the faulting stack that a call instruction ends at; innermost first)
+  ...
+  sp+12  0x008E26  stock           vsavj program
+         called by bsr.w at 0x008E22 -> 0x008F3C  stock           vsavj program
+REPLAY from frame 0: REPRODUCED
+AFTERWARDS: 0x608 reboot ran 0, dump screen 0x168 ran 1, further stub hits 0
+```
+
+<<ev MEASURED>> ''The register file is checked against the game's own save.'' The join at `0x150` stores d0–a6 at `0xFF0018` and SP at `0xFF0054`; the report compares them with what the probe read at the stub. It agrees register for register in every capture taken today.
+
+<<ev ROM>> Port facts come from the fact DB's `port_*` tables, including the new `port_site` (every vsavj site a hack config overwrites), never from the hack's files directly. Without the DB a vsavjx address is reported `stock?` or `donor-image`, with the reason, never plain `stock`. A return address counts only if a call instruction ends exactly at it in the captured bytes (`jsr` in all seven addressing modes, `bsr.b`, `bsr.w`). Other code-looking longwords are listed as rejected, not dropped. The call's target is computed where the mode allows. The classes are assigned from these sources (`cps2/crash.py`):
+
+|class |meaning |source |h
+|stock |vsavj's program region, no hack fact on it |ROM |
+|hack-patched |a vsavj site the hack rewrote: any `vj_at`/`vj_old` record in `hacks/vsavjx/ports/_engine-vsavj.json` or a port config, `target_patches`, `engine_arms`, the recogniser stubs |ANNOTATION |
+|thunk |the entry of a vsavj routine that donor code is redirected to: thunk-patch `new`, thunk-map `vsavj`, `hand_methods`/`hand_manual` |ROM |
+|donor |the donor image at `0xA00000` + donor address, inside a port's block |ANNOTATION |
+|donor-unported |the donor image, in no port's block |ANNOTATION |
+|unknown |anything else: work RAM, I/O, unmapped |MEASURED |
+
+!! Live results, 2026-10-05
+
+nbneo `9c53b98`–`bd038e1`, vsavj from `vsavj_p1_morrigan.nbs`, vsavjx from `vsavjx_huitzil_roundstart.nbs` (the zip on this machine, sha256 `84094d02…`; speed byte 6 throughout).
+
+|run |trigger |stacked PC |replay |h
+|vsavj `illegal` at frame 30 |illegal (2), stub `0xDE` |`0x017C52` stock |reproduced from frame 0 |
+|vsavj `zerodiv` at 100, patched |zero divide (3), stub `0xEC` |`0x00BA6A` (`divs.w` at `0x00BA68`) |reproduced; the dump screen shows PC `0000BA6A` |
+|vsavj `linea` at 150, `random:7` |line-A (8), stub `0x132` |`0x001036` |reproduced from frame 0 through 150 frames of random input |
+|vsavj `illegal` at 130, `random:3`, ''sabotaged'' |illegal (2) |`0x017C52` |''MISMATCH: no trigger by frame 160'', nbneo exit 1, which is the check failing as designed |
+|vsavjx `illegal` at 90 |illegal (2) |`0x017C52` stock |reproduced |
+|vsavjx `random:11`, ''no injection'' |''line-F (9), stub `0x140`'' at frame 8527 |`0xA1E86D` donor-unported, ''odd'' |reproduced from frame 8400 |
+|vsavjx `random:13` |line-F at frame 7980 |`0xA1E86D` |reproduced from 7860 |
+|vsavjx `random:14` |line-F at frame 11829 |`0xA1E86D` |reproduced from 11700 |
+|vsavjx `random:12` |''illegal (2)'' at frame 1362 |`0x01D365` stock, ''odd'' |reproduced from 1200 |
+|vsavjx `random:1`, 3000 frames |none |— |— |
+
+<<ev MEASURED>> Seeds 11, 13 and 14 reach the line-F stub with ''identical registers'': d0 `0x00004E75`, a0 `0x00000002`, a6 `0x00000140`, USP `0x00000001`, stacked SR `0x0000`. Three random input streams that agree on nothing else end in one state, so this is one failure. Both pictures show Huitzil against Bulleta, the second arcade opponent. The main loop last ran 49 frames before the fault.
+
+!! The first real vsavjx crash, traced
+
+The capture has no PC ring (nbneo does not have one yet), so the path was recovered with `probes/nbneo/crash-trail.lua`. It reloads the capture's savestate, re-drives its inputs, and then puts an `on_exec` hook on every even address in chosen ranges for the last frames: stock `0x400..0xC0000`, the mirror's first `0x40000`, and every port block. Each step is <<ev MEASURED>> from that probe on `vsavjx-linef-fuzz11` (registers as the hook read them, before the instruction ran); the code is <<ev ROM>> vsavj's code view.
+
+# ''Frame 8479: a draw list is walked one entry too far, twice.'' <<ev ROM>> `0x01ACF2` loads a list pointer (`a5@(0x79A6)`), and `0x01AD06` is the walk: `movea.w (a3)+,a4` / `bsr 0x1ADD4` (draw one object) / `dbf d6`. Live: list `0xFF331A`, d6 = 1, so two entries. The first is object `0xFFFFBA00`. ''Its draw returns with d6 = `0xFFFF`'', so the `dbf` does not end the walk. It draws `0xFFFFB800` and then reads the word after the list, `0x0000`, at `0xFF331E`: ''a4 = 0''.
+# ''Object 0 is drawn.'' `0x1ADD4` dispatches on `a4@(60)`, a byte of the vector table, to the handler that does `lea (a4),a6` / `bsr 0x1AF9E`. The player-object draw then follows the vector table as if it were an object: `a0 = *(0x1C)` = `0x108`, `a0 = *(0x10C)` = `0x20380D09`, `d0 = (a0)+` = `0xD400`. At `0x01AFB0`, which is ''hack-patched'' (`_engine-vsavj.json` `draw[0]` replaces `303B00084EFB0004` with a jump to the donor draw), the next PC is `0xA199CE`: vsav2's player-object draw `0x0199CC` (`v2_entry`), run from the mirror.
+# ''Frames 8479–8526.'' That donor draw loops at `0xA19B52..0xA19B7E`, walking a0 two bytes at a time from the odd `0x20380D0D`, with a4 = a6 = 0. The main loop does not run for 49 frames.
+# ''Frame 8527.'' The loop returns to `0x01ADF6`, which reads the object's child pointer `a4@(46)`, the word at ROM `0x2E` (the low half of the line-F vector, `0x0140`), and draws "object `0x140`" (a6 = `0x00000140`, d0 = `0xFDFC`, the data view's first word). After `0x01AFB0` the CPU runs garbage and faults on a line-F word at `0xA1E86D`, odd.
+
+!!! Why the walk overran: vsav2 code running inside a vsavj draw
+
+<<ev MEASURED>> Trail of frame 8479 up to the walk's `dbf` with a4 = `0xFFFFBA00` (`PROBE_TRAIL_UNTIL_PC=1AD0C`, `PROBE_TRAIL_UNTIL_REG=a4=FFFFBA00`):
+
+* During object `0xFFBA00`'s draw, the CPU runs ''`0xA1F02E..0xA1F042`, vsav2 `0x01F02E`'', from the mirror. <<ev ANNOTATION>> That address is in ''no port's block'' (`port_block`). It is a `dbf d6` loop of five instructions per pass, run until d6 = `0xFFFF`. That is the clobbered d6: the vsavj walk at `0x1AD06` keeps its count in d6 across the `bsr`, and this donor routine does not preserve it.
+* The same donor routine then calls ''vsav2 addresses that are not thunked'', so they execute as whatever vsavj has there: `0x015702` (in vsav2 the object allocator for the `0x3800` effects pool, `_engine-vsavj.json` `allocators`, whose vsavj twin is `0x016FBA`; this call site is in no thunk table, so it runs vsavj's bytes at `0x015702`), `0x003298`, `0x0031E6`, `0x0051A0`, `0x004D60`.
+
+!!! The root: one animation loop pointer the relocation table missed
+
+<<ev MEASURED>> ''Why that draw goes to vsav2 code.'' A trail stopped at the first `0xA1F02E` with a4 = `0xFFFFBA00` shows the draw at `0x01AF9E` reading the object's frame pointer `a6@(0x1C)` = ''`0x002512D4`''. That is a vsav2 address with no `+0xA00000`, so it reads vsavj's bytes: `*(0x2512D4+4)` = `0x8ECC0200`, and the format word is `0x0D67`. The draw hook at `0x01AFB0` hands the object to the donor draw (`0xA199CE`), which dispatches to `0xA1EFF6` and into the palette-copy loop at `0xA1F02E` (a0 = `0x0090CC00`, palette RAM; d6 = `0x1F`).
+
+<<ev MEASURED>> ''Who wrote it.'' `crash-trail.lua` with `PROBE_WATCH=FFBA1C-FFBA1F` over the replay window reports every write to that pointer. All come from the stock animation stepper at `0x015092`/`0x015096`. They advance through the relocated mirror copy: `0xC51170`, `0xC51178`, … `0xC512D4`, `0xC512DC`. Then at frame 8466 the pointer goes ''`0xC512DC` → `0x002512C4`'': the animation looped back to an unrelocated address. It then steps `0x2512CC`, and at frame 8479 `0x2512D4`, the draw that crashes.
+
+<<ev ROM>> ''vsav2 data at `0x2512DC`'' (the record the loop is taken from): `0280 0000 0026 3E8C 0025 12C4 0500 0000`. Its `+4`, the sprite pointer `0x00263E8C`, is relocated: `huitzil-data-relocs.json` has `at 2512E0` (`rec+4`). Its `+8`, the ''loop pointer `0x002512C4` at `0x2512E4`, has no entry''. The table's own `rec+0x8 loop` kind covers the same kind of pointer elsewhere (`at 2511F8`, `251254`, `251288`), and the next record's loop is relocated as `rec+0x10 loop` (`at 2512EC`). <<ev ROM>> `0x002512C4` occurs once in all of vsav2's data, at `0x2512E4`. The whole failure follows from that one missing relocation:
+
+<<callout open "Fix to verify, not applied here (hacks/vsavjx is the hack's to change): relocate vsav2 0x2512E4 (0x002512C4 -> 0x00C512C4), and find why the relocation walker did not classify the control-0x0280 record's +8 as a loop pointer. The same miss can exist in other animations. Then rerun crash-capture.lua with PROBE_INPUT=random:11, 13 and 14: each crashed at frames 8527, 7980 and 11829 on this build.">>
+
+<<callout correction "2026-10-05: DONE, and the cause was wider than one pointer. 0x2512E4 is now relocated (0x002512C4 -> 0x00C512C4, kind rec+0x8 loop). The walker did classify 0x2512DC's flag correctly. Its stride guess was wrong: at stride 0x10, the entry 0x2512BC reaches the looping record 0x2512DC (its +0x10 and +0x20 also hold valid blocks), and the end/loop bonus made 0x10 beat the true 8. The same miss existed in 32 more places across the three ports. The rerun was measured with probes/nbneo/crash-capture.lua and PROBE_INPUT=random:11, 13 and 14 on the rebuilt set: each ran 13,000 frames with NOCRASH. The fact database's known answers (cps2/db/known.py) now fail if this relocation goes missing.">>
+
+
+!! The second real vsavjx crash: a donor record indexes a vsavj table
+
+<<ev MEASURED>> `random:12`, frame 1362: illegal instruction at the ''odd'' PC `0x01D365`, inside stock vsavj, with the main loop running the frame before. The trail of the fault frame (`crash-trail.lua`, `PROBE_TRAIL_REGS=d0,a1,a3,a6`) ends at `0x018464`, with a1 = `0x00FF8800` (the P2 object) and ''a3 = `0x00AD0746`'', a record in the ''donor image'' (vsav2 `0x0D0746`).
+
+<<ev ROM>> `0x018438`: `moveq #0,d0` / `move.b a3@(23),d0` / `add.w d0,d0` / … / `move.w pc@(0x18468,d0.w),d1` / `jmp pc@(0x18468,d1.w)`, a PC-relative word table at `0x018468`. Live d0 is `0xA4`: the byte at `a3+0x17` is `0x52`, which indexes far past the table's end, and the `jmp` lands on `0x01D365`.
+
+<<ev OBSERVED>> ''Stock vsavj code is reading a vsav2 record and using one of its bytes as an index into a vsavj table, which that value overruns.'' This is a different bug from the line-F crash: no draw list, no object 0. <<ev OPEN>> `huitzil.json` claims a pool-`0x3800` object type `0x52`. Whether this byte is that type or the same value by coincidence is not measured.
+
+<<ev OBSERVED>> ''On hardware this would not wait 49 frames.'' nbneo is built without address errors (`M68K_EMULATE_ADDRESS_ERROR` off; see the dump-screen tiddler). Walking a word pointer from an odd address would raise an address error on its first read on a real 68000, so a cabinet would crash at the first odd access. In nbneo the same bug shows up 49 frames later as a line-F in garbage. The stacked PC of an nbneo capture can therefore be far from the bug. The trail, or the PC ring once nbneo has one, is what closes that distance.
+
+<<callout correction "2026-10-05, evening: the record is identified, and the fault is a table-length mismatch. vsav2 0x0D0746 lies in Huitzil's projectile box data: the proj_box_a row of vsav2 0x0D7C18 for his donor id 0x10 is 0x0D05F4, and build-port points vsavj's row at it through the mirror. Its +0x17 byte 0x52 is a hit-reaction type. vsavj's dispatcher table at 0x018468 has 0x50 entries; vsav2's twin at 0x016D34 has 0x54 [ROM, counted to the first non-table word 0x323B in each]. So Huitzil's projectile carries a vsav2-only hit type. No additive fix is in place: the record is below the encryption bound, so it cannot be rewritten in place in the mirror, and the stock dispatcher would need a detour (section below). On the rebuilt set, Huitzil's seed 12 from the current round-start fixture ran 6,000 frames with NOCRASH; the old fixture is gone, so the fault is not reproduced, only explained.">>
+
+!! The ported characters' own crashes, traced and fixed (2026-10-05, evening)
+
+The merged-build play check ([[Merged-Build Play-Check Harness]]) found three faults in Donovan and Pyron. They fail the same way on the deployed `vsavjx` (`35a91242…`) and on the merged build (`ce2af78e…`), so they come from the ports, not from the merge. Each was captured, trailed to the first wrong value, and fixed in a generator. The scratch commands are in the report: `crash-capture.lua` from each port's round-start state, `crash-trail.lua` with `PROBE_WATCH` on the field that went wrong.
+
+|!fault |!first wrong value |!who wrote it |!class |!fix |h
+|Donovan, motion plan: ILLEGAL at `0x0319E2`, play frame ~222 |P1 `+0x14E` = `0xB2` |Donovan's code, `move.b #0xB2,(0x14E,a6)` (vs2 `0x059D9A` and 11 more sites) |a donor value beyond a stock dispatch table |the immediate is clamped to `0x00` (gen-thunk-patch) |
+|Donovan, fuzz 11/13/14: ILLEGAL at `0x02A83A`, frames 187/211/199 |P1 `+0x14E` = `0xC6` |the same: `0xA597C8` = vs2 `0x0597C8` |the same |the same |
+|Pyron, fuzz 13: ILLEGAL at `0x018542`, frame 1,328 |object `0xFF9400` `+0x8C` = `0x000066FF` |Pyron's `0xA67AFE` (vs2 `0x067AFE`), after `movea.l #0x0D7C18,a0` read vsavj's bytes |a missed relocation of an address immediate below the encryption bound |the immediate goes to vsavj's twin table `0x0BDA7A` (gen-thunk-patch) |
+|Donovan, fuzz 14, ''after the first fix'': ILLEGAL at `0xA1F57A`, frame 460 |object `0xFF9400` record `0xC8A550` `+4` = `0x0229D590` |vsav2's own data: a frame record whose block pointer carries `0x02` in its top byte |a missed relocation of a tagged pointer |the walker relocates `0x01`/`0x02`-tagged record pointers (anim-relocs) |
+
+!!! Donovan: the palette-effect state
+
+<<ev MEASURED>> The trail of `1A-seed11` ends `0x02A7C8` → `0x02A7CE` (d0 = `0xC6`) → `0x02A7D2` `jsr pc@(0x2A7E2,d1.w)` → `0x02A822`, which is inside the table. A write watch on P1 `+0x14E` (`PROBE_WATCH=FF854E-FF854E`) shows one write in the fault frame, at `0xA597C8`, old `0x00`, new `0xC6`. The plan-input capture (`d-plan`) faults with d0 = `0xB2`, whose table word `0x7200` (the code at `0x02A894`) lands on `0x0319E2`.
+
+<<ev ROM>> `player+0x14E` is the palette-effect state. `0x02A7C8` dispatches it every frame through a word table at `0x02A7E2`, 89 entries (states `0x00`..`0xB0`). vsav2's twin `0x029B50`/`0x029B6C` has 101 (`0x00`..`0xC8`). Each of the 12 extra states loads an effect palette from vsav2's table `0x3B0A3C` on entry (`move.w #0x2CD,d0` / `moveq #1,d1` / `bra 0x2A0EA` for `0xC6`). In the three ports' blocks, Donovan writes `0xB2`, `0xB4`, `0xB6`, `0xB8`, `0xBA`, `0xBE` and `0xC6` at 12 sites, and Huitzil writes `0xC2` and `0xC4` at 2 (`objdump` over each block, every operand `@(334)`). Pyron writes none.
+
+<<ev OBSERVED>> ''Fix: clamp, not detour.'' gen-thunk-patch now rewrites every such `move.b #state,(0x14E,aN)` in a port block to state `0x00`, the normal-palette state in both games (engine map `palette_state`). It works like the draw-layer clamp `0x0E` → `0x0C`. The change is additive: only mirror bytes change. ''Donovan's and Huitzil's donor-only palette flashes are not shown.'' The lossless route is a detour of the dispatcher at `0x02A7CE` into a mirror trampoline that serves states `0xB2`+ from vsav2's handlers (as the three pool dispatchers are detoured). That is one more stock overwrite, and it waits for the user.
+
+!!! Pyron: a box-table address below the encryption bound
+
+<<ev MEASURED>> A watch on `0xFF948C` over the `1E-seed13` replay shows one write, at frame 1,243, from `0xA67AFE`: `0x00AD09C8` → `0x000066FF`. At frame 1,328 a hit uses `+0x8C` + 32 × the box id as the attack record (`a3 = 0x0000695F`, `0x0180B0`), reads its `+0x17` as `0xE8`, and the hit-type jump at `0x018464` lands on `0x018542`.
+
+<<ev ROM>> vs2 `0x067AA0`..`0x067B02` sets up a projectile's boxes: `move.b (0x382,a6),(0x9C,a4)`, then `movea.l #0x0D7C98,a0` / `movea.l #0x0D7C18,a0`, indexed by `+0x9C` × 4. Those are vsav2's per-character `proj_box_b`/`proj_box_a` tables (engine `tables.box_rows`). gen-thunk-patch relocated address immediates only in `0x100000..0x3FFFFF`. These two are below that, so they kept vsav2 addresses and read vsavj's padding (`0xFF…`) there. The same scan finds 12 more such immediates. Donovan has `0x0D609E` (×2), `0x0D15BE` (×2, plus 1 `move.l` store), `0x0D153E` (1 store), `0x0D19BE` and `0x0D1BBE`. Huitzil has `0x01901A` and `0x019062` (×2 each), byte tables of object types that fed his spawner vsavj's bytes. In vsav2's data view these are velocity, mask and byte tables; in vsavj's they are `0xFF` or unrelated bytes.
+
+<<ev OBSERVED>> ''Fix.'' gen-thunk-patch handles an address immediate below the bound in three ways. One inside a per-character table the port re-rows goes to vsavj's twin table, same index (`0x0D7C18` → `0x0BDA7A`, `0x0D7C98` → `0x0BDAFA`), as the family tables already did. One that names a routine in the thunk maps is an error. Any other is data and goes to the mirror, which serves vsav2's data view there. Only instruction starts count (`objdump` sweep), and a `move.l #imm,(d16,aN)` counts as a pointer only off a `0x1000` boundary, because the same instruction stores 16.16 velocities (`#0x92000` at Donovan `0x05A4E6` would otherwise be taken).
+
+!!! Donovan, after that: a tagged frame-record pointer
+
+<<ev MEASURED>> With both fixes in, seed 14 faulted at `0xA1F57A` (frame 460). The trail shows the draw at `0x01AFAA` reading object `0xFF9400`'s frame pointer, `0x00C8A550`, then `+4` = ''`0x0229D590`''. The donor draw ran garbage from there. A watch on `0xFF941C` shows the pointer written by the mirror leaf `0xA5C79E` (vs2 `0x05C79E`): projectile row `0x289EF6`, entry 11.
+
+<<ev ROM>> vs2 `0x28A550`: `0100 0000 0229 D590`. The block is `0x29D590`, and `0x02` sits in the top byte. The draw reads it with `movea.l (4,a0),a0`, and the 68000's 24-bit bus ignores the top byte, but anim-relocs took only `0x100000..0x3FFFFF` longwords as pointers. So it abandoned this animation (and 12 more records like it). Their pointers, and the blocks behind them, stayed vsav2 addresses: Donovan 26 relocations (13 tagged, 2 loops, 11 block pointers), Pyron 12 (6 tagged, 6 block pointers), Huitzil none.
+
+<<ev OBSERVED>> ''Fix.'' A record `+4` whose top byte is `0x01` or `0x02` counts as a pointer when its record looks like one (flag byte with only the end/loop bits, word `+2` zero). It is relocated by adding the mirror to the whole longword, so the tag stays (`0x0229D590` → `0x02C9D590`). The tag set is closed. Allowing any top byte also relocated about 30 longwords of non-animation data (tags `0x10`..`0xAC`, blocks that are runs of zeros), so that was dropped.
+
+!!! Result
+
+<<ev MEASURED>> `python3 tools/merged_play_check.py --rom-dir <dir> --set vsavjx --checks ports,fuzz --jobs 2`, on the rebuilt ports-only build and the rebuilt merged build: ''24 results, 0 FAIL on each.'' Before the fixes it was 7 FAIL on each, on builds byte-identical to the committed manifests. Extra seeds 12, 15, 16 and 17 at 6,000 frames on the merged build: 27 results, 0 FAIL.
+
+!!! Pyron at id 0x1B: an arcade route of 0xFF
+
+<<ev MEASURED>> Rebuilt in scratch with Pyron at `0x1B`, selected through the CSS (`css-pick.lua`), the build faults 758 frames after confirm with line-F at `0xA1E86D`, a6 = `0xFFBE80`. The registers are identical to the first capture's. Object `0xFFBE80` is a name plate made by `0x05FC10`: bank `0x3000`, frame pointer `0x00267922`, `+0x0A` = `0xFF`. Write watches lead back. `+0x0A` comes from its spawner's `+0x5D` (`0x05FD70`). That comes from the list at `0xFF1E48` (`0x00B128`), which reads `FF FF FF FF FF FF FF 18`.
+
+<<ev ROM>> `0x00AF16`..`0x00AF5E` copies that list from the arcade-route table at `0x00B268` (data view: 64 bytes per id, 8 routes of 8 opponents) at `(CHAR_ID << 6) + a5@(0x121)`. Row `0x0B`, and so its echo `0x1B`, is Random Select's: `FF` × 7 then `0x18`. Row `0x1E` echoes `0x0E`, Lilith's real route. The name loader A (`0x05FC30`) then takes row `0xFF` of `0x26752A`, past the table, whose `+4` is the flag word `0x04000000`. The bank-bit-12 hook keys on `(4,a0) >= 0xA00000`, so it sets bit 12 for it. The object goes to the donor draw, which runs vsav2's palette loop and clobbers the draw list's count, as in the first crash above.
+
+<<ev OBSERVED>> ''Class: an id-keyed table row the port does not write, whose echo row is a placeholder.'' The opponent-route table `0x00B268` and the stage list `0x00BB68` beside it are in none of the ports' rows, so every port plays its echo slot's arcade route. For `0x1E` that is a real route. A second defect makes it a crash: the bank-bit-12 test is open-ended. It should accept only the mirror's range, not every longword `>= 0xA00000`. <<ev OPEN>> Neither is fixed. `0x1E` is in use, and the open-ended test is harmless while every row it reads is a real one.
+
+
+<<ev MEASURED>> nbneo-rr is adding `nb.dbg.pc_ring_arm(n) -> capacity, why`, `nb.dbg.pc_ring_off() -> dropped` and `nb.dbg.pc_ring() -> {pc,...}, dropped, capacity` (oldest first). The probe arms the ring only when all three exist (`PROBE_PC_RING=0` turns it off). It records the capacity the arm ''returns'', since the ring rounds up to a power of two, and reads the ring in the stub's callback. Today every capture says `present: false, reason: not in this nbneo build: nb.dbg.pc_ring_arm, nb.dbg.pc_ring_off, nb.dbg.pc_ring is nil`.
+
+<<ev OPEN>> ''Would 1024 PCs have been enough for this crash?'' That cannot be measured until the ring exists; measure it on `vsavjx-linef-fuzz11` then. <<ev OBSERVED>> The trail predicts ''no, not for the cause''. A ring read at the stub would hold frame 8527's few hundred instructions: the return to `0x01ADF6`, the draw of "object `0x140`", `0x01AFB0`, and the garbage. That names the last hop. The cause (the unported donor routine clobbering d6) ran in frame 8479, 48 frames earlier, and between the two the CPU spent 48 frames in the 16-instruction donor loop at `0xA19B52`. Any fixed-size ring of single PCs read at the fault is flushed thousands of times over by that loop.
+
+`probes/nbneo/crash-trail.lua` is a stopgap, and it is not a PC ring. It sees only the ranges it is given. It is slow: registering ~393,000 hooks over `0x400..0xC0000` took about 8 minutes for one frame. It must not be read as an execution count either, because nbneo documents that two Musashi paths can dispatch one PC (consecutive repeats are collapsed).
+
+!! Dead ends and traps
+
+* <<ev MEASURED>> ''`reg_write('pc')` from inside an `on_exec` callback applies twice'' (the next step re-runs it). The injector writes between frames. Numbers: the dump-screen tiddler's dead ends, `probes/nbneo/reg-write-in-hook.lua`.
+* <<ev MEASURED>> ''`nb.dbg.hits` is per handle,'' not per address; see the correction in the dump-screen tiddler.
+* <<ev MEASURED>> ''A probe run without `--config` rewrites the user's `~/.config/nbneo/nbneo.conf`.'' Five of this session's first runs did, before the README rule was read.
+* <<ev OBSERVED>> ''Tearing down hundreds of thousands of hooks one `off_exec` at a time sat for minutes;'' `crash-trail.lua` uses `nb.dbg.off_exec_all()`.
+* <<ev SOURCE>> ''nbneo's Lua is LuaJIT:'' the `&` operator is a syntax error; use `bit.band`.
+* <<ev SOURCE>> ''A raw `save_blob` carries no set name'' (API.md, `nb.state.load_blob`: the length is the only check). vsavj and vsavjx blobs are the same size (558,328 bytes), so the capture records the set and the replay refuses a mismatch.
+
+!! Open
+
+* <<ev OPEN>> Huitzil's hit type `0x52` (seed 12, above): vsav2 has 4 hit-reaction types vsavj lacks. The options are a detour of the stock dispatcher at `0x018460` (a stock overwrite) or a mirror copy of his projectile box data with the type remapped (additive, but the remap target is unknown). How many records in the three ports carry a type `>= 0x50` is not counted.
+* <<ev OPEN>> The lossless fix for the palette states: a detour of `0x02A7CE`. It is one stock overwrite and waits for the user.
+* <<ev OPEN>> The ring-size measurement above, once `nb.dbg.pc_ring` exists.
+* <<ev OPEN>> Bus and address errors cannot be captured in nbneo (no address errors). The group-0 fields are decoded from the frame layout but have never been seen live.
+
+!! Related
+
+* [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]] — section 8: the relocation fix, its numbers and the audit afterwards.
+* [[The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated]] — where `anim-relocs.py` comes from.
+* [[Adding a Character to vsavjx — The Procedure]] — the stride rule as a step of the port procedure.

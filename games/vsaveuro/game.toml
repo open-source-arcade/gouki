@@ -1,0 +1,46 @@
+# games/vsaveuro/game.toml
+# Vampire Savior: The Lord of Vampire (CPS2, Euro 970519) -- MAME/mbdcps2 set "vsav", the ROM repo's vsav.zip.
+# Onboarded 2026-10-05 as the BASE that the user's "Vampire Savior Aesthetic Edition" hack (games/vsavae) was
+# made from: vsavae diffs against THIS image, not against vsavj (games/vsav, the control). Fields present are
+# MEASURED; absent means unmeasured, never zero. THE CONTROL FOR THIS GAME IS VSAV (games/vsav).
+# See the wiki tiddler "VSAV Aesthetic Edition -- What It Changes and How It Ports".
+[game]
+id    = "vsaveuro"
+title = "Vampire Savior: The Lord of Vampire (Euro 970519)"
+
+# WHICH FILE. `zip` resolves through cps2/roms.py find_rom_repo(), i.e. ~/dev/anita/fbneo-rr/roms/vsav.zip, whose
+# vm3e.03d is the clean driver CRC f5962a8c [MEASURED 2026-10-05: .cache/vsaveuro is sha1-identical to a fresh mbdcps2
+# build of that zip]. ~/ROMs/vsav.zip is a DIFFERENT file: its vm3e.03d (2fecbada, zip date 2022-06-01) differs from
+# the clean one at 0x028D5E..0x028D67 only (a 4-byte data-view edit, purpose [OPEN]). Pointing GOUKI_ROMS at ~/ROMs
+# would silently swap in the modified base, so tools/vsavae_diff.py and tools/vsavae15_rebase.py SKIP (exit 77)
+# unless vm3e.03d is f5962a8c. (Corrects the 2026-10-05 note here that this pack read the modified file.)
+[rom]
+set          = "vsav"       # keys into mbdcps2 roms.json (vm3e.03d/04d + vm3.05a..10b)
+zip          = "vsav.zip"
+program_size = 0x400000
+
+[encryption]                # same CPS2 bound as vsavj; the [control] diff counts below are measured with it
+lower = 0x000000
+upper = 0x100000
+
+[parts]                     # roms.json "vsav" maincpu operations
+vm3e_03d = 0x000000
+vm3e_04d = 0x080000
+vm3_05a  = 0x100000
+vm3_06a  = 0x180000
+vm3_07b  = 0x200000
+vm3_08a  = 0x280000
+vm3_09b  = 0x300000
+vm3_10b  = 0x380000
+
+# NO [gfx]: the GFX ROMs (vm3.11m..20m) are the same files games/vsav's [gfx] already decodes (zip vsav.zip,
+# set vsav); declaring them here would store an identical 32 MB tile table twice in the fact database.
+# NO [player], [char_id], [stage], ...: unmeasured for this revision.
+
+[control]                   # [MEASURED] 2026-10-05 `python3 tools/control.py --game vsaveuro` (vsavj: 1,044,428 / 2 / 11,075 / 11)
+code_data_diff_below = 1044502
+code_data_diff_above = 2
+abs_branch_below     = 11074
+abs_branch_above     = 7
+
+# NO [wiki]: this pack builds no wiki of its own; its findings are VSAV-tagged tiddlers in the vsav wiki.

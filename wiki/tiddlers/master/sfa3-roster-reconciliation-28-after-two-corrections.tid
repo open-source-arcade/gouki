@@ -1,0 +1,24 @@
+title: SFA3 Roster Reconciliation — 28, After Two Corrections
+tags: SFA3 finding MEASURED correction roster MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §3.1 (original).
+
+Raw counts disagree three ways: the ROM's own CHAR_ID table gives ''32 slots, 26 distinct non-zero values''; PalMod gives ''30 units''; the wiki scrape gives ''37 characters''.
+
+```docs-check
+cps2.claims.char_id_table_length(game="sfa3") == 32
+cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26
+cps2.claims.palmod_unit_count(game="sfa3") == 30
+cps2.claims.palmod_unit_count(game="sfa3") - 2 == 28
+```
+
+''PalMod's 30 → 28.'' Two "units" are not characters: `Bonus Palettes` and `Stages`. PalMod's unit tree is a UI grouping, not a roster.
+
+''The wiki's 37 → 28.'' Nine characters in the scrape do not exist in this CPS2 arcade ROM: `deejay`, `eagle`, `evilryu`, `feilong`, `guile`, `ingrid`, `maki`, `thawk`, `yun`. These are Street Fighter Alpha 3 ''Upper/MAX'' //console-only// additions; the SuperCombo wiki documents the console rosters, and the ROM analysed here is the 1998 arcade board. Using the unfiltered wiki roster as an answer key would make a frame-data check against Guile fail forever, and the failure would look like a decoding bug rather than a roster mismatch — ''filter the wiki roster to the 28 arcade characters before any cross-validation.''
+
+''PalMod and the wiki then agree at 28. That is two sources, not three.'' An earlier draft of the reconciliation doc claimed all three sources converged on 28 and called it "the strongest roster evidence available." The ROM does not contribute 28 — its distinct-value count is 26, not a contradiction (6 of 32 slots are `0x0000` or duplicated, so fewer distinct values than characters is the expected shape if some characters share a value) but not corroboration either. ''This is the flagship case of this project's single most expensive recurring failure'' — see ''Failure Catalogue — How This Repo Has Actually Been Got Wrong'', item 2. Two sources genuinely agreeing at 28 is still good roster evidence; three would have been better, and the repo does not have it.
+
+''Name aliases required to match the two sources on a normalised name:'' `akuma` (a3 slug) ↔ `Gouki` (PalMod), `bison` ↔ `M. Bison`, `honda` ↔ `E. Honda`. 25 of 28 match without an alias table.

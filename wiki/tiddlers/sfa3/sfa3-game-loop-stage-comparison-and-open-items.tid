@@ -1,0 +1,105 @@
+title: SFA3 Game Loop — Stage Comparison and Open Items
+tags: SFA3 VSAV finding open dead-end MEASURED OPEN game-loop
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/game-loop.md'' §14-§16 (original).
+
+!! 14. Stage-by-stage comparison table
+
+Recomputed directly from the sections above, not from memory, immediately
+before writing this table:
+
+|!VSAV stage (`reference/phobos/docs/game-loop.md` section) |!VSAV addr |!SFA3 addr |!correspondence |h
+|§1 Scheduler / cooperative kernel |`0x0011A4` |`0x001110` |''confirmed'', byte-identical, RAM layout unchanged |
+|§2 `MainGameLoop` spine |`0x008E0C` |`0x008B82` |''confirmed'', byte-identical, same 2 leading displacements |
+|§3 Frameskip decision |`0x008E32` |`0x008BA8` |''confirmed'', byte-identical incl. the mod-32 trap |
+|§4 `BufferInput` |`0x014E52` |`0x01B096` |''confirmed'', byte-identical algorithm, field offset moved 0x394→0x11A |
+|§5a single-slot driver |`0x091564` |`0x033746` |''confirmed'' shape, slot moved 0xFF8180→0xFFDE00, still `[OPEN]` what it is |
+|§5b credit/coin flags |`0x0014B2` |`0x00182E` |''confirmed'', byte-identical, still unnamed in both |
+|§6 mode-dispatch chain |`0x008F3C`→`0x0093CE` |`0x008CBE`→`0x009500` |''confirmed'' shape at all 4 levels; SFA3 adds a setup+re-switch block VSAV doesn't have |
+|§7 frame gate |`0x008EB2` |`0x008C28` |''confirmed'', same gate logic, ''+ a 60-tick throttle VSAV doesn't have'' |
+|§8 player update (entry) |`0x02207E` |`0x02040A` |''confirmed'' via coin-flip signature; restructured (pointer-swap vs. branch-duplication); deep ladder not traced |
+|§9 collision |`0x017F0C` |`0x022DAE` |''confirmed'' via fixed-player-slot address match + hit-stop-gate shape; AABB primitive not traced |
+|§10 sprite list |`0x01ABC8` |`0x020C4A` |''confirmed'' via skip-flag opener at the same displacement |
+|in-match tick body, step count |13 |16 |''different'' — 3 extra steps, individually unidentified |
+
+''10 of 10'' VSAV-named stages have an identified SFA3 counterpart.
+''8 of the 10'' are confirmed at byte-identical or near-byte-identical
+confidence (spine, frameskip, input-buffer, the two small steps, dispatch
+chain, frame gate, scheduler); ''2'' (player update, collision) are
+confirmed by a distinctive structural/address pattern rather than a
+byte-for-byte match, which is a real but lower confidence tier and is
+called out as such above, not folded into the same number silently.
+
+!! 15. Dead ends and failed scans, recorded so they aren't re-run
+
+! ''The 6-byte opcode-pair signature alone is not enough.'' §1
+   (''docs/sfa3/game-loop.md''; see [[SFA3 Game Loop — Method and Kernel Spine]]): matching `50 ED xx xx 52 2D xx xx` anywhere in SFA3 returns 3
+   hits; 2 of them are an unrelated per-object saturating counter idiom
+   that happens to share VSAV's opcode bytes but not its operands. The scan
+   only became trustworthy once checked against VSAV's //specific//
+   displacement values, not just its opcode shape. Recorded because the
+   general shape of this mistake (opcode match without operand match) is
+   exactly what ''docs/sfa3/char-id.md'' §"two wrong turns" already flags
+   once for a different scan — it recurs.
+! ''A whole-image `0x4E4x` scan for TRAP census is dominated by false
+   positives.'' SFA3 reports 791 apparent "TRAP #14" sites; nearly all of
+   them sit in graphics/data ROM above the encryption bound, where any byte
+   pattern will decode as //some// valid opcode when read as code.
+   Restricting to `< 0x20000` is what made the count meaningful — this is
+   the same caution `reference/phobos/docs/game-loop.md`'s own appendix
+   gives for literal-byte scans, reproduced independently here for SFA3.
+! ''Blind jump-table length assumptions undercount or overcount.'' The
+   mode-dispatch tables at `0x8CCA`, `0x8F8C`, `0x8FEC` and `0x9450` all
+   have a handful of small, code-shaped entries followed by entries whose
+   "target" lands far outside any plausible code region — the same
+   "verify per table, don't assume min-offset-is-length" warning
+   `reference/phobos/docs/game-loop.md`'s appendix gives for VSAV's own
+   `0x02DF34` table. Table lengths reported (`>=6`, `>=5`) are deliberately
+   hedged rather than asserted as exact.
+
+!! 16. Not yet decoded — stated plainly
+
+* `[OPEN]` ''Six of the sixteen in-match tick-body calls'' (`0x00B718`,
+  `0x0276E2`, `0x02F64A`, `0x00B220`, `0x00B34E`, `0x0249CC`) have no
+  identified VSAV counterpart or independent identity. Candidates for
+  VSAV's round/HUD bookkeeping (`0x00D254`), per-player history ring
+  (`0x029BDA`) and stage/camera (`0x01DA3C`) are presumably among them, but
+  no specific assignment is made here — three VSAV-named roles for six
+  unassigned addresses, and forcing a 1:1 guess would be exactly the kind
+  of unearned correspondence this task explicitly warned against.
+* `[OPEN]` ''Which three tick-body steps are SFA3-only'' (the 16-vs-13
+  count), and whether they relate to ISMs, air states, or the counter
+  state the task brief named as plausible causes. Not traced.
+* `[OPEN]` ''The AABB overlap primitive'' — VSAV's `0x019172` counterpart
+  in SFA3. ''docs/sfa3/disassembly-notes.md'' §5 already documents the
+  per-box-type table reads (`0x022FEE` vuln boxes, `0x024A80` pushbox,
+  `0x024FCE` attack box, `0x02E3B4` throwable box) independently of this
+  session's collision-entry finding (`0x022DAE`); the call graph linking
+  the two was not traced.
+* `[OPEN]` ''Whether SFA3 truly has only one top-level loop where VSAV has
+  (at least) two.'' §7's structural note (the extra setup+re-switch block,
+  see [[SFA3 Game Loop — Method and Kernel Spine]]) is suggestive, not
+  proven.
+* `[OPEN]` ''Live TRAP firing counts and per-TCB attribution'' for SFA3,
+  the equivalent of VSAV's measured "TRAP #4 is 96% of traffic, from one
+  task." Requires the emulator this session deliberately did not use;
+  static site counts are recorded instead (§9 of
+  [[SFA3 Game Loop — Method and Kernel Spine]]).
+* `[OPEN]` ''What the mystery counter (`0x002A9C`/`0x002AEC`) actually
+  measures'', in either game. The throttle difference (§8 of
+  [[SFA3 Game Loop — Method and Kernel Spine]]) is new evidence but not
+  proof.
+* `[OPEN]` ''docs/sfa3/disassembly-notes.md's claim that `Get_CPS2_Inputs`
+  lands ports at `0xFF8058`/`0xFF805C`/`0xFF8060`'' was assumed unchanged
+  from VSAV in §5 (`BufferInput` reads the same three source addresses in
+  both games) but the SFA3 vblank ISR itself was not independently
+  disassembled this session to confirm those are still the port-shadow
+  addresses, only that `BufferInput` reads from them.
+
+See also: [[SFA3 Game Loop — Method and Kernel Spine]] for the method and
+the byte-identical kernel-level findings this table and these open items
+build on, and [[SFA3 Game Loop — Mode Dispatch and Tick Body]] for the
+dispatch-chain and tick-body detail behind rows §6-§10 above.

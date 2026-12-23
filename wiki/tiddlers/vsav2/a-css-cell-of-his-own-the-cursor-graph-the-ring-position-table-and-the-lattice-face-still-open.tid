@@ -1,0 +1,66 @@
+title: A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED roster method CSS
+type: text/vnd.tiddlywiki
+created: 20260921060000000
+modified: 20260927000000000
+
+<<callout correction "2026-10-05: SUPERSEDED LAYOUT. This placement (Huitzil in the empty slot left of '?', ring 0x80,0x60) was replaced on 2026-09-27 (commit 2be5fd2, then NAV-RESTORE 2026-09-29): the ported cells are now a bottom row under the honeycomb, Huitzil | Donovan | Pyron (ring x 0x9F / 0xBB / 0xD7). As built in vsavjx [ROM, read from vsavjx.zip 2026-10-05]: Huitzil 0x18 is reached by Bishamon DOWN or Donovan left; Donovan 0x13 by '?' down, Huitzil right or Pyron left; Pyron 0x15 by Aulbath down or Donovan right; '?' left now goes to Bishamon. The diagonals of 0x13/0x15/0x18 were not rewritten and still copy stock rows.">>
+
+''Huitzil now has a navigable, selectable cell of his own on the CSS — left of the "?" — instead of being
+picked like Oboro (Bishamon + Start).'' The user: "loe putting a new portrait on the screen? to the left of
+?". What that took, and the one piece still open.
+
+!! The cursor is a graph, not a grid
+
+The CSS cursor is a CELL index at player `+0x03` (0x00..0x19 for the 15 faces, the mode column and the "?").
+A direction press (`0x020A5C`) indexes the ''input→direction'' table `0x0211D4` (16 bytes: `ff 00 01 ff 02 04
+05 ff 03 06 07 ff …` — the 4-bit facing-normalised stick to a direction 0-7, `ff` = none) and then the
+''neighbour'' table `0x0211E4` (8 bytes per cell: right, left, down, up, then the four diagonals) to the next
+cell, which it writes to both `+0x03` and `+0x382` (CHAR_ID). The table has 32 rows (`cell * 8`, no player term). <<callout correction "2026-10-05: this said 26 live rows with 0x1A+ mirroring. In vsavj ALL of rows 0x10..0x1F are byte-identical to rows 0x00..0x0F and nothing selects them [ROM: data view 0x0211E4, rows compared 2026-10-05] -- the second half is free for cells 0x10..0x1F, which is where vsavjx puts 0x13/0x15/0x18.">>
+
+* ''`target_data_patches`'' (new, a hand patch in the target's DATA view, checked against the expected bytes):
+  the "?" cell `0x0B`'s LEFT → cell `0x18`, and `0x18`'s RIGHT → `0x0B` / UP → Bishamon `0x08`. `[MEASURED
+  2026-09-21]` cell `0x18` is now reachable by real presses (down, down, down, left from Bulleta).
+
+!! The ring position is a PC-relative table
+
+The animated cursor ring reads its `[x][y]` from a 32-entry PC-relative table at `0x05FAE2` (`move.w
+(0xC,pc,d0.w) … (0x8,pc,d0.w)`, the lower 16 rows mirrored into the upper). Cell `0x18`'s entry (`0x05FB42`
+in the opcode image) was Bishamon's `(0xA0,0x70)`.
+
+* ''`target_patches`'' (new, a hand patch in the OPCODE view, re-encrypted with the bank word): `0x18` → the
+  empty lattice slot `(0x80,0x60)`. The ring now circles the cell left of "?", and the big side portrait +
+  name plate (already his, [[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece
+  Tables, and the Portrait That Is main[0]]]) show "Phobos". Confirm selects `0x18` with no Start trick.
+
+!! The small face token in the lattice hexagon — SOLVED (batch grow)
+
+''This section was "still open"; the mechanism is now measured live.'' See the full decode in
+[[The CSS Honeycomb Mini-Face Is a Flat Batch — Grow It by One (the 6th CSS Piece)]] <<evd MEASURED 2026-09-27>>.
+
+The faces turned out to be a FLAT BATCH of 18 sprites (not 15, and not a per-`CHAR_ID` lookup), built by the
+walker at `0x01B29E` from a `[tile,attr]` stream in block `0x272A68` (its header type word is `0x0002`, not
+`07/00`) plus a parallel `[X,Y]` coord list at `0x32A50A`, with a `dbra` count word `@0x272A6C = 0x11`. Of the
+two routes below, ''the piece-appended-to-the-block route is the one that works'': relocate the block AND the
+coord list into the mirror, append his `[tile,attr]` + `[X,Y]`, bump the count, and repoint the block pointer
+`@0x2689FE`. `build-port.py`'s `css_miniface` knob does exactly this — verified live, batch 18 → 19, a sprite
+emitted at Huitzil's coord. Only his real face //tile// is still `[OPEN]` (the shipped seed `0xB513` is a
+placeholder). <<ev OPEN>>
+
+''The other route was parked (cautionary precedent).'' A separate type-04 object at `(0x80,0x60)` was tried: it
+spawns (a `move.l #$01000404,(a4)` hook after the P1 badge) but a malformed 8-byte animation record
+(`[0000][0000][block]`) makes the pool stepper retire it after one frame — a real record is 24 bytes with
+duration and flags, and the badge's own state 2 reloads its block from the CHAR_ID name table every frame. The
+flat-batch grow above avoids all of this. `mirror_data` (bytes into the donor data ROM's free run
+`0x3FB100..0x3FFFF0`, read via the data bus at `0xA00000+addr`) is the mechanism both use.
+
+!! Visual confirmation 2026-09-27 — it IS the lattice face, not the palette
+
+A CSS screenshot with the cursor ON Huitzil's cell `0x18` (`reference/phobos/captures/css/2026-09-27-huitzil-css-grid-badge-blank.png`) shows the split cleanly: the big side portrait renders in his gold colours and is labelled ''Phobos'', and the ring circles the cell left of the "?" — but the honeycomb hexagon at that cell is EMPTY, hovered and un-hovered alike. So the table-addressed portrait palette is confirmed correct on screen, and the only missing piece is the small lattice face token. The face-block pointer table is at `0x2689FE` (stride 4, block `0x272A68` first); its loader base is computed through higher index math (no direct `movea.l #table`), which is why finishing this needs the live loop rather than a blind static patch — the parked type-04 attempt is the cautionary precedent. <<evd MEASURED 2026-09-27>>
+
+!! VSAV side
+
+Both tables are engine tables with vsavj addresses: the cursor input/neighbour tables `0x0211D4`/`0x0211E4`
+(data view) and the ring position table `0x05FAE2` (opcode view, PC-relative). A roster slot's cell is its
+row in the neighbour table plus its ring `[x][y]`; a hidden character is a slot the neighbour graph does not
+point at until patched.

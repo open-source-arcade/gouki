@@ -1,0 +1,66 @@
+title: Backlog — Next-Cycle Punch List
+tags: CPS2 open
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/backlog.md'' (original).
+
+Captured during the foundation cycle, deliberately NOT folded into the running plan. Each becomes its own spec → plan → implementation cycle.
+
+!! 1. Annotated disassembly as a tool-neutral interchange format
+
+''Ask:'' emit annotated disassembly in a lingua franca shared by radare2 and Ghidra.
+
+''Shape.'' The hardware-keyed JSON under `games/<id>/sources/` stays the single source of truth. Every tool format is a ''generator'' off it, never a store:
+
+```
+games/<id>/sources/*.json      source of truth — tool-agnostic, diffable, reviewable
+        ├─→ <id>.elf           ELF32-m68k with .symtab   (Ghidra, r2, objdump, gdb)
+        ├─→ <id>.r2            r2 script: f / CC / af commands
+        └─→ <id>.tsv           Ghidra ImportSymbolScript
+```
+
+''Why ELF is the right primary target.'' `elf32-m68k` is a real binutils target; Ghidra, radare2, objdump and gdb all load it and read `.symtab` with no plugin. Buildable from the raw image with stock tools:
+
+```bash
+m68k-linux-gnu-objcopy -I binary -O elf32-m68k --rename-section .data=.text,code \
+    --add-symbol Set_Player_Roll_Data=.text:0x02986A,function  ... program.bin out.elf
+```
+
+''Why not BinExport.'' Google's protobuf is the closest thing to a true cross-tool interchange (Ghidra, IDA, Binja exporters) and carries functions, comments, types and xrefs rather than just symbols — but radare2 support is weak, which is disqualifying for this specific pair.
+
+''Why generators and not a native store.'' phobos's Ghidra export (annotations/vsavj.json, not present in any checkout) is a gitignored Ghidra export: edits there are lost on re-import, which is why the version-controlled overlay exists at all. The durable artifact must be the neutral one. Generating also puts the address-convention trap in exactly one place — each generator applies that game's shift map on the way out (absent for sfa3, piecewise for vsav), instead of every consumer re-deriving it.
+
+''Open questions.''
+* Does the m68k address space fit ELF's model cleanly, given ROM at `0x000000–0x3FFFFF` and work RAM at `0xFF0000–0xFFFFFF`? Probably two sections, but `[OPEN]` until tried.
+* Ghidra's CPS2 dispatch blindness (`WORKFLOW.md` §4b) means jump-table targets have no xrefs. Emitting them as `function` symbols may be the single highest-value thing this format does — 6,499 VSAV dispatch targets currently have no annotation entry at all.
+* Round-trip: can we re-import a tool's edits back into the JSON, or is this one-way? One-way is acceptable for v1; say so rather than implying more.
+
+!! 2. Documentation build-out
+
+''Ask:'' "I'm going to need a lot of docs."
+
+Current state is a spec, a plan, two imported research documents, and `CLAUDE.md`. That is enough to build from and not enough to hand to anyone.
+
+Not yet scoped — needs its own brainstorming pass on audience and format. The load-bearing question is who reads them: a future agent resuming cold, a human doing RE by hand, or someone consuming published findings about the game. Those want different artifacts, and `reference/phobos/docs/publishing.md` exists because picking the wrong one means nothing reaches anyone.
+
+Constraints that already apply, whatever the shape:
+* Every claim tagged `[ROM]` / `[MEASURED]` / `[OBSERVED]` / `[OPEN]`, with the command that produced it.
+* `tools/doc_links.py` gates every path a doc names.
+* Negative results and dead ends recorded — an unrecorded dead end is rediscovered at full price.
+
+!! 3. Deferred items from the foundation cycle
+
+Carried from the SDD ledger; triage before the next cycle.
+
+* ''ROM identity is unverified.'' `find_rom_repo()` matches on filename presence, and three directories on this machine satisfy it. All three carry identical CRCs today `[MEASURED]`, so there is no current impact — but a different revision dropped into any of them would be selected silently. Fix: declare the expected CRC in `game.toml` and verify in `rom_zip()`. Absent-not-zero applied to ROM identity.
+* ''RESOLVED 2026-08-06 — `mbdcps2` fixed at the source.'' Two bugs, both fixed locally on branch `fix/region-validation-and-output-path` in the mbdcps2 checkout (not pushed; upstreamable to MBDesu):
+** ''Whole-set validation refused satisfiable operations.'' mbdcps2 required every file of every region (mbdcps2 cps2rom/rom.go, an external checkout), so a maincpu-only set was rejected even for `-d`/`-c`, which read only `maincpu` (+ `key`). Now validates only the regions the requested operation reads, and prints a notice naming skipped regions rather than being silent. Missing files in a ''required'' region still hard-error.
+** ''`-d` ignored the directory component of `-o`'', writing `basename(-o)` into its own cwd while printing the correct path. `-c` was unaffected.
+''Consequence: the VSAV control is now genuinely reproducible.'' `[MEASURED]` The `.cache/vsav/` directory was deleted and rebuilt from scratch with the fixed binary; all four control values reproduce exactly. The `-c` output is byte-identical (md5 `887f5d21f58f5b945b82c31ee37877ba`) to a hand-computed word-swapped concatenation — verified independently on both sides. Regression-checked: `sfa3.zip` output is md5-identical before and after.
+* ''Source correction, not yet propagated.'' phobos states all eleven above-bound branch targets "point outside the 4 MB ROM entirely". Measured: ''9 of 11''. The other two land inside the ROM above the bound.
+* ''PalMod CRC typo.'' `Game_SFA3_A.h` records `sz3.09a` as `0x2180892`; its own MAME note says `2180892c`. A dropped nibble, so that variant can never match. Do not propagate. (See [[PalMod CPS2 Data Model — Corrections to the Established Facts]] for the full correction.)
+* ''PalMod reader is validated on 2 of 20 CPS2 titles.'' `strip_dead_ifdefs` uses fixed-point regex, not a stack scanner, and `#ifndef` / `#if defined(...)` / `#elif` pass through unhandled. Documented in-code; becomes real work when a third title is added.
+
+`[OPEN]` items above are the standing punch list; nothing here is scheduled.

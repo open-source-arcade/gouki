@@ -1,0 +1,718 @@
+title: Annotated Disassembly as a Tool-Neutral Interchange Format
+tags: CPS2 spec tooling
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md'' (original).
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' spec + empirical feasibility study, 2026-08-07. Not implemented — this
+is a probe report, not the production tool. Every claim below is tagged
+`[MEASURED]` (run on this machine, command included), `[ROM]` (read directly
+from the decrypted image), or `[OPEN]` (not verified here).
+
+''Backlog item:'' ''docs/backlog.md'' §1. ''Ask:'' emit annotated disassembly in
+a lingua franca radare2 and Ghidra both read, generated from the hardware-keyed
+JSON under `games/<id>/sources/`, never stored in a tool's native format.
+
+''Machine used for every probe below:''
+
+* `m68k-linux-gnu-objcopy`/`objdump`/`ld` — binutils 2.42 (Ubuntu), confirmed present
+* `radare2 6.1.9` at `~/.local/bin/r2`
+* Ghidra `12.1_DEV`, headless analyzer ''is buildable and runnable'' on this
+  machine at `/home/nbee/dev/ghidra/build/dist/ghidra_12.1_DEV/support/analyzeHeadless`
+  — contrary to the dispatch brief's assumption that no built `analyzeHeadless`
+  existed, one is present in `build/dist/`. All Ghidra claims below are
+  `[MEASURED]`, not `[OPEN]`.
+* Real decrypted SFA3 image, built with
+  `python3 -c "from cps2 import image; from cps2.gamepack import load_pack; print(image.build(load_pack('sfa3')))"`
+  → `.cache/sfa3/program-code.bin`, `.cache/sfa3/program-data.bin`, 4 MiB each.
+* Real annotation sources: `games/sfa3/sources/peon2-sfa3.json` (78 entries),
+  `games/sfa3/sources/palmod-sfa3.json` (2,896 palette entries).
+
+All throwaway probe scripts referenced by path below live under a scratch
+directory outside this repo on the machine this spec was written on — kept
+only so every command is reproducible.
+
+---
+
+!! 1. Ground truth, established first
+
+Every downstream check is compared against one already-published fact
+(design spec §3): `0x02E37C` disassembles to `movea.w %fp@(56),%a1` (56 = 0x38).
+
+```
+$ m68k-linux-gnu-objdump -D -b binary -m m68k --adjust-vma=0x0 \
+    --start-address=0x2E37C --stop-address=0x2E3A0 program-code.bin
+
+0002e37c <.data+0x2e37c>:
+   2e37c:	326e 0038      	moveaw %fp@(56),%a1
+   2e380:	4a69 0050      	tstw %a1@(80)
+   2e384:	6b00 01a4      	bmiw 0x2e52a
+   2e388:	4a29 025d      	tstb %a1@(605)
+```
+`[MEASURED]` — matches the design spec's cited disassembly exactly. This is the
+control every ELF/r2/Ghidra path below is checked against.
+
+---
+
+!! 2. Can `objcopy` build a loadable ELF32-m68k with named symbols at chosen addresses?
+
+''Yes — with two binutils dead ends recorded below, both with working fixes.''
+
+!!! 2.1 The target exists and basic conversion works `[MEASURED]`
+
+```
+$ m68k-linux-gnu-objcopy --info 2>&1 | grep -i m68k
+elf32-m68k   (supported target)
+```
+
+```
+$ m68k-linux-gnu-objcopy -I binary -O elf32-m68k rom.bin p1.elf
+$ readelf -S p1.elf
+  [ 1] .data    PROGBITS  00000000  000034  400000  ...  WA
+```
+Content, VMA, and size are all correct for a 24-byte test file and for the
+full 4 MiB ROM.
+
+!!! 2.2 DEAD END — `--rename-section OLD=NEW,flags` silently zeroes section content
+
+```
+$ m68k-linux-gnu-objcopy -I binary -O elf32-m68k \
+    --rename-section .data=.text,code rom.bin out.elf
+$ readelf -x .text out.elf | head -3
+  0x00000000 00000000 00000000 00000000 00000000 ................
+```
+Exit code 0, no warning, no error. ''Every byte of the section is zero.''
+Reproduced at every size tested (24 B, 64 KiB, 1 MiB, 4 MiB) `[MEASURED]`
+(`renametest.py`), and isolated to the inline flags list specifically:
+
+```
+--rename-section .data=.text          → content preserved   [MEASURED]
+--rename-section .data=.text,code     → content zeroed       [MEASURED]
+```
+''Fix — two separate objcopy passes'' (rename with no flags, then set flags in
+a second pass):
+```
+$ m68k-linux-gnu-objcopy --rename-section .data=.text p1.elf p2.elf
+$ m68k-linux-gnu-objcopy --set-section-flags .text=contents,alloc,load,readonly,code p2.elf p3.elf
+$ readelf -x .text p3.elf | head -2
+  0x00000000 00ff8000 0000091e 9ce80ced 097b9930 ................
+```
+Content now matches `rom.bin` byte for byte (`cmp` confirms). ''Record this —
+an unrecorded dead end here silently ships an all-zero ROM ELF that still
+"succeeds".''
+
+!!! 2.3 `--add-symbol` addresses ARE section-relative, but the ROM section's own VMA is 0
+
+The dispatch brief anticipated needing `--change-addresses`/VMA surgery for
+ROM. Measured: ''not needed''. `objcopy -I binary` always creates the section
+at VMA 0, and ROM's own address range starts at 0, so:
+```
+$ m68k-linux-gnu-objcopy --add-symbol unthrowable_check=.text:0x02E37C,function p3.elf p4.elf
+$ readelf -s p4.elf | grep unthrow
+     2: 0002e37c   0 FUNC LOCAL DEFAULT 1 unthrowable_check
+```
+`0002e37c` is exactly the hardware address — no VMA adjustment required for
+ROM. ''This surgery IS required for work RAM (§5), where the target base is
+`0xFF0000`, not 0.''
+
+!!! 2.4 DEAD END — objcopy emits `ET_REL`; a relocatable object has no program headers, and r2 mis-locates its addresses
+
+```
+$ readelf -h p4.elf | grep Type
+  Type:    REL (Relocatable file)
+$ readelf -l p4.elf
+  There are no program headers in this file.
+```
+Loaded directly in r2:
+```
+$ r2 -qc 'is' p4.elf
+nth paddr      vaddr      ... name
+1   0x0002e3b0 0x0802e3b0 ... unthrowable_check
+```
+''Wrong on both counts'' — `paddr` is off by the section's file offset (0x34),
+and `vaddr` has an unexplained `+0x08000000` added. Disassembling the reported
+vaddr gives garbage (`invalid` bytes), not the ground-truth instruction.
+`[MEASURED]` — r2 does not reliably address an `ET_REL` m68k object built this
+way; do not ship `ET_REL` to r2.
+
+''Fix — link into `ET_EXEC`'' so the file carries real program headers:
+```
+$ m68k-linux-gnu-ld -o p5_exec.elf p4.elf --entry=0 -Ttext=0
+$ readelf -l p5_exec.elf
+  LOAD  Offset 0x002000  VirtAddr 0x00000000  FileSiz 0x400000  ...
+```
+Content survives the link (`objcopy -O binary --only-section=.text p5_exec.elf
+dumped.bin && cmp dumped.bin rom.bin` → identical) `[MEASURED]`.
+
+---
+
+!! 3. Does radare2 read the symbols, at the right addresses, with the right classification?
+
+''Yes, on the linked `ET_EXEC`'' `[MEASURED]`:
+```
+$ r2 -qc 'is' p5_exec.elf
+nth paddr      vaddr      bind  type  name
+3   0x000271be 0x000251be LOCAL FUNC  Set_Player_Base
+4   0x0003037c 0x0002e37c LOCAL FUNC  unthrowable_check
+```
+`vaddr` for `unthrowable_check` is `0x0002e37c` — the exact hardware address.
+
+Disassembly at that vaddr, cross-checked against §1's ground truth:
+```
+$ r2 -a m68k -qc 's 0x2e37c; pd 4' p5_exec.elf
+0x0002e37c  326e0038  movea.w 0x38(a6),a1
+0x0002e380  4a690050  tst.w 0x50(a1)
+0x0002e384  6b0001a4  bmi.w 0x2e52a
+0x0002e388  4a29025d  tst.b 0x25d(a1)
+```
+Matches `objdump -d p5_exec.elf` on the same file exactly, and matches §1's
+raw-binary disassembly exactly (mnemonics differ only in r2's own syntax —
+`0x38(a6)` vs. binutils' `%fp@(56)`; same operand, same register, same value).
+`[MEASURED]`.
+
+!!! The check that could fail — and does, on purpose
+
+```
+$ m68k-linux-gnu-objcopy --add-symbol WRONG_addr_test=.text:0x00E37C,function p4.elf p4_wrong.elf
+$ m68k-linux-gnu-ld -o p5_wrong.elf p4_wrong.elf --entry=0 -Ttext=0
+$ r2 -qc 'is~WRONG' p5_wrong.elf
+5   0x0001037c 0x0000e37c LOCAL FUNC WRONG_addr_test
+$ r2 -a m68k -qc 's 0x00e37c; pd 2' p5_wrong.elf
+0x0000e37c  4e75      rts
+0x0000e37e  4a2d00bf  tst.b -0x41(a5)
+```
+The wrong address lands where asked (`0x0000e37c`, not `0x0002e37c`) and
+disassembles to something visibly unrelated to `movea.w …,a1`. The check
+discriminates. `[MEASURED]`.
+
+---
+
+!! 4. Two address spaces in one ELF: ROM `0x000000–0x3FFFFF` and work RAM `0xFF0000–0xFFFFFF`
+
+''Yes, both in one file — `.text` (PROGBITS) for ROM, a `NOBITS` `.ram` section
+for work RAM.'' This matters more than §2–3: most of the peon2 seed
+(38 of 78 entries) is player-struct ''offsets'', not ROM addresses, and those
+only become nameable if RAM is a real address space in the same file.
+
+!!! The load-bearing gotcha: symbol values must be authored as SECTION-RELATIVE OFFSETS, not final hardware addresses, when a linker script relocates the section
+
+First attempt — used the final absolute address directly, `[MEASURED]` wrong:
+```
+$ objcopy --add-symbol player_base=.ram:0xFF8400,object,global ram2.elf ram3.elf
+$ ld -T two_space.ld -o combined.elf p4.elf ram3.elf   # .ram placed at . = 0xFF0000
+$ readelf -s combined.elf | grep player_base
+    12: 01fe8400   0 OBJECT GLOBAL DEFAULT 2 player_base
+```
+`0x01fe8400`, not `0xFF8400` — `ld` treats a REL object's symbol value as an
+offset from the section's //own conceptual start (0)// regardless of any
+`--change-section-address` played on the input beforehand, then adds the
+//linker script's// placement on top. Result: `0xFF8400 + 0xFF0000`. This is
+exactly the "one number, several meanings" trap the design spec's §4 warns
+about, one level down in the toolchain.
+
+''Fix — author the symbol value as the offset from the section's intended
+base'' (`0xFF8400 − 0xFF0000 = 0x8400`), and let the linker script's
+`. = 0xFF0000;` supply the base:
+```
+$ objcopy --add-symbol player_base=.ram:0x8400,object,global ram2.elf ram3c.elf
+```
+```
+SECTIONS {
+  . = 0x00000000; .text : { *p4.elf(.text) }
+  . = 0xFF0000;    .ram (NOLOAD) : { *ram3c.elf(.ram) }
+}
+```
+```
+$ ld -T two_space4.ld -o combined6.elf p4.elf ram3c.elf --entry=0
+$ readelf -S combined6.elf | grep -A1 .ram
+  [ 2] .ram   NOBITS  00ff0000  402000  010000  ...  A
+$ readelf -s combined6.elf | grep player_base
+    12: 00ff8400   0 OBJECT GLOBAL DEFAULT 2 player_base
+```
+Correct. `(NOLOAD)` makes `.ram` `SHT_NOBITS` in the output — no file bytes
+consumed for 64 KiB of RAM, which is right, since RAM has no ROM-resident
+initial state to carry.
+
+!!! r2 confirms both spaces in one file, symbols at correct addresses, ROM disasm still matches ground truth `[MEASURED]`:
+```
+$ r2 -qc 'is' combined6.elf
+2   ---------- 0x00ff0000 LOCAL  SECT .ram
+5   0x0002e37c 0x0002e37c LOCAL  FUNC unthrowable_check
+6   ---------- 0x00ff865d GLOBAL OBJ  player_p1_0x25D
+12  ---------- 0x00ff8400 GLOBAL OBJ  player_base
+$ r2 -a m68k -qc 's 0x2e37c; pd 3' combined6.elf
+0x0002e37c  movea.w 0x38(a6),a1     ; matches §1/§3 exactly
+```
+`NOBITS` symbols correctly have no `paddr` (`----------`) since there is no
+physical backing byte — reading them (`px`) returns whatever the file happens
+to hold at offset 0, not an error; a reader must know not to trust `px` on a
+`NOBITS` address. Recorded, not a blocker.
+
+!!! A second, independent quirk: `objcopy`'s own auto-generated symbols (`_binary_*_start/_end/_size`) DO get the standard relocation delta applied, while `--add-symbol`-added symbols do NOT
+
+`_binary_ram_blank_bin_end` (an ld/objcopy-native symbol, not one this spec
+added) correctly reports `0x01000000` (`0xFF0000 base + 0x10000 size`) using
+the //standard// REL relocation math — the same math that produced the //wrong//
+`0x01fe8400` above when applied to a hand-added symbol whose value was already
+an absolute address. ''The two symbol-creation paths are relocated
+differently; treating them as interchangeable is the mistake that produced
+§4's dead end.'' `[MEASURED]`.
+
+---
+
+!! 5. Ghidra
+
+''Empirically testable on this machine — the dispatch brief's assumption that
+no built `analyzeHeadless` exists is wrong for this checkout.'' A working
+build is at `build/dist/ghidra_12.1_DEV/support/analyzeHeadless`, confirmed
+runnable:
+```
+$ java -version    # openjdk 21.0.5 — present, compatible
+$ .../analyzeHeadless   # prints usage, not a crash
+```
+All claims below are `[MEASURED]`, run via headless import against the
+project directory `/tmp/.../scratchpad/ghidra_proj`.
+
+!!! 5.1 Plain ELF import auto-loads `.symtab` — no plugin, no script
+
+```
+$ analyzeHeadless <proj> gouki_probe -import combined6.elf -noanalysis -overwrite
+INFO  Using Loader: Executable and Linking Format (ELF)
+INFO  Using Language/Compiler: 68000:BE:32:Coldfire:default
+INFO  REPORT: Import succeeded
+```
+
+!!! 5.2 DEAD END (silent-wrong-default) — Ghidra's ELF loader auto-picks the Coldfire SLEIGH variant, not real 68000, unless told otherwise
+
+`LANGUAGE_ID=68000:BE:32:Coldfire` was chosen with zero user input. Coldfire
+drops/changes some legacy 68000 opcode encodings. The 8 instructions checked
+here happened to decode identically either way, but that is not a guarantee
+for the rest of a 4 MiB ROM. ''Fix — force the processor explicitly on
+import'', confirmed to change the selection and still decode correctly:
+```
+$ analyzeHeadless <proj> gouki_probe -import combined6_real68k.elf \
+    -processor 68000:BE:32:default -noanalysis -overwrite ...
+INFO  Using Language/Compiler: 68000:BE:32:default
+```
+This is a required flag for the generator, not an optional nicety — silent
+under §4-of-the-design-spec's own rule (*"an unmeasured field is absent, not
+zero"* — here, an unspecified processor is not "the obvious one", it's
+Coldfire).
+
+!!! 5.3 Symbols and disassembly both confirmed correct, via a Jython postScript (`probe_ghidra.py`; needs `# @runtime Jython` or Ghidra 12.1 routes `.py` to PyGhidra instead, which errors `Python is not available` — DEAD END, recorded, fixed by the header pragma)
+
+```
+SYM name=unthrowable_check addr=0002e37c type=Function
+SYM name=player_base addr=00ff8400 type=Label
+SYM name=player_p1_0x25D addr=00ff865d type=Label
+=== DISASM at 0002e37c ===
+  0002e37c: movea.w (0x38,A6),A1
+  0002e380: tst.w (0x50,A1)
+  0002e384: bmi.w 0x0002e52a
+  0002e388: tst.b (0x25d,A1)
+```
+Matches §1/§3 exactly, on both the ROM function symbol and the RAM `NOBITS`
+symbols from §4's combined ELF, in the SAME file. `[MEASURED]`.
+
+!!! 5.4 Fragmentation risk: does marking every `code_address` peon2 entry as a `function` symbol split one real function into five fake ones?
+
+The design spec's own §3 table names `0x02E37C/0x2E3FE/0x2E422/0x2E636/0x2E66E`
+as ''branch targets inside one dispatch routine'' (`unthrowable`), not five
+function entry points — `beqw 0x2e422` at `0x2e406` is an internal jump. The
+peon2 JSON's `kind: code_address` does not distinguish "real entry point" from
+"internal label", so a naive generator that emits every `code_address` as an
+ELF `function` symbol risks Ghidra/r2 auto-analysis treating each as an
+independent function boundary. Tested directly: all 5 addresses marked
+`,function` in one ELF, imported into Ghidra ''with full auto-analysis
+enabled'' (not `-noanalysis`), then queried for the actual function
+boundaries Ghidra settled on in that address range.
+
+''Confirmed: fragmentation happens exactly as feared'' `[MEASURED]`:
+```
+FUNC name=unthrowable_VC           entry=0002e37c body=[0002e37c,0002e3df]
+FUNC name=unthrowable_ground_entry entry=0002e3fe body=[0002e3fe,0002e421]
+FUNC name=unthrowable_ground_body  entry=0002e422 body=[0002e422,0002e52d]
+FUNC name=FUN_0002e534             entry=0002e534 body=[0002e534,0002e5d3]  ← Ghidra's OWN inference, unrequested
+FUNC name=unthrowable_air_entry    entry=0002e636 body=[0002e636,0002e66d]
+FUNC name=unthrowable_air_body     entry=0002e66e body=[0002e66e,0002e6eb]
+```
+Ghidra produced ''six'' separate functions bounded almost exactly at the
+symbol addresses supplied — the five requested, plus one more
+(`FUN_0002e534`) it inferred on its own in the gap between
+`unthrowable_ground_body` and `unthrowable_air_entry`, i.e. fragmentation
+cascades beyond just the marked points once auto-analysis treats each
+`,function` symbol as a hard boundary. Design spec §3 is explicit that these
+five addresses are branch targets inside ''one'' `unthrowable` dispatch
+routine (`beqw 0x2e422` from `0x2e406` is an intra-function jump, not a call).
+''Marking `code_address` entries as ELF `function` symbols indiscriminately
+therefore actively damages Ghidra's own analysis of the real function
+boundary'', rather than being merely imprecise. The correct fix needs a JSON
+field this schema does not yet have (§6): whether an address is a true
+function entry or an internal label, so the generator can emit `,object`/
+plain label symbols for the latter instead of `,function`.
+
+---
+
+!! 6. What the JSON must carry (checked against the two real source files)
+
+`peon2-sfa3.json`, 78 entries, `kind` taxonomy measured directly:
+
+|!`kind` |!count |!address-shaped? |!generator implication |h
+|`code_address` |5 |yes, absolute |candidate function/label symbol — ''but see §5.4: the schema cannot currently tell entry point from internal label'' |
+|`ram_address` |18 |yes, absolute |candidate data/object symbol |
+|`struct_offset` |38 |''no — offset only'' (`"0x100"`, `"0x0B"`) |must be composed with a base (`[player].base` from `game.toml`) before it is a nameable address; the JSON alone is not enough |
+|`value` |7 |no (a constant, e.g. status `0x204`) |not a symbol at all |
+|`shift` |6 |no |not a symbol |
+|`count` |2 |no, and ''decimal, not hex'' (`"4"`, `"24"`) |not a symbol; value-format is inconsistent with everything else in the file |
+|`character_id` |2 |no |not a symbol |
+
+''Missing/inconsistent fields found, not reasoned about'':
+
+* One `struct_offset` entry (`offset.hitbox_ptr`) has `"value": "nil"` — a
+  string sentinel for "does not apply", not a hex offset. A generator that
+  blindly `int(value, 16)`s every entry crashes on this one, correctly, per the
+  project's own absent-not-zero rule — but the JSON gives no schema-level flag
+  to skip it before parsing; the string `"nil"` is a de facto but undeclared
+  convention.
+* `count` values are ''decimal strings'' (`"4"`) while every address/offset
+  field is a `"0x…"` hex string. Any single parser touching every entry needs
+  a per-`kind` branch, not one numeric parse.
+* No field distinguishes a real function entry from an internal branch target
+  (§5.4). Needed before `code_address` can be safely auto-typed — ''measured,
+  not just reasoned: marking all 5 real `code_address` entries as ELF
+  `function` symbols and running Ghidra's full auto-analysis produced 6
+  fragments of what is one real routine (§5.4), actively damaging analysis
+  rather than merely mislabeling it.''
+* No field carries the *type width* (byte/word/long) despite `evidence_insn`
+  implying it (`tst.b` vs `tst.w`) — a `.d` (data) symbol with no size in ELF
+  is legal but unhelpful; Ghidra/r2 both leave it untyped without more.
+
+`palmod-sfa3.json`, 2,896 entries, checked against `game.toml`'s
+`[parts] sz3_09c = 0x300000`: `file_offset` is relative to that file, so the
+hardware ROM address is `0x300000 + file_offset` — confirmed by round-tripping
+2,896 real entries through the ELF pipeline (§7) and checking one by hand:
+`file_offset=185234 (0x2D392)` → symbol landed at `0x0032D392` in `r2 is`,
+exactly `0x300000 + 0x2D392`. `[MEASURED]`.
+
+---
+
+!! 7. Round trip: one-way, with the mechanism for "one-way plus" identified but not built
+
+''One-way for v1, and this spec says so explicitly rather than implying more.''
+
+Measured what actually comes back out of a live r2/Ghidra session:
+
+* ''`is`/`isj` in r2 do NOT reflect a rename or a new symbol added during the
+  session'' — they replay the original imported `.symtab`, unchanged, even
+  after `afn my_new_finding @0x2e37c`. This is a dead end worth recording on
+  its own: the obvious command to "read back the symbol table" is the wrong
+  one. `[MEASURED]`.
+* ''`aflj` (function list) and `CC*`/`CCj` (comments) DO reflect live-session
+  edits'' — a rename via `afn` shows up in `aflj`, and a comment added via
+  `CCu` shows up in `CC*`, both as machine-parseable output.
+```
+$ r2 -a m68k -qc 'af@0x2e37c; afn my_new_finding @0x2e37c; aflj' combined6.elf
+[{"addr":189308,"name":"my_new_finding", ...}]
+```
+  `189308 == 0x2e37c`. `[MEASURED]`.
+* ''Ghidra'': no export tested via the GUI, but the same postScript mechanism
+  that writes (`§5.3`/`§8.3`) trivially reads — `getSymbolTable()` +
+  `listing.getComment()` were both exercised for readback in this session's
+  probe script and returned exactly what was written. `[MEASURED]` for the
+  mechanism; ''not tested via the interactive GUI'', so "does a human's
+  point-and-click rename in the Ghidra GUI show up the same way a script
+  readback would" is `[OPEN]`.
+
+''What is NOT built, and is the honest gap'': no importer maps either tool's
+export back into the peon2/palmod JSON schema (`kind`, `verdict`,
+`source_file`, `evidence_addr`, `evidence_insn`). A name-only round trip (the
+symbol's new name) is mechanically trivial from here. A ''verdict-preserving''
+round trip depends on the annotator following a text convention when
+commenting in the tool (this spec used `"[VERDICT] note text"` throughout, see
+§8.3) — nothing enforces that convention exists, and a human typing free text
+in the Ghidra GUI has no reason to know or follow it. ''Answer to the
+coordinator's friction question, stated plainly: today, if someone spends an
+hour naming functions in Ghidra with no comment convention, that work comes
+back into the JSON only by hand, one symbol at a time, by reading the export
+and retyping it into the right JSON entry.'' Automating that fully is v2
+scope (see Milestones, M5) and depends on someone actually using the tool
+that way first.
+
+---
+
+!! 8. Alternatives, compared honestly
+
+|!format |!carries |!loses |!tools that read it, zero plugin |h
+|''ELF32-m68k `.symtab`'' |names, addresses (code+RAM, §4), FUNC/OBJECT typing |''no comment/verdict field — `Elf32_Sym` has no such field, this is a format limit, not a tooling gap'' |r2 `[MEASURED]`, Ghidra `[MEASURED]`, objdump `[MEASURED]`, gdb (not tested, standard ELF loader, low risk) |
+|''`.r2` script'' (`f`/`CC`) |names, types, ''verdict+note as inline comments'' (§8.3) |r2 only; a Ghidra user never sees it |r2 only |
+|''Ghidra TSV + custom script'' (`ImportSymbolsScript.py` extended) |names, f/l type, ''verdict+note as EOL comments once extended'' (§8.3) — ''the stock script in this Ghidra checkout carries NEITHER a comment column NOR any way to set one''; that had to be added |Ghidra only; also Jython-specific — `.py` postScripts default to the newer PyGhidra provider in 12.1 and need an explicit `# @runtime Jython` pragma or they fail with "Python is not available" (§5.3 dead end) |Ghidra only |
+|''BinExport'' |functions, comments, types, xrefs (per project's own prior research) |not independently verified here — ''`[OPEN]`'': no BinExport plugin, jar, or extension found anywhere on this machine (`find / -iname '*binexport*'` — 0 hits; Ghidra source tree — 0 hits) |not testable on this machine |
+
+!!! 8.1 The comment problem is not solved by picking a different single format — it's structural
+
+No format above is read by //both// r2 and Ghidra //and// carries free-text
+comments. ELF is read by both but has no comment field, period — not a
+missing flag, a missing field in the format. `.r2` and the Ghidra script both
+carry comments but are single-tool by construction. ''The honest conclusion:
+ELF is not wrong, but ELF alone is not the whole answer.'' The generator needs
+two outputs from the same JSON — the ELF (symbols, both tools, zero plugin)
+plus a per-tool comment overlay (`.r2` script for r2; a small Ghidra Jython
+script consuming a TSV for Ghidra) — not a single artifact that does
+everything.
+
+!!! 8.2 DEAD END — literal `CC <text>` in an `.r2` script breaks on `;` and `'`
+
+```
+CC PARTIAL: 48 refs; real global word ... 'screen_left' semantics inferred @ 0xff8290
+```
+r2's script interpreter (`. file.r2`) splits on `;` as a command separator
+''even inside what looks like one line's comment argument'', and an
+unbalanced `'` produces `Unterminated single quote`. Sourcing a script built
+this way from all 23 address-shaped peon2 entries produced 9 parse errors
+before the disassembly even ran. `[MEASURED]` (`gen_r2_script.py` /
+`sfa3_annotations.r2`).
+
+''Fix — `CCu base64:<b64> @ addr`.'' Round-tripped correctly for every entry
+including the ones with embedded `;` and `'`:
+```
+$ python3 -c "import base64; print(base64.b64decode('W1BBUlRJQUxdIHBs...').decode())"
+[PARTIAL] player+0x5E is a real player-relative byte (~48 player-relative refs)
+capped/compared around 0x1F and 0x10; 'combo counter' plausible but not
+proven. NB the Lua names are swapped: p1combocounter sits at P2's base
+```
+Full text preserved, `;` and `'` intact. `[MEASURED]` (`gen_r2_script2.py`).
+
+!!! 8.3 Ghidra comment support had to be built, not used off the shelf
+
+The bundled `/home/nbee/dev/ghidra/Ghidra/Features/Jython/ghidra_scripts/ImportSymbolsScript.py`
+(read directly, not from docs) parses exactly `name address f|l` — three
+whitespace-separated fields, no comment column, and its only two API calls are
+`func.setName(...)`/`createFunction(...)` and `createLabel(...)`. A throwaway
+extension (`ImportAnnotationsProbe.py`, this session) added two columns
+(verdict, note) and one API call (`listing.setComment(addr, CodeUnit.EOL_COMMENT, text)`),
+and confirmed round-trip readback:
+```
+IMPORTED 23 annotation rows
+READBACK addr=00ff8400 name=address_player comment=[CONFIRMED] A5=0xFF8000 (lea 0xff8000,%a5 @0x000168); P1=a5+0x400
+```
+Semicolons survive fine here because Jython string literals aren't parsed by
+a `;`-delimited command language the way `.r2` scripts are — §8.2's dead end
+is specific to r2's script format, not a general "text with punctuation"
+problem. `[MEASURED]`.
+
+!!! 8.4 Scale: is symbol count a practical concern for capability-3/M4-sized sets?
+
+Tested with all 2,896 real PalMod entries (not synthetic data), each placed at
+its actual hardware ROM address (`0x300000 + file_offset` per `game.toml`):
+```
+$ python3 scale_test.py
+symbol count (deduped by addr): 2896, argv length chars: 204363
+objcopy rc=0 time=0.01s
+```
+```
+$ time r2 -qc 'is' scale_test_exec.elf > /dev/null
+0.10s total
+$ time analyzeHeadless <proj> gouki_probe -import scale_test_exec.elf \
+    -processor 68000:BE:32:default -noanalysis -overwrite
+real 0m4.591s   # includes ~2s of JVM/Ghidra startup fixed cost
+```
+Not a practical bottleneck at thousands of symbols in either tool.
+`[MEASURED]`. Note this used PalMod's real 2,896, not a measured SFA3
+dispatch-target count — see Open Questions.
+
+---
+
+!! 9. The format decision
+
+''Generate two artifacts per game from the same JSON, not one:''
+
+! ''`<id>.elf`'' — the primary, cross-tool artifact. `.text` (ROM, PROGBITS)
+   + `.ram` (work RAM, NOBITS at `0xFF0000`), function/object-typed symbols,
+   linked to `ET_EXEC` so r2 and Ghidra both address it correctly. Carries
+   names, addresses, types. Loads with zero plugin in r2, Ghidra, objdump, and
+   (untested, low-risk) gdb.
+! ''A per-tool comment overlay'' — `<id>.r2` (`f`/`CCu base64:` pairs) for
+   r2, and a small Ghidra Jython script + TSV for Ghidra — carrying verdict
+   and evidence as inline comments, which ELF's `Elf32_Sym` structurally
+   cannot hold.
+
+This is a refinement of the original proposal, not an endorsement-by-default:
+ELF is the right primary target for exactly the reason argued in the backlog
+(§8.1 confirms it empirically — both tools read it, zero plugin, addresses
+verified correct against ground truth) — but "ELF carries everything" does
+not survive contact with the actual `Elf32_Sym` struct, and the honest fix is
+a second, per-tool artifact for comments, not a bigger single format. A `.r2`
+script alone (no ELF) would be simpler to generate and would have avoided
+every binutils dead end in §2 and §4 — but it only ever reaches r2, which
+fails the backlog's actual ask (''both'' tools). BinExport was not evaluated
+further; it is absent from this machine entirely (`[OPEN]`).
+
+''Generator inputs required per entry, concretely, from §6:''
+
+* `kind ∈ {code_address, ram_address}` → direct symbol, address = `value`
+* `kind = struct_offset` → symbol only if composed with a `game.toml` base
+  (e.g. `[player].base`); the JSON alone is insufficient
+* `value` matching `^0[xX][0-9a-fA-F]+$` → parseable; anything else
+  (`"nil"`, bare decimal `"4"`) → generator must skip, never guess
+* `verdict` + `note` → comment overlay text, `"[VERDICT] note"` convention,
+  base64-encoded for the `.r2` output specifically (§8.2)
+
+---
+
+!! 10. Intended workflow
+
+The actual loop, corrected against what is really in this repository today
+(checked by `ls tools/` and `git log`, not assumed):
+
+```
+1. decrypt          mbdcps2 -> code image + data image
+                     EXISTS: cps2/image.py, cps2/gamepack.py
+
+2. import sources    PalMod  -> hardware-keyed JSON
+                     EXISTS: tools/palmod_import.py  (games/sfa3/sources/palmod-sfa3.json)
+
+                     peon2   -> hardware-keyed JSON
+                     NOT A COMMITTED TOOL. games/sfa3/sources/peon2-sfa3.json
+                     exists (commit 30235a8, "sources: peon2 A3 seed") but
+                     there is no tools/peon2_import.py in this checkout —
+                     `git log --oneline --all -- tools/peon2*` returns
+                     nothing. The file was produced by a prior one-off
+                     session, not a repeatable generator. Correcting this is
+                     out of scope for THIS spec but is a real gap: today,
+                     re-running capability 1 does not reproduce peon2.json
+                     from a script.
+
+3. GENERATE          JSON -> .elf + .r2-script + Ghidra-TSV/script
+                     THIS SPEC. No generator exists yet; §9 is the design,
+                     §2-§8 are the probes proving each piece works.
+
+4. analyse            open .elf in Ghidra or r2, do the RE work
+                     Both confirmed to load the ELF correctly (§3, §5).
+
+5. capture            new findings -> back into the JSON
+                     NO MECHANISM EXISTS. §7 shows the read-back commands
+                     that exist per-tool (r2: aflj/CC*; Ghidra: a script);
+                     nothing merges either back into peon2/palmod JSON's
+                     schema. This is the honest gap the coordinator asked
+                     about directly — see §7's closing paragraph.
+
+6. regenerate         step 3 again; the tool now shows the new names
+                     Mechanically true once 3 and 5 both exist; blocked on 5.
+
+7. publish            docs, wiki
+                     Out of scope for this spec (backlog item 2).
+```
+
+''The load-bearing property, checked against what actually exists'': at every
+step where a finding is captured, it is captured by hand today (step 2's
+peon2 path, step 5 entirely) — the "generate, never store" discipline (design
+spec, phobos's annotations/vsavj.json lesson) is upheld //by omission//, not
+by a built mechanism forcing it. There is currently no tool a person could
+misuse to store an edit in Ghidra's native project instead of the JSON,
+because there is no round-trip tool at all yet. That is worth stating plainly:
+the discipline is safe today only because step 5 doesn't exist, not because it
+was built correctly.
+
+---
+
+!! 11. Milestones
+
+Each independently useful, independently verifiable, ordered by dependency and
+risk (the load-bearing unknown — RAM/struct symbols — first, not third).
+
+!!! M1 — ROM code symbols `[MEASURED, this session]`
+''Ships:'' ELF generator path producing function symbols at ROM addresses.
+''Acceptance:'' the 5 real peon2 `code_address` entries (`0x02E37C`,
+`0x02E3FE`, `0x02E422`, `0x02E636`, `0x02E66E`) appear by name at those exact
+addresses in both `r2 -qc is` and a Ghidra headless symbol dump; a
+deliberately wrong address (§3) is visibly wrong in both.
+''Unblocks:'' nothing downstream depends on this alone, but it is the
+lowest-risk slice and was fully exercised in this session (§2, §3, §5.1–5.3).
+''Status: mechanism validated.'' Not yet wired to a real generator script.
+
+!!! M2 — RAM and struct symbols `[MEASURED, this session]`
+''The one that matters most.'' 38 of 78 peon2 entries are `struct_offset`
+(player-relative), not raw addresses; without this milestone the format
+serves a minority of the actual annotation seed.
+''Ships:'' `.ram` `NOBITS` section at `0xFF0000`, generator that composes
+`struct_offset` entries against `game.toml`'s `[player].base` to produce real
+addresses.
+''Acceptance:'' `player_base` (`0xFF8400`) and at least one composed offset
+(`0xFF865D` = base + `0x25D`, a real peon2 offset) appear correctly in both r2
+and Ghidra (§4, §5.3); a `NOBITS`-address read via `px`/data view does not
+crash, and the spec explicitly documents that it returns no meaningful bytes.
+''Unblocks:'' the majority of the peon2 seed; without it the format is
+ROM-only and misses the point of what peon2 mostly contains.
+''Status: mechanism validated, including the section-relative-offset gotcha
+(§4) that would otherwise silently misplace every RAM symbol by the RAM
+base's own value.''
+
+!!! M3 — comments/verdict `[MEASURED, this session]`
+''Ships:'' `.r2` overlay script (`CCu base64:`) and a Ghidra comment-setting
+script, both consuming the same verdict+note fields.
+''Acceptance:'' `CONFIRMED`/`PARTIAL`/`UNCONFIRMED` visible as an inline
+comment at the address in both tools, verified by readback (§7, §8.2, §8.3)
+matching the source JSON's `verdict`+`note` exactly, including entries with
+embedded `;`/`'`.
+''Unblocks:'' makes confidence visible in-tool — without it, a `PARTIAL` or
+`UNCONFIRMED` entry (17 of 78 in peon2 today) reads as fact once it's a bare
+symbol name.
+''Status: mechanism validated for both tools. Not ELF — ELF cannot carry
+this (§8.1); this is inherently a second artifact, not a flag on the first.''
+
+!!! M4 — dispatch targets at scale `[PARTIALLY MEASURED / OPEN]`
+''Ships:'' bulk symbol generation from a large candidate set (thousands of
+entries).
+''Acceptance, as originally proposed:'' a count of SFA3 dispatch targets with
+no annotation entry, comparable to phobos's published VSAV figure (6,499).
+''What was actually measured:'' //scale feasibility only// — 2,896 real PalMod
+symbols (not dispatch targets; SFA3 has no measured dispatch-target count)
+loaded correctly and fast in both tools (§8.4: r2 0.10s, Ghidra 4.6s including
+JVM startup). ''`[OPEN]`: there is no cps2/dispatch.py in this repository''
+(`ls cps2/` — absent; the design spec's own §5 layout lists it as planned, not
+built) and therefore no SFA3 dispatch-target address list to feed the
+generator at all. The acceptance criterion as originally stated cannot be met
+until that scanner exists — a separate, not-yet-built capability. What this
+milestone can honestly claim today: //if// such a list existed, nothing about
+symbol count would block emitting it.
+''Unblocks:'' the specific claim in the backlog that dispatch-target symbols
+may be "the single highest-value thing this format does" — unverifiable until
+cps2/dispatch.py exists.
+
+!!! M5 — round-trip `[OPEN, scoped out of v1 deliberately]`
+''Ships:'' nothing, by design, in this cycle.
+''Why not now:'' §7 shows the read-back mechanism exists per-tool (r2:
+`aflj`+`CC*`, not `is`/`isj` — that was itself a dead end worth recording;
+Ghidra: a script, GUI path untested) but nothing merges either back into the
+peon2/palmod JSON schema, and a verdict-preserving round trip depends on an
+annotator convention (`"[VERDICT] note"`) that nothing enforces. Building a
+merge tool before anyone has actually annotated in Ghidra/r2 this way risks
+designing the wrong schema.
+''Close, don't dangle:'' the answer to "can this round-trip" is *mechanically
+yes for names, not yet for verdicts, and no merge tool exists* — treat this as
+closed for v1 rather than reopened each cycle. Revisit only once someone has
+done a real annotation session in-tool and the comment convention question has
+a real answer instead of a hypothetical one.
+
+---
+
+!! 12. Out of scope
+
+* Building the production generator script itself — this cycle produced
+  throwaway probes (`gen_r2_script2.py`, `ImportAnnotationsProbe.py`,
+  `scale_test.py`, etc., all under a scratch directory, none committed to this
+  repo) that prove the mechanism, not a shipped `tools/` entry point.
+* tools/peon2_import.py — a real gap found during this spec (§10 step 2),
+  but not this backlog item's job to fix.
+* cps2/dispatch.py and any real SFA3 dispatch-target count — M4 is blocked
+  on this, not delivered by it.
+* BinExport, beyond confirming it is absent from this machine (§8, `[OPEN]`).
+* Any GUI-driven (non-headless) Ghidra verification — everything Ghidra here
+  ran via `analyzeHeadless`; interactive-GUI comment/rename round-trip is
+  `[OPEN]` (§7).
+* gdb — reasoned to likely work (standard ELF loader) but not run.
+* A merge tool from tool export back into JSON (M5, deliberately deferred).

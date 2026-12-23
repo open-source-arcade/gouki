@@ -1,0 +1,19 @@
+title: Vampire Hunter / Night Warriors
+tags: VSAVwiki Games game sibling VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Darkstalkers 2 · CPS2 · 1995</em></p>
+<p class="lead">The second game — "Night Warriors: Darkstalkers' Revenge" in the West, "Vampire Hunter" in Japan. Uses its own [[Button Labels|button set]] with a <code>Jab+Forward</code> slot.</p>
+    <div class="kvcard"><dl>
+      <dt>Friendly name</dt><dd>Vampire Hunter: Darkstalkers' Revenge (CPS2)</dd>
+      <dt>Base ROM</dt><dd>vphj.09a · 0x80000</dd>
+      <dt>Buttons</dt><dd>DEF_BUTTONLABEL_VAMPIREHUNTER</dd>
+      <dt>Declared palettes</dt><dd>560</dd>
+      <dt>Lowest location</dt><dd>0x5d5cc</dd>
+      <dt>Data file</dt><dd>Game/VampireHunter_A_DEF.h</dd>
+    </dl></div>
+    <p>Its header carries a <code>#ifdef MAME_NOTES</code> block documenting every region: Euro 950316 (<code>vphe.09b</code> 0x9882561c), USA 950406 (<code>vphu.09b</code> 0x41a64205), Hispanic, Brazil, Asia, and several Japan stop/revision builds — all crc'd in the [[sCRC32ValueSet]] table. Steam: <code>vhuntjr2.21D3D8A7</code> (0xdac027e4) and <code>nwarru.21D3D8A7</code> (0x7317bbfe), ROM size 0x2c50040.</p>

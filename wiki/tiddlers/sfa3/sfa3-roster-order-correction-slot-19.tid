@@ -1,0 +1,53 @@
+title: SFA3 Roster-Order Correction — Slot 19
+tags: SFA3 finding MEASURED correction char-id roster
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/char-id.md'' (original), "Correction to the
+roster-order hypothesis — 2026-08-07".
+
+`[MEASURED]` 2026-08-07. The predicted slot table in
+[[SFA3 Roster-Order Hypothesis]], circulated to the roster-check build,
+had ''one wrong entry'' — and it is the slot that failed to render.
+
+Slot 19 was listed as `0x204474` with 70 entries. ''`0x204474` has 29
+entries.'' The generating script printed each address-cluster's ''maximum''
+entry count beside the cluster's ''first'' address; for every other slot
+those were the same table, so the bug was invisible until slot 19, where
+they are not:
+
+```
+0x204474   29 entries   <- was labelled slot 19
+0x2044B8   70 entries   <- the actual 60+ leader of that cluster
+0x2044F8   30 entries
+```
+
+So `0x204474` never passed the 60-entry bar the other 26 slots cleared.
+The roster sheet's independent observation — "every one of its 29 entries
+caps at 1-3 disconnected pieces, far sparser than every other predicted
+table" — was correct, and diagnosed a defect in the input rather than a
+property of the ROM.
+
+!! Consequence
+
+Slot 19's candidate is `0x2044B8`, not `0x204474`, and the Dolls
+prediction for 18/19 has NOT been tested on the right table. Slot 18
+(`0x1FE392`) rendered as a green-uniformed figure swinging a club or
+baton, which does not read as either Doll — so the prediction is already
+under strain independently of this error.
+
+`[OPEN]` Re-run the roster check with `0x2044B8` at slot 19 before drawing
+any conclusion about the 18/19 Dolls test. (Superseded in practice by
+[[SFA3 Roster Identification — User-Supplied]], which identifies slots by
+direct human inspection rather than by re-running this derivation.)
+
+!! The mechanism finding, worth more than the slot error
+
+`[MEASURED]` A separate finding from the same build: the `BANK_TABLE`
+graphics-page derivation reproduces ''all 6'' independently-observed
+anchor pages exactly, and is ''wrong for 14 of the 17'' other tables where
+a coherent page exists. A mechanism validated on six low-index anchors
+does not extrapolate past them — the same over-generalisation shape
+catalogued in `CLAUDE.md`'s failure catalogue, item 1 ("one instance
+published as a property of the class").

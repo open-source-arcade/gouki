@@ -1,0 +1,505 @@
+title: phobos: The VSAV animation pipeline, decoded
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/animation-pipeline-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+The chain from "what the game is doing" to "these pixels" is now decoded end
+to end. This is the reference; it supersedes the open questions in
+vsav-knowledge's data/animation-pipeline.json, and it records the
+corrections that got here, because several were wrong for a while in ways
+that looked right.
+
+Claims are marked `[ROM]` (decoded from the program image), `[MEASURED]`
+(confirmed against live capture), `[OPEN]` (a question).
+
+---
+
+!! The chain
+
+```
+player + 0x1C            live animation cursor (P1 0xFF841C, P2 0xFF8C1C)
+  |                      advances +0x18 per displayed frame
+  v
+24-byte frame record
+  +0x00  byte           type marker -- NOT a constant (see corrections)
+  +0x01  byte           flags; 0x80 on the last frame of an animation
+  +0x04  longword  -->  sprite-list block
+  v
+sprite-list block
+  +0x00  word           0x0002 -- the header, and the reliable validator
+  +0x05  byte           piece count
+  +0x06  longword  -->  arrangement table
+  +0x0A  run of 4-byte piece descriptors: [tile#(word)][size][unused]
+  v
+arrangement table         4 bytes per piece: [int16 x][int16 y]
+```
+
+Plus two things that are NOT in this data and must come from elsewhere:
+
+* the ''tile page'', from `player + 0x18` or the `CHAR_ID` table (below)
+* the ''facing'', applied at object-spawn time, not stored per piece
+
+---
+
+!! Hitboxes are in the frame record `[MEASURED]`
+
+The 24-byte record carries the box ids, so an attack's active window is
+readable from ROM without performing the move.
+
+|offset |meaning |movement frames |attack frames |h
+|`+0x0A` |''attack box id'' |`00` always |varies, non-zero when active |
+|`+0x09` |vulnerability box id `[OPEN]` |`01` always |varies alongside `+0x0A` |
+|`+0x0B` |''pursuit-eligibility flag'' `[ROM]` |-- |bit 7 set = this frame //may// be pursued; `0xFD` excluded. NOT the whole test -- see below |
+|`+0x10` |state flag |`0x7F` |`0x9F` |
+
+`+0x0A` is the same offset `cps2-hitboxes.lua` reads from `player+0x0A`, so
+the record is evidently copied into the struct each frame. What identifies it
+is not the coincidence of offsets but the behaviour: it is `00` on every frame
+of idle and walk, and non-zero only while an attack is active.
+
+Demitri's `5HP`, seven frames:
+
+```
+frame    1  2  3  4  5  6  7
+attack   0  0  5  6  0  0  0      ..##...
+vuln     1  1  8  9  9  9  1
+```
+
+''Two startup, two active, three recovery'' -- frame data derived rather than
+transcribed, for any move of any character, without playing it.
+
+`+0x0B` is read straight out of `Pursuit` (`0x027ACC`), which loads the
+OPPONENT's animation pointer and does `tst.b 0x0b(a3)` / `bpl` -- so a positive
+value means not pursuable -- then excludes `0xFD` explicitly. Measured: during
+a knockdown the flag is set on 95 ticks and on 0 ticks while neutral, and
+during the rising sub-state its ticks coincide exactly (22/22) with the frames
+that carry a box. That box IS the pursuit box; see move-record-notes Phase 34.
+`[OPEN]` the byte's other values are undecoded -- only "negative or not" plus
+the `0xFD` carve-out are known, and a carve-out implies more than one bit.
+
+!!! `+0x0B` IS CONDITION 6 OF 9, not the test `[MEASURED]`
+
+''Corrects an over-claim on this page.'' Treating the flag as "is this frame
+pursuable" is what made fbneo-rr's timeline panel light a band over frames that
+are not. The full gate in `Pursuit` (`0x027ACC`), in order, with `a6` = the
+PURSUER and `a4` = `0x32(a6)`, the opponent being pursued:
+
+|# |test |on |bails when |h
+|1 |`+0x18A` OTG restriction timer |pursuer |non-zero |
+|2 |`+0x111` / `+0x110` Dark Force |pursuer |mismatch |
+|3 |`+0x190` Dark Force on crab |pursuer |non-zero |
+|4 |`+0x11F` K.O. flag |defender |non-zero |
+|5 |`anim+0x0B` bit 7 |defender |clear (`bpl`) |
+|6 |`anim+0x0B` == `0xFD` |defender |equal |
+|7 |`+0x1A7` ''pursuit counter, capped at 4'' |defender |`> 4` (`bhi`) |
+|8 |`+0x117` ''Throw-Tech Failed Indicator'' (wiki) |defender |zero (`beq`) |
+|9 |`+0x123` bit 3, input mask `&0x77`, `canPlayerDoGroundedSpecialMove` |pursuer |-- |
+
+''Condition 8 was documented all along.'' The wiki player table has
+`0x117 | Throw-Tech Failed Indicator`, which explains the condition: a pursuit
+only lands on someone who FAILED to tech, not on a clean recovery. It read as
+unnamed because `re_search.py --addr FF8517` searched absolutes while the wiki
+table is keyed by player-struct OFFSET -- fixed, the tool now searches both.
+
+''Condition 7 is genuinely new, and it is a COUNTER, not a phase.'' `+0x1A7` is
+incremented by `addq.b #1` at `0x024E84` and cleared at `0x027D7C`, and pursuit
+is refused once it exceeds 4 -- the shape of an infinite-prevention cap. It is
+absent from the wiki table (which jumps `0x1A4` Air Combo Vulnerability Timer
+straight to `0x1AA`) and from the annotations. ''`+0x1A7` is incremented by the `+0x140 == 10` handler'' `[ROM]` -- the second
+knockdown sub-state, the rising/wakeup one the panel calls `KNOCKDOWN_B` and
+which measured 28 ticks over 8 sprites with a box on 22 of them.
+
+Resolving it needed the dispatch read correctly, and it is a TWO-STEP, which is
+why a first pass got nonsense out of both ROM views:
+
+```
+0x0247F2  move.b 0x140(a6), d0        ; D0 = the sub-state value, UNSCALED
+0x0247F6  move.w 0x6(pc,d0.w), d1     ; D1 = word at 0x0247FE + D0
+0x0247FA  jmp    0x247fe(pc, d1.w)    ; -> 0x0247FE + D1
+```
+
+So `0x0247FE` is a table of 29 ''word offsets relative to itself'', indexed by
+the raw `+0x140` value rather than by an ordinal -- reading it as absolute
+longwords returns garbage in the data view AND in the decrypted view, which is
+what made it look like the below-`0x100000` trap when it was simply the wrong
+table shape. `tools/jump_tables.py --at 0x0247FA` resolves it; index `[0x0a]`
+(i.e. `+0x140 == 10`) is `case_5` at `0x024E5C`, and `case_6` begins at
+`0x024F60`, so `0x024E84` is `+0x28` inside it.
+
+The increment is ''conditional on `+0x194 == 0`'':
+
+```
+0x024E7E  tst.b  0x194(a6)
+0x024E82  bne.b  0x024E9E          ; skip the increment
+0x024E84  addq.b #1, 0x1a7(a6)     ; the pursuit counter
+```
+
+!!! `+0x194` is an ANAKARIS-ONLY pursuit exemption `[ROM]`
+
+One writer in the whole ROM, and it is character-gated:
+
+```
+0x029224  cmpi.b #6, 0x382(a6)     ; CHAR_ID == 6 (Anakaris)
+0x02922A  bne.w  return_false
+0x02922E  move.b #1, 0x194(a6)
+```
+
+Its only reader is `0x024E7E`, the test that skips the `+0x1A7` increment. So
+an Anakaris knockdown in that state ''does not spend one of the four
+pursuits''. The write site sits in entry `[0x0a]` of the `LANDED_STATE`
+(`+0x007`) dispatch at `0x022FE2`. Cleared by the bulk reset at `0x026F32`.
+
+!!! `+0x1A9` marks "this player was K.O.'d" `[ROM]`
+
+Set to 1 at `0x024E72`, in the same `+0x140 == 10` handler, when the player's
+OWN K.O. flag is up (and the opponent is either not K.O.'d or has `+0x50`
+non-negative). Its only reader is a round-phase handler -- entry `[0x0c]` of
+the dispatch on `system+0x004` at `0x0090C2` -- which, for each player with the
+flag set, writes `0x0A` to `+0x3B5`, the field the annotations call Player
+Notification:
+
+```
+0x00A668  tst.b  0x1a9(a6)          ; and again at 0x00A676 for the other side,
+0x00A66C  beq.b  +6                 ; the two separated by exg.l a3,a6
+0x00A66E  move.b #0x0A, 0x3b5(a6)
+```
+
+Cleared by the bulk per-player reset at `0x026EA0`.
+
+''Dead end recorded.'' `+0x1A9` also appears written at `0x026EA0`, which is
+inside entry `[0x14]` of the ''Status 1'' dispatch -- and `0x14` is the one
+slot of the eleven that neither the wiki nor the annotations names, so this
+looked like a way to name it. It is not: `0x026E88` onwards is a bulk clear,
+`move.b d0` into ten consecutive fields including `+0x140`, with D0 zero. A run
+of stores to unrelated offsets is a reset, not a meaning.
+
+All three offsets are now in `memory-map.lua` as `PURSUIT_EXEMPT`,
+`WAS_KOD` and `PURSUIT_COUNT`. `[OPEN]` what `+0x50` on the opponent is, and
+what notification `0x0A` renders as.
+
+Measured on a Demitri 2HK sweep
+(`reference/phobos/scripts/probes/wakeup/investigate_knockdown_sprites.lua`): the flag alone reports pursuable
+on ''95'' ticks, the defender-side gate on ''78'', and all 17 removed are closed
+by `+0x1A7 > 4`. `+0x117` and the K.O. flag never closed it in that capture.
+
+Condition 9 is the pursuer //performing// a pursuit, not the defender being
+vulnerable, so a "can be pursued" indicator should stop at 8.
+
+!!! Pursuit is not a hurtbox question `[MEASURED]`
+
+A knockdown looks boxless on screen and it is: `+0x070`, the hitbox-disarmament
+flag, is set for ''106'' of the ticks in that capture, and the gate still says
+pursuable on ''78'' of them. That is not a contradiction -- reaching a downed
+opponent who has no normal hurtbox is exactly what the mechanic is for.
+
+Two traps this closes. ''Box IDs are not drawn boxes'': `+0x094..0x097` stay
+populated while `+0x070` suppresses them, so a probe testing "id != 0" reports
+boxes on frames the player sees none, and a first pass at this concluded there
+were "0 pursuable ticks with no box" on precisely that basis. And ''"no box
+therefore not pursuable" is invalid'' -- an indicator built to track box
+presence would be a different, wrong thing.
+
+`[OPEN]` `+0x09` is called a vulnerability id here on the strength of varying
+alongside the attack id and being constant on movement. That is suggestive,
+not proof.
+
+`[OPEN]` ''Resolving an id to a rectangle still needs the live box tables'',
+reached through `player+0x8C` (attack) and `+0x80/0x84/0x88/0x90`
+(vulnerability, pushbox), with the box at `table + (id << shift)`. Those are
+per-character live state, so the ROM browser can say WHICH box a frame uses
+but not yet where it is. The browser shows the ids and the active-window strip
+behind a toggle rather than drawing a guessed rectangle.
+
+!! Piece descriptor `[ROM]`
+
+`[tile#(word)][size][unused]`
+
+* `tile#` is ''page-less''. The on-screen tile is `page + tile#`.
+* `size` is `((h-1) << 4) | (w-1)` in 16x16 tiles. `0x00` is 1x1, `0x42` is 3x5.
+* byte `+0x03` was `0x00` in all 51,008 samples examined.
+
+!!! Sub-tiles are NOT consecutive `[ROM]`
+
+A `w x h` piece does not use `n, n+1, n+2...`. Rows step by ''sixteen'' and the
+column wraps inside the low nibble (`cps_obj.cpp:519`, the "pgear fix"):
+
+```c
+nCpstTile = (n & ~0x0F) + (dy << 4) + ((n + dx) & 0x0F);
+```
+
+So a 2x4 block is four rows sixteen apart, and a column crossing the nibble
+boundary ''wraps rather than carries''. Single tiles are identical under both
+rules, which is why assuming consecutive survives until it meets a big piece
+and produces a sprite whose parts are each correct and collectively scrambled.
+
+---
+
+!! Arrangement -- where each piece sits `[MEASURED]`
+
+The `+0x06` longword points at a table of 4 bytes per piece, in piece order:
+signed 16-bit X then signed 16-bit Y.
+
+```
+unflipped:  screen   = origin + (x, y)
+flipped:    screen_x = origin_x - x - width_px
+            screen_y = origin_y + y
+```
+
+''The flip form is not a sign flip.'' Mirroring a block puts its RIGHT edge
+where its left edge was, so the piece's own width comes off too. Plain
+negation matched 3 of 13 pieces; this matches all of them.
+
+Verified against live capture, comparing predicted positions with what
+`cps_obj_tap` reported the hardware was handed, over Demitri's 8jLP:
+
+|frame |pieces |X |Y |h
+|1 |5 |5/5 |5/5 |
+|2 |10 |10/10 |10/10 |
+|3 |10 |10/10 |10/10 |
+|5 |10 |10/10 |10/10 |
+|6 |13 |13/13 |13/13 |
+
+''48/48 on both axes.''
+
+---
+
+!! The tile page `[MEASURED]`
+
+`SetPlayerGraphicsBank` (`0x0282B8`) is four instructions:
+
+```
+70 00              MOVEQ  #0,D0
+10 2E 03 82        MOVE.B (A6+$0382),D0             D0 = CHAR_ID
+D0 40              ADD.W  D0,D0                     x2, word table
+3D 7B 00 12 00 18  MOVE.W (PC,D0.W,$12),(A6+$0018)  table 0x0282D4 -> player+0x18
+4E 75              RTS
+```
+
+`page = (bank & 0x6000) << 3`, one of `0x00000/0x10000/0x20000/0x30000`.
+
+|page |characters |h
+|`0x00000` |Gallon, Morrigan, Bishamon, Lilith, Jedah, Phobos |
+|`0x10000` |Victor |
+|`0x20000` |Anakaris, Felicia, Sasquatch, Dark Gallon |
+|`0x30000` |Bulleta, Demitri, Zabel, Aulbath, Q-Bee, Lei-Lei, Oboro Bishamon, Anita |
+
+Committed as `reference/phobos/scripts/state/gfx-banks.lua`. Live-confirmed: `player+0x18`
+reads `0x6000` for Demitri in a match.
+
+---
+
+!! The animation index `[MEASURED]`
+
+Each character's `<XX>_anim_table` is a run of ''16-bit offsets from its own
+base'', not pointers. It is self-terminating: the table ends where its own
+data begins.
+
+```
+DE_anim_table 0x12C2FE
+  [0] +0x0064 -> 0x12C362  DE_idle
+  [2] +0x02AC -> 0x12C5AA  DE_walk_forward
+  [4] +0x03D0 -> 0x12C6CE  DE_walk_backward
+  [9] +0x0524 -> 0x12C822  DE_crouch
+```
+
+''The index is stable across the roster.'' Demitri's `[0]` is `DE_idle`;
+Bishamon's `[0]` is `BI_idle`. Index `2` is `walk_forward` for both. Two
+independent annotation efforts agreeing on the same indices is what makes a
+name learned on one character apply to that index on all fifteen -- which
+matters, because only Demitri and Bishamon are meaningfully annotated.
+
+Committed as `reference/phobos/scripts/state/anim-index.lua`. Sixteen characters, 828 indexed
+animations.
+
+''Gallon has no `GA_anim_table` annotation'' and was therefore simply absent
+from the index. Found by structure instead: scanning the gap between Demitri's
+table and Victor's for a run of 16-bit offsets whose entries resolve to frame
+records pointing at `0x0002`-headed blocks yields ''exactly one'' candidate,
+`0x13B494` with 56 entries -- squarely in the profile of the annotated tables.
+It carries the label `GA_Projectile_Anim_Start`, which reads like a marker
+dropped at the start of a region rather than a description of the table.
+Marked INFERRED, not asserted.
+
+`[OPEN]` ''Dark Gallon (`0x12`) and Oboro Bishamon (`0x18`) are still missing.''
+They have `CHAR_ID`s and graphics-bank entries but no annotated table, and the
+region past Jedah offers several candidates (`0x2837EC` 55 entries, `0x283750`
+35, `0x2776CA` 26) with nothing yet distinguishing which belongs to whom. Not
+guessed.
+
+`[OPEN]` ''Hyper Zabel has no `CHAR_ID` of its own'', so it has no
+graphics-bank row; the browser falls back to Zabel's page. An assumption a
+variant shares its base character's tile page -- plausible, unconfirmed.
+
+`[OPEN]` ''Not a complete animation list.'' Demitri has 111 named blocks
+against 49 table entries. This covers states reached by index -- movement,
+stances -- and not attacks, which hang off a separate `Attacks` table. That
+table is the next target.
+
+---
+
+!! Validating a block
+
+Use the ''header word `0x0002`'', not the piece count.
+
+The count was wrong in both directions:
+
+* it ''rejected Jedah'', whose frames legitimately carry ''42 pieces''. The "1..32" range in `animation-pipeline.json` was observed on Demitri and Morrigan over 3000 frames -- a sample, not a limit -- and treating it as one silently lost a character.
+* it ''accepted Hyper Zabel's index 28'', which is not an animation at all: header `0x6FBA`, type byte `0x01`, a "pointer" of `0x6C36` into the code region, and a piece count of 188 that was simply whatever byte was there.
+
+Per-character decode with the header rule: 13 of 15 characters decode every
+index; HZ stops at 28 and JE at 38, which is where their tables actually end.
+
+---
+
+!! The Ghidra image is SHIFTED, and the hardware is the arbiter `[MEASURED]`
+
+The single most consequential finding, and it invalidated addresses this
+document previously stated as fact.
+
+`memory.readbyte` at the Ghidra address of Demitri's animation data returns
+exactly what the image holds. At Anakaris's, it does not. The Ghidra program
+image is a hand-assembled artifact whose addresses drift from the real ROM in
+three regions:
+
+|Ghidra range |shift |characters affected |h
+|`0x000000..0x15C000` |`+0` |Bulleta, Demitri, Victor |
+|`0x15C000..0x1CBE00` |`+0x1C` (28) |Zabel, Hyper Zabel, Morrigan, Anakaris, Felicia, Bishamon |
+|`0x1CBE00..0x400000` |`+0xF4` (244) |Aulbath, Sasquatch, Q-Bee, Lei-Lei, Lilith, Jedah |
+
+So `AN_anim_table` annotated at `0x18AF7A` is at ''`0x18AF96`'' on the
+hardware. Demitri sits in the `+0` region, which is precisely why everything
+built on him worked while twelve other characters read 28 or 244 bytes short
+and decoded as garbage.
+
+''Measured three independent ways.'' Live reads through the emulator, byte
+signatures located inside an mbdcps2 decryption of `vsavj`, and a radare2
+investigation that reported the `+0xF4` figure separately.
+
+''mbdcps2's image is correct where Ghidra's is not.'' It matches live at every
+probed address, including below `0x100000` where CPS2 encrypts opcodes. It is
+now the image `ghidra_rom.dump()` reads, and `true_addr()` / `ghidra_addr()`
+convert between the two address spaces -- annotations stay keyed by Ghidra
+address, everything else uses hardware addresses.
+
+The `0x1CBE00` boundary was first placed at `0x1E0000` from a 16KB scan. Too
+coarse: Aulbath's table sits below it, and the wrong boundary decoded his
+character to ''zero'' animations.
+
+!! Corrections to previously documented claims
+
+Each of these was written down as fact and was wrong. They are listed because
+the pattern matters more than the individual errors: every one looked right,
+and several survived being documented.
+
+''`player + 0x18` IS the graphics bank.'' `memory-map.lua` and
+`animation-pipeline.json` both said it was not, because an earlier pass read
+`0x6000E000` there and judged it nonsense. It is a ''word''; the top half is
+the bank. The community label was right and the disproof was the bug.
+
+''The tile page is not a fixed `0x30000`.'' Phase 3e concluded that from
+10,298 descriptor matches -- every one of them Demitri. It is per-character.
+
+''The descriptor's `+0x02` byte is a size, not flip/priority.'' The flip
+reading correlated at 88.7% in a two-character capture purely because larger
+blocks are more common in Demitri's animation set. Confounding by character
+identity, not an encoding.
+
+''`Y_POS` at `+0x014` was never broken.'' A probe read a constant through a
+jump and it was reported as a dead instrument. It is ''height above ground --
+up is LARGER'' -- and the probe took the minimum as the peak, returning the
+ground value every time. "The instrument is broken" and "I read it upside
+down" look identical from outside.
+
+''The `+0x00` type byte is not a constant.'' Documented as `07`; it is `03`
+for `Forward_Dash_Start`. `+0x09` is `04` there, not the documented `01`, and
+`+0x17` is `00`, not an `FF` terminator. That layout was derived from idle
+only.
+
+''The move handlers are polled, not events.'' 0.51 fires per handler per tick,
+measured over 55,200 ticks -- every armed handler runs roughly every other
+tick regardless of input. "The last handler before the animation changed" is
+poll order, and 28 recorded label disagreements were noise.
+
+''`0x03D664` does not obviously feed `player+0x44`.'' The store is
+`MOVE.W ...,(d16,A4)` and A4 is not the player base. But the field DOES reach
+the table's value during a jump (`-1..-8`, Demitri's entry is `-8`), so the
+refutation was also premature. `[OPEN]`, see `per-character-tables.md`.
+
+---
+
+!! Tooling
+
+|what |where |h
+|generate the database from ROM |`tools/anim_names_from_rom.py --write` |
+|per-character tile pages |`--write-banks` -> `reference/phobos/scripts/state/gfx-banks.lua` |
+|the animation index |`--write-index` -> `reference/phobos/scripts/state/anim-index.lua` |
+|structured export |`--export` -> `reference/phobos/docs/vsav-animations.json` |
+|audit the invariants |`--audit` |
+|walk animations live, from ROM |`reference/phobos/scripts/dev/rom-anim.lua` |
+|browse and tag any animation |`lemalta --lua playground_anim_browser training` |
+|watch the live game |`lemalta --lua playground_sprite_explorer training` |
+
+ROM reads go through `reference/phobos/tools/ghidra_rom.py`, which now dumps the image once
+and seeks: ''6.2s per read became 0.05ms'', verified byte-identical on five
+ranges.
+
+---
+
+!! Open
+
+* The `Attacks` sub-table -- where the other 62 of Demitri's named animations live.
+* Whether the animation frame record carries a ''duration''. `+0x16` was `06` on one frame and `00` on three others. If it does, pose count and tick length are different numbers and frame data cannot be read off block size.
+* `0x0BE1FA`, a per-character table read from six sites: everyone reads `8` except Morrigan `3`, Sasquatch `4`, Anakaris `0`.
+* Whether the Ghidra image is correct above `~0x1E0000`. `mbdcps2` disagrees with it by `+0xF4` up there. Our arrangement tables at `0x2C4D2E`, `0x2FFA42` and `0x301626` are all in that region and verified 48/48 live, so Ghidra looks right -- but that is three addresses, not a proof, and Lei-Lei, Lilith and Jedah's tables are up there too.
+* The idle animation reportedly has more sprite slots than the explorer shows.
+
+
+!! The `+0x140` sub-state machine, mapped from ROM `[ROM]`
+
+Four of the 29 handlers had ever been seen live (0, 2, 4, 10), because
+observing one means producing the state that reaches it -- and you cannot drive
+the game into a state you cannot name. The ROM is not circular, so
+`tools/dispatch_map.py 0x0247FA` reads all of them instead.
+
+''All 28 even values 0..54 are written by an immediate somewhere'', so every
+handler is reachable; the machine is far bigger than the four states a sweep
+happens to visit. Value 56 (`[0x38]`) has no immediate writer and its target
+aliases into another handler's body.
+
+Nearly every writer lives in one contiguous block, `0x0238FC..0x0243A6`, which
+is itself a `case_`-labelled dispatch -- so the sub-state is assigned by a
+state machine one level up, not by the handlers themselves. Only six handlers
+set their own successor: `0 -> 14`, `16 -> 14`, and `30`, `36`, `52 -> 4`.
+
+Write-site counts are a usable proxy for how general a state is:
+
+|value |writer sites |note |h
+|`4` |''21'' |by far the most-entered; the common knockdown state |
+|`0`, `32` |7 each | |
+|`14` |5 | |
+|`10` |''1'' -- `Air_Hit+0x8` (`0x027D5A`) | |
+|`48` |1 -- `0x0249BA` (the wakeup batch) | |
+|everything else |1-2 | |
+
+!!! This corrects the phase labels `[CORRECTION]`
+
+The panel calls `+0x140 == 10` `KNOCKDOWN_B` and this page has described it as
+the rising/wakeup phase. That was inference from a single capture -- sprite
+count, box presence, and the order the aggregate table happened to list. The
+ROM says its ''only'' entry point is `Air_Hit+0x8`, so it is an
+''airborne-hit'' state. A sweep launches the defender, which is why the capture
+saw it; it is not evidence that 10 means "rising".
+
+`Air_Hit` also ''clears `PURSUIT_COUNT`'' at `+0x2A` (`0x027D7C`), while the
+sub-state 10 handler increments it at `+0x28` (`0x024E84`). So a fresh air hit
+resets the pursuit allowance and the state that follows spends it -- consistent
+with a juggle cap, and the first evidence for that reading that is not
+proximity in the wiki table.
+
+`[OPEN]` what `48` is: it has a single writer (`0x0249BA`, unlabelled) and has
+never been observed live, despite being the value an earlier note called the
+wakeup batch. `[OPEN]` the ORDER states are visited in -- the per-sub-state
+table this was compared against is an aggregate and carries no sequence.

@@ -1,0 +1,76 @@
+title: SFA3 Roster Reconciliation — Sources and the Bison/Vega/Balrog Check
+tags: SFA3 finding MEASURED OPEN correction roster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/source-reconciliation.md'' (original), §1-§2.
+
+Four independent sources now describe SFA3. They disagree in ways that are informative, and in ways that will silently corrupt an analysis if not reconciled first. This is the reconciliation.
+
+|source |location |covers |keyed to |h
+|''ROM'' |`.cache/sfa3/program-{code,data}.bin` |what the code does |hardware addresses |
+|''peon2'' |`fbneo-rr/fbneo-training-mode/` |RAM offsets, box tables, 5 code addresses |hardware addresses |
+|''PalMod'' |`~/dev/PalMod` |2,896 palettes, 28 characters |file offsets in `sz3.09c` |
+|''a3 wiki scrape'' |`~/dev/anita/a3` |1,924 moves, 794 combos, frame data |character + move name |
+
+<!-- docs-check: cps2.claims.palmod_entry_count(game="sfa3") == 2896 -->
+
+---
+
+!! 1. The roster reconciles at 28 — after two corrections `[MEASURED]`
+
+Raw counts disagree three ways:
+
+```
+ROM CHAR_ID table      32 entries, 26 distinct non-zero values
+PalMod                 30 units
+a3 wiki scrape         37 characters
+```
+
+```docs-check
+cps2.claims.char_id_table_length(game="sfa3") == 32
+cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26
+cps2.claims.palmod_unit_count(game="sfa3") == 30
+cps2.claims.palmod_unit_count(game="sfa3") - 2 == 28   # minus Bonus/Stages
+```
+
+''PalMod's 30 → 28.'' Two "units" are not characters: `Bonus Palettes` and `Stages`. PalMod's unit tree is a UI grouping, not a roster.
+
+''a3's 37 → 28.'' Nine characters in the scrape ''do not exist in the CPS2 arcade ROM'': `deejay`, `eagle`, `evilryu`, `feilong`, `guile`, `ingrid`, `maki`, `thawk`, `yun`. These are Alpha 3 ''Upper / MAX'' console additions. The SuperCombo wiki documents the console rosters; our ROM is the 1998 arcade board.
+
+''PalMod and the wiki then agree at 28.'' That is ''two'' sources, not three.
+
+> ''CORRECTION 2026-08-06.'' This section claimed all three sources converge on 28 and called it "the strongest roster evidence available". The ROM does not contribute 28 — its CHAR_ID table has ''26'' distinct non-zero values over 32 slots. The earlier 28 was a miscount (the `4EB9` terminator read as a value); see [[SFA3 CHAR_ID Offset]]. Two independent sources agreeing at 28 is still good roster evidence. Three would have been better, and we do not have it.
+
+The ROM's 26-vs-28 is ''not'' a contradiction — 6 of its 32 slots are `0000` or duplicated, so fewer distinct parameter values than characters is expected if some characters share a value. But it is a number that needs explaining, not one that confirms. `[OPEN]`
+
+> ''The consequence, and it is not cosmetic.'' Using the wiki as an answer key for ROM-derived values without filtering costs you nine phantom characters. A frame-data check against Guile would fail forever, and the failure would look like a decoding bug rather than a roster mismatch. ''Filter the wiki roster to the 28 arcade characters before any cross-validation.''
+
+!!! Name aliases required to match
+
+|a3 slug |PalMod unit |h
+|`akuma` |`Gouki` |
+|`bison` |`M. Bison` |
+|`honda` |`E. Honda` |
+
+25 of 28 match on a normalised name; these three need the alias table.
+
+!! 2. The Bison/Vega/Balrog swap — checked, not assumed `[MEASURED]`
+
+The classic Street Fighter naming trap: the Dictator, the Claw and the Boxer carry different names in JP and US releases, and matching on name alone across two sources with different conventions silently pairs the ''wrong characters'' — an error that produces plausible output forever.
+
+Both our sources use the ''US/EN'' convention. Verified on each side rather than inferred:
+
+```
+a3      bison   jp_name=ベガ      wiki_title='M. Bison'   -> Dictator
+        vega    jp_name=バルログ  wiki_title='Vega'       -> Claw
+        balrog  jp_name=バイソン  wiki_title='Balrog'     -> Boxer
+
+PalMod  Game_SFA3_A.cpp:25   { L"M.Bison", L"MBISON", ... }   // Dict
+        Game_SFA3_A.cpp:38   { L"Vega",    L"VEGA",   ... }   // Vega
+```
+
+They agree. ''This must be re-checked for every new source'', and re-checked for every new game — it is a per-source convention, not a fact about the series. A source using JP convention would map `bison` to the Claw and every downstream per-character claim would be wrong about a different character.
+
+See also: [[SFA3 Wiki-Scrape Disagreements — Decomposed]] for §3-§6 of this same source document — what can now be cross-validated using these reconciled sources, the scrape's own internal disagreement ledger, the rule for handling disagreements, and the standing open items.

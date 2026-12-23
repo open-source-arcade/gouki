@@ -1,0 +1,402 @@
+# games/vsav/game.toml
+# Vampire Savior (CPS2, Japan revision). THE CONTROL.
+# Values here come from phobos and exist to be reproduced, not trusted.
+[game]
+id    = "vsav"
+title = "Vampire Savior"
+
+[rom]
+set          = "vsavj"
+zip          = "vsavj.zip"
+program_size = 0x400000
+
+[encryption]
+lower = 0x000000
+upper = 0x100000
+
+# The romset carrying the GFX ROMs -- read by cps2/gfx.py pixel_nibbles_for. [rom].zip above (vsavj.zip) is
+# MAINCPU-only; the full set is the plain "vsav" name in mbdcps2's roms.json and vsav.zip in the ROM repo (the same
+# pair cps2/gfx.py's _VSAV_GFX_ZIP / _VSAV_GFX_SET have always named).
+[gfx]
+zip = "vsav.zip"
+set = "vsav"
+
+[parts]
+vm3j_03d = 0x000000
+vm3j_04d = 0x080000
+vm3j_05a = 0x100000
+vm3j_06b = 0x180000
+vm3j_07b = 0x200000
+vm3j_08a = 0x280000
+vm3j_09b = 0x300000
+vm3j_10b = 0x380000
+
+[player]
+base         = 0xFF8400
+object_space = 0x100
+flip_x       = 0x0B
+
+# The ROM sprite list a frame record (+0x04) points at -- read by cps2/sprites.py. [ROM] phobos's chain
+# (anim_names_from_rom.py piece_table / arrangement_table, measured against live capture); last_index corrected
+# 2026-10-04 [MEASURED]: it is the LAST piece's index (pieces = value + 1) -- 7,631 of 7,649 lists' tile totals
+# add up only that way (tools/vsav_anim_export.py).
+[sprite_list]
+last_index         = 0x05   # u8: index of the last piece
+tile_total         = 0x02   # u16: total 16x16 tiles over all pieces (checksum)
+arrangement        = 0x06   # u32: pointer to per-piece (s16 x, s16 y)
+pieces             = 0x0A   # first piece descriptor: tile word, size byte, ctrl byte (flips + palette line)
+piece_stride       = 4
+arrangement_stride = 4
+
+# Collision boxes per animation frame -- read by cps2/boxes.py (tools/move_boxes.py). [ROM] every address below is
+# read through an address register (data view); PCs are vsavj's. Wiki: "Move Boxes -- Hurt Boxes, Attack Boxes and
+# Damage from the ROM".
+[move_box]
+player_dir         = 0x0BD97A   # long per char id (+0x382) -> box directory (0x028DF6; == tools/vsav_names TABLE.BOX_HEADERS)
+player_schemes     = 0x0BD9FA   # long per char id -> hurt-set ("scheme") table, kept at +0x64 (0x028DEA / 0x028DF0)
+projectile_dir     = 0x0BDA7A   # long per object +0x9C -> box directory (0x0546F2 / 0x0546F8)
+projectile_schemes = 0x0BDAFA   # long per object +0x9C -> scheme table (0x0546E6 / 0x0546EC)
+dir_hurt           = [0, 2, 4]  # s16 self-relative offsets in the directory -> hurt tables +0x80 / +0x84 / +0x88
+dir_push           = 6          # -> push table +0x90
+dir_attack         = 8          # -> attack table +0x8C
+rec_hurt_set       = 0x08       # frame record s16: x4 into the scheme table (0x027EF0 movew 8(a0); 0x027EF4 lsl #2)
+rec_attack_id      = 0x0A       # frame record u8: x32 into the attack table (0x0180A6 moveb 10(a0); 0x0180AE lsl #5)
+scheme_stride      = 4          # hurt id 0, 1, 2, push id (0x027F02 movel -> +0x94..+0x97)
+hurt_stride        = 8          # hurt / push box (0x01811A lsl #3)
+attack_stride      = 32         # attack record (0x0180AE lsl #5)
+damage_table       = 0x0B8140   # damage by level and column (0x018BA4 movea.l #$0B8140)
+damage_row         = 32         # 0x018B94 lsl #5: row = level * 32, + the column byte
+damage_level_mask  = 0x1F       # 0x018B8E andi #$1F on the record's damage byte
+
+[char_id]                   # [MEASURED] docs/sfa3/char-id.md 2026-08-06
+offset       = 0x382        # player+offset holding this character's CHAR_ID
+table_base   = 0x3C3A       # code-view address of the per-character lookup
+                             # table this CHAR_ID indexes into (word entries,
+                             # terminates on a 0x4EB9 jsr opcode -- see
+                             # cps2.claims.char_id_table_length)
+
+# Ids in the 0x00..0x0F roster range that are NOT a playable character. [WIKI] 0x0B is Random Select on the
+# character-select screen (wiki "Adding a Character to VSAV -- What the Engine Needs per Table"; phobos
+# video-layers-decoded: "Random Select on CSS but Zabel as a mid-match char id"). Read by cps2/db/typed/roster.py:
+# "every character" = the roster minus these (15 for VSAV).
+[roster]
+non_character_ids    = [0x0B]
+non_character_names  = ["Random Select"]
+non_character_source = "wiki/tiddlers/vsav/adding-a-character-to-vsav-what-the-engine-needs-per-table.tid"
+
+# Jump kinematics, read by cps2/db/typed/mechanics.py. [ROM] + [VERIFIED] wiki "phobos: Character move data: what
+# we have, for all sixteen" (Jump kinematics): Jump_StartUp 0x027A34 indexes this table by char id * 48 and copies
+# {X vel, X accel, Y vel, Y accel} (s32, 65536 = 1 px) from the neutral / forward / back 16-byte entry. Below the
+# encryption bound, read through the DATA view (an address-register read, MOVEA.L #$000BDB7A,A0).
+[jump]
+kinematics        = 0x0BDB7A
+kinematics_stride = 48
+kinematics_entry  = 16
+kinematics_view   = "data"
+kinematics_source = "wiki/tiddlers/vsav/phobos-docs-character-move-data.tid"
+# [MEASURED] prejump / airtime / landing per character and direction, and Anakaris's float, at normal speed:
+# probes/nbneo/jump-timing.lua -> games/vsav/sources/jump-timing-census.txt -> tools/vsav_jump_timing.py.
+timing            = "games/vsav/jump-timing.json"
+
+# Knockdown / wakeup sources read by cps2/db/typed/mechanics.py (tables in these tiddlers, parsed by heading).
+[wakeup]
+reversal_source = "wiki/tiddlers/vsav/knockdown-what-each-player-can-do.tid"
+roll_source     = "wiki/tiddlers/vsav/phobos-docs-wakeup-decoded.tid"
+# [MEASURED] get-up length per character and knockdown, at normal speed: probes/nbneo/getup-length.lua ->
+# games/vsav/sources/getup-census.txt -> tools/vsav_getup.py.
+getup           = "games/vsav/getup.json"
+# [ROM] the per-character hurt / wakeup animation directory (phobos Hurt_Anim_Table_Directory, annotations-overlay
+# 0x0BCF7A: one long per char_id; animation n = table + the word at table + n*2). Animation 0x44 is the get-up (phobos
+# wakeup-decoded section 11: Morrigan's handler 0x039112 phase 0 starts it when not rolling). Below the encryption
+# bound and addressed (a0,d0.w): the DATA view.
+getup_anim_directory = 0x0BCF7A
+getup_anim_view      = "data"
+getup_anim_id        = 0x44
+
+# CPS-B layer control, read by cps2/scroll.py. [SOURCE] nbneo-rr core/src/burn/drv/capcom/cps_config.cpp
+# CPS_B_21_DEF (the CPS2 board): nCpsLcReg = 0x66, CpsLayEn[1..3] = 0x02/0x04/0x08. [MEASURED 2026-10-04] VSAV's
+# 0x66 reads 0x390E / 0x2D0E / 0x270E on the three stages the fixtures reach -- the draw order varies by stage.
+[video]
+layer_control = 0x66
+layer_enable  = [0x02, 0x04, 0x08]   # scroll1, scroll2, scroll3
+
+[ghidra]
+# [MEASURED] phobos ghidra_rom.py:173. (start, end, shift) triples.
+# Ghidra's image is displaced against hardware above 0x15C000.
+shift = [[0x000000, 0x15C000, 0x00],
+         [0x15C000, 0x1CBE00, 0x1C],
+         [0x1CBE00, 0x400000, 0xF4]]
+
+[control]
+# Published phobos numbers this pack must REPRODUCE. See tools/control.py.
+code_data_diff_below = 1044428
+code_data_diff_above = 2
+abs_branch_below     = 11075
+abs_branch_above     = 11
+
+# VSAV builds a wiki too -- from the SAME shared tiddler tree and the SAME
+# framework. It has no [anim]/[boxes] section, so tools/wiki_data.py cannot
+# generate sprite data for it yet and its wiki carries the CPS2-general and
+# VSAV-tagged tiddlers only. That is the honest state, not a stub: VSAV is
+# the control, and nothing about it is decoded from ROM until it is measured.
+[wiki]
+tag   = "VSAV"
+index = "Gouki"
+
+# ---------------------------------------------------------------------------
+# Stage backdrop tilemap loaders. [MEASURED] 2026-09-25, decoded in
+# [[VSAV Stage Tilemap and Scroll Layers]]; rendered by tools/render_stage.py.
+# These ARE gouki measurements of vsavj (unlike the SFA3 block, which the
+# comment there calls out as this-program addresses). The geometry claim is
+# confirmed by the renders coming out as coherent art; colour is [OPEN]
+# (no stage palette table is declared, so the tool renders grayscale).
+[stage]
+count          = 12          # twelve stages; id = 2 * (0..11), even 0x00..0x16
+id_word        = 0xFF8100    # word; low byte 0xFF8101 = CURRENT_STAGE
+gfx_scroll_off = 0x800000    # CPS2-wide scroll GFX offset (= 0x10000 tiles)
+# Stage id -> stage name: the table in section 9b of this tiddler [MEASURED 2026-10-04], read by
+# cps2/db/typed/screen.py. Only the ids attract mode reached are named there; its [OPEN] line lists the rest.
+names_source   = "wiki/tiddlers/vsav/vsav-stage-tilemap-and-scroll-layers.tid"
+
+# by id / 2: whose PalMod palette names sit in that stage's colour pages (palettes.json) [LABEL]; the eight attract mode reaches
+# are MEASURED in the tiddler above
+names          = ["Feast of the Damned", "Concrete Cave", "Tower of Arrogance", "Red Thirst", "Deserted Chateau", "Abaraya", "Vanity Paradise",
+                  "War Agony", "Forever Torment", "Green Scream", "Iron Horse, Iron Terror", "Fetus of God"]
+
+# One loader per scroll plane; all read the stage word and blit into VRAM.
+[stage.loader]
+scroll1 = 0x01EC94
+scroll3 = 0x01F4C4
+scroll2 = 0x01F10A
+
+# Low byte of the OFFSET-indexed MODE table picks the map shape/strategy.
+[stage.mode_table]
+scroll1 = 0x01F87E
+scroll3 = 0x01FAC6
+scroll2 = 0x01F90E
+
+# Self-relative (to this table's own base) offset to the superblock-id array.
+[stage.offset_table]
+scroll1 = 0x01F89E
+scroll3 = 0x01FAE6
+scroll2 = 0x01F92E
+
+# The page of 32 colour lines each plane loads: line N of stage k = base + 0x400 * k + 0x20 * N, first word = palette RAM
+# entry 0. [ROM 0x01BFB2, 0x01C00C, 0x01C092, by the variant word at a5+0x140] [MEASURED stage-captures.json]
+[stage.colours]
+scroll1 = { base = 0x3B5988, stride = 0x400 }
+scroll2 = { base = 0x3C59F0, stride = 0x400 }
+scroll3 = { base = 0x3D7E58, stride = 0x400 }
+# the other set, loaded when that word is 4 [ROM]; not seen in play
+[stage.colours_variant]
+label   = "Second colour set (never seen in play)"
+scroll1 = { base = 0x3BAEA8, stride = 0x400 }
+scroll2 = { base = 0x3CB7F0, stride = 0x400 }
+scroll3 = { base = 0x3DECB8, stride = 0x400 }
+# Not scenery: a block of one flat tile above the floor on scroll2's map. The game scrolls it over the whole screen and
+# animates its colour line [MEASURED 2026-12-23: scroll2 y 16, line 31 from red, 26 colour steps, six runs of play]
+[stage.flash]
+layer = "scroll2"
+tile  = 0x3810
+line  = 31
+note  = "The flash layer is one flat tile. The game fills the screen with red through it and fades that away, for example between matches."
+second_label = "Dark Force sky (16 px part)"
+second_note  = "The second 16 px map belongs to the Dark Force sky, which the game switches to while a Dark Force is active. It is drawn here in the stage's own colours, which are not the ones the game gives it."
+# tools/stage_capture.py: the attract-mode demo fight, with the stage id replaced after every write of it
+[stage.capture]
+set       = "vsavj"
+from      = 4266
+at        = 5000
+id_offset = 0x8101
+after     = [0x500E, 0x5306, 0x5890, 0x5C06, 0xAEC8, 0xAF14, 0xDF8E, 0x10B1C]
+
+# Superblock ids per stage. scroll1 depends on the mode byte.
+[stage.id_count]
+scroll1_mode0 = 4
+scroll1_mode2 = 8
+scroll3       = 64
+scroll2       = 32
+
+# Where each loader stages the id array before expanding it.
+[stage.id_buffer]
+scroll1 = 0xFF4302
+scroll3 = 0xFF440E
+scroll2 = 0xFF4388
+
+# id -> (tile code, attribute) libraries. scroll1 and scroll2 are two levels
+# (superblock -> block); scroll3 is one level. Records are interleaved
+# (code,attr) word pairs in vsavj (SFA3 stores codes and attrs split).
+[stage.superblock]
+scroll1       = 0x35AD18
+scroll1_block = 0x35C918
+scroll3       = 0x384B98
+scroll2       = 0x371C98
+scroll2_block = 0x376518
+
+[stage.superblock_stride]
+scroll1       = 0x80         # 64 block ids (word each)
+scroll1_block = 0x40         # 16 (code,attr) pairs
+scroll3       = 0x100        # 64 (code,attr) pairs
+scroll2       = 0x80
+scroll2_block = 0x10
+
+[stage.record_format]         # "interleaved" (code,attr pairs) or "split"
+scroll1 = "interleaved"
+scroll3 = "interleaved"
+scroll2 = "interleaved"
+
+# Constant added to every stored tile code to get the hardware code.
+[stage.code_base]
+scroll1 = 0x0000
+scroll3 = 0x0600
+scroll2 = 0x3800
+
+# CPS2 video RAM bases per plane (the second banks are the windowed path). NOT the CPS2 boot map: [MEASURED
+# 2026-10-04] VSAV in a match programs CPS-A scroll2 base = 0x908000 and scroll3 = 0x904000 (146/146 fixtures,
+# cpsb regs 0x04/0x06; [ROM] boot 0x0009C0 move.w #$9080,$804104 / 0x0009C8 move.w #$9040,$804106;
+# SFA3 keeps the boot map -- probes/nbneo/scroll-bases.lua), so every scroll2/scroll3 key in this [stage] block was SWAPPED until then -- the loader that
+# writes 0x904000 (0x01F4C4) fills scroll3 (32x32), the one that writes 0x908000 (0x01F10A) fills scroll2 (16x16).
+# See the correction in [[VSAV Stage Tilemap and Scroll Layers]].
+[stage.vram]
+scroll1       = 0x900000
+scroll3       = 0x904000
+scroll2       = 0x908000
+palette       = 0x90C000
+bank2_scroll1 = 0x910000
+bank2_scroll2 = 0x918000
+
+# Stage BG palettes are RGB444BE (16 colours / 0x20 bytes). A PalMod `start`
+# offset resolves to a 68k data address as prog_base + start + region_shift
+# (debugger_imgui.cpp palAddr(); vsavj region shift 0xF4). The per-(stage,
+# layer) `start`s themselves are the PalMod 8BG/16BG/32BG blocks in the
+# per-stage tiddlers (e.g. [[Feast of the Damned]]); render_stage.py takes one
+# via --palette-start. Colour for SCROLL tiles is [OPEN] (index-selection rule).
+[stage.palette]
+prog_base    = 0x380000
+region_shift = 0xF4
+
+# [MEASURED] startup / active / recovery / advantage / hitstun / blockstun of every normal at normal speed, the
+# wiki seeds compared cell by cell: probes/nbneo/frame-data.lua -> games/vsav/sources/frame-data-census.txt ->
+# tools/vsav_frame_data.py. Read by cps2/db/typed/movelist.py (normal_measured, move_measured, move_compare).
+[frame_data]
+measured = "games/vsav/frame-data-measured.json"
+
+[speed]
+# [ROM] game speed: the test menu's GAME SPEED (0xFF80A3, rows 0..6) picks a frameskip pattern byte through the speed
+# table at 0x00A7F0 (read at 0x009056 `lea (0xa7f0,pc),a0` then `move.b (0,a0,d0.w),$116(a5)`: an (An)-indexed read,
+# so the DATA view); the byte (0xFF8116) indexes 16 longword patterns at 0x8E6C (read at 0x008E56
+# `move.l (0x8e6c,pc,d0.w),d0`: PC-relative, so the CODE view). 0x008E62 `btst d1,d0` with d1 = 0xFF8081 & 31 (the logic
+# tick counter): a set bit marks that tick as not drawn (`st $118(a5)`), so 32 ticks take 32 - bits frames.
+speed_table       = 0x00A7F0
+speed_table_view  = "data"
+speed_menu_rows   = 7
+pattern_table     = 0x8E6C
+pattern_table_view = "code"
+pattern_count     = 16
+tick_frames_max   = 120     # tick_frames rows for durations 1..120 ticks
+
+
+# The sprite viewer (docs/viewer/, tools/viewer_build.py). The page knows no game: everything it says about this one
+# comes from here and from cps2/viewer/vsav.py.
+[character_tables]        # one long per char id, except pages (one word). hacks/vsavjx/ports/_engine-vsavj.json "tables"
+main       = 0x0BCE7A   # animation tables: s16 offsets from the table's own start (0x027EE0)
+attacks    = 0x0BCEFA   # 0..29 are the normals, in one order on all 15 characters [MEASURED games/vsav/frame-data-measured.json]
+hurt       = 0x0BCF7A
+throw      = 0x0BCFFA
+projectile = 0x0BD07A
+pages      = 0x0282D4   # graphics page: (word & 0x6000) << 3; read PC-relative, so from the code view
+palettes   = 0x38C198   # colour sets of 0x80 bytes, in button order; the tile index counts from 2 bytes before
+
+[viewer]
+adapter       = "vsav"
+tick_hz       = 59.63   # one tick per screen refresh; the game's turbo setting runs extra ticks, which is not shown
+palette_lines = 4       # [ROM][MEASURED] a colour set is 0x80 bytes = 4 lines; pieces pick one (tools/piece_attr_check.py)
+groups        = [["index", "Main table"], ["attacks", "Attacks"], ["hurt", "Getting hit"], ["throw", "Throws"], ["projectile", "Projectiles"],
+                 ["anita", "Anita"], ["anita-aura", "Anita with an aura (colours guessed)"], ["cecil", "Cecil"], ["effects", "Effects"], ["effects-2", "More effects"],
+                 ["found", "Also stored with this character"], ["found-stills", "Also stored: single pictures"], ["runs", "Animations"], ["stills", "Single pictures"]]
+# attacks 0..29, in table order [MEASURED: every row of frame-data-measured.json, 15 characters, agrees]
+normals = [
+  "Standing LP (near)", "Standing LP (far)", "Standing MP (near)", "Standing MP (far)", "Standing HP (near)", "Standing HP (far)",
+  "Standing LK (near)", "Standing LK (far)", "Standing MK (near)", "Standing MK (far)", "Standing HK (near)", "Standing HK (far)",
+  "Crouching LP", "Crouching MP", "Crouching HP", "Crouching LK", "Crouching MK", "Crouching HK",
+  "Jumping LP (neutral)", "Jumping MP (neutral)", "Jumping HP (neutral)", "Jumping LK (neutral)", "Jumping MK (neutral)", "Jumping HK (neutral)",
+  "Jumping LP (back)", "Jumping MP (back)", "Jumping HP (back)", "Jumping LK (back)", "Jumping MK (back)", "Jumping HK (back)",
+]
+notes = [
+  "Each piece picks one of the 4 palette lines of the colour set. Some characters animate one line in play (Aulbath 2, Morrigan 3, Q-Bee 1 were seen doing it); this page shows the set as the ROM stores it.",
+  "Projectile animations are drawn from the owner's colour set. That was seen for the objects checked in play, not for every one.",
+  "1x speed is one tick per screen refresh. The game's turbo setting runs extra ticks, so play looks faster.",
+]
+# art no character owns (games/vsav/unlisted-sprites.json), cut into entries by address. [OBSERVED] the cuts and the names were
+# made by eye from a sheet of all of it in address order; nothing in the ROM draws these lines
+[[viewer.shared_art]]
+name = "Weapons, blood, water"
+from = 0x255B44
+[[viewer.shared_art]]
+name = "Cut-ins and intros"
+from = 0x2698C4
+[[viewer.shared_art]]
+name = "Portraits and names"
+from = 0x270048
+[[viewer.shared_art]]
+name = "Fight text and screens"
+from = 0x2746FC
+[[viewer.shared_art]]
+name = "Stage objects"
+from = 0x27B50A
+[[viewer.shared_art]]
+name = "Hit sparks, fire, dust"
+from = 0x282EFC
+[[viewer.shared_art]]
+name = "Story and endings"
+from = 0x28D552
+[[viewer.shared_art]]
+name = "Small figures"
+from = 0x32BFEE
+[viewer.shared_lines]
+"5" = 0x39A87E          # [ROM] stored directly before line 6's, PalMod: ice effects, guard sparks. Not seen in palette RAM
+"7" = 0x39A8BE          # [ROM] stored directly after line 6's, PalMod: dust. Not seen in palette RAM
+"6" = 0x39A89E          # [MEASURED] palette RAM line 6 held this ROM line on all 15 fixtures: hit sparks, fire, dashes
+[viewer.index_names]    # index -> name where phobos found two characters' own labels agree (anim-index.lua AGREED_NAMES)
+"index-0" = "Idle"
+"index-2" = "Walk forward"
+
+# characters games/vsav/anims.json does not hold; char_id is the one in that game's own tables
+[[viewer.more_characters]]
+name = "Donovan"
+game = "vsav2"
+char_id = 19
+stray_lines = { "17" = 0 }   # one bead of attacks-74 (0x290AAA); the same tile has line 0 in every other list
+# tables of games/vsav/anims-vsavjx-ports.json beside the five player tables, by row address. Left out: rows two
+# characters share for shadows and sparks (0x2B7EF4, 0x2B8060), 0x1D7428 (another list format), 0x2A055C (mostly noise)
+effects = [
+  { group = "anita", row = "0x28ED08" },
+  { group = "anita-aura", row = "0x36784A", line = 3 },   # its pieces say line 0 of an object nobody has traced
+  { group = "effects", row = "0x289B14" }, { group = "effects-2", row = "0x289A68" },
+]
+source = "Read from Vampire Savior 2, where this character is playable. One bead of attack 74 names palette line 17, which is not in the colour set; it is drawn as line 0 here."
+[[viewer.more_characters]]
+name = "Huitzil"
+game = "vsav2"
+char_id = 16
+effects = [{ group = "cecil", row = "0x25111E" }, { group = "effects", row = "0x24EDD4" }]
+source = "Read from Vampire Savior 2, where this character is playable. Called Phobos in Japan."
+[[viewer.more_characters]]
+name = "Pyron"
+game = "vsav2"
+char_id = 17
+effects = [{ group = "effects", row = "0x26D4BE" }, { group = "effects-2", row = "0x26D476" }]
+source = "Read from Vampire Savior 2, where this character is playable."
+[[viewer.more_characters]]
+name = "Oboro Bishamon"
+game = "vsav"
+char_id = 24
+projectiles_of = "Bishamon"
+source = "Hidden character. Shares Bishamon's main and projectile tables; the attacks, throws, boxes and colours are separate."
+[[viewer.more_characters]]
+name = "Dark Gallon"
+game = "vsav"
+char_id = 18
+projectiles_of = "Gallon"
+colours = ["Dark Gallon", "Second colour"]
+source = "Hidden character. Uses Gallon's animations and boxes; only the colours differ. In play the first colour line cycles through six palettes; this page shows the first."

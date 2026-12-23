@@ -1,0 +1,19 @@
+title: VSAV Arcade ROM
+tags: VSAVwiki [[Builds & ROMs]] rom crc VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>CGame_VSAV_A — vm3.10b</em></p>
+<p class="lead">The CPS2 arcade build. One <code>0x80000</code>-byte ROM segment, read <code>Sequential</code>. Extra file <code>VSAVE.txt</code>.</p>
+    <h2>m_rgCRC32Data</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Display name</th><th class="m">ROM</th><th class="m">crc32</th><th class="m">shift</th></tr></thead>
+      <tbody>
+      <tr><td>Vampire Savior (CPS2 970519)<br><span style="color:var(--faint)">Euro = US = Asia = Hispanic</span></td><td class="m">vm3.10b</td><td class="m">0xfffbb5b8</td><td class="m">0</td></tr>
+      <tr><td>Vampire Savior (CPS2 Japan 970519)</td><td class="m">vm3j.10b</td><td class="m">0x434518e9</td><td class="m">0x00F4</td></tr>
+      </tbody>
+    </table></div>
+    <p>Config block is an [[sCoreGameData]]; the ROM spec is an [[sDirectoryLoadingData]]. Steam counterpart: [[VSAV Steam ROM]].</p>

@@ -1,0 +1,384 @@
+{
+ "_comment": "Engine facts of the vsav2 -> vsavj pair the builder needs; character-independent. See the tiddlers 'VSAV Engine Mechanisms Found Through the Huitzil Port' and 'The Differential Oracle'. The header-4 handler copy in each draw trampoline is the DONOR's (h4_donor): its tile-offset constant differs between the games (vsav2 adds 0x4200 to the data tile, vsavj 0x3800) [MEASURED 2026-09-20, the beam body drew tile 0x44C0 for vsav2's 0x4EC0].",
+ "compose_order": [
+  "pyron",
+  "donovan",
+  "huitzil"
+ ],
+ "_compose_order_why": "A composed build must not depend on the order --port flags are given: the ports append to SHARED structures (the merged CSS mini-face batch, the walker-tail hook, the mirror free run), so a different order is a different ROM [MEASURED 2026-10-04: three CLI orders gave three zips, 12-264 bytes apart in vm3j.03d / vs2j.03 / vs2j.10]. build-port sorts the ports into this order. It is the order the deployed vsavjx.zip (sha256 36289c5b...) was built in, so that zip stays reproducible; a port missing from this list is refused, not appended.",
+ "target_parts": [
+  "vm3j.03d",
+  "vm3j.04d",
+  "vm3j.05a",
+  "vm3j.06b",
+  "vm3j.07b",
+  "vm3j.08a",
+  "vm3j.09b",
+  "vm3j.10b"
+ ],
+ "donor_files": [
+  "vs2j.03",
+  "vs2j.04",
+  "vs2j.05",
+  "vs2j.06",
+  "vs2j.07",
+  "vs2j.08",
+  "vs2j.09",
+  "vs2j.10",
+  "vs2.13m",
+  "vs2.15m",
+  "vs2.17m",
+  "vs2.19m",
+  "vs2.14m",
+  "vs2.16m",
+  "vs2.18m",
+  "vs2.20m",
+  "vsav2.key"
+ ],
+ "target_zip": "vsavj.zip",
+ "target_parent_zip": "vsav.zip",
+ "donor_zip": "vsav2.zip",
+ "target_key": "vsavj.key",
+ "donor_encrypted_parts": [
+  "vs2j.03",
+  "vs2j.04",
+  "vs2j.05",
+  "vs2j.06",
+  "vs2j.07",
+  "vs2j.08",
+  "vs2j.09",
+  "vs2j.10"
+ ],
+ "rts": "0x027F9E",
+ "palette_state": {"field": "0x14E", "vsavj_dispatch": "0x02A7C8", "vsavj_table": "0x02A7E2", "vsavj_n": 89, "vsav2_dispatch": "0x029B50", "vsav2_table": "0x029B6C", "vsav2_n": 101, "clamp_to": "0x00",
+  "why": "player+0x14E is the palette-effect state, dispatched every frame by the stock word jump table at vsavj 0x02A7E2 (`move.b (0x14E,a6),d0` / `move.w (pc,d0.w),d1` / `jsr (pc,d1.w)`; 89 entries, states 0x00..0xB0). vsav2's twin 0x029B6C has 101 (0x00..0xC8): its 12 extra states load donor-only effect palettes. A donor write of a state past vsavj's table jumps into code (Donovan 0xB2 -> 0x0319E2, 0xC6 -> 0x02A822: ILLEGAL). gen-thunk-patch clamps every such immediate written by a port block to clamp_to, 0x00 = the normal-palette state in both games: additive, and the effect flash is lost (the lossless route, a dispatcher detour, is a stock overwrite) [ROM 2026-10-05]"},
+ "pools": [
+  {
+   "name": "projectiles (0x1400 pool)",
+   "base": "0x1400",
+   "vj_disp": "0x054458",
+   "vj_table": "0x054484",
+   "vj_n": 59,
+   "v2_disp": "0x05C5F4",
+   "v2_table": "0x05C620",
+   "v2_n": 76
+  },
+  {
+   "name": "effects (0x3800 pool)",
+   "base": "0x3800",
+   "vj_disp": "0x05E52A",
+   "vj_table": "0x05E556",
+   "vj_n": 114,
+   "v2_disp": "0x06A4F0",
+   "v2_table": "0x06A51C",
+   "v2_n": 124
+  },
+  {
+   "name": "pool 0x5400",
+   "base": "0x5400",
+   "vj_disp": "0x080A80",
+   "vj_table": "0x080AAC",
+   "vj_n": 38,
+   "v2_disp": "0x08F1AA",
+   "v2_table": "0x08F1D6",
+   "v2_n": 38
+  }
+ ],
+ "draw": [
+  {
+   "name": "player-object draw",
+   "vj_at": "0x01AFB0",
+   "vj_old": "303B00084EFB0004",
+   "v2_entry": "0x0199CC",
+   "h4": [
+    "0x01B61A",
+    "0x90"
+   ],
+   "handlers": [
+    "0x01AFC6",
+    "0x01B234",
+    "0x01B61A",
+    "0x01B6AA",
+    "0x01B73E",
+    "0x01B7CC"
+   ],
+   "compound": true,
+   "h4_donor": "0x01A04A"
+  },
+  {
+   "name": "effect-object draw",
+   "vj_at": "0x01B7FA",
+   "vj_old": "303B00064EFB0002",
+   "v2_entry": "0x01A248",
+   "h4": [
+    "0x01B90A",
+    "0x5A"
+   ],
+   "handlers": [
+    "0x01B80E",
+    "0x01B888",
+    "0x01B90A",
+    "0x01B964",
+    "0x01B9C4",
+    "0x01BA20"
+   ],
+   "h4_donor": "0x01A376"
+  },
+  {
+   "name": "pool-6800 draw",
+   "vj_at": "0x01BA80",
+   "vj_old": "303B00064EFB0002",
+   "v2_entry": "0x01A4D6",
+   "h4": [
+    "0x01BB0A",
+    "0x40"
+   ],
+   "handlers": [
+    "0x01BA8E",
+    "0x01BACC",
+    "0x01BB0A"
+   ],
+   "h4_donor": "0x01A576"
+  }
+ ],
+ "compound_scratch": "a5-0x4A80..-0x4A88 (vsav2's; not proven free in vsavj during a draw)",
+ "scratch": {
+  "start": "0x020000",
+  "end": "0x021000",
+  "why": "donor engine code (vsav2's own CSS region) that the mirror never executes: hooks without a twin location are allocated here"
+ },
+ "allocators": [
+  {
+   "base": "0x1400",
+   "vsav2": "0x0156D6",
+   "vsav": "0x016F8E",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  },
+  {
+   "base": "0x3800",
+   "vsav2": "0x015702",
+   "vsav": "0x016FBA",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  },
+  {
+   "base": "0x5400",
+   "vsav2": "0x01572E",
+   "vsav": "0x016FE6",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  },
+  {
+   "base": "0x4800",
+   "vsav2": "0x01575A",
+   "vsav": "0x017012",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  },
+  {
+   "base": "0x6400",
+   "vsav2": "0x015786",
+   "vsav": "0x01703E",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  },
+  {
+   "base": "0x6800",
+   "vsav2": "0x0157B2",
+   "vsav": "0x01706A",
+   "note": "object allocator per pool; the twin differs only in the pool bookkeeping RAM offsets (7A42 vs 79BE), so it has no masked-signature twin"
+  }
+ ],
+ "hud_page_base": {
+  "vsav": "0x3800",
+  "vsav2": "0x4200",
+  "note": "the HUD piece converter adds this to every piece's tile word (vsavj 0x01BB14 `move.l #$38000000,d2`, vsav2 0x01A580)"
+ },
+ "hud_converter": {
+  "vj_at": "0x01BB26",
+  "vj_old": "C043 00402000",
+  "note": "inside the converter loop 0x01BB1E: d1 = [tile][attr] raw, d0 = [x][y] being built; the hook re-emits and.w/ori.w and sets Y bit 12 for the port's tile words"
+ },
+ "mirror_data_free": [
+  "0x3FB100",
+  "0x3FFFF0"
+ ],
+ "mirror_data_free_note": "vsav2 data ROM 0x3FB074..0x400000 is 0xFF (measured 2026-09-21); blobs of the port (records, blocks, tables read via the data bus at 0xA00000+addr) go here, above 0x3FB100",
+ "tables": {
+  "family": {
+   "vsavj": [
+    "0xBCE7A",
+    "0xBF09A"
+   ],
+   "vsav2": [
+    "0xD7018",
+    "0xD9238"
+   ],
+   "stride": "0x80",
+   "tables": [
+    20,
+    12
+   ]
+  },
+  "bank_table": {
+   "vsavj": "0x0282D4",
+   "vsav2": "0x027530"
+  },
+  "palette_table": {
+   "vsavj": "0x38C198",
+   "vsav2": "0x396B94"
+  },
+  "box_rows": {
+   "base": {
+    "vsavj": "0xBD97A",
+    "vsav2": "0xD7B18"
+   },
+   "l64": {
+    "vsavj": "0xBD9FA",
+    "vsav2": "0xD7B98"
+   },
+   "proj_box_a": {
+    "vsavj": "0x0BDA7A",
+    "vsav2": "0x0D7C18"
+   },
+   "proj_box_b": {
+    "vsavj": "0x0BDAFA",
+    "vsav2": "0x0D7C98"
+   }
+  },
+  "fixed_stride_rows": [
+   "main",
+   "attacks",
+   "hurt",
+   "throw",
+   "projectile"
+  ],
+  "css_ring_base": "0x05FAE2",
+  "css_neighbour_base": "0x0211E4"
+ },
+ "bank_bit12_loaders": {
+  "vj_old": "41F000FC 2D48001C",
+  "code": "41F000FC 2D48001C 026EEFFF0018 0CA800A000000004 6506 006E10000018 4E75",
+  "code_note": "owner+0x18 is the selected char's gfx-bank word; its bit 12 (= high-byte bit 4) is what the draw-dispatcher trampoline tests (btst #4,(0x18,a1)) to route an object through the mirror/page-0x3000 handler. The injected tail ORs that bit in for a mirror block (>=0xA00000). The leading andi.w #0xEFFF,(0x18,a6) CLEARS it first on every load, so a stock block leaves bit 12 == 0; without it the bit was set-only and leaked -- hover a ported char, return to a stock char, and the stock char's portrait batch drew from vs2 gfx (page 0x3000) = garbage. Measured by css-iterate DIFFSTATE (Bishamon fresh vs after-Huitzil): 14 pal-0x1B records flipped rawY 0x20xx->0x30xx.",
+  "sites": [
+   {
+    "vj_at": "0x05FC3C",
+    "why": "name loader A: a block in the mirror needs bank bit 12 (the loaders hard-code page 0x2000; keyed on the block at record+4, not on CHAR_ID)"
+   },
+   {
+    "vj_at": "0x05FCE6",
+    "why": "name loader B: a block in the mirror needs bank bit 12 (the loaders hard-code page 0x2000; keyed on the block at record+4, not on CHAR_ID)"
+   },
+   {
+    "vj_at": "0x05F334",
+    "why": "face-icon loader: a block in the mirror needs bank bit 12 (same rule as the name loaders; keyed on the block at record+4)"
+   }
+  ],
+  "removed_2026_10_05": "name loaders C (0x05FD98) and D (0x05FFB2) are no longer hooked: their tables 0x26772A / 0x26775A are not CHAR_ID tables (C indexes the record list by fp+0x0A x2, D by the stage number a5+0x100), so no port writes a mirror block into them and the hooks only replaced stock code. The ports' rows there overwrote the attract intro's animation record 0x26778A and a stage-select name entry [MEASURED 2026-10-05, tools/stock_play_check.py]."
+ },
+ "css_miniface_bank12": {
+  "vj_at": "0x01B2C6",
+  "vj_old": "51CDFFD6 4E75",
+  "loop_target": "0x01B29E",
+  "gate": "0x2689FA",
+  "page": "0x3000",
+  "why": "honeycomb mini-face walker-tail hook. The walker (loop tail at 0x01B2C6 is `dbra d5,loop / rts`) OR's ONE global fp+0x18 into every face's Y, so it cannot mix banks in one batch (see the walker-bank note). This hook replaces the dbra/rts with a jsr to a mirror routine that (1) re-implements the dbra loop, then (2) once the batch is drawn, OR's page 0x3000 (obj Y bank bit 12 -> gfx += 0x40000) into ONLY the last k appended records' Y-words (a2-8j+2, j=1..k). The 18 stock faces keep page 0x2000 (vsavj gfx, first 32MB half); the k ported vs2 faces become page 0x3000 (0x1B108|0x40000=0x5B108, the real vs2 second-half face gfx). gate 0x2689FA = the batch's dispatch-table field a6+0x1C, so only THIS batch is patched, not other walker callers. The relocated block ptr (0xDFB154) and gate are deterministic across builds. build-port generates the k ori.w and the branch displacements; for k=3 the emitted routine is byte-identical to the deployed hand-build's proven routine at mirror 0x20028. RE 2026-09-29 (decrypt+diff of the deployed vsavjx.zip)."
+ },
+ "self_contained_parent_roms": [
+  "vm3.13m",
+  "vm3.14m",
+  "vm3.15m",
+  "vm3.16m",
+  "vm3.17m",
+  "vm3.18m",
+  "vm3.19m",
+  "vm3.20m",
+  "vm3.01",
+  "vm3.02",
+  "vm3.11m",
+  "vm3.12m"
+ ],
+ "palette_formulas": [
+  {
+   "set": "A",
+   "table": "0x3AC000",
+   "name": "effect type 4 set A, slots 0x1B/0x1C and the VS portrait",
+   "vj_at": "0x05F136",
+   "vj_old": "207C003AC000",
+   "c_off": "0x3AE",
+   "generic_c_mul": 16,
+   "generic_row": "0x20",
+   "vanilla_special": [
+    18,
+    24
+   ],
+   "why": "vsavj 0x05F136..0x05F16A: a0 = 0x3AC000; d0 = colour (+0x3AE); Dark Gallon d0 += 0xB6, Oboro d0 += 0xB0, else d0 = 16*d0 + id; lea (a0, d0<<5) [ROM]"
+  },
+  {
+   "set": "B",
+   "table": "0x3AD700",
+   "name": "effect type 4 set B, 5 palettes per colour",
+   "vj_at": "0x05F1B6",
+   "vj_old": "207C003AD700",
+   "c_off": "0x3AE",
+   "generic_c_mul": 17,
+   "generic_row": "0xA0",
+   "vanilla_special": [
+    18,
+    24
+   ],
+   "why": "vsavj 0x05F1B6..0x05F1FA: a0 = 0x3AD700; Dark Gallon 5c+850, Oboro 5c+860, else (17c + id)*5; adda.l (d0<<5) [ROM]"
+  }
+ ],
+ "ae15_hook_relocations": {
+  "_why": "AE 1.5 replaces the select-screen colour routine 0x020B38..0x020C55 with `jsr 0x0110A4`; a port hook inside it moves to the same displaced instruction in AE's live copy (0x0110A4 + 0x64), which AE wrote byte-identical (cmpi.b #2,(0x382,a6)). The hook replays it and returns its flags, so AE's following bne sees the same result.",
+  "0x020B9C": "0x011108"
+ },
+ "char_id_masks": [
+  {
+   "load": "0x003E40",
+   "andi": "0x003E44",
+   "mask": "0x0F",
+   "handling": "skip",
+   "reg": "d2",
+   "vj_at": "0x003E44",
+   "vj_old": "0242000F223C00000360",
+   "resume": "0x003E58",
+   "why": "voice request 0x360 + (OWN id & 0x0F) via 0x004CE2, one of the 0x0033xx-0x0040xx sample stubs (jsr 0x330E ... jmp 0x3306): a port would say a stock character's sample. Ports' voices are muted, so a port skips it (resume at the stub's jmp 0x3306) [ROM]"
+  },
+  {
+   "load": "0x004082",
+   "andi": "0x004086",
+   "mask": "0x0F",
+   "handling": "skip",
+   "reg": "d2",
+   "vj_at": "0x004086",
+   "vj_old": "0242000F223C00000360",
+   "resume": "0x00409A",
+   "why": "the same voice request keyed on the OPPONENT's id (a4 = +0x32): a port opponent would be named as a stock character; skipped for a port opponent [ROM]"
+  },
+  {
+   "load": "0x0409EC",
+   "andi": "0x0409F0",
+   "mask": "0x0F",
+   "handling": "unmasked",
+   "reg": "d0",
+   "vj_at": "0x0409F0",
+   "vj_old": "0200000F0C000006",
+   "why": "Felicia's code (nearest family-table entry): (opponent id & 0x0F) == 6 selects a branch for Anakaris. A port is not Anakaris: the hook compares the real id for a port, so a port at an id with low nibble 6 cannot take it [ROM]"
+  },
+  {
+   "load": "0x04FAC4",
+   "andi": "0x04FAC8",
+   "mask": "0x0F",
+   "handling": "mute_call",
+   "vj_at": "0x04FAFC",
+   "vj_old": "4EB900004CF4",
+   "id_at": "0x382,a4",
+   "why": "Lilith's code (nearest family-table entry): a move that plays a per-opponent sample from the 16-row table 0x04FFA8 (data view; 24 bytes per opponent, every row non-zero) and then starts its animation (jmp 0x027FAA); a zero sample would REFUSE the move (0x04FB18). The move must still happen against a port, so only the sample call 0x04FAFC jsr 0x4CF4 is skipped for a port opponent [ROM]"
+  },
+  {
+   "load": "0x00A43E",
+   "andi": "0x00A442",
+   "mask": "0x0F",
+   "handling": "deferred",
+   "why": "arcade ending: the winner's id & 0x0F goes to 0xFF8130, which picks the ending from the jump table 0x021B06 (16 routines 0x08C8D2..0x090ECE, rows 0x10+ repeat them) and is read at 0x00CD9C, 0x01BF94.., 0x021AC8.., 0x06C494; a port clearing arcade mode gets Sasquatch's / Lei-Lei's / Lilith's ending. Endings are in scope, later (user, 2026-10-05) [ROM]"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+title: The -0xf6 offset convention
+tags: VSAVwiki Format format offsets VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Why status offsets are written as arithmetic</em></p>
+<p class="lead">Sprite-color palettes use plain hex offsets. But status/effect palettes across the whole VSAV table are written as <code>0xNNNNN - 0xf6</code> — a consistent −246-byte correction.</p>
+    <pre><code>{ L"LP Poisoned", <span class="hl">0x11ba0 - 0xf6</span>, <span class="hl">0x11bc0 - 0xf6</span>, indexCPS2Sprites_BBHood },</code></pre>
+    <p>Keeping the arithmetic visible (rather than pre-computed) documents the raw address the author read from a memory viewer, minus the fixed header correction that maps it into the ROM file. It appears on <code>Poisoned / Zapped / Burned / Pharaoh's Curse / Midnight Bliss</code> and every <code>_STATUS</code> row.</p>
+    <h2>The additive sibling: stage bank shifts</h2>
+    <p>Stages use the same idea the other way. Inside the Fetus of God EX animation arrays, offsets are written <code>base + bank</code>:</p>
+    <pre><code>{ L"32BG Fades", <span class="hl">0x5d102 + 0x6e60</span>, 0x5d162 + 0x6e60 },
+{ L"16x16 Fades", <span class="hl">0x488fa + 0x5e00</span>, 0x4899a + 0x5e00 },</code></pre>
+    <p>The author even left a candid marker one line above: <code>&#47;&#47; This looks wrong but is mapped correctly?</code> (see [[Etc: rejected rows and notes]]).</p>
+    <p>See it in context: [[Bulleta]], [[Status Effects]], [[Fetus of God]]. Distinct from build-level [[ROM Offset Rebasing]].</p>

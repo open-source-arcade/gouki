@@ -1,0 +1,22 @@
+title: Color System · RGB444BE
+tags: VSAVwiki Format format color VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>12-bit color, big-endian — the CPS2 native format</em></p>
+<p class="lead">Every Vampire Savior palette entry is <b>RGB444, big-endian</b> (<code>COLMODE_RGB444_BE</code>): 4 bits per channel packed into a 16-bit word, 16 entries per palette = 32 bytes.</p>
+    <h2>Try it — decode a 16-bit word</h2>
+    <p><em>(The interactive RGB444 decoder lives in the styled HTML build, vsavwiki.html.)</em></p>
+    <h2>Facts</h2>
+    <div class="kvcard"><dl>
+      <dt>Enum</dt><dd>COLMODE_RGB444_BE</dd>
+      <dt>Bytes / color</dt><dd>2</dd>
+      <dt>Colors / palette</dt><dd>16</dd>
+      <dt>Bytes / palette</dt><dd>32 (0x20)</dd>
+      <dt>Write mode</dt><dd>PALWriteOutputOptions::WRITE_16</dd>
+      <dt>Alpha</dt><dd>AlphaMode::GameDoesNotUseAlpha</dd>
+    </dl></div>
+    <p>Used by every game in the [[Vampire Savior]] family. See [[sGame_PaletteDataset]] for how offsets bound each 32-byte block.</p>

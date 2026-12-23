@@ -1,0 +1,452 @@
+/* The sprite viewer. It draws the shape described in cps2/viewer/__init__.py and must never learn which game it shows:
+   a game, character or move name in this file is a bug, and tests/test_viewer.py fails on one.
+   Data arrives through <script> tags, so the page works from file:// with no server. */
+"use strict";
+const SpriteViewer = (() => {
+  const $ = id => document.getElementById(id);
+  const TILE = 16, FLIP_X = 1, FLIP_Y = 2;
+  const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages";
+  const games = {}, chars = {}, places = {}, waiting = {};
+  const S = { game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
+    grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
+    section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {} };
+
+  const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function fail(text) { $("fail").textContent = text; $("fail").hidden = false; }
+
+  function load(src) {
+    return new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = () => no(new Error("could not load " + src));
+      document.head.append(s);
+    });
+  }
+
+  /* ---- atlas: one indexed PNG per character, read back once into palette indices ---- */
+  function decode(c) {
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onerror = () => no(new Error("the tile image of " + c.name + " did not decode"));
+      img.onload = () => {
+        const { width, height, tiles, cols, probes } = c.atlas, cv = document.createElement("canvas");
+        cv.width = width; cv.height = height;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(img, 0, 0);
+        const px = cx.getImageData(0, 0, width, height).data, out = new Uint8Array(width * height);
+        for (let i = 0; i < out.length; i++) out[i] = Math.round(px[i * 4] / 17);
+        c.px = out; c.slot = new Map(tiles.map((t, i) => [t, i])); c.png = null;
+        c.at = t => { const n = c.slot.get(t); return n === undefined ? -1 : ((n / cols) | 0) * TILE * width + (n % cols) * TILE; };
+        const bad = probes.filter(([t, x, y, v]) => out[c.at(t) + y * width + x] !== v).length;
+        bad ? no(new Error("the browser changed the tile image of " + c.name + " (" + bad + " of " + probes.length + " test pixels differ)")) : ok(c);
+      };
+      img.src = "data:image/png;base64," + c.png;
+    });
+  }
+
+  /* a PNG of palette indices back to numbers; the builder's sum of them says whether the browser kept them exact */
+  function indices(png, width, height, sum, what) {
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onerror = () => no(new Error("the tile image of " + what + " did not decode"));
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = width; cv.height = height;
+        const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+        const px = cx.getImageData(0, 0, width, height).data, out = new Uint8Array(width * height);
+        let n = 0;
+        for (let i = 0; i < out.length; i++) n += out[i] = Math.round(px[i * 4] / 17);
+        n === sum ? ok(out) : no(new Error("the browser changed the tile image of " + what));
+      };
+      img.src = "data:image/png;base64," + png;
+    });
+  }
+  const decodePlace = p => Promise.all(p.layers.map(async y => { y.px = await indices(y.png, y.width, y.height, y.sum, p.name); y.png = null; y.pic = {}; }));
+
+  /* ---- colours ---- */
+  const rgbLine = h => { const o = []; for (let i = 0; i < 16; i++) o.push([0, 1, 2].map(j => parseInt(h[i * 3 + j], 16) * 17)); return o; };
+  function colours(c, p) {
+    const src = Object.assign({}, S.game.sharedLines, c.palettes[p].lines), out = {};
+    for (const n in src) out[n] = rgbLine(src[n]);
+    return out;
+  }
+
+  /* ---- geometry ---- */
+  const placeX = (p, flip) => flip ? -p[3] - p[1] * TILE : p[3];
+  function bounds(c, a) {
+    let x0 = -8, y0 = -8, x1 = 8, y1 = 8;
+    const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+    for (const f of a.frames) {
+      for (const p of c.lists[f[0]].p) { const x = placeX(p, S.flip); add(x, p[4], x + p[1] * TILE, p[4] + p[2] * TILE); }
+      for (const b of c.boxes[f[2]]) if (S.roles[b[0]]) { const cx = S.flip ? -b[1] : b[1]; add(cx - b[3], b[2] - b[4], cx + b[3], b[2] + b[4]); }
+    }
+    return [x0, y0, x1, y1];
+  }
+
+  /* paint the pieces of one sprite list 1:1 into a new canvas whose top-left is world (x0, y0) */
+  function paint(c, list, pal, [x0, y0, x1, y1], flip, only = -1) {
+    const w = x1 - x0, h = y1 - y0, cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext("2d"), img = cx.createImageData(w, h), d = img.data, W = c.atlas.width;
+    let missing = 0;
+    list.p.forEach((p, n) => {
+      if (only >= 0 && n !== only) return;
+      const [tile, pw, ph, , y, flips, line] = p, x = placeX(p, flip), line16 = pal[line];
+      const mx = !!(flips & FLIP_X) !== flip, my = !!(flips & FLIP_Y), bw = pw * TILE, bh = ph * TILE;
+      for (let r = 0; r < ph; r++) for (let q = 0; q < pw; q++) {
+        const at = c.at((tile & ~15) + ((tile + q) & 15) + TILE * r);
+        if (at < 0 || !line16) { missing++; continue; }
+        for (let ty = 0; ty < TILE; ty++) for (let tx = 0; tx < TILE; tx++) {
+          const v = c.px[at + ty * W + tx];
+          if (!v) continue;
+          const bx = q * TILE + tx, by = r * TILE + ty;
+          const o = ((y - y0 + (my ? bh - 1 - by : by)) * w + (x - x0 + (mx ? bw - 1 - bx : bx))) * 4, rgb = line16[v];
+          d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
+        }
+      }
+    });
+    cx.putImageData(img, 0, 0);
+    return { cv, missing };
+  }
+
+  /* ---- stages: whole backgrounds ---- */
+  function layerPicture(y, pal) {
+    if (y.pic[pal]) return y.pic[pal];
+    const T = y.tile, W = y.cols * T, cv = document.createElement("canvas");
+    cv.width = W; cv.height = y.rows * T;
+    const cx = cv.getContext("2d"), img = cx.createImageData(W, cv.height), d = img.data, lines = S.place.palettes[pal].lines[y.id].map(rgbLine);
+    y.cells.forEach((c, n) => {
+      if (c < 0) return;
+      const slot = c >> 7, mx = c >> 5 & FLIP_X, my = c >> 5 & FLIP_Y, rgb = lines[c & 31];
+      const from = ((slot / y.across) | 0) * T * y.width + slot % y.across * T, to = ((n / y.cols) | 0) * T * W + n % y.cols * T;
+      for (let r = 0; r < T; r++) for (let q = 0; q < T; q++) {
+        const v = y.px[from + r * y.width + q];
+        if (!v) continue;
+        const o = (to + (my ? T - 1 - r : r) * W + (mx ? T - 1 - q : q)) * 4;
+        d[o] = rgb[v][0]; d[o + 1] = rgb[v][1]; d[o + 2] = rgb[v][2]; d[o + 3] = 255;
+      }
+    });
+    cx.putImageData(img, 0, 0);
+    return y.pic[pal] = cv;
+  }
+  const mod = (a, n) => ((a % n) + n) % n;
+  function drawPlace() {
+    const p = S.place, cv = $("scenecanvas"), cx = cv.getContext("2d"), seen = p.frame !== null, on = p.layers.filter(y => S.on[y.id]);
+    const screen = S.sceneView === "screen" && seen;
+    let z = S.sceneZoom, x0 = 0, y0 = 0, w = SCREEN_W, h = SCREEN_H;
+    if (screen) z = Math.max(1, Math.min(4, Math.floor(($("scenebox").clientWidth - 2) / SCREEN_W)));
+    else {
+      const all = on.length ? on : p.layers, at = y => [-(y.x || 0), -(y.y || 0)];
+      x0 = Math.min(...all.map(y => at(y)[0])); y0 = Math.min(...all.map(y => at(y)[1]));
+      w = Math.max(...all.map(y => at(y)[0] + y.cols * y.tile)) - x0; h = Math.max(...all.map(y => at(y)[1] + y.rows * y.tile)) - y0;
+    }
+    cv.width = w; cv.height = h; cv.style.width = w * z + "px"; cv.style.height = h * z + "px";
+    for (const y of on) {
+      const pic = layerPicture(y, S.scenePal);
+      if (!screen) { cx.drawImage(pic, -(y.x || 0) - x0, -(y.y || 0) - y0); continue; }
+      const W = pic.width, H = pic.height;
+      for (let r = 0; r < SCREEN_H; r++) {
+        const sy = mod(y.y + r, H), sx = mod(y.x + (y.shift ? y.shift[r] : 0), W), n = Math.min(SCREEN_W, W - sx);
+        cx.drawImage(pic, sx, sy, n, 1, 0, r, n, 1);
+        if (n < SCREEN_W) cx.drawImage(pic, 0, sy, SCREEN_W - n, 1, n, r, SCREEN_W - n, 1);
+      }
+    }
+    if (!screen && seen) {
+      cx.strokeStyle = css("--accent"); cx.lineWidth = Math.max(1, 2 / z); cx.strokeRect(-x0 - 1, -y0 - 1, SCREEN_W + 2, SCREEN_H + 2);
+      const box = $("scenebox"), key = p.id + z + S.sceneView;
+      if (box.dataset.at !== key) { box.dataset.at = key; box.scrollLeft = (-x0 + SCREEN_W / 2) * z - box.clientWidth / 2; box.scrollTop = (-y0 + SCREEN_H / 2) * z - box.clientHeight / 2; }
+    } else $("scenebox").dataset.at = "";
+    document.querySelectorAll("#sceneviews [data-view]").forEach(b => { b.classList.toggle("on", (b.dataset.view === "screen") === screen); b.disabled = b.dataset.view === "screen" && !seen; });
+    $("scenezoomlabel").hidden = screen;
+  }
+  function placeLink() {
+    const q = [S.scenePal && "colours=" + S.scenePal, S.sceneView === "whole" && "view=whole"].filter(Boolean).join("&");
+    return "#" + S.game.id + "/stages/" + S.place.id + (q && "?" + q);
+  }
+  function showPlace(pal) {
+    const p = S.place, front = [...p.layers].reverse();
+    S.on = Object.fromEntries(p.layers.map(y => [y.id, y.shown])); S.scenePal = pal < p.palettes.length ? pal : 0;
+    $("scenetitle").textContent = p.name; document.title = p.name + " - Gouki viewer";
+    $("scenesub").textContent = "Stage " + hex(p.number, 2) + (p.also.length ? ", also used as: " + p.also.join(", ") : "");
+    $("scenecolours").innerHTML = p.palettes.map((q, i) => '<option value="' + i + '">' + esc(q.label) + "</option>").join(""); $("scenecolours").value = S.scenePal;
+    $("scenelayers").innerHTML = front.map(y => '<label class="layer"><input type="checkbox" data-layer="' + y.id + '"' + (y.shown ? " checked" : "") + "> " + esc(y.label) +
+      " <small>" + y.cols * y.tile + " by " + y.rows * y.tile + (y.shown ? "" : ", not on screen in the captured moment") + "</small></label>").join("");
+    $("scenenotes").innerHTML = p.notes.concat(p.frame === null ? [] : ["In Whole stage, the outline is what the screen showed when this was captured."]).map(n => "<li>" + esc(n) + "</li>").join("");
+    drawPlace();
+  }
+
+  /* ---- animation ---- */
+  function draw() {
+    const cv = $("stage"), cx = cv.getContext("2d"), c = S.ch, a = S.anim, dpr = window.devicePixelRatio || 1;
+    const vw = cv.clientWidth, vh = cv.clientHeight;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
+    const f = a && a.frames[S.k], note = $("stagenote");
+    if (!f) { note.textContent = a ? "Nothing to show: " + (a.end[1] || "no frames") + "." : ""; note.hidden = !a; return; }
+    const list = c.lists[f[0]], b = S.view || (S.view = bounds(c, a)), pad = 24;
+    const fit = Math.min((vw - pad) / (b[2] - b[0]), (vh - pad) / (b[3] - b[1]));
+    const z = S.zoom && S.zoom <= fit ? S.zoom : Math.max(.1, fit >= 1 ? Math.floor(fit) : fit);
+    const ox = Math.round((vw - (b[2] - b[0]) * z) / 2 - b[0] * z), oy = Math.round((vh - (b[3] - b[1]) * z) / 2 - b[1] * z);
+    const X = x => ox + x * z, Y = y => oy + y * z;
+    if (S.grid) {
+      cx.strokeStyle = css("--grid"); cx.lineWidth = 1; cx.beginPath();
+      for (let x = X(0) % (TILE * z); x < vw; x += TILE * z) { cx.moveTo(x + .5, 0); cx.lineTo(x + .5, vh); }
+      for (let y = Y(0) % (TILE * z); y < vh; y += TILE * z) { cx.moveTo(0, y + .5); cx.lineTo(vw, y + .5); }
+      cx.stroke(); cx.strokeStyle = css("--faint"); cx.setLineDash([4, 4]); cx.beginPath();
+      cx.moveTo(0, Y(0) + .5); cx.lineTo(vw, Y(0) + .5); cx.moveTo(X(0) + .5, 0); cx.lineTo(X(0) + .5, vh); cx.stroke(); cx.setLineDash([]);
+    }
+    const pal = colours(c, S.pal), pic = paint(c, list, pal, b, S.flip);
+    cx.imageSmoothingEnabled = false;
+    cx.globalAlpha = S.hot >= 0 ? .3 : 1;
+    cx.drawImage(pic.cv, X(b[0]), Y(b[1]), pic.cv.width * z, pic.cv.height * z);
+    cx.globalAlpha = 1;
+    if (S.hot >= 0) cx.drawImage(paint(c, list, pal, b, S.flip, S.hot).cv, X(b[0]), Y(b[1]), pic.cv.width * z, pic.cv.height * z);
+    list.p.forEach((p, n) => {
+      if (!S.outline && n !== S.hot) return;
+      cx.strokeStyle = n === S.hot ? css("--accent") : css("--violet"); cx.lineWidth = n === S.hot ? 2 : 1;
+      cx.strokeRect(X(placeX(p, S.flip)) + .5, Y(p[4]) + .5, p[1] * TILE * z, p[2] * TILE * z);
+    });
+    for (const [role, bx, by, rx, ry] of c.boxes[f[2]]) {
+      if (!S.roles[role]) continue;
+      const mid = S.flip ? -bx : bx, col = css("--" + role);
+      cx.globalAlpha = .18; cx.fillStyle = col; cx.fillRect(X(mid - rx), Y(by - ry), 2 * rx * z, 2 * ry * z);
+      cx.globalAlpha = 1; cx.strokeStyle = col; cx.lineWidth = 1.5; cx.strokeRect(X(mid - rx), Y(by - ry), 2 * rx * z, 2 * ry * z);
+    }
+    const say = [];
+    if (list.note) say.push(list.note[0].toUpperCase() + list.note.slice(1) + ".");
+    if (pic.missing) say.push(pic.missing + " tiles have no data and are not drawn.");
+    note.textContent = say.join(" "); note.hidden = !say.length;
+  }
+
+  /* scroll one box so that `el` shows, and never the page around it (scrollIntoView moves both) */
+  function reveal(box, el) {
+    const b = box.getBoundingClientRect(), e = el.getBoundingClientRect();
+    if (e.top < b.top) box.scrollTop -= b.top - e.top + 40; else if (e.bottom > b.bottom) box.scrollTop += e.bottom - b.bottom + 40;
+    if (e.left < b.left) box.scrollLeft -= b.left - e.left + 20; else if (e.right > b.right) box.scrollLeft += e.right - b.right + 20;
+  }
+
+  /* ---- list ---- */
+  const nameOf = a => a.names.length ? a.names[0][0] : null;
+  const attacks = a => a.frames.some(f => f[5]);
+  function shown() {
+    const q = S.q.trim().toLowerCase();
+    return S.ch.anims.filter(a => (S.filter === "all" || (S.filter === "named" ? a.names.length : S.filter === "unnamed" ? !a.names.length : attacks(a))) &&
+      (!q || (a.names.map(n => n[0]).join(" ") + " " + a.id + " " + hex(a.addr)).toLowerCase().includes(q)));
+  }
+  let eye = null;
+  function renderList() {
+    const all = shown(), by = {};
+    for (const a of all) (by[a.group] ||= []).push(a);
+    $("count").textContent = all.length + " of " + S.ch.anims.length + " animations, " + S.ch.anims.filter(a => a.names.length).length + " named";
+    $("list").innerHTML = S.game.groups.filter(g => by[g[0]]).map(([g, label]) => "<h3>" + esc(label) + " (" + by[g].length + ")</h3>" + by[g].map(a =>
+      '<button class="item" data-a="' + a.id + '"><canvas width="44" height="44"></canvas><span>' +
+      (nameOf(a) ? esc(nameOf(a)) : '<span class="un">Unnamed ' + a.index + "</span>") +
+      "<small>" + a.index + " &middot; " + hex(a.addr) + " &middot; " + a.frames.length + "f</small></span></button>").join("")).join("") ||
+      '<p class="faint" style="padding:0 8px">Nothing matches.</p>';
+    eye && eye.disconnect();
+    eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); mini(e.target); } }), { root: $("list"), rootMargin: "200px" });
+    $("list").querySelectorAll(".item").forEach(el => eye.observe(el));
+    markList(false);
+  }
+  function mini(el) {
+    const c = S.ch, a = c.anims.find(a => a.id === el.dataset.a), f = a && a.frames.find(f => c.lists[f[0]].p.length);
+    if (!f) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of c.lists[f[0]].p) { x0 = Math.min(x0, p[3]); y0 = Math.min(y0, p[4]); x1 = Math.max(x1, p[3] + p[1] * TILE); y1 = Math.max(y1, p[4] + p[2] * TILE); }
+    const pic = paint(c, c.lists[f[0]], colours(c, S.pal), [x0, y0, x1, y1], false).cv, cv = el.querySelector("canvas"), cx = cv.getContext("2d");
+    const z = Math.min(44 / pic.width, 44 / pic.height, 1);
+    cv.width = 44; cx.drawImage(pic, (44 - pic.width * z) / 2, (44 - pic.height * z) / 2, pic.width * z, pic.height * z);
+  }
+  function markList(scroll) {
+    $("list").querySelectorAll(".item").forEach(el => {
+      const on = S.anim && el.dataset.a === S.anim.id;
+      el.classList.toggle("on", on);
+      if (on && scroll) reveal($("list"), el);
+    });
+  }
+
+  /* ---- details ---- */
+  const LEVEL = { MEASURED: "seen in play", LABEL: "named by hand, not checked", INFERRED: "guessed from its place in the table" };
+  const dl = rows => "<dl>" + rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") + "</dl>";
+  function ending(a) {
+    const [kind, v] = a.end;
+    if (kind === "loop") return v ? "repeats from frame " + (v + 1) : "repeats";
+    if (kind === "goto") { const t = S.ch.anims.find(b => b.addr === v); return t ? 'continues into <a href="' + link(t) + '">' + esc(nameOf(t) || t.id) + "</a>" : "continues at " + hex(v); }
+    return kind === "hold" ? "stays on the last frame until the game moves on" : "unknown: " + esc(v);
+  }
+  function renderAnim() {
+    const a = S.anim, c = S.ch, group = S.game.groups.find(g => g[0] === a.group)[1];
+    $("title").textContent = c.name + ": " + (nameOf(a) || "unnamed animation");
+    $("sub").textContent = group + ", number " + a.index;
+    document.title = c.name + " " + (nameOf(a) || a.id) + " - Gouki viewer";
+    const ticks = a.frames.reduce((n, f) => n + f[1], 0), same = c.anims.filter(b => b !== a && b.addr === a.addr);
+    const rows = a.names.length ? a.names.map((n, i) => [i ? "Also" : "Name", esc(n[0]) + '<span class="tag" title="' + esc(n[2]) + '">' + LEVEL[n[1]] + "</span>"]) : [["Name", "nobody has named this one yet"]];
+    rows.push(["Address", hex(a.addr)], ["Length", a.frames.length + (a.frames.length === 1 ? " frame, " : " frames, ") + ticks + (ticks === 1 ? " tick" : " ticks")], ["Ending", ending(a)]);
+    if (same.length) rows.push(["Same as", same.slice(0, 8).map(b => '<a href="' + link(b) + '">' + esc(b.id) + "</a>").join(", ") + (same.length > 8 ? " and " + (same.length - 8) + " more" : "")]);
+    for (const [k, v] of a.facts) rows.push([k[0].toUpperCase() + k.slice(1), esc(v)]);
+    $("about").innerHTML = dl(rows);
+    $("timeline").innerHTML = a.frames.map((f, i) => '<button data-k="' + i + '" class="' + (f[5] ? "hit" : "") + '" style="flex-grow:' + Math.max(1, f[4] ? 12 : f[1]) +
+      '" title="Frame ' + (i + 1) + ", " + (f[4] ? "held" : f[1] + " ticks") + '">' + (a.frames.length <= 24 ? i + 1 : "") + "</button>").join("");
+    markList(true);
+  }
+  function renderFrame() {
+    const f = S.anim.frames[S.k];
+    $("timeline").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === S.k));
+    if (!f) { $("frame").innerHTML = "none"; $("pieces").innerHTML = ""; return; }
+    const list = S.ch.lists[f[0]], sets = S.ch.boxes[f[2]];
+    $("frame").innerHTML = dl([["Number", (S.k + 1) + " of " + S.anim.frames.length], ["Shown for", f[4] ? "until the game moves on" : f[1] + (f[1] === 1 ? " tick" : " ticks")],
+      ["Record", hex(f[3])], ["Boxes", sets.length ? ["hurt", "push", "attack"].map(r => [r, sets.filter(b => b[0] === r).length]).filter(x => x[1]).map(x => x[1] + " " + x[0]).join(", ") : "none"],
+      ["Attack", f[5] ? esc(f[5]) : "none"]]);
+    if (S.playing) return;
+    renderPieces(list);
+  }
+  function renderPieces(list) {
+    $("pieces").innerHTML = "<thead><tr><th>#</th><th>tile</th><th>size</th><th>x, y</th><th>mirrored</th><th>colour line</th></tr></thead><tbody>" + list.p.map((p, i) =>
+      '<tr data-p="' + i + '"><td>' + (i + 1) + "</td><td>" + hex(p[0], 5) + "</td><td>" + p[1] + " by " + p[2] + "</td><td>" + p[3] + ", " + p[4] + "</td><td>" +
+      (["no", "left-right", "up-down", "both"][p[5]]) + "</td><td>" + p[6] + "</td></tr>").join("") + "</tbody>";
+  }
+  function renderPalettes() {
+    const groups = {};
+    S.ch.palettes.forEach((p, i) => (groups[p.group] ||= []).push('<option value="' + i + '">' + esc(p.label) + "</option>"));
+    $("palette").innerHTML = Object.entries(groups).map(([g, o]) => '<optgroup label="' + esc(g) + '">' + o.join("") + "</optgroup>").join("");
+    $("palette").value = S.pal;
+  }
+  function renderSwatches() {
+    const used = new Set(); S.anim.frames.forEach(f => S.ch.lists[f[0]].p.forEach(p => used.add(p[6])));
+    const pal = colours(S.ch, S.pal), own = S.ch.palettes[S.pal].lines;
+    $("swatches").innerHTML = Object.keys(pal).filter(n => n in own || used.has(+n)).map(n => '<span class="swatch' + (used.has(+n) ? " used" : "") + '" title="' + (used.has(+n) ? "used" : "not used") + ' by this animation">' + n +
+      "<b>" + pal[n].slice(1).reverse().map(c => '<i style="background:rgb(' + c + ')"></i>').join("") + "</b></span>").join("");
+  }
+
+  /* ---- state ---- */
+  const link = (a, k) => "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (S.pal ? "?colours=" + S.pal : "");
+  const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
+  function setFrame(k) { S.k = k; S.left = S.anim.frames[k] ? Math.max(1, S.anim.frames[k][4] ? 60 : S.anim.frames[k][1]) : 0; S.hot = -1; renderFrame(); draw(); }
+  function setAnim(id, k = 0) {
+    S.anim = S.ch.anims.find(a => a.id === id) || S.ch.anims[0]; S.view = null;
+    renderAnim(); renderSwatches(); setFrame(Math.min(k, Math.max(0, S.anim.frames.length - 1))); remember();
+  }
+  function setPlaying(on) { S.playing = on; $("play").textContent = on ? "Pause" : "Play"; renderFrame(); if (on) $("pieces").innerHTML = '<tbody><tr><td class="faint">Pause to see the pieces.</td></tr></tbody>'; remember(); }
+  function step(n) { const len = S.anim.frames.length; if (!len) return; if (S.playing) setPlaying(false); setFrame((S.k + n + len) % len); remember(); }
+  function advance() {
+    const a = S.anim, last = S.k === a.frames.length - 1;
+    if (!last) return setFrame(S.k + 1);
+    if (!S.loop) return setPlaying(false);
+    setFrame(a.end[0] === "loop" ? a.end[1] : 0);
+  }
+  let then = 0, owed = 0;
+  function clock(now) {
+    const dt = Math.min(100, now - then); then = now;
+    if (S.playing && S.anim && S.anim.frames.length && S.game) {
+      owed += dt / 1000 * S.game.tickHz * S.speed;
+      while (owed >= 1 && S.playing) { owed--; if (--S.left <= 0) advance(); }
+    }
+    requestAnimationFrame(clock);
+  }
+
+  /* ---- sections: characters, art nobody owns, stages ---- */
+  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : [])];
+  function renderRoster(G, section, id) {
+    document.querySelectorAll("#games .btn").forEach(b => b.classList.toggle("on", b.dataset.g === G.id));
+    $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");
+    const face = (x, extra, title) => '<button class="face' + extra + '" data-c="' + x.id + '" title="' + esc(title) + '">' +
+      (x.thumb ? '<img alt="" src="' + x.thumb + '">' : '<div class="none"></div>') + "<span>" + esc(x.name) + "</span></button>";
+    $("roster").innerHTML = section === STAGES ? G.stages.map(x => face(x, " place", x.name)).join("") :
+      G.characters.filter(x => x.section === section).map(x => face(x, section === G.characters[0].section ? "" : " place", x.name + ": " + x.anims + " animations, " + x.named + " named")).join("");
+    const on = $("roster").querySelector('[data-c="' + id + '"]'); on.classList.add("on"); reveal($("roster"), on);
+    S.section = section; $("app").hidden = section === STAGES; $("scene").hidden = section !== STAGES;
+  }
+  const home = (G, s) => "#" + G.id + "/" + (s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
+
+  let ticket = 0;
+  async function go(hash) {
+    const mine = ++ticket, [path, query] = hash.replace(/^#/, "").split("?"), [g, c, a, k] = path.split("/");
+    try {
+      const gid = SpriteViewer.known.some(x => x[0] === g) ? g : SpriteViewer.known[0][0];
+      if (!games[gid]) await load("data/" + gid + "/game.js");
+      if (mine !== ticket) return;
+      if (c === "stages" && games[gid].stages.length) {
+        const G = games[gid], pid = (G.stages.find(x => x.id === a) || G.stages[0]).id, at = gid + "/stages/" + pid;
+        waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
+        if (mine !== ticket) return;
+        S.game = G; S.place = places[at]; S.ch = S.anim = null; $("fail").hidden = true;
+        const want = new URLSearchParams(query || "");
+        if (query || S.section !== STAGES) S.sceneView = want.get("view") === "whole" ? "whole" : "screen";
+        renderRoster(G, STAGES, pid); showPlace(+want.get("colours") || 0);
+        history.replaceState(null, "", placeLink());
+        return;
+      }
+      const G = games[gid], cid = (G.characters.find(x => x.id === c) || G.characters[0]).id, key = gid + "/" + cid;
+      if (!chars[key]) { waiting[key] ||= load("data/" + key + ".js").then(() => decode(chars[key])); await waiting[key]; }
+      else await waiting[key];
+      if (mine !== ticket) return;
+      const changed = S.ch !== chars[key];
+      S.game = G; S.ch = chars[key];
+      const pal = +new URLSearchParams(query || "").get("colours") || 0;
+      if (changed) {
+        S.pal = pal < S.ch.palettes.length ? pal : 0;
+        renderRoster(G, G.characters.find(x => x.id === cid).section, cid);
+        $("notes").innerHTML = G.notes.map(n => "<li>" + esc(n) + "</li>").join("");
+        const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
+        renderPalettes(); S.anim = null; renderList();
+      }
+      if (k) S.playing = false;
+      $("fail").hidden = true;
+      setAnim(a || S.ch.start, k ? Math.max(0, k - 1) : 0);
+      setPlaying(S.playing);
+    } catch (e) { if (mine === ticket) fail("This could not be shown: " + e.message); }
+  }
+
+  /* ---- controls ---- */
+  function wire() {
+    const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+    const toggle = (id, key) => on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); S.view = null; draw(); });
+    on("prev", "click", () => step(-1)); on("next", "click", () => step(1)); on("play", "click", () => setPlaying(!S.playing));
+    toggle("loop", "loop"); toggle("flip", "flip"); toggle("grid", "grid"); toggle("outline", "outline");
+    on("speed", "change", e => { S.speed = +e.target.value; }); on("zoom", "change", e => { S.zoom = +e.target.value; draw(); });
+    on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); remember(); });
+    on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); } });
+    on("search", "input", e => { S.q = e.target.value; renderList(); });
+    const pick = f => { S.filter = f; document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === f)); if (S.ch) renderList(); };
+    on("filters", "click", e => { const b = e.target.closest("[data-filter]"); if (b) pick(b.dataset.filter); }); pick("all");
+    on("list", "click", e => { const b = e.target.closest(".item"); if (b) setAnim(b.dataset.a); });
+    on("roster", "click", e => { const b = e.target.closest(".face"); if (b) go("#" + S.game.id + "/" + (S.section === STAGES ? "stages/" : "") + b.dataset.c); });
+    on("sections", "click", e => { const b = e.target.closest("[data-s]"); if (b) go(home(S.game, b.dataset.s)); });
+    on("sceneviews", "click", e => { const b = e.target.closest("[data-view]"); if (b) { S.sceneView = b.dataset.view; drawPlace(); history.replaceState(null, "", placeLink()); } });
+    on("scenecolours", "change", e => { S.scenePal = +e.target.value; drawPlace(); history.replaceState(null, "", placeLink()); });
+    on("scenezoom", "change", e => { S.sceneZoom = +e.target.value; drawPlace(); });
+    on("scenelayers", "change", e => { S.on[e.target.dataset.layer] = e.target.checked; drawPlace(); });
+    on("games", "click", e => { const b = e.target.closest("[data-g]"); if (b) go("#" + b.dataset.g); });
+    on("timeline", "click", e => { const b = e.target.closest("[data-k]"); if (b) { setPlaying(false); setFrame(+b.dataset.k); remember(); } });
+    on("pieces", "mouseover", e => { const r = e.target.closest("[data-p]"); if (r && S.hot !== +r.dataset.p) { S.hot = +r.dataset.p; draw(); } });
+    on("pieces", "mouseleave", () => { S.hot = -1; draw(); });
+    const copy = id => on(id, "click", async () => {
+      if (S.anim) remember();
+      try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }
+      setTimeout(() => { $(id).textContent = "Copy link"; }, 1600);
+    });
+    copy("copy"); copy("scenecopy");
+    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; S.section === STAGES ? drawPlace() : draw(); });
+    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.anim && draw());
+    addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName) || !S.anim) return;
+      const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };
+      const act = { " ": () => setPlaying(!S.playing), ArrowLeft: () => step(-1), ArrowRight: () => step(1), ArrowUp: () => near(-1), ArrowDown: () => near(1),
+        f: () => $("flip").click(), g: () => $("grid").click(), p: () => $("outline").click() }[e.key];
+      if (act) { e.preventDefault(); act(); }
+    });
+  }
+
+  return {
+    known: [],
+    games(list) { this.known = list; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
+    state: S,
+    async start() {
+      try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }
+      if (!this.known.length) return fail("No sprite data yet. Run: python3 tools/viewer_build.py");
+      $("games").innerHTML = this.known.map(([id, t]) => '<button class="btn" data-g="' + esc(id) + '">' + esc(t) + "</button>").join("");
+      wire(); await go(location.hash); requestAnimationFrame(t => { then = t; clock(t); });
+    },
+  };
+})();
+SpriteViewer.start();

@@ -1,0 +1,283 @@
+title: VSAV Aesthetic Edition 1.5 — Rebased onto vsavj
+tags: VSAV finding MEASURED ROM OPEN attribution-external hack
+type: text/vnd.tiddlywiki
+created: 20261005120000000
+modified: 20261005120000000
+
+''What this settles.'' The user wants one merged hack: the vsavj base, vsavjx's three character ports (Donovan
+`0x13`, Pyron `0x15`, Huitzil `0x18`) and Aesthetic Edition 1.5 (AE 1.5, by VMP_KyleW and VMP_MBD). AE 1.5 was
+built on the Euro 970519 set, so its changes have to be rebased onto vsavj addresses. This page lists every AE 1.5
+change against the ''clean'' Euro set and the vsavj location of each one. It also lists what does not rebase, and
+what collides with the three ports. Nothing here has been built or run; composing the build is a later step.
+
+Packs: `games/vsavae15/game.toml` (the hack, `vsavae15.zip` in the ROM repo, byte-identical to
+~/ROMs/"VSAVAE v1.5.zip"), `games/vsaveuro/game.toml` (the base) and `games/vsav` (vsavj). The data is
+`games/vsavae15/changes.json`. `python3 tools/vsavae15_rebase.py --check` recomputes all of it from the ROMs. It is
+part of `tools/check_all.py`, and `--sabotage` makes it fail. `python3 hacks/vsavjx/tools/ae15-clash.py` produces the vsavjx report in section 6.
+
+The authors' pages are <<ev SOURCE>>. They are the
+[[AE 1.5 Release Notes|https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Release+Notes]] and the
+[[AE 1.5 Notes|https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Notes]]. A byte-identical copy of both
+is in ~/dev/anita/vsav-knowledge/mbd-cps2/AE 1.5/ (read-only). Every address and byte they give is checked against
+the ROM below.
+
+!! 1. The base must be the clean Euro file
+
+''The base is the ROM repo's `vsav.zip`, whose `vm3e.03d` is the clean CRC `f5962a8c`'' <<ev MEASURED>>. The
+`games/vsaveuro` pack resolves to that file through `cps2/roms.py`.
+
+~/ROMs/vsav.zip is a different file. Its `vm3e.03d` (`2fecbada`) differs from the clean one only at
+`0x028D5E`..`0x028D67`, a 4-byte data-view edit whose purpose is <<ev OPEN>>. The check SKIPs with exit 77 when the
+base is not clean (`GOUKI_ROMS=~/ROMs python3 tools/vsavae15_rebase.py --check` prints SKIP). The same guard now
+protects `tools/vsavae_diff.py`. Section 7 corrects the AE 1.2 page on this point.
+
+!! 2. What AE 1.5 changes
+
+''Three files differ: `vm3e.03d`, `vm3e.04d` and `vm3.10b`'' <<ev MEASURED>> (CRC of every zip member). No GFX ROM,
+audio ROM or key changes. Across both views the diff is 6,144 opcode-view and 6,156 data-view bytes. Grouped
+across gaps of up to 8 bytes, that is 158 ranges. Below `0x100000` every range shows in both views, because the
+authors re-encrypted the files.
+
+The ranges form 52 changes <<ev ROM>>, by kind:
+* 30 code edits
+* 10 PC-relative tables
+* 6 data tables (address-register reads; 3 of them are palette sets in `vm3.10b`)
+* 4 text blocks
+* 1 relocation
+* 1 free-space code blob
+
+The version screen reads `VSAVAE v1.5  241031` <<ev ROM>> (data view, `0x01C95A`).
+
+New since 1.3 <<ev ROM>>:
+* Crash dumps: `0x000164` `bra.w 0x608` becomes two `nop`s.
+* Title colour: `0x004F26`.
+* The demo match-ups and costume colours.
+* TOREMO, the training mode (section 6).
+* Instant rematch: `0x009928` and `0x091564`.
+* OBORO MODE text: `0x00F752`.
+* Oboro select: `0x020A7C`.
+* Easy Dark Gallon: `0x0211F7`.
+* The Oboro intro timers: `0x053CEC` and five words after it.
+* Big coins: `0x05D3FC`.
+* Two censorship undos: `0x066140` and `0x06D674`.
+* Luna and the Abaraya rage, both 1.4: `0x07E0E2` and `0x07F116`.
+* A version-screen text 28 bytes longer than before.
+* 84 palette ranges in `vm3.10b`.
+
+''The 1.2 colour routine moved'' <<ev ROM>>. In 1.2 the select-screen colour pick was relocated to `vm3.10b`'s free
+tail (`0x3EC624`). In 1.5 it sits over a debug test-menu routine at `0x0110A4`, called by `jsr 0x0110A4` at
+`0x020B38`. A second, byte-identical copy sits at `0x010BAC`; no jsr, jmp, bsr or lea reaches it. The 1.2 bug is
+still there. The fourth `bsr.w`, at `0x011128` with disp `0x00A4`, lands at `0x0111CE` inside helper 1. The right
+disp is `0x00B0` (helper 2 is at `0x0111DA`). This is the Dark Gallon kick-button path.
+
+The free-space blob is 930 bytes at `0x0BF69A`..`0x0BFA3B`, cut into 18 segments by feature in the JSON. Code and
+PC-relative tables are meant in the opcode view. The two censorship animation blobs are read through `a0`/`a4`, so
+they are meant in the data view.
+
+!! 3. The authors' lists against the ROM
+
+A listed address ''confirms'' when a diff range meets `[addr−2, addr+0x20)` <<ev MEASURED>>.
+
+|!source |!listed |!listed and changed |!listed, not changed |!changed, not listed |h
+|Release notes, Code Location(s) |88 |87 |1: `0x01064A` |93: 84 palette ranges + 9 below |
+|Technical notes, addresses with bytes |50 |49 |1: `0x01064A` |126: 82 palette + 44 pre-1.5 changes |
+
+The release notes list three changes the authors call impossible: `0x03E234`, `0x0409FA` and `0x0529D8`. All three
+are unchanged. The technical notes describe a fourth, the first-bat notification at `0x018B2E`, which is also
+unchanged. The nine unlisted ranges below `0x380000` in the release notes are:
+* crash dumps;
+* instant rematch, both sites (no address given);
+* the TOREMO text;
+* the colour routine's live copy and its `jsr`;
+* two 1.2 edits described in prose: `0x03820E` and `0x03D9BC`;
+* Victor's censorship site `0x066140`.
+
+The authors' address mistakes <<ev MEASURED>>:
+* The TOREMO text is at `0x01062A`, not `0x01064A`.
+* "Special character colours `0x10bec`" is an mra offset. Its address is `0x010BAC` (mra offsets are the address
+  + `0x40`), which is the dead copy.
+* The fast-return `jsr` starts at `0x0223EC`. The notes' `0x0223EE` is its operand.
+
+''23 of the authors' 28 decrypted-byte blocks match the ROM exactly'' <<ev MEASURED>>. The other five differ:
+* `0x000166`: the notes give `00 02`, but the ROM has two nops from `0x000164`.
+* `0x01064A`: the text is at `0x01062A`.
+* `0x0223EE`: off by 2, as above.
+* `0x0BF91D`: the ROM refill timer is `0xFF`. The notes and the release notes say `0x40` (64 frames).
+* `0x0BF979`: the notes' blob reads `tst.b (0xA4,a6)`. The ROM has `(0xA4,a5)`, as the notes' own listing does.
+
+One more data byte differs: the BI animation loop pointer at `0x0BF87F` is `0x0BF78C` in the ROM and `0x0BF78A` in
+the notes.
+
+!! 4. Rebasing onto vsavj
+
+For every `same` change, `--check` compares the Euro base with vsavj over a context window, in the change's view.
+The window is the change plus up to 32 identical bytes on each side <<ev MEASURED>>.
+
+|!mapping |!changes |!what it means |h
+|same address |43 (34 core, 8 TOREMO, 1 crash dumps) |vsavj holds the Euro base bytes at the same address |
+|`+0xF4` shift |1 (the dog palettes `0x3A03AC`, `0x3A1ECC` → `0x3A04A0`, `0x3A1FC0`) |the Euro image sits `0xF4` lower above ~`0x1CBE00` |
+|free space |1 (`0x0BF69A`..`0x0BFA3B`, same address) |vsavj's data view is `0xFF` there and on to `0x0FFFFF` |
+|retarget |3 (service defaults, title colour, version text) |region-indexed: vsavj reads the Japan copy |
+|already in vsavj |1 (80 palette ranges) |AE's bytes equal vsavj's at `+0xF4` |
+|near vsavj |1 (2 palette ranges) |AE's bytes are 4 bytes off vsavj's |
+|not applicable |2 (Victor and Bishamon censorship) |vsavj already has the uncensored animation |
+
+The low code layout is shared byte for byte at every changed site, and the free space is free in both images.
+''So the whole blob relocates as a block at the same address'' <<ev MEASURED>>. Every absolute address the blob jumps
+to is identical code in vsavj, as `abs_targets` checks:
+* `0x014E8A`, `0x015084`, `0x015092`, `0x01559E`
+* `0x029F12`, `0x029A40`
+* `0x009828`, `0x00983C`
+* `0x00A6A6`, `0x00A6B4`
+* `0x06D67A`
+
+The opcode-view bytes must be re-encrypted with vsavj's key.
+
+Two notes on the special-colours relocation <<ev ROM>>:
+* At `0x010BAC` two body bytes (`0x010CEA`..`0x010CEB`) differ in vsavj. They are an operand of the debug routine
+  that AE overwrites.
+* At `0x011172`..`0x0111F9`, the region AE overwrites is debug-menu text, identical in the data view.
+
+The three retargets <<ev ROM>>:
+* ''service-defaults.'' Write the Japan row: coin at `0x002366` (`00`→`12`) and speed at `0x002379` (`05`→`03`);
+  regulation is already `00`. This also settles 1.2's open question: `0x12` is FREE PLAY in vsavj too, because the
+  coin texts are one shared table at `0x00F752 + 0x20×value`.
+* ''title-text-colour.'' Move the Euro entry `0x004F26` to the Japan entry `0x004F12` (`ffffffff`→`ff62ff62`).
+* ''version-screen-text.'' Option A: repoint the region-0 word at `0x01C72A` (`00E0`→`0210`) at the EURO entry, then
+  apply AE's bytes at the same address. Option B: rewrite the JAPAN entry in place, which overruns the USA entry.
+  The text itself says `EURO 970519`, so what it should say is a decision.
+
+!! 5. What cannot be rebased cleanly
+
+This is the full list, also stored under `not_rebased` in the JSON.
+# ''Victor 22PP censorship'' (`0x066140` and the segment `0x0BF708`..`0x0BF75D`): ''not applicable'', by the user's
+  ruling. The data agrees <<ev ROM>>. vsavj's frame at `0x1578AE` already carries the uncensored `04 00`. AE's
+  rebuilt animation points at Euro sprite data (`0x15E49E`, `0x15E4DC`).
+# ''Bishamon 22PP censorship'' (`0x06D674` and `0x0BF75E`..`0x0BF87F`): ''not applicable''. vsavj's loader already
+  points at its Japan animation (`0x06D680` → `0x1C6578`) <<ev ROM>>. AE's copy uses Euro sprite pointers
+  `0x1D2D68`..`0x1D2DDA`.
+# ''80 palette ranges are already in vsavj'' <<ev MEASURED>>. They are the Euro palettes put back to the Japan
+  colours: the authors' v1.4 "Jedah's Japanese blood colors + Forever Torment's blood color" <<ev SOURCE>>. Which
+  character each range belongs to is <<ev OPEN>>. Nothing to port.
+# ''Two palette ranges are near-restorations'' (`0x3CE95C`, `0x3E23C4`). 4 bytes differ from vsavj's originals
+  <<ev MEASURED>>. Keep vsavj's.
+# ''Crash dumps'' (`0x000164`) are superseded. gouki already re-enables the same screen in vsavj, by writing
+  `0x0002` at `0x166` ([[VSAV Crash-Dump Screen Re-enabled]]). Use one of the two, not both.
+# ''Version-screen text.'' It is region-indexed, says EURO, and does not fit the JAPAN entry. Option A of section 4
+  is mechanical; the text is a decision.
+# ''Title colour.'' It retargets cleanly; whether to recolour JAPAN is a decision.
+# ''Special colours.'' It rebases at the same address, but it cannot go on top of vsavjx as it stands: the routine
+  it replaces carries Huitzil's hook (section 6).
+
+No change failed for lack of byte-identical context.
+
+!! 6. The clash report for the merged build
+
+Measured with `python3 hacks/vsavjx/tools/ae15-clash.py` against the ROM repo's `vsavjx.zip` (sha256 `84094d02…`,
+the same file as ~/ROMs/vsavjx.zip) and the three configs in `hacks/vsavjx/ports/` <<ev MEASURED>>.
+
+* ''Exactly one AE write overlaps a vsavjx write.'' It is `0x020B9C`..`0x020BA1`, Huitzil's CSS hook
+  `jsr 0xA200E4`, inside the colour routine that AE replaces. Re-splice the hook into AE's live copy at `0x011108`
+  (`0x0110A4 + 0x64`), which holds the same displaced `cmpi.b #2,(0x382,a6)`. The hook ends by re-running that
+  instruction and returning, so the copy's `bne` sees the same flags.
+* ''No overlap anywhere else.'' The checked areas are:
+** the per-character tables at every port slot;
+** the CSS neighbour rows (`0x0211E4` + 8×id) and the ring table (`0x05FAE2` + 4×id);
+** the engine patches (the `+0x1BC` round counter at `0x027910`, and `0x02D384`);
+** the palette copies;
+** the `0xA00000` mirror, where the thunk and data-reloc sites live; AE never touches it.
+
+  vsavjx's highest write below AE's free space ends at `0x0BF67D`. AE's blob starts 0x1C bytes later.
+* ''Dark Gallon'' (`0x0211F7`, Gallon row, Up) does not overlap Pyron's rewritten rows. Pyron writes row 9's Down
+  (`0x02122E`) and its own row `0x02128C`. Donovan writes `0x02123E` and `0x02127C`.
+* Port code calls into AE-patched vsavj code once. The ports' mirror code calls `0x029A16`, which falls through to
+  TOREMO's meter hook `0x029A3A` <<ev ROM>>. A second hit the report prints (`0x02973C` → `0x02980A`) is a false
+  positive, because an `rts` at `0x029808` ends that routine.
+
+''AE's Oboro and Huitzil both claim CHAR_ID `0x18`.'' AE's code assumes all of the following <<ev ROM>>, and vsavjx
+has changed 5 of the 6 stock bytes it relies on:
+* the hook `0x0BF6AE` (called from `0x020A7C`) tests `+0x382 == 8` and the neighbour result `d0 == 0x0B`, then
+  writes `#0x18` (`0x0BF6C6`) to `+0x03` and `+0x382`;
+* Bishamon's Down neighbour `0x021226` must be `0x0B`, but vsavjx made it `0x18` (Huitzil's cell), so AE's test
+  never fires;
+* cell `0x18`'s row `0x0212A4` must be Bishamon's copy `0d060b000b060d06` (vsavjx: `131818080b060d06`);
+* cell `0x18`'s ring `0x05FB42` must be Bishamon's `(0xA0,0x70)` (vsavjx: `(0x9F,0x4F)`);
+* vanilla `{0x08,0x18}` groupings at `0x0293AA` and `0x026FC0` must stay `0x0018` (Huitzil's port sets `0x00FF`);
+* demo pair 7 at `0x005C20` is `18 08`, and its colours are at `0x0BF704`;
+* coin mode `0xFF8097 == 0` turns Oboro on. The Japan default row's coin byte is `0`, so on a fresh NVRAM Oboro is
+  selectable unless service-defaults is applied;
+* the intro edits at `0x053CEC`.. live in Oboro's intro handler. Where id `0x18` dispatches to it is <<ev OPEN>>.
+
+When Huitzil moves off `0x18`, every one of his 59 slot-`0x18` sites (52 written in the zip) must go back to stock.
+They are listed under `clash_measured.huitzil_slot_0x18_sites`:
+* 9 char tables
+* 12 char structs
+* 2 HUD tables
+* 26 target patches
+* 3 hooks, whose `{SLOT}` code bytes are regenerated
+* 1 engine arm
+* the CSS row, ring and the Bishamon-Down byte
+* 3 palette copies over Oboro's effect palettes `0x3AD600` and `0x3B4280`
+
+The six Oboro sites are listed, and checked against stock vsavj, under `oboro_relies_on`.
+
+<<callout correction "2026-10-05: COMPOSED. The clash is resolved in [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]]. Huitzil moved to 0x1D, Donovan to 0x1A and Pyron to 0x1E, so every Oboro site is stock again, Bishamon's Down edge included. Huitzil's CSS hook moved into AE's copy at 0x011108. The merged build's diff against the ports layer is exactly this page's enumerated core changes, and TOREMO's is exactly its 20 sites. The dog palettes are held out until there is behavioural evidence.">>
+
+!! 7. TOREMO, rebased as its own group
+
+The user's decision is to port it now, naively, as MBD wrote it, and test later. Every TOREMO change is in
+`changes.json` with `group: toremo`, and so are the TOREMO segments of the free-space blob. A build can include or
+omit them as a unit. The `toremo` block lists each site with vsavj address, view, stock bytes and AE bytes (20
+entries).
+
+''Every TOREMO site rebases at the same address'' <<ev MEASURED>>. Its routines need `0x0BF880`..`0x0BF99D`, which
+is `0xFF` in vsavj and unused by vsavjx.
+
+The sites:
+* `0x008CC4`: P1 Start presses P2 Start
+* `0x009822`: time
+* `0x00A6A0`: bats
+* `0x01062A`: menu text
+* `0x018A7C` and `0x02980A`: KO floor
+* `0x0281A8`: refill (the jsr at `0x0281A6`)
+* `0x02090E`: CSS state
+* `0x020974`: P1 selects P2
+* `0x0223EC`: return to select
+* `0x029A3A`: meter
+
+The toggle and its default <<ev ROM>>:
+* The toggle is `0xFF80A4`, which is service-menu LIVES. The training path runs when it is `0`.
+* On a machine with no saved settings it reads `0x01`, which is OFF. The loader at `0x001BE8` takes the region row
+  from `0x00234A`, and `0x001C4A` copies row+`0x14` (Japan `0x00237A` = `0x01`) to it. The Euro row is also `0x01`
+  there, and AE leaves it alone.
+* A saved EEPROM overrides the default.
+
+RAM it writes:
+* health `+0x50`/`+0x52` (floor `0x0090`)
+* `+0x3F0` (refill timer)
+* `+0x3B0` (bats)
+* `a5+0x109` (clock)
+* player `+0x109` (meter, 99)
+* `a5+0x04` (mode `0x000C`)
+* CSS `+0x04`, `+0x3BE` and `a5+0xB94`
+* `a5+0x60`
+
+Nothing blocks a naive lift. The risks to test:
+* The player fields `+0x3F0` and `+0x3BE` are not proven free. Stock vsavj and vsav2 (the ports' donor code) both
+  reference them <<ev OPEN>>, operand scan, sites in the JSON.
+* Instant rematch also uses `+0x3BE`/`+0x3BF`.
+* In training, ported characters get 99 meters too, through `0x029A16`.
+* The refill delay is 255 frames, not 64.
+
+!! 8. Correction to the AE 1.2 page
+
+<<callout correction "The AE 1.2 page said its Euro base was the modified ~/ROMs/vsav.zip. It was not. gouki's vsaveuro pack resolves to the clean file, and .cache/vsaveuro is identical to a fresh build of it. So 1.2's 41 ranges, 1,372 / 1,346 bytes and 26 changes stand as measured against the clean base. Against the modified file they would have been 42 ranges and 1,379 / 1,350 bytes. [[VSAV Aesthetic Edition — What It Changes and How It Ports]] carries the same correction.">>
+
+!! 9. Dead ends and traps
+
+* ''Trusting `0x01064A`, `0x10bec` or `0x0223EE` from the notes.'' One is off by `0x20`, one is an mra offset, and
+  one points at an operand.
+* ''Porting the palette restores.'' 80 of them are already vsavj's own bytes, and 2 are approximations of them.
+* ''Expecting 1.2's `0x3EC624` copy in 1.5.'' 1.41 moved it into `vm3e.03d` for MiSTer.
+* ''Pointing GOUKI_ROMS at ~/ROMs.'' Its `vsav.zip` is the modified Euro file. The tools now refuse it rather than
+  diff against it.

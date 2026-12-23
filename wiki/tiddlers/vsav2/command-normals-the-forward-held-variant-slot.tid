@@ -1,0 +1,92 @@
+title: Command Normals — the Forward-Held Variant Slot (and What +0x103 Selects)
+tags: VSAV2 VSAV CPS2 finding ROM input command-normal roster
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260926000000000
+
+''A command normal is not a table lookup and not a recogniser — it is one
+`cmpi.b` inside the ordinary standing-normal handler.'' A DIRECTION+BUTTON
+unique attack (Huitzil `6+MP` "Upper Disk X", Pyron `6+LP` "Flame Head") comes
+out because the per-character normal-attack handler adds ''+1'' to the
+animation index when forward is held, choosing the //adjacent// slot in the
+same Attacks table a plain normal reads. Decoded from the vsav2 ROM
+<<ev ROM>>, cross-checked against phobos's vsavj decode of the same offsets
+<<ev ROM>>, and validated slot-by-slot against the move list <<ev VERIFIED>>.
+
+!! Where it lives
+
+Command normals are ''not'' in the special-attempt block
+([[attempt-table.py|The Per-Character Table Family — 27 Tables in Both Games, and the Census Oboro and Huitzil Give]]
+reads that, family table 14) and ''not'' a per-character command-normal table.
+The one dispatcher that runs when a button is pressed from neutral,
+`0x0219C4` <<ev ROM>>, loads the per-character normal-attack handler from
+''family table 6'' (`0x0D7318` vsav2, `0x0BD17A` vsavj) and jumps to it. That
+handler is where the whole decision is made, inline.
+
+!! The six instructions
+
+Huitzil's standing-punch arm (id `0x10`, handler `0x054C9C`), at `0x054D0C`
+<<ev ROM>>:
+
+```
+moveq  #0,d0
+move.b 0x102(a6),d0      ; strength: LP=0 MP=2 HP=4
+cmpi.b #2,0x103(a6)      ; <-- forward held?
+bne    +
+addq.w #1,d0            ; yes -> the ADJACENT slot = the command normal
++ addi.w #0,d0          ; punch base 0 (kick arm at 0x054D66 adds #6)
+jmp    0x0270DA          ; LoadCancelableAttackAnimation
+```
+
+So the animation index is `strength + (forward ? 1 : 0) + base`, and the
+forward slots are punch `1/3/5`, kick `7/9/11`.
+
+!!! What +0x103 is
+
+`+0x103` is written by the input-latch routine (vsav2 `0x026762` /
+`0x0281CA`, vsavj `TechHit_3Inputs 0x02758C`) as `+0x123 & 3`, where `+0x123`
+is the facing-normalised held-direction nibble (bit 0 back, bit 1 forward,
+bit 2 down, bit 3 up — the same encoding as the input pattern words). So
+`+0x103 == 2` means ''forward, and only forward, is held'' <<ev ROM>>. The
+sibling `+0x104` is `+0x123 & 12` (the down/up component) and is read exactly
+once in the whole image — it is not what selects air command normals.
+
+<<callout note "This names a phobos [OPEN]. phobos docs/game-loop/09-attack-dispatch.c found `cmpi.b #2,0x103(a6)` selecting Zabel's second standing-normal variant and left //what it actually selects// open. It selects the forward-held command normal.">>
+
+!! Same slot convention as proximity, different discriminator
+
+Most of the roster keys that same `+1` slot on ''distance'', not direction —
+`cmp.w 0x130(a6),d1` against the range to the opponent, the near/far
+"proximity normal" mechanism. The `+1` slot is shared; the //discriminator//
+is the whole difference:
+
+|!discriminator |!means |!the +1 slot is |h
+|`cmpi.b #2, 0x103(a6)` |forward held |a ''command normal'' |
+|`cmp.w 0x130(a6), dN` |beyond range |a proximity //far// normal |
+|neither |— |absent (anim direct by strength: Oboro/Anakaris shape) |
+
+A character has command normals ''iff'' its normal handler uses the first
+form. Surveying vsav2 family table 6 <<ev ROM>>: forward-type ids are
+`0x04 0x0B 0x10 0x11 0x13 0x14`; the rest are distance-type, except `0x06`
+and `0x16` which have no variant slot at all.
+
+!! Decoded and validated
+
+`tools/command-normals.py --port hacks/vsavjx/ports/<char>.json` enumerates
+the forward slots and looks each up in the Attacks anim master (family table
+1). The ''distinct-animation'' test is the filter that separates a real
+command normal from a forward slot that just re-points at the neutral one:
+
+* ''Huitzil'' (`0x10`): all six forward slots are distinct animations. Four
+  are the named uniques — `6+MP` Upper Disk X, `6+HP` Slam Disk EX, `6+MK`
+  Kill Wedge S, `6+HK` Swing Disk G <<ev VERIFIED>>. `6+LP` and `6+LK` are
+  ''distinct animations the move list does not name'' <<ev ROM>> — the ROM
+  carries a forward variant for every button; the wiki names the four that
+  matter.
+* ''Pyron'' (`0x11`): punch forward slots are distinct — `6+LP` Flame Head,
+  `6+MP` Blast Blaze, `6+HP` Meteor Destroy <<ev VERIFIED>>. The three ''kick''
+  forward slots re-point at the neutral kick animation (identical bytes), so
+  Pyron has ''no kick command normal'' — exactly matching the move list, which
+  lists only the three punches.
+
+<<callout open "Pyron's air command normals (`air 2+LP/MP/HP`, the Meteor series) are a DIFFERENT subsystem — dispatched by +0x106 through the per-character AIR handler (family table 7, Pyron 0x057CF0), not by the inline +0x103 test. The exact down->+0x106 selection is not decoded here.">> <<ev OPEN>>

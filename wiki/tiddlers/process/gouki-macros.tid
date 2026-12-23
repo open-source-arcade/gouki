@@ -1,0 +1,14 @@
+title: $:/gouki/macros
+tags: $:/tags/Global
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+\define ev(level) """<span class="gk-ev gk-ev-$level$">[$level$]</span>"""
+\define evd(level,date) """<span class="gk-ev gk-ev-$level$">[$level$ $date$]</span>"""
+\define callout(kind,text) """<div class="gk-callout gk-callout-$kind$">$text$</div>"""
+\define calloutl(kind,label,text) """<div class="gk-callout gk-callout-$kind$"><span class="gk-callout-label">$label$</span>$text$</div>"""
+
+Gouki wiki component macros. Global (tagged `$:/tags/Global`), so every
+tiddler can call them. Defined ONCE here; see
+[[Wiki Style Vocabulary — One Meaning Per Style]] for what each means and
+when to use it. Change the look in `$:/gouki/style`, the vocabulary here.

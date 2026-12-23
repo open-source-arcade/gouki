@@ -1,0 +1,44 @@
+title: VSAV Interactive Viewers — Sprites and the Wakeup Timeline
+tags: VSAV reference index attribution-external palette animation-records
+type: text/vnd.tiddlywiki
+created: 20261001000000000
+modified: 20261001000000000
+
+Two self-contained interactive pages for Vampire Savior, sitting beside this
+wiki rather than inside it — they carry embedded pixel data, a `<canvas>`
+renderer and an animation player that a tiddler body cannot. These are
+''links'': a page named below is a page nobody opens until clicked.
+
+<<callout note "''Original source: phobos.'' Both pages were authored in `reference/phobos/docs/` as part of the VSAV reverse-engineering effort and are ''imported here verbatim''. They are gouki's canonical copies of phobos's work, not a gouki re-derivation — the sprite viewer's embedded `ROM_ATLAS` is in fact the pixel data gouki's own `cps2/gfx.py` decoder is cross-checked against (see [[CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode]]).">>
+
+!! The pages
+
+* <a href="../docs/viewer/index.html">Sprite viewer, all games</a> <<ev ROM>> — 20 characters (Donovan, Huitzil, Pyron, Oboro Bishamon and Dark Gallon included), eight sets of shared art, 11,514 animations and all 12 stages. Build its data first: `python3 tools/viewer_build.py`
+* <a href="../docs/vsav/vsav-sprites.html">VSAV sprite &amp; animation viewer</a> <<ev ROM>> — every annotated animation as an array of 24-byte frame records, a `<canvas>` player with frame stepping and flip, the per-piece arrangement table (tile / size / w×h / x / y / screen-x), and 18 selectable ROM palettes. Pixels come from an embedded 4-bit indexed PNG atlas of palette indices, re-tinted live when the palette changes — nothing is hand-authored. Original: `reference/phobos/docs/vsav-sprites.html`.
+* <a href="../docs/vsav/wakeup-timeline.html">VSAV wakeup timeline</a> <<ev MEASURED>> — the interactive companion to the wakeup write-ups ([[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]], [[phobos: The scenario feature: wiring, and who owns the key table]], [[phobos: Handoff: the tick-native wakeup visualizer]]): a tick-by-tick timeline of the knockdown/getup state where the tech roll runs. Original: `reference/phobos/docs/wakeup-timeline.html`.
+
+!! Why raw HTML anchors, and why the paths are relative
+
+The links above are written as raw `<a href>` anchors, not wikitext
+`[[label|target]]`, for the reason recorded on the [[Gouki]] page's own
+viewers section: ''TiddlyWiki reads a wikitext link target as a tiddler title
+unless it carries a URI scheme''. A relative path has none, so a wikitext link
+whose target is a relative path renders as //Missing tiddler// instead of
+opening the page.
+
+The paths are ''relative'' (`../docs/vsav/…`), so they resolve from a checkout
+and from a distributed copy alike, as long as `wiki/` and `docs/vsav/` stay
+siblings.
+
+!! Tracked, unlike the generated SFA3 pages
+
+@@.gk-callout.gk-callout-note
+Unlike the SFA3 pages under `docs/sfa3/` — which are git-ignored build output,
+rebuilt from the ROM by `tools/sprite_viewer.py` and friends — these two VSAV
+pages are ''imported static artifacts committed to the repo''. gouki has no
+generator for them yet: VSAV is [[the control|Method: Validate on VSAV First]]
+and its animation records are not decoded from ROM by gouki's own tooling, so
+the committed phobos copies are the only source. Refreshing them is a copy from
+`reference/phobos/docs/`, not a regeneration. Unifying them under the
+`tools/sprite_viewer.py` generator is tracked as [[open|Unifying the Sprite-Viewer Architecture — Generator, Not Fork]] work.
+@@

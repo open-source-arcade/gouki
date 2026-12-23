@@ -1,0 +1,9 @@
+title: Gouki Open: Tooling Gaps
+tags: CPS2 open tooling onboarding MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §6.5 (original).
+
+The verification tooling that produced the original peon2 seed (`verify.py`, `refscan.py`) is ''not committed anywhere in this repo'' — the method is fully documented and reproducible by hand, but the script itself would need rebuilding before the next game can run the same verification without redoing the plumbing (this is exactly the pattern named in ''Failure Catalogue — How This Repo Has Actually Been Got Wrong''). `tools/peon2_import.py` exists and is committed, but produced the //current// 130-entry seed by extension, not the original 78-entry one. No cps2/dispatch.py exists yet (the design spec's own planned layout lists it; the annotated-dasm-interchange spec's M4 milestone — bulk dispatch-target symbol generation — is blocked on it). The human-identification-tasks interface (see ''SFA3 Open: CHAR_ID → Character Binding (Highest Priority)'') is specified but not built. No third game has been onboarded, though the coverage survey and seed procedure for one are fully specified (see ''New-Game Onboarding — Coverage Survey and Seed Procedure''), ranking Vampire Hunter 2 as the cheapest next candidate (peon2 asserts its box-list is identical to VSAV's with zero rebase — a claim to //verify//, not derive from scratch) ahead of Night Warriors and Super Gem Fighter.

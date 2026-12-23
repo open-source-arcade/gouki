@@ -1,0 +1,85 @@
+title: $:/gouki/lib/atlas.js
+type: application/javascript
+module-type: library
+
+/*\
+Tile-atlas decode: an indexed PNG data URI -> a Uint8Array of palette indices.
+
+WHY THE ATLAS IS A PNG. Measured on the real 12,539-tile SFA3 set, an indexed
+PNG is 2.80x smaller than base64 of packed nibbles (763,788 vs 2,139,992
+bytes) because zlib compresses sprite data and base64 cannot. See
+cps2/atlas.py.
+
+WHY IT MUST BE A data: URI. Drawing an EXTERNAL image into a canvas from a
+file:// page taints the canvas, and getImageData then throws -- so the atlas
+could be displayed but never read back. data: URIs are same-origin.
+
+WHY THE INDEX SURVIVES THE ROUND TRIP. The atlas palette is index i ->
+(17i,17i,17i): 16 grey levels at the widest possible spacing across 0-255.
+The PNG carries no gAMA/sRGB/iCCP chunk, so the browser has nothing to
+colour-manage and the samples arrive as written; Math.round(r / 17) is then
+exact. If that assumption ever breaks, selfcheck() below says so out loud
+rather than rendering quietly wrong colours.
+\*/
+"use strict";
+
+var TILE = 16;
+
+/* Decode into {data, cols, width, tiles, slotOf}. Async because image decode
+   is; callers wait on $:/state/gouki/atlas-ready rather than on this. */
+exports.decode = function (dataUri, index, callback) {
+  var img = new Image();
+  img.onload = function () {
+    var canvas = document.createElement("canvas");
+    canvas.width = index.width;
+    canvas.height = index.height;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+    ctx.drawImage(img, 0, 0);
+    var rgba;
+    try {
+      rgba = ctx.getImageData(0, 0, index.width, index.height).data;
+    } catch (e) {
+      callback(null, "atlas canvas is tainted -- getImageData threw: " + e.message);
+      return;
+    }
+    var n = index.width * index.height;
+    var out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = Math.round(rgba[i * 4] / 17);
+    var slotOf = new Map();
+    for (var s = 0; s < index.tiles.length; s++) slotOf.set(index.tiles[s], s);
+    callback({
+      data: out, cols: index.cols, width: index.width,
+      tiles: index.tiles, slotOf: slotOf
+    }, null);
+  };
+  img.onerror = function () { callback(null, "atlas image failed to decode"); };
+  img.src = dataUri;
+};
+
+/* One pixel of one ABSOLUTE tile number, or -1 when that tile is not in the
+   atlas. -1 rather than 0 deliberately: 0 is the transparent index and would
+   make a missing tile indistinguishable from an empty one. */
+exports.tilePixel = function (atlas, absTile, x, y) {
+  var slot = atlas.slotOf.get(absTile);
+  if (slot === undefined) return -1;
+  var tx = (slot % atlas.cols) * TILE, ty = ((slot / atlas.cols) | 0) * TILE;
+  return atlas.data[(ty + y) * atlas.width + (tx + x)];
+};
+
+/* Compare a few tiles against values baked in at build time. This is the
+   in-browser counterpart of cps2.gfx.pixel_nibbles_selfcheck(): the same
+   discipline (prove the decode, do not assume it), applied to the one step
+   Python cannot verify because it happens in a canvas. */
+exports.selfcheck = function (atlas, probes) {
+  if (!probes || !probes.length) return { ok: true, checked: 0, failures: [] };
+  var failures = [];
+  for (var i = 0; i < probes.length; i++) {
+    var p = probes[i];
+    var got = exports.tilePixel(atlas, p.tile, p.x, p.y);
+    if (got !== p.value) {
+      failures.push("tile 0x" + p.tile.toString(16) + " (" + p.x + "," + p.y +
+                    "): got " + got + ", want " + p.value);
+    }
+  }
+  return { ok: failures.length === 0, checked: probes.length, failures: failures };
+};

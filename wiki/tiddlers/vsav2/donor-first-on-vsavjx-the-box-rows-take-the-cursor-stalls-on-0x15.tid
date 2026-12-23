@@ -1,0 +1,44 @@
+title: Donor-First on vsavjx — the Box Rows Take, the Animation Cursor Stalls on +0x15 = 0A, and the Match Drops at Frame 88
+tags: VSAV2 VSAV CPS2 finding MEASURED OPEN roster animation-records
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+<<callout correction "2026-10-05: SCOPE OF 'MEASURED INVISIBLE TO STOCK PLAY'. That measurement (nbneo-rr 2d79f34) was of the ROOM alone, before any port existed, and it still holds for the room (re-measured: build-port --stock, 120/120 frames agree). It does not hold for any vsavjx build carrying a ported character: every one since 2026-09-20 fails the same gate at frame 1. See [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+''The first live contact between Huitzil's data and VSAV's engine'', on the
+room that landed the same day (nbneo-rr `2d79f34`: `vsavjx` = vsavj + vsav2's
+image mirrored at `0xA00000` + its GFX as banks 4–7; measured invisible to
+stock play, 145/145 fixtures load). Probe:
+`probes/nbneo/huitzil-donor-first-probe.lua`, run in six modes from the
+Morrigan fixture, ''without'' touching `CHAR_ID` (still 5, Morrigan's code):
+
+|!mode |!what is poked into P1's struct |!120 frames later |h
+|control |nothing |mode words `0004 0004`, running |
+|boxes |`+0x60/+0x64/+0x80/+0x84/+0x88/+0x90/+0x8C` ← Huitzil's move/box rows `+0xA00000` |''running''; the engine reads his 32-byte move records and box tables from the mirror for 120 frames without complaint |
+|bank |`+0x18` ← `0x7000` (page 3 + the 19th bit → vsav2's tiles) |running; the bank word is consumed at draw time only |
+|cursor |`+0x1C` ← his idle's first record (`0xA2458FE`) |the cursor advances ONE record (`C458FE → C45916`) then ''stalls'' there for 85 frames; at frame 88 `+0x1C` reads 0, x reads 0, the mode words read `0000 0000`: the game has left the match |
+|cursor-demitri-mirror |`+0x1C` ← vsav2 Demitri's idle via the mirror |the engine re-points the cursor to Morrigan's own idle (`17905E`) within a frame — the cursor is re-derived from `CHAR_ID` + state every frame unless something holds it |
+|all |all of the above |as `cursor` |
+
+!! What it says
+
+* ''The room works end to end for data.'' Box and move rows are the shape
+  the engine expects and it consumes them from `0xAxxxxx` without knowing.
+* ''Huitzil's idle records carry a byte no VSAV 1 idle has'': `+0x15 = 0A` on
+  every frame (Morrigan's and Demitri's idles read `00` there in both games;
+  Huitzil's records are otherwise the same 24-byte shape, type `06`). The
+  cursor stalling on record 2 rather than walking, then the match dropping,
+  is Morrigan's per-frame handler reading that byte and doing something it
+  was never asked to do. `+0x15` is undecoded in phobos
+  (reference/phobos/docs/animation-pipeline-decoded.md lists `+0x09/+0x0A/+0x0B/+0x10`).
+  `[OPEN]` what it is — a read watch on the record at `0xAC45916+0x15` names
+  the reader in one run.
+* ''So "his body on Oboro's brain" is not a shortcut around the code.'' The
+  donor-first milestone needs `CHAR_ID = 0x18` with the handler rows pointing
+  at ''his'' code through the thunk map, not Morrigan's code over his data —
+  which is the port's real first step anyway, now unblocked: the room exists,
+  every row value is known, and the poke path is proven for the rows that do
+  not involve his code.
+
+`[MEASURED 2026-09-19]` all six runs, 120 frames each, headless.

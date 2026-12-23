@@ -1,0 +1,57 @@
+title: $:/gouki/styles/tokens
+type: text/vnd.tiddlywiki
+tags: $:/tags/Stylesheet
+
+<style>
+/* Design tokens for gouki's own widgets.
+
+   These were a byte-identical :root block copy-pasted into three generators.
+   Only the values the SPRITE widgets need live here; page chrome (background,
+   text, links) is TiddlyWiki's own $:/palette, so switching palette themes
+   restyles the wiki without touching this file. That split is the reason the
+   light/dark media query is gone: it was re-implementing what $:/palette
+   already does. */
+:root {
+  --gouki-surface: <<colour tiddler-background>>;
+  --gouki-border: <<colour tiddler-border>>;
+  --gouki-muted: <<colour muted-foreground>>;
+  --gouki-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.gouki-sprite {
+  display: inline-block;
+  vertical-align: top;
+  margin: 4px 8px 4px 0;
+}
+
+.gouki-sprite-canvas {
+  display: block;
+  image-rendering: pixelated;   /* a sprite scaled with smoothing is a blur */
+  border: 1px solid var(--gouki-border);
+  border-radius: 6px;
+  background: var(--gouki-surface);
+}
+
+.gouki-sprite-note {
+  font-family: var(--gouki-mono);
+  font-size: 11px;
+  color: var(--gouki-muted);
+  margin-top: 4px;
+  max-width: 22em;
+}
+
+.gouki-sprite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.gouki-sprite-label {
+  font-family: var(--gouki-mono);
+  font-size: 11px;
+  color: var(--gouki-muted);
+  text-align: center;
+  margin-top: 3px;
+}
+</style>

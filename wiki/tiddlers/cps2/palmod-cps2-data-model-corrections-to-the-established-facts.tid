@@ -1,0 +1,74 @@
+title: PalMod CPS2 Data Model — Corrections to the Established Facts
+tags: CPS2 SFA3 finding MEASURED correction palmod
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palmod-cps2-data-model.md'' (original), "0. Corrections to the established facts".
+
+Research notes read out of `~/dev/PalMod` (read-only) and cross-checked against `~/dev/anita/mbdcps2/sfa3.bin` where empirical verification was possible. Three items in the original brief needed amending; everything else checked out.
+
+!! SFA3 has 2,896 palette entries, not 2,291 — and 302 live arrays, not 307
+
+`[MEASURED]` The `2291` figure is reproducible but wrong. It is exactly the count of lines in `SFA3_A_DEF.h` matching a regex of the shape `^\s*\{\s*L"…",\s*0x…,\s*0x…`, i.e. a line-oriented parse that requires both offsets to be ''literal'' hex tokens.
+
+```
+3293   lines in SFA3_A_DEF.h beginning `{ L"`
+- 330  of those are sDescTreeNode rows, not palettes
+= 2963  sGame_PaletteDataset initialisers actually present in the file
+-  67  in the dead #ifdef USE_OLD_STYLE_SFA3_STAGES block (lines 3116-3204)
+= 2896  live entries   <-- and this exactly equals PalMod's own
+                            nKnownPaletteCount for SFA3 (Game_SFA3_A.h:92)
+```
+
+and the bad number:
+
+```
+2963 total declarations
+- 672  entries whose offsets are ARITHMETIC EXPRESSIONS, e.g.
+       { L"Burned 1", 0x32a12 + 0x00, 0x32a12 + 0x20, indexCPS2Sprites_Ryu },
+= 2291
+```
+
+So the 2,291 count silently dropped 672 computed-offset entries and silently ''kept'' 67 dead ones. ''SFA3 itself uses computed offsets'' — the `0x6e2c0 + (0x3c0 * n)` pattern noticed in `Game_SFA2_A.cpp` is not an SFA2 peculiarity, it is pervasive. Any reader must evaluate integer expressions, not regex for hex.
+
+Similarly, `307` = raw count of `const sGame_PaletteDataset X[] =` declarations. Five of those names are declared twice — once inside the dead `#ifdef`, once live:
+
+```
+SFA3_A_STAGES_AKUMA_NODE   SFA3_A_STAGES_CHUNLI_NODE  SFA3_A_STAGES_KEN_NODE
+SFA3_A_STAGES_NASH_NODE    SFA3_A_STAGES_RYU_NODE
+```
+
+`USE_OLD_STYLE_SFA3_STAGES` is defined nowhere in the repo (verified: `grep -rn --binary-files=text USE_OLD_STYLE_SFA3_STAGES palmod/` returns only the `#ifdef` itself). Live array count is ''302''.
+
+The offset range `0x2c0d2 .. 0x66572` in the original brief is correct — those are the min and max ''start'' offsets. Max ''end'' offset is `0x66592`.
+
+!! Byte order: PalMod reads the standalone ROM file little-endian
+
+`ColMode::COLMODE_RGB444_BE` names the ''nibble'' order, not the byte order. The Sequential 16-bit load path (`GameClassByDir.cpp`, `case FileReadType::Sequential`) is a raw host-order read:
+
+```cpp
+uint16_t nColorValue;
+rgFileHandles.at(nSIMM)->Read(&nColorValue, sizeof(nColorValue));   // x86 => LE
+```
+
+and `CONV_xRGB4444BE_32` (`ColorSystem.cpp:673`) then decodes `[15:12]=alpha/brightness, [11:8]=R, [7:4]=G, [3:0]=B` — the brief's `0xBRGB`.
+
+`[ROM]` Verified empirically against `sfa3.bin`:
+
+```
+crc32(sfa3.bin[0x300000:0x380000])                        = 0x8079fb6f
+crc32(that region byte-swapped per 16-bit word)           = 0xb29e5199  <- sz3.09c
+image-as-is, read BIG-endian at 0x32c0d2:
+  6580 0111 0ea7 0d85 0a53 0842 0530 0fff   <- Ryu's ramp, 0x0fff = white
+```
+
+So: ''raw `sz3.09c` read LE ≡ un-byteswapped maincpu image read BE''. Both give `0xBRGB`. A gouki reader working on `sfa3.bin` directly should read big-endian `uint16` at `0x300000 + palmod_offset`.
+
+!! A CRC typo in PalMod
+
+`Game_SFA3_A.h:27` declares the `sz3.09a` variant CRC as `0x2180892`. Its own adjacent MAME note says `CRC(2180892c)`. A nibble was dropped, so that variant can never match. Don't propagate the typo — the real value is `0x2180892c`.
+
+These are corrections to PalMod's own declared source and constants, made by reading `~/dev/PalMod` directly (read-only) and cross-checking against gouki's own `sfa3.bin`. The entry-count and CRC corrections describe what PalMod's source actually contains; the byte-order finding is independently ROM-verified against `sfa3.bin`.
+
+See also [[PalMod CPS2 Games Survey and the SFA3 Extract]] for where `2896`/`302` land in the full cross-game survey.

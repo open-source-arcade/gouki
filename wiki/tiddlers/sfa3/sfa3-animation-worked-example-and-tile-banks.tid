@@ -1,0 +1,127 @@
+title: SFA3 Animation Worked Example and Tile Banks
+tags: SFA3 finding MEASURED ROM animation-records tooling
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/animation-records.md'' §8-§9 (original).
+
+!! 8. Worked example: a real, decoded animation
+
+''Per-character table candidates, found structurally'' (self-relative
+16-bit offset tables whose entries resolve to valid frame records — same
+method as `reference/phobos/tools/anim_names_from_rom.py`'s
+`anim_table_for`, adapted to SFA3's 20-byte stride and 11-slot header set):
+
+```
+python3 tools/anim_from_rom.py --scan
+```
+
+`[MEASURED]` ''157 candidate runs'' score ≥15 valid entries in
+`0x100000`–`0x300000`, clustering into roughly 30–50 groups of 2–5 tables
+each (a "main"-sized table of 45–90 entries next to 1–3 smaller ones,
+matching VSAV's own main/Attacks/Hurt/Throw/Projectile pattern). ''This
+count is NOT claimed to be the character roster'' — `char-id.md` already
+warns that forcing a correspondence between a structural count and the
+26–28-character roster is exactly the mistake this repo's method exists to
+avoid. It is reported as a structural fact (many per-character-shaped tables
+exist, in the same rough numeric neighbourhood as VSAV's), nothing more.
+
+''Table `0x146218`, 75 entries'' (the first candidate found) is decoded end
+to end. Entry 0:
+
+```
+python3 tools/anim_from_rom.py --decode 0x146218 0
+```
+
+```
+table 0x146218 entry 0 -> 0x146402   6 frames
+
+frame  addr      dur  flags  sprite-list  pieces  header
+0      0x146402    5   0x00  0x14CBD0        13    0x0006
+1      0x146416    5   0x00  0x14CC28        14    0x0006
+2      0x14642A    5   0x00  0x14CBD0        13    0x0006
+3      0x14643E    5   0x00  0x14CC86        11    0x0006
+4      0x146452    5   0x00  0x14CCD2        14    0x0006
+5      0x146466    5   0x80  0x14CC86        11    0x0006   LOOP -> 0x146402
+```
+
+A genuine ''6-frame, 5-tick-per-frame, looping'' animation — the loop
+pointer at frame 5's `+0x14` resolves to exactly `0x146402`, the animation's
+own first frame. Frame 0's 13 pieces decode to sane on-screen offsets
+(computed as `anchor + OFFSET_TABLE[index]`, §5), e.g. piece 0:
+`tile=0x0014 size=0x00 (1x1) x=-47 y=-14`, piece 12:
+`tile=0x0015 size=0x00 x=17 y=-14` — a tight cluster of small offsets around
+the origin, consistent with a composed character sprite.
+
+''Table entry 1'' (`0x14647E`) is a single held pose: `duration=255`
+(0xFF, effectively forever), `flags=0x80` looping to itself — the shape of a
+static single-frame stance, corroborating the duration-byte reading in §3
+from a second, independent record.
+
+''Emitted in the `ANIMS` shape'' (`reference/phobos/docs/vsav-sprites.html`'s
+embedded array: `[name, base_addr, [[frame_addr, [tile, attr, x, y, ...]],
+...]]`, `attr` here being the piece's `size` byte — no combined VSAV-style
+attribute byte has been decoded for SFA3 yet):
+
+```
+python3 tools/anim_from_rom.py --emit 0x146218 0
+```
+
+produces valid JSON in exactly that shape (verified by running the command,
+not hand-transcribed here — see `tools/anim_from_rom.py`'s `cmd_emit`).
+
+''Character identity of this table is `[OPEN]`.'' No Ghidra project exists
+for SFA3 (unlike VSAV, which has 16,453 annotations), so nothing names which
+roster character owns table `0x146218`. Per VSAV's own finding that
+"the index is stable across the roster" (index 0 = idle for every
+annotated character), entry 0 being a short looping cycle and entry 1 being
+a static held pose are //consistent with// idle/neutral-stance conventions,
+but this is a plausibility note, not a claim — no correspondence is forced.
+
+''Duration/flags statistics over this table'' (254 records, all 3 flag
+branches present in real data): `[MEASURED]`
+
+```
+flags   0x00: 179   0x80: 70   0x40: 5
+duration  1:2   2:38   3:37   4:44   5:19   6:39   7:1   8:31  10:8  12:6  15:1  16:2  255:26
++0x02 byte   0x00: 251   0x01: 3
++0x03 byte   0x00: 232   0x01: 8   0x02: 14
+```
+
+!! 9. The tile page / graphics bank
+
+SFA3's counterpart to VSAV's `SetPlayerGraphicsBank` (`0x0282B8`, writes
+`player+0x18`): `0x02FC84`, writes ''`player+0x1A`'':
+
+```
+0x02FC84  moveb  %fp@(258),%d0        ; CHAR_ID, +0x102 (docs/sfa3/char-id.md)
+0x02FC88  extw   %d0                   ; VSAV uses moveq #0,d0 -- same effect for 0..127
+0x02FC8A  addw   %d0,%d0               ; x2, word table
+0x02FC8C  movew  %pc@(0x2FC94,%d0:w),%fp@(26)   ; table -> player+0x1A
+0x02FC92  rts
+```
+
+`[MEASURED]` Table at `0x02FC94` decodes cleanly for ''exactly 32 entries''
+(matching `char-id.md`'s independently-found 32-entry CHAR_ID table length —
+consistent, not re-derived from it), garbage beyond index 31:
+
+```
+python3 tools/anim_from_rom.py --check     # reproduces this
+```
+
+Every valid entry's value is one of `{0x0000, 0x2000, 0x4000, 0x6000}` —
+''the same four-way split VSAV uses'', `page = (bank & 0x6000) << 3`:
+
+|!bank word |!page |!SFA3 entries |h
+|`0x0000` |`0x00000` |14 |
+|`0x2000` |`0x10000` |1 |
+|`0x4000` |`0x20000` |12 |
+|`0x6000` |`0x30000` |5 |
+
+Confirmed applied identically to how it's consumed: in the piece-draw
+routine (`0x0211BA`/`0x0211BE`, `orw %fp@(24),%d0` / `orw %fp@(26),%d1`),
+`player+0x1A`'s bank bits are OR'd directly into the same hardware word
+(`d1`, the CPS2 object-table X word) as the arrangement offset — same
+mechanism as VSAV, field relocated `+0x18 → +0x1A`, table relocated
+`0x0282D4 → 0x02FC94` and widened `~25 → 32` entries.

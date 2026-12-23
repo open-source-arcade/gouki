@@ -1,0 +1,28 @@
+title: Gouki — Source Corpus Index
+tags: index CPS2 reference MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' Appendix (original) — "full index of source documents." These are the original Markdown documents this wiki was converted from. ''They no longer exist in the repo:'' once every document's content was verified present in `wiki/tiddlers/`, the whole `docs/**/*.md` corpus was ''deleted'' and the tiddlers became the documentation, not a mirror of it — the reasoning (duplication with only one side scanned by `docs_check.py` is worse than a one-time edit) is in ''Gouki Wiki — Tiddler Conventions''. This table is kept as a historical map from each old source document to the wiki, not as a pointer to a live file. The only `.md` still under `docs/` is one superseded plan (`docs/superpowers/plans/2026-08-06-gouki-foundation-and-sources.md`); everything else there is generated HTML under ''docs/sfa3/'', also untracked build output.
+
+|!document |!what it is |h
+|`CLAUDE.md` |the discipline; see ''Failure Catalogue — How This Repo Has Actually Been Got Wrong'', quoted from it in full |
+|''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' |the design and the original thesis |
+|''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md'' |ELF/r2/Ghidra interchange-format feasibility study; a probe report, not a finding about SFA3 itself |
+|''docs/superpowers/specs/2026-08-07-decompiler-evaluation.md'' |Ghidra/r2/Binary Ninja decompiler evaluation on CPS2 dispatch code |
+|''docs/superpowers/specs/2026-08-07-human-identification-tasks-design.md'' |the interface spec for the CHAR_ID binding problem |
+|''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md'' |the coverage survey and seed procedure for a third game |
+|''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md'' |the per-game doc convention and `docs_check.py`'s contract |
+|''docs/sfa3/char-id.md'' |CHAR_ID in full, including newer roster-order material past what MASTER captured |
+|''docs/sfa3/game-loop.md'' |the game loop, in full |
+|''docs/sfa3/animation-records.md'' |animation record layout, in full |
+|''docs/sfa3/state-model.md'' |the state cluster and flip predicate, in full |
+|''docs/sfa3/source-reconciliation.md'' |the four-source roster reconciliation, in full |
+|''docs/sfa3/disassembly-notes.md'' |box tables, throw-legality, invulnerability, meter, and the open boundary |
+|''docs/sfa3/peon2-verification.md'' |the tool-generated evidence appendix backing the throw-legality and flip-predicate findings |
+|''docs/sfa3/peon2-sfa3-verified.md'' |the original hand-authored verification pass |
+|''docs/palette-anchored-discovery.md'' |the falsified palette-anchor hypothesis, in full |
+|''docs/palmod-cps2-data-model.md'' |PalMod parsing, in full |
+|''docs/phobos-seam-inventory.md'' |the GENERIC/PARAMETERIZABLE/VSAV-INTRINSIC classification underlying the game-pack contract |
+|''docs/backlog.md'' |next-cycle items |

@@ -1,0 +1,46 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x07EA84-0x07F70E",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "delta-family",
+   "note": "effect-object loader family at +0x190C: 40/40 bytes identical (0x013778->0x015084 is the signature anchor; 0x01374E->0x01505A the same)"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013786",
+   "vsavj": "015092",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013C3A",
+   "vsavj": "015546",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "as pool 0"
+  },
+  {
+   "vsav2": "0157C2",
+   "vsavj": "01707A",
+   "method": "delta-family",
+   "note": "clear-object helper in the allocator family, +0x18B8 like the pools; 38/40 (two free-list-head bytes)"
+  }
+ ]
+}

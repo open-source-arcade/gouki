@@ -1,0 +1,21 @@
+title: VSAV_A_IMGIDS_USED
+tags: VSAVwiki Sprites sprites source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Which sprite sections VSAV declares</em></p>
+<p>The vector at the top of <code>VSAV_A_DEF.h</code> that whitelists sprite sections for this game. Console-only characters are present but commented out:</p>
+    <pre><code>indexCPS2Sprites_Vamp_Aulbath,   <span class="cm">&#47;&#47; 0x67</span>
+...
+<span class="cm">&#47;&#47;indexCPS2Sprites_Vamp_Donovan,   &#47;&#47; 0x6B   console-only</span>
+indexCPS2Sprites_Vamp_Gallon,    <span class="cm">&#47;&#47; 0x6C</span>
+...
+<span class="cm">&#47;&#47;indexCPS2Sprites_Vamp_Marionette,&#47;&#47; 0x70   console-only</span>
+indexCPS2Sprites_Vamp_Phobos,    <span class="cm">&#47;&#47; 0x71   (kept, though unplayable)</span>
+<span class="cm">&#47;&#47;indexCPS2Sprites_Vamp_Pyron,     &#47;&#47; 0x72   console-only</span>
+...
+indexCPS2Sprites_VSAV1_Stages,   <span class="cm">&#47;&#47; 0x81</span></code></pre>
+    <p>Curiosities left active: <code>Vamp_Dee</code> (0x69), <code>Vamp_Shadow</code> (0x75), <code>Anita</code> (0x51). Full map: [[CPS2 Sprite Index Table]].</p>

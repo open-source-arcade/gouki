@@ -1,0 +1,79 @@
+title: SFA3 Palette Blocks Located Against An External Colour Reference
+tags: SFA3 finding ROM MEASURED OPEN palette roster correction
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Reproduce: `python3 tools/capcomcolors_import.py --game sfa3 --check`
+
+! The source
+
+`capcomcolors.neocities.org` is one person's documentation site: a grid, per CPS2 fighter, of every character's selectable colours as sprite GIFs. SFA3's page is 33 characters × {X,A,V}-ism × {Any Punch, Any Kick} — the same shape PalMod's own per-character collection groups take (`X-Ism Punch`, `X-Ism Kick`, …), which is the first reason to take it seriously and not the reason to believe it.
+
+''It is machine-usable because the images kept their quantisation.'' In 160 of the 197 SFA3 GIFs every colour-table channel is `n << 4` — CPS2 RGB444 recovered exactly, not resampled. Those can be compared to ROM bytes directly. The other 37 (Fei Long and Dee Jay worst) were re-saved at some point and carry off-grid channels; `tools/capcomcolors_import.py` reports them as `not-nibble-exact` and never matches them.
+
+''It is a second source, not an oracle.'' Nothing below rests on the site alone: every block it locates is independently confirmed from ROM bytes by the counter check in the next section, and the roster consequences are stated as predictions.
+
+! Two corrections to things this repo previously wrote down
+
+!! 1. Word 0 of a palette line is not a colour `[ROM]`
+
+Each palette line is 16 words, and word 0 is a ''sequential line counter'', not a colour. It runs `0000, 0001, 0002, …` at `0x20` stride and ''resets exactly every 30 lines'':
+
+<!-- docs-check: cps2.claims.palette_line_counter_run(game="sfa3", start=0x32C0F2, lines=600) == 30 -->
+
+30 lines × `0x20` = `0x3C0` = one character's whole palette block = 6 groups × PalMod's own `entry_count` of 5. The counter sits in CPS2 index 0, which is the transparent index and is never sampled — which is exactly why the game can afford to keep bookkeeping there.
+
+This was checked at every located block, not just Ryu's: all 27 give a run of exactly 30. Made to fail as required: starting one word early (`0x32C0D2`, i.e. treating the line as beginning at PalMod's own offset) gives a run of ''1''.
+
+''Consequence.'' A palette line carries ''15'' colours, not 16. Every site colour set is 15-wide, and the sets match ROM words 1–15 with word 0 absent. Any procedure that treated a line as 16 colours was reading a counter as a colour. This supersedes the ±1-shift and 9-word-header entries in ''SFA3 Piece Descriptor and Palette Selection'''s ruled-out list — those were ruled out ''by rendering'', which is the method that could not decide between them; this is a non-visual check and it disagrees.
+
+!! 2. `0x3C0` is the per-character stride, not a dead end `[ROM]`
+
+`0x3C0` was previously recorded as a dead end. It is not. It is 6 groups × `0xA0`, and `0xA0` is 5 lines × `0x20`. The layout, top to bottom:
+
+|!span |!size |!holds |
+|line |`0x20` |1 counter word + 15 colours |
+|group |`0xA0` |5 lines — one ISM/button pairing |
+|block |`0x3C0` |6 groups — X-P, X-K, A-P, A-K, V-P, V-K |
+
+The group order is not assumed; it is the order that makes every character's six site cells land on consecutive `0xA0` boundaries.
+
+! The table
+
+28 blocks, indices 0–27, ending at `0x332612`. Index 28 does not carry a counter run, so the table stops there. ''This independently corroborates the four-source roster reconciliation at 28'' (see ''SFA3 Roster Reconciliation — 28 After Two Corrections'') from a direction none of those four sources used.
+
+<!-- docs-check: cps2.claims.capcomcolors_block_count(game="sfa3") == 27 -->
+<!-- docs-check: cps2.claims.capcomcolors_block_collisions(game="sfa3") == 0 -->
+<!-- docs-check: cps2.claims.capcomcolors_exact_matches(game="sfa3") == 100 -->
+<!-- docs-check: cps2.claims.capcomcolors_block_base(game="sfa3", character="Ryu") == "0x32C0D2" -->
+<!-- docs-check: cps2.claims.capcomcolors_block_index(game="sfa3", character="M. Bison") == 10 -->
+<!-- docs-check: cps2.claims.capcomcolors_block_index(game="sfa3", character="Blanka") == 21 -->
+
+27 of the 28 blocks are named by the site; ''index 24 (`0x331AD2`) carries a full 30-line counter run but no site character resolves to it'' `[OPEN]`. The site's unplaced characters are Guile, Dee Jay, Fei Long, T. Hawk, Vega and Satsui-no-Hadou Ryu; the first four are console-only additions absent from the arcade ROM, so index 24 is Vega or Evil Ryu. Which one is not decided here.
+
+! What this predicts about animation-table slots `[OPEN]`
+
+Pairing the palette ordering with the animation-table ordering: the two agree, and every place they disagree is a character holding ''more than one animation slot''. Across the 18 human-confirmed anchors the offset `anim − palette` is ''monotonic non-decreasing'' — 0, then +1 after Chun-Li, +2 after Sodom, +4 after M. Bison, +5 after Rolento.
+
+''The model reproduces two answers it was not given.'' The +1 and +2 steps place a second sprite set at slots 5 and 8 — which the human had already independently reported as "4 and 5 are both Chun-Li" and "8 is Sodom in X-ism only". It also placed Akuma at palette index 2 and Rose at index 9 before either was located by set-matching; both later matched there.
+
+The five unanswered slots therefore resolve to:
+
+|!slot |!prediction |!palette block |!status |
+|12 |M. Bison |10 — `0x32E652` |predicted |
+|13 |M. Bison, second sprite set |10 — `0x32E652` |''rendered and confirmed by eye'' |
+|14 |M. Bison, third sprite set |10 — `0x32E652` |predicted |
+|19 |Rolento, second sprite set |14 — `0x32F552` |predicted |
+|26 |Blanka |21 — `0x330F92` |''rendered and confirmed by eye'' |
+
+Slot 13 rendered with block 10 at GFX page `0x00000` gives M. Bison charging Psycho Power — purple cape, gold shoulder rings, gold-trimmed boots, blue energy at the hands. Slot 26 with block 21 at page `0x30000` gives Blanka, matching the human's own earlier note that slot 26 held "Blanka's electricity at 0x300000".
+
+''The Dolls prediction is refuted for these slots too.'' Juli and Juni are palette blocks 26 and 27, past Karin at 25 — far beyond any animation slot in the 27-slot scan. The earlier prediction of Juni/Juli for slots 18/19 was already refuted at 18 (Rolento); this refutes it at 19 as well.
+
+! What this does not establish
+
+* ''No identification is asserted.'' The five rows above are predictions awaiting a human verdict, per this repo's central rule. `human-char-id.json` is unchanged.
+* ''It does not explain the `BANK_TABLE` disagreement'' on 14 of 27 slots. That remains open.
+* The renders above pair a slot with a ''block'', not with one of the block's six groups. Which ISM/button pairing is a character's default is still the open question the `default_palette` tasks ask.
+* One consequence worth stating plainly: those two renders came out in correct, character-appropriate colours. That points at the earlier "wrong palettes" symptom being ''palette assignment'' — which block goes with which slot — rather than a decode fault. The pixel path is unchanged and was independently re-checked here: `build_pixel_nibbles`' `^ 0xF` is right, and blank tiles decode to index 0.

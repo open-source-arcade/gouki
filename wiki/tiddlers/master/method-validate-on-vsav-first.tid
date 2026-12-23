@@ -1,0 +1,16 @@
+title: Method: Validate on VSAV First
+tags: CPS2 VSAV SFA3 method MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §7.1 (original).
+
+Every reliable finding in this document shares one property: the method that produced it was proven against VSAV, where the answer is already published, before its SFA3 result was trusted. Every failed method in this document was caught the same way — by returning nothing, or something implausible, on the control:
+
+* ''CHAR_ID.'' Two scans returned nothing on VSAV — where the answer is known — and were correctly discarded rather than believed about SFA3. The first assumed `lsl.w #2` index scaling (it is `add.w Dn,Dn`); the second walked the table as a jump table (it is a data lookup). Only the third reproduced VSAV's `+0x382` with 196 sites, and only then was its SFA3 answer worth anything. See ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem''.
+* ''`MainGameLoop`.'' The 6-byte opcode-pair signature gives exactly 1 hit on VSAV with the documented operands — proving the signature works — before being trusted on SFA3, where it needed a second filter (operand values, not just opcode shape) to discard 2 false positives. See ''SFA3 Game Loop vs VSAV''.
+* ''Frame-record stride.'' The scanner rediscovered VSAV's published 24-byte figure among strides it did not know to look for in advance, which is what made its SFA3 answer (20 bytes, a genuinely different number) trustworthy rather than merely plausible. See ''SFA3 Animation Record Layout and the Sprite-List Jump Table''.
+* ''Palette-anchored discovery.'' The VSAV control was run *first*, as required by the capability's own design — and it is what makes the falsification on SFA3 a real result rather than a coincidence: the same "success" on VSAV, examined closely, turned out to be no evidence at all. See ''SFA3 Palette-Anchored Discovery — Falsified''.
+
+''The corollary: report the scans that failed.'' They are the reason the surviving one means something. An unrecorded dead end is rediscovered at full price.

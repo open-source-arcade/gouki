@@ -1,0 +1,161 @@
+title: SFA3 Game Loop — Mode Dispatch and Tick Body
+tags: SFA3 VSAV finding ROM OPEN game-loop
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/game-loop.md'' §10-§13 (original). §7's mode-dispatch
+chain detail lives in [[SFA3 Game Loop — Method and Kernel Spine]]; this
+tiddler picks up at the tick body that chain lands on.
+
+!! 10. The in-match tick body, `0x00950C` — same entry, three more steps `[ROM]` `[OPEN]`
+
+VSAV's tick body (`0x0093DA`) runs a fixed, ordered list of ''13'' calls
+before the sprite list. SFA3's (`0x00950C`) runs ''16''. Recomputed by
+listing both call sites in this session, not carried over from memory:
+
+```
+sfa3 0x00950C  tst.b 0x10F(a5)              same opener, same displacement
+     0x009514..952E  hit-stop computation, using 0x11C/0x11D/0x11E --
+                      SAME displacements VSAV's hit-stop timer uses
+     0x009530  move.b d0,0x15C(a5)          hit-stop flag -- MOVED from
+                                             VSAV's 0x137 to 0x15C
+     0x009534  tst.b 0x134(a5)              previous tick skipped? (same
+                                             offset as VSAV)
+     0x00953A  addq.b #1,0xB4(a5)           drawn-frame counter (same
+                                             offset as VSAV)
+     0x00953E  jsr 0x02040A   1   PLAYERS -- confirmed, §11
+     0x009544  jsr 0x033696   2   object list, 0xFFAC00, 8 slots
+     0x00954A  jsr 0x00B718   3   -- not identified
+     0x009550  jsr 0x0276E2   4   -- not identified
+     0x009556  jsr 0x02F64A   5   -- not identified (nested switch)
+     0x00955C  jsr 0x00B220   6   -- not identified (nested switch)
+     0x009562  jsr 0x00B34E   7   -- not identified
+     0x009568  jsr 0x017462   8   -- not identified (also called from the
+                                    round-start setup block at 0x0094DE)
+     0x00956E  jsr 0x032E9C   9   object list, 0xFF9400, 12 slots --
+                                    SAME base as VSAV's projectile pool
+     0x009574  jsr 0x0249CC  10   -- not identified (nested switch)
+     0x00957A  jsr 0x03330E  11   object list, 0xFFB000, 32 slots
+     0x009580  jsr 0x033522  12   object list, 0xFFC800, 16 slots --
+                                    SAME base as VSAV's 0xFFC800 (count
+                                    differs: 16 here vs VSAV's 24)
+     0x009586  jsr 0x0336D6  13   object list, 0xFFD000, 7 slots
+     0x00958C  jsr 0x0335E0  14   object list, 0xFFC000, 16 slots (also
+                                    called from the round-start setup block)
+     0x009592  jsr 0x022DAE  15   COLLISION -- confirmed, §12
+     0x009598  jmp 0x020C4A  16   SPRITE LIST -- confirmed, §13 (tail call,
+                                    like VSAV's step 13)
+```
+
+Compare VSAV's 13 (`reference/phobos/docs/game-loop.md` §6): `0x00D254`
+(round/HUD), `0x05D816` (objects), `0x02207E` (PLAYERS), `0x029BDA`
+(history ring), `0x01DA3C` (stage/camera), `0x054458` (projectiles,
+`0xFF9400`, 32 slots), `0x05E52A`, `0x088FE8`, `0x07D240` (`0xFFC800`, 24
+slots), `0x084738`, `0x080A80`, `0x017F0C` (collision), `0x01ABC8` (sprite
+list).
+
+''Counts, recomputed directly from the two call lists above: SFA3 runs 16
+calls in its tick body, VSAV runs 13 — three more, not a rounding
+artifact.'' This lines up with the task's own prediction: SFA3 adds more
+air states, a counter state, and three play-styles (ISMs) per character
+over VSAV's single move set, and three extra per-tick stages is a plausible
+place for that extra bookkeeping to live. ''Not confirmed which three do
+that work'' — six of the sixteen calls (`0x00B718`, `0x0276E2`, `0x02F64A`,
+`0x00B220`, `0x00B34E`, `0x0249CC`) were not individually identified this
+session. Recorded as `[OPEN]`, not guessed at.
+
+!!! Object list drivers — six identified, same shape as VSAV's seven `[ROM]`
+
+Every one of the six above follows VSAV's exact driver idiom: `LEA
+base(A5),A6 / MOVE.B #count,0xB5(A5) / TST.B (A6) / ...`. Two of the six
+reuse a VSAV base address unchanged (`0xFF9400`, the projectile pool;
+`0xFFC800`); the rest were relocated, and slot counts changed even where
+the base didn't (`0xFFC800`: 24 slots in VSAV, 16 in SFA3). Consistent with
+the same "shared driver code, per-game data" pattern seen everywhere else
+in this repo.
+
+!! 11. PLAYERS, `0x02040A` — confirmed by the coin-flip signature, not by exhaustive trace `[ROM]`
+
+```
+sfa3  0x02040A  0c2d000300ac   cmpi.b #3,0xac(a5)
+      0x020410  6744           beq.b  0x020456
+      0x020412  41ed0400       lea.l  0x400(a5),a0        ; P1 = 0xFF8400
+      0x020416  43ed0800       lea.l  0x800(a5),a1        ; P2 = 0xFF8800
+      0x02041A  082d000000ac   btst   #0,0xac(a5)          ; parity bit
+      0x020420  6602           bne.b  0x020424
+      0x020422  c149           exg    a0,a1                ; SWAP P1/P2 order
+      0x020424  ...            (both players updated through a0/a1 below)
+```
+
+VSAV's step 3 (`0x02207E`) picks update order with `Get_Next_RNG` /
+`BTST #0,D0` / branch-to-duplicated-code for whichever player goes first.
+SFA3 reads a parity bit from `0xAC(a5)` and ''swaps the two player
+pointers'' instead of branching to duplicate code — same //effect//
+(order alternates on a parity bit), restructured to avoid the code
+duplication VSAV has. This is closer to "different algorithm, same intent"
+than a pure relocation — worth flagging as the kind of divergence the task
+brief asked to watch for, even though it's a smaller one than the frame-gate
+throttle in [[SFA3 Game Loop — Method and Kernel Spine]]'s §8. Not traced
+further into the per-player move-recognition ladder (`HandleSpecialAttempt`,
+the 48 `INPUT_*_Check` stubs, etc.) — that is squarely `[OPEN]` for SFA3 and
+is its own follow-on investigation, not attempted here.
+
+!! 12. COLLISION, `0x022DAE` — confirmed via the fixed player-slot pattern `[ROM]`
+
+```
+sfa3  0x022DAE  4a2d015c   tst.b 0x15c(a5)     ; hit-stop gate -- SAME single-
+                                                ; instruction opener as VSAV's
+                                                ; collision (0x017F0C tests
+                                                ; 0x137(a5), VSAV's hit-stop flag)
+      0x022DB2  6600 0082  bne.w 0x022E36      ; frozen -> skip collision entirely
+      ... zeroes scratch fields at P1/P2/P3/P4 + 0xD8, +0xE0, +0x1A5 ...
+      0x022E02  43ed0400   lea.l 0x400(a5),a1  ; 0xFF8400 = P1
+      0x022E06  6100 1b9c  bsr.w 0x0249A4
+      0x022E0A  43ed0800   lea.l 0x800(a5),a1  ; 0xFF8800 = P2
+      0x022E0E  6100 1b94  bsr.w 0x0249A4
+      0x022E12  43ed0c00   lea.l 0xc00(a5),a1  ; 0xFF8C00
+      0x022E16  6100 1b8c  bsr.w 0x0249A4
+      0x022E1A  43ed1000   lea.l 0x1000(a5),a1 ; 0xFF9000
+      0x022E1E  6100 1b84  bsr.w 0x0249A4
+      0x022E22..2E32  four more BSRs (0x024D6C, 0x022E3A, 0x024BF0, 0x024C76,
+                       0x024082) -- 0x022E3A itself walks the same four
+                       fixed slots again, gated on per-object bits at +0xCF
+```
+
+The four fixed base addresses `0xFF8400` / `0xFF8800` / `0xFF8C00` /
+`0xFF9000` are ''exactly'' VSAV's own description of its collision step's
+third phase: *"`0x017F22` calls `0x17FF4` for the fixed slot pairs
+`0xFF8400/0xFF8800/0xFF8C00/0xFF9000`"* (`reference/phobos/docs/game-loop.md`
+§9). Combined with the single-instruction hit-stop gate opener, this is
+strong structural evidence — not a byte-identical match like §§3–9 of
+[[SFA3 Game Loop — Method and Kernel Spine]], but a distinctive combination
+of RAM addresses and gating shape that is very unlikely to appear by
+coincidence. The per-object overlap primitive itself (VSAV's `0x019172`,
+the AABB test) was ''not'' traced to a specific SFA3 address this session;
+''docs/sfa3/disassembly-notes.md'' §5 already documents SFA3's
+vulnerability/push/attack/throwable box reads (`0x022FEE`, `0x024A80`,
+`0x024FCE`, `0x02E3B4`) independently, and they are plausible candidates for
+what `0x0249A4` and its siblings eventually call into, but that link was not
+confirmed by tracing call graphs — `[OPEN]`.
+
+!! 13. SPRITE LIST, `0x020C4A` — confirmed by the skip-flag opener `[ROM]`
+
+```
+sfa3  0x020C4A  4a2d0083   tst.b 0x83(a5)
+      0x020C4E  6600 00b2  bne.w 0x020D02
+      0x020C52  4a2d0118   tst.b 0x118(a5)      ; skip flag -- SAME offset
+                                                 ; as VSAV's 0x01ABC8 opener
+      0x020C56  6600 00a2  bne.w 0x020CFA
+```
+
+VSAV's `0x01ABC8`: `TST.B $118(A5) / BNE ...  build nothing`. SFA3 tests one
+extra byte (`0x83`) first, then the identical `0x118` skip-flag test at the
+identical displacement. Reached as a tail call (`jmp`, not `jsr`) from the
+last slot of the tick body's call list, exactly like VSAV's step 13. Not
+traced further into the bucket-drain mechanics (VSAV's 20-bucket priority
+system) — `[OPEN]` for SFA3.
+
+See also: [[SFA3 Game Loop — Stage Comparison and Open Items]] for how
+these confirmations roll up into the full stage-by-stage table, and for the
+dead ends and standing open questions this investigation left behind.

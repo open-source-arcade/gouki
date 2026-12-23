@@ -1,0 +1,123 @@
+title: $:/gouki/move-priority/data/bulleta
+type: application/json
+gouki-game: VSAV
+slug: bulleta
+char-id: 0x00
+char-name: Bulleta
+page: Move Priority — Bulleta
+inputs: 4123+KK 4123+PP 6324+P 6324+KK 214+P 623+K 623+P [4]6+P [4]6+K [2]8+P KKK Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Beautiful Memory — needs a meter stock",
+   "handler": "0x02E104",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "4123+PP",
+   "keys": "4123+PP",
+   "move": "Cool Hunting — needs a meter stock",
+   "handler": "0x02E128",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "Sentimental Typhoon (ES: two buttons + a stock)",
+   "handler": "0x02E144",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "6324+KK",
+   "keys": "6324+KK",
+   "move": "Apple 4 You — needs a meter stock",
+   "handler": "0x02E0E8",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "214+P",
+   "keys": "214+P",
+   "move": "Basket (ES: two buttons + a stock)",
+   "handler": "0x02E0A4",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "623+K",
+   "keys": "623+K",
+   "move": "Guard Cancel",
+   "handler": "0x02E17C",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Molotov Cocktail (ES: two buttons + a stock)",
+   "handler": "0x02E07C",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "[4]6+P",
+   "keys": "[4]6+P",
+   "move": "High Missile (ES: two buttons + a stock)",
+   "handler": "0x02E02A",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "[4]6+K",
+   "keys": "[4]6+K",
+   "move": "Low Missile (ES: two buttons + a stock)",
+   "handler": "0x02E044",
+   "refused": "try #10",
+   "resume": "10"
+  },
+  {
+   "n": 10,
+   "input": "[2]8+P",
+   "keys": "[2]8+P",
+   "move": "Vert Missile (ES: two buttons + a stock)",
+   "handler": "0x02E05E",
+   "refused": "try #11",
+   "resume": "11"
+  },
+  {
+   "n": 11,
+   "input": "KKK",
+   "keys": "KKK",
+   "move": "Tell Me Why",
+   "handler": "0x02E0C0",
+   "refused": "try #12",
+   "resume": "12"
+  },
+  {
+   "n": 12,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x02E1A6",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

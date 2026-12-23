@@ -1,0 +1,138 @@
+title: SFA3 Flip Predicate — User-Supplied External RE, Verified by Gouki
+tags: SFA3 finding attribution-external ROM MEASURED OBSERVED state-cluster invulnerability
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/state-model.md'' §5 (original).
+
+''Attribution, stated plainly.'' The six-term OR anchor below is external:
+user-supplied reverse engineering, not gouki's own discovery. It is admitted
+to the seed with its source recorded as ''"external: user-supplied RE ...
+verified by gouki disassembly"'' -- gouki's role was independent byte-for-byte
+re-verification against the decrypted image, not derivation. `[OBSERVED]` for
+the identification itself; `[ROM]`/`[MEASURED]` for gouki's re-verification
+of it.
+
+!! 5. User-supplied external RE: the air-recovery ("flip") predicate
+
+The user supplied a disassembly listing (from a combo/dizzy-script author
+working from jchensor's SFA3 guide) for the air-recovery/"flip" eligibility
+check at `0x02B37E`, A6/`%fp` = victim base, A5 = `0xFF8000`:
+
+```
+02B37E moveb %a5@(270),%d0        02B38A orb %fp@(718),%d0
+02B382 orb   %a5@(269),%d0        02B38E orb %fp@(618),%d0
+02B386 orb   %a5@(138),%d0        02B392 orb %fp@(619),%d0
+02B396 bnes  0x2b374
+```
+
+''Verified byte-for-byte'' against the decrypted image (all six operands,
+addresses, and the branch match exactly) and admitted to the seed under
+`_FLIP_PREDICATE_ANCHOR`/`_anchor_verified_entries` -- six CONFIRMED
+entries, source attributed as "external: user-supplied RE ... verified by
+gouki disassembly", never as gouki's own discovery. Their operational
+claim: flip requires all six zero; `+0x26A`/`+0x26B` is a countdown that,
+while nonzero, makes the juggle escapable (so a combo built on it is
+"fake"); `+0x54`'s enumeration (§6) says flip is ineligible above `0x8`.
+
+!!! What's beyond their listing (gouki's own reading, re-verified)
+
+The routine continues past the `bne`. Re-disassembled fresh and matches the
+session's earlier reading exactly:
+
+```
+02b33c bnew  0x2b3ca            02b374 moveq #0,%d0 ; rts          <- FAIL
+02b340 tstb  %fp@(240)  +0x0F0  02b378 moveb #1,%fp@(634) +0x27A   <- sets latch
+02b344 bnew  0x2b374                    ...falls into the 6-term OR (0x2b37e)...
+02b348 tstb  %fp@(634)  +0x27A  02b398 tstb  %fp@(624)  +0x270
+02b34c bnew  0x2b37e (latch set -> skip input check)
+02b350 moveb %fp@(888),%d0 +0x378       02b39c beqs  0x2b3a4 (skip if +0x270==0)
+02b354 orb   %fp@(890),%d0 +0x37A       02b39e tstb  %fp@(813) +0x32D
+02b358 andiw #7,%d0                     02b3a2 bnes  0x2b374 (fail only if BOTH nonzero)
+02b35c..2b372  eligible iff (0x378|0x37A)&7 in {3,5,6,7}
+02b3a4 moveq #48,%d1 ; moveb %fp@(881),%d2 +0x371 ; andiw #3,%d2
+02b3ae beqs 0x2b3ba ; moveq #32,%d1 ; btst #1,%d0 ; bnes 0x2b3ba ; moveq #16,%d1
+02b3ba movew %fp@(20),%d0 +0x014 ; subw %fp@(100),%d0 +0x064 ; cmpw %d0,%d1 ; bccs 0x2b374 (fail)
+02b3c6 moveq #1,%d0 ; rts                                          <- SUCCESS
+```
+
+Admitted as nine more CONFIRMED entries (`_FLIP_BEYOND_ANCHOR`), source
+attributed to gouki, not the user. ''The correction that matters most:''
+`+0x270` is ''not'' a seventh required-zero OR term -- it's a joint guard
+with `+0x32D`, failing only when //both// are nonzero. Reading it as "all
+these must be zero" would report unflippable where the game actually
+permits a flip. `{3,5,6,7}` is "at least two of the three low input bits
+set"; whether that's buttons or directions is `[OPEN]`, not guessed. The
+`48`/`32`/`16` selection feeding a `+0x014 - +0x064` comparison looks like a
+window-length choice against elapsed ticks; not chased further, `[OPEN]`.
+
+!!! +0x2CE: now CONFIRMED in three independent predicates
+
+Re-verified fresh (one of the follow-up's two cited addresses for this
+claim was wrong -- see below):
+
+|!predicate |!evidence |h
+|`invulnerable()` |`0x024D48: orb %a1@(718),%d0` |
+|`unthrowable()` |`0x02E5E4: tstb %a1@(718)` |
+|flip (§5) |`0x02B38A: orb %fp@(718),%d0` |
+
+All three re-disassembled fresh and confirmed. The follow-up's cited
+`0x024D3C` for `invulnerable()` is ''not'' a `+0x2CE` test (it's
+`moveb %a1@(103),%d0`, offset `0x67`) -- `0x024D48` is the correct address,
+four bytes later in the same routine. Its cited `0x02E686` for
+`unthrowable()` ''is'' genuine (`tstb %a1@(718)`, matches
+''docs/sfa3/disassembly-notes.md'''s air-arm listing) but is a //different//
+instruction from the one this seed's own search landed on (`0x02E5E4`) --
+both are real, `unthrowable()` tests `+0x2CE` in two places (a shared
+prefix guard and the air arm). Three independent predicates genuinely
+testing the same byte is consistent with a general "in a protected/special
+state" flag rather than anything flip-specific, as suggested.
+
+!!! +0x26A: set/accumulated and cleared, not decremented
+
+A follow-up enumerated every site touching `+0x26A` in the routine's
+neighborhood and classified each; re-verified here, all twelve match
+exactly:
+
+|!addr |!op |!class |h
+|`0x0235AE` |`moveb %d0,%a1@(618)` |set |
+|`0x0235C6` |`addb %d0,%a1@(618)` |accumulate |
+|`0x023C76` |`addb %d1,%a1@(618)` |accumulate (reads it back into d1 right after) |
+|`0x02965C` |`clrb %fp@(618)` + `clrb (619)` |clears BOTH bytes |
+|`0x0296FE` |`clrb %fp@(618)` + `clrb (619)` |clears BOTH bytes |
+|`0x02B38E` |`orb %fp@(618),%d0` |read (the flip predicate) |
+|`0x02B3DA` |`orb %fp@(618),%d0` |read |
+|`0x02B488` |`moveb %d0,%fp@(618)` + `(619)` |sets both from one register, as part of a much larger ~12-field bulk status reset (also touches `+0x27A` the latch, `+0x270`, `+0xD6`, `+0x23F`) |
+|`0x02BBA0` / `0x02BD5A` |`moveb %d0,%a4@(618)` |set |
+|`0x02E87E` |`addb %d1,%a1@(618)` |accumulate |
+|`0x05CC62` |`bset %d0,%fp@(618)` |bit set |
+
+`[ROM]` re-verified: scanning for decrement forms (`subq.b`/`subi.b`/`sub.b
+Dn,(d16,An)`) over this region returns zero; the same scan retargeted at
+`add.b Dn,(d16,An)` returns exactly the three accumulate sites above,
+confirming the scan discriminates rather than being blind. ''There is no
+decrement.'' The user's operational description ("must not reach zero,"
+behaving like a countdown) is behaviorally correct -- nonzero blocks the
+flip -- but mechanically this is ''set/accumulated then cleared at specific
+events'', not ticked down frame-by-frame. A tool polling it as a decreasing
+value would mis-model when the window opens: the transition to zero
+happens at a specific instruction on a specific event, not gradually.
+`+0x26A`/`+0x26B` are handled as a pair everywhere (cleared together,
+written together from one register) -- whether they're one 16-bit quantity
+or two parallel flags is `[OPEN]`.
+
+''`0x02965C`/`0x0296FE` are the sites that make a juggle escapable'' -- the
+highest-value single follow-up question, per the coordinator's framing.
+Partial context only, not fully resolved: `0x02965C` sits in a block
+(`0x029648-0x029668`) that also sets `+0xD6=1` and `+0x23F=2` (both
+already-CONFIRMED `invulnerable()`/`unthrowable()`-prefix fields) before
+clearing the flip-block bytes and branching far away (`0x02a7ea`) --
+consistent with "entering some knockdown/recovery state also grants a
+brief invulnerability window and clears prior juggle accumulation," but
+its //caller// (what specific player action reaches this block) was not
+traced backward in this pass. `0x0296FE` sits after a `bsrw 0x2aa08` /
+`bccw 0x29750` pair and clears several other per-hit fields alongside it
+(`+0x250..0x252`, `+0x2A0`). ''Recorded `[OPEN]`, not guessed'': which
+top-level event (landing, a specific hit-reaction phase, a new attack)
+invokes each of these two blocks.

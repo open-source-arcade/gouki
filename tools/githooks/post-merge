@@ -1,0 +1,3 @@
+#!/bin/sh
+# rebuild the fact database after every post-merge (tools/githooks/rebuild-db)
+exec "$(dirname "$0")/rebuild-db"

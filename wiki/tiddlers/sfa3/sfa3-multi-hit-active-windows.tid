@@ -1,0 +1,95 @@
+title: SFA3 Multi-Hit Moves and the Interrupted Active Span
+tags: SFA3 VSAV finding MEASURED OPEN correction animation-records
+type: text/vnd.tiddlywiki
+created: 20260809000000000
+modified: 20260809000000000
+
+`cps2/anim.py`'s `frame_data_summary` reports one `active` figure per animation:
+the tick sum from the first frame carrying a nonzero attack id to the last,
+''inclusive''. That is correct for a move that hits once. It is wrong for a move
+that hits several times, and ''SFA3 has a lot of those''.
+
+!! The measurement
+
+Of the animations carrying two or more attacking frames, better than a quarter
+stop being active and become active again ''without the animation ending'':
+
+|!animations with 2+ attacking frames |596 |
+|!of those, active span is INTERRUPTED |''159'' (26.7%) |
+|!most separate active windows in one animation |''13'' |
+
+<!-- docs-check: cps2.claims.anim_multi_hit_population(game="sfa3") == 596 -->
+<!-- docs-check: cps2.claims.anim_multi_hit_candidates(game="sfa3") == 159 -->
+<!-- docs-check: cps2.claims.anim_max_active_windows(game="sfa3") == 13 -->
+
+Window-count distribution across those 596 — one window is the single-hit case,
+everything past it is a move the current summary misdescribes:
+
+|!windows |1 |2 |3 |4 |5 |6 |7 |8 |9 |13 |
+|!animations |437 |65 |33 |26 |10 |13 |6 |2 |3 |1 |
+
+The pattern is unmistakable once the attack ids are printed rather than summed.
+Ryu, column 2, A-ism:
+
+```
+#28  [0,0,0,0,0,0,0,0,0,0, 68,0,69,0,70,0,71, 0,0]
+#31  [68,0,69,0,70,0,71,0,0]
+#29  [58,0,59,0,51,0,52,0,0]
+#30  [64,0,65,0,66,0,67,0,0]
+```
+
+Four ascending attack ids, each separated by exactly one non-attacking frame:
+four hits of one move, not one long active period. `#28` and `#31` are the same
+hit sequence with ten frames of startup prepended to the former.
+
+!! Why the current figure is wrong, and by how much
+
+For `#28`, `frame_data_summary` takes `durs[i0:i1+1]` — frames 10 through 16 —
+so it counts the ''three idle frames between hits as active''. The move is
+described as continuously hitting for seven frames when it attacks on four.
+`startup` and `recovery` are unaffected; only `active` absorbs the gaps.
+
+!! The same mistake, already named in VSAV
+
+This is not a new hazard, and the control game names it explicitly. FBNeo-rr's
+VSAV tooling models the active region as a ''list of windows'', and its
+`anim-block.lua` warns in its own words that reporting the gap to the next
+window as startup is
+
+<<<
+how a multi-hit move would claim to be starting up in the middle of itself
+<<<
+
+Its `TODO.md` carries a related thread — ''"a move is not over when its
+animation block ends"'' (confirmed live there 2026-08-08: a block claiming 19
+ticks overran by 26; `ends_here` is necessary but not sufficient). Two
+independent codebases reaching the same structural conclusion is the
+corroboration that matters here: the window list is not an SFA3 quirk, it is
+how CPS2 fighting-game move data is shaped.
+
+''PROVENANCE — this citation is NOT reproducible from a fresh clone.'' Both
+quotations come from the working tree at `~/dev/anita/fbneo-rr` (read-only,
+outside this repo), which is ''ahead of'' the submodule this repo pins.
+`git submodule status reference/fbneo-rr` gives `59d27b15`, and that commit
+contains neither the lua file nor the `TODO.md` thread quoted above — checked,
+not assumed. So this section is `[OBSERVED]` against an external tree at a
+commit we do not pin, and it must not be promoted to `[ROM]` or `[MEASURED]` on
+the strength of the quotation. Bumping the submodule pin would make it
+reproducible; that is a deliberate decision and has not been taken here.
+
+!! Status
+
+`[MEASURED]` — the counts above, reproducible with the `docs-check` claims.
+`[OPEN]` — `frame_data_summary` has ''not'' yet been changed to emit a window
+list; the figure it returns today is still the first-to-last span. Until it is,
+every `active` number this repo publishes for a multi-hit move is an
+''upper bound'', not a measurement, and should be read as an animation-block
+figure rather than a move figure.
+
+`[OPEN]` — whether each window corresponds to a separate hit that the game
+actually awards (damage, hitstun, combo counter) is a ''runtime'' question. The
+ROM shows the attack-id sequence; it does not show what the engine does with it.
+Do not promote "13 windows" to "13 hits" without live confirmation.
+
+See also ''SFA3 Piece Descriptor and Palette Selection'' for the other case
+where a static-analysis limit was initially filed as a decode gap.

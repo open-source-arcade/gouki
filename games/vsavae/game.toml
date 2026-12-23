@@ -1,0 +1,39 @@
+# games/vsavae/game.toml
+# "Vampire Savior Aesthetic Edition" v1.2 (2020-12-26, by @VMP_KyleW) -- a ROM hack of the Euro 970519 set
+# (games/vsaveuro), shipped as a full romset ~/ROMs/vsavae.zip under MAME's "vsav" file names. Only TWO files
+# differ from vsav.zip by content: vm3e.03d and vm3.10b (tools/vsavae_diff.py). Fields present are MEASURED;
+# absent means unmeasured, never zero. THE CONTROL FOR THIS GAME IS VSAV (games/vsav).
+# See the wiki tiddler "VSAV Aesthetic Edition -- What It Changes and How It Ports".
+[game]
+id    = "vsavae"
+title = "Vampire Savior Aesthetic Edition (hack of Euro 970519)"
+
+[rom]
+set          = "vsav"       # the hack keeps the vsav file names; mbdcps2 assembles it with the "vsav" layout
+zip          = "vsavae.zip"
+program_size = 0x400000
+
+[encryption]                # vsav.key is byte-identical to vsav.zip's, so the same bound
+lower = 0x000000
+upper = 0x100000
+
+[parts]
+vm3e_03d = 0x000000
+vm3e_04d = 0x080000
+vm3_05a  = 0x100000
+vm3_06a  = 0x180000
+vm3_07b  = 0x200000
+vm3_08a  = 0x280000
+vm3_09b  = 0x300000
+vm3_10b  = 0x380000
+
+# NO [gfx]: vm3.11m..20m are byte-identical to vsav.zip's (sha1, tools/vsavae_diff.py --check), so the
+# tiles are games/vsav's. The hack changes no graphics ROM.
+
+[control]                   # [MEASURED] 2026-10-05 `python3 tools/control.py --game vsavae` (vsavj: 1,044,428 / 2 / 11,075 / 11)
+code_data_diff_below = 1044504
+code_data_diff_above = 2
+abs_branch_below     = 11072
+abs_branch_above     = 8
+
+# NO [wiki]: this pack builds no wiki of its own; its findings are VSAV-tagged tiddlers in the vsav wiki.

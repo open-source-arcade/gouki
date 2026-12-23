@@ -1,0 +1,412 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x054C9C-0x0574CE",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "003972",
+   "vsavj": "00393C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "004DDC",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x73C: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004E10",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x73D: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004E5E",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x749: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004E78",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x74A: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004E92",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x74B: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004EC6",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x74D: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004F48",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x743: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004F7C",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x3EA: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "00BD16",
+   "vsavj": "00D6CA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "01357E",
+   "vsavj": "014E8A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013B5A",
+   "vsavj": "015466",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0156D6",
+   "vsavj": "016F8E",
+   "method": "allocator-pool-0",
+   "note": "seven allocators per game, same 0x16 stride, same order; shape `tst.b/subq.b/movea.l/movea.w (a0)+,a4` with free-list heads wildcarded; delta +0x18B8"
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "as pool 0"
+  },
+  {
+   "vsav2": "01572E",
+   "vsavj": "016FE6",
+   "method": "allocator-pool-4",
+   "note": "as pool 0"
+  },
+  {
+   "vsav2": "025EBA",
+   "vsavj": "026D36",
+   "method": "signature-24-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "025EE8",
+   "vsavj": "026D64",
+   "method": "signature-12-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "02622A",
+   "vsavj": "027008",
+   "method": "signature-24-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "026282",
+   "vsavj": "0270B6",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0265CC",
+   "vsavj": "0273E2",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0265FC",
+   "vsavj": "027412",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0266A4",
+   "vsavj": "0274BA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "026760",
+   "vsavj": "027576",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0269E0",
+   "vsavj": null,
+   "method": "VSAV2-ONLY-FIELD",
+   "note": "`tst.b (0x15d,a5); bsr; tst.b d0; asr.b #1,d1; tst.b d2; addq.w #4,d1; btst d1,(0x1c2,a6)` -- no vsavj code touches player+0x1C2 at all (0 sites vs 1). A vsav2 mechanic; thunk to a stub returning d0=0 (the 'not allowed' path) and note the loss"
+  },
+  {
+   "vsav2": "0270DA",
+   "vsavj": "027E86",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02710C",
+   "vsavj": "027EB8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "027114",
+   "vsavj": "027EC0",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02711C",
+   "vsavj": "027EC8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0271C4",
+   "vsavj": "027F70",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "0271FE",
+   "vsavj": "027FAA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "027252",
+   "vsavj": "027FFE",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "027282",
+   "vsavj": "02802E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028122",
+   "vsavj": "028E42",
+   "method": "signature-40-branches-masked",
+   "note": "branch displacements wildcarded, within the delta bound"
+  },
+  {
+   "vsav2": "028332",
+   "vsavj": "02904A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02834A",
+   "vsavj": "029062",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02839A",
+   "vsavj": "0290B2",
+   "method": "entry-point",
+   "note": "same routine (a 40-instruction can-act check); the 48 bytes before each entry are byte-identical, the body identical from +0x24; my earlier '+0x167 vs +0x175' reading misaligned by four instructions"
+  },
+  {
+   "vsav2": "0283BE",
+   "vsavj": "0290C4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028534",
+   "vsavj": "02923A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028684",
+   "vsavj": "02938A",
+   "method": "signature-24-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "0286C0",
+   "vsavj": "0293BE",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028708",
+   "vsavj": "029406",
+   "method": "signature-16-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "028778",
+   "vsavj": "02947E",
+   "method": "signature-40-branches-masked",
+   "note": "as 028122"
+  },
+  {
+   "vsav2": "0287D2",
+   "vsavj": "0294D8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028992",
+   "vsavj": "029540",
+   "method": "entry-point",
+   "note": "the same throw-permission routine; vsav2's entry is 4 instructions earlier than the 32-byte window aligned to, and the preceding 48 bytes are byte-identical in both games. vsavj adds a `tst.b (0x38,a1)` check vsav2 lacks -- harmless"
+  },
+  {
+   "vsav2": "0289BE",
+   "vsavj": "029690",
+   "method": "manual-62/64",
+   "note": "vsav2 PREPENDS `clr.b (-$4B3D,a5)` (a new global) before code that is vsavj's 029690 byte-for-byte (62/64 with branches masked); throw start, victim state 0x202"
+  },
+  {
+   "vsav2": "028A6A",
+   "vsavj": "02973C",
+   "method": "manual-62/64",
+   "note": "same added clr.b; the rest is vsavj's 02973C (62/64)"
+  },
+  {
+   "vsav2": "028B7E",
+   "vsavj": "02984C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D34",
+   "vsavj": "029A02",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D48",
+   "vsavj": "029A16",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028EE6",
+   "vsavj": "029BB4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028FA0",
+   "vsavj": "029C6E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "029104",
+   "vsavj": "029DCA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0006 0012 0f00"
+  },
+  {
+   "vsav2": "02910C",
+   "vsavj": "029DD2",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0006 0012 f000"
+  },
+  {
+   "vsav2": "029114",
+   "vsavj": "029DDA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0005 0011 0f00"
+  },
+  {
+   "vsav2": "02911C",
+   "vsavj": "029DE2",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0005 0011 f000"
+  },
+  {
+   "vsav2": "029124",
+   "vsavj": "029DEA",
+   "method": "recogniser-table-16",
+   "note": "pattern 0002 0004 0016 0f00"
+  },
+  {
+   "vsav2": "02912C",
+   "vsavj": "029DF2",
+   "method": "recogniser-table-8",
+   "note": "pattern 0002 0004 0016 f000"
+  },
+  {
+   "vsav2": "029134",
+   "vsavj": "029DFA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0002 0016 0f00"
+  },
+  {
+   "vsav2": "02916C",
+   "vsavj": "029E42",
+   "method": "recogniser-table-10",
+   "note": "pattern 0002 0006 0004 0005"
+  },
+  {
+   "vsav2": "029184",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 0f00 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "02918C",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 f000 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "029950",
+   "vsavj": "02A606",
+   "method": "signature-8-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "02CB50",
+   "vsavj": null,
+   "method": "KNOWS-HUITZIL",
+   "note": "`tst.b (0x23a,a6); ... cmpi.b #6,(0x382,a6) -> cmpi.b #3,(0x1bc,a6) bcc; cmpi.b #0x10,(0x382,a6) -> tst.b (0x1bc,a6) bne; ... jump table on (0x245,a6)` -- a Dark-Force-style gate that special-cases Anakaris AND Huitzil by CHAR_ID. vsavj's analogue is 02D374 (the two `tst.b (0x23a,a6)` sites: 02D374/02D3F2 vs 02CB50/02CBDE) and cannot have the Huitzil branch. Thunk to 02D374 and expect his +0x1BC condition to be missing -- the one place his behaviour is engine-side"
+  },
+  {
+   "vsav2": "0494DE",
+   "vsavj": "047FB6",
+   "method": "signature-24-bounded",
+   "note": "window +-0x4000"
+  },
+  {
+   "vsav2": "05C7BE",
+   "vsavj": null,
+   "method": "copy-routine",
+   "note": "init-child-from-parent: a run of moves (a6)->(a4) ending in rts, sitting in a NEIGHBOUR's block; five near-copies in vsavj (0545DE ...); part of the closure -- copy it with the block, no thunk"
+  },
+  {
+   "vsav2": "06A832",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  },
+  {
+   "vsav2": "08ACD8",
+   "vsavj": null,
+   "method": "copy-routine",
+   "note": "spawn helper: jsr pool-2 allocator; move.l #$01007500,(a4); CHAR_ID -> (0x39,a4); no vsavj helper carries class 01007500; copy it, thunk its jsr to 016FBA"
+  }
+ ]
+}

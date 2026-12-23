@@ -1,0 +1,550 @@
+title: SFA3 Stage Tilemap and Scroll Layers
+tags: SFA3 finding ROM MEASURED OPEN stage tilemap scroll-layers palette
+type: text/vnd.tiddlywiki
+created: 20260809000000000
+modified: 20260809000000000
+
+<<callout correction "2026-12-23: the open questions about the wide layer and about colour are settled, by tools/stage_capture.py: it forces each stage in the emulator and compares the ROM-only picture with the real one. See ''Stages, checked against the emulator'' at the end.">>
+
+[[SFA3 Stage, HUD and Character Select — First Pass]] found four stage
+tables and established that all four hold ''palettes only''. This tiddler
+answers the question it left open: ''where are the stage tile indices and
+the layer layout''. They are in ROM, they are complete, and this tiddler
+gives the whole chain from `CHAR_ID` to a `(tile code, attribute)` pair.
+
+''Headline.'' `[ROM]` A stage backdrop is ''fully described by ROM data''.
+Nothing about the plane contents is synthesised at run time: the 68000 code
+does no more than expand a two- or three-level ROM index into CPS2 tilemap
+RAM, word for word, with one constant added to each tile code. See §6 for
+the explicit renderability verdict and its limits.
+
+!! 0. Method, and what was inherited
+
+The entry points named in the brief — `0x01F994`, `0x01F9E8`, `0x01EC1E` —
+are the ''palette'' path and the writer of the stage id. Following them
+does not reach the tilemap. What reaches the tilemap is the ''other'' set
+of readers of the same stage-id word `0xFF8100`:
+
+```
+m68k-linux-gnu-objdump -D -b binary -m m68k:68000 -EB \
+  .cache/sfa3/program-code.bin --start-address=0x18902 --stop-address=0x18962
+```
+
+`[MEASURED]` `0xFF8100` (= `%a5@(256)`, `a5` = `0xFF8000`) appears in 68
+instructions below the encryption bound, 46 of them with it as the source
+operand:
+
+```
+python3 -c "
+from cps2 import dasm, gamepack
+p=gamepack.load_pack('sfa3')
+r=w=0
+for i in dasm.iter_disassembly(p,0,0x100000,view='code'):
+    if '%a5@(256)' in i.operands:
+        if i.operands.strip().startswith('%a5@(256)'): r+=1
+        else: w+=1
+print('source',r,'other',w,'total',r+w)
+"
+```
+
+Three of those reads — `0x018902`, `0x018DA4`, `0x018F56` — are
+byte-for-byte the same eleven instructions with three different table
+addresses. That triple is the whole stage-layout mechanism.
+
+!! 1. The three loaders — one shape, three layers
+
+`[ROM]` `0x018902`, scroll1. The other two differ only in the six
+constants tabulated below.
+
+```
+18902: 302d 0100      movew %a5@(256),%d0        ; stage word = 2 * CHAR_ID
+18906: 43f9 0001 9106 lea    0x19106,%a1         ; MODE table
+1890c: 1d71 0001 0003 moveb  %a1@(1,%d0:w),%fp@(3)  ; low byte of word[CHAR_ID]
+18912: 41f9 0001 9146 lea    0x19146,%a0         ; OFFSET table
+18918: 3030 0000      movew  %a0@(0,%d0:w),%d0   ; self-relative offset
+1891c: 41f0 0000      lea    %a0@(0,%d0:w),%a0   ; a0 = OFFSET table + offset
+18920: 43ed a14c      lea    %a5@(-24244),%a1    ; a1 = 0xFFA14C, the id buffer
+18924: 7007           moveq  #7,%d0
+18926: 4cd8 001e      moveml %a0@+,%d1-%d4       ; 16 bytes
+1892a: 48d1 001e      moveml %d1-%d4,%a1@
+1892e: 43e9 0010      lea    %a1@(16),%a1
+18932: 51c8 fff2      dbf    %d0,0x18926         ; 8 x 16 = 128 bytes
+```
+
+|!layer |!loader |!MODE table |!OFFSET table |!id buffer |!ids expanded |!expander |h
+|scroll1 (8x8) |`0x018902` |`0x019106` |`0x019146` |`0xFFA14C` |4 or 8, see §2 |`0x018B1E` (windowed) |
+|scroll2 (16x16) |`0x018DA4` |`0x019232` |`0x019272` |`0xFFA1D2` |16 (`moveq #15`) |`0x018F20` |
+|scroll3 (32x32) |`0x018F56` |`0x019462` |`0x0194A2` |`0xFFA252` |64 (`moveq #63`) |`0x0190D2` |
+
+`[ROM]` ''This is the `0x19xxx` series.'' Six tables, three pairs, each pair
+`0x40` apart because each table is 32 words = `0x40` bytes — one word per
+`CHAR_ID`, and `CHAR_ID` ''is'' the stage id (established in the first-pass
+tiddler: `0xFF8100` = 2 x `CHAR_ID`, written at `0x01EC1E`). Read them in
+the ''DATA'' view; `lea` + `%a0@(0,%d0:w)` is address-register addressing,
+so `CLAUDE.md` #2 says data, and the code view at these addresses decodes to
+noise.
+
+`[ROM]` The offset in the OFFSET table is ''self-relative to the OFFSET
+table's own base'', not absolute: `lea %a0@(0,%d0:w),%a0` with `a0` still
+holding the table base. Every offset is `>= 0x40`, i.e. the id data begins
+immediately after the 32-word table it is indexed from.
+
+(The eight `docs-check` directives covering §1 and §2 were held back while
+three agents were editing `cps2/claims.py` at once. They have since been
+applied and are live at the end of this tiddler — see ''Recomputed claims''.)
+
+!! 2. The MODE byte, and the map sizes it selects
+
+`[MEASURED]` Read the MODE table's low byte and the OFFSET table's
+successive-distinct-value deltas for all 32 stages:
+
+```
+python3 -c "
+from cps2 import image, gamepack
+p=gamepack.load_pack('sfa3'); d=image.load(p,'data')
+w=lambda a: int.from_bytes(d[a:a+2],'big')
+for nm,mode,offs in (('scroll1',0x19106,0x19146),('scroll2',0x19232,0x19272),('scroll3',0x19462,0x194A2)):
+    m=[d[mode+2*i+1] for i in range(32)]
+    o=[w(offs+2*i) for i in range(32)]
+    su=sorted(set(o)); dl={su[i]:su[i+1]-su[i] for i in range(len(su)-1)}
+    print(nm, 'modes', m); print('  sizes', [dl.get(x,'last') for x in o])
+"
+```
+
+|!layer |!MODE values seen |!id-block size |h
+|scroll1 |`0` (11 stages), `2` (21 stages) |`0` -> 4 bytes, `2` -> 8 bytes, ''1:1 across all 32'' |
+|scroll2 |`0` only |16 bytes, every stage |
+|scroll3 |`0` only |64 bytes, every stage |
+
+`[MEASURED]` The scroll1 MODE/size correspondence is exact — the mode list
+and the size list agree stage-for-stage, 32 of 32, with no exception. The
+mode is therefore the ''map shape'' selector and nothing else has to be
+guessed about it.
+
+`[ROM]` MODE is consumed at `0x0189AE`, which uses it to index a PC-relative
+word table at `0x0189C4` and copy two longs to `%fp@(72)` / `%fp@(76)`:
+
+```
+189c4:  0002 0003 0001 0002    ; MODE 0
+189cc:  0004 0007 0003 0004    ; MODE 2
+```
+
+Word `[1]` of each entry is `3` and `7` — exactly `ids - 1` for the 4-id and
+8-id cases measured independently above, so the table is the map geometry.
+`[OPEN]` The exact meaning of the other three words (`2,1,2` / `4,3,4`) is
+not established; `2` and `4` are consistent with a column count and `1` /
+`3` with its wrap mask, but that is inference, not measurement.
+
+!! 3. What an id expands to — the superblock libraries
+
+`[ROM]` Every id byte is an index into a per-layer ''superblock'' library.
+A superblock is a 256x256-pixel block in every layer: 32x32 8px tiles,
+16x16 16px tiles, or 8x8 32px tiles. That is why the three id-block sizes
+are what they are — 4 or 8, 16, and 64 superblocks tile ''exactly'' a
+CPS2 64x64-entry scroll plane at each tile size (512x512, 1024x1024,
+2048x2048 pixels).
+
+!!! 3.1 scroll2, `0x018F20` — the simplest case
+
+```
+18f20: 0280 0000 00ff andil  #255,%d0        ; id & 0xFF
+18f26: 3200           movew  %d0,%d1
+18f28: d041           addw   %d1,%d0
+18f2a: d041           addw   %d1,%d0          ; d0 = 3 * id
+18f2c: e188           lsll   #8,%d0           ; d0 = id * 0x300
+18f2e: 41f9 0039 1014 lea    0x391014,%a0     ; SCROLL2 superblock library
+18f34: d1c0           addal  %d0,%a0
+18f36: 3c3c 00ff      movew  #255,%d6         ; 256 entries = 16 x 16
+18f3a: 45e8 0200      lea    %a0@(512),%a2    ; attribute bytes at +0x200
+18f3e: 7200           moveq  #0,%d1
+18f40: 3018           movew  %a0@+,%d0        ; tile code word
+18f42: 121a           moveb  %a2@+,%d1        ; attribute byte
+18f44: 0640 6c00      addiw  #27648,%d0       ; += 0x6C00 tile-code base
+18f48: 4891 0003      movemw %d0-%d1,%a1@     ; (code, attr) -> tilemap RAM
+18f4c: 43e9 0004      lea    %a1@(4),%a1
+18f50: 51ce ffec      dbf    %d6,0x18f3e
+```
+
+`[ROM]` One scroll2 superblock record is `0x300` bytes: 256 big-endian tile
+codes followed by 256 attribute bytes. The stored code is a ''delta'' — the
+hardware code is `stored + 0x6C00`.
+
+!!! 3.2 scroll3, `0x0190D2` — identical but smaller
+
+`[ROM]` Library `0x3AC614`, stride `0xC0` (`lsll #6` on `3*id`), 64 entries
+(`moveq #63`), attributes at `+0x80`, tile-code base `+0x0B00`
+(`addiw #2816`).
+
+!!! 3.3 scroll1, `0x018B1E` — two levels, and a moving window
+
+`[ROM]` scroll1 alone is not blitted as whole planes. `0x018AE8` computes
+the destination tilemap address from the camera position, in exactly CPS's
+own scroll1 tile-address formula:
+
+```
+18af6: 3006 / 0240 0100 / eb48   ; (~y & 0x100) << 5
+18afe: 3206 / 0241 00e0 / e249   ; (~y & 0x0E0) >> 1
+18b08: 3205 / 0241 01e0 / e949   ; ( x & 0x1E0) << 4
+18b12: 47f9 0090 0000            lea 0x900000,%a3    ; scroll1 tilemap base
+```
+
+compare `reference/fbneo-rr/src/burn/drv/capcom/cps_scr.cpp:106`
+`p = ((fy & 0x20) << 8) | ((fx & 0x3F) << 7) | ((fy & 0x1F) << 2)` — the same
+plane, addressed the same way. So scroll1 is streamed column-by-column as
+the camera moves, rather than loaded once.
+
+`[ROM]` The lookup is two levels deep:
+
+```
+18b20: 0280 0000 00ff andil  #255,%d0
+18b26: ef88           lsll   #7,%d0            ; id * 0x80
+18b28: 41f9 0036 7494 lea    0x367494,%a0      ; SCROLL1 superblock library
+...
+18be0: 3018           movew  %a0@+,%d0         ; block id
+18be2: ed88           lsll   #6,%d0            ; * 0x40
+18be4: 45f9 0036 a394 lea    0x36a394,%a2      ; SCROLL1 block library
+18bec: 6100 0126      bsrw   0x18d14           ; blit 16 (code,attr) pairs
+```
+
+so: superblock (`0x367494`, `0x80` bytes = 64 word block-ids, an 8x8 grid)
+-> block (`0x36A394`, `0x40` bytes = 16 `(code, attr)` word pairs, a 4x4 grid
+of 8px tiles = 32x32 pixels) -> 8 x 32 = 256 pixels square. `0x018D14` is the
+fully unrolled 4x4 blitter; its `addiw #0,%d0` / `addiw #0,%d2` pairs are the
+scroll1 tile-code base, and it is ''zero'' — scroll1 codes are stored
+absolute, unlike scroll2 and scroll3.
+
+|!layer |!superblock library |!record |!entries |!code base |h
+|scroll1 |`0x367494` -> `0x36A394` |`0x80` -> `0x40` |64 block ids -> 16 pairs |`0x0000` |
+|scroll2 |`0x391014` |`0x300` |256 codes + 256 attrs |`0x6C00` |
+|scroll3 |`0x3AC614` |`0x0C0` |64 codes + 64 attrs |`0x0B00` |
+
+!! 4. The tilemap entry, and the CPS2 registers
+
+`[ROM]` A tilemap entry is 4 bytes written by `movemw %d0-%d1,%a1@`: a
+16-bit tile code then a 16-bit attribute whose low byte the expander loads
+and whose high byte it zeroes (`moveq #0,%d1` before `moveb`). By
+`cps_scr.cpp`/`cpsrd.cpp` the attribute is `pal = a & 0x1F`, `flip =
+(a >> 5) & 3` — matching the byte width the ROM actually stores.
+
+`[ROM]` The video registers, from the boot writes at `0x00096C`..`0x0009DC`
+and the per-frame writes at `0x0011AE`..`0x00158C`:
+
+|!register |!boot value |!per-frame source |!meaning |h
+|`0x804100` |`0x9000` |— |OBJ base `0x900000` |
+|`0x804102` |`0x9000` |`0xFF8040` |scroll1 tilemap base `0x900000` |
+|`0x804104` |`0x9040` |`0xFF8042` |scroll2 tilemap base `0x904000` |
+|`0x804106` |`0x9080` |`0xFF8044` |scroll3 tilemap base `0x908000` |
+|`0x804108` |`0x90E0` |`0xFF8046` |''row-scroll table base'' `0x90E000` |
+|`0x80410A` |`0x90C0` |`0xFF8048` |palette base `0x90C000` |
+|`0x80410C` |`0xFFC0` |`0xFF804A` |scroll1 X |
+|`0x80410E` |`0x0000` |`0xFF804C` |scroll1 Y |
+|`0x804110` |— |`0xFF804E` |scroll2 X |
+|`0x804112` |— |`0xFF8050` |scroll2 Y |
+|`0x804114` |— |`0xFF8052` |scroll3 X |
+|`0x804116` |— |`0xFF8054` |scroll3 Y |
+|`0x804120` |— |`0xFF8056` |row-scroll offset |
+|`0x804122` |`14` / `15` |`0x001430`, from `d0` |layer/video control |
+|`0x804166` |`0x1B02` |`0xFF8032` |CPS-B layer control |
+|`0x804170` |`0x3F` |`0xFF8034` |palette page enable — all 6 pages |
+
+`[MEASURED 2026-10-04]` ''SFA3 keeps the boot map: scroll2 is `0x904000`, scroll3
+`0x908000`.'' `probes/nbneo/scroll-bases.lua` read the base registers every 30
+frames over 20,000 frames of attract mode from power-on: `0x900000`/`0x904000`/
+`0x908000` on 624 samples and the second banks `0x910000`/`0x914000`/`0x918000` on
+42 — never a swap. This was checked because VSAV ''does'' swap them (its boot
+writes `0x9080` to `0x804104`; [[VSAV Stage Tilemap and Scroll Layers]]), and the
+same probe reads VSAV's swap on 666 of 666 samples, so it can tell the two apart.
+
+`[MEASURED]` The register value is the base address shifted right 8
+(`0x90C0` -> `0x90C000`, independently confirmed because the palette code
+in the first-pass tiddler writes literally `0x90C000`). `[MEASURED]` `0x3F`
+into `0x804170` enables 6 palette pages, matching
+`reference/fbneo-rr/src/burn/drv/capcom/cps_pal.cpp:44` `for (nPage = 0;
+nPage < 6; nPage++) if (BIT(nCtrl, nPage))`.
+
+`[ROM]` The three planes are ''double-buffered''. Each loader has a second
+copy that targets `0x910000` / `0x914000` / `0x918000` (`0x018DF6`,
+`0x018FA8`) and clears `%fp@(1)` where the first sets it.
+
+!! 5. dasm admission
+
+Every struct-offset and stride claim above was run through
+`cps2.dasm.verify_offsets` with `view="code"` (these are all instruction
+streams; the tables they name are read in the data view, which
+`verify_offsets` never touches).
+
+```
+python3 -c "
+from cps2 import dasm, gamepack
+p=gamepack.load_pack('sfa3')
+for label,addr,exp,n in [
+  ('S1 loader',0x18902,[0x100,1,3],14), ('S2 loader',0x18DA4,[0x100,1,3],14),
+  ('S3 loader',0x18F56,[0x100,1,3],14), ('S2 expander',0x18F20,[0xFF,0x200,0x6C00],14),
+  ('S3 expander',0x190D2,[0xFF,0x80,0xB00],14), ('S1 superblock',0x18B1E,[0xFF,7,0xE0,4,1],16),
+  ('S1 block',0x18BDE,[6,0x10],10), ('S2 id copy',0x18DC2,[-24110,7,15,16],12),
+  ('S3 id copy',0x18F74,[-23982,7,63,16],12), ('NEGATIVE CONTROL',0x18F20,[0x1000,9999],14)]:
+    v=dasm.verify_offsets(p,addr,exp,count=n,view='code')
+    print(f'{label}: {v.verdict}  missing={[hex(x) for x in v.missing]}')
+"
+```
+
+|!claim |!site |!expected |!verdict |h
+|stage word `0x100`, MODE byte at `+1`, dest `%fp@(3)` |`0x018902` |`0x100, 1, 3` |''CONFIRMED'' |
+|same, scroll2 |`0x018DA4` |`0x100, 1, 3` |''CONFIRMED'' |
+|same, scroll3 |`0x018F56` |`0x100, 1, 3` |''CONFIRMED'' |
+|scroll2 record: 256 entries, attrs at `+0x200`, base `+0x6C00` |`0x018F20` |`0xFF, 0x200, 0x6C00` |''CONFIRMED'' |
+|scroll3 record: 64 entries, attrs at `+0x80`, base `+0x0B00` |`0x0190D2` |`0xFF, 0x80, 0xB00` |''CONFIRMED'' |
+|scroll1 superblock index masks |`0x018B1E` |`0xFF, 7, 0xE0, 4, 1` |''CONFIRMED'' |
+|scroll1 block stride `1<<6`, `a3` step `0x10` |`0x018BDE` |`6, 0x10` |''CONFIRMED'' |
+|scroll2 id buffer `0xFFA1D2`, 8x16 copy, 16 ids |`0x018DC2` |`-24110, 7, 15, 16` |''CONFIRMED'' |
+|scroll3 id buffer `0xFFA252`, 8x16 copy, 64 ids |`0x018F74` |`-23982, 7, 63, 16` |''CONFIRMED'' |
+|''negative control'' — values that are not there |`0x018F20` |`0x1000, 9999` |''UNCONFIRMED'' (as required) |
+
+The negative control is present because `CLAUDE.md` #4 requires every check
+to be made to fail once: a `verify_offsets` call that cannot return
+UNCONFIRMED reads exactly like one that can.
+
+!! 5a. Two corrections that stand between the tables and a correct picture
+
+These are not part of the tilemap chain; they are the two places a first
+attempt at rendering it goes wrong, and both were found by rendering and
+looking.
+
+`[ROM]` ''CPS2 scroll tiles are offset `0x800000` bytes into the graphics
+ROM.'' `reference/fbneo-rr/src/burn/drv/capcom/cps.cpp:2108`:
+
+```
+if (!(Cps & 1)) {
+    nCpsGfxScroll[1] = nCpsGfxScroll[2] = nCpsGfxScroll[3] = 0x800000;
+} else { ... = 0; }
+```
+
+`Cps` is 2 for CPS2, so ''every'' scroll layer takes the offset — objects do
+not. In `cps2.gfx`'s `pixel_nibbles` units (one 16x16 tile per 256 bytes)
+that is `+0x10000` tiles. Without it the codes resolve into object art and
+the render is coherent-looking nonsense. `[MEASURED]` `len(pixel_nibbles) ==
+0x4000000`, so the offset region is well inside the array and the wrong
+answer never faults.
+
+|!layer |!hardware address |!`pixel_nibbles` 16x16-tile index |h
+|scroll1 8x8 |`(t << 6) + 0x800000` |`0x10000 + (t >> 1)`, rows `(t & 1) * 8 + r`, cols 0-7 |
+|scroll2 16x16 |`(t << 7) + 0x800000` |`0x10000 + t` |
+|scroll3 32x32 |`(t << 9) + 0x800000` |`0x10000 + 4t .. +3`, see below |
+
+`[MEASURED]` A 32x32 tile is four consecutive 16x16 tiles, but they are
+''not'' quadrants. Row `r` of the 32x32 tile comes from sub-tile `r // 8`,
+taking its rows `2r mod 16` and `(2r mod 16) + 1` as the left and right
+halves — equivalently a flat `pixel_nibbles[(0x10000 + 4t) * 256 + 32r]`
+slice of 32 bytes. Quadrant orderings (TL/TR/BL/BR and TL/BL/TR/BR) were
+both rendered and both are wrong; this one produces clean art.
+
+`[ROM]` ''The palette word for on-screen index `v` is `(16 - v) % 16`, not
+`v ^ 15`.'' This is `cps2.anim.rom_palette_hex`'s already-`[MEASURED]`
+reverse-index rule, and it applies to stage tiles exactly as it does to
+character sprites. `v == 0` is transparent and is skipped before the lookup.
+
+!! 6. Is a stage renderable from ROM alone? — YES for geometry; colour is OPEN
+
+`[MEASURED]` All three of stage 0's scroll planes were rendered to PNG from
+ROM data alone, with no emulation, and all three are clean, recognisable
+art: the sunset-over-water sky (scroll1, 512x512), the pine trees and rock
+shelf (scroll2, 1024x1024) and the bonsai-on-a-rock far background
+(scroll3, 2048x2048). That is the answer to the question, and it is a
+picture, not an argument.
+
+<<<
+''CORRECTION 2026-08-09 — "clean, recognisable art" is right about the
+GEOMETRY and wrong about the COLOUR. The verdict above overstates.''
+
+The shapes are unmistakable and settle the tilemap question completely: the
+sun's disc, the pine branches, the rock shelf and the bonsai are all exactly
+where they belong. Nothing below weakens §1–§5. But the rendered ''colours are
+wrong'', and one look at scroll1 says so without needing any reference image:
+''the sun renders as pure black''. Sampled from `fix0-scroll1.png`, the disc
+centre is RGB `(0,0,0)` — opaque black in an RGB PNG that has no alpha
+channel, so this is a colour and not transparency — while the brightest sky
+pixel beside it is `(51,5,0)`, i.e. nibbles `300`. The brightest object in the
+scene came out as the darkest thing in the image.
+
+''The palette data is not the problem, which localises the fault.'' Reading the
+scroll1 stage-palette table `0x33C474` back through `cps2.anim.rom_palette_hex`
+gives lines that are plainly bright, including a textbook sunset ramp:
+
+|!line |!colours |
+|2 |`410 000 F94 F83 F72 F62 E51 D51 C40 B30 A20 910 810 710 610 510` |
+|4 |`A97 000 887 FFD FFC FFB FEB FDA DC9 CB9 A98 987 766 655 655 DA9` |
+
+`F94` is a bright orange and `FFD` is near-white. Bright colours in, black
+pixels out: the defect is in ''index selection'' — which line the tile's
+`attribute & 0x1F` picks, and/or which word within that line a pixel value maps
+to — and not in the palette tables, which are already `[MEASURED]` and are the
+ones `build_palettes()` carries.
+
+''A specific hypothesis, NOT yet tested — do not treat it as the answer.'' The
+`(16 - v) % 16` rule was measured against ''character sprites'', whose nibbles
+arrive from `cps2.gfx` pre-XORed with `0xF`. §5b asserts it "applies to stage
+tiles exactly as it does to character sprites". That assertion was never
+independently measured for scroll tiles; it was carried across. If scroll tiles
+are not pre-XORed, the reversal would be applied where it does not belong, which
+would send bright entries to dark ones — consistent with what the pictures show.
+Testing it means measuring the correspondence directly against a known stage
+image, the way ''SFA3 Palette Blocks Located Against An External Colour
+Reference'' did for characters. Reasoning from a rendered picture back to a
+cause is precisely how that investigation went wrong five times running.
+
+''Status change:'' §6's renderability verdict is `[MEASURED]` for plane
+''layout and content'' and `[OPEN]` for ''colour fidelity''. A stage's geometry
+demonstrably comes out of ROM alone. Whether its colours do is unproven, and
+the evidence currently says they do not.
+<<<
+
+`[ROM]` ''Yes for the plane contents.'' Everything a static PNG of a stage
+backdrop needs is ROM data reachable without emulation:
+
+# `CHAR_ID` -> MODE byte and self-relative offset (§1);
+# offset -> a 4/8/16/64-byte array of superblock ids (§2);
+# id -> `(tile code, attribute)` pairs from the libraries in §3;
+# tile code -> pixels via `cps2.gfx`, with the `+0x800000` scroll offset and
+  the tile-size addressing of §5a;
+# `attribute & 0x1F` -> a palette line from the ''already decoded'' stage
+  palette tables `0x33C474` (8BG/scroll1), `0x340954` (16BG/scroll2),
+  `0x3477B4` (32BG/scroll3) — the 384 stage palettes `cps2/anim.py`'s
+  `build_palettes()` already carries.
+
+There is no run-time synthesis anywhere in that chain. The expanders copy
+ROM words into tilemap RAM and add a constant; they compute nothing.
+
+`[OBSERVED]` ''No for the camera.'' What is ''not'' in ROM on this path is
+where the 384x224 viewport sits: scroll X/Y come from `0xFF804A`..`0xFF8054`
+per frame (§4), the row-scroll table at `0x90E000` is written at run time,
+and layer priority comes from `0xFF8032`/`0xFF8034`. So `tools/` can emit
+the ''whole plane'' — 512x512, 1024x1024 and 2048x2048 pixels for scroll1,
+2 and 3 — but it cannot say which 384x224 window of it a player sees at a
+given moment, nor reproduce per-scanline parallax, without emulating.
+
+That is the honest form of the answer: ''stage content is a ROM asset,
+stage framing is run-time state.''
+
+!! 7. Which layers a stage uses
+
+`[MEASURED]` All 32 stages populate all three layers: every stage has a
+scroll1 id block (4 or 8), a scroll2 id block (16) and a scroll3 id block
+(64). None is empty and none is absent. Several stages ''share'' a map —
+the OFFSET tables hold 25 / 26 / 25 distinct values over 32 entries, and
+stages 18, 19, 20, 21, 23, 30, 31 reuse the offsets of earlier stages
+(scroll3 stage 23's offset is `0x40`, the same block stage 0 uses).
+
+`[OBSERVED]` ''A scroll plane holds more than one scene.'' Stage 0's
+scroll3 map is
+
+```
+row 0: 67 68 69 70 71 72 78 78
+row 1: 73 74 75 76 77  0  0  0
+rows 2-6: all 0
+row 7:  0 55 56 57  0  0  0  0
+```
+
+and the two halves are ''different pictures'': row 7 renders as the stage's
+far background (a bonsai on a rock above water), while rows 0-1 render as
+radial burst and swirl patterns — the vocabulary of a super-move screen
+flash, not of scenery. The 64x64 scroll3 plane is 2048 pixels tall and the
+visible window is 224, so a scene change costs one write to the scroll3 Y
+register at `0x804116` rather than a re-blit. This is an observation about
+what the pixels look like, not a traced mechanism; the write that would
+confirm it was not located. `[OPEN]`
+
+!! 8. What is NOT established — absence is a result
+
+`[OPEN]` ''Row scroll.'' The register at `0x804108` points the hardware at
+`0x90E000`, and `0x804120` supplies its offset from `0xFF8056`. No writer
+of `0x90E000` was located; the candidates seen while grepping the code view
+are `0x91E400`, `0x91E800`, `0x91EC00`, `0x91F000` (four `0x400`-byte
+regions written around `0x007680`..`0x0076B6`), which are the second video
+bank's equivalent, not the first's. Whether any row-scroll ''table'' exists
+in ROM per stage is unanswered — the evidence so far is that it does not,
+and is generated per frame, but that is not a measurement.
+
+`[OPEN]` ''The three remaining words of the MODE geometry table'' at
+`0x0189C4` (§2).
+
+`[OPEN]` ''Superblock library lengths.'' The libraries are addressed by a
+byte id (`andil #255`), so at most 256 superblocks each, but no terminator
+or count was found and the highest id actually referenced across all 32
+stages was not enumerated. The stride is measured; the extent is not.
+
+`[OPEN]` ''Stage animation.'' Master-table slot 0 (`0x339774`, 80 entries,
+"stage animation palettes" in the first-pass tiddler) implies stages have
+animated elements. Whether animated tiles are swapped in the tilemap or
+handled purely as palette cycling was not investigated.
+
+!! 9. Dead ends — recorded so they are not paid for twice
+
+* ''Following `0x01F994` / `0x01F9E8` / `0x01EC1E` forward.'' They are
+  worth reading, but they are palette-only. `0x01F994`'s neighbourhood
+  (`0x01F9E8`, `0x01FA04`, `0x01FA20`) is four copies of the same 32-line
+  `moveml` palette copier at `0x01FACE`, one per palette group; none of
+  them touches `0x900000`..`0x90BFFF`. The tilemap path was found by
+  enumerating ''all'' readers of `0xFF8100`, not by following these.
+* ''Assuming the OFFSET-table values are absolute addresses.'' They are
+  `>= 0x40` and self-relative to the table base; read as absolute they land
+  in the interrupt vectors.
+* ''Reading the `0x19xxx` tables in the code view.'' They are below the
+  `0x100000` encryption bound and decode to noise there — `0x19106` reads
+  `60c0 64ea a447 ...` in code and `0000 0002 0000 0002 ...` in data. Only
+  the second is the table. This is `CLAUDE.md` #2 in its most literal form.
+* ''Rendering scroll tiles without the `0x800000` graphics offset.'' The
+  first three renders of stage 0 came out structurally right (the map
+  geometry was already correct) but pictorially scrambled, and two hours
+  could easily have gone into blaming the nibble unpacking. It was not the
+  unpacking: CPS2 scroll tiles start `0x800000` bytes into the graphics ROM
+  and object tiles do not (§5a). The tell was that the tile codes resolved
+  to ''character limbs'' — sprite art — which a background layer has no
+  business containing.
+* ''Blaming the 32x32 tile layout for that.'' Three assemblies were tried
+  (contiguous 32-nibble rows, TL/TR/BL/BR quadrants, TL/BL/TR/BR quadrants)
+  and all three looked equally wrong ''before'' the offset was applied, and
+  the first one was right ''after'' it. A wrong tile base makes every
+  arrangement look wrong, so no arrangement can be discriminated until the
+  base is right. Fix the address before you tune the layout.
+
+!! 10. Proposed constants — PROPOSALS ONLY
+
+Nothing here was written to `games/sfa3/game.toml`, `cps2/claims.py` or
+`tools/sprite_viewer.py`; three agents were editing those concurrently. The
+proposed `[stage]` TOML block, the `cps2.claims` function bodies, and the
+eight `docs-check` directives are in `stage-proposals.md` alongside this
+work, each with the value it was verified to return and its negative
+control. The controller applies them.
+
+The proposed `[stage]` section carries: the three loader addresses, the six
+`0x19xxx` tables, the id counts and id buffers, the four superblock
+libraries with their strides, the three tile-code bases, the CPS2 tilemap
+RAM bases and the video-register map with the `0xFF80xx` word each is
+written from — every number in §1, §3 and §4 of this tiddler.
+
+!! Recomputed claims
+
+Every number this tiddler asserts is recomputed from the ROM by
+`cps2/claims.py` on each `tools/check_all.py` run. If the ROM, the pack or
+the decode moves, these fail rather than going quietly stale.
+
+<!-- docs-check: cps2.claims.stage_layer_distinct_maps(game="sfa3", layer="scroll1") == 25 -->
+<!-- docs-check: cps2.claims.stage_layer_distinct_maps(game="sfa3", layer="scroll2") == 26 -->
+<!-- docs-check: cps2.claims.stage_layer_distinct_maps(game="sfa3", layer="scroll3") == 25 -->
+<!-- docs-check: cps2.claims.stage_layer_mode_size_agreement(game="sfa3", layer="scroll1") == 31 -->
+<!-- docs-check: cps2.claims.stage_layer_mode_size_agreement(game="sfa3", layer="scroll2") == 30 -->
+<!-- docs-check: cps2.claims.stage_layer_mode_size_agreement(game="sfa3", layer="scroll3") == 31 -->
+<!-- docs-check: cps2.claims.stage_superblock_ids(game="sfa3", layer="scroll1", stage=0) == "0 0 68 69" -->
+<!-- docs-check: cps2.claims.stage_superblock_ids(game="sfa3", layer="scroll2", stage=0) == "0 0 0 0 0 0 0 0 0 0 0 0 77 74 75 76" -->
+
+!! Stages, checked against the emulator
+
+<<evd MEASURED 2026-12-23>> ''Every stage of both games was captured by forcing its id'' (`tools/stage_capture.py`, `probes/nbneo/stage-force.lua`). The probe replaces the id right after each instruction that writes it, during the attract-mode demo fight. Poking it once a frame is too late: the colours load in the frame of the write. The results are in `games/sfa3/stage-captures.json`. The background drawn from ROM alone equals the emulator on 82% of all pixels; with the layers in reverse order it is 41%. The rest is fighters, energy bars and stage objects, which are sprites.
+
+<<evd MEASURED 2026-12-23>> ''The wide scroll1 (MODE 2) is 4 superblocks across and 2 down'': 1024 by 512 pixels. The game keeps the half around the camera in the 64-column plane, map column X in plane column X mod 64. With that layout every visible scroll1 tile matched on every wide stage.
+
+<<evd MEASURED 2026-12-23>> ''The wrong colours of the 2026-08-09 correction had two causes, and the palette rule was not one of them.'' The tables `0x33C474`, `0x340954` and `0x3477B4` point at palette RAM entry 0, which is the second word of a line, so the old render read every line one word late: the sun took the black word. And scroll2 and scroll3 store the attribute as one ''byte'' after the codes, while `tools/render_stage.py` read a word. The hypothesis in that correction, that stage tiles need another index rule, is refuted: `(16 - v) % 16` holds for them too.
+
+<<evd MEASURED 2026-12-23>> ''Stage `0x2C` (Cammy) has two whole scroll2 maps.'' Its list holds 32 superblock ids where the others hold 16. The capture showed the second map.
+
+<<evd MEASURED 2026-12-23>> ''Every stage carries the same effects strip on scroll3.'' Rows 0 to 15 hold 800 cells of speed lines, bursts, a spiral and a flat block, all on colour line 31. <<ev OPEN>> They look like the super move flash, but no capture has caught a super using them.

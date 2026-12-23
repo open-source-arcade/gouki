@@ -1,0 +1,99 @@
+title: SFA3 Default-Palette Human Identification Tasks
+tags: SFA3 method open char-id palette human-id-tasks
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+`tools/human_tasks.py`'s `default_palette` generator (topic `default-palette`,
+task kind `default_palette`) is now built -- the third of the spec's four
+generator kinds (''Human Identification Tasks -- A Reusable Interface for
+What Static Analysis Cannot Answer'' &sect;3.1), alongside `char_id_binding`
+and `entity_class`. It was `[OPEN]` as of that spec's original implementation
+pass ("no incident this session motivates it"); that is no longer true --
+see below.
+
+!! The incident
+
+''SFA3 Palette Selection -- Runtime, Not Animation Data'''s closing section
+("Palette mismatch: four causes ruled out, and a better hypothesis") records
+that rendering Ryu (table `0x146218`) with PalMod's "Ryu - X-Ism Punch"
+palette produces a brown gi where index 7 should be white. Four uniform
+corrections were tested by rendering and ruled out (wrong transparent index,
+a hidden 9-word header, a &plusmn;1-word shift/rotation, the brightness
+nibble); a per-character alias hack was implemented and rejected as a fix
+that "explains nothing, keyed on a name with no mechanism."
+
+The live hypothesis, from ''SFA3 Roster Identification -- User-Supplied''
+(`[OBSERVED]`): sprite sets are ISM-paired -- Chun-Li owns animation-table
+slots 4 and 5, Sodom owns 7 and 8 (the second X-ism only). SFA3 has three
+ISMs (V, X, Z -- PalMod names Z as "A-Ism"), each with two body palettes
+(punch/kick). If a table is getting an arbitrarily-chosen palette (the page's
+previous default, "X-Ism Punch" for everyone) rather than the one paired to
+its own ISM, that produces exactly the observed symptom.
+
+!! What the generator does
+
+One task per animation-table slot with a CONFIRMED `char_id_binding` answer
+in the COMMITTED `games/sfa3/sources/human-char-id.json` (status `answered`,
+value not `NONE`/`UNSURE`) -- 22 of 27 slots; slots 12, 13, 14, 19, 26 are
+excluded because their character (or even whether they are a character) is
+unknown. Gated on the committed file, not a duplicate of the seed table, so
+a slot answered later through the page picks up a `default_palette` task
+automatically on the next `--generate`.
+
+For each, `character_ism_palettes()` looks up that character's OWN six
+ISM/button body-palette rows from `games/sfa3/sources/palmod-sfa3.json`
+(the first, `index_in_array == 0`, entry of each of the six
+`X-Ism Punch`/`X-Ism Kick`/`A-Ism Punch`/`A-Ism Kick`/`V-Ism Punch`/
+`V-Ism Kick` groups) -- verified this session for Ryu against the addresses
+already byte-checked in the palette-selection tiddler
+(`0x2C0D2`/`0x2C172`/`0x2C212`/`0x2C2B2`/`0x2C352`/`0x2C3F2`), and derived the
+same way, per character, for the other 21 -- never Ryu's offsets copied onto
+someone else.
+
+The task's `stimulus` is a list of six renders (the spec's Artifact schema
+supports this directly), one per candidate palette, same top-ranked-entry/
+frame-0 geometry as `char_id_binding`'s silhouette so a wrong answer can only
+be about colour, never pose. `candidates` is the six palette names plus
+`NONE`/`UNSURE` -- `NONE` is a genuine, useful possible answer here ("none
+of these renders correctly"), not a formality: it would mean ISM-pairing is
+not the (whole) explanation.
+
+`docs/sfa3/identify.html` renders this as a side-by-side comparison grid
+(`.palettebox`/`.palette-compare`), spanning the full page width so all six
+renders are visible together at a size large enough to judge skin tone --
+deliberately not the single-sprite stepper card `char_id_binding` uses,
+since this is a comparison task, not a single-render one.
+
+!! GFX-page provenance
+
+`tools/roster_contact_sheet.py` (commit `ec28dae`) measured that
+`BANK_TABLE`'s derived GFX page (one of four banks, `0x00000`/`0x10000`/
+`0x20000`/`0x30000`) disagrees with the page that actually renders
+coherently on 14 of 27 SFA3 slots -- correct only for the 6 anchor slots it
+was validated on. Because of this, every `Artifact` in this build now
+records the `page` it was rendered at (`_page_hex()`, `"0x00000"`-style), and
+every saved `Answer` records the page the human actually judged on (the
+page's `answer.page` field, captured from the live renderer state for
+`char_id_binding`/`entity_class`, or the one fixed page for
+`default_palette`, which has no page control since its six renders share
+one page by construction).
+
+`default_palette`'s `evidence_hash` folds `page` in (its own optional,
+backward-compatible parameter on `evidence_hash()` -- omitted, producing the
+exact pre-existing hash, for `char_id_binding`/`entity_class`): an answer
+given against one bank's render must not silently validate a later render at
+a different bank. `char_id_binding`/`entity_class` do NOT yet fold page into
+their own hash -- their 22 already-answered slots were identified before
+this field existed and the page each was actually viewed under was never
+recorded, so doing that now would force all 22 to `stale` on a fact that
+simply isn't known, not on real drift. Extending them the same way, once
+enough new page-aware answers exist to make it meaningful, is separate work,
+not silently done here.
+
+!! Status
+
+`[OPEN]`. The generator exists and produces 22 tasks (0 undecodable), but no
+human has answered any of them yet -- this tiddler records the tool, not a
+result. See `games/sfa3/sources/human-default-palette.json` and
+`docs/sfa3/identify.html` for the live task set.

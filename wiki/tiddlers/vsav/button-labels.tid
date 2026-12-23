@@ -1,0 +1,28 @@
+title: Button Labels
+tags: VSAVwiki Format format source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The move-slot label vectors</em></p>
+<p class="lead">A character's palettes are grouped under button labels from a vector in <code>palmod/Game/ButtonDef.h</code>. Which vector depends on the game.</p>
+    <h2>DEF_BUTTONLABEL_VSAV — VSAV, VSAV2, VHUNT2</h2>
+    <div class="btnrow">
+      <div class="b">LP</div><div class="b">MP</div><div class="b">HP</div>
+      <div class="b">LK</div><div class="b">MK</div><div class="b">HK</div>
+      <div class="b macro">PP</div><div class="b macro">KK</div>
+      <div class="b macro">AP</div><div class="b macro">AK</div>
+    </div>
+    <p>Six attack strengths + four two-button macros. Each is a full color scheme; the base color chosen when you press that button + start.</p>
+    <h2>Other vectors used by the family</h2>
+    <div class="tbl"><table>
+      <thead><tr><th class="m">Vector</th><th>Value</th><th>Used by</th></tr></thead>
+      <tbody>
+      <tr><td class="m">DEF_BUTTONLABEL_VAMPIREHUNTER</td><td class="m">LP MP HP LK MK HK Start Jab+Forward</td><td>[[Vampire Hunter / Night Warriors]]</td></tr>
+      <tr><td class="m">DEF_BUTTONLABEL_2</td><td class="m">P1 P2</td><td>Night Warriors chars</td></tr>
+      <tr><td class="m">DEF_NOBUTTONS</td><td class="m">Special</td><td>Night Warriors portraits</td></tr>
+      </tbody>
+    </table></div>
+    <p>Status palettes use their own labels — see [[Status Effects]].</p>

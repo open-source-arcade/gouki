@@ -1,0 +1,237 @@
+title: How the Game Chooses a Special Move — the Attempt Block Is an Ordered Decision List
+tags: VSAV CPS2 finding ROM MEASURED input moves attempt-block
+type: text/vnd.tiddlywiki
+created: 20261004150000000
+modified: 20261005120000000
+
+''What this settles.'' How vsavj decides which special move comes out on a given tick, what a
+"recogniser fired" event does and does not mean, and the second witness the game writes itself.
+`tools/attempt-table.py` reads these blocks into the per-character move tables; read this before
+building anything on top of those tables. Worked example throughout: Demitri (`CHAR_ID 0x01`).
+
+!! 1. The block is a straight-line list, walked top to bottom on (nearly) every tick — knocked down or not
+
+<<callout correction "2026-10-04: this heading said 'every actionable tick', following phobos's probe header. Measured on three knockdown fixtures (probes/nbneo/attempt-walk-census.lua): the list is walked at the same rate while the character is downed or attacking as when idle. What keeps a special from coming out mid-knockdown is the handler's own preconditions refusing it (section 2), not the walk stopping. See section 4.">>
+
+<<ev ROM>> ''Each character has one special-attempt block: a run of three-instruction entries ending in
+`rts`.'' Demitri's starts at `0x02FF44`:
+
+```
+lea    (0x328,a6),a4      ; this entry's motion-tracker slot
+jsr    0x029DFA           ; recogniser: did that motion just complete?
+bne.w  0x0300C4           ; matched -> branch to the move's HANDLER
+...                       ; next entry
+rts                       ; nothing came out this tick
+```
+
+Demitri's eight entries, in block order (from `python3 tools/attempt-table.py --stock --id 0x01`):
+
+|!order |!motion |!handler |!`+0x106` id the handler writes |
+| 1 | 263+PP (Midnight Bliss) | `0x0300C4` | `0x10` |
+| 2 | 263+KK (Demon Billion) | `0x0300A8` | `0x0E` |
+| 3 | 360+P (Negative Stolen) | `0x02FFB2` | `0x08` |
+| 4 | 623+P (Demon Cradle) | `0x02FFE2` | `0x04`, or `0x06` when `+0x115` is set |
+| 5 | 236+P (Chaos Flare) | `0x030026` | `0x00` ground / `0x02` air |
+| 6 | 214+K (Bat Spin) | `0x03008C` | `0x0C` |
+| 7 | LP-MP-6-MK-MK (Midnight Pleasure) | `0x030106` | `0x14` |
+| 8 | taunt | `0x0300E0` | `0x12` |
+
+<<ev SOURCE>> All eight handler addresses agree with `reference/phobos/scripts/state/input-checks.lua` `MOVE_MOTION[0x01]`,
+read independently from the same ROM. The `+0x106` ids are the `moveb #n,(0x106,a6)` immediates in each
+handler <<ev ROM>>; `MOVE_MOTION` keys its rows on the same values (it has no row for `0x06`).
+
+<<ev MEASURED>> ''The recognisers run constantly, whether or not anything is pressed.'' phobos's
+`bp_isolate.lua` measured Morrigan's Soul Fist recogniser at 2.55 hits per frame idle and 2.56 while
+driving 236+P (quoted in the header of phobos's verify_move_breakpoints.lua under scripts/probes/moves — newer than the `reference/phobos` snapshot, so read it in the live phobos checkout). ''So a recogniser
+firing is a liveness signal, not a move.'' The event that means "this move started" is the branch target:
+the handler.
+
+!! 2. Order is priority — but a refused match falls through to the next entry
+
+<<ev ROM>> ''A matching recogniser only nominates its move; the handler then runs its own preconditions,
+and if they fail it branches back into the block at the very next entry.'' Demitri's 360+P handler
+(`0x02FFB2`) checks `+0x126 | +0x128`, then calls `0x029406` and `0x0290B2` (Ghidra:
+`canPlayerDoGroundedSpecialMove`), and on any failure takes `beq 0x02FF6E` — the start of entry 4. Every
+Demitri handler does the same: a refused 623+P resumes at entry 5, a refused 236+P at entry 6, and so on;
+the taunt (last) returns `rts`.
+
+So the rule is: ''the first entry whose recogniser matches AND whose handler accepts wins.'' Order still
+decides between two moves that would both be accepted — 623+P is tried before 236+P, so an input that
+satisfies both comes out as the 623 — but a move refused for state (airborne, no meter, wrong distance)
+does not block the moves below it.
+
+<<callout correction "2026-10-04: the relayed summary of this mechanism (nbneo1001, from phobos's probe header) said the first recogniser that matches wins and everything below it never gets the chance. The ROM says otherwise for the refused case: each handler's precondition failure branches back to the next entry. Read with that amendment, 'row order is priority' is still right — it is priority among moves whose handlers would accept.">>
+
+<<ev ROM>> ''Measured across the cast: 143 of 147 input-checked rows branch back only to the next entry.''
+Per-character tables, generated from the ROM: [[Move Priority Lists — the Order Each Character's Special Moves Are Checked]]
+(`python3 tools/attempt_block_wiki.py --write`; all 15 stock characters, `0x0B` skipped). Twelve characters
+are 100%: Bulleta, Demitri, Gallon, Victor, Morrigan, Felicia, Bishamon, Aulbath, Sasquatch, Q-Bee, Lei-Lei, Jedah.
+The generator follows each handler's control flow (both sides of every conditional branch, through `bra`,
+to `rts`/`jmp`) and stops if any row's refusal differs from the four it pins.
+
+<<ev ROM>> ''Two lists do not end in a return.'' Felicia's (`bra.w` at `0x03F240` → `0x03F3C0`) and
+Aulbath's (`0x044B6C` → `0x044B92`) jump to one more move check written inline, with no recogniser stub;
+a refused last entry lands on that jump. Felicia's writes `+0x106 = 0x10`, Aulbath's `0x16`.
+`tools/attempt-table.py` stops at the jump, so the generated move tables (and the nbneo-rr pattern tables
+built from them) do not carry these two rows.
+
+<<callout correction "2026-10-04, same day: this section first said 138 of 147 with nine exceptions, from a one-off scan that took the first rts after the list as its end. For Felicia and Aulbath that rts belongs to code after the jump above, so their taunts' refusal (which lands on the jump) read as an exception. Both are regular; the count is 140 of 147 and the scan is replaced by the generator.">>
+
+<<ev ROM>> ''Four rows really do send a refusal somewhere other than the next row'' — each is a branch in
+the handler itself, written out on the character's page with the instruction that decides it:
+
+|!character |!row |!handler |!a refusal goes to |
+| Zabel | #1 623+P Hell Dunk | `0x036A34` | #4 — `beq.w 0x0368D4` after `jsr 0x02923A`; #2 and #3 are not tried that frame |
+| Zabel | #3 623+K Guard Cancel | `0x036A6E` | #5 — `beq.w 0x0368E2` after `tst.b (0x158,a6)`; #4 is not tried |
+| Anakaris | #6 214+K Spell of Turn – IN | `0x03B95A` | #13 (the taunt) — both refusal branches; #7 to #12 are not tried |
+| Lilith | #6 236+P Soul Flash | `0x04DF2C` | #7 normally; ''back up'' to #5 when `+0x14A` is zero and `+0x14C` is non-zero (`bne.w 0x04DD2E` at `0x04DF38`) |
+
+So a refused Zabel Hell Dunk does not fall to Zabel's 623+K Guard Cancel, and a refused Spell of Turn – IN
+skips every lower Anakaris special that frame. <<ev OPEN>> Lilith's back-up re-runs #5 and then #6's own
+recogniser in the same frame; a recogniser that matched has cleared its tracker (`clr.b (a4)` at
+`0x02A580`), so whether #6 can match a second time that frame is not settled — it has not been driven.
+
+<<callout correction "2026-10-04, same day again: this section said seven rows branch elsewhere — Bulleta (2), Zabel (2), Anakaris, Bishamon, Lilith — and called all seven leads. The scan behind it walked each handler LINEARLY to its first rts/jmp. Bulleta #7 (`0x02E07C`) and #10 (`0x02E05E`) end in `bra.w 0x02FA80`, and Bishamon #7 (`0x041820`) in `bra.s 0x04185E`; the linear walk ran past each into the next handler and reported that handler's refusal as its own. Followed by control flow, all three go to the next row. The other four are real. The count is 143 of 147, not 140.">>
+
+!!! The two blocks with code before row 1
+
+<<ev ROM>> ''Neither prologue leads to a second list.'' The other branch of each, read from the ROM
+(`python3 tools/attempt_block_wiki.py --dasm 0x03B854`, `--dasm 0x04173C`):
+
+* Anakaris (`0x03B854`): `tst.b (0x110,a6) ; bne.w 0x03B90E`, and `0x03B90E` is the block's own closing
+  `rts`. While `+0x110` is non-zero, ''no special move is checked from this block at all''; while it is
+  zero, the 13 rows run as listed. What `+0x110` is: <<ev OPEN>> — the label "Dark Force guard" in
+  `tools/attempt-table.py` is not confirmed here.
+* Bishamon (`0x04173C`): when `(+0x122 & 0xF) == 1` and `(+0x126 | +0x128) & 0x0700` is non-zero it first
+  runs one hand-written check at `0x041994` (no recogniser stub; it writes `+0x106 = 0x14`), and when that
+  refuses it goes to row 1 — so the ordinary list follows in every state. The page shows it as row 0. What
+  state `+0x122`'s low nibble `== 1` is: <<ev OPEN>> — the earlier label "stance branch" is not confirmed.
+
+<<ev MEASURED>> ''No second attempt list exists to find.'' `python3 tools/attempt_block_wiki.py --scan` lists
+every run of entry-shaped code (`lea (d16,a6),a4 ; jsr 0x029Dxx–0x02A6xx ; bne`) below `0x100000`: 17 runs.
+Fifteen are the stock characters' blocks, `0x0481F0` is `CHAR_ID 0x0B`'s one-entry block, and `0x053506` is
+inside `CHAR_ID 0x18`'s block (`0x0534E8`, which opens with the same prologue shape as Bishamon's). None
+lies in Anakaris's or Bishamon's code apart from their own block.
+
+!! 3. The second witness: `+0x106`, written by the game
+
+<<ev MEASURED>> ''Two independent witnesses agreed for Demitri's 236+P and 623+P'' — phobos's
+verify_move_breakpoints-demitri.log (same directory, live checkout only) (2026-08-06, `VSAV_BP_HOOKS=min`): the 236+P
+leg fired handler `0x030026` 3 times and `+0x106` changed to `0x00`; the 623+P leg fired `0x02FFE2`
+3 times and `+0x106` changed to `0x04`; both handlers stayed silent in the 90-tick idle leg and in each
+other's leg. That probe's standard for VERIFIED is: fires in the leg driving its own motion, in no other
+leg (idle included), and the game-written id agrees. The other six Demitri handlers were not armed in that
+run, so they are ROM-read here, not measured.
+
+!! 4. Input leniency, buffering, and the frame-1 reversal
+
+<<ev ROM>> ''What `anyof` means.'' The flat engine (`0x029F4A`) compares each pattern element's direction nibble with the low nibble of the player's held-direction word `+0x12A`: an ''exact'' match normally, but when the element's `0x80` bit is set it is `and.w` — ''any one'' of the element's direction bits held satisfies it. (FINAL, bit `0x10`, means the next word is the button; the button is read from the press edges `+0x1AC | +0x1AE`.) <<ev OPEN>> Whether `+0x12A` is already facing-normalised (so `4` is "back" on both sides) is not yet measured.
+
+<<ev ROM>> ''There is no shared input history.'' Each move has its own tracker at its slot (`a4` = `+0x300`..`+0x358`: step, element offset, timer). After each matched element the timer is reloaded from the byte table at `0x02A55A`, indexed by the game's random-number routine (`0x014E8A`): ''a window of 14–19 ticks to the next element, 14 for half the table''. An input that does not match the next element does not reset the tracker; only the timer running out does. A match clears the tracker (`0x02A580`), whether or not the handler then accepts.
+
+<<ev MEASURED>> ''The list is walked while knocked down, so a motion can be buffered through a knockdown.'' `probes/nbneo/attempt-walk-census.lua` hooks the dispatcher `0x027B6C` and attributes each call to a player by `a6`: on `vsavj_kd_morrigan_down`, `_air` and `vsavj_kd_demitri_down` the knocked-down player's list was walked on 21/27, 58/79 and 21/27 of the frames their role read `downed` — the same ~1.2 walks per frame as when idle (0 calls unattributed).
+
+<<callout correction "2026-10-04: this section first reported, from probes/nbneo/reversal-buffer.lua, that Morrigan's reversal was accepted 6 frames before nbneo-rr's phase model stopped reporting downed. That run was VOID: the knockdown fixture was saved at a fast game speed (1-2 ticks per frame, the mapping shifting between legs), nb.press_all(keys, 1) actually advances two frames so every timed press drifted, and the input during the knockdown was not checked for a wakeup roll. Re-measured at forced normal speed with frame-exact input for all 15 characters: the first accepted press is frame F (6 characters) or F-1 (7), never F-6; two refuse for move-specific reasons. reversal-buffer.lua is removed.">>
+
+<<ev MEASURED>> ''A reversal can be done with real inputs'' — the motion entered while down, the button on the first accepted frame — for 13 of the 15 stock characters; one frame early the move is refused and the input spent. The per-character table, the method, and the roll and pursuit options around it are in [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]].
+
+
+!! 5. Meter moves: two buttons and a stock, checked by the handler
+
+<<callout correction "2026-10-04: this section first said every move that costs meter goes through one shared check, 0x02923A. The two-button moves do; the button-sequence supers do not — they check and spend their own stocks after a different routine, 0x02918A (the user pointed out Demitri's Midnight Pleasure costs two). Some moves cost more than one stock. Both points are added below; the 31 / 27 counts are unchanged, since they only ever counted the two-button family.">>
+
+<<ev ROM>> ''A move that costs meter is gated by one shared check, `0x02923A`, called from its handler'' — not by its recogniser. With `d1 = 0` it reads the ''punch'' presses, with `d1 = 1` the ''kick'' presses (`0x029350` / `0x029360`), through the table at `0x029382`: any single button → refuse; two or three together → accept, storing a strength in `+0x107` (LP+MP 0, LP+HP 2, MP+HP 4, all three 6). It also requires a meter stock (`+0x109` ≠ 0) and spends one, and refuses if the player is airborne (`+0x38`) or in several other states. `0x029244` is a second entry used from the air. Measured for Aulbath's Water Jail: [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]].
+
+<<callout correction "2026-10-05: this paragraph said 0x029244 is a second entry used from the air. Nothing in the program calls 0x029244 (python3 tools/meter_costs.py --callers: 0 callers). The other entry the handlers use is 0x02924C, the check's shared tail with no airborne test. Q-Bee's QJ (623+PP) and +B (4123+KK) call it, and so does Zabel's Death Voltage when airborne. The move-priority pages only knew 0x02923A and 0x029244, so QJ and +B said 'no meter stated' and showed one button until this date. meter_check now knows all three entries: 33 rows go through the check, 31 of them via 0x02923A.">>
+
+<<ev ROM>> ''Across the 15 stock characters, 31 handlers go through this check, and phobos's `MOVE_MOTION` / input-checker display labels 27 of them with a single button'' (e.g. Bulleta's Beautiful Memory `4123+K` for `4123+KK`, both 720s `720+K` for `720+KK`). One of the 31 has no phobos row at all (Aulbath, `632+KK`, handler `0x044CA4`). The generated [[Move Priority Lists — the Order Each Character's Special Moves Are Checked]] now detect the check in each handler (`meter_check` in `tools/attempt_block_wiki.py`), show the second button, mark the move as needing a meter stock, and note each corrected label with its address.
+
+!!! How many stocks — two families
+
+<<ev ROM>> ''A meter move's cost is set in its own handler, and there are two families.'' Read by `stock_cost` in `tools/attempt_block_wiki.py` for every handler on every list:
+
+* ''Two-button moves'' (`+PP` / `+KK`) go through `0x02923A`, which requires a stock and spends one. A move that costs more refuses below its cost first (`cmpi.b #n,(0x109,a6)`) and spends the rest itself after the check — ''Lilith's Puppet Show costs 2, Aulbath's Direct Scissors 3''; the other 29 cost 1.
+* ''Button-sequence supers'' (e.g. `LP MP 6 MK MK`) call `0x02918A` instead, and both require and spend their stocks themselves — ''Demitri's Midnight Pleasure costs 2; Anakaris's Pharaoh Decoration 3 and Pharaoh Salvation (`HK MP 2 MK HP`) 2''; Morrigan's, Lilith's, Lei-Lei's and Gallon's cost 1.
+* Anakaris's Guard Cancel (`0x03BBA2`) requires a stock, but its handler spends none itself. <<ev ROM>> It is an ''ES guard cancel'' with its own two-punch test (LP+MP, LP+HP, MP+HP or all three — `+0x126 & 0x700` against `0x300`/`0x500`/`0x600`/`0x700`), in blockstun only (`+0x158`); phobos labels it `623+P`. <<ev OPEN>> where its stock is spent (`0x02904A` only reads the button strength; `0x029C6E` not followed).
+
+<<callout correction "2026-10-05: the OPEN above is resolved, from the ROM (not driven live: it needs a blockstun fixture). START_SPECIAL spends the stock at 0x029864. The handler requires a stock and two or three punches BEFORE it calls 0x02904A, so the strength is always 6, and START_SPECIAL enters sub-state 0x10 and spends one. The move has only an ES version, costing 1. 0x029C6E (guard-cancel setup) and everything it calls never touch +0x109 (python3 tools/meter_costs.py, PINNED 0x03BBA2).">>
+
+The move-priority pages print each move's cost; a cost above one also gets a note with the instruction that sets it.
+
+!!! A third family: ES versions of ordinary specials
+
+<<ev ROM>> ''Most ordinary specials have an ES version, and it costs one stock — but no meter check is involved.'' The handler reads the button strength through `0x02904A` (punches) or `0x029062` (kicks), which writes `+0x102`: one button → 0 / 2 / 4 (L / M / H); ''two or three → 6 (ES) if `METER_STOCKS` is non-zero'', and with no stock the press is ''downgraded'' to the weakest button pressed (LM, LH, LMH → L; MH → M — table `0x0290AE`, read PC-relative so from the opcode view; `+0x107` gets `0xFE`). The handler then ends in `0x02984C`, which starts the move in sub-state `0x0E` — or, when `+0x102 == 6`, in ''sub-state `0x10`'' and ''spends one stock'' (`0x029864`). phobos's memory map names `0x10` "ES move"; this is where it is written.
+
+<<ev ROM>> ''72 of the 150 special handlers are ES-capable'' this way (they read the strength and end in `0x02984C`; `es_capable` in `tools/attempt_block_wiki.py`). The move-priority pages mark each one "(ES: two buttons + a stock)". The guard cancels of Anakaris, Jedah and Zabel are among them.
+
+<<callout correction "2026-10-05: 72 was a miscount. es_capable marks 71 of the 150 rows; the text parse in the fact database and the path walk in tools/meter_costs.py both get 71. You get 72 by also counting CHAR_ID 0x0B's one-entry block at 0x0481F0, whose handler 0x048200 is ES-capable, but that block is not one of the 150 rows (the generator skips 0x0B). How the 72 was first counted was not recorded.">>
+
+<<evd MEASURED 2026-10-04>> `probes/nbneo/es-special-gates.lua`, seven specials across seven characters (Soul Fist, Chaos Flare, Basket, Giga Burn, Delta-A, Anakaris's Coffin, Merry Twirl), each three ways at normal speed: one button with a stock → sub-state `0x0E`, strength 0, nothing spent; two buttons with a stock → ''`0x10`, strength 6, one stock spent''; two buttons with no stock → `0x0E`, strength 0, nothing spent. 7 of 7 as the ROM says.
+
+So there are three sub-states for a special that came out: `0x0E` ordinary, `0x10` ES, `0x12` a meter move through `0x02923A` or a sequence super. A witness keyed on any one of them misses the other two.
+
+<<ev ROM>> ''None of the three values is exclusive to its path'' — read them as "given a special was just attempted", not on their own. A scan of the whole program for writes of them to the sub-state (`move.l #0x02xxSS00,(0x4,An)` and `move.b #SS,(0x6,An)`) finds 53 writers of `0x0E`, 55 of `0x12` and 12 of `0x10`: the two shared ES paths (`0x02985C`, `0x027962`), six more long writes — ''all meter-gated'': `0x031022`, `0x0359FC`, `0x038ED4` are character-local copies of the same ending (`0x0E`, then `0x10` if strength is 6), `0x048BBE` copies the `0x027954` shape, and `0x02C0BE` (common code, calls `0x02CE30`) and `0x042020` (Bishamon's code) require a stock with no strength check — and four byte writes of `0x10` alone (`0x033E8E`, `0x033EE8`, `0x033EFE`, `0x038218`), which change the sub-state inside a move already under way, never from neutral. So ''`0x10` right after an attempt means a meter-powered version came out''; it is not proof that the SHARED ES path ran. `0x12` is one state for both the meter-check moves and the sequence supers — it cannot tell a meter special from a super (the move id can). <<ev OPEN>> what `0x02C0BE`'s meter action is. The list, classified, is pinned in `tools/substate_writers.py` (`--check` fails if the ROM scan ever disagrees).
+
+!!! Every special's meter cost, decoded — a number on all 150 rows
+
+<<ev ROM>> ''Every attempt-block special now has a meter cost read from its own handler, and 0 means "decoded: spends nothing", not "unstated".'' `python3 tools/meter_costs.py --write` writes `games/vsav/meter-costs.json`; `--check` (in `check_all`) regenerates it and fails on any drift. For each handler it lists every ''accepting'' path: from the entry, both sides of each branch, until `rts`/`jmp`, dropping branches back into the list (those are refusals). Along each path it counts the stocks required (`cmpi.b #n` / `tst.b` on `+0x109`) and spent (`subq.b #n`). A call to the meter check (`0x02923A`, `0x029244`, `0x02924C`) requires one stock and spends one. `0x02918A` has no stock test. Reading the strength (`0x02904A`/`0x029062`) and then reaching `START_SPECIAL` makes the move ES-capable, with the ES version costing one more. Every other routine a path calls is explored down through its own calls and must not touch `+0x109`. The tool stops if a handler's paths disagree, if what it requires differs from what it spends, if a jump is indirect and not pinned, or if a stock gate is unknown.
+
+|!stocks (normal input) |!specials |!which |
+| 0 | 104 | every special with no meter test, ES-capable ones included (their one-button version) |
+| 1 | 41 | the two-button meter moves (31 of the 33 through the meter check), the 1-stock sequence supers, Valkyrie Turn, Big Banana, Anakaris's Guard Cancel |
+| 2 | 3 | Midnight Pleasure, Pharaoh Salvation, Puppet Show |
+| 3 | 2 | Direct Scissors, Pharaoh Decoration |
+
+* ''ES versions: 71, every one costs 1.'' Anakaris's Guard Cancel is the one that is ES-only (corrected above). By gate: meter check 33, sequence super 10, inline 2, ES via `START_SPECIAL` 70, ES only 1, none 34.
+* ''Inline: Morrigan's Valkyrie Turn (`0x0399D2`) and Sasquatch's Big Banana (`0x046D64`)'' test and spend their own stock (`tst.b` then `subq.b #1`) with no shared check.
+* ''Three moves read the button strength but have no ES version'': Zabel's Hell Gate, Jedah's San Bassale and Q-Bee's SxP. Two buttons give strength 6, but no path reaches `START_SPECIAL` and nothing spends. SxP also turns a 6 into 4 (`0x049294`).
+* ''Decoded vs text'': the 46 rows whose text states a cost all agree, and all 150 agree on ES capability. Both are known answers in the fact database (`move_meter.cost_stocks` beside `meter_stocks`), made to fail once by editing one decoded cost.
+
+<<ev ROM>> ''Q-Bee's "no meter stated" moves, answered.'' QJ (`623+PP`, `0x049308`) and +B (`4123+KK`, `0x049330`) each cost ''1'', through `0x02924C` with `d1 = 0` / `1` (two punches / two kicks). Before that, both test `(0x79BE,a5)` = `0xFFF9BE`. That is the free-object-slot count, not meter: it is set to 32 at `0x016C7A`, decremented on allocate (`0x016F94`) and incremented on free (`0x01704E`), and phobos's per-character notes call it the projectile-count check. SxP (`K x5`) costs ''0'' and has no ES version, and her taunt costs 0.
+
+<<ev ROM>> ''What a handler walk cannot see is covered by a census of every stock write in the program.'' A move's own state code runs after its handler and could in principle spend a stock later. So `SPEND_SITES` in the tool pins all 35 instructions in `0x000000`–`0x0C0000` that write a player's `+0x109` (five more write `(0x109,a5)`, the round timer), and `--check` fails if the scan finds one more or one fewer. The 35 by class: 14 on a row's handler path, 3 in the shared gates (`0x029304`, `0x02933E`, `0x029864`), 5 gauge (a full bar becomes a stock, clamps, underflow), 1 Dark Force activation (`0x027020`), 7 on a ''second start path'', 4 in ''precheck tables'', and 1 ''unlisted handler''. A site classed `handler` that no row reaches, or any other site that a row reaches, also fails the check.
+
+* <<ev ROM>> ''The second start path'' is `0x027954` and six copies of it, which put a move into `0x12` when `+0x199` is set and into `0x10` when the strength is 6, spending either way. It is entered only behind `btst #0,(0x243,a6)` or `tst.b (0x3B4,a6)`, from move-state code, never from an attempt-block handler. Each character's ''precheck table'' sits just before its block, is indexed by the move id `+0x106`, sets `+0x199`, and in four places requires and spends stocks itself (Anakaris: requires 2 and spends 2, and spends 3 at another entry; Aulbath: requires 3, spends 2; Lilith: requires 2, spends 1). <<ev OPEN>> what `+0x3B4` and bit 0 of `+0x243` mean, and who dispatches the precheck tables. `0x02904A` returns without reading any button when `+0x3B4` is set, which fits a path not driven by the player's input (the CPU?), but that is unconfirmed.
+* <<ev OPEN>> ''Two meter handlers sit on no list'': `0x03BB12` (a 3-stock sequence super writing move id `0x1E`; the phobos tiddler's `AN_EX_P.Decoration-L3-Variant`) and Lilith's `0x04DE0E` (`0x02924C` with two punches, move id `0x0E`/`0x10`). No absolute reference to either was found (a jsr/jmp/branch scan and a 32-bit pointer search of both views).
+
+<<evd MEASURED 2026-10-05>> ''Live, at forced normal speed, 14 of 15 cases spend exactly the decoded cost'' (`probes/nbneo/meter-costs-live.lua`). Each case runs from the character's knockdown fixture with `+0x109` set: at the cost (it comes out, the cost is spent), one short (it does not come out, nothing spent), at 3 stocks (exactly the cost, not "all"), and with two buttons at 3 (ES: sub-state `0x10` and 1 spent; no ES version: the cost). "Comes out" means the handler ran and the player entered `0x0E`/`0x10`/`0x12` with the handler's own move id in `+0x106`, so a refusal that falls through to another row does not count.
+
+|!case |!decoded |!measured (stocks given → spent) |
+|Morrigan Soul Fist `236+P` |0, ES 1 |0→0 (`0x0E`), 3→0, two punches 3→1 (`0x10`) |
+|Demitri Midnight Bliss `263+PP` |1 |1→1 (`0x12`), 0 → refused, 3→1 |
+|Demitri Midnight Pleasure `LP MP 6 MK MK` |2 |2→2, 1 → refused, 3→2 |
+|Aulbath Direct Scissors `22+PP` |3 |3→3, 2 → refused |
+|Anakaris Pharaoh Decoration (slow, below) |3 |3→3, 2 → refused |
+|Q-Bee QJ `623+PP` / +B `4123+KK` |1 / 1 |1→1, 0 → refused, 3→1 (each, `0x12`) |
+|Q-Bee SxP `K x5` / Taunt |0 / 0 |0→0, 3→0; SxP with two kicks 3→0 (`0x0E`) |
+|Zabel Hell Gate `4123+K`, Victor Mega Shock `236+K` |0, no ES |0→0, 3→0, two kicks 3→0 (`0x0E`) |
+|Morrigan Valkyrie Turn `63214+K`, Sasquatch Big Banana `41236+Start` |1 (inline) |1→1, 0 → refused, 3→1 |
+|Jedah San Bassale `6324+K` |0 |''no verdict'': the handler ran and refused at every stock count, nothing spent — a command throw (`0x029406`) with the opponent out of range |
+
+The check was made to fail once: the same probe with Midnight Bliss expected to cost 2 reports `DIFFERS`, because with 1 stock it comes out and spends 1. ''So Demitri's 2-stock "Raging Demon" super is Midnight Pleasure (the button sequence); Midnight Bliss (`263+PP`) costs 1.''
+
+<<evd MEASURED 2026-10-05>> ''Pharaoh Salvation shadows Pharaoh Decoration.'' Decoration's input `HK MP LK 2 LP MK HP` contains Salvation's `HK MP 2 MK HP`, both complete on the last HP, and Salvation (row 2) is checked before Decoration (row 3). Entered one token every 2 frames, the input comes out as ''Salvation'' (move id `0x14`), even with 3 stocks, and spends 2. Entered one token every 12 frames, each Decoration step stays inside its 14–19-tick window (`0x02A55A`) while Salvation's tracker runs out between MP and 2, and Decoration comes out (id `0x1C`) and spends 3. This follows from section 4: a non-matching press never resets a tracker, only its timer does.
+
+<pre>cd ~/dev/anita/nbneo-rr && timeout 2400 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs \
+  --script ~/dev/gouki/probes/nbneo/meter-costs-live.lua 2>&1 | grep '^probe|'
+# PROBE_ONLY=qbee ; PROBE_NAME=Decoration</pre>
+
+!!! Measured: 31 of the 32 behave as the ROM says
+
+<<ev MEASURED>> ''Each two-button move was driven three ways from its character's knockdown fixture, at normal speed: motion + one button with enough stocks, motion + two buttons with enough stocks, motion + two buttons with one stock too few.'' 30 of the 31 behave as read: one button refused by the meter check (its refusal exit `0x029316` ran), two buttons accepted and exactly the cost spent — Direct Scissors spends 3 — and one stock short refused. Midnight Pleasure, the one sequence super measured so far, does the same with its sequence: two stocks → it comes out and both are spent; one → its handler refuses before anything else.
+
+<<ev MEASURED>> ''Every accepted meter move entered sub-state `+0x06 = 0x12`'', not the `0x0E` of an ordinary special — so a witness that waits for `0x0E` never sees one come out. The reversal sweep's accept test (`probes/nbneo/reversal-sweep.lua`) uses `0x0E`, and so cannot report a meter move as accepted.
+
+<<ev ROM>> ''The down-down moves take their button one tick after the second down.'' Their recogniser (`0x02A030`, reached through `0x029E52`) walks a pattern one step per tick, and each step needs a ''new'' press in `+0x1AC`. The pattern is read through `a3` — a data read, though `a3` was loaded by a PC-relative `lea` — so it is in the ''data'' view: `0x0084` down, `0x0084` down, `0x0F90` punch (bit 4 = last step; the 14–19-tick step window comes from the table at `0x02A55A`). Down and the buttons on the same frame satisfy only the down step. <<ev MEASURED>> pressed a frame apart, Direct Scissors and Finale Rosso both come out.
+
+<<ev OPEN>> ''One gave no verdict.'' Bishamon's OTG Slap Chop (`0x041952`) is refused before the meter check, by a test of the opponent's object (`tst.b (0xB,a4)` / `bpl`) — <<ev ROM>> consistent with an off-the-ground move needing a downed opponent, which these fixtures do not give.
+
+<<ev MEASURED>> ''Two inputs needed care, and both failures were the probe's.'' Victor's Thunder Break needed its charge to finish after standing (pressed 70 frames after). The 720s (Big Sledge, Gerdenheim 3; recogniser `0x02A1B4` via `0x029ED2`, reading `+0x394`): a ring ending on up-forward starts a ''jump'' the moment the character stands (sub-state `0x0A`), and the kicks then land in pre-jump; and Sasquatch's short get-up (29 frames) left no room for a 32-frame double ring after the save state loads, so its first steps were silently lost. Ring starting at up-back and ending on back, one frame a step: both come out.
+
+<pre>cd ~/dev/anita/nbneo-rr && timeout 3000 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs \
+  --script ~/dev/gouki/probes/nbneo/meter-move-gates.lua 2>&1 | grep '^probe|'
+# PROBE_ONLY=victor PROBE_NAME=Gerden PROBE_AT=0 ; PROBE_NAME=Thunder PROBE_AT=70</pre>
+
+!! Cross-references
+
+* [[phobos: The move join: one keyed model over four datasets]] and [[phobos: Per-character data tables in VSAV]] — the imported phobos move catalogue.

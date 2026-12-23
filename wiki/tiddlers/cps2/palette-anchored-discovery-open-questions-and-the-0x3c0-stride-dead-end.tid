@@ -1,0 +1,32 @@
+title: Palette-Anchored Discovery — Open Questions and the 0x3c0 Stride Dead End
+tags: SFA3 VSAV dead-end open MEASURED palette
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palette-anchored-discovery.md'' (original), "Recorded dead end: the `0x3c0` column-stride hypothesis" and the closing `[OPEN]` items.
+
+Companion to [[Palette-Anchored Discovery (Capability 2) — Falsified]]. That tiddler falsifies the PalMod-DEF-offset-envelope indexing mechanism; this one records the obvious next hypothesis a future reader would reach for — already tried, and already failed — plus what genuinely remains open.
+
+!! Recorded dead end: the `0x3c0` column-stride hypothesis (tested, also fails)
+
+The `Ryu overlaps Ken` measurement in the falsification tiddler happens to show Ken's entries sitting exactly `0x3c0` bytes from Ryu's (`0x2c492` vs `0x2c0d2`, etc.), which is a real, independently-corroborated stride: PalMod's `Game_SFA2_A.cpp` literally encodes per-character offsets as `0x6e2c0 + (0x3c0 * n)`. That makes "characters are columns of one table, strided by `0x3c0`, so group by `file_offset % 0x3c0` instead of by envelope" the obvious next hypothesis for a future reader to reach for.
+
+`[MEASURED]` 2026-08-06 (tested by the controller, not the task implementer; independently reproduced here) — it does not separate either. Grouping SFA3 entries by `file_offset % 0x3c0` and taking each character's dominant residue:
+
+```
+Ryu    n=66  top residues: 0x12 (4), 0x112 (4), 0x212 (4)
+Ken    n=66  top residues: 0x152 (4), 0x392 (3), 0x52 (3)
+Sagat  n=69  top residues: 0x1d2 (4), 0x392 (3), 0x52 (3)
+
+distinct dominant residues across 30 characters: 13
+characters sharing a dominant residue: 24 of 30
+```
+
+Only 13 distinct dominant residues across 30 characters means most characters share theirs with at least one other character (24 of 30 do) — `% 0x3c0` residue is not a per-character selector any more than the envelope was. This is recorded here specifically so the `[OPEN]` items below are not mistaken for a promising, untested lead: the most obvious instantiation of "a different indexing scheme" is already known to fail. The genuinely open question is narrower than "try a different stride" — it is whether an indexing scheme derived from the game's ''actual in-ROM'' palette table order (as opposed to PalMod's editor-convenience array order, and as opposed to a naively-guessed fixed stride) would separate characters. That remains untested.
+
+!! What remains genuinely open
+
+`[OPEN]` This falsifies ''this'' mechanism (PalMod-DEF-offset-envelope indexing + linear range scan). It does not by itself rule out the underlying idea that CPS2 object records carry palette indices anchorable to a per-character range — only that the range PalMod's DEF-header ordering implies is not that range. A different indexing scheme (e.g. one derived from the game's actual in-ROM palette table order, if that order groups by character, rather than from PalMod's editor-convenience array order) might behave differently, but that is unverified and out of scope for this task.
+
+`[OPEN]` The absolute palette-index table base (the unknown additive constant noted in the lattice correction) was never resolved, because it stopped mattering once the mechanism failed the separation test — a constant shift cannot fix an envelope that already covers 30% of the index space and overlaps every other character's envelope.

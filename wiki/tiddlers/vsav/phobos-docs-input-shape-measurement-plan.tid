@@ -1,0 +1,430 @@
+title: phobos: Measuring the shape of VSAV's motion recognisers — a plan
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260807124230000
+modified: 20260807124230000
+
+> ''Copied 2026-09-18 from phobos docs/input-shape-measurement-plan.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Written 2026-08-07, after `reference/phobos/scripts/probes/engine/verify_motion_trackers.lua`
+returned `SUMMARY: 3 passed, 3 failed` on a clear rig against the ROM decode in
+`reference/phobos/docs/input-system-decoded.md`.
+
+''This document is a plan, not a result.'' Nothing below is a claim about the
+game. The claims it cites are marked `[ROM]` / `[MEASURED]` / `[OPEN]` as usual;
+everything else is a proposal with a stated pass condition, so it can be
+executed cold and judged by someone who was not here.
+
+Companion threads in fbneo-rr/TODO.md: //how VSAV reads input//, //the
+move-breakpoint library//, //the move join//, //the phase tape in the margin band//,
+//probes that run but cannot be judged//. §5 says what each of their `Next:`
+becomes.
+
+''Artifacts this plan creates.'' Neither exists yet; both are specced below, and
+`reference/phobos/tools/doc_links.py` treats a declared-new path as legitimate only in the
+document that declares it.
+
+* Create: tools/motion_trackers_from_rom.py — §2, the per-character slot→engine map, with a `--check` mode that audits the committed copy
+* Create: scripts/probes/engine/record_motion_arms.lua — §3, arms the three window-write sites and records the roll instead of polling for it
+
+The one file this plan MODIFIES rather than creates is
+`reference/phobos/scripts/probes/engine/verify_motion_trackers.lua`, whose three defects §1
+documents in its header.
+
+---
+
+!! 0. The result that motivated this
+
+`[MEASURED 2026-08-07]`, clear rig, Demitri, one run:
+
+```
+armed on the 0x300 slots : 1 x1, 2 x1, 3 x1, 12 x2, 13 x20, 14 x29, 15 x14,
+                           16 x7, 17 x13, 18 x6, 19 x1, 240 x1, 241 x6
+armed on the dash slots  : 11 x10, 12 x19
+state bytes observed     : 0 x7414, 1 x66, 2 x975, 4 x225, 51 x62, 240 x15, 241 x63
+
+PASS  idle control is silent
+PASS  at least 10 special-motion arming events
+PASS  the window is randomised: 11 distinct armed values
+FAIL  every state byte is 0/2/4/6           (offender: 51)
+FAIL  every armed special window is 14..19  (offender: 241)
+FAIL  every armed dash window is exactly 12 (offender: 11)
+```
+
+The 13–19 cluster is real and dominant, so the window table is not fiction. But
+the decode has no account for 1/2/3, 240/241, state 51, or a dash arming at 11.
+
+---
+
+!! 1. What is actually in doubt — and it is mostly the instrument
+
+Two defects in the probe were found ''statically'', before proposing any run.
+Both are sufficient on their own to produce outliers, and neither is a fact
+about the game. Settling them is the cheapest work in this document and it
+gates everything after it.
+
+!!! 1a. The probe scans slots that are not this character's `[MEASURED 2026-08-07, static]`
+
+`verify_motion_trackers.lua:89` scans ''twelve'' slots, `+0x300` through
+`+0x358`, for every character. Demitri's attempt block has ''seven'':
+
+```
+$ python3 tools/attempt_tables_from_rom.py --char DE
+   0x02FF44  slot 0x328 INPUT_263+PP_Check    -> DE_EX_MidnightBliss
+   0x02FF52  slot 0x320 INPUT_263+KK_Check    -> DE_EX_DemonBillion
+   0x02FF60  slot 0x310 INPUT_360+P_Check     -> DE_SPCL_NegativeStolen
+   0x02FF6E  slot 0x308 INPUT_623+P_Check     -> DE_SPCL_DemonCradle
+   0x02FF7C  slot 0x300 INPUT_236+P_Check     -> DE_SPCL_ChaosFlare
+   0x02FF8A  slot 0x318 INPUT_214+K_Check     -> DE_SPCL_BatSpin
+   0x02FF98  slot 0x330 INPUT_LP-MP-Towards-MK-MK_Check -> DE_CommaEX_MidnightPleasure
+   0x02FFA6  slot -     INPUT_Taunts_Check    -> DE_SPCL_Taunt          (no slot)
+```
+
+`0x338`, `0x340`, `0x348`, `0x350`, `0x358` belong to Bulleta, Gallon, Victor,
+Zabel, Morrigan, Anakaris, Felicia, Bishamon, Aulbath, Sasquatch, Lilith, Jedah
+and Oboro — ''not to Demitri''. Whatever those bytes hold in a Demitri match,
+they are not his motion trackers, and every sample of them went into the same
+histogram as the real ones.
+
+`memory-map.lua` already says so — //"Which slot belongs to which move is per
+character … do not hardcode one"// — and the probe hardcodes one anyway.
+
+!!! 1b. Three of the seven are not the arc engine, and +0/+2/+4 differ by engine `[ROM]`
+
+Of Demitri's seven slots, only five are `CheckArcInput`:
+
+|slot |motion |engine |window source |h
+|0x300 |236+P |CheckArcInput |RNG table |
+|0x308 |623+P |CheckArcInput |RNG table |
+|0x318 |214+K |CheckArcInput |RNG table |
+|0x320 |263+KK |CheckArcInput |RNG table |
+|0x328 |263+PP |CheckArcInput |RNG table |
+|''0x310'' |''360+P'' |''Check360720Input'' |RNG table, ''via a different door'' |
+|''0x330'' |''LP-MP-6-MK-MK'' |''CheckCommandEXInput'' |RNG table |
+
+`reference/phobos/docs/input-system-decoded.md` says this itself — //"A slot's meaning at +2 and
++4 differs by engine. Label from the engine, not generically."// The probe scored
+all twelve into one bucket and asserted `state ∈ {0,2,4,6}` over the union.
+`Check360720Input` walks four rotation quadrants; there is no reason its
+jump-table index tops out at 6.
+
+The `[ROM]` detail that makes this concrete, from the annotation at `0x02A524`:
+
+> *Both are entered four bytes in (`0x02A528` / `0x02A53E`) by callers that want
+> the window ''without advancing the index'' — `Check360720Input` only ever uses
+> that door.*
+
+So the 360 slot's `+1` does not advance the way an arc slot's does.
+
+!!! 1c. The probe's own stated clock assumption is false `[MEASURED 2026-08-07, static]`
+
+`verify_motion_trackers.lua:38` says:
+
+> //ONE FRAME IS ONE TICK HERE. `Dev.begin` pins `game_speed` 0, so there is no
+> frameskip and `frameadvance` is the tick clock.//
+
+That conflates the ''emulator's'' frameskip with ''the game's own'' skipped
+tick, which `game_speed` does not touch. `reference/phobos/docs/game-loop.md` §427–436, `[ROM]`:
+
+> //`MainGameLoop` per vblank, except on a skipped tick, where it does not wait
+> and immediately runs another tick inside the same video frame.//
+
+and `reference/phobos/scripts/dev/recorder.lua`'s header, `[MEASURED]`:
+
+> //VSAV computes one to two logic ticks inside one frame … the roll probe
+> measured the same 24-tick slide as 23 in one run and 24 in another, purely
+> from where the frame boundaries fell.//
+
+The probe samples once per `emu.frameadvance()`. On a doubled-tick frame the
+window is armed and then decremented ''before the probe ever sees it'', so the
+recorded "armed value" is the roll minus one — or minus two.
+
+That is the exact shape of the two biggest outliers:
+
+* ''13 x20'' on the special slots, when the decode says the floor is 14.
+* ''11 x10'' on the dash slots, when the decode says a fixed 12.
+
+`[OPEN]` — this is a hypothesis with a mechanism and an arithmetic fit, not a
+measurement. §3 is designed to settle it, because a hook that fires ''on the
+write'' cannot be one tick late by construction.
+
+!!! What is left genuinely in doubt about the GAME
+
+After 1a–1c, the decode's headline claims are ''untested'', not falsified. What
+still needs measuring:
+
+# Is the window really drawn from `0x02A55A`, i.e. is every armed value one of 14/15/16/17/18/19 at the instant of the write?
+# Is the dash window really a fixed 12 at the instant of the write?
+# Does a mismatching direction really ''not'' reset a motion in progress — i.e. does a recogniser match a //subsequence//? This is the load-bearing claim of the whole document and nothing has tested it.
+# What is a slot's real state alphabet, per engine?
+# `240 / 241` and `state 51` — a live non-tracker field, stale savestate bytes, or another character's slot? §2 answers this statically and §3 confirms it.
+
+---
+
+!! 2. The tool: tools/motion_trackers_from_rom.py
+
+''Why a tool and not a probe.'' The repo's stated bar is //"you would run it more
+than once, someone else would want the same answer, its result deserves auditing
+later"//. All three hold: every probe in §3 and §4 needs the same per-character
+slot→engine map, a viewer (§5, the tape band) needs it to label rows, and a
+regenerated `input-checks.lua` needs it gated. It follows the shape that keeps
+paying off — //read the authoritative source, audit the committed copy against
+it, report what disagrees, with a `--check` mode// — like
+`frameskip_from_rom.py`, `css_grid_from_rom.py` and `wakeup_tables_from_rom.py`.
+
+It reads the ROM. It does not poll the game.
+
+!!! What it reads `[ROM]`
+
+* `Special_Attempt_Handlers` `0x0BD57A`, via `reference/phobos/tools/attempt_tables_from_rom.py` (''do not re-implement the block walker'' — that tool already handles the 10-byte taunt entry and the `_Check`-suffixed entries a label survey misses). The `lea 0xNNN(a6),a4` in each entry is the authoritative slot, not a stride.
+* The `jsr` target of each entry → which of the eight engines owns that slot. `tools/input_checks_from_rom.py --engines` already classifies the engines; reuse its classifier rather than a second copy.
+* The four window-arm sites, so a consumer can hook them (§3). Bytes, confirmed 2026-08-07 with `python3 tools/m68k_english.py --max-insns 10 0x02A524`:
+
+|address |bytes |what |h
+|`0x02A524` |`542c0001` |`addq.b #2,1(a4)` — advance index, then fall into the draw |
+|`0x02A528` |`4eb900014e8a` |`jsr Get_Next_RNG` — the "window without advancing the index" door; `Check360720Input` uses only this one |
+|`0x02A532` |`197b00260004` |`move.b 0x2A55A(pc,d0.w),4(a4)` — ''the write'' |
+|`0x02A53A` |`542c0001` |second copy of the same tail |
+|`0x02A548` |`197b00100004` |''the write'', second copy |
+|`0x02A550` |`5414` |`addq.b #2,(a4)` — dash |
+|`0x02A552` |`197c000c0004` |`move.b #12,4(a4)` — ''the dash write, a literal 12'' |
+
+  The two RNG writes and the dash write are the three addresses §3 arms. Note
+  the tool must emit them ''as data'', so a probe never types `0x02A532` itself.
+
+* The 32-entry table at `0x02A55A`, so `table[d0 & 0x1F]` can be resolved offline from an RNG index captured live.
+
+!!! What it emits
+
+`--json` and `--write` (generating a Lua table under `scripts/state/`, name to
+be agreed — it must not be `input-checks.lua`, which another session owns):
+
+```
+char_id -> { [slot_offset] = { motion, engine, handler, kind } }
+arm_sites = { special = {0x02A532, 0x02A548}, dash = 0x02A552 }
+window_table = { 14, 15, 14, 16, ... }        -- 32 entries
+```
+
+!!! What `--check` compares, and what it refuses
+
+Each gate must be ''perturbed once and watched to fail'' before it is believed.
+
+# Every slot in every character's block is 8-byte aligned and in `0x300..0x358` — and ''fails'' if a future character's block puts one elsewhere, rather than silently widening the range.
+# No character uses a slot twice; the whole cast's union is exactly the set observed today (29 values). A new slot appearing is a `FAIL`, not a shrug.
+# Every slot resolves to exactly one of the eight engines. An entry whose `jsr` target is not a known recogniser is a `FAIL` — that is how the four caller-less recognisers (`0x029EAA`, `0x029F26`, `0x029F30`, `0x029F3A`) stay visible instead of quietly joining the arc bucket.
+# The bytes at each of the seven addresses in the table above match, verbatim. This is the gate that makes §3's hooks safe to paste: if a rebuild or a different ROM revision moves them, the probes must fail loudly rather than hook the wrong instruction.
+# `0x02A55A` still holds the 32 documented values, min 14, max 19.
+# The generated Lua is byte-identical to the committed copy (the standard `--check` STALE gate).
+
+''It refuses'' to emit a row for the taunt entry (there is no slot), and it
+refuses to infer a slot from position — only from the `lea`.
+
+''It does not'' claim anything about `+0`, `+2`, `+4` or `+6` semantics beyond
+naming the engine. Those are §3's job; the tool's contract is //identity//, not
+//behaviour//.
+
+---
+
+!! 3. The capture: arm on the write, not on a poll
+
+''The polling design cannot be fixed, only replaced.'' A per-frame poll of a
+byte that is written and decremented on a clock the poller cannot see is wrong
+by an amount that depends on where the frame boundary fell. Raising the sample
+rate to the tick clock (`reference/phobos/scripts/dev/recorder.lua`) would fix 1c but still
+leaves "the value I read is the value that is there now", which is not the same
+as "the value that was rolled".
+
+An exec hook on the ''write instruction'' removes the whole class:
+
+* it fires exactly once per arm, so there is no missed event and no double count;
+* `a4` holds the slot address, so slot identity is ''read, not inferred'' — this is the authoritative answer to 1a and it needs no stride;
+* `d0 & 0x1F` is the RNG index, so the rolled value is `table[d0]` and can be cross-checked against the byte actually landing at `4(a4)`;
+* the high bits of `a4` say which player, so P1/P2 confusion is impossible.
+
+''Feasibility, checked and not assumed.'' `memory.getregister("m68000.a4")`
+inside an exec hook is already in production use in this repo —
+`reference/phobos/scripts/state/cps2-hitboxes.lua:114` reads `a4` and `d0` inside a hook on
+`0x029638` to pull ranged-throw records. `cpu.setbreak(addr, "exec", fn)` is
+also live (`reference/phobos/scripts/probes/blockstun/investigate_pushback_selector_direct.lua:71`).
+So the mechanism is proven; only its application here is new.
+
+!!! scripts/probes/engine/record_motion_arms.lua (proposed)
+
+Arms three addresses through `reference/phobos/scripts/core/breakpoints.lua`
+(`Breakpoints.on(<address>, fn)` — the numeric path added by the
+move-breakpoint thread, so this reuses it rather than reaching for
+`memory.registerexec`):
+
+|address |records |h
+|`0x02A532` |`tick, player, slot = a4 - base, rng_index = d0 & 0x1F, rolled = table[d0], engine` |
+|`0x02A548` |same |
+|`0x02A552` |`tick, player, slot`, `rolled = 12` (a literal, so the hook confirms the constant is reached rather than measuring it) |
+
+plus, ''per tick'' through `reference/phobos/scripts/dev/recorder.lua` (the tick stream at
+`0x8E26`, not a frame callback), for each of this character's real slots only:
+`state(+0)`, `index(+1)`, `aux(+2)`, `window(+4)`, `charge(+6)`.
+
+Output: an `.ndjson` beside the script, read back with `tools/tape.py --diff`
+for the change-only view. Gitignored evidence; only a distillate gets committed.
+
+!!! The per-tick trace this is for
+
+The deliverable is ''one arming's trace'', not a histogram — a histogram
+describes a distribution, and the mechanism is what the decode got wrong:
+
+```
+tick  slot  state  idx  win   event
+ ...   300     0     0    0
+ 412   300     0     0    0    stick -> 2
+ 413   300     2     2   16    ARM  rng=3 rolled=16   <- element 1 matched
+ 414   300     2     2   15
+ 415   300     2     2   14    stick -> 3
+ 416   300     4     4   14    ARM  rng=0 rolled=14
+ ...
+ 429   300     4     4    1
+ 430   300     0     4    0    EXPIRE (clr.b (a4)) -- does +1 survive?
+```
+
+Five questions it answers, each already framed so a wrong answer is
+recognisable:
+
+# ''Is the window written on the same tick the element matches?'' Expect yes (`addq.b #2,(a4)` then `bsr` the arm tail, same call).
+# ''Does it decrement every tick, or only on actionable ticks?'' Expect only on actionable ticks — put the character in blockstun mid-motion and the window must ''freeze'', not expire. That is the pre-buffering claim, and it has never been observed.
+# ''What value does it hold at the instant of the match?'' The hook on the handler (`DE_SPCL_ChaosFlare 0x030026` — `verified` in `breakpoint-verified.json`) fires on the branch; sample `+4` there.
+# ''What clears it?'' `[ROM]` says `clr.b (a4)` clears `+0` only. So `+1` and `+4` should hold residue after a match or an expiry. If they are zeroed, the ROM read is wrong.
+# ''Does the state alphabet differ per engine?'' Score `{0,2,4,6}` on arc slots ''only'', and report the 360 and command-EX alphabets separately rather than asserting one.
+
+!!! Pass conditions
+
+* ''Non-vacuity, first'': ≥ 20 arm-hook firings on arc slots and ≥ 4 on the dash slot. Zero passes every check below by saying nothing.
+* Every value at `0x02A532`/`0x02A548` is in 14..19 ''and'' equals `table[d0 & 0x1F]`. Two independent derivations of the same number; a disagreement means the hook reads the wrong register.
+* Every value at `0x02A552` is 12.
+* ≥ 3 distinct rolled values across ≥ 20 arms (a constant window would be a ~2⁻²⁰ event under the table).
+* The ''idle control'' fires the arm hooks zero times.
+* ''The reconciliation gate, and it is the point of the exercise:'' the per-tick poll of the same slots, over the same run, produces a histogram whose values are `rolled` or `rolled - 1` or `rolled - 2` — never anything else. That converts 1c from a hypothesis into a measurement, and if it fails, 1c is wrong and something else is going on.
+
+!!! Two cautions, both real
+
+* ''`SpecSaveTo` inside a hook is `[OPEN]`'' — an existing note from other work asks whether it is safe, since handlers fire mid-instruction and `SekScan` force-sets `nSekActive = -1`. This design ''does not need it'': the hooks only read registers and RAM. If a later iteration wants savestate capture from inside a hook, that is a separate spike and must be flagged as one.
+* ''`emu.frameadvance()` loops stall in this fork'' (move-breakpoint thread, `verify_margin_geometry`). `verify_motion_trackers.lua` is a `frameadvance` loop and completed once; that is luck, not evidence. Drive through `Recorder:live()` / `emu.registerafter`, as `bp_variant` does.
+
+---
+
+!! 4. Muddying the inputs — the boundary experiments
+
+Every one of these measures the window ''from outside'', without reading a
+tracker byte, so it is independent of §2 and §3 and of the ROM table. That
+independence is the whole value: a boundary that agrees with a table read a
+different way is a real confirmation.
+
+''One constraint that shapes all of them, and it is easy to get wrong.''
+`Get_CPS2_Inputs` refills the pad latch once per ''drawn frame'' `[MEASURED]`;
+`BufferInput` copies it once per ''logic tick'' `[ROM]`. So //the finest input
+granularity available to a player or a probe is the frame//, while the window is
+counted in ticks. A sweep that asks for "a gap of N ticks" cannot be driven
+directly — it must drive N //frames// and ''read back'' the tick count from the
+tick stream, then bin the result. Any probe that assumes it commanded N ticks
+is measuring its own assumption.
+
+!!! 4a. Does a mismatching direction reset a motion? (the load-bearing claim)
+
+`[ROM]` says no: `CheckArcInput` returns 0 on a mismatch //without touching state
+or index//, so a recogniser matches a ''subsequence''.
+
+Drive `2 → 3 → 6 → P` with `k` junk directions inserted between `3` and `6`,
+where junk is a direction in no element of 236 (`↑`, `↖`). Sweep `k = 0..6`.
+
+* ''If the claim holds'': the move comes out for every `k` whose junk fits inside the element's window, and the failure boundary is a //time// boundary — it moves with `k × frames_per_step`, not with `k` itself. Confirm by re-running at a different `frames_per_step` and watching the boundary move in ticks but stay put in //elapsed ticks//.
+* ''If it does not hold'': `k = 1` fails outright, at any timing. That is a clean, unambiguous refutation and it changes the whole document.
+
+Score on the ''handler'' breakpoint (`DE_SPCL_ChaosFlare 0x030026`, verified) —
+not on a poll of `+0x106`, which keeps the last move's id and is unreadable for
+any move whose id is `0x00`, which Chaos Flare's is (move-breakpoint thread).
+
+!!! 4b. Gaps — sweep neutral until it fails
+
+Drive `2 → 3 → [neutral for N frames] → 6 + P`, sweeping `N` from 0 upward
+until the move stops coming out, ~30 trials per `N`.
+
+Because the window is RNG-drawn per element, this is ''not a step function'' and
+a probe that expects one will report noise. Expected shape: 100 % success up to
+the minimum roll, a ''ramp'' across the table's support, then 0 %. So the
+prediction is a //curve//, and it is sharp:
+
+|N (ticks of gap) |predicted success |h
+|≤ 13 |100 % |
+|14 |50 % (16/32 of the table is 14) |
+|15 |37.5 % |
+|16 |25 % |
+|17 |15.6 % |
+|18 |9.4 % |
+|19 |6.3 % |
+|≥ 20 |0 % |
+
+That curve is the strongest available test of the table, and it is derived
+entirely from the ROM before the run — gate 5 satisfied in advance. ''A flat
+100 %→0 % step at a single N would falsify the RNG claim'', and would suggest a
+fixed window the ROM read got wrong.
+
+//Confound to control for:// the character must stay actionable across the gap, or
+the window freezes instead of expiring (§3 q2). Gate on the actionable flag the
+game publishes, not on a frame count.
+
+!!! 4c. Overlapping motions — the DP-vs-QCF case
+
+Drive the walking fireball, `6 … 2 … 3 … 6 + P`, on Demitri (623 polled at
+entry 3, 236 at entry 4 — 623 wins a tie) and on ''Bishamon'' (236 at 0, 623 at
+4 — the one character where 236 wins).
+
+Record, from the arm hooks: which tracker reaches its final state first, on
+which tick, and which handler breakpoint fires.
+
+* ''The decode's prediction'': 623 reaches its final element //earlier in time// on both characters, so Demon Cradle comes out on both, and Bishamon's favourable poll order does ''not'' save his 236. If Bishamon's 236 wins, the "first time, then order" model is wrong and poll order dominates.
+* This is also the cheapest available test of "both trackers are live and independent", since it needs both to advance from one stick path.
+
+Two characters, deliberately. A rule measured on Demitri is Demitri's rule.
+
+!!! 4d. Too fast — and why the answer is probably "you cannot"
+
+The pad is sampled once per drawn frame `[ROM]`, so a direction held for less
+than one frame does not exist, and two directions cannot be delivered on
+consecutive ticks of a doubled-tick frame — the second tick re-latches identical
+bytes and every edge word is zero on it `[ROM]`.
+
+So the experiment is not "can a human go too fast" but ''"does an element ever
+get skipped when two ticks share one frame"'': drive a motion at one direction
+per frame and count, from the tick stream, how many arms occur per frame.
+Prediction: never more than one arm per slot per frame, and on a doubled-tick
+frame the //second// tick contributes a decrement and no match.
+
+`[OPEN]` and it stays open: the interesting version of this is at raised
+`game_speed`, and every harness pins it to 0 (`reference/phobos/docs/harness.md`). §6.
+
+---
+
+!! 5. Where this lands in the backlog
+
+Six threads, and the plan is deliberately shaped so ''nothing here duplicates
+one''.
+
+|thread |what this plan does to it |its new `Next:` |h
+|''how VSAV reads input'' (owner of the decode) |its current `Next:` — "run `verify_motion_trackers.lua` on a clear rig" — is ''discharged'': it ran, 3/6, and §1 shows two of the three failures are instrument defects |//Fix the instrument before believing its histogram: restrict the scanned slots to the character's own (§1a), score per engine (§1b), and replace the per-frame poll with arm-site hooks (§1c/§3). `reference/phobos/docs/input-shape-measurement-plan.md` is the design.// |
+|''the move-breakpoint library'' |''reuses'' it and does not extend it — `Breakpoints.on(<address>)`, `breakpoint-verified.json`, and the two verified Demitri handlers are exactly what §3 and §4a score on. §3 arms three //engine// addresses, which are not catalogue rows and should not become any |unchanged (`isolate why the `std` hook set stalls`) — but add a line: //three engine-internal arm sites (`0x02A532`/`0x02A548`/`0x02A552`) are armed by number by the input work; they are not move initiations and do not belong in the 585// |
+|''the move join'' |''consumes'' it. `MoveIndex.trigger(who, value)` is how §4a and §4c get a handler address without hardcoding one, and its `verified`/`unverified` confidence is what decides whether a leg can be scored at all |unchanged (`close the 42-move gap`) |
+|''the phase tape in the margin band'' |the §6 visualizer in `input-system-decoded.md` recommended a stacked-cell band on the tape. This plan ''feeds'' it: tools/motion_trackers_from_rom.py is the per-character row labelling that band needs, and `record_motion_arms.lua` is the data that proves the rows are readable before anything is drawn |unchanged (`route the publisher`) — the tape must be wired before a band is added to it |
+|''the ALL-STATE phase viewer'' |untouched. Named only so a reader does not add a second time axis |unchanged |
+|''probes that run but cannot be judged'' |adds one case to its open list: `verify_motion_trackers.lua` is a probe that ran, was judged, and ''whose judgement was about the instrument'' — the fourth category after "no command", "no expectation", "log contradicts header" |add: //a probe whose expectation is correct and whose instrument is wrong reads as a finding about the game. `verify_motion_trackers` asserted a ROM claim over a slot set and a clock it had not checked.// |
+
+---
+
+!! 6. What this does not cover
+
+Stated so nobody reads a gap as a result.
+
+* ''Frameskip and raised `game_speed`.'' §4d's interesting half is unmeasurable with any harness in this repo — they all pin `game_speed = 0`. The `[OPEN]` in `input-system-decoded.md` §2(b) stays open. Closing it needs a harness change, which is a different thread.
+* ''The charge engine and the mash engine.'' Demitri has neither, so nothing here touches the `[OPEN]` on `CheckMashInput`'s decay/threshold pairs or the charge engine's post-release window. Victor (`Charge46+P` at 0x340, `Charge28+P` at 0x348) is the character to do that on, and it is a separate run.
+* ''The decline-and-retry path.'' A recogniser wins the branch and the handler can still decline on range or meter. Untouched here, still `[OPEN]`, and still needs a ROM read rather than a probe.
+* ''`SpecSaveTo` inside a breakpoint handler.'' Flagged as a spike in §3, not attempted.
+* ''The other thirteen characters.'' Every finding this produces is Demitri's (plus Bishamon in §4c) until a second character agrees. Say so in any writeup.
+* ''Whether `240`/`241`/`state 51` are a real field.'' §1a says which slots they came from; it does not say what those bytes //are//. If they persist after the slot set is corrected, that is a new question: what writes `player+0x338..0x35F` in a Demitri match. A static answer exists — scan the image for effective addresses in that range off `a6` — and it is the right next tool flag, not a probe.
+* ''Nothing here has been run.'' Every number in §4b is a prediction computed from the ROM table, published in advance so the run can fail against it.

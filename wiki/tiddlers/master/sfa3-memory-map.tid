@@ -1,0 +1,21 @@
+title: SFA3 Memory Map
+tags: SFA3 VSAV finding ROM memory-map MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.1 (original).
+
+```
+0xFF8000            A5 (system base)              [ROM]  lea 0xff8000,%a5 @ 0x000168
+0xFF8400  A5+0x400   Player 1 struct base          [ROM]  0x0251BE
+0xFF8800  A5+0x800   Player 2 struct base          [ROM]  0x0251C8
+0xFF9400  A5+0x1400  Projectile pool A (12 slots)  [ROM]  0x024FE6
+0xFFA000  A5+0x2000  Projectile pool B (12 slots)  [ROM]  0x02501C
+```
+
+`A5` is loaded once at boot (`0x000168: lea 0xff8000,%a5`) and never reassigned in any routine examined; VSAV loads the identical absolute value `0xFF8000` too (VSAV sets it per-vblank rather than once at boot, but the value is the same, `[ROM]`, independently re-verified). Both projectile pools use a `0x100`-byte stride confirmed by a `moveq #11,%d7` / `dbf` 12-iteration loop each — two pools of 12 give ''24 contiguous projectile-object slots'', matching peon2's `number.projectiles = 24`. Player structs are `0x400` bytes apart (`object_space`); with that stride a hypothetical player 3/4 would sit at `0xFF8C00`/`0xFF9000` — player 4's slot would end exactly where the projectile pool begins at `0xFF9400`. Only P1/P2 are exercised in any routine examined; the peon2 source claims `number.players = 4` for SFA3 against VSAV's 2, but no routine traces a third or fourth player struct. `[OPEN]` whether 3/4 slots are ever live.
+
+All four addresses (`0xFF8400`, `0xFF8800`, `0xFF9400`, and the `0x100` object stride) are byte-identical to VSAV's — this part of the layout is kernel-side and does not move (see ''CPS2 Thesis: What Transfers Across Games'').
+
+//Further source: ''docs/sfa3/disassembly-notes.md'' §0.1, §4.//

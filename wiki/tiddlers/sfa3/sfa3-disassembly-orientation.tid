@@ -1,0 +1,121 @@
+title: SFA3 Disassembly — Orientation
+tags: SFA3 reference ROM MEASURED memory-map
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/disassembly-notes.md'' §0 (original), plus its
+front-matter (target image, source attribution).
+
+This is a walkthrough, not a hex dump. Every routine in the disassembly
+tiddlers answers four questions: what is it, when does the game run it,
+what does it decide, and how do we know. The disassembly is present as
+evidence underneath each claim, not as the point of the section — you
+should be able to read the prose alone and come away understanding the
+game's logic, then check the listing if you want to verify it yourself.
+
+Every claim is tagged `[ROM]` (read directly from the decrypted image and
+re-verified while writing this document), `[MEASURED]` (derived from a
+disassembly search, e.g. "N references, all of shape X"), or `[OPEN]`
+(plausible but not settled — recorded so it isn't silently assumed). Nothing
+in these tiddlers is stated flatly without one of those tags backing it.
+
+Target image: `.cache/sfa3/program-code.bin`, built from the sfa3 game pack
+(`python3 -c "from cps2 import image; from cps2.gamepack import load_pack;
+image.build(load_pack('sfa3'))"`). Addresses are hardware addresses with zero
+shift — image offset equals address. All listings were re-disassembled
+for this document with:
+
+```
+m68k-linux-gnu-objdump -D -b binary -m m68k:68000 -EB \
+  --start-address=0xA --stop-address=0xB .cache/sfa3/program-code.bin
+```
+
+Primary source for the offsets and addresses this document explains:
+`games/sfa3/sources/peon2-sfa3.json` (130 entries as of the
+memory_addresses.lua/constants.lua/flip-predicate extension --
+''docs/sfa3/state-model.md'' -- earlier verification passes produced
+different counts against different subsets of sources; see that file's own
+`counts` field for the live number rather than trusting a count restated in
+prose here). The prose companion from the original verification pass is
+''docs/sfa3/peon2-sfa3-verified.md''; the CHAR_ID finding is
+''docs/sfa3/char-id.md''; the cross-game comparison referenced throughout is
+''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §3.
+
+!! 0.1 Memory map, as established by these routines
+
+```
+0xFF8000            A5 (system base)              [ROM]  lea 0xff8000,%a5 @ 0x000168
+0xFF8400  A5+0x400   Player 1 struct base          [ROM]  0x0251BE
+0xFF8800  A5+0x800   Player 2 struct base          [ROM]  0x0251C8
+0xFF9400  A5+0x1400  Projectile pool A (12 slots)  [ROM]  0x024FE6
+0xFFA000  A5+0x2000  Projectile pool B (12 slots)  [ROM]  0x02501C
+```
+
+Both projectile pools use a stride of `0x100` bytes per object (confirmed by
+the `lea %a1@(256),%a1` / `dbf %d7,...` loop at `0x025012`/`0x025016`, looping
+12 times per pool — `moveq #11,%d7`). Two pools of 12 give 24 contiguous
+projectile objects, which is exactly `number.projectiles = 24` in the peon2
+source. `[ROM]` `[MEASURED]`
+
+Player structs are `0x400` bytes apart (`object_space`), so with that stride
+a hypothetical player 3/4 would sit at `0xFF8C00`/`0xFF9000` — and player 4's
+slot would end exactly where the projectile pool begins at `0xFF9400`. Only
+P1 and P2 are exercised in the routines examined here; player 3/4 existence
+is `[OPEN]` (see [[SFA3 Throw X-Shift, Meter Field, and Open Boundary]] §8).
+
+!! 0.2 Register conventions — read this before anything else
+
+* ''`%a5`'' is the system base, `0xFF8000`, loaded once at boot
+  (`0x000168: lea 0xff8000,%a5`) and never reassigned in the routines below.
+  Every `%a5@(N)` you'll see is the absolute address `0xFF8000+N`, i.e. a
+  //global//, not a per-player field.
+* ''`%fp`'' is `%a6`. In every routine here it is the base pointer of the
+  ''object currently running its logic'' — the struct whose code is
+  executing right now.
+* ''`%a1`'' (and sometimes `%a4`) is a *second* object, usually fetched
+  through a mutual-opponent pointer at struct offset `+0x38`
+  (`moveaw %fp@(56),%a1` — 56 decimal is `0x38`).
+
+''The register-role mirror, stated once because it matters everywhere below.''
+peon2's Lua source writes its checks as `unthrowable(obj)`, asking "can `obj`
+be thrown", and fetches the opponent as `opp = obj.base + 0x38`. Naively you'd
+expect ROM `%fp` (the running object) to be Lua's `obj`, and the fetched
+pointer (`%a1`) to be Lua's `opp`. ''It is the other way around.'' The throw
+routine runs on the //thrower//, held in `%fp`. It fetches the //victim// — the
+object being asked "can you be thrown" — through `+0x38` into `%a1`. So:
+
+```
+ROM %a1  ==  Lua obj   (the potential throw victim)
+ROM %fp  ==  Lua opp   (the thrower)
+```
+
+Because `+0x38` is a //mutual// opponent pointer, this is a consistent,
+recoverable relationship, not a contradiction — but getting it backwards
+makes every offset in [[SFA3 Throw-Legality Dispatch (Disassembly)]] look
+like it belongs to the wrong character. It's flagged inline wherever a
+reader could plausibly get it wrong.
+
+!! 0.3 How to read the listings
+
+Every listing line has the shape:
+
+```
+0x02e37c:  326e 0038      moveaw %fp@(56),%a1        ; opponent pointer, +0x38
+```
+
+address : raw bytes (as fetched from ROM) : the mnemonic objdump decoded them
+to : a comment giving the struct offset in hex and what it means. The bytes
+column is what makes this a falsifiable claim — you can look up those bytes
+at that address yourself and get the same mnemonic.
+
+''objdump prints displacements in decimal.'' `%fp@(605)` is offset `+0x25D`;
+`%a1@(56)` is `+0x38`. Every decimal displacement below is converted to hex
+in the accompanying comment or prose, because the hex form is what lines up
+with the peon2 source's own field names.
+
+See also: [[SFA3 Throw-Legality Dispatch (Disassembly)]],
+[[SFA3 Invulnerability Predicate (Disassembly)]],
+[[SFA3 Hitbox and Box-Table Disassembly]], and
+[[SFA3 Throw X-Shift, Meter Field, and Open Boundary]] for the routines
+this orientation section underpins.

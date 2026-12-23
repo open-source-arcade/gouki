@@ -1,0 +1,16 @@
+{
+ "game": "vsav2",
+ "character": "pyron",
+ "char_id": "0x11",
+ "block": "0x06D9D4-0x06DA56",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "engine object allocator, pool 0x3800; character-independent"
+  }
+ ]
+}

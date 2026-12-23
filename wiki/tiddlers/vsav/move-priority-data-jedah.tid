@@ -1,0 +1,87 @@
+title: $:/gouki/move-priority/data/jedah
+type: application/json
+gouki-game: VSAV
+slug: jedah
+char-id: 0x0F
+char-name: Jedah
+page: Move Priority — Jedah
+inputs: 4123+KK 22+PP 6324+K 623+P 214+P 236+P Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Prova di servo — needs a meter stock",
+   "handler": "0x050CE8",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "22+PP",
+   "keys": "22+PP",
+   "move": "Finale Rosso — needs a meter stock",
+   "handler": "0x050CC6",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "6324+K",
+   "keys": "6324+K",
+   "move": "San Bassale",
+   "handler": "0x050D46",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "6324+K",
+   "keys": "6324+K",
+   "move": "Ira Spinta (ES: two buttons + a stock)",
+   "handler": "0x050D0A",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Guard Cancel (ES: two buttons + a stock)",
+   "handler": "0x050CA0",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "214+P",
+   "keys": "214+P",
+   "move": "Nero Fatica (ES: two buttons + a stock)",
+   "handler": "0x050D2A",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Dio Sega (ES: two buttons + a stock)",
+   "handler": "0x050C4A",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x050D80",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+{
+ "game": "vsav2",
+ "character": "pyron",
+ "char_id": "0x11",
+ "block": "0x0574CE-0x05949A",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "003AC4",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x137: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004F96",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x72A: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "004FE4",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0xEA: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "005004",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x725: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "00501E",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x72F: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "005038",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x3EB: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "00BD16",
+   "vsavj": "00D6CA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "01357E",
+   "vsavj": "014E8A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0156D6",
+   "vsavj": "016F8E",
+   "method": "allocator-pool-0",
+   "note": "engine object allocator, pool 0x1400 (_engine-vsavj.json allocators); character-independent; no masked-signature twin"
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "engine object allocator, pool 0x3800; character-independent"
+  },
+  {
+   "vsav2": "01572E",
+   "vsavj": "016FE6",
+   "method": "allocator-pool-4",
+   "note": "engine object allocator, pool 0x5400; character-independent"
+  },
+  {
+   "vsav2": "025EBA",
+   "vsavj": "026D36",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "025EE8",
+   "vsavj": "026D64",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02622A",
+   "vsavj": "027008",
+   "method": "signature-24-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "0265CC",
+   "vsavj": "0273E2",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0266A4",
+   "vsavj": "0274BA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "026760",
+   "vsavj": "027576",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0270DA",
+   "vsavj": "027E86",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02710C",
+   "vsavj": "027EB8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "027114",
+   "vsavj": "027EC0",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02711C",
+   "vsavj": "027EC8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0271C4",
+   "vsavj": "027F70",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "027282",
+   "vsavj": "02802E",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "028122",
+   "vsavj": "028E42",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028332",
+   "vsavj": "02904A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02834A",
+   "vsavj": "029062",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02839A",
+   "vsavj": "0290B2",
+   "method": "entry-point",
+   "note": "same routine (a 40-instruction can-act check); the 48 bytes before each entry are byte-identical, the body identical from +0x24; my earlier '+0x167 vs +0x175' reading misaligned by four instructions [shared engine routine; same donor->target mapping as Huitzil, caller-independent]"
+  },
+  {
+   "vsav2": "0283BE",
+   "vsavj": "0290C4",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 29"
+  },
+  {
+   "vsav2": "028534",
+   "vsavj": "02923A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028546",
+   "vsavj": "02924C",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 29"
+  },
+  {
+   "vsav2": "028684",
+   "vsavj": "02938A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0286C0",
+   "vsavj": "0293BE",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028708",
+   "vsavj": "029406",
+   "method": "signature-16-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "028778",
+   "vsavj": "02947E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0287D2",
+   "vsavj": "0294D8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0289BE",
+   "vsavj": "029690",
+   "method": "manual-62/64",
+   "note": "vsav2 PREPENDS `clr.b (-$4B3D,a5)` (a new global) before code that is vsavj's 029690 byte-for-byte (62/64 with branches masked); throw start, victim state 0x202 [shared engine routine; reused mapping]"
+  },
+  {
+   "vsav2": "028A6A",
+   "vsavj": "02973C",
+   "method": "manual-62/64",
+   "note": "same added clr.b; the rest is vsavj's 02973C (62/64) [shared engine routine; reused mapping]"
+  },
+  {
+   "vsav2": "028B7E",
+   "vsavj": "02984C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D34",
+   "vsavj": "029A02",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D48",
+   "vsavj": "029A16",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028EE6",
+   "vsavj": "029BB4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028FA0",
+   "vsavj": "029C6E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "029104",
+   "vsavj": "029DCA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0006 0012 0f00"
+  },
+  {
+   "vsav2": "02911C",
+   "vsavj": "029DE2",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0005 0011 f000"
+  },
+  {
+   "vsav2": "029124",
+   "vsavj": "029DEA",
+   "method": "recogniser-table-16",
+   "note": "pattern 0002 0004 0016 0f00"
+  },
+  {
+   "vsav2": "02912C",
+   "vsavj": "029DF2",
+   "method": "recogniser-table-8",
+   "note": "pattern 0002 0004 0016 f000"
+  },
+  {
+   "vsav2": "029134",
+   "vsavj": "029DFA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0002 0016 0f00"
+  },
+  {
+   "vsav2": "02915C",
+   "vsavj": "029EBA",
+   "method": "recogniser-table-10",
+   "note": "pattern 0001 0005 0004 0006"
+  },
+  {
+   "vsav2": "029164",
+   "vsavj": "029EBA",
+   "method": "recogniser-table-10",
+   "note": "pattern 0001 0005 0004 0006"
+  },
+  {
+   "vsav2": "02916C",
+   "vsavj": "029E42",
+   "method": "recogniser-table-10",
+   "note": "pattern 0002 0006 0004 0005"
+  },
+  {
+   "vsav2": "029184",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 0f00 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "02918C",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 f000 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "029950",
+   "vsavj": "02A606",
+   "method": "signature-8-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "05C7BE",
+   "vsavj": null,
+   "method": "copy-routine",
+   "note": "init-child-from-parent: a run of moves (a6)->(a4) ending in rts, sitting in a NEIGHBOUR's block; five near-copies in vsavj (0545DE ...); part of the closure -- copy it with the block, no thunk [shared leaf; Pyron calls it too]"
+  },
+  {
+   "vsav2": "06D9D4",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  }
+ ]
+}

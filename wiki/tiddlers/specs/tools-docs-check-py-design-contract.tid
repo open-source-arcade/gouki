@@ -1,0 +1,107 @@
+title: tools/docs_check.py — Design Contract
+tags: CPS2 spec process tooling
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md'' §4 (original).
+
+This tiddler carries §4 of the source spec — the design contract for
+`tools/docs_check.py` — split out from the rest of the per-game
+documentation convention (§0–§3, §5–§7, carried in ''Process and
+Documentation Strategy — Per-Game Documentation Convention'') because it is
+a self-contained mechanism specification, and because `tools/docs_check.py`
+itself already cites this spec section by name in its own docstring
+("per ''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+§4"). The evidence and incidents motivating this tool (four failure
+instances, §0 of the companion tiddler) are not repeated here — see that
+tiddler for the "why."
+
+''Status:'' spec. Not implementation at the time this document was written
+— per the task, this is a contract, not a build. `tools/docs_check.py` has
+since been built in this repo, per its own docstring citing this section as
+its origin.
+
+!! 4. _tools/docs_check.py_ (proposed) — the missing counterpart to `control.py`
+
+The single strongest recommendation from the dispatch that commissioned
+this document: `tools/control.py` recomputes VSAV's published numbers from
+the ROM and fails if they drift. Nothing recomputes a //prose// claim from
+the committed data. This section specifies that tool. It is not built here
+— per the task, this is a contract, not an implementation.
+
+!!! 4.1 The mechanism
+
+A doc declares a claim checkable with an inline directive, in one of two
+forms:
+
+A single-line directive immediately after the sentence it backs:
+
+```
+SFA3's CHAR_ID table holds 26 distinct non-zero values over 32 slots.
+<!-- docs-check: cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26 -->
+```
+
+Or a fenced block of several related directives, for a section making
+more than one checkable claim at once (e.g. a roster-reconciliation
+section):
+
+````
+```docs-check
+cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26
+cps2.claims.char_id_table_length(game="sfa3") == 32
+cps2.claims.palmod_unit_count(game="sfa3") - 2 == 28   # minus Bonus/Stages
+```
+````
+
+Each line has the shape `<dotted.callable>(<kwargs>) <op> <literal>`. The
+callable is looked up in a whitelist registry (_cps2/claims.py_, proposed —
+not built), never `eval`'d as arbitrary Python; kwargs are parsed with
+`ast.literal_eval`, not interpolated. This is deliberately the same shape
+`tools/control.py` already uses informally for the four `[control]` fields
+in `games/vsav/game.toml` — `docs_check.py` generalizes that pattern from
+one hardcoded block of four checks to an open-ended, doc-embedded set, and
+`control.py`'s four checks become the first four entries in the registry
+rather than a separate mechanism.
+
+!!! 4.2 The contract
+
+* Scan ''docs/**/*.md'' for `docs-check:` lines and `docs-check` fenced
+  blocks (fenced blocks are already excluded from `tools/doc_links.py`'s
+  path-existence scan, so this is a genuinely new signal, not a
+  reinterpretation of an existing one).
+* For each directive: resolve the callable against the registry, call it
+  with the parsed kwargs, compare to the literal via the stated operator.
+* An unregistered callable name is a ''hard error'', not a skip — per the
+  absent-not-zero rule, a directive nobody implemented yet must be loud,
+  not silently ignored.
+* Exit 0 if every directive passes. Exit 1 otherwise, printing
+  `<file>:<line>: expected <expr>, got <actual>` for each mismatch — the
+  same message shape `tools/doc_links.py` already uses for stale paths, so
+  it composes into `tools/check_all.py` identically.
+* Per `CLAUDE.md` rule 4 ("every check must be made to fail once"),
+  `docs_check.py` ships its own selftest: a fixture doc with one
+  deliberately wrong directive, asserting the tool reports exactly that
+  mismatch and nothing else.
+
+!!! 4.3 What it would have caught — named against the incidents that produced them
+
+|!incident |!directive that would have caught it |!where it would live |h
+|CHAR_ID cardinality 28→26 |`cps2.claims.char_id_distinct_nonzero(game="sfa3") == 26` |''docs/sfa3/char-id.md'', ''docs/sfa3/source-reconciliation.md'' |
+|`char-id.md`'s reproduce script still reading 34 words (found writing this document, §0) |`cps2.claims.char_id_table_length(game="sfa3") == 32` next to the reproduce block |''docs/sfa3/char-id.md'' |
+|roster "three sources converge on 28" (actually a miscounted ROM figure conflated with two real sources) |two //separate// directives — ROM distinct-count and PalMod unit-count — rather than one sentence claiming convergence; the doc is forced to show each source's number individually, which is what prevents conflating two agreeing sources with three |''docs/sfa3/source-reconciliation.md'' §1 |
+|palette lattice, SFA3-only generalised to CPS2-general |`cps2.claims.palmod_residues_mod(game="sfa3", stride=0x20) == {0x12}` ''and'' the same directive with `game="vsav"` expecting `{0x02,0x0A,0x12,0x1A}` — run together, this is exactly the second-game check that caught the error in practice |''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §8, ''docs/palette-anchored-discovery.md'' |
+|`+0x10` box-table delta generalised from one row |one directive per table slot (vuln1/2/3, push, attack — five lines, not one), forcing the doc to enumerate instead of generalise |''docs/sfa3/peon2-sfa3-verified.md'' §4 |
+|`friends` claimed A3-only |`cps2.claims.peon2_field_present(field="friends", game="vsav") == True` |''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §3 |
+|`peon2_import --check`'s 3 live regressions |already docs_check-shaped, scoped to one JSON — wiring it into the same registry (or at minimum into `tools/check_all.py`, verified rather than assumed) closes exactly the "check nobody heeds" gap named in §0 |`games/sfa3/sources/peon2-sfa3.json` |
+|phobos's "all eleven branch targets outside the ROM," actually 9 of 11 (''docs/backlog.md'' §3) |`cps2.claims.branch_targets_outside_rom_count(game="vsav") == 9`, checked the moment gouki's own docs repeat an imported figure rather than re-deriving it |any doc citing phobos's control numbers |
+|the annotated-dasm-interchange spec's now-stale "no `tools/peon2_import.py` in this checkout" (found researching this document — the tool exists today) |`cps2.claims.tool_exists(path="tools/peon2_import.py") == True`, which flips from failing to passing the moment the cited tool actually lands, catching drift over time, not just error at authoring time |''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md'' §10 |
+
+Eight incidents, one mechanism. Two of the eight (the roster-convergence
+conflation and the box-table universal quantifier) are not caught by a
+single directive at all — they are caught by the //discipline of writing
+separate, individually-checkable directives// forcing the prose to stop
+aggregating before it asserts. That is the tool's second-order value: it
+does not just catch wrong numbers, it makes generalising-without-showing-
+the-work structurally awkward to write, which is most of what §3 (in the
+companion tiddler) asks for.

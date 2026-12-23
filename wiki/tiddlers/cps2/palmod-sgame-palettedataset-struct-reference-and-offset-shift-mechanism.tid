@@ -1,0 +1,122 @@
+title: PalMod sGame_PaletteDataset — Struct Reference and the Offset-Shift Mechanism
+tags: CPS2 SFA3 reference palmod attribution-external
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palmod-cps2-data-model.md'' (original), sections "1. sGame_PaletteDataset — every field", "2. sCRC32ValueSet and the offset-shift mechanism", and "7. sDirectoryLoadingData / sCoreGameData field order".
+
+Research notes read out of `~/dev/PalMod` (read-only). This describes PalMod's own data model — third-party structure and labels, reference material for a gouki reader, not a gouki ROM finding in its own right except where noted.
+
+!! `sGame_PaletteDataset` — every field
+
+Defined at `PalMod:palmod/Game/GameDef.h:425`.
+
+```cpp
+struct sGame_PaletteDataset
+{
+    const LPCWSTR szPaletteName            = L"uninit";
+    const uint32_t nPaletteOffset          = 0;
+    const uint32_t nPaletteOffsetEnd       = 0;
+    const uint16_t indexImgToUse           = INVALID_UNIT_VALUE_16; // 0xffff
+    const uint8_t  indexOffsetToUse        = 0x0;
+    const stPairedPaletteInfo* pPalettePairingInfo  = nullptr;
+    const stPaletteProcessingInformation* pExtraProcessing = nullptr;
+};
+```
+
+|!# |!field |!meaning |!when omitted |h
+|0 |`szPaletteName` |UI label. ''Not unique'' — SFA3 has 2,896 entries but only 793 distinct names ("X-Ism Punch" recurs per character). |n/a, always present |
+|1 |`nPaletteOffset` |Byte offset of the ''first colour'', relative to the start of the primary ROM ''file'' loaded standalone. Not a ROM-space address, not a palette-RAM address. |0 |
+|2 |`nPaletteOffsetEnd` |Byte offset ''one past'' the last colour. Half-open. |0 |
+|3 |`indexImgToUse` |Sprite id — an index into the `CHARACTERS_CPS2` enum. This is the ''collection'' / major character index. |''`0xffff` (`INVALID_UNIT_VALUE_16`)'' — meaning "no sprite preview for this palette". This is a real, load-bearing sentinel, not a zero. 134 SFA3 entries use it (typically projectile/effect palettes with no dedicated sprite). |
+|4 |`indexOffsetToUse` |Sub-sprite ''within'' that collection — e.g. `indexCPS2Sprites_Ryu, 0x00` = Ryu's body, `0x01` = his hadouken. |`0x0` |
+|5 |`pPalettePairingInfo` |Pointer to a shared `stPairedPaletteInfo` const (e.g. `&pairNext`, `&pairFullyLinkedNode`). Purely a ''preview compositing'' directive: "when showing this palette, also composite the palette N nodes away using its own sprite". 165 SFA3 entries. |`nullptr` |
+|6 |`pExtraProcessing` |`stPaletteProcessingInformation*` — blend/processing recipe. Unused by SFA3 (0 entries). |`nullptr` |
+
+Key semantics:
+
+* ''Size is derived, never stored.'' `cbPaletteSizeOnDisc = end - start`; `m_nCurrentPaletteSizeInColors = cbPaletteSizeOnDisc / m_nSizeOfColorsInBytes` (`GameClassByDir.cpp:348`). For CPS2, `m_nSizeOfColorsInBytes == 2`. SFA3's observed byte lengths are every multiple of 32 from 32 to 512, i.e. 16..256 colours — but the overwhelmingly common case is 0x20 bytes = 16 colours = one CPS2 palette line. Multi-line entries are simply N consecutive lines under one label.
+* ''Fields 1 and 2 are C++ integer expressions'', not literals. 672/2896 SFA3 entries are of the form `BASE + K` or `BASE + (STRIDE * n)`.
+* `indexImgToUse`/`indexOffsetToUse` are ''presentation only''. They point into `img2020.dat` (absent from the repo and this disk). They carry no ROM addressing meaning. They are still worth importing: `indexImgToUse` is a reliable machine-readable "which character does this palette belong to" tag that is independent of the UI tree.
+
+!! `sCRC32ValueSet` and the offset-shift mechanism
+
+Defined at `PalMod:palmod/Game/GameClass.h:138`.
+
+```cpp
+struct sCRC32ValueSet
+{
+    std::wstring strFriendlyName = L"Unknown Game";
+    std::wstring strROMFileName  = L"uninit";
+    uint32_t crcValueExpected    = 0;
+    int32_t  nROMSpecificOffset  = 0;                 // SIGNED
+    std::vector<ROMRevisionLookupData> vValidationCheckBytes = {};
+};
+```
+
+The mechanism is a single ''whole-table rebase'':
+
+```cpp
+// GameClassByDir.cpp:346-358
+m_nCurrentPaletteROMLocation = paletteData->nPaletteOffset;
+if (m_pCRC32SpecificData)
+    m_nCurrentPaletteROMLocation += m_pCRC32SpecificData->nROMSpecificOffset;
+m_nCurrentPaletteROMLocation += m_rgCurrentGameUnits.at(nUnitId).nROMShift;
+```
+
+So the effective address is:
+
+```
+effective = nPaletteOffset  +  nROMSpecificOffset(matched CRC)  +  nROMShift(unit)
+```
+
+Notes:
+
+* ''The table is authored against exactly one "reference" ROM'' — the one whose row has `nROMSpecificOffset == 0`. For SFA3 that is `sz3.09c` / `0xb29e5199`. Every other row expresses "the same data, but displaced by N bytes".
+* ''Negative shifts'' (`-0x28` for SFA3's `sz3.09` and `sz3.09a`) compensate for an ''earlier'' ROM revision in which the whole palette block sits 0x28 bytes closer to the start of the file — typically because code above it grew between revisions. There is nothing special about negativity; it is plain signed addition. `int32_t` is deliberate.
+* Shifts are frequently written as a ''subtraction of two known addresses'', which documents the derivation. This is the idiomatic form and it appears in the CRC table, the `nLowestKnownPaletteLocation` field, and the per-unit `nROMShift`:
+** `{ L"SFA3 (Steam)", …, 0x6f24855 - 0x2d392 }` (Game_SFA3_A.h:117)
+** `{ L"SFZ3 Mix …", …, 0x30bf2c - 0x2c0d2 }` (Game_SFA3_A.h:124)
+** `{ L"SSF2:TB … 03 Portraits", L"ssfe.03tc", 0x496A8409, 0x2eeec - 0x2e370 }`
+** `0x6f23595 - (0x6f24855 - 0x2d392)` as a whole ''lowest-location'' value.
+A reader must evaluate these, not string-match them.
+* `vValidationCheckBytes` is a secondary disambiguator for ROMs that share a CRC (`FindROMVersionFromByteSniff`). Rare; SFA3 does not use it.
+* A ''second, independent shift'' lives in `sDescTreeNode::nROMShift` (see [[PalMod sDescTreeNode — The UI Tree and What It Means]]) and is applied ''per unit''. SFA3 uses 0 everywhere, but SSF2 and SFZ3U use it heavily (e.g. `0x925f5d7 - 0x13d0c` on every SSF2 character node, for the Steam monolithic bundle). A general reader needs both.
+* The single-ROM assumption is not universal: `GetSIMMUnitFromROMLocation` / `GetSIMMLocationFromROMLocation` walk a ''list'' of files, subtracting each file's `uVerifyVar` size, so for multi-file games `nPaletteOffset` is an offset into a virtual concatenation of the rule list, and interleaved modes divide by 2 or 4.
+
+!! `sDirectoryLoadingData` / `sCoreGameData` field order
+
+Needed because these are all positional aggregate initialisers.
+
+`sDirectoryLoadingData` (`GameClassByDir.h:10`): `{ std::vector<sFileRule> rgRuleList; FileReadType eReadType = Sequential; }` where `sFileRule` (`GameClass.h:15`) is `{ szFileName, uVerifyVar /*expected size in bytes*/, uUnitId, fHasAltName, szAltFileName, uAltVerifyVar }`.
+
+`sCoreGameData` (`GameClassByDir.h:22`) — 16 fields, in order:
+
+|!# |!field |!SFA3 value |h
+|0 |`strGameFriendlyName` |`L"SFA3 (CPS2)"` |
+|1 |`nGameID` |`SFA3_A` |
+|2 |`eImgDatSectionID` |`IMGDAT_SECTION_CPS2` |
+|3 |`rgGameImageSet` |`SFA3_A_IMGIDS_USED` (31 sprite ids) |
+|4 |`createPalOptions` |`{ NO_SPECIAL_OPTIONS, WRITE_16 }` — `{nStartingPosition, eWriteOutputOptions, nTransparencyColorPosition}` |
+|5 |`displayStyle` |`DISPLAY_SPRITES_LEFTTORIGHT` |
+|6 |`rgszButtonLabelSet` |`DEF_BUTTONLABEL_ISMS` |
+|7 |`eAlphaMode` |`GameDoesNotUseAlpha` |
+|8 |`eColMode` |`COLMODE_RGB444_BE` (2 bytes/colour) |
+|9 |`sLoadingData` |`m_sFileLoadingData` → `{ L"sz3.09c", 0x80000 }`, Sequential |
+|10 |`rgCRC32Data` |`m_rgCRC32Data` (4 rows) |
+|11 |`psUnitData` |`SFA3_A_UNITS` |
+|12 |`nUnitCount` |`ARRAYSIZE(SFA3_A_UNITS)` = 30 |
+|13 |`strExtraName` |`L"SFA3e.txt"` — user-authored extra palettes, loaded at runtime, not in the repo |
+|14 |`nKnownPaletteCount` |`2896` |
+|15 |`nLowestKnownPaletteLocation` |`0x2C000` |
+
+SFA3's four CRC rows:
+
+|!friendly |!file |!crc32 |!shift |h
+|SFA3 980904 (CPS2) |`sz3.09c` |`0xb29e5199` |`0` (reference) |
+|SFA3 (CPS2) |`sz3.09` |`0xc5589553` |`-0x28` |
+|SFZ3 980726 (CPS2 Japan) |`sz3.09a` |`0x02180892` ''(typo — should be `0x2180892c`, see [[PalMod CPS2 Data Model — Corrections to the Established Facts]])'' |`-0x28` |
+|SFA3 980616 prototype (stages/portraits unsupported) |`sz3-usam_09.8d` |`0x822fc451` |`+0x2ff9a` |
+
+Plus a separate `CGame_SFA3_S` (Steam) class over `bundleStreetFighterAlpha3.mbundle` with `COLMODE_RGB444_LE` and shift `0x6f24855 - 0x2d392`, and a `sz3mx.03` SFZ3-Mix hack row with `0x30bf2c - 0x2c0d2`. Both reuse the ''same'' `SFA3_A_UNITS` tree — good evidence that the palette table really is a pure offset table plus a rebase.

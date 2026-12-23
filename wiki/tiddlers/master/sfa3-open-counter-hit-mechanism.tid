@@ -1,0 +1,11 @@
+title: SFA3 Open: The Counter-Hit Mechanism
+tags: SFA3 open MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §6.3 (original).
+
+Neither game's engine appears to natively expose a single "was this a counter hit" bit; both training tools synthesize it from cross-frame state comparison. SFA3's `+0xC7` has a genuine native signed-flag role but its native writer was not located (see ''SFA3 State Cluster (+0x04..+0x07)'').
+
+Smaller, individually-named opens not otherwise given their own tiddler: six unidentified tick-body calls; the AABB overlap primitive's SFA3 address; frame-record offsets `0x0A`–`0x13`; nine untraced sprite-list header slots; the shared offset table's exact indexing formula; whether `+0x26A`/`+0x26B` are one field or two; player slots 3/4; the broader claim that animation/attack/collision "work the same" between the games beyond the object/collision layer specifically tested — full list in ''SFA3 What Has Not Been Looked At''.

@@ -1,0 +1,20 @@
+title: Vampire Hunter 2
+tags: VSAVwiki Games game sibling dual-rom VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>CPS2 · Japan only · 970929 · split across two ROMs</em></p>
+<p class="lead">A Vampire Hunter update built on the VSAV2 engine. PalMod loads it as <b>two ROMs</b> selected by filename — characters vs. stages — via a loading key.</p>
+    <h2>Dual-ROM loading</h2>
+    <pre><code><span class="kw">enum class</span> VHunt2LoadingKey { ROM09, ROM10 };</code></pre>
+    <div class="tbl"><table>
+      <thead><tr><th>ROM</th><th>Role</th><th class="m">Palettes</th><th class="m">Lowest</th><th>Extra file</th></tr></thead>
+      <tbody>
+      <tr><td class="m">vh2j.09</td><td>Characters (VHUNT2_A_UNITS)</td><td class="m">808</td><td class="m">0x16c9a</td><td class="m">VHUNT2e.txt</td></tr>
+      <tr><td class="m">vh2j.10</td><td>Stages (reuses VSAV2 stages)</td><td class="m">1170</td><td class="m">0x2002c</td><td class="m">VHUNT2-10e.txt</td></tr>
+      </tbody>
+    </table></div>
+    <p>Both arcade rows carry the <b>same</b> crc32 <code>0x11730952</code> — disambiguated purely by the loading key (filename map lower-cased, default ROM09). Steam merges both: <code>vhunt2.21D3D8A7</code>, crc <code>0x9d9653f9</code>, 808+1170 = <b>1978</b> palettes. See [[ROM Offset Rebasing]].</p>

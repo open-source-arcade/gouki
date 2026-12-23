@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "source": "Authoritative Huitzil (Phobos) and Pyron move lists provided by the user (Portuguese arcade movelist), 2026-09-26. This is the naming source of truth for the two restored-boss ports; do not fabricate move names, name from this.",
+    "notation": "Numpad directions. S = Soco (punch), C = Chute (kick). L/M/F suffix = Leve/Medio/Forte = Light/Medium/Heavy. So SL/SM/SF = LP/MP/HP, CL/CM/CF = LK/MK/HK. SS = two punches (PP), CC = two kicks (KK). '[8]' = hold up. {ES} = has an ES version; EX moves are the two-button supers.",
+    "re_note": "handler addresses are donor (vsav2) addresses from tools/attempt-table.py; in the vsavjx port Huitzil runs at slot 0x18, Pyron at slot 0x15, both from the mirror (0xA00000 + addr). Cross-referenced 2026-09-26: every ported attempt-block entry maps to a named special/EX here.",
+    "validation": "Cross-validated against the ROM attempt block (tools/attempt-table.py) 2026-09-26: 10/10 Huitzil and 10/10 Pyron recogniser entries map to a named special/EX here, no phantoms or missing. The only list-only entry, Pyron 'Aerial Sol Smasher', shares Sol Smasher's 236+P entry (air branch in the handler), as do Huitzil's 'can be done in air' moves -- air variants are not separate recogniser entries."
+  },
+  "characters": {
+    "huitzil": {
+      "title": "Phobos (Huitzil) - Killer Machine",
+      "donor": "vsav2",
+      "donor_char_id": "0x10",
+      "target_slot": "0x18",
+      "normal_throws": [
+        {
+          "name": "Magnet Slam",
+          "input": "close, 4/6 + MP/HP"
+        },
+        {
+          "name": "Sky Capture",
+          "input": "air, close, 4/6 + MP/HP"
+        }
+      ],
+      "unique_attacks": [
+        {
+          "name": "Air Dash",
+          "input": "air, 66 or 44"
+        },
+        {
+          "name": "Hover",
+          "input": "air, [8] (hold up)"
+        },
+        {
+          "name": "Upper Disk X",
+          "input": "6 + MP"
+        },
+        {
+          "name": "Slam Disk EX",
+          "input": "6 + HP"
+        },
+        {
+          "name": "Kill Wedge S",
+          "input": "6 + MK"
+        },
+        {
+          "name": "Swing Disk G",
+          "input": "6 + HK"
+        }
+      ],
+      "pursuit": [
+        {
+          "name": "Variant Blade",
+          "input": "opponent down, 8 + P/K",
+          "type": "ES"
+        }
+      ],
+      "specials": [
+        {
+          "name": "Plasma Beam",
+          "input": "236 + P/K",
+          "type": "ES"
+        },
+        {
+          "name": "Plasma Trap",
+          "input": "air, 214 + K",
+          "type": "ES"
+        },
+        {
+          "name": "Might Launcher",
+          "input": "214 + P (can be done in air)",
+          "type": "ES"
+        },
+        {
+          "name": "Genocide Vulcan",
+          "input": "421 + P",
+          "type": "ES"
+        },
+        {
+          "name": "Circuit Scrapper",
+          "input": "close, 63214 + MP/HP",
+          "type": "ES",
+          "note": "5-element motion; earlier mislabeled by the model as a command throw -- it is NOT a throw"
+        },
+        {
+          "name": "Reflect Wall",
+          "input": "on guard, 623 + P (can be done in air)",
+          "type": "guard_cancel"
+        }
+      ],
+      "ex": [
+        {
+          "name": "Erasing Sphere",
+          "input": "421 + KK"
+        },
+        {
+          "name": "Final Guardian Beta",
+          "input": "623 + KK",
+          "note": "the real Final Guardian Beta -- 623+KK, NOT 63214"
+        },
+        {
+          "name": "Ray of Doom",
+          "input": "263 + PP"
+        }
+      ],
+      "guard_cancel": "Reflect Wall"
+    },
+    "pyron": {
+      "title": "Pyron - Ruler of the Universe",
+      "donor": "vsav2",
+      "donor_char_id": "0x11",
+      "target_slot": "0x15",
+      "normal_throws": [
+        {
+          "name": "Corona Whip",
+          "input": "close, 4/6 + MP/HP"
+        },
+        {
+          "name": "Galactic Through",
+          "input": "air, close, 4/6 + MP/HP"
+        }
+      ],
+      "unique_attacks": [
+        {
+          "name": "Flame Head",
+          "input": "6 + LP"
+        },
+        {
+          "name": "Blast Blaze",
+          "input": "6 + MP"
+        },
+        {
+          "name": "Meteor Destroy",
+          "input": "6 + HP"
+        },
+        {
+          "name": "Meteor Attack",
+          "input": "air, 2 + LP"
+        },
+        {
+          "name": "Meteor Bastard",
+          "input": "air, 2 + MP"
+        },
+        {
+          "name": "Meteor Magnify",
+          "input": "air, 2 + HP"
+        }
+      ],
+      "pursuit": [
+        {
+          "name": "Stardust Shoot",
+          "input": "opponent down, 8 + P/K",
+          "type": "ES"
+        }
+      ],
+      "specials": [
+        {
+          "name": "Sol Smasher",
+          "input": "236 + P",
+          "type": "ES",
+          "re_handler": "0x057A5A"
+        },
+        {
+          "name": "Aerial Sol Smasher",
+          "input": "air, 236 + P",
+          "type": "ES"
+        },
+        {
+          "name": "Zodiac Fire",
+          "input": "623 + P",
+          "type": "ES",
+          "re_handler": "0x057AAA"
+        },
+        {
+          "name": "Galaxy Trip",
+          "input": "421 + P/K (can be done in air)",
+          "re_handler": "0x057B16"
+        },
+        {
+          "name": "Planet Burning",
+          "input": "close, 63214 + MP/HP",
+          "type": "ES",
+          "re_handler": "0x057B9E",
+          "note": "5-element motion, the Pyron analogue of Huitzil's Circuit Scrapper"
+        },
+        {
+          "name": "Orbiter Blaze",
+          "input": "air, 214 + K",
+          "type": "ES",
+          "re_handler": "0x057AE2"
+        }
+      ],
+      "ex": [
+        {
+          "name": "Cosmo Disruption",
+          "input": "41236 + PP/KK",
+          "re_handler": "0x057BE0",
+          "note": "hold the buttons to charge and alter the projectiles' trajectory; a 5-element half-circle-forward motion"
+        },
+        {
+          "name": "Biled Hell",
+          "input": "623 + KK (can be done in air)",
+          "re_handler": "0x057C34"
+        },
+        {
+          "name": "Shining Gemini",
+          "input": "263 + PP",
+          "re_handler": "0x057CC8"
+        }
+      ],
+      "guard_cancel": "Zodiac Fire"
+    },
+    "donovan": {
+      "title": "Donovan Baine - Fatal Hunter",
+      "donor": "vsav2",
+      "donor_char_id": "0x13",
+      "target_slot": "0x13",
+      "normal_throws": [
+        {
+          "name": "Shareer Marna",
+          "input": "close, 4/6 + MP/HP"
+        }
+      ],
+      "unique_attacks": [
+        {
+          "name": "Dabana Pair",
+          "input": "6 + HK"
+        },
+        {
+          "name": "Pehla Utarna",
+          "input": "air, 2 + LK",
+          "note": "requires the sword equipped (*)"
+        },
+        {
+          "name": "Dusara Utarna",
+          "input": "air, 2 + MK",
+          "note": "requires the sword equipped (*)"
+        },
+        {
+          "name": "Tisara Utarna",
+          "input": "air, 2 + HK",
+          "note": "requires the sword equipped (*)"
+        }
+      ],
+      "pursuit": [
+        {
+          "name": "Haddidard",
+          "input": "opponent down, 8 + P/K",
+          "type": "ES"
+        }
+      ],
+      "specials": [
+        {
+          "name": "Killshread Plant",
+          "input": "214 + K",
+          "type": "ES",
+          "note": "requires the sword equipped (*); plants the sword (locks out the *-moves). Attempt block 214+KK -> handler 059C58/059C24."
+        },
+        {
+          "name": "Killshread Summon",
+          "input": "214 + K (can be done in air)",
+          "note": "re-equips the sword after a Plant. Attempt block 214+KK."
+        },
+        {
+          "name": "Killshread Lightning Strike",
+          "input": "214 + P",
+          "type": "ES",
+          "note": "Attempt block 214+PP -> handler 059CE8."
+        },
+        {
+          "name": "Ifrit Sword",
+          "input": "623 + P",
+          "type": "ES",
+          "note": "requires the sword equipped (*); also the guard cancel. Attempt block 623+PP -> handler 059ABA."
+        },
+        {
+          "name": "Lightning Sword",
+          "input": "421 + P",
+          "type": "ES",
+          "note": "requires the sword equipped (*). Attempt block 421+PP -> handler 059B2E, via recogniser-NEW stub 0x029184."
+        },
+        {
+          "name": "Blizzard Sword",
+          "input": "41236 + P",
+          "type": "ES",
+          "note": "requires the sword equipped (*). Attempt block 41236+PP -> handler 059AFA."
+        },
+        {
+          "name": "Sword Grapple",
+          "input": "close, 63214 + MP/HP",
+          "note": "requires the sword equipped (*); a command throw. Attempt block 63214+PP -> handler 059BE6."
+        }
+      ],
+      "ex": [
+        {
+          "name": "Press of Death",
+          "input": "41236 + KK",
+          "note": "Attempt block 41236+KK -> handler 059B5A."
+        },
+        {
+          "name": "Change Immortal",
+          "input": "MP MK 4 LK MK",
+          "note": "sequence super; recognised by the engine special recogniser 0x02A0C8 (stub 0x0291D4) -> handler 059BB0."
+        },
+        {
+          "name": "Slayshread",
+          "input": "421 + KK",
+          "note": "re-equips the sword. Attempt block 421+KK -> handler 059D24, via recogniser-NEW stub 0x02918C."
+        }
+      ],
+      "guard_cancel": "Ifrit Sword",
+      "sword_mechanic": "Donovan fights with the sword Dhylec. Killshread Plant (214K) plants the sword, which LOCKS OUT the sword-required moves (marked *). Re-equip the sword via Killshread Summon (214K after a plant) or Slayshread (421KK).",
+      "attempt_block_note": "attempt block of CHAR_ID 0x13 at donor addr 0x059A22 (tools/attempt-table.py). Every SPECIAL-motion recogniser entry maps to a named move above; handler 0x059CC2 (stub 0x029950) is an unmapped/internal attempt entry, left UNNAMED (do not fabricate). The command-normal/directional attacks (Dabana Pair 6HK, the air Utarna 2K series, Haddidard 8P/K pursuit) and the throw are handled outside the motion attempt table."
+    }
+  }
+}

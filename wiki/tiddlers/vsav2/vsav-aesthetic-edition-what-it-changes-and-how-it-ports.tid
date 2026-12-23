@@ -1,0 +1,202 @@
+title: VSAV Aesthetic Edition — What It Changes and How It Ports
+tags: VSAV finding MEASURED ROM OPEN attribution-external hack
+type: text/vnd.tiddlywiki
+created: 20261005000000000
+modified: 20261005120000000
+
+''What this settles.'' The user's ROM hack "Vampire Savior Aesthetic Edition" (AE), by VMP_KyleW and VMP_MBD, is in
+~/ROMs/vsavae.zip. This page records what that zip changes against its own base, byte by byte, and where each change
+lands in vsavj, the base of gouki's vsavjx hack. It also records what collides with vsavjx and the port plan. It
+covers only the zip on disk. That zip is ''v1.3''. The v1.4–v1.5 features in the authors' notes are not in it.
+
+Packs: `games/vsavae/game.toml` (the hack) and `games/vsaveuro/game.toml` (its base, the Euro 970519 set from
+~/ROMs/vsav.zip). The change list, with the vsavj mapping of every change, is `games/vsavae/changes.json`.
+`tools/vsavae_diff.py --check` recomputes all of it from the ROMs, and it is part of `tools/check_all.py`. The
+vsavjx collisions come from `hacks/vsavjx/tools/ae-conflicts.py`.
+
+The authors' documentation is <<ev SOURCE>>: the Read Me.txt inside the zip (v1.2), and the v1.5 pages
+https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Release+Notes and
+https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Notes. Every address they give is checked against the
+diff below. Nothing here is taken from those pages on trust.
+
+
+<<callout correction "2026-10-05: THE EURO BASE IS NOT PRISTINE. ~/ROMs/vsav.zip (games/vsaveuro) matches nbneo-rr's driver CRCs for every file except vm3e.03d (2fecbada, zip date 2022-06-01; the driver expects f5962a8c). It holds no Aesthetic Edition text, so it is not an AE build, but what it changes is [OPEN]. The diff below was taken against it, so the counts and ranges inside vm3e.03d (0x000000..0x07FFFF) are AE-vs-this-file, not AE-vs-stock; changes outside vm3e.03d, and the vsavj comparisons (made against vsavj.zip directly), are unaffected. Re-run tools/vsavae_diff.py against a clean vm3e.03d before trusting the in-file counts.">>
+<<callout correction "2026-10-05, later the same day: THE CALLOUT ABOVE IS WRONG ABOUT WHICH FILE WAS READ. games/vsaveuro's zip resolves through cps2/roms.py find_rom_repo() to ~/dev/anita/fbneo-rr/roms/vsav.zip, whose vm3e.03d IS the clean f5962a8c; .cache/vsaveuro is sha1-identical to a fresh mbdcps2 build of that file [MEASURED]. ~/ROMs/vsav.zip (2fecbada) was never the base. Re-derived against the clean file, every number on this page stands: 41 ranges, 1,372 opcode-view and 1,346 data-view bytes, 26 changes. Against ~/ROMs/vsav.zip the diff would have been 42 ranges and 1,379 / 1,350 bytes, the extra range being that file's own edit at 0x028D5E..0x028D67 (purpose OPEN). tools/vsavae_diff.py now SKIPs (exit 77) unless the base's vm3e.03d is f5962a8c. The 1.5 analysis is on [[VSAV Aesthetic Edition 1.5 — Rebased onto vsavj]].">>
+!! 1. Which files differ, and which version this is
+
+''Only two files differ by content: `vm3e.03d` and `vm3.10b`'' <<ev MEASURED>> (sha1 of every zip member,
+`python3 tools/vsavae_diff.py`). All ten GFX ROMs (`vm3.11m`..`vm3.20m`), `vm3.01`/`vm3.02`, `vm3e.04d`,
+`vm3.05a`..`vm3.09b` and `vsav.key` are byte-identical to vsav.zip's. The zip also adds `qsound.bin` and the Read Me.
+''So this AE changes no graphics tile and no palette'' <<ev MEASURED>>. The name refers to secret content, not to
+art. Both CPS2 views of the program differ only inside the 41 ranges listed below.
+
+The Read Me says ''v1.2 (2020-12-26)''. The code is ''v1.3'' <<ev MEASURED>>. Two facts show it:
+* `vm3e.03d` carries the zip date 2021-01-03, which is the v1.3 date in the release notes.
+* The diff contains the v1.3 change (Lei-Lei direction sync at `0x062EBA`), which the shipped Read Me does not list.
+
+Nothing from v1.4 or later is present <<ev MEASURED>>. `vm3e.04d` is unchanged, although the v1.5 notes say v1.5
+modifies it. The v1.5 free-space code (`0x0BF69A`..`0x0BFA3A`) is also unchanged. Zip dates are no evidence here:
+vsav.zip's own `vm3e.03d` is dated 2022, yet its content is the 1996 ROM.
+
+<<callout note "The [control] figures move by exactly the hack's branch edits <<ev MEASURED>> (`python3 tools/control.py --game vsaveuro --game vsavae`). Absolute jsr/jmp targets go from 11,074 below and 7 above in the base to 11,072 and 8 in the hack. Two RNG calls became inline tests, `jsr 0x14E8A` at `0x03D97A` and at `0x062EBA`, which is −2 below. One `jsr 0x3EC624` was added, which is +1 above. vsavj's own figures are 11,075 / 11, so the Euro image is a different revision.">>
+
+!! 2. The diff: 41 ranges, 26 changes, all in the Euro image
+
+The diff covers 1,372 differing bytes in the opcode view and 1,346 in the data view <<ev MEASURED>>. Grouped across
+gaps of up to 8 bytes, the union of the two views is 41 ranges. Below `0x100000` every range shows in ''both'' views,
+because the authors re-encrypted the files. The ''view'' column gives the view the game reads the bytes through,
+which is the one the change means something in. For opcode-view changes that is the decrypted instruction or a
+PC-relative table. For data-view changes it is an address-register read. Every row is <<ev ROM>>, read with
+`m68k-linux-gnu-objdump` over `.cache/vsavae` and `.cache/vsaveuro`.
+
+|!Euro address |!id |!view |!what changes |h
+|`0x0010D2` |alt-title-on-coin |opcode |dead code (`btst` on a zeroed register) → sets the alternate-title flag `a5+0x89` when `a5+0xC3` is 0 |
+|`0x002456`, `0x002469` |service-defaults |data |the Euro region's service default row: coin `09→12` (Free Play), regulation `01→00`, speed `05→03` |
+|`0x005C08` |demo-matchups |opcode |the 8 attract-demo pairs (PC-relative word table) |
+|`0x0092C4` |boss-stage-on-start |opcode |boss stage variant keyed on `tst.b (0x60,a5)` (Start) instead of `(0x145,a5)` |
+|`0x00C468` |stage-select-weights |data |32 rows × 16 stage ids: all twelve stages + the home stage four times |
+|`0x01C93E` |version-screen-text |data |EURO version string → `V S A V   A E S T H E T I C` / `970519EURO` / `KyleW` |
+|`0x01F27C` |fetus-of-god-extents |opcode |camera extents `00A0 02E0` → `0100 0280` |
+|`0x020B38` + `0x3EC624` |special-colours-relocated |opcode |colour pick replaced by `jsr 0x3EC624`, plus a copy 54 bytes longer in `vm3.10b`'s free tail: LP+LK → colour 8, MP+MK → colour 9, and a same-colour mirror reset |
+|`0x0218E4`…`0x021984` (10) |ranking-names |data |initials + portrait byte of the 10 default ranking entries |
+|`0x02F7B6` |bulleta-winpose-table |opcode |last two of 16 entries → `0x0A` |
+|`0x033550` |gallon-dark-intro |opcode |`cmpi.b #0x12,(0x382,a6)` → `tst.b (0x394,a6)` (any button) |
+|`0x037EEE` |zabel-taunts |opcode |opponent-id tests → Start+LP (`0x81`) / Start+LK (`0x90`) |
+|`0x038110` |zabel-intros |opcode |opponent-id tests → LK (`0x10`) / LP (`0x01`) |
+|`0x03820E` |zabel-perfect-lp-win |opcode |perfect test → Start+LP |
+|`0x0382CC` |zabel-mk-win-afro |opcode |16-entry table: half `0x25→0x26` |
+|`0x038580` |zabel-df-afro |opcode |16-entry table: half `0x52→0x53` |
+|`0x0391F2` |morrigan-intro-winstreak |opcode |`tst.b (0x3B4,a6)` → `(0x39F,a6)` |
+|`0x039322` |morrigan-winpose-table |opcode |rare poses added |
+|`0x03D904` `0x03D91C` `0x03D97A` `0x03D9BC` |anakaris-taunts |opcode |two gate fields replaced (`+0x149`, `+0x156`, the authors' "projectile" / "cursed"); the corpse-drop RNG became Start+LP |
+|`0x03E4CE` |anakaris-enhanced-win |opcode |`cmpi.b #6,d0` → `#7` |
+|`0x040A20`, `0x040A2A` |felicia-cpu-intro |opcode |`(0x3B4,a6)` → `(0x394,a6)`, `beq` → `bne` |
+|`0x040B94` |felicia-winpose-table |opcode |fist pump 4/16, six others 2/16 each |
+|`0x044370` |aulbath-mirror-intro |opcode |mirror-match test → any button |
+|`0x04ACF4` |leilei-alt-audio |opcode |gate → `(0x38,a6)` / `cmpi.b #3,(0x3B6,a6)` |
+|`0x04D45A` |lilith-winpose-table |opcode |story pose `0x0E` added |
+|`0x062EBA` |leilei-direction-sync |opcode |RNG (`jsr 0x14E8A`) → facing byte `+0x0B` (v1.3) |
+
+By kind: 13 code edits, 8 PC-relative tables, 2 address-register data tables, 2 text blocks and 1 relocation into
+free space. There are 0 palette changes, 0 GFX changes and 0 table moves.
+
+''The relocated colour routine has a bug'' <<ev ROM>>. The copy's fourth `bsr.w`, at `0x3EC6A8` with disp `0x00A4`,
+lands at `0x3EC74E`, inside helper 1's tail. The original at `0x020BBC` (disp `0x007A`) calls helper 2 at
+`0x020C38`. Helper 2 was copied to `0x3EC75A`, so the correct disp is `0x00B0`. This is the Dark Gallon kick-button
+path. What it does live is <<ev OPEN>>.
+
+!! 3. The authors' addresses against the diff
+
+The matching rule is in `games/vsavae/changes.json` under `documented`. A listed address ''confirms'' when a diff
+range intersects `[addr−1, addr+0x10)`. A range is ''unlisted'' when no listed address meets it. All counts are
+<<ev MEASURED>> and recomputed by `--check`.
+
+|!source |!listed |!confirmed |!listed, no change |!changed, not listed |h
+|Read Me.txt (v1.2, in the zip) |48 |48 |0 |2: `0x062EBA` (v1.3) and `0x3EC624` (the free-space copy, described in prose only) |
+|v1.5 notes (as relayed) |84 |46 |38 |4: `0x020B38`, `0x03820E`, `0x03D9BC`, `0x3EC624` |
+
+The Read Me also names three changes it says could not be made: Anakaris intros at `0x03E234` and `0x0409FA`, and
+Jedah's intro at `0x0529D8`. All three are unchanged <<ev MEASURED>>, as the Read Me says.
+
+Of the 38 v1.5 addresses with no change, 36 belong to features newer than this zip:
+* Oboro select
+* TOREMO training mode
+* instant rematch
+* demo colours
+* Anakaris coins
+* the Bulleta intro (`0x02F6B8`)
+* Bishamon censorship
+* Luna (`0x07E0E0`)
+* Abaraya (`0x07F106`)
+* the title text at `0x004F26`
+* crash dumps (`0x000166`)
+* the two Anakaris intros the v1.2 Read Me calls impossible
+
+The remaining two are an address mismatch, not a missing feature. Auto-guard colours are given as `0x010BEC`, but
+they are at `0x020B38`–`0x020C55`, and `0x020BEC` lies inside that range. That `0x010BEC` is a typo for `0x020BEC`
+is <<ev OPEN>>, an inference.
+
+!! 4. Where each change lands in vsavj
+
+The Euro and Japan images share the low code layout byte for byte at every changed site. For each `same` row,
+`--check` compares vsavj's bytes over the range, in the change's view, with the Euro base bytes <<ev MEASURED>>.
+
+* ''23 of 26 changes are byte-identical at the same address in vsavj'' <<ev MEASURED>>. The two images part above
+  about `0x15C000`. There the Euro image sits `0x1C` lower, and above about `0x1CBE00` it sits `0xF4` lower: an
+  anchor search at every `0x20000` from `0x2A0000` upward hits at `+0xF4`. These are the same two steps as the
+  `[ghidra] shift` triples in `games/vsav/game.toml`.
+* ''special-colours-relocated'' moves by that shift. The Euro free tail at `0x3EC624` corresponds to vsavj's free
+  tail at `0x3EC718`, and `--check` confirms it is all `0xFF`. The port rewrites the `jsr` operand. The copy uses
+  only PC-relative `bsr.w`, so it moves as a block.
+* ''service-defaults'' must be retargeted <<ev ROM>>. The row is chosen at `0x00234A` by the region word
+  `a5+0x90`. Euro writes `0x0A` at `0x0010CC` and vsavj writes `0`. So vsavj reads its row at `0x2366`, not
+  `0x2456`, although the Euro row also exists in vsavj, byte-identical and never read. In vsavj the regulation byte
+  is already `00`, so only coin (`0x2366`) and speed (`0x2379`) are left to port. Whether `0x12` means Free Play in
+  the Japan row is <<ev OPEN>> and needs a live check of the service menu.
+* ''version-screen-text'' must be retargeted, and the text needs a decision. vsavj shows the JAPAN entry
+  (`V` at `0x01C80D`), which is <<ev OPEN>> until confirmed live. `J A P A N` is 9 characters where `E U R O` is 7,
+  so the patch cannot be copied as it stands.
+* ''Bishamon deathblow censorship'' (v1.5, not in this zip) does not apply to vsavj. This is the user's decision,
+  and the diff agrees: `0x06D674` and `0x06D67A` are identical in both images <<ev ROM>>. The only difference near
+  them is the animation pointer at `0x06D680`: `0x1C655C` in Euro and `0x1C6578` in vsavj. That is the `+0x1C`
+  image shift. Whether the censorship lives in the animation data itself is <<ev OPEN>>.
+
+!! 5. Collisions with vsavjx
+
+`python3 hacks/vsavjx/tools/ae-conflicts.py` diffs ~/ROMs/vsavjx.zip against vsavj and reads every port config's
+`vj_at`. It finds ''exactly one collision site'' <<ev MEASURED>>. Huitzil's CSS hook, `jsr 0xA200E4` at
+`0x020B9C`, is in `hacks/vsavjx/ports/huitzil.json` (Bishamon + Start → slot `0x18`). It sits inside the colour
+routine that AE replaces. If AE's copy were ported as it stands, the hook would be removed.
+
+The fix is mechanical. The hook's offset in the function, `0x64`, is unchanged in AE's copy, so the copy carries
+`jsr 0xA200E4` at `0x3EC718 + 0x64`. The `cmpi.b #2,(0x382,a6)` it displaces is the same 6 bytes.
+
+v1.5 collisions that do not apply yet, since this zip is v1.3:
+* ''Oboro select.'' Huitzil occupies slot `0x18`, which is Oboro's slot in vsavj, and is selected by Bishamon +
+  Start. AE v1.5 makes Oboro selectable by Down on Bishamon. Both are claims on the same character id.
+* ''Dark Gallon Up'' (`0x0211F7`) is inside the CSS neighbour graph at `0x0211E4`, which Pyron's `css_cell`
+  rewrites (vsavjx differs at `0x021226`..).
+* ''TOREMO'' training mode. vsavjx has no training mode, and a search of `hacks/` for training mode,
+  TOREMO or rematch finds none. No clash is known.
+
+These three are for the user to decide.
+
+!! 6. Port plan
+
+Order:
+# Build the character ports as today.
+# Apply AE as a separate, last layer, because the colour-routine copy must contain the hook the Huitzil port
+  installs.
+# Regenerate the expected-ROMs manifest.
+
+The steps for each change:
+
+* ''23 same-address changes.'' Copy AE's bytes into vsavj at the same address, in the change's view.
+** For opcode changes, patch the decrypted image and re-encrypt with vsavj's key, the way `build-port.py` already
+   patches its bank word.
+** For data changes, patch the raw bytes.
+** The precondition (vsavj's bytes equal the Euro base bytes) is already enforced by `--check`.
+* ''service-defaults.'' Two data bytes at `0x2366` (→ `0x12`) and `0x2379` (→ `0x03`). The user ruled these
+  in scope ("we can still select turbo"). This needs a live check of the coin value.
+* ''stage-select-weights'' and ''fetus-of-god-extents'' are in scope by the user's ruling. They are same-address.
+* ''special-colours-relocated.'' Write the copy at `0x3EC718`, with Huitzil's hook spliced in and the `jsr` at
+  `0x020B38` retargeted. Whether to fix the `0x3EC6A8` disp bug is ''for the user to decide''.
+* ''version-screen-text.'' The JAPAN entry; the text is the user's decision.
+* Crash dumps are ''out of scope'': the main session is handling `0x0164`/`0x0166` in vsavj.
+* Bishamon censorship is ''not applicable''.
+
+Nothing is applied yet. Today `hacks/vsavjx/tools/build-port.py` builds characters only, and an AE layer means a new
+step there, or a new tool that reads `games/vsavae/changes.json`. That changes the deployed zip's bytes and its
+reproducibility manifest, so it is left as a proposal <<ev OPEN>>.
+
+!! 7. Dead ends and traps
+
+* ''Diffing AE against vsavj'' gives 2.4 M differing bytes in each view. vsavj is a different revision with a
+  different key. The base is the Euro set (`games/vsaveuro`).
+* ''Trusting zip dates.'' `vm3e.04d` is dated 1996 in both zips. The v1.5 notes say it is modified in v1.5, and in
+  this zip it is not. vsav.zip's `vm3e.03d` is dated 2022 and is stock.
+* ''Reading every change in one view.'' Each change is meaningful in one view only. The stage table is reached by
+  `lea pc@(0xC468),a2` but read through `a2`, so it is a data-view table even though its address comes from a
+  PC-relative instruction.
+* ''Declaring `[gfx]` for the new packs''. The GFX are identical to `games/vsav`'s, and declaring them would store
+  the same 32 MB tile table in the fact database twice.

@@ -1,0 +1,34 @@
+title: SFA3 State Cluster (+0x04..+0x07)
+tags: SFA3 VSAV finding ROM MEASURED OPEN state-cluster MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.2 (original).
+
+A single ROM long, not a word overlapping a byte — proven mechanically, not inferred: ''685'' places in the decrypted image set all four bytes at once with one `movel #imm32,{fp,a1}@(4)`.
+
+```docs-check
+cps2.claims.packed_state_writes(game="sfa3", regs="a1,a6") == 685
+cps2.claims.packed_state_writes(game="sfa3", regs="a6") == 668
+```
+
+Three figures for "the same" count circulated before reconciliation — 683, 685, 707 — differing only in which destination registers were counted: `a6`/`fp` alone (''668'', player-struct writes proper) vs `a1+a6` (''685'', `a1` is a second pointer to the same struct) vs all address registers (''707'', includes unrelated writes to some other structure's `+0x4`). ''A claim about player-struct state writes should cite 668'', not 683 or 685 — all three are now individually recomputable so this cannot drift again.
+
+Decoding all 685 packed writes and tabulating each byte gives the field map, cross-checked against `memory_addresses.lua`'s independent naming and `constants.lua`'s enum values — every one of the seven named `state` values, the one named `substate` value, and the one named `air_state` value appears in the distribution, which is why the importer marks all three offsets and all twelve values CONFIRMED:
+
+|!byte |!field |!values seen (count), named ones marked |h
+|`+0x04` |unnamed; always the high byte in the throw dispatch's word view |`0x02` (632), `0x04` (26), `0x06` (25) — genuinely varies; the throw dispatch (see ''SFA3 Throw-Legality Dispatch (unthrowable)'') only ever tests the `0x02` case |
+|`+0x05` |''substate'' |`0x00`(644) ''`0x02`=being_hit''(20) `0x04`(12) `0x06`(2) `0x08`(1) `0x0C`(1) `0x0E`(1) `0x10`(2) |
+|`+0x06` |''state'' |`0x00`=idle(157) `0x02`=crouching(9) `0x04`=walking(17) `0x06`=jumping(44) `0x08`(2) `0x0A`=doing_normal_move(18) `0x0C`(2) `0x0E`=doing_special_move(283) `0x10`=v_trigger(151) |
+|`+0x07` |''air_state'' (peon2's name; likely a misnomer, see below) |`0x00`(613) `0x02`(41) `0x04`(9) `0x06`=jump_attack(6) `0x08`(1) `0x0A`(6) `0x0C`(3) `0x0E`(3) `0x10`(1) |
+
+''What `+0x04` itself enumerates beyond the throw dispatch's one tested case is `[OPEN]`'' — it genuinely varies (`0x02`/`0x04`/`0x06`), not a constant filler.
+
+''VSAV has the identical cluster shape at the identical offset'', an independent finding from a completely unrelated codebase (`reference/phobos/scripts/state/memory-map.lua`'s `Player.ACTION_STATE` diagram): `+0x005 = BLOCKING_OR_HIT_FLAG` (Status 1), `+0x006 = ACTION_SUB_STATE` (Status 2), `+0x007 = LANDED_STATE`. Two of the four byte-level value encodings match exactly across both games: VSAV's `BLOCKING_OR_HIT_FLAG == 0x02` means "hurt or block"; SFA3's `substate` has exactly one named value, `being_hit = 0x02`. VSAV's `ACTION_SUB_STATE == 0x0E` means "special move"; SFA3's `state` has `doing_special_move = 0x0E`. This is the strongest evidence in the project for the finding that the boundary is per-field, not per-struct (see ''CPS2 Thesis: What Transfers Across Games'').
+
+''`air_state` (`+0x07`) is very likely a misnomer, inherited positionally from checking it during jump frames.'' VSAV's `+0x007` is explicitly documented as //not// a landing flag but "the phase index of whichever sub-state machine is running," selected by a separate byte (`MOVE_SUBSTATE`, `+0x140`), capable of counting up to 14 within one sub-state. SFA3's `+0x07` matches this shape better than "airborne boolean": small at transition time in the packed-write distribution above (0–16), but ranging continuously up to ''40'' when read via standalone `moveb #imm,{fp,a1}@(7)` writes (checked separately, not shown as a table here). The genuine "is this player airborne" boolean in SFA3 is a //different// field entirely: `+0x31` (`rb(base+0x31) > 0`), CONFIRMED independently three times in the peon2 seed (used identically by `unthrowable`'s ground arm, air arm, and the flip predicate's `+0x270` check region). VSAV's analogous boolean is `AIR_STATE = +0x038` — also outside the four-byte cluster. ''Same two-tier pattern in both games'' (a phase-index byte inside the compact cluster, plus a standalone boolean elsewhere in the struct); the specific offsets (`0x31` vs `0x38`) differ, consistent with the gameplay-data layer.
+
+''`counter_hit_related` (`+0xC7`, peon2's name) has no clean VSAV counterpart.'' Sparse in native code (~12 total ROM-wide accesses, always gated behind `+0xA9` `is_attacking`, tested with `bmis` — i.e. read as a //signed// byte). peon2's own `sfa3.lua` (lines 382–389) ''writes'' `0x00`/`0xFF` to this offset itself, synthesising the flag from a cross-frame state comparison rather than reading a native bit — the same shape VSAV's `guardCancel.lua` training script uses (injecting a fake attack rather than reading a "was this a counter hit" bit). Searching `reference/phobos/scripts/state/memory-map.lua` and every file under `reference/phobos/docs/` for "counter hit"/"counterhit" returns zero hits. ''Neither game's engine appears to natively expose a single counter-hit bit'' — both training tools synthesize the classification. `+0xC7`'s genuine native signed-flag role (co-located with the native attack-connect check, same `bmis` convention) is real but its native //writer// was not located. `[OPEN]`.
+
+//Further source: ''docs/sfa3/state-model.md'' §2–§4 in full.//

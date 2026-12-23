@@ -1,0 +1,105 @@
+title: $:/gouki/move-priority/data/lilith
+type: application/json
+gouki-game: VSAV
+slug: lilith
+char-id: 0x0E
+char-name: Lilith
+page: Move Priority — Lilith
+inputs: [[LP LP 6 LK HP]] 623+KK 623+P 4123+KK 6324+P 236+P 214+K 28 Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "LP LP 6 LK HP",
+   "keys": "LPLP6LKHP",
+   "move": "LI — needs a meter stock",
+   "handler": "0x04DD80",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "623+KK",
+   "keys": "623+KK",
+   "move": "Splendor Love — needs a meter stock",
+   "handler": "0x04DEC2",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Shining Blade (ES: two buttons + a stock)",
+   "handler": "0x04DEFA",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Puppet Show — needs 2 meter stocks",
+   "handler": "0x04DDA6",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "6324+P",
+   "keys": "6324+P",
+   "move": "Mystic Arrow (ES: two buttons + a stock)",
+   "handler": "0x04DE46",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Soul Flash / Air Soul Flash (ES: two buttons + a stock)",
+   "handler": "0x04DF2C",
+   "refused": "back up to #5 or try #7 (see the note on the character's page)",
+   "resume": "5 7"
+  },
+  {
+   "n": 7,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "(no name in phobos) (ES: two buttons + a stock)",
+   "handler": "0x04DF58",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "214+K",
+   "keys": "214+K",
+   "move": "Merry Twirl (ES: two buttons + a stock)",
+   "handler": "0x04DEDE",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "28",
+   "keys": "28",
+   "move": "Super Jump",
+   "handler": "0x04DE62",
+   "refused": "try #10",
+   "resume": "10"
+  },
+  {
+   "n": 10,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x04DDE6",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

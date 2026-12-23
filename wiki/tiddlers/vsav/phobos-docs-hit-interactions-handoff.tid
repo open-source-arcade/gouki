@@ -1,0 +1,122 @@
+title: phobos: Hit interactions / game-loop investigation: where this stands
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260804230952000
+modified: 20260804230952000
+
+> ''Copied 2026-09-18 from phobos docs/hit-interactions-handoff.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Handoff for whoever continues this. The user's stated goal is broad: ''all
+the interactions involved with getting hit'' — hitboxes, block-stun,
+recovery, per-move properties, the works. This doc is the map of what's
+solid, what's open, and where to look. Read `reference/phobos/docs/game-loop.md` in full
+before doing anything else — this doc summarizes it and points at what's
+new/next, but `game-loop.md` is the primary source and carries the actual
+evidence.
+
+Claims marked `[ROM]` (decoded from instructions, not in doubt), `[MEASURED]`
+(observed live, reproducible), `[ANNOTATION]` (unverified Ghidra label),
+`[OPEN]` (a question).
+
+> ''THIS DOC IS A SUMMARY, AND IT HAS GONE STALE BEFORE.'' Where it disagrees
+> with `reference/phobos/docs/move-record-notes.md`, ''the working log wins'' — it carries the
+> measurements and the corrections, and this file carries a snapshot of them.
+> On 2026-08-04 the block-stun bullet below stated a 20/30/38-tick recovery gap
+> that Phase 30 of that log had already deleted as a doubled-clock artefact; a
+> session took it as fact and spent a day hunting its ROM encoding.
+> See `reference/phobos/docs/handoff-phases-and-reversal.md` §4.
+
+---
+
+!! Read these first, in order
+
+# ''`reference/phobos/docs/game-loop.md`'' — the primary source of truth. Sections 1 and 8 matter most for hit interactions specifically:
+#* §1 ("The scheduler scan loop, the dispatch table, and the TRAP family") — the cooperative-kernel/scheduler mechanics underlying everything else.
+#* §8 ("Step 3 — the player update, and where moves are checked") — this is where hit/block/recovery actually lives: `HandleSpecialAttempt`, the Status1 dispatch, the real hit/block-registration site, and the per-move properties table. This section has grown the most this session and is where the open work concentrates.
+#* §9 ("Step 12 — collision") — the AABB hit-test itself, and where in the 13-step tick it runs relative to everything else.
+# ''docs/game-loop-pseudocode.md'' (draft PR, not yet merged: https://github.com/open-source-arcade/phobos/pull/1) — a C-like pseudocode rendering of everything `[ROM]`-decoded in `game-loop.md`, one function per routine. Useful as a faster-to-scan companion, but `game-loop.md` is authoritative if they ever disagree — this is a reading aid, not a second source of claims.
+# ''`reference/phobos/docs/savestate-api-handoff.md`'' — a blocking infrastructure problem hit while trying to build a determinism check for the open items below. Short version: `savestate.save` is confirmed working (root cause of an earlier "reported success, no file" mystery found and fixed), but `lemalta test --lua` currently isn't executing ANY script at all in this agent's invocations specifically — unresolved, blocks any further live testing until it's sorted out. Read that doc before assuming live testing is available.
+
+!! What's solid (confirmed `[ROM]` and/or `[MEASURED]`)
+
+* ''The scheduler'': 16 TCBs at `0xFF025C`, round-robin scanned at `0x0011A4`. TRAP #3/#4/kill-task are the complete, confirmed set of paths into the scheduler-return trampoline `0x0011FA` (100% accounted for live, 11397/11397 in a 240-tick capture). TRAP #4 dominates traffic (~45/tick) but is one single task (TCB 15) cheaply yielding, not a general mechanism.
+* ''The 13-step in-match tick'' (`0x0093DA`) is fully enumerated: round/HUD, 6 object-list drivers, players, input history, stage/camera, collision, sprite list — in that exact order, with the hit-stop gate (`0xFF8137`) covering only players (step 3) and collision (step 12), nothing else.
+* ~~''Block-stun recovery lags the timer hitting zero.''~~ ''`[RETRACTED 2026-08-04]` — the numbers were doubled and the "gap" is the pushback curve.'' This bullet said the defender stays stuck for 20 / 30 / 38 ticks //after// the block-stun timer reads 0. Both halves are wrong:
+** ''The figures.'' They were counted on a stream firing ~1.937× per logic tick (`reference/phobos/docs/move-record-notes.md` Phase 23), so every duration here — including the "28 ticks" — is inflated by roughly two.
+** ''The mechanism.'' Phase 30: *"The defender becomes actionable ''exactly'' when the pushback curve is exhausted. There is no separate recovery timer, which is why four phases of looking for one found nothing."* Measured at the last stunned tick, `PUSHBACK_TIMER` reaches the curve's length exactly — 11 / 16 / 20 for strengths 0 / 1 / 2, then 6/6 across two defenders.
+
+  Corroborated from the instructions, arrived at independently: block-machine
+  state 2 (`0x024A3A`) calls the curve at `0x027DE4`, and the moment it reports
+  done does `addq.b #2, 0x7(a6)` into state 4, which completes on that same
+  tick. There is no post-curve wait in that machine to find.
+
+  ''What survives, and it is the useful half:'' the block-stun timer's own
+  duration really does not scale with strength while time-to-actionable does —
+  which is why the timer is not the countdown. Nothing in the sub-state machine
+  reads `+0x158` at all; its only readers are the decrement ladder and the
+  guard-cancel gates.
+
+  ''One real caveat, about WHEN not whether:'' `#curve - index` is exact only
+  once the curve is //walking//. Before that the index sits pinned at the full
+  curve length and claiming it overstates by up to +7 (Phase 31). The gate is
+  `ACTION_SUB_STATE` (+0x006) == 2, and what opens it is `HITFREEZE_TIMER`
+  reaching zero (`0x0243E4`) — which answers the `[OPEN]` Phase 31 left.
+  Implemented in `reference/phobos/scripts/state/phase-model.lua`'s `walking`, verified live at
+  20 walking ticks / 20 exact by
+  `reference/phobos/scripts/probes/anim/verify_defender_lanes.lua`.
+
+* ''The real hit/block-registration site is `0x0182D8`'', not the Status1-dispatch chain (`0x026144`) that was originally suspected — that chain only //reads// the flag afterward, confirmed by a 217-event exec-hook capture with zero hits on `0x026144` while the flag still flipped. Uses register A1 for the defender (not A6, unlike everything else traced) — genuinely different subsystem.
+* ''The per-move properties table'': `attacker_base+0x8C` → per-character base pointer, `(current animation's +0x0A byte) << 5` → 32-byte record. Same table `reference/phobos/scripts/state/cps2-hitboxes.lua` already reads for hitbox visualization. ~~Field `+0x1C` matches the measured recovery gap almost exactly for Demitri's LP (20/20) and MP (30/30), close for HP (40 vs measured 38).~~ ''`[RETRACTED]` twice over, and the coincidence is instructive:'' `+0x1C` was disconfirmed at its only read site (open item 1 below), AND the "recovery gap" it appeared to match does not exist (see the retraction above). Its 20/30/40 ladder lining up with a doubled 20/30/38 is how a real per-move field and an artefact of the measuring clock came to look like the same thing. The table itself is real; that one identification was not.
+* ''Collision'' (`0x017F0C`, step 12): a pure AABB overlap test (`0x019172`), attack box vs. up to three hurt boxes (head/body/foot) via cached ids at `defender+0x94..0x97`. Position in the frame matters: a hit detected on tick N is reacted to on tick N+1.
+
+!! Open items — the real next steps
+
+Ranked roughly by how directly they serve "all the interactions involved
+with getting hit":
+
+# ''Generalize the per-move properties table beyond Demitri's LP/MP/HP.'' ''IN PROGRESS, BLOCKED'' — see `reference/phobos/docs/move-record-notes.md` for the full working log. Correction to this item's original framing: box ids for normals are NOT available via `char-moves.lua`/`anim-index.lua` (verified false — neither file catalogues them; they're only obtainable live). What's actually been done: full 32-byte dumps + live-measured on-hit advantage (not wiki) for all six of Demitri's normals. Two headline results: (a) `+0x1C` (the earlier session's "recovery gap constant") is now DISCONFIRMED — instrumented its only read site (`0x0182B4`) and it never fires on an isolated hit, only during renda chains; (b) `+0x0C/0x0D/0x11/0x12/0x14/0x19/0x1C` are byte-identical between the punch and kick of the same strength tier (LP≡LK, MP≡MK, HP≡HK) — proven to be pure strength-tier lookups, not per-move data, meaning no normal move from any character can ever individually identify them; that needs a special/command move eventually. `+0x09` (white_damage) is the strongest surviving field ID, 5/6 exact wiki matches. ''Blocked on testing a second character'': `savestate.load()` silently fails to switch character (confirmed 3x independently) — see `reference/phobos/docs/savestate-api-handoff.md`'s "Mystery 3". Do not extrapolate Demitri's numbers to other characters/moves — still true, more strongly evidenced now. 1b. ''`[SUPERSEDED]` — this item hunted the encoding of a quantity that does not exist.'' It excluded two ROM candidates for the "post-curve gap" before anyone read Phase 30, which had already settled that there is no such gap. The exclusions are deleted; the finding underneath one of them is kept, because it corroborates Phase 30 from the instructions and was arrived at without knowing Phase 30 existed:
+
+```
+state 2  0x024A3A  bsr 0x27DE4          the pushback curve
+                   beq  -> 0x024A58     curve NOT done
+                   addq #2, LANDED_STATE ; bra 0x024ADA
+                                        curve done -> state 4 -> COMPLETES
+```
+//(fence de-indented for TiddlyWiki)//
+
+   `MOVE_SUBSTATE 2`'s machine contains no post-curve wait at all. Recorded
+   because two independent routes to the same answer is worth more than either.
+
+# ''Identify `+0x0C` and `+0x19`'' in the per-move record. They scale together in lockstep (0/1/2 across Demitri's LP/MP/HP) but aren't individually identified. Leading candidate: hitstop vs. hitstun held as separate fields. Cross-reference against `cps2-hitboxes.lua`'s existing field layout for this same table — it may already have partial answers.
+# ''The HP discrepancy (38 measured vs. 40 in the ROM record) — noise or real?'' An attempted determinism check (replay identical scripted input 5× from an identical snapshot, confirm byte-identical results) is what surfaced the savestate-API problems in `reference/phobos/docs/savestate-api-handoff.md`. Once that's unblocked, `savestate.hash()` (a CRC-32 "determinism oracle," zero callers anywhere in phobos currently) is probably the right mechanism — hash before/after identical replays, compare, no file I/O.
+# ''"Renda"'' (the light-attack rapid-chain mechanic, per the user) — identified as the likely purpose of the `+0x15E`-gated accumulation path at `0x0182B4` (shares the generic per-object decrement routine at `0x02246E` with `INVULN_TIMER`, `THROW_INVULN_TIMER`, and several other fields — "many timers" turned out to mostly be one shared routine). Deprioritized this session in favor of the per-move table. Real per-move renda values already exist in `vsav-knowledge`'s wiki framedata (`demitri.json` has a `renda` field, populated only for 5LP/5LK) if picked back up — cross-check against those rather than starting cold.
+# ''Which of the two top-level loops (`MainGameLoop` vs. `0x005050`) owns a live match'' — `game-loop.md` §13 item 1. Confirmed live that at least two TCBs (index 3, index 4) both sleep-until-woken once per tick during real gameplay, so it's not one loop idle while the other runs, but which TCB is which loop is still unresolved. A concrete next step is specified in `game-loop.md` itself (reading forward from the saved USP past the wrapper's pushed registers to recover the real caller address).
+# Smaller open ends, all in `game-loop.md` §13: `0x091564`'s single object at `0xFF8180`, `0x00D254`'s internal six `BSR`s, and `0x002A9C`'s triple-redundant counter — none identified yet, none blocking the hit- interaction work above.
+
+!! Hard-earned lessons worth not re-learning
+
+* ''A jump-table target is a claim to verify by reading the table's actual bytes'' (`dump_data()`, never `dump()`, for anything below `0x100000`) — not something to infer from disassembling backward from a nearby known address. This session had one expensive instance of getting this wrong (`0x0270DC` was assumed to be a per-character dispatch target based on disassembling backward from the recovery-write site; it wasn't — 40 unrelated `BSR` sites, a generic shared helper).
+* ''Write-hook pc/value timing is not always what it looks like.'' Both `memory.registerwrite` + `cpu.getregister("pc")` and `cpu.setbreak(..., "write", ...)` can report values one instruction removed from what you'd naively expect. Cross-check against a fresh disassembly of the reported address before trusting it names the real instruction.
+* ''"Many timers" is usually one shared routine.'' `0x02246E` alone services eight differently-named fields via the same decrement-if-nonzero pattern. Check that ladder first before assuming a newly-found "timer" has bespoke logic.
+* ''A check that cannot fail reads exactly like a passing one'' — the `savestate.save` mystery (see `reference/phobos/docs/savestate-api-handoff.md`) was ultimately a Lua binding that structurally cannot report failure back to the caller, so `pcall` returning `true` proved nothing.
+* Per the user, explicitly: ''do not extrapolate the per-move properties table's field values, or field `0x0C`/`0x19`'s identity, from Demitri to other characters'' without testing each individually.
+
+!! Investigation scripts (`phobos/scripts/`, prefixed `investigate_*`)
+
+All committed. Most directly reusable for continuing the open items above:
+
+* `investigate_blockstun_recovery_sweep.lua` — the strength-sweep (light/ medium/heavy) that produced the ~~20/30/38-tick gap~~ measurements. ''`[SUPERSEDED]`'' — those figures came off the doubled clock and the gap they describe does not exist (Phase 30; see the retraction above). The probe itself is still a working real-hit sweep rig; what it must not be used for is extending that table across characters, which would generalise an artefact.
+* `investigate_mp_move_record.lua` — reads a move's box id and dumps its 32-byte record; has a `STRENGTH_ROLE` local you edit per run. Natural starting point for item 1 above.
+* `investigate_move_properties_table_hit.lua`, `investigate_0182b4_ever_fires.lua` — the A3/renda investigation (item 4 above).
+* `reference/phobos/scripts/dev/blockstun_recovery_break.lua` — an interactive, toggleable breakpoint at `0x027138` (the real recovery-complete write) for hand verification during normal play. Load directly through FBNeo's own Lua script loader, not `lemalta test`.
+
+!! Where findings about the game itself belong
+
+Per this repo's own `CLAUDE.md`: facts about Vampire Savior itself (not
+phobos's tooling) belong in the `vsav-knowledge` wiki too, in the same
+change that finds them — not just in this repo's docs. This was missed
+once this session (caught and fixed after the fact: the `0x164` field, the
+`0x0182D8` site, and the per-move-record table are now also in
+`vsav-knowledge`'s `Vampire_Savior_Reverse_Engineering.md`, pushed to
+`origin/master`). Check that page before adding a new entry — an existing
+row may just need amending rather than a fresh one.

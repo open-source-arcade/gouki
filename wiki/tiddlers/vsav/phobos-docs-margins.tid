@@ -1,0 +1,1188 @@
+title: phobos: The margins around the game
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808021111000
+modified: 20260808021111000
+
+> ''Copied 2026-09-18 from phobos docs/margins.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+The training HUD no longer paints on the play area. The shell composites the
+game as a texture inside its central dock node, so there is room //around// it,
+and that room is now four configurable margin regions: input history down the
+left and right, bands top and bottom for the legend and anything else a script
+publishes.
+
+Status: ''built, spec-covered offline, photographed once, [OPEN] live.'' The
+2026-08-06 screenshot (`~/Documents/screencaps4claude/2026-08-06_10-32.png`) is
+the only thing here that has been seen working: input columns with arrow glyphs
+and frame counts down both sides, `P1`/`P2` headers, real proportional text. It
+is also what drove the changes recorded below. Nothing is `[MEASURED]` — every
+session on this has been asked not to launch the emulator. See "What is still
+open" at the bottom.
+
+!! Why not the hires overlay
+
+Two reasons, and the second decided it.
+
+# `gui.hires*` appends to the game view window's draw list with every coordinate offset by the game ''image'' rect (`vid_luaoverlay.cpp`, `VidLuaOverlayImGuiFrame`). It is //not// clipped to the game image — the clip is the window, which is the whole central node — so it can technically reach the pillarbox. But it is an overlay by construction: its coordinate system is the play area.
+# ''Its text is a pixel font and cannot be anything else.'' That path GDI-rasterises one of four bundled faces (PixelMplus12 by default; Press Start 2P, VT323 and Silkscreen are the alternatives — all pixel fonts). The shell's main ImGui context draws with ''M+ 1p Regular at 18px'', a real proportional TTF compiled into the binary (fbneo-rr/src/dep/fonts/fonts_imgui.cpp, `FbneoImGuiLoadJapaneseFont`). An ImGui-drawn margin gets that for free; an overlay-drawn one cannot get it at all.
+
+!! The seam: Lua decides, C++ renders, Lua reads back
+
+Same shape as `vsav.publishlanes` / `vsav.publishreadout`, applied at the
+granularity where it is cheap. New namespace `margin.*` (not `vsav.*` — nothing
+in it reads a VSAV address).
+
+|what |where it lives |why |h
+|input history ''rows'' |''not published'' — C++ reads its own ring (`input_history_data.h`, filled in `RunFrame`) |the data is already native; publishing 80 entries x 7 icons x 2 players per tick is the load that once overflowed the overlay's one-shot texture list into a use-after-free |
+|the ''layout decision'' |published, `margin.publishconfig` |resolved from settings by `reference/phobos/scripts/ui/margin-layout.lua`, which has the specs |
+|band ''contents'' (the legend) |published, `margin.publish` |Lua computes it and it is tens of bytes |
+|the geometry actually used |published //back//, `margin.layout()` |the layout rule is mirrored in C++; the read-back is what stops the two copies drifting silently |
+
+Bindings: `margin.publishconfig`, `margin.publishedconfig`, `margin.publish`,
+`margin.published`, `margin.layout`, `margin.enabled`. All carry `@luadoc` in
+fbneo-rr/src/burner/lua/lua_margin.cpp. ''The emulator's own generated Lua
+API reference (fbneo-rr/docs/LUA_API.md, not this repo's docs/) has
+not been regenerated'' — that still needs running.
+
+!! The geometry
+
+`reference/phobos/scripts/ui/margin-layout.lua` owns it; `margin_panels.cpp`'s `ComputeLayout`
+mirrors it.
+
+* Top and bottom are ''full-width bands'' and own the corners (a legend is wide, an input column is narrow). The side columns run between them and out to the game's edge, which is how they collect the pillarbox for free.
+* ''The game rect is computed from what is left after the margins are reserved.'' Overlapping is not avoided, it is inexpressible. Each region also clips its own content, so a wrong row layout is cut off inside its margin rather than leaking onto the play area.
+* ''The game shrinks'', past a free allowance. A window that is not the game's aspect ratio already has letterbox/pillarbox bars that cost nothing, and those are spent first. Beyond them a margin takes width from the game. The `margin_shrink_game` setting turns that off, in which case margins may use //only// the space the game is not using.
+* ''The layout is told the game's SIZE, not just its aspect'' — `game_w`/ `game_h`, the aspect fit into the whole region with the ''Video > Game size'' zoom already applied. → "The committed size" below. Absent, it falls back to the aspect fit, which is the behaviour that predates it.
+* ''A side whose thickness was DERIVED absorbs what the game did not take.'' Auto on any side, and Default on a //band// (where Default and Auto are the same number) set `fill`; the seven fixed steps do not, and stay exact. The leftover on an axis splits evenly between the filling sides of the pair. → "What a thickness setting means" below.
+* ''A side column is a FIXED 152px, and its row is one compact group.'' Both halves of that came from a photograph and neither is a derivation. → "The column" below.
+* Floors: `min_game_w` 320, `min_game_h` 200, and ''the two are coupled through the aspect'' — a horizontal reserve budgeted only against `min_game_w` took a 384x224 game to 320x186 and sailed past the height floor. Each budget respects both (`need_w = max(min_game_w, min_game_h * aspect)`).
+* ''No room degrades by disappearing, and the disappearance says so.'' A side that cannot have its minimum is dropped entirely and reports `reason` — `"no room"` or `"no room (game locked)"`, which are different facts. A thickness that was honoured only partly sets `clamped`, and the panel prints "narrowed". → "When a margin is not there" below.
+
+!! Configurable, and what deliberately is not
+
+Configurable, and split between ''two owners that write disjoint keys'':
+
+|what |owner |where |h
+|''layout'' — which panel is in which region, each margin's thickness, each panel on/off, whether the game may shrink |the ''training menu'', "Margins" category |`MarginLayout.MENU_ITEMS` → `training_settings.json` → `margin.publishconfig` |
+|''the viewer'' — what a row of inputs CONTAINS: the mode, how many entries are shown, how long they are kept |the shell's ''Input Viewer'' tab (Alt+L, find it by name) |`g_input*` in `input_history_data.h`, read straight by the renderer |
+
+Neither writes the other's keys, so they cannot drift. Lua //reads// the viewer
+mode back through `margin.layout().viewer_mode` only to size an Auto-thickness
+column, and never sets it. A spec asserts that no `MENU_ITEMS` entry names a
+viewer setting and that a viewer key in the settings file changes nothing.
+
+Every list starts at "Default" and ''an entirely absent options table resolves
+to the feature working'' (P1 left, P2 right, legend bottom).
+
+!!! The column
+
+''`[MEASURED 2026-08-06]` The row used to be a `space-between` layout, and that
+was the bug.'' From `~/Documents/screencaps4claude/2026-08-06_12-03.png`, a
+1041px window with the game rect at x=211..830:
+
+| | |h
+|P1 direction glyph |x ≈ 10–20, hard against the ''window'' edge |
+|P1 hold count |right-aligned ending x ≈ 209, hard against the ''game'' edge |
+|between them |''~185px of empty black, on every row'' |
+
+P2 was the same thing mirrored. Every number in that layout was individually
+correct, which is why only a photograph found it. The user's two complaints —
+//"all that black space between direction input and text"// and //"the frame held
+number is almost overlapping the edges of the screen"// — are ''one cause'': the
+count was not near the edge by accident, it was //anchored// to it, and the
+margin's whole width was being spent as a gap.
+
+The fix is that the three fields are now ''one compact group of fixed width'',
+placed as a unit:
+
+```
+| gutter |  dir  | gap |  buttons  | gap | count |   slack   |
+|   6    |  26   |  6  |    70     |  6  |  26   |           |
+         \--------------- group: 134 ---------------/
+```
+
+* ''The button field is a fixed three slots, not "whatever is left over."'' That substitution is what let the group stretch. It is a reserved column that is often empty — the way a table cell is — and the renderer draws a faint fill behind it so an empty cell reads as a cell rather than as a void.
+* ''One gutter value (6px)'' between fields and at both ends, so the panel has one spacing unit rather than three that have to be kept equal by hand. The heading shares it, so the column has one left edge.
+* ''Nothing touches either edge.'' The group is anchored to the window side with a gutter; the slack falls on the game side, giving the count more than its gutter of clearance from the play area.
+* ''Mirroring stays a reflection of every item'', and that is now correct rather than in spite of it: reflecting a //compact// group both moves it to the far edge and reverses the order within it, so P2 reads count-nearest-the-game and glyph-nearest-the-window. It was never the mirroring that was wrong.
+* ''The count is right-aligned in its slot'' and M+ 1p's digits are tabular (all ten advance 8.000px, pinned and audited against the TTF), so `237`, `11` and `5` — all live in that screenshot — share a right edge instead of shuffling the column.
+
+''The width is 152px and it is FIXED, not Auto.'' `MarginLayout.FIXED_INPUT_COLUMN_PX`:
+
+```
+gutter 6 + group 134 + gutter 6 = 146, rounded up to the 8px UI grid = 152
+```
+
+Fixed rather than size-to-content because an Auto width follows its content,
+and the content is the player's inputs — so the column, and therefore the game
+rect, would resize while you play. It is ''the same number in all three viewer
+modes'' for the same reason: `motion` needs less (no count column) and spends
+the difference on a wider button field rather than a narrower margin.
+
+The old derivation did not go to waste — ''it became the floor.''
+`default_input_margin_px()` still computes the width of the row that must not
+wrap (146 full/timing, 114 motion) and a spec asserts the fixed width is at or
+above it in every mode. A designed constant below its own floor would clip the
+row it was chosen to hold, which is the one way "pick a nice number" goes
+wrong. Auto is still a menu choice, at the end of the list.
+
+''What happens when the fixed width does not fit'' is now a case an Auto width
+could not produce, and it is swept: a column that cannot have its minimum is
+''dropped'' with `reason = "no room"` and its space returned to the game; one
+that fits only partly is ''clamped'', flagged `clamped`, and the panel prints
+"narrowed". It never resolves by overlapping — the game rect is computed from
+what is left after the margins are reserved, so overlap is inexpressible.
+
+!! The committed size, and what a thickness setting means
+
+`[MEASURED 2026-08-08]` from `~/Documents/screencaps4claude/2026-08-08_01-38.png`,
+read straight off the pixels (the ImGui game-view background is `(12,12,14)` and
+a band is `(16,16,20)`, so all three rects separate cleanly):
+
+| | |h
+|content region |1270 x 901 |
+|game drawn |''384 x 224'' — exactly 1x native, i.e. Video > Game size = 1x |
+|bottom band |52 px, granted |
+|left / right |''DROPPED'', `no room (game locked)` |
+|the rest |~90% of the window, flat black |
+
+Every number was the rule working as written, and the rule was wrong. The
+budget under Never was `avail - fit(avail)` — the ''letterbox'' — and the
+letterbox is the game's leftover only when the zoom is `auto`. The user had
+picked 1x precisely to make room, and the 886 x 677 px it handed back was
+invisible to the layout: reserved against nothing, granted to nobody, painted
+black. Their own summary of the `auto` case — //"fit to window will make the
+margins not appear"// — is the same arithmetic with the leftover at zero.
+
+''The ordering was the bug.'' `MarginPanelsLayout` ran first and
+`GameScaleCompute` shrank the game inside whatever it left. Now the zoom is
+decided first, against the whole region, and its result is handed in as the size
+the game is ''committed'' to. Three things follow:
+
+* the `Never` budget is `avail - committed`, not `avail - fit(avail)`
+* the game rect is ''capped'' at the committed size, so the leftover is a number a margin can be given rather than a rect the game will not fill
+* `max_fit` in the Video menu now comes from the //natural// fit, because "Maximum (currently 3x)" is a question about the window and the allowance now equals the drawn rect under a lock
+
+!!! What a thickness setting means
+
+"Be exactly 120px" and "fill the leftover" cannot both hold, and picking
+silently would make the menu lie. The answer uses the setting that already
+exists rather than adding one:
+
+|choice |meaning |fills? |h
+|a fixed step (60, 90, 120, 160, 200, 240, 300) |an exact instruction, unchanged |no |
+|''Auto'' |the size your content needs — //and// whatever the game left over |yes |
+|''Default'' on a //band// |identical to Auto (a band has no fixed size worth designing) |yes |
+|''Default'' on an //input column// |`FIXED_INPUT_COLUMN_PX`, picked so the game rect does not move while you play |no |
+
+The test is "was this number the user's?", not "which region is it".
+
+''Fill cannot rescue a dropped side'', and that is load-bearing. It runs //after//
+the drop, and only ever adds to a side already shown. A window the game exactly
+fills has no leftover, fill adds nothing, and the notice below still fires —
+make the ask elastic instead and "dropped" becomes unreachable, which is worse
+than no notice because it reads as an all-clear.
+
+`margin_shrink_game` keeps both modes meaningful. ''Never'' now means "the game
+keeps exactly the size it would have with no margins at all", which is what it
+always claimed and is now true in the presence of a zoom; ''Allow'' additionally
+lets margins push the game down to the `min_game_*` floors. Neither is
+redundant, and Never has stopped being the mode that silently kills every
+margin.
+
+!! When a margin is not there
+
+`[MEASURED 2026-08-07]` A live session reported //"there's a bug and the margins
+are totally gone"// — all four sides, input columns and phase-tape band alike.
+''There was no bug.'' The settings were `margin_shrink_game = 3` (Never Shrink
+Game) and a bottom band asking ~129px, on a window the game already filled. With
+Shrink = Never the margins may spend only the letterbox/pillarbox the aspect fit
+was already wasting; there was none; no side could reach its floor; all four
+were dropped. `margin_panels.cpp`'s `ComputeLayout` knew exactly that, and threw
+it away.
+
+The asymmetry that made this indefensible: ''a clamped side already said so.''
+`margin_panels.cpp` prints `narrowed` in the corner of a margin whose thickness
+could not be honoured, with the argument that //"a margin quietly thinner than
+the one you set reads as the setting not working"//. A ''dropped'' side — which
+vanishes entirely, so strictly worse — said nothing.
+
+''Four surfaces now, one fact behind all of them.'' `MarginDropReason` /
+`MarginDropReasonText()` (fbneo-rr/src/burner/margin_publish.h) carry the
+reason; the strings are `MarginLayout.REASON_*` verbatim, so the two sides
+cannot come to describe one outcome two ways.
+
+|where |what it says |when you see it |h
+|''over the game'' |`2 margins dropped (bottom, left) - no room (game locked). Shell > Margins` |immediately, without opening anything |
+|''Shell > Margins'' (game window menu bar) |all four sides, one row each: `left: 176 px`, `bottom: DROPPED - no room (game locked) (asked 129 px)`, `top: off` |when you go looking for the control |
+|''Input Viewer tab'' (Alt+L, find it by name) |the dropped sides only, above the settings that appear to be working |when you go looking for the //options// |
+|''`margin.layout().regions.<side>`'' |`reason`, `want`, `clamped`, `shown` |from a probe or a spec |
+
+''The notice over the game is the interesting one'', because the obvious
+objection is that the side is gone so there is no margin to put a message in.
+Two placements, tried in order: a ''surviving margin'' if one exists — losing one
+side of four is the common case and then the notice covers nothing — and only if
+//nothing// survived, the ''game rect's top-left on a dark pill''. That second case
+is exactly the one that produced the report, and it is the same argument
+`DrawError` already makes for an unsatisfiable config: //"a panel that just does
+not appear is indistinguishable from a broken build"//.
+
+It is ''not a toast.'' A transient that has already faded leaves the reader where
+they started. The state persists until a setting changes, so the notice persists
+with it, and it disappears by itself when the config becomes satisfiable.
+
+''`not requested` is never counted as a drop.'' It is what a panel switched Off
+looks like, and a surface that complains about it puts a permanent warning on a
+correct config.
+
+''Checking it:'' `reference/phobos/scripts/tests/margin_layout_spec.lua` (`drop reason:` …) pins
+the vocabulary and reproduces all-three-dropped at exactly-aspect with the game
+locked, offline; `reference/phobos/scripts/probes/engine/verify_margin_drop_reason.lua` compares
+the shell's published reason against `MarginLayout.compute()`'s live. The probe
+is `[OPEN]` — written, not yet run.
+
+!!! "Hug the screen" — what it turned out to mean
+
+`[MEASURED]` ''The margins were already flush; there was no gap to close.''
+`##game_view` is positioned at the DockSpace central node's exact `Pos`/`Size`
+with `WindowPadding` pushed to `(0,0)` (`vid_imguioverlay.cpp`
+`VidImGuiDrawGameCentral`), so `GetContentRegionAvail()` //is// the node's full
+size and the left region starts at x=0 in it. Nothing was floating and no
+padding needed inventing.
+
+The perceived gap was ''inside the row'', not at the window edge — the
+`space-between` layout above. So "hug the screen with a fixed size" was one ask,
+not three: make the group compact, and the width becomes a design choice
+because the content no longer spans the margin.
+
+!!! The viewer's four modes
+
+Named for the question each answers rather than for what it looks like. Of the
+counts/idle pair, the fourth combination — no counts but keep the idle rows —
+is not a question anyone asks and is not offered.
+
+|mode |counts |keeps idle rows |Auto column |the question |h
+|''full'' (default) |yes |yes |152px |what happened, and for how long |
+|''motion'' |no |no |152px |did my motion come out |
+|''timing'' |yes |no |152px |how tight was that link |
+|''layout'' |yes |no |152px |which button IS that |
+
+The width is the same in all four on purpose — see "The column" above. The
+first three differ in what a row //contains//, never in how much room the margin
+takes.
+
+`layout` is the one that differs in what the COLUMN draws rather than what a
+row contains, which is why it is a mode and not a third flag. It puts the
+classic arcade panel at the top of the column — LP MP HP over LK MK HK, the
+stick beside it — lit for what is held right now, and then carries on with
+`timing`'s rows underneath. It does not replace the history; a column tall
+enough for twenty rows has room for both.
+
+Two things about it are load-bearing:
+
+* ''The stick sits BESIDE the cluster, not above it.'' Beside costs `26 + 6` of width, of which the fixed column has exactly enough (`26 + 6 + 104 = 136` against 140 of inner width); above would spend a third of the block's height on one glyph and leave the cluster's slack unused. It is also what a cabinet looks like.
+* ''Lit is a tint, not a layout.'' All six cells are drawn always, in the same places always, and pressing one changes its alpha, its cell fill and its border. A cluster that drew only what was held would be a different picture every frame and could not be learned, which is the entire point of it.
+
+The geometry is `MarginLayout.pad_cluster()` (pure, specced) and the drawing is
+`DrawInputPad` in `margin_panels.cpp`. ''No probe covers the C++ side'':
+`margin.layout().viewer_mode` is read-only from Lua by design, so nothing can
+select the mode — it was verified by clicking the radio and photographing.
+
+Rejected on purpose, each for a reason rather than for scope:
+
+* ''which players are shown'' — already expressible as layout (`margin_inputs_p1` = "off"). A second way to say it is a second writer.
+* ''newest at top vs bottom'' — a margin column is fixed-height and does not scroll, so the newest entry is the one that must not be able to fall off. Bottom-first is not a preference here, it is wrong.
+* ''how many entries'' — that is the `shown` slider, which already existed and now bounds the margin too. It did not before: the tab honoured it and the margin ignored it, so one setting meant two different things.
+* ''icons vs text'' — a real axis and the biggest width saving available, but it needs a second row renderer in C++ and a second width rule in Lua. `[OPEN]`, deliberately unbuilt.
+
+Not configurable, on purpose: ''font size, line height, glyph advance,
+padding''. Those are measurements. A settings field turns a measured fact into
+a number the user has to get right, which is precisely how the legend broke —
+`LINE_H = 11` was hand-set, disagreed with the font's real line box for months,
+and no spec could catch it because every rectangle derived from that one
+constant.
+
+!! The metrics are audited against the artefacts that decide them
+
+```bash
+python3 tools/font_metrics.py            # report
+python3 tools/font_metrics.py --check    # audit the pins  -> 9 checks, 0 mismatches
+```
+
+It parses `head`/`hhea`/`hmtx`/`cmap` out of `MPLUS1p-Regular.ttf` and
+reproduces ImGui's own scaling (`stbtt_ScaleForPixelHeight` = `size /
+(ascender - descender)`; `PixelSnapH` is false, so advances are not rounded).
+Measured at 18px: ''every digit advances 8.000px'' (M+ 1p is tabular in the
+digits), `-` is 5.897px, line height is 18.000px by construction.
+
+It also checks:
+
+* the ''compiled-in'' `mplus1p_regular_ttf.inc` byte-for-byte against the `.ttf` — if those diverge, every metric is measured from a font the program does not use, which is a silent total failure of the audit;
+* `count_reserve_px` >= 3 x the widest digit, recomputed ''from the font'', so the two sides of that comparison never touch;
+* the icon PNGs (all 64x64, from their IHDR) against the sizes anything draws them at, so nobody upscales a sprite by accident.
+
+!! Tests
+
+`reference/phobos/scripts/tests/margin_layout_spec.lua` — ''68 cases'' (`grep -c 'H.test('`,
+2026-08-07), already registered in `reference/phobos/scripts/tests/run.lua`, alongside
+`margin_tape_spec.lua` and `scrub_spec.lua`. The whole suite:
+
+```bash
+lua scripts/tests/run.lua        # 1260 passed, 0 failed on 2026-08-07
+```
+
+The two load-bearing assertions are `no_overlap()` (no shown region touches the
+game or another region) and `violations()` (no two items in an input row share
+an x range). The config sweep runs `no_overlap` over ''7776 configurations x 14
+window sizes'' — every placement combination the menu can produce, ''six''
+thickness sets (both the fixed Default and Auto, which resolve through
+different branches), both shrink modes, and all three viewer modes — with a
+non-vacuity assertion on the cross-product size, because a sweep that silently
+checked nothing passes every assertion in it. The viewer mode and the thickness
+choice are //inside// the cross product rather than checked beside it. The fixed
+default is the case that matters most here: it is a constant, so it can be
+wider than the window, and the drop/clamp path is exactly what the sweep is
+for.
+
+`MarginLayout.EPS` (1e-6 px) exists because a margin and the game are //meant//
+to share an edge and floating point disagrees with itself about where that edge
+is: the sweep found a band 5.7e-14 px inside the game. A spec asserts the
+tolerance still catches a one-pixel intrusion.
+
+Ten perturbations were confirmed to fail when the module was written: a region
+claiming 10px more than exists (8 failures), the aspect coupling dropped, a
+below-floor side drawn anyway, an off-by-a-width mirror, chips that never wrap,
+a count reserve under three digits, a same-region conflict picking a winner,
+"never shrink" budgeting like "may shrink", the overlap tolerance widened to
+2px, and an illegal config choice trusted instead of clamped.
+
+Six more were confirmed to fail for the narrower default and the viewer modes
+(2026-08-06): the width rule losing its icon gaps, so the packer fits two
+buttons where three were budgeted; `motion` still reserving the count slot it
+does not draw; the count item emitted in every mode, which puts a glyph under a
+button; the idle filter reversing row order; the `shown` cap applied one row
+late; and the sweep no longer crossing the viewer mode, which the non-vacuity
+assertion catches.
+
+Seven more for the fixed width and the compact group (2026-08-06). Four on the
+width: the fixed number set below its own floor; the direction icon packed at
+x=0 instead of its column; a wrapped line restarting under the direction icon;
+and Default silently resolving to Auto. Three on the group, and the first of
+them ''reproduces the photographed bug exactly'' — the button field going back
+to "whatever is left over", which restores the `space-between` layout and is
+caught by "the row is ONE COMPACT GROUP"; the count anchored to the inner edge
+with no gutter; and the count left-aligned in its slot, so a 3-digit hold
+shuffles the column.
+
+That the space-between case is now a //failing// test is the point of writing it:
+the original was invisible to every numeric check in the file and took a
+photograph to find.
+
+`[MEASURED 2026-08-06]` One perturbation did ''not'' fail, and recording it is
+cheaper than a successor re-deriving it: replacing `viewer_mode()`'s type guard
+with a bare `VIEWER_MODES[v]` lookup leaves the suite at 990 passed. The guard
+is redundant today — the table is a 1..3 sequence, so every junk value the spec
+throws at it already misses. It is kept only to stop a future named key
+(`VIEWER_MODES.full = ...`) becoming reachable as a string, and no spec can
+currently tell the two implementations apart.
+
+!! The legend lives in the bottom band, and it is PERMANENT
+
+`reference/phobos/scripts/ui/phase-strip.lua` hands the whole key to the margin band every draw:
+
+```lua
+Margin.set_legend(PhaseStrip.legend_entries())
+```
+
+`legend_entries()` returns a constant — all 16 entries, built once at load, in
+one canonical order, coloured from the same `COL` table the bars are drawn
+from. `margin_panels.cpp`'s `DrawBand` lays them out as wrapping chips.
+
+''It used to be derived from what was on screen, and the argument for that was
+wrong on every number.'' The comment read: //"a full legend does not fit — the
+overlay surface the headless rig reports is 131px wide and 76 tall, one row is
+11px, and fourteen rows is more than twice the height of the whole strip
+area."// But 131x76 is the ''headless fixture''; a real training window reports
+~1136x662. And 11 was the character ''advance'', not a row height — the real
+line box is 26. (Conflating those two is the whole of the legend-overlap bug.)
+The legend is also not on the overlay at all any more.
+
+''Deriving it cost a mechanism.'' A derived key //blinks// as phases come and go,
+so it needed a 240-draw hold to stop rows popping in and out. A permanent key
+cannot blink, so `LEGEND_HOLD`, `legend_hold`, `legend_held_rows` and the hold
+bookkeeping were deleted with it — along with `legend_layout` and
+`PhaseStrip.LEGEND` (the overlay chip geometry, flagged dead when the renderer
+moved) and the derived branch of `legend_rows`. ''About 20 specs went with
+them'': they asserted on mechanisms that no longer exist, and a spec passing
+against a deleted feature is worse than no spec. Five replaced them, plus one
+that asserts the retired names are //gone// rather than merely unused.
+
+''`[MEASURED 2026-08-06]` It is small enough, and that is photographed rather
+than predicted.'' `2026-08-06_12-03.png` shows all 16 chips in a ''single row''
+across a 1041px window — `startup … skipped` — and the user's verdict was "the
+legend looks chill". The arithmetic in `MarginLayout.chips` is deliberately
+conservative (it charges every character the widest digit advance, 8.0px), so
+it predicts 1138px for one row where reality fits in ~1005px. The over-estimate
+errs toward wrapping early, which is visible and harmless.
+
+''The band did not grow.'' The publisher stopped asking for a title line —
+`margin.publish{ title = "" }` — which was costing a full line box plus padding
+(26px). A key that lists every phase by name does not need a heading saying it
+is about phases. Even in the wrapped two-row case the band stays inside
+`MarginLayout.DEFAULT_BAND_PX` (52px), which matters because the band's height
+comes out of the game's.
+
+Switching it off is still the menu's job (`margin_legend` = "off"); permanent
+means //not derived//, not //not disableable//.
+
+`reference/phobos/scripts/hooks/register-start.lua` drives the publication:
+
+```lua
+marginModule.attach(function() return globals.config.options end)
+```
+
+per LOGIC TICK, riding the frameskip service for the same reason `phase-feed`
+does — the Lua hook table holds one function per address, so a second
+`registerexec` on `MAIN_LOOP_POST_DISPATCH` would replace the service everything
+else depends on. `register-exit.lua` calls `marginModule.detach()`; going quiet
+''is'' the restore, because the shell expires a publication after 8 ticks and
+falls back to its own built-in arrangement.
+
+!! The phase tape shares that band
+
+The scrolling phase timeline lives in the ''same'' bottom band as the legend,
+published through `margin.publishtape`. Not a second band, deliberately: the
+band already exists and already carries the legend, a timeline beside its own
+key is the arrangement worth having, and a second band would take a second bite
+out of the game's height to say related things twice
+(`reference/phobos/scripts/ui/margin.lua`, `Margin.tick`, the "THE SAME REGION" comment).
+
+It is also ''where the strip actually became usable''. Drawn over the game the
+strip sized itself against the whole play area and covered the fighters; the
+user's word for that was //"unusable"//. `PhaseStrip.draw_on_game` is false by
+default, so the band is the surface and `PhaseStrip.last` being nil is by
+design rather than a failure.
+
+Ownership splits at the module boundary and it is worth keeping straight:
+
+|what |who |h
+|what the tape MEANS — palette, labels, which cells exist |`reference/phobos/scripts/ui/phase-strip.lua` (the only writer of the publication) |
+|the transform from layouts to cells |`Margin.tape_from_layouts` in `reference/phobos/scripts/ui/margin.lua` — pure, so a spec can sweep it |
+|the geometry the shell mirrors |`reference/phobos/scripts/ui/margin-layout.lua`, the `MarginLayout.TAPE` block |
+|the drawing |`margin_panels.cpp`'s `DrawTape`, in the `fbneo-rr` checkout |
+
+!!! X is in TICKS, and there is no denominator on either side of the seam
+
+```
+x = centre + (tick - now) * PX_PER_TICK
+```
+
+`[MEASURED]` This is the anti-jitter property, and it is the thing three rounds
+of work bought. The strip used to normalise every rectangle against `span`;
+`span` shrinks by one every tick, so ''every segment slid every tick even when
+the state under it had not changed'' — nothing in the game was moving and the
+coordinate system was. A 46-tick projection filled 100% of the strip and so did
+the 45-tick one after it. That is the whole of the "the phase strip jumps
+around a lot" defect. A normalised axis with a `total`, and then a fixed
+200-tick horizon to stop that total moving, were both approximations of a tape;
+both are deleted.
+
+With position computed from distance-to-now there is ''no denominator to move'',
+so a cell cannot shift except by time passing. That is the anti-jumping property
+itself rather than an arrangement that achieves it.
+
+''It has to survive the seam, or it is re-derived in C++ where it can drift.''
+So the published cells carry ''signed tick offsets from the playhead'' —
+`from`/`to`, no total, no width, no division on either side — and the renderer's
+only arithmetic is a multiply by a constant. `Margin.tape_from_layouts` says so
+in its own header and forbids adding one: //"NOTHING HERE DIVIDES BY A SPAN, and
+nothing may be added that does."//
+
+Three consequences worth knowing before touching any of it:
+
+* ''`PX_PER_TICK` is restated once and said so.'' It is 5 in `phase-strip.lua` and 5 in `MarginLayout.TAPE.px_per_tick`. It cannot be required across — phase-strip requires `margin.lua`, so the dependency would be a cycle — so `reference/phobos/scripts/tests/margin_tape_spec.lua` asserts the two agree. That is the cheapest form of "one number, checked" available across a cycle.
+* ''Whole pixels, and this matters more than it did static.'' A fractional cell rounds differently at different offsets, so the cells shimmer as they scroll. A still photograph cannot show it; motion makes it obvious. Pinned rather than discovered.
+* ''A fixed tick width is what makes the two clocks visible.'' When one emulated frame computes two ticks, that is two cells of the same width and you can see it. On a rescaling axis the same two ticks are whatever the current projection makes them, and a duration cannot be read off the picture at all.
+
+!!! A span and an event are structurally different things
+
+The tape keeps them apart rather than drawing everything as a rectangle, and the
+difference is in the cell's `shape`:
+
+|shape |what it is |how it is drawn |h
+|`full` |past segments and frameskip bands — history, row 0 |the block's height |
+|`span` |the model's claim, one row per concurrent segment as the model packed them |its row within the block |
+|`event` |a one-tick mark |one tick wide and a pixel ''taller'' than the block |
+
+The emit order in `Margin.tape_from_layouts` is load-bearing: ''past first'', so
+everything is drawn over it and a span and its history read as one strip, then
+skips, then the claim's bars, then ''events last'' so a one-tick mark sits on
+top of the spans it happened during. `MARGIN_TAPE_ROWS` rows are reserved
+whether or not they are used, because a band that grew when a third lane
+appeared would move the game image mid-round.
+
+The block height is likewise the ''band's'' decision, not the data's. The
+strip's own `row_height(H)` scales with the surface it is drawn over, which is
+right for the game view and wrong here. `MarginLayout.tape_px()` is a constant
+82px — 4px pad, two 34px player blocks, a 6px gap, 4px pad — and it is also the
+answer to "why is it so huge": over the game the strip took the whole play area,
+in a band it gets 82px whatever else is happening.
+
+''`[MEASURED 2026-08-07]`'' what those 82px cost the game: ''0.0px of height''
+at the training window's proportions. With input columns at
+`MarginLayout.FIXED_INPUT_COLUMN_PX` a side the game is //width//-limited, so
+there is vertical letterbox slack the bands spend rather than the game's pixels.
+That is a property of the current window and not a promise — which is why
+`reference/phobos/scripts/probes/engine/verify_margin_tape.lua` measures it live rather than
+restating this paragraph.
+
+`nil` and an empty cell list are ''different''. `nil` is "no tape at all" and the
+band is exactly what it was before the tape existed. An empty list is "I am
+running and there is nothing on the tape right now", which reserves the room so
+the tape does not appear and disappear as a round starts and ends — the band's
+height comes out of the game's, and a height that flickers moves the game image
+while you are playing.
+
+!!! A label reaches a colour through `key_for`, and it must never answer grey
+
+Every cell's hue comes from one mapping: `PhaseStrip.key_for(label)` returns a
+''legend key'', and `Margin.colour_index(entries)` turns that key into the colour
+the legend chip is drawn in. One palette, read twice, so a cell and its key
+cannot drift apart.
+
+`fallback` (`0x9AA0AD`) means, in the palette's own words, //"a label this table
+has not met"// — an ''unclassified'' label, which is a defect signal and not a
+state. So a label the models emit routinely resolving to it is the resolution
+failing. `[MEASURED 2026-08-07, offline]` four ways it was:
+
+|what fell through |why |fix |h
+|''a neutral tick'' — `label = nil` |a tick with no running lane is recorded with no label (`reference/phobos/scripts/state/phase-feed.lua:175`), `key_for` answers `fallback` for a non-string, and `past_segments` merges the ''whole'' neutral run into one segment |`PhaseStrip.layout` drops a phase-less past segment whose reason is `free` |
+|`"attacking"` |`reference/phobos/scripts/state/phase-model.lua:457` — attacking with the animation block unreadable; no `LABEL_COL` row |→ the `committed` key |
+|`"roll (multi-segment)"` |`reference/phobos/scripts/state/wakeup-model.lua:837` — Felicia's second roll hop; no row |→ the `slide` key |
+|`committed`, `free`, `skipped` |`key_for`'s self-check is `COL[label] ~= nil`, and those three legend rows read their colour as `COL.tail` / `COL.act` / `COL.skip` — different names, so the check said no |the palette entries are named for the legend key; `COL.skipped` aliases `COL.skip` |
+
+The first one is what the band looked like: a player is neutral most of the time,
+so ''both player lanes came back as one undifferentiated grey block spanning
+everything left of the playhead'', colour only during a move.
+
+Two rules the fix rests on, both worth keeping:
+
+* ''A free tick is dropped, not recoloured.'' The tape's own rule, in `draw_one`: *"THE TAPE IS OPAQUE AND OTHERWISE BLANK … nothing else painted where nothing happened"* — the argument that retired the `unclaimed`, `nohistory` and `unrecorded` bands. A free tick is exactly nothing happening: the model published no lane for it. Painting it in the legend's `free` hue instead is a one-line change in `PhaseStrip.layout`; it would still be a wash, in green.
+* ''Only `free` is dropped.'' The other seven reasons (`reference/phobos/scripts/state/wakeup-model.lua`'s `REASON`) are the model //admitting// it cannot say, and those stay `fallback` grey — turning "I do not know" into "nothing happened" is the substitution the whole reason vocabulary exists to refuse. `past_segments` therefore also breaks a ''phase-less'' run when its reason changes; a labelled run is deliberately not split that way.
+
+`reference/phobos/scripts/tests/phase_strip_spec.lua` sweeps every label literal ''read out of the
+two model sources'' rather than a list typed into the spec, and every legend key
+back through `key_for`. That is the check that fails the next time a state gains
+a name nobody classified, instead of a lane going grey.
+
+!!! The past could never be longer than 31 ticks
+
+`[MEASURED 2026-08-07, offline]` Separate defect, same picture. `past_segments`
+stops the walk on a backwards jump in the game's own frame counter — a savestate
+load or a rollout means the older ticks are not the history that led to now. Its
+rule was //"backwards by more than 8"//, and the counter is ''masked to 0–31''
+(`reference/phobos/scripts/state/frameskip.lua`, `COUNTER_ADDR`), so `31 → 0` satisfied it.
+
+100 contiguous ticks of one phase with `frame = i % 32` came back as ''one
+segment reaching 5 ticks''. The visible past was never more than the ticks since
+the last multiple of 32, cycling — a tape that looks like it works and simply
+never remembers much, periodically.
+
+`PhaseFeed.record` had the identical bug and fixed it
+(`scripts/state/phase-feed.lua:129-145`); the copy in `phase-strip.lua` did not
+get the fix. Both now self-calibrate the same way — a jump is a ''wrap'' when it
+goes from near the highest frame the history has ever held to near zero, and
+anything else is the machine being moved — because the modulus is a property of
+the game rather than something to hardcode twice.
+
+!!! The publisher does the hiding; the renderer counts what it was handed anyway
+
+Unticking a lane in the Input Viewer removes it from the tape, and the removal
+happens ''in Lua, before publication''. `Margin.tape_from_layouts` routes every
+cell through one `emit()` so a kind cannot reach the tape by being appended in a
+branch that forgot to check.
+
+There are two halves to it, and the second is compensating for a real gap:
+
+* `PhaseStrip.layout()` used to apply `visible()` — and so `filters.hide` — to `pub.lanes` ''only''. `out.past` was copied straight out of `past_segments()` and `out.events` straight out of the feed; neither was filtered. So unticking a lane hid it from the CLAIM and left it in the HISTORY. `[MEASURED 2026-08-07]` `verify_margin_tape` saw `slide` hidden on 14 of the 42 ticks it was present, and the other 28 were past segments. On a strip that was easy to miss; on a tape, where the past is half the picture, it is the whole complaint. ''Fixed in `layout` itself'', so every consumer inherits it — the past filters on `label`, events on `kind`, and `key_for` is total over both vocabularies.
+* `hidden_set` on `tape_from_layouts` applies the ''same'' policy to anything the first pass still does not cover. It is not a second filter — it takes the set rather than deciding anything. With the filter moved into `layout` it now drops nothing in normal operation, and `dropped_here` is 0.
+
+`hidden` on the payload is the ''whole'' loss from both halves, as one number,
+counted ''from the publication rather than from the drawing'' — after the fact
+the cells are gone and a count taken then is always zero.
+
+''And the far side counts independently.'' `DrawTape` tallies cells of a hidden
+kind that were published anyway, into `tape.unfiltered`, which Lua reads back
+through `margin.published()`. That is what makes a filter leak detectable rather
+than invisible: the publisher's `hidden` says what it removed, the renderer's
+`unfiltered` says what still arrived, and `verify_margin_tape` asserts the
+second is 0. A surface that looks complete while quietly dropping rows is this
+repo's standing failure mode, so the tape is checked in both directions on the
+same tick against the same published model.
+
+Two caps exist because the far side is a fixed-size array, and both truncate
+toward the recent end:
+
+* `MARGIN_MAX_TAPE_CELLS` is 128 across ''both'' players (fbneo-rr/src/burner/margin_publish.h).
+* `Margin.TAPE_PAST_PER_LANE` is 40. Past segments are the only unbounded producer, so without a per-lane bound a player with a busy history would spend the whole budget and the other player's tape would be empty — which reads as "P2 did nothing" rather than as "we ran out of room". `past_segments()` walks newest first, so the cap keeps the recent end.
+
+!!! Running it
+
+Offline, the pure halves:
+
+```bash
+lua scripts/tests/run.lua        # 1260 passed, 0 failed on 2026-08-07
+```
+
+`reference/phobos/scripts/tests/margin_tape_spec.lua` and `reference/phobos/scripts/tests/margin_layout_spec.lua`
+are the tape's; both are registered in `reference/phobos/scripts/tests/run.lua`.
+
+Live, the mirror and the filter — ''`--alongside` is not optional'', see
+`CLAUDE.md` gate 4:
+
+```bash
+lemalta test vsavj --alongside \
+  --lua scripts/probes/engine/verify_margin_tape.lua \
+  --log verify_margin_tape.log \
+  --marker VERIFY_MARGIN_TAPE_DONE --timeout 240
+```
+
+A pass is `SUMMARY: 12 passed, 0 failed` with `# mirror: N tick(s) compared, 0
+field(s) disagreeing` and a `# filter:` line whose three counts match. ''`0
+ticks with a published tape carrying cells` is a FAILURE, not a pass'' — every
+comparison above it would be vacuous. The probe's own header carries the full
+expectation and the wrong-result catalogue; it is the authority, not this
+paragraph.
+
+To photograph it ''in motion'' — and it must be several stills, because one
+cannot show jitter — use the playground, which drives repeating knockdowns and
+never pins the machine:
+
+```bash
+lemalta test --alongside --lua scripts/probes/engine/playground_scrolling_tape.lua \
+  --setup 'sleep 14; for i in 1 2 3 4; do lemalta --display :3 screenshot --which canvas ~/Documents/screencaps4claude/tape-$i.png; sleep 1; done' \
+  --log scrolling_tape.log --marker TAPE_READY --timeout 300
+```
+
+Photograph the ''bottom band of the shell window'', not the game. The white
+playhead must sit at the horizontal centre and ''not move'' between shots while
+the spans move left; that is the whole property. A pinned savestate cannot be
+used here — `phase-feed` correctly reads a reload as "the machine was moved
+under us" and calls `PhaseFeed.forget`, so the past half of the tape goes
+permanently blank.
+
+!! The scrub row: which ticks the machine can be put back on
+
+`reference/phobos/scripts/state/scrub.lua`'s header is the authoritative explanation and this is
+a compression of it. Read the file before changing anything here.
+
+''The store already existed and this built no second one.'' `rewind.*` is armed
+in every build, RAM-resident, FIFO, ~900 states over ~15 seconds, 307 MiB
+already allocated, with 22 Lua bindings — and phobos called it zero times. A
+second ring alongside it would be the worst available outcome: two stores of the
+same frames, drifting.
+
+!!! The one thing that must not be fudged
+
+''The ring is FRAME-granular and the tape is TICK-granular, and they are not the
+same clock.'' `RewindCapture` runs at the top of `RunFrame`, //before// `SpecStep`,
+so a retained state is the machine as it was before the ''first'' logic tick of
+that frame. VSAV computes one to two ticks per frame, so not every cell on the
+tape is a place the machine can be returned to:
+
+|`game_speed` |ticks/frame |reachable |h
+|0 |1 |every cell |
+|8 |~1.33 |about one cell in four is not |
+|14/15 |~2 |about one cell in two is not |
+
+A scrubber that silently lands three ticks from where the user pointed is worse
+than one that refuses. So the module's whole job is to answer, ''per cell and
+before the click'': can the machine go here, and if not, what happens instead.
+
+`PhaseFeed.record` stamps each tick with `emu.frame_confirmed()` — ''not''
+`emu.framecount()`; `lua_rewind.cpp`'s own header says the frame numbers are the
+caller's and `run.cpp` passes `SpecConfirmedFrame()` — plus a `first` boolean
+recording whether that tick was the frame's first. That boolean //is// the
+granularity, in one bit.
+
+!!! Four states, and `unknown` is not `gone`
+
+|state |means |a seek |h
+|`landable` |the ring holds this cell's frame ''and'' this is the frame's first tick |lands exactly here |
+|`near` |the ring holds the frame, but this is a later tick within it |works, and lands `behind` ticks ''early'' — the number is returned |
+|`gone` |the frame aged out of the ring, or the offset is in the future (a projection) |nothing to seek to |
+|`unknown` |the cell carries no frame stamp at all |refused |
+
+`near` is why `rewind.seeknearest` is a trap used bare: it always succeeds, so a
+caller that just calls it can never tell the user they were moved. `Scrub.plan`
+returns the distance and the sentence to say, and the caller is expected to say
+it out loud.
+
+''`unknown` is deliberately distinct from `gone`, and collapsing them is the
+failure the module exists to prevent.'' `gone` means the ring aged it out;
+`unknown` means we cannot say. One is a fact about the store, the other is an
+absence of information, and merging them turns "I don't know" into a claim.
+
+`Scrub.coverage` counts what is ''reachable'' rather than what is retained,
+because "15 seconds of rewind" is a true number answering the wrong question — a
+user told that, who then finds every other cell refusing, has been misled.
+
+!!! Reachability is a row, not a property of a cell
+
+`[MEASURED 2026-08-07]`, phobos commit `982dd9f`. This is the design decision
+and it is not the obvious one.
+
+Reachability is a fact about the ''machine'' at a tick — whether the ring holds
+a state for it — so it is the same answer for P1 and P2 and for every
+overlapping row. The cheap option was two spare bits in `MarginTapeCell::flags`,
+which were sitting right there. That would store one fact ''up to six times per
+tick'' (2 lanes x 3 rows), in copies that cannot legitimately disagree; the
+first time they did, the tape would be lying in one place and right in another.
+
+So it is published as ''one row over the shared time axis, beside the cells''.
+`PhaseStrip.layout()` passes one lane's scrub deliberately — either will do, and
+passing both and merging would invent a case where they can differ.
+
+Three encoding decisions carry the same care across the seam:
+
+* ''`Margin.scrub_row` packs'' the sparse `offset -> state` map into a dense `{ from, states }` the far side can index without a search.
+* ''0 is `unknown`'' — the value an unset byte already holds — so a shell that never fills the row promises nothing, rather than accidentally promising `landable`. Nothing downstream may read an empty row as "all landable".
+* ''`Margin.scrub_at` answers `"unknown"` outside the row, never `nil`'', because a caller branching on `nil` would read no-information as not-landable. It also reads back ''by name'', so a probe compares in the model's own vocabulary rather than against integers.
+
+Bounded at `Margin.SCRUB_MAX` = 256 (matching `MARGIN_MAX_SCRUB`), covering the
+200-tick horizon `PhaseStrip.visible_ticks` clamps to with room, and ''truncated
+from the oldest end'' — the ticks nearest the playhead are the ones a user
+reaches for.
+
+!!! A seek must not forget the tape
+
+`PhaseFeed.forget` fires on a backwards jump in the frame counter. That is right
+for a savestate ''file'' load — the machine has been moved to a state unrelated
+to anything we recorded, and the edge detector's `prev` would manufacture a
+burst of phantom events — and exactly wrong for a scrub, which moves the
+playhead //into// history we already hold. Forgetting there blanks the past half
+on every scrub, so the tool would go blank at the moment it is being asked a
+question.
+
+So `ScrubLive.seek` ''announces'' itself (`PhaseFeed.expect_seek`) before moving,
+and `record` honours the announcement rather than inferring intent from the
+counter. Explicit beats clever: the inference ("was the landing frame one we
+hold?") is a ring scan per tick and it answers a slightly different question,
+which is how a subtly wrong answer gets in.
+
+!!! What is pure and what is not
+
+`reference/phobos/scripts/state/scrub.lua` is ''pure'' — the ring is injected as a table of
+`has`/`oldest`/`newest`, so every rule is testable with literals including ring
+states you cannot produce by playing. `reference/phobos/scripts/state/scrub-live.lua` is the thin
+adapter holding the two lines that bind it to the real `rewind.*`.
+
+```bash
+lua scripts/tests/run.lua        # scrub_spec and margin_tape_spec are registered
+```
+
+Nine specs were perturbed to prove they can fail when the row was built: an
+off-by-one row origin gave 6 failures, `unknown` collapsed into `gone` gave 2,
+and restoring gave 1260 passed, 0 failed (from 1251).
+
+!!! The scrub draws as a ribbon — built, ''`[OPEN]` unphotographed''
+
+''The C++ half landed 2026-08-07'' and `lemalta build` compiles it. What is
+still open is narrower and worth stating exactly: ''nobody has looked at it.''
+The section below used to say "nothing renders it", which was true when written
+and false an hour later; ''re-run the grep rather than trusting any prose here''
+(the `--binary-files=text` is not decoration — see `CLAUDE.md` gate 1, where a
+stray byte made `grep` silently suppress every match in a file):
+
+```bash
+cd ~/dev/anita/fbneo-rr
+grep -c --binary-files=text scrub src/burner/lua/lua_margin.cpp \
+  src/burner/margin_publish.cpp src/intf/video/win32/margin_panels.cpp
+```
+
+''Where it is on screen.'' In the ''bottom band'', at the very top of the tape
+area — a ''3px ribbon spanning the track'', above both player blocks and drawn
+once, because reachability is one fact about the machine rather than a
+per-player one. It sits in `MarginLayout.TAPE.pad_y`, the 4px the tape already
+reserved above the first block and never drew in, so ''it costs the game no
+height at all'': no new band, no second bite, nothing moves.
+
+''Shape first, colour second'' — the tape's existing idiom, and the reason all
+four states survive a bad photograph or a colourblind reader:
+
+|state |how it is drawn |h
+|`landable` |the full 3px, solid, run-length coalesced — an unbroken rail |
+|`near` |the ''bottom 1px only'': the same rail, thinned |
+|`gone` |''1px of ink per tick'', full height — a comb with 4px gaps |
+|`unknown` |''no ink at all'' |
+
+`unknown` painting nothing is the feature, not a shortcut: an unpublished row is
+all-zero, zero //is// unknown, so ''the failure this exists to prevent — a tick
+drawn as reachable that nobody claimed — cannot happen by omission.'' "Unknown"
+and "outside the row" being indistinguishable is correct; they are the same
+fact.
+
+!!! The ribbon's key — five chips at the end of the legend
+
+`[2026-08-07]` The ribbon shipped with ''no key'', and four marks with nothing
+on screen saying what they meant. `Margin.SCRUB_KEY_CHIPS`
+(`reference/phobos/scripts/ui/margin.lua`) is the answer, appended by `Margin.legend_chips`
+after every lane chip:
+
+|chip |kind | |h
+|`scrub:` |`accent` |the heading — `margin_publish.h` says `accent` is the kind "a legend needs for //this is the key/heading chip//" |
+|`rail=landable` |`info` | |
+|`thin=near` |`info` | |
+|`comb=gone` |`info` | |
+|`blank=unknown` |`info` | |
+
+''It is words, and the band gives no other choice.'' A chip is a translucent
+rounded rect with TEXT tinted by one of five `kind` colours — that is the whole
+of `DrawBand` (`AddRectFilled` + `AddText(ChipColour(kind))`,
+src/intf/video/win32/margin_panels.cpp). There is ''no swatch, no shape, no
+per-chip colour'', so a colour-swatch chip is not merely the wrong instrument
+for a distinction that is //thickness// — it does not exist on this band at all.
+The phase legend does not show its own hues either: `KIND_FOR_KEY` maps 6 of the
+20 keys and the other 14 draw grey. The marks are shapes, shapes have names, and
+`rail` / `thin` / `comb` / `blank` are the implementer's own words from
+`c7fb4efa2`.
+
+''Five chips and not one sentence, because `MARGIN_CHIP_TEXT_MAX` is 40'' and
+`CopyField` cuts at `len >= 40` — 39 bytes is the longest uncut text. The
+one-sentence version (`scrub: rail=landable thin=near comb=gone blank=unknown`,
+54 bytes) would arrive cut to 36 chars plus `...` with a red `0 dropped, 1 cut`
+under the band. `Margin.CHIP_TEXT_MAX` mirrors the limit and a spec sweeps
+every chip against it.
+
+''`unknown` gets a chip'', which is the one worth arguing about since it paints
+nothing. It is in because the blank is //also// exactly what an absent publication
+looks like, and that identity is the feature rather than a gap. A key listing
+three marks teaches the reader that blank means "not reachable" — the inverse of
+the claim this design refuses to make. Naming it keeps the blank a refusal. It
+is also what makes a ''permanent'' key honest: when nothing publishes a scrub
+row the ribbon is entirely blank, and `blank=unknown` is true of that picture,
+so the key never describes a mark that is not on screen.
+
+''Permanent, like the rest of the legend'' (since `e41c945`). A chip that came
+and went would change the chip line count at most band widths, and a band whose
+height follows its content ''moves the game rect while you are playing''.
+
+''Last, after every lane chip'', for two reasons: the reading order is the lanes
+and then the thing drawn above them, and `DrawBand`'s overflow (`+N`) drops from
+the END — so a band too short to show everything sacrifices the key before it
+sacrifices a lane name.
+
+''Only onto a non-empty legend.'' `set_legend({})` means "the legend is empty
+right now", a different fact from "no publisher"; appending unconditionally
+would make that state unreachable. It is also why
+`verify_margin_tape.lua`'s pinned `chips 0.0` still holds — that probe never
+publishes a legend.
+
+''What it costs the game.'' `[MEASURED 2026-08-07, offline]` swept over band
+widths 600..2000 against the 20-entry legend: ''exactly one chip line (+25px =
+`chip_h` 22 + `gap_y` 3) at 600–643, 702–969 and 1410–1899, and nothing
+elsewhere'' — bounded at +25px, never more. ''At the rig's measured 1041px shell
+it is free'': the second chip line goes 390px → 880px of 1041. For scale, //any//
+added chip at all costs a line at 702–727 and 1410–1435, so a slice of that
+range is irreducible rather than this key's doing.
+`margin_layout_spec.lua` asserts both halves — free at 1041, never more than one
+line anywhere — so a lane added later that pushes the key over a boundary fails
+a spec instead of silently taking 25px off the play area.
+
+''Rejected.'' Routing the key through `PhaseStrip.legend_entries()`: that table
+is //also// the tape's hide vocabulary (`kinds`, in `Margin.tape_from_layouts`)
+and the palette `Margin.colour_index` builds, so a row added there becomes a
+bogus Input Viewer checkbox and a bogus palette key. And the band's `title`
+field: `DrawBand` reserves `chipH + CHIP_GAP_Y` for a title while
+`MarginLayout.chips_height_for` does ''not'' measure one, so a title costs 25px
+the height request never asks for and pushes the last chips into the `+N`
+overflow — see the `[OPEN]` below.
+
+''`[OPEN]` unphotographed'', on the same run as the ribbon itself.
+
+''`[OPEN]` two meanings for `accent` on one band.'' `KIND_FOR_KEY.skipped` is
+also `accent`, so the heading chip and the `skipped` lane chip share a tint.
+
+''`[OPEN]` a band `title` is unbudgeted.'' `MarginLayout.chips_height_for`
+measures items only; `DrawBand` adds a title line on top. Nothing publishes a
+title today (`margin.lua` sends `title = ""` deliberately), so it is latent.
+
+''The wire.'' `MarginTape` carries `scrub_from` / `scrub_count` /
+`scrub[MARGIN_MAX_SCRUB]` (src/burner/margin_publish.h), read by
+`margin.publishtape`'s `scrub` key and stored by `MarginTapeSetScrub`
+(src/burner/margin_publish.cpp), which is where the 256 cap and the
+truncate-from-the-oldest-end rule are enforced — one place, mirroring
+`Margin.scrub_row`. `MarginTapeGrid` publishes ''what was drawn'', captured at
+the draw call sites, and it comes back as `margin.layout().tape.bottom.scrub`;
+the stored row comes back as `margin.publishedtape("bottom").scrub` in the same
+integer codes `Margin.SCRUB_CODE` packs.
+
+''`[MEASURED 2026-08-07]` IT DRAWS, AND EVERY PINNED NUMBER MATCHED.'' The first
+live run returned `from=-24 count=25 runs=3`, `ticks gone=8 unknown=4 near=8
+landable=5`, the first painted run `gone@-24` 40px wide, and the ribbon reaching
+3.0px into the tape's 4px top pad. The encoding, the run-coalescing, the
+placement rule and the costs-no-height constraint are all confirmed on screen.
+
+''`[MEASURED 2026-08-07]` THE ONE RED LINE WAS THE PROBE, NOT THE SHELL.'' That
+run reported `withheld on 16, drawn on 1` — a ribbon drawn on a frame that
+published no scrub row, which is exactly the lie this feature exists to prevent.
+It was not happening. `margin.layout()` reports the last COMPLETED draw pass and
+those run inside `emu.frameadvance()`, so a read taken before the advance
+describes the PREVIOUS publication. The run's own numbers decompose with no
+remainder, each term bound to a boundary visible in the same log:
+
+|number |what it actually was |h
+|24 published |frames 1–24, the fixture phase |
+|13 drawn |frames 12–24 — frames 1–11 logged `bottom=0.0`, no band yet |
+|16 withheld |frames 25–40 |
+|''1 ghost'' |frame 25, reading the draw made from frame 24's publication |
+
+The C++ cannot retain a row independently of that: `DrawTape` memsets its
+`MarginTapeGrid` on entry and sets `has_scrub` only inside the `scrub_count > 0`
+guard, `MarginTapeBegin` memsets, and `MarginPublishTape` copies the whole
+struct. The probe now judges the STORE on its own synchronous clock and the
+DRAWING against `drew_from`, the publication it actually came from.
+
+''`[MEASURED 2026-08-07]` GREEN, TWICE, WITH IDENTICAL OUTPUT.''
+`SUMMARY: 20 passed, 0 failed` — `withheld on 15, drawn on 0`, the store clean on
+every withheld frame, and `publications whose STORED row differed: 0`.
+
+''A SECOND OFF-BY-ONE, SAME CAUSE, CAUGHT BY THE FIX'S OWN FIRST RUN.'' That run
+went 19/1: the ghost was gone but the round-trip check reported one differing
+publication. It was not the store. The check read `stored` (synchronous, this
+frame) while gated on `drew_from` (the previous frame's publication), so on the
+boundary frame the gate was true and the store legitimately held nothing —
+because that frame published nothing. ''An operand read on one clock and judged
+on another'', exactly like the ghost, one layer up. A store defect and a
+mis-gated comparison are indistinguishable from a count, so the check now names
+the frame and the first differing index instead of tallying.
+
+The `24 / 14 / 15` split is the DRAW clock and sits one frame later than the
+publishing loop's `24 / 13 / 16`. That shift is the correction working.
+
+```bash
+cd ~/dev/anita/phobos
+lemalta test vsavj --alongside \
+  --lua scripts/probes/engine/verify_margin_tape.lua \
+  --log verify_margin_tape.log \
+  --marker VERIFY_MARGIN_TAPE_DONE --timeout 240
+```
+
+A pass is `SUMMARY: 20 passed, 0 failed` with
+`# scrub: from=-24 count=25 runs=3` and
+`ticks gone=8 unknown=4 near=8 landable=5`, and — the half that matters —
+`withheld on M, drawn on 0`: frames where nothing published a scrub row must
+draw no ribbon.
+
+Two more that are open for the same reason:
+
+* ''`[OPEN]` clicking the tape.'' `imgui.GetMousePos()` is bound and returns the coordinate space `Scrub.cell_at` needs, but there is no `IsMouseClicked` / `IsMouseDown` binding. So a clickable tape ''inside an ImGui panel'' is buildable today with `imgui.Selectable`/`Button`, which return their own click; a clickable tape ''drawn over the game'' is not, and needs that one-line C++ addition. The x-to-cell mapping itself is built and specced — `Scrub.cell_at`, the exact inverse of the draw rule, ''rounded not truncated'', because truncation biases every click one cell and lands the user on the wrong tick about half the time.
+* ''`[OPEN]` no live run has seen a non-`landable` cell.'' Harnesses pin `game_speed` to 0, one tick per frame, so every cell is reachable — that is the best case, and pinning it makes a non-landable cell in real play attributable to the frameskip. Settling it needs a probe run at `game_speed` 8 or 14/15 asserting `near > 0` in `Scrub.coverage`, which no probe does today.
+
+!! Which store the playhead addresses — and why "scrub a recording" is two questions
+
+Asked 2026-08-07, when the retired VSAV Timeline panel's ''Puppet'' feature was
+wanted back: //"we need to be able to start a recording, and scrub using
+recordings."// The obvious reading is that the playhead should be able to address
+a recording instead of the rewind ring, and that reading sets up an arbitration
+question — two stores, one playhead, who wins. ''It does not arise, because the
+two stores cannot answer the same question.'' Sources read 2026-08-07.
+
+| |rewind ring |timeline recording |h
+|reached by |`rewind.*` (22 bindings) |`vsav.record*` / `vsav.loaded*` |
+|holds |the whole machine, ~349 KB a snapshot |25 bytes a side of observed state |
+|granularity |one per emulated ''frame'' — `RewindCapture(SpecConfirmedFrame())`, `run.cpp:266`/`:325`, at the top of `RunFrame` before `SpecStep` |one per game ''tick'' — `VsavTimelineNoteTick` off the exec hook, deduped on `0xFF8081` (`vsav_timeline_record.cpp:552`) |
+|depth |~900 frames ≈ ''15 s'' (`RewindConfigureSeconds(15.0, 384 MB)`) |18,000 samples ≈ ''5 min'', ~660 KB (`VSAV_TIMELINE_CAPACITY`) |
+|lifetime |RAM, FIFO, dies with the process |RAM, plus a file: `vsav.recordsave()` / `vsav.recordload()` |
+|can it move the machine |''yes'' — `rewind.seek` |''no.'' There is no state in it |
+
+The last row settles it. ''The playhead's job is to move the machine, and a
+recording has nothing to move it with'' — it is a readout, not a state store. So
+the playhead keeps addressing the rewind ring, and it is the only thing that ever
+could. `Scrub.classify`'s `landable`/`near`/`gone` are statements about the
+rewind ring and stay that way.
+
+''What the recording is for is the other question, and it is a better fit for the
+tape than the ring is.'' The tape is tick-granular; so is the recording, exactly
+one sample per tape cell. The rewind ring is frame-granular, which is the entire
+reason `Scrub` needs a `near` state at all. And the recording is 20× deeper.
+
+So the two stores answer a cell's two different questions, and neither ever
+overrules the other:
+
+* ''"what was true here"'' → the recording. Answerable for ~5 minutes.
+* ''"can the machine go here"'' → the rewind ring. Answerable for ~15 seconds.
+
+Today a cell older than the ring is `gone` and carries nothing. With the
+recording joined in, a `gone` cell still has ''content'' — you can read it, you
+just cannot land on it. That is strictly additive, needs no arbiter, and is the
+honest shape of the thing: //readable// and //landable// are different properties of
+a cell and the tape should say both.
+
+!!! Where an arbiter WOULD be needed, and why this stops short of it
+
+Puppet had two halves and only one of them is arbitration-free.
+
+* ''Recording'' an interaction only reads. Arming the macro (`macro.record_frames(n)`) and resetting the state ring is two writes to two stores and nothing contends.
+* ''Replaying'' it drives the pad. That is `input arbitration` — a thread in fbneo-rr/TODO.md deliberately ''not started'', deferring to .planning/ROADMAP.md's eight evidence-first phases, because running two plans produces two arbiters. It is not hypothetical here: `reference/phobos/scripts/hooks/register-before.lua:132` already makes MacroLua playback mutually exclusive with ''every'' dummy trainer by `if`/`else`, and a C++ macro replay is a third writer that hook knows nothing about.
+
+''So: build the record half, stop before the replay half.'' A recording you can
+start from the band and read back on the tape is deliverable without touching
+who writes the pad.
+
+!!! The correlation that makes the bridge work — join on frames, not indices
+
+Puppet's point was one action arming //both// recorders over the same window, and
+the hard part is lining the two up afterwards. `reference/phobos/docs/panel-cannibalisation.md`
+§4.2 is the authority and it was ''corrected on 2026-08-07'': the rule "macro row
+`r` is ring index `base + r`" is wrong above `game_speed` 0, because the state
+ring went tick-clocked on 2026-08-02 (`fbneo-rr 5b72e0994`) while a macro row is
+still one per frame. It is also wrong across a rollback, because the macro is
+stamped `nCurrentFrame` (`run.cpp:407`) and both rings are stamped
+`SpecConfirmedFrame()` — two counters that diverge under speculation.
+
+Latch `emu.frame_confirmed()` at the recording edge and join on
+`sample.frame == base_cframe + r`. One sample at `game_speed` 0, one or two above
+it. `[OPEN]` unmeasured live.
+
+!! The old Lua input overlay is gone
+
+The old ui/inputHistory.lua was deleted on 2026-08-06 (see `git log`). It did
+two unrelated jobs, and only one of them was replaced:
+
+* the ''display'' — a scrolling input log painted along the bottom of the game through `gui.*` — is what the margin columns replace, and is gone outright. With it went `remove_nedge_events` (which rebuilt up to 80 entries per draw from an already-deduped source, and was logged as waste to fix), the 13 `gd.createFromPng` loads at require time, and the `inp_history_scroll`, `show_scrolling_input` and `skip_nedge_displays` settings with their menu entries and their strings in all four locales.
+* the ''capture'' — a deduped per-player input stream — had a live consumer that has nothing to do with any display: `reference/phobos/scripts/state/rawStateService.lua` subscribes to it for the console input log. It moved to `reference/phobos/scripts/state/input-stream.lua`, which is why it is in `state/` and not `ui/`. The 80-entry ring went with the renderer; the dedup only ever compared against the newest entry.
+
+''This is not VSAV's own native training-mode input display.'' That is the
+game's built-in scrolling readout, it is a separate thing, and there is still RE
+to mine from it. Nothing here touches it.
+
+`[MEASURED 2026-08-06]` Deleting the file broke five `app_spec` cases that had
+nothing to do with it, and the reason is worth keeping: the old
+`input_history_spec.lua` preloaded a `gd` stub so `inputHistory.lua`'s
+module-scope `require "gd"` would resolve, then cleared `package.preload` but
+''not'' `package.loaded`. Every later spec silently ran on the leftover, and
+`reference/phobos/scripts/legacy/vsavscriptv2.lua` also does `require "gd"`. `gd` is now owned as
+a module by `reference/phobos/scripts/tests/fake-emulator.lua` and torn down in its `restore()`,
+so no spec depends on the order specs happen to load in.
+
+!! The mirror is checked at both levels
+
+`reference/phobos/scripts/probes/engine/verify_margin_geometry.lua` now answers two questions in
+one run, and ''both are `[MEASURED 2026-08-06]`: SUMMARY 13 passed, 0 failed.''
+
+| |what it compares |result |h
+|check 1 |`ComputeLayout` vs `MarginLayout.compute` — the region rects |0 regions disagreeing by >0.5px |
+|check 2 |`DrawInputRow` vs `MarginLayout.columns` — the row's three fields |0 drawn fields disagreeing by >0.5px |
+
+Check 2 is new and it closes the gap this doc recorded: check 1 passed 6/6
+while the row inside those regions was `space-between` with ~185px of black in
+it. Region geometry was perfect throughout — the bug was one level down, where
+nothing was looking.
+
+''What makes it a check rather than a tautology.'' Every x it compares is the
+literal float handed to an ImGui draw call, captured //at the call site//
+(`margin_panels.cpp`, the `probe->` writes; `MarginRowGrid` in
+`margin_publish.h`), published through the existing `MarginGeometry` channel.
+Nothing recomputes the grid for publication. The Lua side then //predicts// what
+should have been drawn from `columns()` plus the mirror rule and compares — two
+languages, two code paths, so the comparison can actually fail.
+
+''It does fail, on purpose.'' `GUTTER_PX` was changed 6 → 8 in the C++ alone
+and the probe went red naming both columns, with the mirrored one moving −2
+where the unmirrored moved +2 — a reflected gutter, which is what proves the P2
+path is genuinely covered and not merely visited:
+
+```
+FAIL row grid: 6 drawn fields disagreeing with columns() by more than 0.5px
+  left.dir_x:   drawn   8.00 vs columns()   6.00 (mirrored=false)
+  right.dir_x:  drawn 118.00 vs columns() 120.00 (mirrored=true)
+```
+
+''One viewer mode, and that is a real limit.'' `viewer_mode` is read-only from
+Lua by design — the Input Viewer panel is its only writer — so the probe checks
+the mode being drawn (`full`), names it in the output, and does not pretend to
+cover the other two. Adding a Lua setter to make the probe prettier would break
+the property the design rests on. The offline sweep covers all three on the Lua
+side; ''what nothing covers is the C++ renderer in `motion` or `timing`'' — set
+the mode in the Input Viewer tab and run again to check one of those.
+
+!!! Two hazards found on the way, both worth keeping
+
+''`[RETRACTED 2026-08-06]` "The incremental build produces a mixed-layout
+binary" was WRONG, and how it was got wrong is the useful part.'' This doc
+briefly claimed that changing `margin_publish.h` left ~26 stale objects built
+against the old `MarginGeometry`, and prescribed a `find obj -path
+"*burner/lua/*" -delete` purge.
+
+None of it was true. The "~26 TUs" came from `grep -l margin_publish.h` over
+`src/`, which matched ''a comment'' in `lua_engine_internal.h` — the file
+mentions the header in prose and does not include it. The prescribed purge was
+therefore wrong in both directions at once: it deleted 26 objects that never
+depended on the header, and missed `input_history_panel.o`, which does (it
+includes `margin_publish.h` directly and is not under `burner/lua`).
+
+The build was right the whole time. Measured by touching the header and reading
+what `make` schedules — the `.d` files are the authority, not a grep:
+
+```
+$ touch src/burner/margin_publish.h && lemalta build
+Compiling burner/lua/lua_margin.cpp
+Compiling burner/margin_publish.cpp
+Compiling intf/video/win32/vid_imguioverlay.cpp
+Compiling intf/video/win32/input_history_panel.cpp
+Compiling intf/video/win32/margin_panels.cpp
+```
+
+Exactly the five real dependents, which is exactly what
+`grep -rl margin_publish obj --include='*.d'` lists. No purge is needed. If you
+ever do want to force one, that grep is the exhaustive form — but the honest
+finding here is that ''an empty `grep` result and a matching `grep` result are
+both claims until you check what they matched.''
+
+''`[MEASURED]` The probe's overlap check used a double-precision tolerance on
+single-precision numbers.'' As committed it failed 1/6 on a 1041px window with
+`right overlaps the game: region 757.07,0.00 … vs game 283.93,0.00 473.14x…` —
+and 283.93 + 473.14 //is// 757.07. `MarginGeometry` publishes float; one float32
+ulp near 757 is ~9e-5, while `MarginLayout.EPS` is 1e-6. A shared edge read as
+an intrusion. The overlap test now uses the same half-pixel tolerance the rest
+of the probe reasons in, and measures penetration //depth// so the message can
+distinguish "overlaps" from "overlaps by 0.4px".
+
+!! What is still open
+
+* ''`[MEASURED 2026-08-07]` the scrub ribbon draws, every pinned number matched, and the probe is green twice over with identical output'' (`20 passed, 0 failed`). Still `[OPEN]`: no PHOTOGRAPH of it. Detail in "The scrub row" above.
+* ''`[OPEN]` no live run has seen a non-`landable` cell'', because harnesses pin `game_speed` to 0. Same section.
+* ''`[OPEN]` a clickable tape over the game needs a mouse-button binding'' that does not exist yet; inside an ImGui panel it is buildable today. Same section.
+* ''`[OPEN]` the C++ renderer has only been checked in the `full` viewer mode.'' `motion` and `timing` change what a row contains, and no probe has seen either drawn. The Lua module's side of them is swept offline.
+* ''`[OPEN]` the emulation sometimes halts mid-run, and it is NOT a flake.'' An earlier revision of this doc and of the probe header called it one and said to retry; that was wrong, and a recorded "just retry it" trains the next reader to retry through a real defect. Bisected 2026-08-06:
+
+|evidence |finding |h
+|per-frame trace |the log ends at `# frame 16/90 sampled, advancing` — it stalls ''inside `emu.frameadvance()`'', after that frame's sampling completed |
+|timeout evidence |five live windows, screenshot of a normal match with both margins drawing; two stalls gave pixel-identical shots. The ImGui shell keeps presenting the last frame — ''emulation stopped, presentation did not'' |
+|timings |flat: 5/10/20/30/40/60 frames all finish in 3–4s wall. Not a growing curve, so not accumulation |
+|monotonicity |none: 45 frames stalled, 60 passed. So not a frame-count threshold, and no knee to find |
+|where |both traced stalls were ''early'' — frame 16 of 90, frame 17 of 40. Not what a uniform per-frame hazard looks like; ~frames 15–20 is where to look. Not deterministic there: 20/30/40/60/90-frame runs all pass through that window repeatedly |
+|rate |1 stall in 11 runs at 90 here, 1 in 2 at 40; 3 consecutive at 90 on another machine. Rig-dependent, and too small a sample to rank frame counts |
+
+  It is ''below the probe'': a control run of the committed probe against the
+  committed build stalled identically. The comparison code is not implicated.
+  The probe now advances only `MIN_SAMPLES + 10` frames — justified purely
+  because every frame past the sample floor buys no evidence (the layout is
+  static, so each frame's comparison is identical), ''not'' as a fix for the
+  stall, which a 40-frame run meets just as readily. What does help is that it
+  now logs one line per frame, so the log alone says whether it stalled in the
+  emulator or failed a check:
+
+```
+# frame 17/40 sampled, advancing     <- last line, no SUMMARY = emulation halted
+```
+//(fence de-indented for TiddlyWiki)//
+
+  ''The cause has been characterised, not found'', and it is outside phobos.
+
+* ''`[OPEN]` the compact group has never been photographed.'' The button-field fill, the new gutters and the 152px width are verified by arithmetic against the drawing, not by eye.
+* ''CLOSED 2026-08-07 — and the item was already stale when it was written.'' Re-running `fbneo-rr`'s own `gen-lua-api-docs.py` produced ''no `margin.*` diff at all'': `margin.layout`, including `rows` and `viewer_mode`, was already in the committed reference, so somebody had run it and the bullet was never updated. The run was not wasted — it picked up four `vsav.*` bindings added the same day — but the lesson is the one this file keeps paying for: *an unretracted `[OPEN]` is read and acted on.* 29 namespaces, ''375 bindings''. One real leftover: the generator warns that `margin` is not in its `namespace_order` list and appends it at the end, so the namespace sorts last in the reference. Cosmetic, and it belongs in that generator rather than here.
+* ''`[OPEN]` the durable half of the recording store is bound but unrun.'' `vsav.recordsave()` / `vsav.recordload()` / `vsav.loadedcount()` / `vsav.loadedget(i)`, fbneo-rr/src/burner/lua/lua_vsav.cpp; the check is `reference/phobos/scripts/probes/engine/verify_record_store_roundtrip.lua` and its header carries the command. Note the prerequisite in it: the save path is ''relative'' and needs a `logs/` directory beside the calling script or it returns a bare `false`.
+* ''`[OPEN]` nothing joins a macro take to a state recording yet.'' The rule is in "Which store the playhead addresses" above and in `reference/phobos/docs/panel-cannibalisation.md` §4.2, corrected. No code implements it and no probe measures the join.

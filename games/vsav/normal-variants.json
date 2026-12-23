@@ -1,0 +1,1231 @@
+{
+ "_generator": "tools/vsav_normal_variants.py",
+ "_evidence": "ROM (vsavj: family tables 1 and 6 via the engine map; thresholds read PC-relative from the code view, animation offsets from the data view). wiki_close_normals is the community-wiki seed in games/vsav/frames, for comparison only.",
+ "characters": {
+  "Bulleta": {
+   "char_id": 0,
+   "handler": "0x02D644",
+   "attacks_master": "0x116E62",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x02D6F0",
+     "threshold_table": "0x02D702",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 16,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x116F38",
+       "far_anim": "0x116F98",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "threshold": 48,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x117010",
+       "far_anim": "0x1170E8",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 48,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x117190",
+       "far_anim": "0x117190",
+       "versions": "same_anim"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x02D834",
+     "threshold_table": "0x02D846",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 16,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1173A0",
+       "far_anim": "0x117400",
+       "versions": "different"
+      },
+      {
+       "button": "MK",
+       "threshold": 48,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1174A8",
+       "far_anim": "0x1174A8",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HK",
+       "threshold": 48,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x117538",
+       "far_anim": "0x117538",
+       "versions": "same_anim"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "LK",
+    "LP",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "LK",
+    "LP",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Demitri": {
+   "char_id": 1,
+   "handler": "0x02FAC8",
+   "attacks_master": "0x12D1AE",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x02FB2E",
+     "threshold_table": "0x02FB40",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 28,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x12D272",
+       "far_anim": "0x12D2BA",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MP",
+       "threshold": 32,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x12D302",
+       "far_anim": "0x12D37A",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 36,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x12D40A",
+       "far_anim": "0x12D4B2",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x02FBAC",
+     "threshold_table": "0x02FBBE",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 40,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x12D55A",
+       "far_anim": "0x12D5BA",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MK",
+       "threshold": 52,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x12D61A",
+       "far_anim": "0x12D6AA",
+       "versions": "different"
+      },
+      {
+       "button": "HK",
+       "threshold": 60,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x12D752",
+       "far_anim": "0x12D7FA",
+       "versions": "same_frames"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HP",
+    "MK",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HP",
+    "MK",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Gallon": {
+   "char_id": 2,
+   "handler": "0x03144C",
+   "attacks_master": "0x13D0C6",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x0314A2",
+     "threshold_table": "0x0314B4",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x13D1BE",
+       "far_anim": "0x13D1BE",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x13D206",
+       "far_anim": "0x13D266",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x13D2DE",
+       "far_anim": "0x13D3B6",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x031532",
+     "threshold_table": "0x031544",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x13D506",
+       "far_anim": "0x13D57E",
+       "versions": "different"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x13D5DE",
+       "far_anim": "0x13D5DE",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x13D63E",
+       "far_anim": "0x13D6FE",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Victor": {
+   "char_id": 3,
+   "handler": "0x033858",
+   "attacks_master": "0x151B5C",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x0338E4",
+     "threshold_table": "0x033914",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 32,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x151C3E",
+       "far_anim": "0x151C3E",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MP",
+       "threshold": 64,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x151CFE",
+       "far_anim": "0x151DEE",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 64,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x151F56",
+       "far_anim": "0x152106",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x0339CE",
+     "threshold_table": "0x0339FE",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 32,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1522FE",
+       "far_anim": "0x152376",
+       "versions": "different"
+      },
+      {
+       "button": "MK",
+       "threshold": 64,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1523D6",
+       "far_anim": "0x1524F6",
+       "versions": "different"
+      },
+      {
+       "button": "HK",
+       "threshold": 64,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x152616",
+       "far_anim": "0x1527DE",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "MK",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "MK",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Zabel": {
+   "char_id": 4,
+   "handler": "0x03622C",
+   "attacks_master": "0x167398",
+   "sites": [
+    {
+     "kind": "forward",
+     "at": "0x03629A",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "slot": 1,
+       "anim": "0x1674F4",
+       "neutral_anim": "0x167464",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "slot": 3,
+       "anim": "0x16762C",
+       "neutral_anim": "0x16759C",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "slot": 5,
+       "anim": "0x1677AC",
+       "neutral_anim": "0x1676EC",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "forward",
+     "at": "0x036312",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "slot": 7,
+       "anim": "0x167914",
+       "neutral_anim": "0x16789C",
+       "versions": "different"
+      },
+      {
+       "button": "MK",
+       "slot": 9,
+       "anim": "0x167A7C",
+       "neutral_anim": "0x1679BC",
+       "versions": "different"
+      },
+      {
+       "button": "HK",
+       "slot": 11,
+       "anim": "0x167CD4",
+       "neutral_anim": "0x167B6C",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [],
+   "command_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "LP",
+    "MK",
+    "MP"
+   ],
+   "wiki_close_normals": [],
+   "agrees_with_wiki": true
+  },
+  "Morrigan": {
+   "char_id": 5,
+   "handler": "0x03892E",
+   "attacks_master": "0x17D17C",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x038994",
+     "threshold_table": "0x0389A6",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x17D23C",
+       "far_anim": "0x17D284",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x17D2CC",
+       "far_anim": "0x17D3EC",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x17D47C",
+       "far_anim": "0x17D4F4",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x038A12",
+     "threshold_table": "0x038A24",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x17D5B4",
+       "far_anim": "0x17D5FC",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x17D644",
+       "far_anim": "0x17D6D4",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x17D764",
+       "far_anim": "0x17D884",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK",
+    "HP",
+    "LP",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK",
+    "HP",
+    "LP",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Anakaris": {
+   "char_id": 6,
+   "handler": "0x03B438",
+   "attacks_master": "0x18EFEE",
+   "sites": [],
+   "close_normals": [],
+   "command_normals": [],
+   "wiki_close_normals": [],
+   "agrees_with_wiki": true
+  },
+  "Felicia": {
+   "char_id": 7,
+   "handler": "0x03EA1E",
+   "attacks_master": "0x1B3CAC",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x03EA74",
+     "threshold_table": "0x03EA86",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x1B3D8C",
+       "far_anim": "0x1B3DEC",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x1B3E4C",
+       "far_anim": "0x1B3EF4",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x1B3FB4",
+       "far_anim": "0x1B408C",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x03EAE0",
+     "threshold_table": "0x03EAF2",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1B4164",
+       "far_anim": "0x1B41C4",
+       "versions": "different"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1B4224",
+       "far_anim": "0x1B4284",
+       "versions": "different"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x1B4314",
+       "far_anim": "0x1B4374",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "LP",
+    "MK",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "MK",
+    "MP"
+   ],
+   "agrees_with_wiki": false
+  },
+  "Bishamon": {
+   "char_id": 8,
+   "handler": "0x04104C",
+   "attacks_master": "0x1C6578",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x0410CE",
+     "threshold_table": "0x0410E0",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x1C664A",
+       "far_anim": "0x1C664A",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x1C66AA",
+       "far_anim": "0x1C66AA",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x1C6752",
+       "far_anim": "0x1C6752",
+       "versions": "same_anim"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x041164",
+     "threshold_table": "0x041176",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1C6842",
+       "far_anim": "0x1C6842",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1C68BA",
+       "far_anim": "0x1C68BA",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x1C691A",
+       "far_anim": "0x1C691A",
+       "versions": "same_anim"
+      }
+     ]
+    }
+   ],
+   "close_normals": [],
+   "command_normals": [],
+   "wiki_close_normals": [],
+   "agrees_with_wiki": true
+  },
+  "Aulbath": {
+   "char_id": 9,
+   "handler": "0x0437B4",
+   "attacks_master": "0x1D8EEA",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x043836",
+     "threshold_table": "0x043850",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 40,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x1DA62C",
+       "far_anim": "0x1DA6A4",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MP",
+       "threshold": 40,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x1DA71C",
+       "far_anim": "0x1DA7DC",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HP",
+       "threshold": 40,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x1DA89C",
+       "far_anim": "0x1DA89C",
+       "versions": "same_anim"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x0439B0",
+     "threshold_table": "0x0439C2",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 40,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1DAB28",
+       "far_anim": "0x1DAB70",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MK",
+       "threshold": 40,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1DABB8",
+       "far_anim": "0x1DAC78",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HK",
+       "threshold": 40,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x1DAD38",
+       "far_anim": "0x1DADF8",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Sasquatch": {
+   "char_id": 10,
+   "handler": "0x046046",
+   "attacks_master": "0x1EED80",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x0460BE",
+     "threshold_table": "0x0460D0",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x1EEE26",
+       "far_anim": "0x1EEE86",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x1EEEE6",
+       "far_anim": "0x1EEF76",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x1EF006",
+       "far_anim": "0x1EF0DE",
+       "versions": "same_frames"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x046120",
+     "threshold_table": "0x046132",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1EF1B6",
+       "far_anim": "0x1EF246",
+       "versions": "timing"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1EF2D6",
+       "far_anim": "0x1EF37E",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x1EF426",
+       "far_anim": "0x1EF4E6",
+       "versions": "same_frames"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "LK"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "LK",
+    "LP"
+   ],
+   "agrees_with_wiki": false
+  },
+  "Q-Bee": {
+   "char_id": 12,
+   "handler": "0x04858E",
+   "attacks_master": "0x1FE666",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x048612",
+     "threshold_table": "0x048624",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x1FE746",
+       "far_anim": "0x1FE746",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x1FE7BE",
+       "far_anim": "0x1FE7BE",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x1FE8AE",
+       "far_anim": "0x1FE8AE",
+       "versions": "same_anim"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x0486D4",
+     "threshold_table": "0x0486E6",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x1FEA16",
+       "far_anim": "0x1FEA16",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x1FEA76",
+       "far_anim": "0x1FEA76",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x1FEB06",
+       "far_anim": "0x1FEB06",
+       "versions": "same_anim"
+      }
+     ]
+    }
+   ],
+   "close_normals": [],
+   "command_normals": [],
+   "wiki_close_normals": [],
+   "agrees_with_wiki": true
+  },
+  "Lei-Lei": {
+   "char_id": 13,
+   "handler": "0x04ADF8",
+   "attacks_master": "0x218B70",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x04AE82",
+     "threshold_table": "0x04AE94",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 40,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x218C46",
+       "far_anim": "0x218CBE",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "threshold": 40,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x218D36",
+       "far_anim": "0x218DC6",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HP",
+       "threshold": 48,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x218E56",
+       "far_anim": "0x218ECE",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x04AEFE",
+     "threshold_table": "0x04AF10",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 40,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x219006",
+       "far_anim": "0x2190AE",
+       "versions": "same_frames"
+      },
+      {
+       "button": "MK",
+       "threshold": 40,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x219156",
+       "far_anim": "0x2192EE",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HK",
+       "threshold": 40,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x219486",
+       "far_anim": "0x2195BE",
+       "versions": "same_frames"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HP",
+    "LP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HP",
+    "LP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Lilith": {
+   "char_id": 14,
+   "handler": "0x04D70C",
+   "attacks_master": "0x234914",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x04D772",
+     "threshold_table": "0x04D784",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 36,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x2349F2",
+       "far_anim": "0x234A3A",
+       "versions": "different"
+      },
+      {
+       "button": "MP",
+       "threshold": 36,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x234A82",
+       "far_anim": "0x234BA2",
+       "versions": "different"
+      },
+      {
+       "button": "HP",
+       "threshold": 32,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x234C32",
+       "far_anim": "0x234CAA",
+       "versions": "different"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x04D7C6",
+     "threshold_table": "0x04D7D8",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 36,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x234D6A",
+       "far_anim": "0x234DCA",
+       "versions": "timing"
+      },
+      {
+       "button": "MK",
+       "threshold": 36,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x234E2A",
+       "far_anim": "0x234EBA",
+       "versions": "same_frames"
+      },
+      {
+       "button": "HK",
+       "threshold": 36,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x234F4A",
+       "far_anim": "0x23506A",
+       "versions": "different"
+      }
+     ]
+    }
+   ],
+   "close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "LP",
+    "MP"
+   ],
+   "command_normals": [],
+   "wiki_close_normals": [
+    "HK",
+    "HP",
+    "LK",
+    "LP",
+    "MP"
+   ],
+   "agrees_with_wiki": true
+  },
+  "Jedah": {
+   "char_id": 15,
+   "handler": "0x050602",
+   "attacks_master": "0x24CAAC",
+   "sites": [
+    {
+     "kind": "distance",
+     "at": "0x05067A",
+     "threshold_table": "0x05068C",
+     "base": 0,
+     "buttons": [
+      {
+       "button": "LP",
+       "threshold": 16,
+       "close_slot": 0,
+       "far_slot": 1,
+       "close_anim": "0x24CB86",
+       "far_anim": "0x24CB86",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MP",
+       "threshold": 48,
+       "close_slot": 2,
+       "far_slot": 3,
+       "close_anim": "0x24CBFE",
+       "far_anim": "0x24CBFE",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HP",
+       "threshold": 48,
+       "close_slot": 4,
+       "far_slot": 5,
+       "close_anim": "0x24CD06",
+       "far_anim": "0x24CD06",
+       "versions": "same_anim"
+      }
+     ]
+    },
+    {
+     "kind": "distance",
+     "at": "0x050716",
+     "threshold_table": "0x050728",
+     "base": 6,
+     "buttons": [
+      {
+       "button": "LK",
+       "threshold": 16,
+       "close_slot": 6,
+       "far_slot": 7,
+       "close_anim": "0x24CE6E",
+       "far_anim": "0x24CE6E",
+       "versions": "same_anim"
+      },
+      {
+       "button": "MK",
+       "threshold": 48,
+       "close_slot": 8,
+       "far_slot": 9,
+       "close_anim": "0x24CF5E",
+       "far_anim": "0x24CF5E",
+       "versions": "same_anim"
+      },
+      {
+       "button": "HK",
+       "threshold": 48,
+       "close_slot": 10,
+       "far_slot": 11,
+       "close_anim": "0x24D066",
+       "far_anim": "0x24D066",
+       "versions": "same_anim"
+      }
+     ]
+    }
+   ],
+   "close_normals": [],
+   "command_normals": [],
+   "wiki_close_normals": [],
+   "agrees_with_wiki": true
+  }
+ }
+}

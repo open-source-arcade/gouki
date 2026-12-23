@@ -1,0 +1,100 @@
+title: phobos Control Set — Numbers a Game-Pack Abstraction Must Reproduce
+tags: CPS2 VSAV reference method MEASURED
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/phobos-seam-inventory.md'' (original), sections "3. B — The control set" and "4. Recommendations for gouki's seam design".
+
+This is gouki's own compilation of numbers phobos's own docs state as measured VSAV facts (phobos is a read-only reference submodule; these are its published measurements, not gouki's ROM findings). An abstracted tool run against `vsavj` must still reproduce these, or the abstraction is broken.
+
+!! The code/data split
+
+|!number |!what it says |!source |!produced by / regen command |h
+|''1,044,428 of 1,048,576'' |bytes differing between the code and data views below `0x100000` |`phobos:docs/dasm/WORKFLOW.md:119` · `docs/game-loop.md:29-30, 1088` · `tools/ghidra_rom.py:183, 301, 337` · `phobos:tools/m68k_symbols.py:126` · `phobos:tools/m68k_english.py:38` · `phobos:tools/jump_tables.py` (`resolve_pattern2` docstring) · `phobos:docs/move-record-notes.md:3467` |diff `ghidra_rom.dump(0, 0x100000, view="code")` against `dump_data(0, 0x100000)`. ''No committed command exists — gouki should add one'' (`ghidra_rom --view-diff`) since this is the single most-quoted control in the repo |
+|''2 bytes'' |differ above `0x100000` (the single word AT the boundary) |`phobos:docs/game-loop.md:30` · `tools/ghidra_rom.py:301-302` |same diff, range `[0x100000, 0x400000)` |
+|''11,075 below `0x100000`, 11 at or above'' |absolute `jsr`/`jmp` targets; all eleven point outside the 4 MB ROM (`0x8B68B3`, `0xA05A03`), i.e. `4e b9` pairs inside data |`docs/dasm/WORKFLOW.md:82-86` |a scan of the true image for `4EB9`/`4EF9`. ''No committed tool'' — the nearest is `jump_tables.py`, which scans a different pattern. Worth making a real `--abs-scan` in gouki, because this is the measurement that ''derives'' the `0x100000` boundary rather than assuming it |
+
+!! Jump tables / dispatch
+
+|!number |!what it says |!source |!regen command |h
+|''1,721'' pattern-1 dispatches (''1,413'' `jmp` `0x4EFB` + ''308'' `jsr` `0x4EBB`) |scanning only `jmp` hides 308 |`docs/dasm/WORKFLOW.md:274-275` |`python3 tools/jump_tables.py --scan` |
+|''20'' pattern-2 sites |`movea.l #imm32,An; jmp (An)` |`phobos:docs/dasm/WORKFLOW.md:275` |`python3 tools/jump_tables.py --pattern2` |
+|''11,651'' distinct targets | |`phobos:docs/dasm/WORKFLOW.md:275` |`python3 tools/jump_tables.py --scan` |
+|''6,499'' targets with no annotation entry at all |code entry points nothing else in the project knows are code |`phobos:docs/dasm/WORKFLOW.md:276` |`python3 tools/jump_tables.py --emit` |
+|''11 entries'', terminating on odd `0x0225A1` |the Status-1 table at base `0x02245A`, reached from `jmp` at `0x022456`. Independently derived in move-record-notes Phase 24 |`tools/jump_tables.py:433-460` · `docs/dasm/WORKFLOW.md:292-294` |`python3 tools/jump_tables.py --selftest` |
+|the 16-bit misread gives a ''different'' address |the low-8-bits-signed rule is load-bearing; the selftest asserts the wrong reading is wrong |`tools/jump_tables.py:455-459` |same |
+|''28'' sub-states (every even value 0..54); ''21 of 28'' have exactly one immediate writer; ambiguous set `{4,0,32,14,20,22,54}` | |`tools/substate_graph.py:5-31` |`python3 tools/substate_graph.py` |
+|''80'' entries in the hit-type assigner (not 64); ''28'' in the sub-state dispatch (not 29) |the two directions of the `range(64)` cap bug — the extra 29th "entry" was the first target's own bytes |`docs/measurement.md:165-174` · `phobos:tools/dispatch_map.py:11` |`python3 tools/dispatch_map.py 0x0247FA` |
+
+!! Address shift
+
+|!number |!what it says |!source |!regen |h
+|''`+0x00` / `+0x1C` / `+0xF4`'' at boundaries ''`0x15C000`'' and ''`0x1CBE00`'' |Ghidra↔hardware. Independently corroborated by a radare2 mbdcps2-vs-Ghidra comparison |`tools/ghidra_rom.py:156-174` · `docs/dasm/WORKFLOW.md:179-180` |signature-locate at 0x200 resolution; ''not automated'' |
+|the second boundary is ''not'' `0x1E0000` |a 16KB scan put it there; Aulbath's table at `0x1D8D8E` then decoded to ''ZERO animations'' |`tools/ghidra_rom.py:160-163` |`python3 tools/anim_names_from_rom.py` (Aulbath must be non-empty) |
+|''4,416 of 16,453'' entries actually move under `true_addr()`; the rest are identity | |`tools/rewrite_annotations_hw.py:24-25`, computed at :359 |`python3 tools/rewrite_annotations_hw.py --check` |
+|''0 collisions'', ''0 round-trip mismatches'' (`ghidra_addr(true_addr(k)) == k` for every key) |asserted before writing; refuses to write a lossy file |`tools/rewrite_annotations_hw.py:20-23`, enforced :336, :340-343 |same |
+
+!! Annotations corpus
+
+|!number |!source |!note |h
+|''16,453'' Ghidra annotations |`CLAUDE.md:33` · `tools/m68k_symbols.py:12, 428` · `phobos:tools/m68k_english.py:15` · `docs/animation-mapping-handoff.md:30, 208, 344` · `phobos:docs/game-loop.md:1144` · `phobos:tools/rewrite_annotations_hw.py:19` | |
+|''12,582'' labelled |`CLAUDE.md:33` | |
+|''16,489'' consumed |`CLAUDE.md:425` |⚠️ ''disagrees with 16,453 in the same file.'' Flagged: an abstracted counter must pick one and say which |
+|''439'' entries matching `anim\|sprite\|idle\|walk\|dash\|attack\|frame` |`CLAUDE.md:184-186` · `phobos:docs/animation-mapping-handoff.md:30` |`python3 tools/re_search.py` |
+|''`<XX>_anim_table` for all 15 characters'' |`CLAUDE.md:185` · `phobos:docs/animation-mapping-handoff.md:32` | |
+|''110'' named Demitri animation blocks |`CLAUDE.md:186` |⚠️ `phobos:docs/dasm/WORKFLOW.md:35` says ''111''. Second internal disagreement |
+|Morrigan ''85'' named records, ''zero'' animations; Sasquatch ''69'' records prefixed `SAS_` |`docs/dasm/WORKFLOW.md:34-40` |the coverage-is-uneven control |
+|''585'' breakpoints indexed by character |`CLAUDE.md:159` · `phobos:docs/feature-inventory.md:249` · `phobos:docs/session-handoff-2026-07-30.md:57` · `phobos:docs/move-record-notes.md:2817` |`python3 tools/gen_breakpoints.py --check` |
+|''584'' labels tagged with a two-letter prefix |`tools/gen_breakpoints.py:7-8` |⚠️ third internal disagreement (584 vs 585) |
+
+!! Extractor gates
+
+|!number |!what it says |!source |!regen |h
+|''2 decoded, 9 refused with reasons'' (was: 11 confidently wrong) |the roll-handler extractor rebuilt on the real disassembler + a hand-decoded gate |`docs/measurement.md:107-120` |`python3 tools/roll_handlers_from_rom.py --check` |
+|''11 distinct handlers for 16 slots''; 8 gates; Felicia 7 phases, Demitri/Gallon/Q-Bee/Lei-Lei 3 | |`tools/roll_handlers_from_rom.py:8-25, 120-129` · `phobos:docs/handoff-wakeup-visualizer.md:266` |same |
+|Zabel slide ''20'', Morrigan ''24'', Bishamon ''28'', Lilith/Anakaris/Aulbath/Sasquatch/Jedah ''24'' |five characters share handler `0x024EA4` and slide differently — the gate is keyed by `(handler, char_id)` |`tools/roll_handlers_from_rom.py:120-129` · `docs/measurement.md:124-131` |same |
+|''`OK 17 blocks, 159 entries; 48/50 EX handlers reached; 6 entries not …`'' |the attempt-table pass string |`phobos:docs/per-character-tables.md:300` |`python3 tools/attempt_tables_from_rom.py --check` |
+|Aulbath ''331'' entries, Sasquatch ''257'' |per-character anim table sizes |`phobos:docs/per-character-tables.md:58` |`python3 tools/anim_names_from_rom.py` |
+|''37'' knockdown-type records, ''32'' roll-handler slots — both now DERIVED as `(KD_KINEMATICS - KD_TYPE_RECORDS)/2` and `(Pursuit_Handlers - Roll_Handlers)/4`, output byte-identical | |`docs/measurement.md:214-220` |`python3 tools/wakeup_tables_from_rom.py --check` |
+|''`0 -> 4x1 -> 6x24 -> 2x21`'' |the wakeup-decoded lane sequence a pass must match (`CLAUDE.md:349` gives it as the model of a real expectation) |`CLAUDE.md:349` |`phobos:tools/timeline.py` against `record_wakeup.ndjson` |
+|`_anim_phases(Morrigan)`: ''0 slots → 35'', ''zero'' blocks hitting the guard; anim `0x47` = ''9 ticks'' live |three stacked faults: missing view, swallowed exception, wrong terminator |`docs/measurement.md:246-249` |`python3 tools/box_tables_from_rom.py --phases` |
+|Demitri ''0x093EF4'', Morrigan ''0x09F390'' live-confirmed table pointers; searching for `0x093EF4` returns ''ZERO'' hits while the control `0x093B6A` is found ''4×'' |the derivation's only independent check, with a working control |`tools/box_tables_from_rom.py:17-20, 100` |`python3 tools/box_tables_from_rom.py --inventory` |
+|Demitri attack-table loose bound ''227'' records |the next-character bound before the terminator tightens it |`phobos:tools/box_tables_from_rom.py:125` |same |
+
+!! Game-fact controls (published claims a reimplementation must not break)
+
+|!number |!what it says |!source |h
+|''34 + 11 = 45'' matched a measured 45; real airborne total is ''56'' |the most instructive failure in the repo — a matching total is not a confirmed decomposition |`docs/measurement.md:53-85` · `phobos:tools/wakeup_tables_from_rom.py` (`airborne_ticks` docstring) |
+|''14 characters at 4 ticks, Anakaris at 3'' (prejump) — and Anakaris never enters the shared prejump machine at all (`0x022A0E: cmpi.b #6,CHAR_ID`) |the per-character-variation control |`CLAUDE.md:214-225` |
+|''516 frames, all 15 characters, 0 wrong'' (the `+0x00` duration byte) |`verify_anim_dwell.lua` |`phobos:docs/handoff-phases-and-reversal.md:27` |
+|''10 of 15'' characters, 0 wrong on both boundaries (attack phases per tick) |`verify_phase_lanes.lua` |`phobos:docs/handoff-phases-and-reversal.md:29` |
+|''99.4% over 51,008 matched pieces'' (sprite-piece descriptor) | |`phobos:docs/animation-mapping-handoff.md:49` |
+|''12 of 16 characters never set `+0x1E = 0x10`'' — 100% recall, 56% precision within Demitri |the retracted "ES marker" |`phobos:docs/session-handoff-2026-07-30.md:168` · `phobos:docs/dasm/WORKFLOW.md:405` · `phobos:docs/move-record-notes.md:1500` |
+|''936'' records surveyed → retracted; ''1,315'' in-bounds records across all 16 characters, 67% with at least one nonzero |the extent bug |`phobos:tools/box_tables_from_rom.py:111` · `docs/move-record-notes.md:716, 1181` |
+|''1 of 3'' tables agrees between live `memory.read*` and offline — and the probe asserts THAT shape, not "all three agree" |the addressing-mode split, confirmed live |`docs/dasm/WORKFLOW.md:155-173` (`phobos:scripts/probes/engine/verify_rom_tables_live.lua`) |
+|''12 of 30'' `cmp.w 0x130(a6),d1` matches are NOT proximity dispatch |the discriminator control |`docs/dasm/WORKFLOW.md:225-231` |
+|''8,384/8,445 vs a control's 8,307/8,445'' — reported as ''too weak to be evidence'' |grading your own corroboration |`docs/dasm/WORKFLOW.md:394-397` |
+|''64 of 65 matched, 1 lagged'' — allow exactly one tick, fail on anything else |the layer/tick race |`CLAUDE.md:308-313` |
+
+!! Repo-health controls (the tooling's own)
+
+|!number |!source |!regen command |h
+|''616'' passing Lua specs, 100% |`CLAUDE.md:490` |`lua scripts/tests/run.lua` |
+|''47 of 80'' probe files with a `lemalta test` command lack `--alongside` |`CLAUDE.md:66-67` |`python3 tools/probe_headers.py --check` |
+|''46 of 105'' harnesses have a header disagreeing with their own script; ''27'' more carry no runnable command |`CLAUDE.md:86-87` |same |
+|`tools/` is stdlib-only — ''25 files'', zero third-party imports |`CLAUDE.md:507` · `phobos:tools/deps.py:32` |`python3 tools/deps.py --check` — ⚠️ ''already stale: there are 29 `.py` files in `tools/` plus `phobos:tools/ghidra/DumpBytes.py`.'' A count in a docstring that nothing regenerates is exactly `measurement.md §9`; gouki should have `deps.py` ''print'' the count it measured rather than restate one |
+|every path a doc names must exist |`CLAUDE.md:493` |`python3 tools/doc_links.py` |
+|''11'' verified overlay entries vanished silently in one concurrent write, with every check green |`CLAUDE.md:448-453` |''nothing detects this'' — a named gap gouki should close |
+
+!! Recommendations for gouki's seam design
+
+! ''Split `ghidra_rom.py` into `image.py` (generic) + a game-pack loader.'' Everything in it is generic except `PREFERRED_PROJECTS`, `ROM_PARTS`, `SHIFTS`, `IMAGE_HI`, the zip marker, and the `--record` provenance import. Keep `AmbiguousView` and the `view=` requirement verbatim.
+! ''Make `rom.parts` carry sizes and offsets'', sourced from MAME/mbdcps2 metadata, so a bad concatenation fails loudly instead of returning plausible bytes.
+! ''Make `ghidra.shifts` a measured artifact with its own `--check`.'' phobos measured it once and wrote it as a literal; the boundary was already wrong once at 16KB resolution.
+! ''Every `tables.*` entry carries its `view` and its `bound_expr`'', not just an address. The view is decided by the addressing mode and the wrong choice never errors; the bound must be an expression over two addresses, not a literal.
+! ''Gates are per-game hand work and must be declared as such.'' A game pack with an empty `gates` map should make every extractor refuse to emit, not emit ungated.
+! ''Add the missing generic controls'': a `--view-diff` that reproduces 1,044,428/1,048,576, and an absolute-branch scan that reproduces 11,075/11. Both are quoted everywhere and neither has a committed command — which is precisely the "a bare fact is much less useful than a fact plus the command that produced it" failure `CLAUDE.md:412` names.
+! ''Reconcile the three internal count disagreements'' (16,453 vs 16,489; 110 vs 111; 584 vs 585) before they are copied into gouki, and give each a regenerating command so they cannot drift again.
+
+See [[phobos tools/ — Abstraction-Seam Classification]] and [[gouki Game-Pack Contract, Derived From phobos]].

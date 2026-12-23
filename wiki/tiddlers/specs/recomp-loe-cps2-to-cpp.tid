@@ -1,0 +1,268 @@
+title: Recomp LOE — CPS2 to C++/JS
+tags: CPS2 VSAV spec OPEN
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260926000000000
+
+''Provenance.'' This tiddler reconstructs an ''in-session investigation'' — a
+read-only level-of-effort (LOE) scoping pass run by a delegated subagent on
+2026-09-26, in response to the user's ask: //"investigate level of effort for
+actually beginning a recomp — we're interested in getting functional C++ code
+OR a higher-level language like JS if possible, and we can mark pseudocode for
+things we don't know or are unproven."// The finding was reported in chat and
+then the conversation was compacted, so until this tiddler it existed ''only in
+the session transcript'' (`~/.claude/projects/…/*.jsonl`) — the exact failure
+mode this wiki exists to prevent. It is captured here so it stops living in
+scrollback.
+
+''Confidence, up front.'' An LOE estimate is ''not'' `[MEASURED]`. Everything
+below that is an effort figure, a coverage percentage, a phasing, or a
+recommended slice is an ''estimate / proposal'' and is tagged `[OPEN]`. The
+numeric counts (annotation totals, the confidence-tag census) were ''reported
+by the subagent''; its own tool calls do not appear in the transcript, and the
+subagent explicitly stated it //"did not attempt to run any tooling or the
+emulator"// and that its coverage percentages are //"my estimates … not a
+measured metric."// So they are recorded here as ''reported-but-not-verified'',
+never as this wiki's own `[MEASURED]` result. Where the transcript does not
+settle something it is marked `[OPEN]` rather than filled in.
+
+!! This is a different question from the decompiler evaluation
+
+Do not conflate this with [[Decompiler Evaluation on CPS2 Dispatch Code]] (the
+2026-08 Ghidra evaluation). Two different questions:
+
+* ''That tiddler'' asked //"is automated DECOMPILATION good enough — should we
+  mod Ghidra / try radare2 / build a better static decompiler?"// Its verdict
+  (§7) was ''"feed, don't mod"'': don't invest in a better static decompiler;
+  run the game through the emulator and observe it instead.
+* ''This tiddler'' asks //"what would it cost to BEGIN A RECOMP anyway?"// —
+  i.e. take the accumulated RE and start emitting functional C++/JS. The answer
+  is a hybrid, described below. The two are complementary: the earlier verdict
+  is exactly why the recomp here leans on ''running the game as a differential
+  oracle'' rather than on cleaner static output.
+
+!! The core reframe — "recomp" is two projects, and the ask pulls both ways `[OPEN]`
+
+The subagent's single most important framing: //recomp// splits into two very
+different projects, and the accumulated RE serves them unequally.
+
+|!project |!what it is |!output |
+|(A) Static recompilation |mechanically translate every M68000 instruction to C++/JS, run it against a modeled hardware/MMIO layer. Needs a complete instruction decoder + runtime + hardware, ''not'' an understanding of the game's logic. The N64-recomp model. |''functional but not readable'' (reads like translated assembly) |
+|(B) Decompilation to readable source |turn routines into idiomatic C++/JS; requires understanding each routine. |''readable but enormous'' |
+
+The user asked for //"functional, readable source"// — the two adjectives pull
+toward opposite projects. The subagent's honest answer is a ''hybrid'':
+static-recomp gives a functional, deterministic baseline fast; hand-decompile
+hot subsystems to readable code incrementally, using the recomp as a
+''differential oracle''. Its judgement: the repos are set up //"almost
+perfectly for exactly this hybrid, and poorly for a pure 'readable from day
+one' decompile."//
+
+!! The effort-collapsing fact — nbneo already implements the hardware `[OPEN]`
+
+The claim that reshapes the estimate: ''the CPS2 hardware is already fully
+implemented and working in C++ in nbneo'' — object/sprite pipeline, 3
+scroll/tilemap layers, RGB444BE palettes, DMA/raster (IRQ2/IRQ4/IRQ6), QSound
+(Z80+DSP), plus full m68k and z80 cores and a first-class headless runner. The
+subagent put this at ~29k LOC under `~/dev/anita/nbneo-rr/core/src/burn/drv/capcom/`
+(the ~29k figure is reported, not independently counted here).
+
+The consequence the subagent drew: a recomp ''does not need to reimplement
+hardware''. Point the recompiled 68K at nbneo's existing memory map / MMIO
+handlers and its object/QSound engines. //"Reimplement the hardware" is off the
+table as work; "recompile the game logic and bind it to nbneo's hardware" is
+the actual job.// This is the reason the recommended direction is a static
+recomp ''bound to nbneo's hardware'', not a standalone full recomp.
+
+!! Coverage — two lenses, both estimates `[OPEN]`
+
+Reported by the subagent, explicitly as estimates:
+
+* ''For a static / functional recomp:'' effectively ''~100% is reachable now''
+  — the 68000 ISA is small and fully specified, so every byte can be translated
+  whether or not anyone understands it. The gate is ''engineering'' (decoder
+  correctness, the encrypted dual-view, self-modifying / PC-relative tables),
+  not knowledge.
+* ''For readable decompilation:'' the per-frame spine (game loop, input
+  recognizer, dispatch, collision, animation, table formats) is understood —
+  the subagent called it ''~25–35% of the program's behavior by importance''
+  (the code that runs every frame), but realistically ''~15–25% of the whole
+  program'' by routine-count / bytes, because the long tail of per-character
+  handler blocks and object-pool type handlers is known only as ''address
+  ranges'', not as logic. (gouki's port toolchain //copies// those byte-blocks
+  between games — see `hacks/vsavjx/ports/huitzil.json` `blocks[]` — it does not
+  reimplement them.)
+
+''Reported counts (reported-but-not-verified — the transcript does not show the
+commands that produced them):''
+
+* Confidence-tag census across the phobos docs: `[ROM]` 469, `[MEASURED]` 223,
+  `[OPEN]` 385, `[ANNOTATION]` 29, `[DISPROVED]` 5 — //"nearly as many open
+  questions as decoded facts."//
+* Ghidra annotation coverage (consume the hardware-keyed
+  `~/dev/anita/fbneo-rr/annotations/vsavj-hw.json`, per this fork's CLAUDE.md —
+  Ghidra drifts above `0x15C000`): 16,732 addresses, 12,966 labeled, 9,387 with
+  comments — but "labeled" spans real names and auto-generated `FUN_`/`DAT_`,
+  so it is a navigation map, not proof of understood logic.
+
+!! What is decoded well enough to emit as functional code (reported as [ROM] in phobos)
+
+The subagent surveyed these as decoded to instruction level and ready to emit
+(each carries `[ROM]` provenance in the cited phobos docs; second-hand here):
+
+* ''The game-loop spine'' — `MainGameLoop` (0x008E0C), the frameskip decision
+  (the `ANDI.W #$1F` "% 32 not % 31" correction), `BufferInput` (0x014E52),
+  `Get_CPS2_Inputs` (0x001528), the cooperative kernel (16 TCBs at 0xFF025C,
+  TRAP #3 as syscall, scheduler at 0x0011FA).
+* ''The input recognizer'' — fully decoded and self-contained: "there is no
+  buffer," ~48 per-move tracker state machines, 7 shared matchers
+  (`CheckArcInput`, `Check360720Input`, `Check6644Input`, …), edge-detect with
+  facing-based bit remap, per-character ladders dispatched from
+  `HandleSpecialAttempt` (0x027B6C) via `per_character_ladder_table` (0xBD57A).
+* ''Player update order'' (an RNG coin-flip decides P1/P2 first each tick), the
+  shared timer-decrement ladder, animation steppers (`Animate_Frame` 0x027F70,
+  `ReduceAnimationTimer` 0x015030).
+* ''Attack / proximity dispatch'' (near/far normals, `close_index + 1`),
+  ''collision'' (attack-vs-hurt AABB, pushbox, 0x017F0C), the ''per-move
+  record'' (32-byte struct at `player+0x8C`), and the ''data tables''
+  (per-character anim tables, chain/EX cancel-timer tables 0xBE89A / 0xBEC5A,
+  box tables, palette tables) — regenerable by gouki tooling.
+
+!! What must stay pseudocode / is unproven `[OPEN]`
+
+* ''Hit/block recovery-duration encoding is UNIDENTIFIED.'' It was explicitly
+  disproven that `field_0x1C` / `renda_step` encodes it; the actual source of
+  L/M/H recovery scaling is not found. Per the subagent, //a readable combat
+  model cannot be finished until this is.// This is the headline blocker on
+  //readable// completeness.
+* ''Per-character move-handler bodies'' and the special-attempt ladders'
+  //targets// — known by address/structure, not decoded to logic. These are the
+  bulk of the program and would ship static-recomp'd (functional, opaque) for a
+  long time.
+* ''Object-pool type handlers'' (projectiles 0x1400, effects 0x3800, pools
+  0x5400 / 0x4800 / 0x6400) — enumerated as tables and address ranges, not as
+  logic.
+* ''Verification debt in the decoded C itself'' — the subagent reported that of
+  95 addresses cited in the phobos hand-decompiled `game-loop/*.c`, ''93 have no
+  committed disassembly listing'', i.e. most of the spine C was modeled without
+  a byte-checked listing behind it. This must be closed before that C is trusted
+  as readable source. (Reported figure; not independently checked here.)
+
+!! C++ vs JS — the recommendation is C++, decisively `[OPEN]`
+
+* ''Reuse of the hardware.'' nbneo's CPS2 hardware, m68k/z80 cores, MMIO and
+  headless runner are C++; a C++ recomp links against them directly. A
+  JS-native recomp would have to either re-model all of CPS2 in JS (throwing
+  away the proven native code) or compile nbneo to WASM anyway — at which point
+  it is WASM with a JS shell, and the readable-source goal is defeated.
+* ''Determinism / fixed-point / endianness.'' VSAV is integer/fixed-point with
+  big-endian 68K memory; C++ gives exact-width integers and trivial byte-swap.
+  The RNG-parity update order makes any drift a desync, and there is already a
+  determinism contract + `BurnStateHash` to gate against.
+* ''When JS would win:'' only for a shareable no-install browser artifact, and
+  only if you accept a from-scratch JS hardware layer and readable-but-slower
+  code. Keep JS in mind as a ''later transpile target'' once the C++ logic is
+  readable and hardware-abstracted behind an interface — not as the first target.
+
+!! Mandatory prerequisites (both reported solved/tooled) `[OPEN]`
+
+# ''The encrypted dual-view.'' The 68K sees two different images below
+  0x100000: instruction/PC-relative fetches read the ''decrypted'' bytes,
+  address-register data reads read the ''raw'' bytes (they disagree in 1,044,428
+  of 1,048,576 bytes — reported figure). Any recomp must feed decrypted bytes to
+  the instruction stream and raw bytes to data-table reads, baked in from
+  instruction 1. Tooled (gouki `.cache/<game>/program-code.bin` vs
+  `program-data.bin`; the `AmbiguousView` guard).
+# ''Indirect-dispatch runtime.'' Self-modifying / PC-relative jump tables plus
+  the TRAP-based cooperative kernel mean control flow is not a static call
+  graph; the recomp needs an address→function map, not resolved calls.
+
+!! Phasing and effort — estimate, 1 experienced engineer `[OPEN]`
+
+The RE substrate already exists; these are the subagent's rough estimates, not
+measured figures.
+
+|!phase |!what |!rough effort |
+|Phase 0 |recomp harness + instruction inventory; stand up the address→function dispatch runtime; wire the dual-view memory model onto nbneo's bus. Reuse gouki `cps2/dasm.py`. |2–4 weeks |
+|Phase 1 |functional ''static recomp booting against nbneo hardware'', gated by identical `BurnStateHash` vs nbneo native on the same input log. ''The milestone that proves feasibility.'' Output functional, not readable. |2–4 months |
+|Phase 2 |hand-decompile hot, self-contained subsystems to readable C++, with the Phase-1 recomp as differential oracle; close the verification debt as you go. |months, ongoing |
+|Phase 3 |the long tail — per-character handler blocks + object-pool type handlers. Functionally covered by Phase 1 immediately; readability accrues slowly. gouki's port toolchain (`hacks/vsavjx/tools/build-port.py`, `hacks/vsavjx/ports/_engine-vsavj.json`) is the map of which blocks exist. |years for full readability |
+
+!! Recommended first slice — the input recognizer, as readable C++, oracle-checked `[OPEN]`
+
+The subagent's recommended proof-of-approach vertical slice, and why:
+
+* It is the ''best-decoded self-contained subsystem'' in the corpus
+  ([[phobos: How VSAV reads your inputs]]).
+* It has ''zero dependency on the unproven combat mechanics'' (the
+  recovery-duration `[OPEN]`).
+* It is ''fully regenerable from ROM'' (gouki input-check / attempt-table
+  tooling), and has a clean measurable contract: given a per-tick input log,
+  reproduce which motion each per-move tracker completes.
+
+Concretely: (1) emit the 7 shared matchers + the ~48 tracker state machines +
+edge-detect (facing remap) + `BufferInput` / `Get_CPS2_Inputs` as readable
+C++; (2) drive it with nbneo running vsavj headless, log `player+0x394` history
+and "which motion fired" per tick, and assert the readable C++ matches
+bit-for-bit over a scripted sequence (using the existing Lua probes and the
+`lemalta` harness — `--alongside --ws FBNEO_TEST_n`, never on `:1`, per this
+fork's CLAUDE.md); (3) stub everything else as pseudocode/opaque.
+
+The natural ''second slice'' is the game-loop spine
+([[phobos: VSAV's per-frame game loop, from the disassembly]]), which turns the
+input slice into a running frame.
+
+''Bottom line (subagent's words, paraphrased):'' a //functional// VSAV recomp
+is realistically a multi-month effort, unusually well-positioned because nbneo
+removes the hardware-reimplementation burden and provides a built-in
+determinism oracle; a //fully readable// recomp is a multi-year decompilation
+whose combat core is currently blocked by at least one unidentified mechanic
+(recovery-duration encoding). The pragmatic product is the hybrid: ship
+functional early, grow readable subsystem-by-subsystem.
+
+!! What could NOT be reconstructed from the transcript `[OPEN]`
+
+* ''No probe evidence exists in the transcript.'' The subagent ran read-only,
+  its internal tool calls are not in the transcript, and it stated it ran no
+  tooling/emulator — so ''none of the numbers here can be promoted to
+  `[MEASURED]`.'' The confidence-tag census, the annotation totals, the ~29k
+  LOC, the "93 of 95" verification-debt figure and the dual-view byte-count are
+  all reported-but-not-verified. Anyone wanting them as facts must re-run the
+  counts (e.g. against `~/dev/anita/fbneo-rr/annotations/vsavj-hw.json` and the
+  phobos docs) and re-tag.
+* ''Only one recomp-scoping subagent ran.'' Compacted memory recorded "two
+  subagents"; the transcript shows a single recomp LOE agent, launched
+  concurrently with a separate //gouki documentation pass// agent (a different
+  task). The recomp finding is the product of one agent's report.
+* ''No committed artifact predates this tiddler.'' A cross-repo search
+  (gouki, nbneo-rr, phobos, scratchpad) found no commit or doc for this LOE
+  work before it was captured here.
+
+!! See also
+
+* [[Decompiler Evaluation on CPS2 Dispatch Code]] — the sibling question
+  ("is automated decompilation good enough?", answer: no / "feed, don't mod").
+* [[phobos: How VSAV reads your inputs]] — the proposed first slice.
+* [[phobos: VSAV's per-frame game loop, from the disassembly]] — the proposed
+  second slice.
+* [[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]]
+  — the port toolchain that maps which handler blocks exist (the long tail).
+* [[CPS2 From Scratch — A Reading Order]] — orientation for the substrate the
+  recomp would build on.
+* [[How to Read a Claim in This Wiki]] — the provenance/confidence key this
+  tiddler is written against.
+
+!! Key paths (reported by the subagent)
+
+```
+Decoded loop C (recomp head-start): ~/dev/anita/phobos/docs/game-loop/*.c,
+  08-move-record.h, game-loop.md, input-system-decoded.md, dasm/*.asm
+Hardware (reuse target): ~/dev/anita/nbneo-rr/core/src/burn/drv/capcom/* (~29k LOC),
+  core/src/cpu/{m68k,z80}, shell/README.md (headless runner)
+Annotations (navigation map): ~/dev/anita/fbneo-rr/annotations/vsavj-hw.json
+  (consume the -hw variant, not vsavj.json; Ghidra drift > 0x15C000)
+Port map (which handler blocks exist): gouki hacks/vsavjx/ports/_engine-vsavj.json,
+  huitzil.json, hacks/vsavjx/tools/build-port.py, cps2/dasm.py, cps2/jscheck.py
+Frame/move data: ~/dev/anita/vsav-knowledge/wiki/*.json
+Encrypted dual-view rule (mandatory prereq): ~/dev/anita/phobos/docs/game-loop.md §0
+```

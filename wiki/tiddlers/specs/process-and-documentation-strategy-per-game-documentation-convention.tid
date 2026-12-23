@@ -1,0 +1,596 @@
+title: Process and Documentation Strategy — Per-Game Documentation Convention
+tags: CPS2 spec process
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md'' (original).
+
+This tiddler carries §0–§3 and §5–§7 of the source spec — the per-game
+documentation convention itself: why it exists, the document set and its
+skeletons, the absent/unchecked/present discipline, the confidence-tag
+rule, the interleave/reconcile terminology split, and the review process.
+§4 of the source spec — the design contract for `tools/docs_check.py` — is
+carried in a companion tiddler, ''tools/docs_check.py — Design Contract'',
+since it is a self-contained mechanism specification cited independently by
+`tools/docs_check.py`'s own docstring.
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' spec. Not implementation. No file is renamed and no tool is built
+by this document — it defines the convention SFA3's docs grew without one,
+so the next game can be onboarded against a template instead of a re-run of
+tacit knowledge.
+
+''Companion to:'' ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md''
+(the design and the six `CLAUDE.md` rules this inherits) and
+''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md'' (the
+onboarding //procedure// and coverage survey — this document does not repeat
+that survey; it answers the documentation question the onboarding spec
+raises and defers: //given a game lands at some point on that survey's
+coverage matrix, which docs does it get, and in what shape?//).
+
+Every claim below is tagged `[ROM]` `[MEASURED]` `[OBSERVED]` `[OPEN]` per
+`CLAUDE.md` rule 5, or explicitly marked as ''imported'' where it restates a
+finding from the dispatch that commissioned this document rather than one
+re-derived here. Every path named in backticks outside a fenced code block
+exists in this repository today — `python3 tools/doc_links.py` gates that
+and passes. Proposed future paths (a convention for game three, not yet
+built) are written inside fenced blocks or named in prose without a
+path-shaped backtick span, so they read as proposals, not claims.
+
+---
+
+!! 0. Why this document exists — the evidence, named once
+
+The same failure shape recurred at four scales while SFA3 was documented,
+and this strategy is designed against it rather than around it:
+
+! ''phobos'', reference only: one character's palette arrangement published
+   as a property of the game (''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md''
+   §2, citing phobos's own retraction).
+! ''This repo, one level up:'' the vulnerability-box table's `+0x10` delta,
+   measured on one row, published in an early draft as //the// delta for the
+   whole box table — corrected in place in
+   ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §3
+   ("An earlier draft of this spec said '+0x10'... //one row's arrangement,
+   published as a property of the table//").
+! ''This repo, one level further up:'' SFA3's palette lattice
+   (`offset ≡ 0x12 (mod 0x20)`, true for all 2,896 SFA3 entries) published as
+   a CPS2-general rule — it raises on 3,929 of VSAV's 4,194 entries, i.e. it
+   would have crashed the VSAV control before producing a result. Corrected
+   in ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §8
+   and recorded again in ''docs/palette-anchored-discovery.md''.
+! ''This repo, in the docs specifically, not the code:'' ''docs/sfa3/char-id.md''
+   claimed CHAR_ID's per-character table held ''28'' distinct values,
+   "the load-bearing corroboration" against PalMod's independently-counted
+   28-character roster. It is ''26''. The 28 came from reading 34 words
+   instead of the table's 32 — the `4EB9` terminator opcode counted as a
+   distinct value. ''docs/sfa3/source-reconciliation.md'' §1 repeats and then
+   corrects the same error.
+
+Items 2–4 are not code bugs; `tools/control.py`, `tools/deps.py` and
+`tools/doc_links.py` all pass throughout. They are ''arithmetic done on top
+of a correct measurement, published under the tag the measurement earned''.
+Per the dispatch that commissioned this document (''imported'', not
+re-derived here — I did not re-run the byte-for-byte audit myself): a final
+review mechanically checked all 151 disassembly listing lines across
+''docs/sfa3/disassembly-notes.md'' and ''docs/sfa3/peon2-sfa3-verified.md''
+against the ROM and found 150 correct — ''the summarising sentences wrapped
+around correct listings were where the tagged errors lived.'' §3 below
+proposes the rule this failure needs; the companion tiddler's §4 proposes
+the tool that would have caught it mechanically, not by a second human
+re-reading the arithmetic.
+
+Two further pieces of live evidence, found while researching this document
+rather than supplied by the dispatch:
+
+* ''docs/sfa3/char-id.md'''s own "Reproduce" script (line 118) still reads
+  `("sfa3", 0x3DEA, 34)` — ''34'' words — even though the document's own
+  correction fixed the table bound to ''32'' entries three sections earlier.
+  The prose was corrected; the reproduce command that would let someone
+  //check// the prose was not. This is exactly the gap the companion
+  tiddler's §4 tool closes: a human re-reading catches prose, not a stale
+  literal buried in a code fence.
+* `python3 tools/peon2_import.py --check` ''fails right now'', on this
+  branch, exit 1, naming three regressions (`number.projectiles`,
+  `box_list[3] vuln: id_ptr`, `box_list[4] vuln: id_ptr`) that the SDD
+  ledger's closing entry already root-caused as the //committed seed// being
+  wrong and the //tool// being right. This is the dispatch's "a `--check` that
+  is expected to fail is a check nobody heeds," live, not hypothetical. §6
+  proposes what closes it.
+
+---
+
+!! 1. The per-game documentation set
+
+Four document ''types'' exist in this repo today, only one of which is
+per-game. Naming all four prevents the mistake of forcing capability
+reports or reference notes into the per-game template where they don't
+belong:
+
+|!type |!example (existing) |!scope |h
+|''per-game docs'' |`docs/sfa3/*` |one game |
+|''capability reports'' |''docs/palette-anchored-discovery.md'' |one capability, run against N games, sectioned by game |
+|''repo-level reference notes'' |''docs/palmod-cps2-data-model.md'', ''docs/phobos-seam-inventory.md'' |tooling/format research, not game-specific |
+|''specs and plans'' |`docs/superpowers/specs/*`, `docs/superpowers/plans/*` |design and process, this document included |
+
+This section defines the first type only. §1.4 gives the capability-report
+skeleton briefly, for completeness, since ''docs/palette-anchored-discovery.md''
+is already one and a third game will produce more of them.
+
+!!! 1.1 The set, derived from what SFA3 actually needed
+
+```
+docs/<id>/
+  source-reconciliation.md         MANDATORY
+  disassembly-notes.md             CONDITIONAL
+  peon2-seed.md                    CONDITIONAL
+  peon2-seed.generated.md          CONDITIONAL, same trigger as peon2-seed.md
+  findings/<slug>.md               ONE-OFF, zero or more
+
+games/<id>/
+  game.toml                        MANDATORY
+  sources/palmod-<id>.json         CONDITIONAL
+  sources/peon2-<id>.json          CONDITIONAL
+```
+
+Someone onboarding game N can guess every path above without looking, once
+they know which conditions the game satisfies — which is exactly the
+''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md'' §A.5
+coverage matrix's job to tell them. §1.3 maps that matrix's columns onto
+these conditions directly.
+
+!!! 1.2 Skeletons
+
+''`games/<id>/game.toml`'' — MANDATORY. Not `docs/`, but the data of record
+every doc below cites rather than restates. Already conventionalized
+correctly — `games/sfa3/game.toml` and `games/vsav/game.toml` both open with
+`# Fields present here are MEASURED. A field that has not been measured is
+ABSENT, never zero`, and `games/sfa3/game.toml` demonstrates the convention
+for a genuinely absent section: a comment explaining //why// `[ghidra]` and
+`[multiplexed]` are missing, not a blank or zeroed table. Nothing to change
+here — this is the template, stated so it is not reinvented per game.
+
+''docs/<id>/source-reconciliation.md'' — MANDATORY, no exceptions,
+including for a game with only one usable source. This is the doc that
+answers "what do we have and what does each source say," and it is the
+natural home for the absent-vs-unchecked distinction §2 requires. Skeleton,
+generalized from ''docs/sfa3/source-reconciliation.md'''s actual five
+sections:
+
+```
+# Reconciling the <N> <id> sources
+
+| source | location | covers | keyed to | status |
+|---|---|---|---|---|
+(one row per candidate source: ROM, PalMod, peon2, wiki, any other —
+ status is one of PRESENT / ABSENT / UNCHECKED, never blank — see §2)
+
+## 1. Roster / cardinality reconciliation
+   (only if more than one source claims a character or entity count;
+    state each raw count, then every correction applied, in place —
+    never silently replace an earlier wrong number)
+
+## 2. Naming and convention reconciliation
+   (aliases, region-name swaps, JP/US convention traps — anything that
+    would silently pair the wrong entities across two sources)
+
+## 3. What can be cross-validated
+   (which claims from one source have an independent check in another)
+
+## 4. Internal disagreements within a single source
+   (only if a source is itself a merge of sub-sources, e.g. a wiki scrape
+    merging two guides — decompose and categorize, don't just count)
+
+## 5. The rule for disagreements
+   (state once per doc: ROM is authoritative for what the code does, the
+    named source is authoritative for what it independently observed, a
+    disagreement is a finding to investigate, never an error to reconcile
+    in either direction — cite CLAUDE.md / the design spec rather than
+    re-deriving the rule text)
+
+## 6. Open
+```
+
+''docs/<id>/peon2-seed.md'' — CONDITIONAL on peon2's `cps2-hitboxes.lua`
+carrying a `games = {...}` block for `<id>`'s shortname (§A.3 of the
+onboarding spec enumerates which of the 9 blocks exist and how many cited
+addresses each carries — zero for 6 of 9). Hand-authored. Skeleton,
+generalized from ''docs/sfa3/peon2-sfa3-verified.md'':
+
+```
+# <Game> — Verified Annotation Seed
+
+Target image, addressing convention, sources audited (exact paths).
+Machine-readable companion: games/<id>/sources/peon2-<id>.json
+
+## Verdict totals table (CONFIRMED / PARTIAL / UNCONFIRMED / total)
+
+## 0. Facts established first (whatever every other claim in the doc
+      depends on — for sfa3 this was A5's value and the register-role
+      mirror; a different game's load-bearing prerequisite may differ)
+
+## 1. Cited code addresses (may be an empty table — 6 of 9 peon2 blocks
+      cite zero; say so explicitly rather than omitting the section)
+
+## 2. Struct offsets with NO cited code address
+      (the consensus-sweep method, per offset: role, ref count, verdict)
+
+## 3. Non-vacuity check (REQUIRED, not optional — corrupt a CONFIRMED
+      entry two ways, show the verdict drop; see §6 below)
+
+## 4. Delta table against the nearest already-verified game
+      (only if such a game exists — for a third game this compares
+      against BOTH sfa3 and vsav, not just one)
+
+## 5. Residual gaps, stated plainly
+```
+
+''docs/<id>/peon2-seed.generated.md'' — CONDITIONAL, same trigger as
+`peon2-seed.md`. Tool-authored, via a `--report` flag on the importer (see
+`tools/peon2_import.py --report`, which already produces
+''docs/sfa3/peon2-verification.md'' this way). Carries a header banner
+(`<!-- GENERATED by tools/peon2_import.py --report. Do not hand-edit;
+edits are lost on the next --report run. -->`) and nothing else editorial —
+its job is to show, per admitted entry, the exact bytes and mnemonic that
+justified admission, not to narrate.
+
+''docs/<id>/disassembly-notes.md'' — CONDITIONAL, and looser than the
+others: recommended once `peon2-seed.md` has produced at least one CONFIRMED
+routine worth explaining in prose, but not mechanically checkable the way
+the others' triggers are (it is a narrative value-add, not a data
+transform). ''docs/sfa3/disassembly-notes.md'' covers 7 of the 78 seed
+entries by design — completeness is not the bar; each section it does
+cover answers "what is it, when does it run, what does it decide, how do we
+know," with the disassembly as evidence under the prose, not the point of
+the section.
+
+''docs/<id>/findings/<slug>.md'' — ONE-OFF, zero or more per game. For a
+single surprising structural discovery that needs its own writeup with
+corrections tracked in place — ''docs/sfa3/char-id.md'' is the existing
+example (CHAR_ID's offset and table, found by cross-game comparison,
+including the doc's own correction of its 28→26 error). No fixed skeleton
+beyond: a one-line title stating the finding as a claim with its tag, a
+"how it was found, including wrong turns" section (`char-id.md` records two
+scans that returned zero before the right one worked — keep failed
+attempts, they are the load-bearing part of "how we know this is right"),
+a "reproduce" section whose command is checked by the companion tiddler's
+§4 tool rather than trusted by inspection, and an "Open" section.
+
+!!! 1.3 Reconciling the two existing games against this convention
+
+`games/sfa3` and `games/vsav` predate this convention. Neither needs to be
+migrated for this document to take effect on game three, but the deviation
+is worth recording exactly, because it is the concrete evidence that
+motivated §1.2's naming rule:
+
+|!current path |!convention-compliant path |!why |h
+|''docs/sfa3/peon2-sfa3-verified.md'' |//docs/sfa3/peon2-seed.md// (proposed) |the game id is redundant once the doc lives under `docs/sfa3/`; `-verified` is redundant with the doc's own verdict-totals table |
+|''docs/sfa3/peon2-verification.md'' |//docs/sfa3/peon2-seed.generated.md// (proposed) |''this is the collision that motivates the rule'' — `peon2-sfa3-verified.md` (hand-authored) and `peon2-verification.md` (tool-generated via `--report`) differ by four letters and a hyphen, name two categorically different documents, and nothing in either filename signals which one a hand edit would be silently overwritten on |
+|''docs/sfa3/char-id.md'' |//docs/sfa3/findings/char-id.md// (proposed) |moves the one-off-finding type into its own namespace so a reader can list `docs/sfa3/findings/` (not yet created) and get every "surprising discovery" doc without also getting the reconciliation/seed docs |
+
+''vsav is the one game correctly exempt from most of this tree, and it is
+worth saying why explicitly'' (applying §2's own rule to this repo's own
+practice): `docs/vsav/` does not exist, and that is //absent-not-missing//,
+not an oversight. `reference/phobos` — read-only, pinned as a submodule —
+already carries VSAV's per-game documentation at the depth this project
+needs; re-deriving it into `docs/vsav/` would duplicate a source this
+project explicitly treats as reference. VSAV's //new// findings (the palette
+lattice measured on both games, the box-table shape match) belong in
+capability reports (''docs/palette-anchored-discovery.md'') or in the design
+spec's own §3, because they are about testing a mechanism across two games,
+not about VSAV specifically — and that is exactly where they live today.
+
+!!! 1.4 Capability reports, briefly, for completeness
+
+Not per-game — one file per capability (''docs/<capability-slug>.md''), run
+against however many games have exercised it, sectioned by game rather than
+duplicated per game. ''docs/palette-anchored-discovery.md'' is the existing
+instance and the template: Hypothesis → per-game run subsections (VSAV
+control run first, per the design spec's own rule that the control runs
+before the untested game) → non-vacuity/falsification check → Conclusion →
+recorded dead ends. When a third game runs an existing capability, it gets
+a new subsection in the //same// file, not a new file — the value of a
+capability report is the side-by-side comparison, and splitting it per game
+would destroy that.
+
+---
+
+!! 2. Partial coverage is the normal case — absent vs. unchecked
+
+Most CPS2 games will have some PalMod palettes, maybe a peon2 block, maybe
+a wiki, and no Ghidra project — ''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md''
+§A.5's coverage matrix already measures this: of the 20 titles surveyed,
+only SFA3 and VSAV have all four candidate sources at any depth; 6 of the
+peon2 blocks in §A.3 carry ''zero'' disassembly-verifiable addresses; most
+of the ~250 remaining `roms.json` sets have no PalMod or peon2 coverage at
+all.
+
+`games/<id>/game.toml` already solves this for ''config'': a field that has
+not been measured is absent, never zero, and `games/sfa3/game.toml`
+demonstrates it correctly (a comment explaining //why// `[ghidra]` is
+missing, not an empty table). ''This section is that same rule applied to
+prose'', because a doc has a failure mode config doesn't: a blank table
+cell or an omitted row reads as neutral, and "neutral" is exactly where
+"nobody checked" and "confirmed absent" become indistinguishable — which is
+worse than a wrong number, because a wrong number can be caught by
+re-measuring and a missing check cannot be caught by anything short of
+someone remembering to look.
+
+''The rule:'' every source-row in ''docs/<id>/source-reconciliation.md'''s
+source table carries exactly one of three states, never left blank:
+
+```
+PRESENT   — N entries/addresses/pages, imported, see <path>
+ABSENT    — confirmed not to exist for this game, by <method>, on <date>
+UNCHECKED — nobody has looked yet
+```
+
+''ABSENT requires the check that established it, not just the word.''
+''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md'' §A.3
+already does this correctly for peon2 coverage — vhunt2 and nwarr have
+their own blocks; games without a `games = {...}` entry for their shortname
+are absent because the grep for that shortname returns nothing, and the
+grep command is given. The corresponding //docs/vhunt2/source-reconciliation.md//
+(not yet created — vhunt2 has no `docs/` tree today) should carry that same
+grep, not just the word "no."
+Contrast: ''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md''
+§Local resource check does exactly this for the wiki-mirror question —
+"searched via `grep -rln --binary-files=text -i \"sfa3\|street fighter
+alpha\" ~/dev/anita/vsav-knowledge` (zero hits...) and a broader `find`
+sweep" — that is what an ABSENT tag looks like done right: the command is
+in the doc, so a future reader can re-run it rather than trust the word.
+
+''What UNCHECKED protects against.'' A game's source-reconciliation.md
+written in one sitting will tend to have every row filled to PRESENT or
+ABSENT, because whoever wrote it looked at everything in scope that day.
+UNCHECKED becomes load-bearing on a doc that gets //revisited// — a source
+that legitimately wasn't checked in the first pass (a wiki nobody searched
+for yet, a submodule not yet pinned) must not silently default to reading
+as ABSENT just because the row exists and isn't marked PRESENT. This is
+the same failure shape as `games/vhunt2`'s `clones.vhunt2 = 0` claim in
+peon2's own Lua (per the onboarding spec §A.6): an assertion of "same as
+vsav, zero rebase" that must be //verified//, not read as free — an UNCHECKED
+tag on the equivalent doc row is what stops that verification step from
+being silently skipped.
+
+---
+
+!! 3. The confidence-tag discipline, and where it failed
+
+`[ROM]` `[MEASURED]` `[OBSERVED]` `[OPEN]` are mandated by `CLAUDE.md` rule
+5 and by both design specs. Per the dispatch that commissioned this
+document (imported, see §0): a mechanical check of all 151 disassembly
+listing lines in ''docs/sfa3/disassembly-notes.md'' and
+''docs/sfa3/peon2-sfa3-verified.md'' found 150 correct — the tags were
+applied correctly to the //reads//. The errors this repo actually shipped
+(§0, items 2–4) were all in the //arithmetic performed on top of// correct
+reads, carrying the same tag the read earned.
+
+Concretely, in every one of §0's four incidents, the underlying
+measurement was right and the summarising sentence was wrong:
+
+* The `+0x10` box-table delta: the vulnerability-table row ''was'' measured
+  correctly at `+0x10`. The wrong step was generalising one row's delta to
+  "the" delta, when push moved `+0x0C` and attack moved `+0x14` — a
+  universal quantifier smuggled into a sentence that only measured one
+  instance.
+* The `0x12 mod 0x20` palette lattice: SFA3's 2,896 entries genuinely all
+  satisfy that residue. The wrong step was calling it CPS2-general on
+  single-game evidence.
+* CHAR_ID's cardinality: the table read at `0x3DEA` ''is'' 32 entries
+  ending on a `4EB9` terminator, correctly identified as such. The wrong
+  step was a second pass that read 34 words instead of 32 and counted the
+  terminator as a distinct value — an off-by-two in the //aggregation//
+  script, not in the original table read.
+
+!!! 3.1 The rule
+
+> ''A `[MEASURED]` tag attaches to the narrowest span of text whose
+> specific numbers it backs — never to a whole paragraph's conclusion. If a
+> sentence aggregates more than one underlying read (a sum, a count of
+> distinct values, a "sources agree" claim, an intersection, a
+> generalisation from N≥1 instances to "the" value), the aggregation step
+> itself must show its arithmetic, or name the exact query that performed
+> it, in the same breath as the tag — not as a separate claim two
+> paragraphs later.''
+
+A tag on a summary sentence with no visible arithmetic is a claim wearing
+another claim's badge: the reader sees `[MEASURED]` and assumes the number
+in front of them was the thing measured, when what was actually measured
+was an input three steps upstream of it.
+
+''This is not a new practice to invent — it is what `char-id.md`'s own
+correction already does, and it should be the rule for the first draft, not
+just the fix.'' Compare the two versions of the same claim:
+
+```
+BEFORE (the error): "28 distinct SFA3 values [...] the load-bearing
+corroboration" — [MEASURED] tag present, no visible working.
+
+AFTER (the correction): "`[MEASURED]` recomputed 2026-08-06 over the 32
+table entries only: zero slots: 18, 20, 23 / duplicated values: 0525 at
+17,19 05C5 at 22,30,31 / distinct: 27 including 0000, 26 excluding it"
+```
+
+The AFTER version is not just "correct" — it is //checkable by a reader
+without re-running anything//, because the working is inline. The BEFORE
+version was checkable only by someone willing to re-derive it from
+scratch, which nobody did until the correction pass. ''The rule for every
+new doc going forward: write the AFTER shape the first time.'' A
+summarising sentence may carry `[MEASURED]`, but only if the arithmetic (or
+the exact query that produced it) is visible in the same block — never a
+bare conclusion with a tag and nothing to check it against short of
+redoing the work.
+
+!!! 3.2 What this does not fix by itself
+
+Showing the arithmetic makes an error //checkable//; it does not make it
+//checked//. `char-id.md`'s reproduce script (§0) still reads 34 words after
+the surrounding prose was corrected to 32 — the correction fixed what a
+human reads, not what a machine runs. The companion tiddler's §4 is the
+second half of this rule: once a summary's arithmetic is visible and named,
+it becomes possible to recompute it automatically and fail loudly on drift,
+which is the only way "the working is shown" survives a doc being edited
+six more times.
+
+---
+
+!! 5. The interleave — two distinct meanings, disambiguated
+
+The user's brief uses "interleave" for two things that must not be
+conflated, because conflating them will cause a real error the moment a
+third game's per-game docs reuse the word loosely.
+
+''Sense A — the three interleaving issues, hardware/address-space layer.''
+''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §4:
+two ROM images (code view, data view) interleaved over one address range;
+Ghidra's image shifted against hardware; phase-multiplexed addresses (one
+address, several claimants). All three are //one number, several meanings,
+no error on the wrong choice// — the exact shape the `[encryption]`,
+`[ghidra]` and `[multiplexed]` `game.toml` fields exist to make explicit
+and refuse-on-absence. This sense is already named correctly in the
+existing prose — the design spec's `[encryption] lower/upper` field is
+literally about two images interleaved — and should stay the only sense
+"interleave" carries in code, `game.toml` comments, and CLAUDE.md.
+
+''Sense B — reconciling several sources describing one game.'' ROM +
+PalMod + peon2 + wiki, each keyed differently, each with a different
+failure mode, synthesised into one coherent picture. This is what
+''docs/sfa3/source-reconciliation.md'' does, and — usefully — the existing
+filename already avoids the word "interleave" for it. ''The recommendation
+is to keep that accident permanent'': reserve "interleave" / "interleaving"
+exclusively for sense A (hardware, address spaces, `[encryption]`/
+`[ghidra]`/`[multiplexed]`), and use "reconcile" / "reconciliation"
+exclusively for sense B (per-game multi-source synthesis, matching
+`source-reconciliation.md`'s own name). State this explicitly in
+`CLAUDE.md` rather than leaving it to accident, because the design spec's
+own §4 heading ("the three interleaving issues") and the informal habit of
+calling per-game source synthesis "interleaving sources" (as this
+document's own dispatch brief did) are one sentence away from colliding in
+a future doc that discusses both in the same paragraph — which
+`peon2-seed.md`-shaped docs (§1.2) frequently will, since register-role
+mirroring (an addressing-convention issue, sense A-adjacent) and
+multi-source corroboration (sense B) sit right next to each other in
+''docs/sfa3/peon2-sfa3-verified.md'' §0–§1 today.
+
+''The per-game reconciliation doc's fixed shape'' (sense B) is already
+specified in §1.2's skeleton for `source-reconciliation.md` — every game
+gets the same six sections in the same order, regardless of how many
+sources it actually has (a game with only ROM+PalMod still gets all six
+headings; §2 and §4 may simply be short or state "no second source to
+cross-validate against yet").
+
+---
+
+!! 6. The review process
+
+!!! 6.1 Two tiers, not one
+
+''Per-task review'' (existing practice — the pattern the SDD ledger
+records for every task in the foundation cycle): scoped to one task's own
+diff and its own claims-against-its-own-evidence. This tier caught real
+things — Task 4's `code_data_diff`/`abs_branch` mis-specification, Task 6's
+palette-lattice generalisation before it shipped, Task 8's falsification
+being recorded honestly rather than tuned away. It is necessary and it is
+not sufficient, and the evidence for //why// it is not sufficient is
+concrete: ''per-task review on this branch was clean on every task, and
+the branch still shipped a Critical arithmetic error in its flagship
+finding (CHAR_ID's cardinality) into two separate committed documents.''
+Per-task review cannot see this class of error, structurally — the error
+is a relationship //between// ''docs/sfa3/char-id.md'' and
+''docs/sfa3/source-reconciliation.md'' (both cited "28," each treating the
+other as independent corroboration), and no single task's diff contains
+both documents' full context at once.
+
+''Cross-document corroboration audit'' — required before any finding is
+treated as citable elsewhere (used as corroboration in another doc, quoted
+in a spec, or merged toward `main`). Two mechanical passes plus one
+judgment pass:
+
+! ''Numeric cross-reference sweep.'' Grep every numeric literal that
+   appears in more than one committed doc; confirm every occurrence still
+   agrees and still traces to the same underlying command. (The companion
+   tiddler's `docs_check.py`, §4, automates the "still agrees" half of this
+   once a claim is tagged; it does not by itself find //which// numbers
+   appear more than once — that discovery step stays a grep, run
+   explicitly, not assumed clean because the tool is green.)
+! ''Corroboration-language sweep.'' Grep for "confirms," "agrees,"
+   "matches," "corroborat-," "independent," "converge" — anywhere prose
+   claims two sources support each other. For each hit, verify by hand that
+   the two things being compared are genuinely two separate measurements,
+   not the same read counted twice under different names. ''This is the
+   specific check that would have caught the CHAR_ID error'': "PalMod and
+   the wiki then agree at 28" (''docs/sfa3/source-reconciliation.md'' §1) is
+   true and independent; "the ROM's CHAR_ID table also gives 28" was the
+   same measurement pipeline run once, miscounted, and presented as a third
+   independent source. A mechanical numeric check confirms 28≠26; only a
+   human reading the corroboration sentence in context catches that it was
+   never a third source to begin with.
+! ''The `[MEASURED]`-on-a-summary spot check'' (§3.1): pick every sentence
+   carrying a strong tag that also aggregates more than one number, and
+   confirm the arithmetic is shown inline, not merely implied.
+
+This is not a new invention — it is naming what the SDD ledger shows the
+controller actually doing at the end of the cycle (the ledger's closing
+entries are explicitly labelled "CONTROLLER CORRECTION, and it reverses an
+earlier ruling" and "FINDING (out of band, controller)" — both are
+cross-document, not per-task, and both landed as durable ''correction
+blocks'' inside the affected docs, not left to live only in the ledger).
+§6.2 codifies that landing convention so it is deliberate practice, not
+an artifact of one careful controller.
+
+!!! 6.2 The correction-block convention
+
+Every cross-cutting correction gets a blockquote, left in place, never
+deleted, matching the pattern ''docs/sfa3/char-id.md'' and
+''docs/sfa3/source-reconciliation.md'' already use organically:
+
+```
+> **CORRECTION 2026-08-06.** This table said 28 distinct SFA3 values [...]
+> It is 26. [...] The structural finding stands; the corroboration does
+> not.
+```
+
+State: what was wrong, the corrected value, what stands and what doesn't
+survive the correction, and the date. This is `CLAUDE.md` rule 5's "record
+dead ends" applied to a doc's own prior claims, not just to a research dead
+end — a corrected number quietly replaced reads as though it was always
+right, and the next reconciliation pass loses the exact evidence that
+would let it recognise "we already checked this and got it wrong once" the
+second time the number is touched.
+
+!!! 6.3 Closing the "check nobody heeds" gap
+
+`tools/peon2_import.py --check` fails on this branch right now (§0), on
+three named entries the SDD ledger already root-caused. A red check with
+no visible owner is a check nobody heeds, per the dispatch. The fix is not
+to weaken the check — the ledger is explicit that the tool is //right// and
+the committed seed is wrong. The fix is procedural: ''`tools/check_all.py`
+must reflect known-red state, not hide it'', either by exiting non-zero
+(if the fix is expected before merge) or, if a red check is deliberately
+deferred, by that deferral being recorded in exactly one place that itself
+gets checked for staleness — not left to a gitignored SDD ledger that
+future readers of the committed tree will never see. A `--check` that
+fails silently in a scratch file nobody reads is indistinguishable, to the
+next agent, from a `--check` that has never been run.
+
+---
+
+!! 7. Summary — the one rule to hold onto
+
+If only one convention from this document survives contact with game
+three, it should be the companion tiddler's §4: ''every checkable numeric
+claim in `docs/` is recomputed from committed data by a tool, the same way
+`tools/control.py` already does for VSAV's four published numbers.''
+Everything else in this document — the per-game skeleton, the
+absent/unchecked/present tagging, the tighter `[MEASURED]` rule, the
+correction-block convention, the two-tier review — is a way of getting a
+claim //into// a state where a machine can check it, or a way of catching
+what a machine cannot (the judgment call of whether two things being
+compared are genuinely independent). The tool is what turns "someone has to
+remember to re-verify this" into "this fails loudly the day it stops being
+true," which is the same shift `absent-not-zero` already made for
+`game.toml`, applied one layer up, to the prose that explains what
+`game.toml` means.

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gouki-db": {
+      "command": "python3",
+      "args": ["tools/db_mcp.py"]
+    }
+  }
+}

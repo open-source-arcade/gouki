@@ -1,0 +1,310 @@
+{
+ "game": "vsav2",
+ "character": "donovan",
+ "char_id": "0x13",
+ "block": "0x05949A-0x05AF96",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "00BD16",
+   "vsavj": "00D6CA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "01357E",
+   "vsavj": "014E8A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013F3E",
+   "vsavj": "015838",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0156D6",
+   "vsavj": "016F8E",
+   "method": "allocator-pool-0",
+   "note": "engine object allocator, pool 0x1400 (_engine-vsavj.json allocators); delta +0x18B8; the ONLY differing bytes are the pool-bookkeeping RAM offsets (7A42->79BE) [VERIFIED 2026-09-27]; character-independent, must be THUNKED (running vsav2's from the mirror would use vsav2's pool RAM)"
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "engine object allocator, pool 0x3800; delta +0x18B8, RAM offset 7A44->79C0 [VERIFIED]; must thunk"
+  },
+  {
+   "vsav2": "01572E",
+   "vsavj": "016FE6",
+   "method": "allocator-pool-4",
+   "note": "engine object allocator, pool 0x5400; delta +0x18B8, RAM offset 7A46->79C2 [VERIFIED]; must thunk"
+  },
+  {
+   "vsav2": "025EBA",
+   "vsavj": "026D36",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "025EE8",
+   "vsavj": "026D64",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02622A",
+   "vsavj": "027008",
+   "method": "signature-24-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "026282",
+   "vsavj": "0270B6",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0262A8",
+   "vsavj": "0270DC",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0265CC",
+   "vsavj": "0273E2",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0266A4",
+   "vsavj": "0274BA",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "026760",
+   "vsavj": "027576",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0270DA",
+   "vsavj": "027E86",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02710C",
+   "vsavj": "027EB8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "027114",
+   "vsavj": "027EC0",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02711C",
+   "vsavj": "027EC8",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0271C4",
+   "vsavj": "027F70",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "027282",
+   "vsavj": "02802E",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "028122",
+   "vsavj": "028E42",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028332",
+   "vsavj": "02904A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02834A",
+   "vsavj": "029062",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02839A",
+   "vsavj": "0290B2",
+   "method": "entry-point",
+   "note": "same routine (a 40-instruction can-act check); the 48 bytes before each entry are byte-identical [VERIFIED 2026-09-27]; shared engine routine, same donor->target mapping as Huitzil/Pyron, caller-independent"
+  },
+  {
+   "vsav2": "0283BE",
+   "vsavj": "0290C4",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 29"
+  },
+  {
+   "vsav2": "028484",
+   "vsavj": "02918A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028534",
+   "vsavj": "02923A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028708",
+   "vsavj": "029406",
+   "method": "signature-16-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "028778",
+   "vsavj": "02947E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0289BE",
+   "vsavj": "029690",
+   "method": "manual-62/64",
+   "note": "vsav2 PREPENDS `clr.b (-$4B3D,a5)` (a NEW global) before code that is vsavj's 029690 byte-for-byte (off +4 matches 38/40 with branches masked) [VERIFIED 2026-09-27]; throw start, victim state 0x202; MUST thunk (the clr.b would blank a live vsavj address if run from the mirror)"
+  },
+  {
+   "vsav2": "028A6A",
+   "vsavj": "02973C",
+   "method": "manual-62/64",
+   "note": "same added clr.b (-$4B3D,a5); the rest is vsavj's 02973C (off +4 matches 40/40) [VERIFIED 2026-09-27]; MUST thunk"
+  },
+  {
+   "vsav2": "028B7E",
+   "vsavj": "02984C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D34",
+   "vsavj": "029A02",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028D48",
+   "vsavj": "029A16",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028EE6",
+   "vsavj": "029BB4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028FA0",
+   "vsavj": "029C6E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "029114",
+   "vsavj": "029DDA",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0005 0011 0f00"
+  },
+  {
+   "vsav2": "02911C",
+   "vsavj": "029DE2",
+   "method": "recogniser-table-24",
+   "note": "pattern 0004 0005 0011 f000"
+  },
+  {
+   "vsav2": "029124",
+   "vsavj": "029DEA",
+   "method": "recogniser-table-16",
+   "note": "pattern 0002 0004 0016 0f00"
+  },
+  {
+   "vsav2": "02915C",
+   "vsavj": "029EBA",
+   "method": "recogniser-table-10",
+   "note": "pattern 0001 0005 0004 0006"
+  },
+  {
+   "vsav2": "029164",
+   "vsavj": "029EBA",
+   "method": "recogniser-table-10",
+   "note": "pattern 0001 0005 0004 0006"
+  },
+  {
+   "vsav2": "02916C",
+   "vsavj": "029E42",
+   "method": "recogniser-table-10",
+   "note": "pattern 0002 0006 0004 0005"
+  },
+  {
+   "vsav2": "029184",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 0f00 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "02918C",
+   "vsavj": null,
+   "method": "recogniser-NEW",
+   "note": "pattern 0001 0004 0015 f000 not in the target's run (47 vs 42 stubs); add stub + table, bra.w -> 029F4A"
+  },
+  {
+   "vsav2": "0291D4",
+   "vsavj": "029E82",
+   "method": "recogniser-table-24",
+   "note": "pattern 0200 0100 0001 1000"
+  },
+  {
+   "vsav2": "029950",
+   "vsavj": "02A606",
+   "method": "signature-8-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "02CB50",
+   "vsavj": null,
+   "method": "KNOWS-HUITZIL",
+   "note": "the Dark-Force-style gate that special-cases Anakaris AND Huitzil by CHAR_ID (+0x1BC resource). Donovan (0x13) is NOT special-cased in it (0 `cmpi.b #0x13` sites), so thunk to vsavj's analogue 02D374 (via gen-thunk-patch SPECIAL) and Donovan takes the generic path -- faithful to vsav2, where the gate has no Donovan branch either"
+  },
+  {
+   "vsav2": "05C7BE",
+   "vsavj": null,
+   "method": "copy-routine",
+   "note": "init-child-from-parent: a run of moves (a6)->(a4) ending in rts, sitting in a NEIGHBOUR's block; part of the closure -- copy it with the block, run from the mirror [shared leaf; Donovan calls it too]"
+  },
+  {
+   "vsav2": "06E4A6",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  },
+  {
+   "vsav2": "08A5A8",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  }
+ ]
+}

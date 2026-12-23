@@ -1,0 +1,178 @@
+title: The CSS Cursor-Ring Position — Read Path, Views, and Why 0x05FAE2 Looked Dead
+tags: VSAV CPS2 finding ROM MEASURED CSS method port
+type: text/vnd.tiddlywiki
+created: 20260930120000000
+modified: 20260930120000000
+
+''The animated character-select cursor ring gets its `[x][y]` from a free per-cell table at `0x05FAE2`,
+read PC-relative — i.e. from the DECRYPTED opcode view — once per drawn frame, straight into the ring
+object's work-RAM struct. There is no separate xy latch. That single fact (PC-relative ⇒ opcode view)
+reconciles the apparent contradiction: a placement pass saw "0 read-watchpoint hits" and a live poke that
+"did nothing," yet baked patches to the same bytes visibly move the ring.'' This tiddler settles the read
+path and closes the null-lever question raised against
+[[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]].
+
+Addresses re-verified 2026-09-30 against `~/dev/gouki/.cache/vsav/program-code.bin` (opcode view) and
+`program-data.bin` (data view), file offset == 68k address. <<ev ROM>>
+
+!! What the existing doc already established (confirmed)
+
+[[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] already
+says, and this pass re-confirms byte-for-byte:
+
+* The cursor is a ''cell index'' at player `+0x03`, navigated by a topological ''graph'' (input→dir table
+  `0x0211D4` + neighbour table `0x0211E4`) that carries ''no screen coordinates''.
+  `reference/phobos/scripts/state/css-grid.lua` is built on exactly this: it learns/stores edges (`right/left/down/up`), never
+  positions — so the ring xy is provably ''not'' derived from the grid. <<ev ROM>>
+* The ring `[x][y]` is a ''free per-cell table'', not grid-derived, at `0x05FAE2` in the ''opcode'' view,
+  4 bytes/cell, indexed by cell, lower 16 rows mirrored into the upper 16. Cell `0x18`'s entry is at
+  `0x05FB42` (`= 0x05FAE2 + 0x18*4`) and mirrors cell `0x08` (Bishamon) `(0xA0,0x70)`. <<ev ROM>>
+
+!! Newly confirmed — the exact read instruction, when it runs, and which view
+
+The consumer is a tiny leaf subroutine at `0x05FAD0` (disassembled from the opcode image):
+
+```
+5fad0:  3006            move.w  d6,d0                       ; d0 = cursor cell (caller loaded from a3+0x03)
+5fad2:  e548            lsl.w   #2,d0                        ; d0 = cell * 4   (stride = 4)
+5fad4:  3d7b 000c 0010  move.w  (0x0C,pc,d0.w),(0x10,a6)     ; X = table[cell].x  ->  ring struct +0x10
+5fada:  3d7b 0008 0014  move.w  (0x08,pc,d0.w),(0x14,a6)     ; Y = table[cell].y  ->  ring struct +0x14
+5fae0:  4e75            rts
+5fae2:  <TABLE>  00a0 0088 | 0070 0090 | 00e0 00a8 | ...     ; 32 x [x:word][y:word]
+```
+
+objdump resolves the two PC-relative reads to `(0x5fae2,d0.w)` and `(0x5fae4,d0.w)` — the same base, y being
+the second word of the 4-byte entry. So each entry is `[x:word][y:word]`, ''absolute'' screen coordinates,
+indexed by `cell*4`. <<ev ROM>>
+
+''Where it is read from (the addressing-mode rule).'' Both operand fetches use PC-relative-indexed addressing
+(`(d8,PC,Xn)`). Per this repo's rule — PC-relative reads resolve in the ''opcode'' view, address-register
+reads in the ''data'' view (see the memory note "CPS2 tables live in either ROM view") — the ring xy is read
+from `CpsCode` (decrypted). The `FBNeo` memory map makes this concrete <<ev ROM>>:
+
+```
+cps_mem.cpp:  SekMapMemory(CpsRom,  0, nCpsRomLen-1,  MAP_READ);   // data reads  -> ENCRYPTED CpsRom
+              SekMapMemory(CpsCode, 0, nCpsCodeLen-1, MAP_FETCH);  // opcode fetch -> DECRYPTED CpsCode
+```
+
+The two are ''different buffers at the same 68k address.'' The bytes prove it: at `0x05FAE2` the opcode view
+reads the clean table `00a0 0088 0070 0090 …`, while the data view reads encrypted noise
+`3023 4878 e203 0576 …`. The table is only meaningful in the opcode view. <<ev ROM>>
+
+''When it runs.'' Two callers, both in the cursor object's state machine, each of which loads the cell fresh
+(`move.b (0x03,a3),d6`) and calls `0x05FAD0` ''every time they execute'' <<ev ROM>>:
+
+* `0x05FA7E` — the spawn/init state (sets ring state, computes xy, hands off to the sprite enqueue at
+  `0x09192A`).
+* `0x060086` — the ''per-frame running state'': recompute xy, then unconditionally `jmp 0x09190A` (draw). It
+  keeps a ''last-cell'' byte at ring-struct `+0x39` and, only when the cell ''changed'', fires a one-shot
+  (`jsr 0x3AC2`) — a cell-change SFX/anim, not the position. The position itself is recomputed from the ROM
+  table on ''every'' drawn frame.
+
+So `a6` is the ring object's work-RAM struct base; the xy lands in `+0x10`/`+0x14` of it. That is the closest
+thing to a "RAM copy," but it is ''re-written from the ROM table every frame'', not latched once.
+
+!! The RAM-latch question — answered
+
+There is ''no'' persistent work-RAM latch of the ring xy that the draw reads on frames when `0x05FAD0` did not
+run. The only per-cell-change latch is `+0x39` (the ''cell index'', for change-detection SFX), not the
+coordinates. Consequence: a correct change to the table shows up on the ''very next drawn frame'' with no cell
+re-entry required. <<ev ROM>>
+
+!! Resolving the "null lever" contradiction
+
+A placement pass reported `0x05FAE2` as a null lever — "0 read-watchpoint hits during CSS navigation" and a
+live `prog_opcode` poke that "moved the ring 0px" — which flatly contradicts the baked results (hand opcode
+patches, and `build-port.py`'s `css_cell.xy`, do move the ring across builds). All three are consistent once
+the read path is understood:
+
+<<calloutl note "0 read-watchpoint hits" "A ''data'' read-watchpoint watches the `MAP_READ` handler (encrypted `CpsRom` / the data bus). The ring read is a ''PC-relative operand fetch'', served by the `MAP_FETCH` handler (`CpsCode`). The data watchpoint can never see it — zero hits is ''expected'', not evidence of a dead lever. To catch it live you must watch the fetch/opcode path (or breakpoint `0x05FAD4`).">>
+
+<<calloutl note "Baked patches work" "A rebuild re-derives `CpsCode` from the (patched) `CpsRom` at load, so the decrypted view — the one this read consumes — reflects the patch. This is why the hand opcode patch and `css_cell.xy` visibly move the ring. <<ev MEASURED>>">>
+
+''Why the live `prog_opcode` poke looked inert.'' The candidate causes, adjudicated:
+
+* ''(a) latched-once, needs a cell re-entry'' — ''refuted''. The xy is recomputed from the table on every drawn
+  frame (`0x060086` above); there is no xy latch to go stale. <<ev ROM>>
+* ''(c) wrong stride/offset'' — ''refuted''. Stride is exactly 4, entry `[x:word][y:word]`, index `cell*4`;
+  cell `0x18` at `0x05FB42` checks out, and bakes at these same offsets work. <<ev ROM>>
+* ''(b) the poke did not reach the decrypted view this read consumes'' — the surviving cause, in two flavours:
+*# ''view/flush.'' `nb.rom.patch prog_opcode` writes the ''data'' buffer (`CpsRom`), inverting through the CPS2
+   cipher, then must re-derive the decrypted `CpsCode` for the fetch to see it (`cps2_rom_patch.cpp` /
+   `flush_region`). Our table at `0x05FAE2` is below `nCpsCodeLen` (`0x100000` on vsavj), so it ''is'' in the
+   re-derivable opcode view. A poke to `prog_data` (encrypted view), or a `prog_opcode` poke without the
+   invalidate/flush, updates a buffer the fetch never reads → 0px. <<ev ROM>>
+*# ''wrong cell.'' The draw reads ''only the currently-hovered cell's'' entry. `0x05FAE2` is the base = cell
+   `0x00`'s entry; poking it while the cursor sits on any other cell moves nothing on screen. A visible live
+   test must poke the ''hovered'' cell's entry (`0x05FAE2 + cell*4`), or navigate onto the poked cell (the read
+   is live, so it updates immediately on arrival). <<ev OPEN>> — the exact operator error in the placement pass
+   was not recorded; both (b) flavours produce the reported "0px," and either is sufficient.
+
+Net: `0x05FAE2` is a ''live'' lever, not a dead one — it is simply read through the opcode/fetch view, so it is
+invisible to a data watchpoint and only pokeable live through the decrypted view (flushed) ''and'' on the cell
+the ring is currently on.
+
+!! Native ring values (opcode view)
+
+Extracted from `0x05FAE2`, cells `0x00`–`0x0F` (upper 16 mirror these) <<ev ROM>>:
+
+|!cell |!ring (x,y) |!cell |!ring (x,y) |h
+|`0x00` |`(0xA0,0x88)` |`0x08` |`(0xA0,0x70)` Bishamon |
+|`0x01` |`(0x70,0x90)` |`0x09` |`(0xE0,0x70)` |
+|`0x02` |`(0xE0,0xA8)` |`0x0A` |`(0x100,0x80)` |
+|`0x03` |`(0x80,0x98)` |`0x0B` |`(0xC0,0x60)` the "?" |
+|`0x04` |`(0x100,0x98)` |`0x0C` |`(0xC0,0x98)` |
+|`0x05` |`(0x110,0x90)` |`0x0D` |`(0xC0,0x78)` |
+|`0x06` |`(0x80,0x80)` |`0x0E` |`(0xE0,0x88)` |
+|`0x07` |`(0xA0,0xA8)` |`0x0F` |`(0xC0,0xB8)` |
+
+(`0x04`/`0x05`/`0x0A` at x≥`0x100` are the right-hand mode column, not honeycomb faces.)
+
+!! Is ring xy == face coord == lattice centre? — measured NO (they are two independent tables)
+
+The practical hope was that a cell's cursor-ring xy is simply its honeycomb-lattice centre, and the mini-face
+sits at the same spot, so a port only needs one number. ''That is not how the native data is built.'' The ring
+xy and the mini-face coord are ''separate tables, in separate views, with separate encodings'':
+
+* ring xy: `0x05FAE2`, opcode view, ''absolute'' `[x:word][y:word]`, indexed by ''cell''.
+* mini-face coord: `0x32A50A`, data view, ''signed offsets from centre `(0xD8,0xA8)`'', in ''batch'' order —
+  see [[The CSS Honeycomb Mini-Face Is a Flat Batch — Grow It by One (the 6th CSS Piece)]]. (Reading confirmed:
+  batch[5] offset `(-0x18,-0x48)` = the "?" face, matching that tiddler exactly.) <<ev ROM>>
+
+Converting each face offset to absolute (`centre + offset`) and comparing to the ring table <<ev MEASURED 2026-09-30>>:
+
+* The ''only'' exact coincidence is the "?": face batch[5] abs `(0xC0,0x60)` == ring cell `0x0B` `(0xC0,0x60)`.
+* For the character cells there is ''no'' clean match: nearest face to each ring cell is 8–47 px away with no
+  consistent offset, and the two point-sets have different centroids (ring char cells ≈ `(0xAF,0x8F)`, faces ≈
+  `(0xC4,0x5F)`). The ring positions sit on a coarse `0x08`/`0x10` grid; the faces sit on a finer honeycomb
+  hex lattice. They are ''different layouts.''
+
+So "ring == face == one lattice value" is ''false'' natively — as is the assumption behind a single global
+"measure the ring-vs-face pixel offset and nudge" fix: there is no single offset (the "?" offset is zero,
+others differ). <<ev MEASURED 2026-09-30>>
+
+''What the correct ported ring xy is.'' Two independent numbers, both authored per cell:
+
+* write the ''ring'' xy into `0x05FAE2 + cell*4` (opcode view), and
+* write the ''face'' `[x,y]` into the relocated coord list (data view; see the mini-face tiddler).
+
+The safe method — the one the working Huitzil port used — is to ''copy an adjacent native cell and translate'',
+not to compute one table from the other. Huitzil's cell (the empty slot left of "?") has no native lattice
+position, so both its ring `(0x80,0x60)` and its face abs `(0x80,0x60)` were taken from the "?" cell
+`(0xC0,0x60)` shifted one cell-pitch (`0x40`) left. That works because the ''"?" is the one cell where ring and
+face already coincide'' — it is a good reference precisely for that reason, not because a general ring==face
+rule holds. For a ported cell that instead clones a ''character'' slot, the ring and the face must each be taken
+from that slot's own (differing) table entry. <<ev MEASURED>>
+
+''Open.'' The exact batch-index→cell mapping for the 15 character faces is unresolved statically (the walker
+`0x01B29E` emits in batch order with no `CHAR_ID` index); confirming a per-cell native ring-vs-face relationship
+beyond the "?" needs the live object dump used in the mini-face decode. <<ev OPEN>>
+
+!! See also
+
+* [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] — the
+  cell index, the navigation graph, and the ring table this tiddler re-reads and extends.
+* [[The CSS Honeycomb Mini-Face Is a Flat Batch — Grow It by One (the 6th CSS Piece)]] — the face batch, its
+  coord list `0x32A50A`, and the centre `(0xD8,0xA8)` used above.
+* [[Adding a Character to the CSS — the Slot, the Cell, the Way In, the Face, the Portrait]] — the end-to-end
+  port recipe these two tables feed.

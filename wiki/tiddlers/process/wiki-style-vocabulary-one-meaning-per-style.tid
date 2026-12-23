@@ -1,0 +1,145 @@
+title: Wiki Style Vocabulary — One Meaning Per Style
+tags: CPS2 reference process index
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260926000000000
+
+The formatting contract for this wiki. Companion to
+[[Gouki Wiki — Tiddler Conventions]] (which covers tags and the `.tid` file
+format) and [[How to Read a Claim in This Wiki]] (which covers the
+claim/evidence vocabulary). This tiddler covers the //visual// vocabulary:
+what each style ''means'', so a reader can trust it.
+
+!! Why this exists
+
+`[MEASURED]` A styling audit on 2026-09-26 counted the marks across all 259
+source tiddlers:
+
+|!mark |!count |!problem |h
+|inline `code` (backticks) |~19,900 |over-used as generic highlight |
+|`''bold''` |~5,600 |used for ordinary emphasis, so it stopped meaning anything |
+|`//italic//` |~1,100 |mostly fine |
+|evidence tags dressed as `code` (`` `[ROM]` ``, `` `[OPEN]` ``…) |''2,054'' |a tag is not a literal — only 85 of ~2,100 were bare |
+
+The failure is the one this repo keeps hitting in a new form (see
+[[Failure Catalogue — How This Repo Has Actually Been Got Wrong]]): a mark
+that means everything means nothing. When nearly every technical word is in a
+gray `code` box, a `code` box no longer tells a reader //"this is a literal
+you can grep or type."// It is just visual noise. The fix is one trustworthy
+meaning per mark, defined here once, and enforced by reusable components
+rather than re-typed markup.
+
+!! The vocabulary — one meaning each
+
+!!! `code` (backticks) = a literal you could grep or type, and nothing else
+
+Use it ''only'' for something a reader could copy verbatim into a shell, an
+editor, a disassembler, or grep and have it mean the same thing:
+
+* a ROM address or hex value — `0x055328`, `0xFF841C`
+* a `+0xNN` field offset — `+0x54`
+* a symbol, function, constant or enum name — `MainGameLoop`, `CHAR_ID`, `LANDED_STATE`
+* an opcode or code fragment — `jsr`, `move.w d0,(a1)`
+* a filename or path — `cps2/dasm.py`, `wiki/tiddlers`
+* a CLI command or flag — `python3 tools/wiki_build.py --check`, `--alongside`
+* a config key or system-tiddler title — `game.id`, `$:/tags/Global`
+
+''Never'' wrap ordinary English in `code` for emphasis. `` `value` ``,
+`` `view` ``, `` `gone` ``, `` `actionable` ``, `` `unthrowable` `` as prose
+words are the noise this contract removes. If it is not something you would
+literally type or grep, it is not `code`.
+
+!!! `''bold''` = the one load-bearing claim of a paragraph
+
+At most ''one'' bold span per paragraph — the single sentence a skimmer must
+not miss. If two things are bold, neither is emphasised. Bold is not for
+scattering emphasis across a paragraph, and never for a literal (that is
+`code`).
+
+!!! `//italic//` = a quoted phrase, or a term being defined
+
+Italic marks a //quoted phrase// (someone's words, a label, a name being
+discussed as a name) or a term on the //first// time it is defined. Not a
+second emphasis channel.
+
+!!! Evidence tags = a macro, not backticks
+
+The confidence tag at a claim (`[ROM]`, `[MEASURED]`, `[OBSERVED]`, `[OPEN]`,
+`[VERIFIED]`, `[ANNOTATION]`, `[SOURCE]`, `[WIKI]`) is a meta-annotation about
+//how a sentence was established// (see [[How to Read a Claim in This Wiki]]).
+It is ''not'' a literal, so it must not wear the `code` look. Write it with the
+component macro, which gives every tag one consistent colour-coded badge:
+
+```
+The handler is at 0x055328 <<ev ROM>>; it fires only on 421+P <<ev MEASURED>>.
+Whether the mirror leg reuses it is <<ev OPEN>>.
+A dated measurement: <<evd MEASURED 2026-09-18>>.
+```
+
+renders as: <<ev ROM>> <<ev MEASURED>> <<ev OPEN>> <<evd MEASURED 2026-09-18>>
+
+Placement is unchanged from the existing convention: the badge sits ''inline,
+at the specific claim'', and the tiddler still carries its strongest level as
+a `tags:` field value.
+
+!!! Callouts = a set-apart block for a question, warning, correction or note
+
+For a paragraph that should stand apart — an open question, a caution, a
+documented correction, a side note — use a callout instead of a bold-led
+paragraph. Two equivalent forms:
+
+Single line, by macro:
+
+```
+<<callout open "Does the mirror-match leg reuse this handler? Unconfirmed.">>
+<<calloutl warn "GREP" "An empty grep is not absence until re-run with --binary-files=text.">>
+```
+
+Multi-paragraph, by block-class (use when the body has lists or code):
+
+```
+@@.gk-callout.gk-callout-correction
+!!! The doubled durations
+phobos measured run-ahead at 2.000x and retracted three blockstun
+values that were exactly doubled.
+@@
+```
+
+Kinds and their meaning: `open` (an unanswered question), `warn` (a caution /
+gotcha), `correction` (a documented mistake-and-fix — this repo's most
+valuable content), `note` (a neutral aside).
+
+!! The components (change the look in one place)
+
+Two infrastructure tiddlers, both auto-applied to every wiki with no
+per-tiddler setup (verified through `tools/wiki_build.py`'s splice and a real
+TiddlyWiki 5.4.1 render on 2026-09-26):
+
+* `$:/gouki/style` — a `$:/tags/Stylesheet` tiddler (type `text/css`) that
+  defines every named class: `.gk-ev-*` badges and `.gk-callout-*` blocks.
+  ''Change how a style looks here'', once, and every use moves together.
+* `$:/gouki/macros` — a `$:/tags/Global` tiddler defining `<<ev>>`,
+  `<<evd>>`, `<<callout>>` and `<<calloutl>>`. ''Change the vocabulary here.''
+
+`code`, `''bold''` and `//italic//` are plain wikitext and need no component —
+only the discipline above.
+
+!! What is deliberately //not// componentised
+
+* Addresses, symbols, offsets and paths stay as plain `code`. A macro for them
+  would add a call for no gain: `code` already means "a literal", which is
+  exactly what they are. The discipline (use `code` only for literals) is the
+  whole fix; a wrapper macro is not.
+* Tables of literals (the peon2 box lists, register maps) are almost entirely
+  `code` and that is ''correct'' — every cell is a literal. A high `code`
+  ratio in a data table is not over-styling.
+
+!! Migrating existing tiddlers
+
+`tools/wiki_style_lint.py` reports and (with `--fix`) auto-applies the one
+fully-mechanical transform — `` `[LEVEL]` `` → `<<ev LEVEL>>`. It also lists
+suspected English-in-`code` spans for human review (that judgement is not
+safe to automate). It ''skips'' phobos-docs (Stream B) and VSAVwiki (Stream C)
+tiddlers, whose bodies are verbatim upstream copies that must not drift — see
+[[How to Read a Claim in This Wiki]]. Run `python3 tools/wiki_style_lint.py`
+for the report; see its `--help` for the migration workflow.

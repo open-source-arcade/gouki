@@ -1,0 +1,25 @@
+title: CPS2 Thesis: What Transfers Across Games
+tags: CPS2 SFA3 VSAV finding ROM MEASURED MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §2 (original).
+
+''The one-sentence thesis:'' ''across CPS2 fighters the schema transfers and the constants do not.'' This was the starting hypothesis, not an assumption — and measurement on SFA3 refined it twice.
+
+!! First refinement: it depends which layer
+
+Decoding SFA3's game loop against VSAV's (see ''SFA3 Game Loop vs VSAV'') showed the thesis was too coarse. Two layers behave oppositely:
+
+|!layer |!what transfers |!evidence |h
+|''engine kernel'' — scheduler, TCB array, frame counter, frameskip flags, `MainGameLoop`'s own spine |''everything, including the constants'' |`MainGameLoop` is the same nine-instruction shape at a different address, reading the //same// `A5`-relative displacements `0x84` and `0x81` in both games; the cooperative scheduler's RAM addresses (`-0x7DA4(a5)`, `-0x7BA0(a5)`, `-0x7BA4(a5)`, `-0x7B9C(a5)`) are byte-identical `[ROM]` |
+|''gameplay data'' — player struct fields, CHAR_ID, box tables, move records |schema only; ''every constant moved'' |CHAR_ID `+0x382 → +0x102` `[ROM]`; box tables reordered, not rebased (see ''SFA3 Box-List Reordering — Same Shape, Different Offsets''); `unthrowable` is a genuinely different algorithm, not the same one retuned (see ''SFA3 Throw-Legality Dispatch (unthrowable)'') |
+
+So "constants do not transfer" is true of the gameplay-data layer and false of the kernel. A tool porting an annotation must ask which layer it is in before predicting whether a constant moves — the kernel rule applied to a gameplay address would have read `+0x382` as a live SFA3 field and returned plausible garbage; the gameplay rule applied to a kernel address would send a tool hunting for a relocation that never happened.
+
+!! Second refinement: the boundary is the field, not the struct
+
+A further wrinkle, found while reconciling peon2's `+0x04..+0x07` cluster against `constants.lua`/`memory_addresses.lua` (see ''SFA3 State Cluster (+0x04..+0x07)''): the four-byte status/substate/state/phase cluster sits at the ''identical offset'', `+0x004..+0x007`, in both games — not merely the same //shape// relocated, the same //address//. `reference/phobos/scripts/state/memory-map.lua`'s independently-derived `Player.ACTION_STATE` layout diagrams the same four bytes at the same positions, and two of the four carry the same value-to-meaning encoding in both games (`+0x005 == 0x02` means "hurt/blocking" in both; `+0x006 == 0x0E` means "doing a special move" in both). This is the strongest evidence in the whole project for the kernel side of this section's split: it is not that "the kernel transfers and gameplay data doesn't" as two cleanly separated struct regions — a single struct can carry a kernel-owned field at one offset and a gameplay-owned field four bytes later. ''The transfer boundary is the individual field, not the struct it lives in, and not even necessarily the byte range around it.'' CHAR_ID (a gameplay field) sits deep inside the same player struct that carries this untouched kernel cluster near its head. A tool must check each field's own transfer behaviour, not infer it from neighbouring fields.
+
+//Further source: ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §1–§3; ''docs/sfa3/game-loop.md''; ''docs/sfa3/state-model.md'' §3.//

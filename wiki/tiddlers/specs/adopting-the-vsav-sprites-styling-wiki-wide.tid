@@ -1,0 +1,70 @@
+title: Adopting the vsav-sprites Styling Wiki-Wide
+tags: CPS2 spec open process palette
+type: text/vnd.tiddlywiki
+created: 20261001000000000
+modified: 20261001000000000
+
+The ask: make the gouki wiki wear [[the vsav-sprites viewer|VSAV Interactive Viewers — Sprites and the Wakeup Timeline]]'s
+look — its `:root` surfaces, borders, typography and accent ramp — so every
+tiddler inherits it. This tiddler records the ''extraction'' (done) and
+''flags the full rollout'' (not done, needs sign-off), per the brief's
+instruction not to silently restyle everything.
+
+!! What was done <<ev MEASURED>>
+
+The viewer's design tokens were extracted verbatim into a shared stylesheet
+tiddler, `$:/gouki/theme/vsav-tokens` (tagged `$:/tags/Stylesheet`). It defines
+the full palette — `--bg --panel --surface --surface-2 --raised --border
+--border-strong --text --muted --faint --accent --accent-2 --blood --teal
+--gold --lime --mono --sans --shadow --grid` — with the page's own
+`prefers-color-scheme` light fallback and `[data-theme]` overrides.
+
+@@.gk-callout.gk-callout-note
+''It is inert.'' Nothing consumes these variables yet, so defining them changes
+no rendered pixel. The extraction is real and in the shared theme; the switch
+onto it is the flagged step below.
+@@
+
+!! The current styling mechanism (the before)
+
+# ''Page chrome'' — background, text, links, the sidebar — is TiddlyWiki's own `$:/palette`, set in `$:/palette` to `$:/palettes/Nord` (a light theme).
+# ''Component look'' — evidence badges and callouts — is `$:/gouki/style` (`type: text/css`), with ''hardcoded light hex'' (e.g. `.gk-ev-ROM{color:#1746a2;background:#e8f0fe}`).
+# ''Sprite-widget tokens'' — `$:/gouki/styles/tokens` — already pull from the TiddlyWiki palette via `<<colour>>` (`--gouki-surface: <<colour tiddler-background>>`), so they track `$:/palette` automatically.
+
+!! The rollout (the after) — FLAGGED for sign-off <<ev OPEN>>
+
+Two edits turn the whole wiki onto the viewer palette:
+
+|!# |!Change |!File |!Risk |
+|1 |Point `$:/palette` at a ''dark custom palette'' built from the vsav tokens (or ship a `$:/palettes/gouki-vsav` palette tiddler and select it) |`wiki/tiddlers/config/palette.tid` |High — flips every page from light to dark at once |
+|2 |Rewrite `$:/gouki/style`'s badge/callout colours from hardcoded hex to `var(--accent)` / `var(--teal)` / `var(--gold)` / `var(--lime)` etc. |`wiki/tiddlers/process/gouki-stylesheet.tid` |Medium — the badge contrast must be re-checked on the dark surfaces |
+
+The token→component mapping for edit 2 (one meaning per style preserved):
+
+|!Badge |!Now (light) |!Proposed token |
+|`.gk-ev-ROM` |`#1746a2` on `#e8f0fe` |`var(--lime)` ramp (matches the viewer's `.ev.rom`) |
+|`.gk-ev-MEASURED`/`VERIFIED` |`#1b6b32` on `#e7f6ec` |`var(--teal)` ramp (viewer's `.ev.meas`) |
+|`.gk-ev-OBSERVED` |`#8a5a00` on `#fdf3e0` |`var(--gold)` ramp (viewer's `.ev.obs`) |
+|`.gk-ev-OPEN` |`#a11340` on `#fdeaf1` |`var(--accent)` ramp (viewer's `.ev.open`) |
+|`.gk-callout-*` |hardcoded pastel backgrounds |`color-mix(in srgb, var(--kind) N%, transparent)`, as the viewer does |
+
+Note the viewer and this wiki ''disagree on which colour means which level'':
+the viewer reads ROM as green/`--lime` and OPEN as pink/`--accent`; this wiki
+currently reads ROM as blue. Edit 2 is the moment to pick one convention
+on purpose, not drift into one. That choice is part of what needs sign-off.
+
+!! Why not just do it
+
+Switching `$:/palette` to dark restyles ~118 tiddlers in one commit, and the
+evidence-badge contrast — the wiki's most load-bearing visual signal — has to
+be re-verified against the dark surfaces before it ships. That is a visual
+review, not a mechanical edit, so it is held for the user to approve rather
+than done silently.
+
+!! To preview the rollout
+
+Build the wiki, open it, and in TiddlyWiki's control panel switch the palette
+(or temporarily set `$:/palette` to a dark palette) with
+`$:/gouki/theme/vsav-tokens` already shipping the variables — the component
+colours will not move until edit 2, which is the point of previewing them
+separately.

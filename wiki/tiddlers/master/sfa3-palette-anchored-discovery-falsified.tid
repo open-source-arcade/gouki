@@ -1,0 +1,20 @@
+title: SFA3 Palette-Anchored Discovery — Falsified
+tags: SFA3 VSAV finding MEASURED dead-end palette MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §6.2 (original).
+
+''Capability 2 was implemented, run on both games as specified, and falsified by its own mandatory non-vacuity check — this is a result, not a gap.'' The hypothesis: PalMod's `file_offset → palette index` conversion, applied as a `[min, max)` envelope per character, would separate one character's candidate object-record runs from another's. Re-run independently while writing the original document:
+
+```
+Ryu range   (22554, 42131)  width 19577
+Sagat range (23874, 44243)  width 20369
+Ryu candidates:   794   Sagat candidates: 660
+overlap: 647   union: 807   overlap/union = 80.2%
+```
+
+`python3 tools/palette_anchors.py --game sfa3` and the seven-test suite (`python3 -m unittest tests.test_palette_anchors -v`, 2 deliberate `expectedFailure`s that //are// the finding) both independently reproduced here — ''80.2%, required <10%.'' Root cause: PalMod's `*_A_DEF.h` does not lay out one character's palette entries as a contiguous or even non-interleaved block; Ryu's and Ken's 66 entries run nearly the identical span, shifted by one row. ''433 of 435 SFA3 character pairs (99.5%) overlap''; ''210 of 210 VSAV pairs (100%) overlap'' — the VSAV control's apparent "success" (non-empty results for 20 of 21 characters) was never corroborating evidence; it was the predictable output of ~30%-wide mutually-overlapping filters against arbitrary ROM data. A follow-up hypothesis (group by `file_offset % 0x3c0`, motivated by a real, PalMod-corroborated column stride) was independently tested and ''also fails'' (24 of 30 characters share their dominant residue with at least one other character). ''What remains genuinely open, narrower than "try a different stride":'' whether an indexing scheme derived from the game's //actual in-ROM// palette table order — as opposed to PalMod's editor-convenience array order — would separate characters. Untested.
+
+//Further source: ''docs/palette-anchored-discovery.md'' in full.//

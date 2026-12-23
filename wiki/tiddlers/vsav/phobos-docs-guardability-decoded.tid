@@ -1,0 +1,153 @@
+title: phobos: Guardability — when a player can block, and when they cannot
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260807181701000
+modified: 20260807181701000
+
+> ''Copied 2026-09-18 from phobos docs/guardability-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+`[ROM 2026-08-07]` unless marked otherwise. Decoded from `?_Get-Hit`
+(0x018230) read end to end, plus the animation tables of three characters.
+
+The predicate lives in `reference/phobos/scripts/state/guard.lua` (pure, no memory reads).
+Specced in `reference/phobos/scripts/tests/guard_spec.lua`. Live check:
+`reference/phobos/scripts/probes/blockstun/verify_guard_state.lua`.
+
+!! The one-sentence answer
+
+''A player blocks if and only if the animation frame they are currently
+displaying is a guard frame.'' The block/hit decision is not a function of any
+state byte.
+
+!! The gate
+
+`?_Get-Hit` (0x018230) resolves every connection. `A1` is the ''defender'' and
+`A6` the ''attacker'' — three independent annotations agree (`+0x39` chain
+permission and `+0x169` `CHAIN_TIMER` on A6; `+0x5A` `KNOCKDOWN_TYPE`, `+0x161`
+`RENDA_COUNTER` and `+0x54` `GET_HIT_TYPE` on A1). Two exits:
+
+    0x0183FC  move.b #$FF,$54(a1)   BLOCKED   (the GET_HIT_TYPE sentinel)
+    0x01840C  bsr    $01841C        HIT       (combo counter, +0x18E)
+
+The order of questions, and every condition:
+
+|addr |test |outcome |h
+|0x0182E8 |attack hit type (0xFF8017) == `0x2D` |''HIT'' — unblockable |
+|0x0182F2 |`movea.l $1C(a1),a0` |a0 := defender's ''animation frame entry'' |
+|0x0182F6 |`move.b $0B(a0),d0` |d0 := the ''guard kind'' |
+|0x0182FA |`ble.w` — signed `<= 0` |''HIT'' — not a guard frame |
+|0x0182FE |attacker `+0x0AC` set and defender airborne |→ block arm |
+|0x01830E |guard kind == 3 (air) |→ the air rules |
+|0x018314 |move property `0xFF801D` non-zero |''HIT'' — refuses air guard |
+|0x018322 |attacker `AIR_STATE` (+0x038) == 0 |''HIT'' — no air-blocking ground normals |
+|0x01832A |defender `+0x3B2` autoguard toggle |→ block arm (a training switch) |
+|0x01833A |attacker `+0x190` Dark Force |→ block arm |
+|0x018348 |the "no mix-up" DIP |→ block arm |
+|0x018352 |defender `IS_CROUCHING` (+0x121) |selects the high/low arm |
+|0x018358–0x01837C |standing: hit type in {`0x02`,`0x03`,`0x38`,`0x39`} |''HIT'' — the lows |
+|0x018384–0x0183BC |crouching: hit type in {`0x4D`,`0x4A`,`0x2C`,`0x37`,`0x42`,`0x48`} |''HIT'' — the overheads |
+|0x0183F2 |defender `+0x11F` non-zero |''HIT'' `[OPEN]` — byte unnamed |
+|0x0183FC |— |''BLOCKED'' |
+
+0x0187BC is a second copy of the same gate on the renda path, with the same
+`tst.b $0B(a0)` guard test. The two sets of hit types are ''disjoint'', which
+is what makes every non-unblockable attack blockable from one stance or the
+other.
+
+!! The guard-kind byte — animation frame `+0x0B`
+
+It is a field of the 24-byte animation frame entry that `ANIM_FRAME_PTR`
+(`+0x01C`) points at — ''not'' a player-struct offset. It is animation data in
+ROM, so it never changes for a given frame; what changes is which frame you are
+on.
+
+|value |meaning |h
+|`0` |not a guard frame |
+|`1` |standing guard |
+|`2` |crouching guard |
+|`3` |air guard |
+|`0x80`–`0xFF` |''negative — not a guard frame'' |
+
+''The test is signed.'' `ble` at 0x0182FA means the predicate is
+`0 < v < 0x80`, not `v ~= 0`. Demitri's `Knocked_Down?` entry (0x130D1C) holds
+`0xFE`, so a `~= 0` predicate reports a knocked-down player as //guarding// —
+exactly backwards. This is the mirror of `IS_CROUCHING`'s `== 1` trap
+(`reference/phobos/scripts/state/stance.lua`): there the narrow test was wrong, here the wide
+one is.
+
+''A disassembler will mislabel this byte.'' `+0x0B` is `FACING` in the //player//
+struct, so a tool that assumes A0 holds a player base renders `$0B(a0)` as
+`FACING`. It is not; A0 is an animation frame entry.
+`reference/phobos/tools/m68k_english.py` does exactly this, and its own header warns about the
+base-register class of error.
+
+!! Which characters — global by construction
+
+`?_Get-Hit` (0x018230, the whole ~300-instruction gate), its renda twin
+(0x0187BC), and `Proximity_Block_Inactive` (0x027694) contain ''no reference to
+`CHAR_ID` (+0x382) anywhere''. The rule cannot vary per character because there
+is no site at which it could. Same argument `stance.lua` uses for the crouch
+gate, and stronger than a cast sweep.
+
+What //is// per-character is the ''data'': each character's animation table holds
+one contiguous nine-entry guard run. Confirmed on three, two of them the cast's
+known outliers:
+
+|character |address |durations (4 stand / 4 crouch / 1 air) |h
+|Demitri |`0x12CC5A` |3,3,3,3 / 3,3,3,3 / 3 |
+|Anakaris |`0x18C054` |4,3,4,4 / 4,3,4,4 / 1 |
+|Q-Bee |`0x204066` |3,3,3,3 / 2,2,2,2 / 2 |
+
+`[OPEN]` the other twelve. Oboro (slot 24) and Shadow go last.
+
+The four-frame halves are sprite-pointer ''palindromes'' (A B B A) — what a
+guard flinch looks like, and what makes the run recognisable without a label.
+All nine entries carry `+0x0A == 0` (no attack box) and `+0x17 == 0xFF` (not an
+attacking frame).
+
+!!! Re-running the scan
+
+Mechanical, no live run. Get the table base, dump it, search for the
+`[1,1,1,1,2,2,2,2,3]` signature at 24-byte stride:
+
+```bash
+python3 tools/anim_names_from_rom.py --char DE | head -3     # table base
+python3 tools/ghidra_rom.py 0x12C2FE 0x131000 --json /tmp/a.json
+```
+
+then walk /tmp/a.json's `bytes` at stride 24 reading offset `0x0B`.
+''Reject hits whose `+0x04` longword is not a plausible ROM pointer'' — the
+signature also matches the same data read two bytes off (Anakaris produced a
+false hit at `0x18C052` alongside the real `0x18C054`, with a sprite pointer of
+`0x00000019`).
+
+!! Guardable is not actionable
+
+`phase-model.lua`'s `actionable` is a ''countdown'' (frames until this player can
+act, from the pushback curve), not a set — so the two are not the same kind of
+object. More importantly the underlying notions come apart in both directions:
+
+* ''Blockstun — not actionable, but guarding.'' The guard animation is still on screen, so `+0x0B` is still non-zero and the next attack of a blockstring is blocked too. `Anim_ProcessFrameEntry` (0x027688) is the ROM saying so: it tests this same byte and, when set, keeps proximity block engaged. That is ''jailing''.
+* ''Prejump — committed, and not guarding.'' Prejump frames carry `+0x0B == 0`, and the proximity-guard entry is reached from the neutral ground routine (0x02766A) and the airborne one (`AirState_ProxyBlock`, 0x0277BE), not from the prejump machine. This is the ROM behind "you cannot guard once you've committed". Anakaris does not run the shared prejump machine (0x022A0E), but that does not change his answer — the rule is a property of his animation data, and his guard run is the ordinary 4/4/1.
+
+''Never derive one from the other.''
+
+!! Why this is not a one-byte per-tick predicate
+
+This is the finding that constrains what a viewer can honestly draw. The
+question "could this player block right now?" decomposes into two questions
+answered by two routines on two different ticks:
+
+# ''Would they be in a guard frame?'' Decided the tick //before// contact by the proximity-guard machinery — `Proximity_Block_Inactive` (0x027694) and the state entry at 0x02777C, which writes `ACTION_SUB_STATE` `0x0C` and picks anim `0x13` standing / `0x16` crouching. Holding back is consumed at 0x02769C (`btst #0,$12B(a6)`, Ghidra: //"Direction input is not neutral"//). This is ''the window'', and it is only partly decoded. `[OPEN]`
+# ''Given a guard frame, does this attack get through?'' Decided at contact by the table above.
+
+`guard.lua` owns (2) and only (2). A lane that drew a guardability bar from
+state bytes alone would be inventing it — the honest per-tick reading is
+`frame+0x0B` itself, which says //"you are guarding"//, not //"you could".//
+
+!! Dead ends and traps recorded
+
+* ''`MOVE_SUBSTATE` 2 / 18 are the result, not the cause.'' They are written //after// the block resolves, by the reaction machine reading the `0xFF` sentinel. Reading them as the decision is what sent this investigation to the wrong routine first.
+* ''`+0x0B` looked like a dead end at first.'' `DE_idle`, `DE_walk_forward`, `DE_walk_backward` and `DE_crouch` are all `0`, which reads as "the guard byte is never set" and nearly killed the decode. The guard frames are in the ''unnamed 2616-byte gap'' after `DE_crouch` — annotation coverage is uneven, and an unnamed region is not an empty one.
+* ''`+0x11F` on the player is not `CONTINUES_LIVE`.'' `memory-map.lua`'s `+0x11F` is a `TestMenuDerived` (system/A5) offset. The defender byte at 0x0183F2 is a different, unnamed field. `[OPEN]`
+* ''`air_guard` in `training_settings.json` has zero readers'' (`reference/phobos/docs/settings-inventory.md:286`). Given the above, it was almost certainly intended as a dummy-behaviour toggle — "should the dummy air-block?" — alongside the existing autoguard switches (`+0x3B2`, `0xFF87B2`). It is //not// a game mechanic that needs implementing: air guard already exists in the ROM as guard kind 3. Not implemented here.

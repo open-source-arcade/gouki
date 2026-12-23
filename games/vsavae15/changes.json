@@ -1,0 +1,3715 @@
+{
+ "_comment": "What 'Vampire Savior Aesthetic Edition' v1.5 (games/vsavae15, vsavae15.zip = ~/ROMs/'VSAVAE v1.5.zip') changes against the CLEAN Euro 970519 set (games/vsaveuro; its vm3e.03d must be crc f5962a8c), and how each change is rebased onto vsavj (games/vsav). Addresses are 68k program addresses. `ranges` = inclusive byte ranges where hack and base differ in EITHER view, grouped with gaps <= group_gap; tools/vsavae15_rebase.py --check recomputes them. `view` = the view the game reads the change through (opcode = instruction fetch / PC-relative; data = address-register read); below 0x100000 every change also shows in the other view, because the authors re-encrypted. `group` = the patch group a build includes or omits: core, toremo (the in-ROM training mode, rebased but kept separate), censorship (not applicable to a JP base), crash-dumps (superseded by gouki's own), mixed (the free-space blob; its segments carry their own group). `vsavj.mapping`: same / shift (the Euro base bytes are byte-identical in vsavj over every `verify` window [from, to, view], Euro addresses, at +shift) ; free-space (vsavj's target is raw 0xFF) ; retarget (region-indexed: vsavj reads a different copy; `expect` pins vsavj's own bytes) ; already-in-vsavj (AE's bytes equal vsavj's at +shift: nothing to port) ; near-vsavj (AE's bytes differ from vsavj's in `differing` bytes) ; not-applicable (`evidence` pins). Evidence words follow the wiki.",
+ "hack_pack": "vsavae15",
+ "base_pack": "vsaveuro",
+ "target_pack": "vsav",
+ "group_gap": 8,
+ "base_clean": {
+  "member": "vm3e.03d",
+  "crc32": "f5962a8c",
+  "why": "~/ROMs/vsav.zip carries a modified vm3e.03d (crc 2fecbada): it differs from the clean set at 0x028D5E..0x028D67 only (a 4-byte data-view edit, purpose [OPEN]). A diff against it would add that range. The check SKIPs (exit 77) unless the base pack resolves to the clean file."
+ },
+ "version": {
+  "release_notes_say": "1.5 (2024-10-31)",
+  "rom_says": "'VSAVAE v1.5  241031' (version-screen text, data view 0x01C95A)",
+  "evidence": "ROM"
+ },
+ "files": {
+  "changed": [
+   "vm3.10b",
+   "vm3e.03d",
+   "vm3e.04d"
+  ],
+  "hack_only": [],
+  "_comment": "zip member CRC32s, base vs hack; only these three differ, so no GFX ROM, audio ROM or key changes."
+ },
+ "documented": {
+  "_comment": "The authors' address lists [SOURCE], confirmed or refuted by the diff. Both pages are mirrored byte-identically (2026-10-05) at ~/dev/anita/vsav-knowledge/mbd-cps2/AE 1.5/ (read-only). release-notes-1.5 = the 'Code Location(s)' columns of https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Release+Notes ; notes-1.5 = every address with bytes in https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Notes (an mra patch offset is the address + 0x40 and is listed as the address). A listed address CONFIRMS when a diff range intersects [addr - window_before, addr + window_after); a diff range is UNLISTED when no listed address of that source meets it. `bytecode` = the authors' own decrypted bytes, compared with the hack image in the stated view; `mismatching` is recomputed.",
+  "window_before": 2,
+  "window_after": 32,
+  "sources": {
+   "release-notes-1.5": {
+    "addresses": [
+     "0x002456",
+     "0x00245C",
+     "0x002469",
+     "0x0BF6AE",
+     "0x020A7C",
+     "0x00F752",
+     "0x01064A",
+     "0x00A6A0",
+     "0x018A7C",
+     "0x0281A6",
+     "0x02090E",
+     "0x02980A",
+     "0x0BF880",
+     "0x0BF8E6",
+     "0x0BF8FE",
+     "0x008CC4",
+     "0x0BF98A",
+     "0x009822",
+     "0x0BF8C8",
+     "0x020974",
+     "0x0BF948",
+     "0x0223EE",
+     "0x0BF8AC",
+     "0x029A3A",
+     "0x0BF970",
+     "0x0211F7",
+     "0x005C08",
+     "0x005C0C",
+     "0x005C10",
+     "0x005C14",
+     "0x005C18",
+     "0x005C1C",
+     "0x005C20",
+     "0x005C24",
+     "0x00A3D0",
+     "0x0BF6D4",
+     "0x0092C2",
+     "0x00C468",
+     "0x004F26",
+     "0x01C93D",
+     "0x010BEC",
+     "0x0010D2",
+     "0x0218E4",
+     "0x0218F4",
+     "0x021904",
+     "0x021914",
+     "0x021924",
+     "0x021944",
+     "0x021954",
+     "0x021964",
+     "0x021974",
+     "0x021984",
+     "0x02F6B8",
+     "0x0391F0",
+     "0x038116",
+     "0x03810E",
+     "0x033550",
+     "0x044370",
+     "0x040A1E",
+     "0x053CEC",
+     "0x05400A",
+     "0x054050",
+     "0x054092",
+     "0x0540A8",
+     "0x0540BE",
+     "0x038578",
+     "0x037EEE",
+     "0x037EF6",
+     "0x03D97A",
+     "0x03D902",
+     "0x03D91C",
+     "0x02F7AA",
+     "0x0382C4",
+     "0x039322",
+     "0x03E4CC",
+     "0x05D3FC",
+     "0x0BF69A",
+     "0x040B94",
+     "0x06D674",
+     "0x06D67A",
+     "0x0BF708",
+     "0x0BF75E",
+     "0x04ACF4",
+     "0x062EBA",
+     "0x04D45A",
+     "0x07E0E0",
+     "0x07F106",
+     "0x01F27C"
+    ],
+    "not_implemented": [
+     "0x03E234",
+     "0x0409FA",
+     "0x0529D8"
+    ]
+   },
+   "notes-1.5": {
+    "addresses": [
+     "0x05D3F4",
+     "0x05D3FC",
+     "0x05D402",
+     "0x0BF69A",
+     "0x00F752",
+     "0x020A7C",
+     "0x0BF6AE",
+     "0x0211F7",
+     "0x000166",
+     "0x004F26",
+     "0x01C93E",
+     "0x005C08",
+     "0x00A3D0",
+     "0x0BF6D4",
+     "0x3A03AC",
+     "0x3A1ECC",
+     "0x06613E",
+     "0x0BF708",
+     "0x06D674",
+     "0x0BF75E",
+     "0x01064A",
+     "0x018A7C",
+     "0x02980A",
+     "0x0BF880",
+     "0x00A6A0",
+     "0x0BF8E6",
+     "0x0281A6",
+     "0x0BF8FE",
+     "0x02090E",
+     "0x0BF932",
+     "0x009822",
+     "0x0BF8C8",
+     "0x029A3A",
+     "0x0BF970",
+     "0x0223EE",
+     "0x0BF8AC",
+     "0x020974",
+     "0x0BF948",
+     "0x008CC4",
+     "0x0BF98A",
+     "0x009928",
+     "0x091564",
+     "0x0BF99E",
+     "0x0BF9AC",
+     "0x053CEC",
+     "0x05400A",
+     "0x054050",
+     "0x054092",
+     "0x0540A8",
+     "0x0540BE"
+    ],
+    "not_implemented": [
+     "0x018B2E"
+    ]
+   }
+  },
+  "bytecode": [
+   {
+    "address": "0x0BF69A",
+    "view": "opcode",
+    "bytes": "0240ffff670c102c03ae0c00000666027c3d4e750c2e0008038266140c00000b660e0c39000000ff80976604103c00181d4000031d4003824e750c2d0063010966064ef900014e8a102d9e2a0240000e137b000c03ae1d7b000703ae4e75070702070507070605050204000000004eb900014e8a08000000670e7000207c000bf72a4ef900015092705d4ef900015084",
+    "where": "'All the things, unencrypted' 0xbf69a blob, this slice"
+   },
+   {
+    "address": "0x0BF72A",
+    "view": "data",
+    "bytes": "040000000015e49e00010000000000003a190000000400ff048000000015e4dc00010000000000003a190000000000ff000bf72a",
+    "where": "'All the things, unencrypted' 0xbf69a blob, this slice"
+   },
+   {
+    "address": "0x0BF75E",
+    "view": "opcode",
+    "bytes": "397c370100024eb900014e8a080000006714197c0000000a297c000bf78a0034394e00304e754ef90006d67a",
+    "where": "'All the things, unencrypted' 0xbf69a blob, this slice"
+   },
+   {
+    "address": "0x0BF78A",
+    "view": "data",
+    "bytes": "000203000000001d2d68000000000000000000170000000000ff03000000001d2d8e000000000000000000170000000000ff03000000001d2db4000000000000000000170000000000ff03000000001d2dda000000000000000000170000000000ff03000000001d2db4000000000000000000170000000000ff03000000001d2dda000000000000000000170000000000ff03000000001d2db4000000000000000000170000000000ff03000000001d2dda000000000000000000170000000000ff03000000001d2db4000000000000000000170000000000ff03800000001d2d8e000000000000000000170000000000ff000bf78a",
+    "where": "'All the things, unencrypted' 0xbf69a blob, this slice"
+   },
+   {
+    "address": "0x0BF880",
+    "view": "opcode",
+    "bytes": "4a2d00a46608337c009000504e75337cffff00504e754a2d00a46608337c009000524e75337cffff00524e754a2d00a466100c6e800803946608700c3b4000044e754ef900029f124a2d00a467124a2d010a6704532d01096a064ef9000098284ef90000983c4a2d00a46706532e03b06b064ef90000a6a64ef90000a6b44a2d00a466104a2c03f067104a2e00056604532c03f04ef90001559e197c004003f0303c00903d4000503d4000524ef90001559e4a2d00a466081d7c000000044e751d7c000400044e757000102e00044a00671c4a2d00a466160c2e001e03be66083b6e03940b944e75062e000103be4e754a2e011167024e754a2e00a466061d7c006301094ef900029a40102d006146004a2d00a466061b7c000300604e752369039003e41b7c006907bf4e754ded01800c2d006907bf660000800c2d0004000566760c2d00040009666e0c2d0008000d66667e017003c02d07940c000003670a1b7c000007be7e006006062d000107be7003c02d0b940c000003670a1b7c00000bbe7e006006062d00010bbe0c2d003c07be6d240c2d003c0bbe6d1c4a07671870007e003b4000043b4000083b40000c3b4007be1b400bbe4a164e75",
+    "where": "'All the things, unencrypted' 0xbf69a blob, this slice"
+   },
+   {
+    "address": "0x05D3FC",
+    "view": "opcode",
+    "bytes": "207c000bf69a4e90",
+    "where": "Anakaris Coins / Bytecode"
+   },
+   {
+    "address": "0x00F752",
+    "view": "data",
+    "bytes": "4f424f524f204d4f4445202020202020",
+    "where": "Oboro / Bytecode"
+   },
+   {
+    "address": "0x020A7C",
+    "view": "opcode",
+    "bytes": "4eb9000bf6ae4e71",
+    "where": "Oboro / Bytecode"
+   },
+   {
+    "address": "0x0211F7",
+    "view": "data",
+    "bytes": "12",
+    "where": "Easy Dark Gallon Selection"
+   },
+   {
+    "address": "0x000166",
+    "view": "opcode",
+    "bytes": "0002",
+    "where": "Crash Dumps / Bytecode"
+   },
+   {
+    "address": "0x004F26",
+    "view": "opcode",
+    "bytes": "ff62ff62",
+    "where": "Detailed Title Screen ('changed to ff 62', repeated twice)"
+   },
+   {
+    "address": "0x005C08",
+    "view": "opcode",
+    "bytes": "080100000a0200100707000c0d060006020300040e0900121808000a10100014",
+    "where": "Demo Match Costume Colors"
+   },
+   {
+    "address": "0x00A3D0",
+    "view": "opcode",
+    "bytes": "4eb9000bf6d4",
+    "where": "Demo Match Costume Colors"
+   },
+   {
+    "address": "0x06613E",
+    "view": "opcode",
+    "bytes": "4ef9000bf708",
+    "where": "VI Slapchop"
+   },
+   {
+    "address": "0x06D674",
+    "view": "opcode",
+    "bytes": "4ef9000bf75e",
+    "where": "BI Slapchop"
+   },
+   {
+    "address": "0x01064A",
+    "view": "data",
+    "bytes": "544f52454d4f",
+    "where": "Training Mode / Toggle"
+   },
+   {
+    "address": "0x018A7C",
+    "view": "opcode",
+    "bytes": "4eb9000bf8804eb9000bf896",
+    "where": "Infinite Health"
+   },
+   {
+    "address": "0x02980A",
+    "view": "opcode",
+    "bytes": "4eb9000bf8804eb9000bf896",
+    "where": "Infinite Health"
+   },
+   {
+    "address": "0x00A6A0",
+    "view": "opcode",
+    "bytes": "4ef9000bf8e6",
+    "where": "Infinite Health"
+   },
+   {
+    "address": "0x0281A6",
+    "view": "opcode",
+    "bytes": "4eb9000bf8fe",
+    "where": "Infinite Health"
+   },
+   {
+    "address": "0x02090E",
+    "view": "opcode",
+    "bytes": "4eb9000bf932",
+    "where": "Infinite Health"
+   },
+   {
+    "address": "0x009822",
+    "view": "opcode",
+    "bytes": "4ef9000bf8c8",
+    "where": "Infinite Time"
+   },
+   {
+    "address": "0x029A3A",
+    "view": "opcode",
+    "bytes": "4ef9000bf970",
+    "where": "Infinite/Fast Meter"
+   },
+   {
+    "address": "0x0223EE",
+    "view": "opcode",
+    "bytes": "4eb9000bf8ac",
+    "where": "Fast Return to Character Select"
+   },
+   {
+    "address": "0x020974",
+    "view": "opcode",
+    "bytes": "4eb9000bf948",
+    "where": "P1 selects P2"
+   },
+   {
+    "address": "0x008CC4",
+    "view": "opcode",
+    "bytes": "4eb9000bf98a",
+    "where": "P1 Start presses P2 Start"
+   },
+   {
+    "address": "0x009928",
+    "view": "opcode",
+    "bytes": "4eb9000bf99e",
+    "where": "Instant Rematch"
+   },
+   {
+    "address": "0x091564",
+    "view": "opcode",
+    "bytes": "4eb9000bf9ac",
+    "where": "Instant Rematch"
+   }
+  ]
+ },
+ "changes": [
+  {
+   "id": "crash-dumps-enabled",
+   "group": "crash-dumps",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "crash-dumps",
+   "what": "`bra.w 0x608` (the error handler's jump to the restart path) -> `nop ; nop`, so the stack/register dump screen runs. The authors' notes propose `0x166: 00 02` (bra.w +2); the ROM carries two nops instead.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x000144",
+      "0x000187",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "superseded: gouki already re-enables the crash-dump screen in vsavj (wiki \"VSAV Crash-Dump Screen Re-enabled\"); the merged build takes that, not this",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x000164",
+     "0x000167"
+    ]
+   ]
+  },
+  {
+   "id": "alt-title-on-coin",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "alt-title",
+   "what": "Dead `btst d0,d1` (d1 = 0) -> `tst.b (0xC3,a5) ; bne ; move.b #1,(0x89,a5)` + six `moveq #0,d1`: the alternate (Jedah) title on a coin insert. Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "same",
+    "note": "identical code; the one differing byte 2 before the range is the region word (Euro 0x0A, vsavj 0) at 0x0010CC",
+    "verify": [
+     [
+      "0x0010D0",
+      "0x001109",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0010D2",
+     "0x0010E9"
+    ]
+   ]
+  },
+  {
+   "id": "service-defaults",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.2",
+   "feature": "service-defaults",
+   "what": "Region 0x0A's (Euro) default row at 0x2456: coin 0x09 -> 0x12 (Free Play), regulation 0x01 -> 0x00, game speed 0x05 -> 0x03. Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "retarget",
+    "patches": [
+     {
+      "address": "0x002366",
+      "view": "data",
+      "expect": "00",
+      "to": "12",
+      "note": "Japan row (region 0), coin mode. 0x12 is FREE PLAY in vsavj too: the coin texts are one shared table at 0x00F752 + 0x20*value, and 0x00F992 (value 0x12) reads FREE PLAY in both images [ROM]"
+     },
+     {
+      "address": "0x00236C",
+      "view": "data",
+      "expect": "00",
+      "to": "00",
+      "note": "regulation: already 0x00 in the Japan row"
+     },
+     {
+      "address": "0x002379",
+      "view": "data",
+      "expect": "05",
+      "to": "03",
+      "note": "game speed"
+     }
+    ],
+    "note": "vsavj runs region word 0, so 0x00234A (`move.w (0x90,a5),d0 ; move.w pc@(0x2358,d0.w),d0 ; lea pc@(0x2358,d0.w),a0`) picks the row at 0x2366, not 0x2456. NOTE for Oboro: the Japan row coin default 0x00 is \"1 COIN 1 CREDIT\" = AE's OBORO MODE; without this retarget a fresh vsavj NVRAM boots with Oboro selectable."
+   },
+   "applies": "yes, retargeted to the Japan row",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x002456",
+     "0x00245D"
+    ],
+    [
+     "0x002468",
+     "0x002469"
+    ]
+   ]
+  },
+  {
+   "id": "title-text-colour",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.5",
+   "feature": "title-screen",
+   "what": "Region-indexed colour long `move.l pc@(0x4F12,d0.w)` with d0 = region*2: Euro's entry (0x4F12 + 0x14 = 0x4F26) f00f f00f (blue) -> ff62 ff62 (orange).",
+   "vsavj": {
+    "mapping": "retarget",
+    "patches": [
+     {
+      "address": "0x004F12",
+      "view": "opcode",
+      "expect": "ffffffff",
+      "to": "ff62ff62",
+      "note": "Japan's entry (region 0, white); the Euro entry at 0x4F26 is byte-identical in vsavj but never read"
+     }
+    ],
+    "note": "same routine at the same address in both images (0x004EDE..0x004F10)"
+   },
+   "applies": "needs a decision (cosmetic): recolour the JAPAN line or leave it",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x004F26",
+     "0x004F29"
+    ]
+   ]
+  },
+  {
+   "id": "demo-matchups",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.5",
+   "feature": "demo-matches",
+   "what": "The 8 attract-demo pairs (P1 id, P2 id, stage word), read PC-relative at 0x005BF4..0x005C00. 1.5 values: 08/01 0000, 0A/02 0010, 07/07 000C, 0D/06 0006, 02/03 0004, 0E/09 0012, 18/08 000A (Oboro vs Bishamon), 10/10 0014.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x005BE8",
+      "0x005C47",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes; pair 7 uses CHAR_ID 0x18 (Oboro), see the Oboro clash",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x005C08",
+     "0x005C27"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-p1-start",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`move.b (0x61,a5),d0 ; not.b d0` -> `jsr 0x0BF98A` (training: P1 Start also presses P2 Start: writes a5+0x60 = 3).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x008CA4",
+      "0x008CE9",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x008CC4",
+     "0x008CC9"
+    ]
+   ]
+  },
+  {
+   "id": "boss-stage-on-start",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "stage",
+   "what": "`tst.b (0x145,a5) ; bne 0x92EE` -> `tst.b (0x60,a5) ; bne 0x92E8`: boss stage variant while a Start bit is held. Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0092A4",
+      "0x0092E7",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0092C4",
+     "0x0092C7"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-infinite-time",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`subq.b #1,(0x109,a5) ; bpl` -> `jmp 0x0BF8C8` (training: the round clock a5+0x109 does not count down).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x009802",
+      "0x009847",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x009822",
+     "0x009827"
+    ]
+   ]
+  },
+  {
+   "id": "instant-rematch",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "instant-rematch",
+   "what": "0x9928 `move.l (0x390,a1),(0x3E4,a1)` -> `jsr 0x0BF99E` (re-does it, then arms a5+0x7BF = 0x69); 0x91564 `lea (0x180,a5),a6 ; tst.b (a6)` -> `jsr 0x0BF9AC` (LP+MP held 60 frames by both players at match end: zeroes the mode words a5+4/+8/+0xC). Uses P1/P2 object bytes +0x3BE (timers) and P1 +0x3BF (arm flag).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x009908",
+      "0x00994D",
+      "opcode"
+     ],
+     [
+      "0x091544",
+      "0x091589",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x009928",
+     "0x00992D"
+    ],
+    [
+     "0x091564",
+     "0x091569"
+    ]
+   ]
+  },
+  {
+   "id": "demo-colours",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "demo-matches",
+   "what": "`jsr 0x14E8A` (RNG) -> `jsr 0x0BF6D4`: in a demo (clock a5+0x109 == 99... see the authors' caveat) set both players' colour +0x3AE from the table at 0x0BF6F8, indexed like the demo pair.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x00A3B2",
+      "0x00A3F5",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x00A3D2",
+     "0x00A3D5"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-bat-loss",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`subq.b #1,(0x3B0,a6) ; bmi` -> `jmp 0x0BF8E6` (training: the bat count +0x3B0 is not decremented).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x00A680",
+      "0x00A6C5",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x00A6A0",
+     "0x00A6A5"
+    ]
+   ]
+  },
+  {
+   "id": "stage-select-weights",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.1/1.2",
+   "feature": "stage",
+   "what": "Versus stage pick, 32 rows x 16 stage ids (lea pc@(0xC468),a2, read through a2). Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x00C448",
+      "0x00C687",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x00C468",
+     "0x00C667"
+    ]
+   ]
+  },
+  {
+   "id": "oboro-mode-text",
+   "group": "core",
+   "view": "data",
+   "kind": "text",
+   "version": "1.5",
+   "feature": "oboro",
+   "what": "Coin-mode text 0 '1 COIN  1 CREDIT' -> 'OBORO MODE      ' (value 0 of the shared coin text table 0x00F752 + 0x20*value).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x00F752",
+      "0x00F781",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x00F752",
+     "0x00F761"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-text",
+   "group": "toremo",
+   "view": "data",
+   "kind": "text",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "Lives text 0 '1 LIFE' -> 'TOREMO'. The authors give 0x1064A; the text is at 0x01062A [MEASURED].",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x01062A",
+      "0x01064F",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x01062A",
+     "0x01062F"
+    ]
+   ]
+  },
+  {
+   "id": "special-colours-relocated",
+   "group": "core",
+   "view": "opcode",
+   "kind": "relocation",
+   "version": "1.41",
+   "feature": "special-colours",
+   "what": "The select-screen colour pick (0x20B38, entered by `bsr` from 0x020A90) becomes `jsr 0x0110A4 ; rts` + `rts` filler, and the grown copy (LP+LK -> colour 8, MP+MK -> colour 9, same-character same-colour reset) is written over a debug test-menu routine: once at 0x0110A4 (called) and once, byte-identical, at 0x010BAC (no caller found [ROM]: no jsr/jmp/bsr/lea reaches it). The 1.2 placement in vm3.10b's free tail (0x3EC624) is gone in 1.5: that is the MiSTer fix of 1.41. The 1.2 RELOCATION BUG is still there [ROM]: the fourth bsr.w at 0x011128 (disp 0x00A4) lands at 0x0111CE inside helper 1, where the original (0x020BBC) called helper 2 (copy at 0x0111DA; the right disp is 0x00B0); the dead copy has the same bug at 0x010C30.",
+   "vsavj": {
+    "mapping": "same",
+    "note": "all three regions are at the same address in vsavj: 0x010BAC..0x010D01 and 0x0110A4..0x011171 are identical opcode-view code (two body bytes differ at 0x010CEA..0x010CEB, an operand of the debug routine being overwritten), 0x011172..0x0111F9 is identical data-view text; 0x020B38.. identical code",
+    "body_exceptions": [
+     [
+      "0x010CEA",
+      "0x010CEB",
+      "opcode"
+     ]
+    ],
+    "verify": [
+     [
+      "0x010B8C",
+      "0x010D21",
+      "opcode"
+     ],
+     [
+      "0x011084",
+      "0x011171",
+      "opcode"
+     ],
+     [
+      "0x011172",
+      "0x011219",
+      "data"
+     ],
+     [
+      "0x020B18",
+      "0x020C75",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes, but CLASHES with Huitzil's CSS hook at 0x020B9C (inside the routine replaced); see clash.special-colours-vs-huitzil-hook",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x010BAC",
+     "0x010D01"
+    ],
+    [
+     "0x0110A4",
+     "0x0111F9"
+    ],
+    [
+     "0x020B38",
+     "0x020C55"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-infinite-health",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "0x18A7C and 0x2980A: the KO writes `move.w #-1,(0x50,a1) ; move.w #-1,(0x52,a1)` -> `jsr 0x0BF880 ; jsr 0x0BF896` (training: health floors at 0x90 instead of -1). 0x281A6 `jsr 0x1559E` -> `jsr 0x0BF8FE` (refill to 0x90 after +0x3F0 counts down from 0xFF at neutral; the authors write 0x40 = 64 frames, the ROM writes 0xFF [ROM 0x0BF91A]). 0x2090E `move.b #4,(4,a6)` -> `jsr 0x0BF932` (CSS object state 0 in training, so P1 keeps selecting).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x018A5C",
+      "0x018AA7",
+      "opcode"
+     ],
+     [
+      "0x0297EA",
+      "0x029835",
+      "opcode"
+     ],
+     [
+      "0x028188",
+      "0x0281CB",
+      "opcode"
+     ],
+     [
+      "0x0208EE",
+      "0x020933",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x018A7C",
+     "0x018A87"
+    ],
+    [
+     "0x02980A",
+     "0x029815"
+    ],
+    [
+     "0x0281A8",
+     "0x0281AB"
+    ],
+    [
+     "0x02090E",
+     "0x020913"
+    ]
+   ]
+  },
+  {
+   "id": "version-screen-text",
+   "group": "core",
+   "view": "data",
+   "kind": "text",
+   "version": "1.2/1.5",
+   "feature": "title-screen",
+   "what": "The EURO entry of the region version-screen strings (offset table at 0x01C72A, word per region, data view; Euro = +0x0210 -> 0x01C93A) rewritten to four lines 'V S A V   A E S T H E T I C' / 'VSAVAE v1.5  241031' / 'EURO 970519' / 'KyleW & MBD'. It is 28 bytes longer than the entry and overruns the BRAZIL entry (0x01C974..) to 0x01C98F.",
+   "vsavj": {
+    "mapping": "retarget",
+    "patches": [
+     {
+      "address": "0x01C72A",
+      "view": "data",
+      "expect": "00e0",
+      "to": "0210",
+      "note": "option A: point region 0 (JAPAN) at the EURO entry; AE's 82 bytes then apply at the same address 0x01C93E, where vsavj holds the identical Euro entry"
+     },
+     {
+      "address": "0x01C80A",
+      "view": "data",
+      "expect": "0a240156",
+      "note": "option B: rewrite the JAPAN entry in place (0x01C80A..0x01C845, 60 bytes): AE's text does not fit without overrunning the USA entry"
+     }
+    ],
+    "note": "the text itself says EURO 970519, which is wrong on a vsavj base"
+   },
+   "applies": "needs a decision: the text, and option A or B",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x01C93E",
+     "0x01C98F"
+    ]
+   ]
+  },
+  {
+   "id": "fetus-of-god-extents",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "stage",
+   "what": "Fetus of God camera extents 00A0 02E0 -> 0100 0280. Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x01F25C",
+      "0x01F29F",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x01F27C",
+     "0x01F27F"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-p1-selects-p2",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`moveq #0,d0 ; move.b (4,a6),d0` -> `jsr 0x0BF948` (training: after 0x1E frames counted in +0x3BE, copy P1 input (0x394,a6) to P2 input a5+0xB94).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x020954",
+      "0x020999",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x020974",
+     "0x020979"
+    ]
+   ]
+  },
+  {
+   "id": "oboro-select",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "oboro",
+   "what": "`move.b d0,(3,a6) ; move.b d0,(0x382,a6)` -> `jsr 0x0BF6AE ; nop`: if the cell is Bishamon (+0x382 == 8), the neighbour-graph result is 0x0B (Down on Bishamon gives the \"?\" cell) and coin mode (0xFF8097) is 0, write 0x18 instead.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x020A5C",
+      "0x020AA3",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x020A7C",
+     "0x020A83"
+    ]
+   ]
+  },
+  {
+   "id": "dark-gallon-up",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.5",
+   "feature": "dark-gallon",
+   "what": "CSS neighbour graph (0x0211E4 + 8*id + direction; direction 3 = Up): Gallon's Up 0x0F (Jedah) -> 0x12 (Dark Gallon). 0x0211F6 differs in the opcode view only (re-encryption).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0211D6",
+      "0x021217",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0211F6",
+     "0x0211F7"
+    ]
+   ]
+  },
+  {
+   "id": "ranking-names",
+   "group": "core",
+   "view": "data",
+   "kind": "text",
+   "version": "1.2",
+   "feature": "rankings",
+   "what": "Initials + portrait byte of the 10 default ranking entries. Unchanged since 1.2.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0218C4",
+      "0x021909",
+      "data"
+     ],
+     [
+      "0x0218D4",
+      "0x021919",
+      "data"
+     ],
+     [
+      "0x0218E4",
+      "0x021929",
+      "data"
+     ],
+     [
+      "0x0218F4",
+      "0x021939",
+      "data"
+     ],
+     [
+      "0x021904",
+      "0x021949",
+      "data"
+     ],
+     [
+      "0x021924",
+      "0x021969",
+      "data"
+     ],
+     [
+      "0x021934",
+      "0x021979",
+      "data"
+     ],
+     [
+      "0x021944",
+      "0x021989",
+      "data"
+     ],
+     [
+      "0x021954",
+      "0x021999",
+      "data"
+     ],
+     [
+      "0x021964",
+      "0x0219A4",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0218E4",
+     "0x0218E9"
+    ],
+    [
+     "0x0218F4",
+     "0x0218F9"
+    ],
+    [
+     "0x021904",
+     "0x021909"
+    ],
+    [
+     "0x021914",
+     "0x021919"
+    ],
+    [
+     "0x021924",
+     "0x021929"
+    ],
+    [
+     "0x021944",
+     "0x021949"
+    ],
+    [
+     "0x021954",
+     "0x021959"
+    ],
+    [
+     "0x021964",
+     "0x021969"
+    ],
+    [
+     "0x021974",
+     "0x021979"
+    ],
+    [
+     "0x021984",
+     "0x021989"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-fast-return",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`jsr 0x29F12` -> `jsr 0x0BF8AC` (training: Up+Start (0x394,a6) == 0x8008 writes mode word a5+4 = 0x0C, back to character select).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0223CE",
+      "0x022411",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0223EE",
+     "0x0223F1"
+    ]
+   ]
+  },
+  {
+   "id": "toremo-infinite-meter",
+   "group": "toremo",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "toremo",
+   "what": "`tst.b (0x111,a6) ; bne` -> `jmp 0x0BF970` (training: meter stock +0x109 set to 99).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x029A1A",
+      "0x029A5F",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x029A3A",
+     "0x029A3F"
+    ]
+   ]
+  },
+  {
+   "id": "bulleta-intro-winstreak",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.4",
+   "feature": "intros",
+   "what": "`movea.w (0x32,a6),a4 ; cmpi.b #2/#0x12,(0x382,a4)` (opponent is Gallon / Dark Gallon) -> `tst.b (0x39F,a6) ; bne` + nops: the vs-Gallon intro on a win streak.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x02F698",
+      "0x02F6EF",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x02F6B8",
+     "0x02F6CF"
+    ]
+   ]
+  },
+  {
+   "id": "bulleta-winpose-table",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "Bulleta's 16-entry win-pose table: last two entries -> 0x0A. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x02F796",
+      "0x02F7D9",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x02F7B6",
+     "0x02F7B9"
+    ]
+   ]
+  },
+  {
+   "id": "gallon-dark-intro",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "Dark Gallon intro on any button held. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x033530",
+      "0x033577",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x033550",
+     "0x033557"
+    ]
+   ]
+  },
+  {
+   "id": "zabel-taunts",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "opponent-id tests -> Start+LP / Start+LK. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x037ECE",
+      "0x037F1B",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x037EEE",
+     "0x037EFB"
+    ]
+   ]
+  },
+  {
+   "id": "zabel-intros",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "opponent-id tests -> LK / LP held. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0380F0",
+      "0x03813B",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x038110",
+     "0x03811B"
+    ]
+   ]
+  },
+  {
+   "id": "zabel-perfect-lp-win",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "perfect test -> Start+LP held. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0381EE",
+      "0x038235",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x03820E",
+     "0x038215"
+    ]
+   ]
+  },
+  {
+   "id": "zabel-mk-win-afro",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "half the entries 0x25 -> 0x26. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0382C4",
+      "0x0382F3",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0382CC",
+     "0x0382D3"
+    ]
+   ]
+  },
+  {
+   "id": "zabel-df-afro",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "half the entries 0x52 -> 0x53. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x038560",
+      "0x0385A7",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x038580",
+     "0x038587"
+    ]
+   ]
+  },
+  {
+   "id": "morrigan-intro-winstreak",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "`tst.b (0x3B4,a6)` -> `(0x39F,a6)`. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x0391D2",
+      "0x039213",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x0391F2",
+     "0x0391F3"
+    ]
+   ]
+  },
+  {
+   "id": "morrigan-winpose-table",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "rare poses added. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x039302",
+      "0x039361",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x039322",
+     "0x039341"
+    ]
+   ]
+  },
+  {
+   "id": "anakaris-taunts",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "gate fields and the corpse-drop RNG -> Start+LP. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x03D8E4",
+      "0x03D925",
+      "opcode"
+     ],
+     [
+      "0x03D8FC",
+      "0x03D93F",
+      "opcode"
+     ],
+     [
+      "0x03D95A",
+      "0x03D9A3",
+      "opcode"
+     ],
+     [
+      "0x03D99C",
+      "0x03D9DF",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x03D904",
+     "0x03D905"
+    ],
+    [
+     "0x03D91C",
+     "0x03D91F"
+    ],
+    [
+     "0x03D97A",
+     "0x03D983"
+    ],
+    [
+     "0x03D9BC",
+     "0x03D9BF"
+    ]
+   ]
+  },
+  {
+   "id": "anakaris-enhanced-win",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "`cmpi.b #6,d0` -> `#7`. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x03E4AE",
+      "0x03E4EF",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x03E4CE",
+     "0x03E4CF"
+    ]
+   ]
+  },
+  {
+   "id": "felicia-cpu-intro",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "any button held. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x040A00",
+      "0x040A41",
+      "opcode"
+     ],
+     [
+      "0x040A0A",
+      "0x040A4B",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x040A20",
+     "0x040A21"
+    ],
+    [
+     "0x040A2A",
+     "0x040A2B"
+    ]
+   ]
+  },
+  {
+   "id": "felicia-winpose-table",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "fist pump 4/16. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x040B74",
+      "0x040BC3",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x040B94",
+     "0x040BA3"
+    ]
+   ]
+  },
+  {
+   "id": "aulbath-mirror-intro",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "any button held. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x044350",
+      "0x04439B",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x044370",
+     "0x04437B"
+    ]
+   ]
+  },
+  {
+   "id": "leilei-alt-audio",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "gate -> (0x38,a6) / cmpi.b #3,(0x3B6,a6). Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x04ACD4",
+      "0x04AD1F",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x04ACF4",
+     "0x04ACFF"
+    ]
+   ]
+  },
+  {
+   "id": "lilith-winpose-table",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.2",
+   "feature": "character-secrets",
+   "what": "story pose 0x0E added. Byte-identical to the 1.2 change (games/vsavae/changes.json).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x04D43A",
+      "0x04D489",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x04D45A",
+     "0x04D469"
+    ]
+   ]
+  },
+  {
+   "id": "oboro-intro-shorten",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "oboro",
+   "what": "Oboro's intro: 0x053CEA `cmpi.b #8,(0x382,a4)` -> `#0x28` (never true: the vs-Bishamon intro is gone) and five `move.w #n,(0x26,a6)` timers (0x021C/0x0022/0x001E/0x005A/0x003C) -> 0x0016.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x053CCC",
+      "0x053D0D",
+      "opcode"
+     ],
+     [
+      "0x053FEA",
+      "0x05402B",
+      "opcode"
+     ],
+     [
+      "0x054030",
+      "0x054071",
+      "opcode"
+     ],
+     [
+      "0x054072",
+      "0x0540B3",
+      "opcode"
+     ],
+     [
+      "0x054088",
+      "0x0540C9",
+      "opcode"
+     ],
+     [
+      "0x05409E",
+      "0x0540DF",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x053CEC",
+     "0x053CED"
+    ],
+    [
+     "0x05400A",
+     "0x05400B"
+    ],
+    [
+     "0x054050",
+     "0x054051"
+    ],
+    [
+     "0x054092",
+     "0x054093"
+    ],
+    [
+     "0x0540A8",
+     "0x0540A9"
+    ],
+    [
+     "0x0540BE",
+     "0x0540BF"
+    ]
+   ]
+  },
+  {
+   "id": "anakaris-big-coins",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "character-secrets",
+   "what": "`andi.w #0xFF,d0 ; bne ; moveq #0x3D,d6` -> `movea.l #0x0BF69A,a0 ; jsr (a0)`: big coins also when the colour +0x3AE (via a4) is 6.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x05D3DC",
+      "0x05D40A",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x05D3FC",
+     "0x05D403"
+    ]
+   ]
+  },
+  {
+   "id": "leilei-direction-sync",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.3",
+   "feature": "character-secrets",
+   "what": "RNG -> facing byte +0x0B. Byte-identical to the 1.3 change.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x062E9A",
+      "0x062ECF",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x062EBA",
+     "0x062EC3"
+    ]
+   ]
+  },
+  {
+   "id": "vi-slapchop-uncensor",
+   "group": "censorship",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "censorship",
+   "what": "`jmp 0x15084` (operand) -> `jmp 0x0BF708`: 50% chance to play a rebuilt pre-censorship (Japan) animation for Bishamon's 22PP deathblow on Victor, from data at 0x0BF72A.",
+   "vsavj": {
+    "mapping": "not-applicable",
+    "evidence": [
+     {
+      "address": "0x1578AE",
+      "view": "data",
+      "expect": "0400",
+      "note": "vsavj's own frame header at the animation the authors quote (0x1578AE, JP) is `04 00` -- the uncensored timer; Euro's equivalent carries `04 40` per the authors"
+     }
+    ],
+    "note": "The Euro censorship this undoes does not exist in vsavj: the authors restore the JP animation, which vsavj already plays 100% of the time. Porting it would make vsavj play the EU version 50% of the time with Euro sprite pointers (0x15E49E/0x15E4DC are Euro addresses)."
+   },
+   "applies": "not applicable (user ruling: JP/EU deathblow censorship is not ported to a JP base)",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x066140",
+     "0x066143"
+    ]
+   ]
+  },
+  {
+   "id": "bi-slapchop-uncensor",
+   "group": "censorship",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.5",
+   "feature": "censorship",
+   "what": "`move.w #0x3701,(2,a4)` -> `jmp 0x0BF75E`: 50% chance to use a rebuilt Japan-style 10-frame animation (data 0x0BF78A, Euro sprite pointers 0x1D2D68..) for Bishamon vs Bishamon.",
+   "vsavj": {
+    "mapping": "not-applicable",
+    "evidence": [
+     {
+      "address": "0x06D674",
+      "view": "opcode",
+      "expect": "397c37010002",
+      "note": "vsavj has the same loader"
+     },
+     {
+      "address": "0x06D680",
+      "view": "opcode",
+      "expect": "297c001c65780034",
+      "note": "vsavj points at its own (JP, uncensored) animation 0x1C6578; Euro 0x1C655C is the +0x1C image shift"
+     }
+    ],
+    "note": "vsavj already has the Japan animation; nothing to restore."
+   },
+   "applies": "not applicable (user ruling: JP/EU deathblow censorship)",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x06D674",
+     "0x06D679"
+    ]
+   ]
+  },
+  {
+   "id": "luna-looks",
+   "group": "core",
+   "view": "opcode",
+   "kind": "code",
+   "version": "1.4",
+   "feature": "stage",
+   "what": "Concrete Cave cat: `move.l (-0x7BFC,a6),d0` -> `(-0x43FC,a6)` (the authors: Luna looks during EX attacks).",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x07E0C2",
+      "0x07E103",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x07E0E2",
+     "0x07E0E3"
+    ]
+   ]
+  },
+  {
+   "id": "abaraya-rage",
+   "group": "core",
+   "view": "opcode",
+   "kind": "pc-relative-table",
+   "version": "1.4",
+   "feature": "stage",
+   "what": "Abaraya rage chance table (from 0x7F106): entries 16..31 0x00 -> 0x02, 1/32 -> 50% per the authors.",
+   "vsavj": {
+    "mapping": "same",
+    "verify": [
+     [
+      "0x07F0F6",
+      "0x07F145",
+      "opcode"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x07F116",
+     "0x07F125"
+    ]
+   ]
+  },
+  {
+   "id": "free-space-code",
+   "group": "mixed",
+   "view": "opcode",
+   "kind": "free-space-code",
+   "version": "1.5",
+   "feature": "free-space",
+   "what": "AE's new code and data, written into vm3e.04d's unused tail (raw 0xFF from 0x0BF69A to 0x0FFFFF in Euro AND in vsavj, data view). 930 bytes; each segment belongs to the feature named. Code and PC-relative tables mean the opcode view; the two censorship animation blobs are read through a0/a4 (data view).",
+   "vsavj": {
+    "mapping": "free-space",
+    "target_from": "0x0BF69A",
+    "target_to": "0x0BFA3B",
+    "view": "data",
+    "note": "same address: vsavj's data view is 0xFF over the whole span (and to 0x0FFFFF); vsavjx's highest write below it ends at 0x0BF67D [MEASURED hacks/vsavjx/tools/ae15-clash.py]. Every absolute target the code jumps to (0x014E8A, 0x015084, 0x015092, 0x01559E, 0x029F12, 0x009828, 0x00983C, 0x00A6A6, 0x00A6B4, 0x029A40, 0x06D67A) is byte-identical in vsavj for 11..64 bytes, checked by `abs_targets`. Opcode-view bytes must be re-encrypted with vsavj's key."
+   },
+   "applies": "yes per segment; the censorship segments are not applicable and TOREMO is deferred",
+   "evidence": "ROM",
+   "segments": [
+    {
+     "start": "0x0BF69A",
+     "end": "0x0BF6AD",
+     "feature": "anakaris-big-coins",
+     "view": "opcode",
+     "group": "core"
+    },
+    {
+     "start": "0x0BF6AE",
+     "end": "0x0BF6D3",
+     "feature": "oboro-select",
+     "view": "opcode",
+     "group": "core"
+    },
+    {
+     "start": "0x0BF6D4",
+     "end": "0x0BF6F7",
+     "feature": "demo-colours",
+     "view": "opcode",
+     "group": "core"
+    },
+    {
+     "start": "0x0BF6F8",
+     "end": "0x0BF707",
+     "feature": "demo-colours (colour table)",
+     "view": "opcode",
+     "group": "core"
+    },
+    {
+     "start": "0x0BF708",
+     "end": "0x0BF729",
+     "feature": "vi-slapchop-uncensor",
+     "view": "opcode",
+     "group": "censorship"
+    },
+    {
+     "start": "0x0BF72A",
+     "end": "0x0BF75D",
+     "feature": "vi-slapchop-uncensor (animation data)",
+     "view": "data",
+     "group": "censorship"
+    },
+    {
+     "start": "0x0BF75E",
+     "end": "0x0BF789",
+     "feature": "bi-slapchop-uncensor",
+     "view": "opcode",
+     "group": "censorship"
+    },
+    {
+     "start": "0x0BF78A",
+     "end": "0x0BF87F",
+     "feature": "bi-slapchop-uncensor (animation data)",
+     "view": "data",
+     "group": "censorship"
+    },
+    {
+     "start": "0x0BF880",
+     "end": "0x0BF8AB",
+     "feature": "toremo-infinite-health",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF8AC",
+     "end": "0x0BF8C7",
+     "feature": "toremo-fast-return",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF8C8",
+     "end": "0x0BF8E5",
+     "feature": "toremo-infinite-time",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF8E6",
+     "end": "0x0BF8FD",
+     "feature": "toremo-bat-loss",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF8FE",
+     "end": "0x0BF931",
+     "feature": "toremo-infinite-health",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF932",
+     "end": "0x0BF947",
+     "feature": "toremo-infinite-health",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF948",
+     "end": "0x0BF96F",
+     "feature": "toremo-p1-selects-p2",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF970",
+     "end": "0x0BF989",
+     "feature": "toremo-infinite-meter",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF98A",
+     "end": "0x0BF99D",
+     "feature": "toremo-p1-start",
+     "view": "opcode",
+     "group": "toremo"
+    },
+    {
+     "start": "0x0BF99E",
+     "end": "0x0BFA3B",
+     "feature": "instant-rematch",
+     "view": "opcode",
+     "group": "core"
+    }
+   ],
+   "abs_targets": [
+    "0x014E8A",
+    "0x015084",
+    "0x015092",
+    "0x01559E",
+    "0x029F12",
+    "0x009828",
+    "0x00983C",
+    "0x00A6A6",
+    "0x00A6B4",
+    "0x029A40",
+    "0x06D67A"
+   ],
+   "ranges": [
+    [
+     "0x0BF69A",
+     "0x0BFA3B"
+    ]
+   ]
+  },
+  {
+   "id": "doggo-palettes",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.5",
+   "feature": "palettes",
+   "what": "Abaraya 'Hype Dog' palettes recoloured after Moebius's dogs (the authors' mra offsets 0x3A03EC/0x3A1F0C are these addresses + 0x40, the mra header).",
+   "vsavj": {
+    "mapping": "shift",
+    "shift": "0x0000F4",
+    "note": "the Euro image sits 0xF4 lower than vsavj above ~0x1CBE00; the stock bytes match at +0xF4 with 32 bytes of identical context each side",
+    "verify": [
+     [
+      "0x3A038C",
+      "0x3A03E1",
+      "data"
+     ],
+     [
+      "0x3A1EAC",
+      "0x3A1EFD",
+      "data"
+     ]
+    ]
+   },
+   "applies": "yes",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x3A03AC",
+     "0x3A03C1"
+    ],
+    [
+     "0x3A1ECC",
+     "0x3A1EDD"
+    ]
+   ]
+  },
+  {
+   "id": "euro-palette-restores",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.4",
+   "feature": "palettes",
+   "what": "Palette data in vm3.10b where AE's bytes are EXACTLY vsavj's bytes at +0xF4: the Euro set's recoloured (censored) palettes put back to the Japan colours -- the authors' v1.4 'Jedah's Japanese blood colors + Forever Torment's blood color' [SOURCE]. Which character/stage each range belongs to is [OPEN].",
+   "vsavj": {
+    "mapping": "already-in-vsavj",
+    "shift": "0x0000F4",
+    "note": "nothing to port: vsavj already carries these bytes"
+   },
+   "applies": "no-op on vsavj (already present)",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x390BCE",
+     "0x390BDB"
+    ],
+    [
+     "0x390BEE",
+     "0x390BFB"
+    ],
+    [
+     "0x390C04",
+     "0x390C29"
+    ],
+    [
+     "0x390C4E",
+     "0x390C5B"
+    ],
+    [
+     "0x390C6E",
+     "0x390C7B"
+    ],
+    [
+     "0x390C84",
+     "0x390CA9"
+    ],
+    [
+     "0x390CCE",
+     "0x390CDB"
+    ],
+    [
+     "0x390CEE",
+     "0x390CFB"
+    ],
+    [
+     "0x390D04",
+     "0x390D29"
+    ],
+    [
+     "0x390D4E",
+     "0x390D5B"
+    ],
+    [
+     "0x390D6E",
+     "0x390D7B"
+    ],
+    [
+     "0x390D84",
+     "0x390DA9"
+    ],
+    [
+     "0x390DCE",
+     "0x390DDB"
+    ],
+    [
+     "0x390DEE",
+     "0x390DFB"
+    ],
+    [
+     "0x390E04",
+     "0x390E29"
+    ],
+    [
+     "0x390E4E",
+     "0x390E5B"
+    ],
+    [
+     "0x390E6E",
+     "0x390E7B"
+    ],
+    [
+     "0x390E84",
+     "0x390EA9"
+    ],
+    [
+     "0x390ECE",
+     "0x390EDB"
+    ],
+    [
+     "0x390EEE",
+     "0x390EFB"
+    ],
+    [
+     "0x390F04",
+     "0x390F29"
+    ],
+    [
+     "0x390F4E",
+     "0x390F5B"
+    ],
+    [
+     "0x390F6E",
+     "0x390F7B"
+    ],
+    [
+     "0x390F84",
+     "0x390FA9"
+    ],
+    [
+     "0x390FCE",
+     "0x390FDB"
+    ],
+    [
+     "0x390FEE",
+     "0x390FFB"
+    ],
+    [
+     "0x391004",
+     "0x391029"
+    ],
+    [
+     "0x39104E",
+     "0x39105B"
+    ],
+    [
+     "0x39106E",
+     "0x39107B"
+    ],
+    [
+     "0x391084",
+     "0x3910A9"
+    ],
+    [
+     "0x3A06F9",
+     "0x3A0723"
+    ],
+    [
+     "0x3A0776",
+     "0x3A077D"
+    ],
+    [
+     "0x3A079E",
+     "0x3A07B1"
+    ],
+    [
+     "0x3A21F0",
+     "0x3A2243"
+    ],
+    [
+     "0x3A224C",
+     "0x3A22E1"
+    ],
+    [
+     "0x3A22EC",
+     "0x3A2329"
+    ],
+    [
+     "0x3A2F0C",
+     "0x3A3067"
+    ],
+    [
+     "0x3A3070",
+     "0x3A3087"
+    ],
+    [
+     "0x3B7955",
+     "0x3B7955"
+    ],
+    [
+     "0x3B7960",
+     "0x3B7961"
+    ],
+    [
+     "0x3B7974",
+     "0x3B7980"
+    ],
+    [
+     "0x3B798C",
+     "0x3B799F"
+    ],
+    [
+     "0x3B79C8",
+     "0x3B79D1"
+    ],
+    [
+     "0x3B79E8",
+     "0x3B79F1"
+    ],
+    [
+     "0x3B7A3A",
+     "0x3B7A54"
+    ],
+    [
+     "0x3B7A5D",
+     "0x3B7A83"
+    ],
+    [
+     "0x3B7AA4",
+     "0x3B7AAD"
+    ],
+    [
+     "0x3B7AF6",
+     "0x3B7AF6"
+    ],
+    [
+     "0x3B7B14",
+     "0x3B7B19"
+    ],
+    [
+     "0x3B7B54",
+     "0x3B7B55"
+    ],
+    [
+     "0x3B7B5E",
+     "0x3B7B5F"
+    ],
+    [
+     "0x3B7B68",
+     "0x3B7B74"
+    ],
+    [
+     "0x3B7B80",
+     "0x3B7B97"
+    ],
+    [
+     "0x3BCDB4",
+     "0x3BCE81"
+    ],
+    [
+     "0x3BCE94",
+     "0x3BCEF1"
+    ],
+    [
+     "0x3BCEFA",
+     "0x3BD003"
+    ],
+    [
+     "0x3BD010",
+     "0x3BD0D1"
+    ],
+    [
+     "0x3C7912",
+     "0x3C7919"
+    ],
+    [
+     "0x3C792A",
+     "0x3C7939"
+    ],
+    [
+     "0x3C7946",
+     "0x3C7959"
+    ],
+    [
+     "0x3C796E",
+     "0x3C7979"
+    ],
+    [
+     "0x3C798A",
+     "0x3C7999"
+    ],
+    [
+     "0x3C79AC",
+     "0x3C79B9"
+    ],
+    [
+     "0x3C79F6",
+     "0x3C79F8"
+    ],
+    [
+     "0x3C7A0E",
+     "0x3C7A19"
+    ],
+    [
+     "0x3C7A28",
+     "0x3C7A39"
+    ],
+    [
+     "0x3CD6FD",
+     "0x3CD848"
+    ],
+    [
+     "0x3CD85C",
+     "0x3CD879"
+    ],
+    [
+     "0x3CE79C",
+     "0x3CE7B9"
+    ],
+    [
+     "0x3D9ED2",
+     "0x3D9EE8"
+    ],
+    [
+     "0x3D9FC4",
+     "0x3D9FE1"
+    ],
+    [
+     "0x3E0BC4",
+     "0x3E0C73"
+    ],
+    [
+     "0x3E0C7C",
+     "0x3E0D1D"
+    ],
+    [
+     "0x3E0D44",
+     "0x3E0D48"
+    ],
+    [
+     "0x3E0D56",
+     "0x3E0D5E"
+    ],
+    [
+     "0x3E0D72",
+     "0x3E0D72"
+    ],
+    [
+     "0x3E0D84",
+     "0x3E0DDD"
+    ],
+    [
+     "0x3E0E04",
+     "0x3E0E81"
+    ],
+    [
+     "0x3E251C",
+     "0x3E2533"
+    ],
+    [
+     "0x3E253C",
+     "0x3E263D"
+    ]
+   ]
+  },
+  {
+   "id": "euro-palette-near-restores",
+   "group": "core",
+   "view": "data",
+   "kind": "data-table",
+   "version": "1.4",
+   "feature": "palettes",
+   "what": "Two more restored palettes that do NOT come out byte-identical to vsavj's: 0x3CE96F/71/73 are one less than vsavj's (DC/CC/BB vs DD/CD/BC) and 0x3E2505 keeps the Euro 0x45 where vsavj has 0x49.",
+   "vsavj": {
+    "mapping": "near-vsavj",
+    "shift": "0x0000F4",
+    "differing": 4,
+    "note": "vsavj already has its own original colours here; porting would overwrite them with an approximation"
+   },
+   "applies": "no (keep vsavj's originals)",
+   "evidence": "ROM",
+   "ranges": [
+    [
+     "0x3CE95C",
+     "0x3CE979"
+    ],
+    [
+     "0x3E23C4",
+     "0x3E2513"
+    ]
+   ]
+  }
+ ],
+ "clash_measured": {
+  "vsavjx_zip_sha256": "84094d026b1be3717cedb50cdffbe48b35f5d99e55b56600c7005cafa95dbc77",
+  "vsavjx_ranges": 397,
+  "overlaps": [
+   {
+    "ae": "special-colours-relocated",
+    "group": "core",
+    "ae_vsavj": [
+     "0x020B38",
+     "0x020C55"
+    ],
+    "vsavjx": [
+     "0x020B9C",
+     "0x020BA1"
+    ],
+    "overlap": [
+     "0x020B9C",
+     "0x020BA1"
+    ]
+   }
+  ],
+  "config_sites_in_ae": [
+   {
+    "port": "huitzil",
+    "site": "hook 0x020B9C",
+    "bytes": [
+     "0x020B9C",
+     "0x020BA1"
+    ],
+    "written_in_zip": true,
+    "ae": "special-colours-relocated",
+    "group": "core"
+   }
+  ],
+  "huitzil_slot_0x18_sites": [
+   {
+    "site": "char_table 0x26752A",
+    "bytes": [
+     "0x26758A",
+     "0x26758D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x2675AA",
+    "bytes": [
+     "0x26760A",
+     "0x26760D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x26772A",
+    "bytes": [
+     "0x26778A",
+     "0x26778D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x26775A",
+    "bytes": [
+     "0x2677BA",
+     "0x2677BD"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x26742A",
+    "bytes": [
+     "0x26748A",
+     "0x26748D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x2674AA",
+    "bytes": [
+     "0x26750A",
+     "0x26750D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x2672AA",
+    "bytes": [
+     "0x26730A",
+     "0x26730D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0x26732A",
+    "bytes": [
+     "0x26738A",
+     "0x26738D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_table 0xBE27A",
+    "bytes": [
+     "0x0BE2DA",
+     "0x0BE2DD"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0B8940 stride 32",
+    "bytes": [
+     "0x0B8C40",
+     "0x0B8C5F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0BC880 stride 32",
+    "bytes": [
+     "0x0BCB80",
+     "0x0BCB9F"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x0BD87A stride 8",
+    "bytes": [
+     "0x0BD93A",
+     "0x0BD941"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0BDB7A stride 48",
+    "bytes": [
+     "0x0BDFFA",
+     "0x0BE029"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0BE17A stride 2",
+    "bytes": [
+     "0x0BE1AA",
+     "0x0BE1AB"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x0BE1FA stride 2",
+    "bytes": [
+     "0x0BE22A",
+     "0x0BE22B"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x0BE2FA stride 8",
+    "bytes": [
+     "0x0BE3BA",
+     "0x0BE3C1"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0BE3FA stride 32",
+    "bytes": [
+     "0x0BE6FA",
+     "0x0BE719"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "char_struct 0x0BE7FA stride 2",
+    "bytes": [
+     "0x0BE82A",
+     "0x0BE82B"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x0BE83A stride 2",
+    "bytes": [
+     "0x0BE86A",
+     "0x0BE86B"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x0BE87A stride 1",
+    "bytes": [
+     "0x0BE892",
+     "0x0BE892"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "char_struct 0x208234 stride 1",
+    "bytes": [
+     "0x20824C",
+     "0x20824C"
+    ],
+    "written_in_zip": false
+   },
+   {
+    "site": "hud_table 0x089884",
+    "bytes": [
+     "0x0898B4",
+     "0x0898B5"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "hud_table 0x0898C4",
+    "bytes": [
+     "0x089984",
+     "0x08998B"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0293AA",
+    "bytes": [
+     "0x0293AA",
+     "0x0293AB"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x026FC0",
+    "bytes": [
+     "0x026FC0",
+     "0x026FC1"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x02E9D0",
+    "bytes": [
+     "0x02E9D0",
+     "0x02E9D1"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x02E9D2",
+    "bytes": [
+     "0x02E9D2",
+     "0x02E9D3"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x03321A",
+    "bytes": [
+     "0x03321A",
+     "0x03321B"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x04031A",
+    "bytes": [
+     "0x04031A",
+     "0x04031B"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x04031C",
+    "bytes": [
+     "0x04031C",
+     "0x04031D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0424DA",
+    "bytes": [
+     "0x0424DA",
+     "0x0424DB"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0424DC",
+    "bytes": [
+     "0x0424DC",
+     "0x0424DD"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0553A4",
+    "bytes": [
+     "0x0553A4",
+     "0x0553A5"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0553A6",
+    "bytes": [
+     "0x0553A6",
+     "0x0553A7"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x0586BA",
+    "bytes": [
+     "0x0586BA",
+     "0x0586BB"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x058760",
+    "bytes": [
+     "0x058760",
+     "0x058761"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x058762",
+    "bytes": [
+     "0x058762",
+     "0x058763"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x058B38",
+    "bytes": [
+     "0x058B38",
+     "0x058B39"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x058B3A",
+    "bytes": [
+     "0x058B3A",
+     "0x058B3B"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x059A2C",
+    "bytes": [
+     "0x059A2C",
+     "0x059A2D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x059A2E",
+    "bytes": [
+     "0x059A2E",
+     "0x059A2F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x05B07E",
+    "bytes": [
+     "0x05B07E",
+     "0x05B07F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x05B080",
+    "bytes": [
+     "0x05B080",
+     "0x05B081"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x05F260",
+    "bytes": [
+     "0x05F260",
+     "0x05F261"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x05F262",
+    "bytes": [
+     "0x05F262",
+     "0x05F263"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x06D88A",
+    "bytes": [
+     "0x06D88A",
+     "0x06D88B"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x06D88C",
+    "bytes": [
+     "0x06D88C",
+     "0x06D88D"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x06D88E",
+    "bytes": [
+     "0x06D88E",
+     "0x06D88F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "target_patch 0x06D890",
+    "bytes": [
+     "0x06D890",
+     "0x06D891"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "hook 0x027910",
+    "bytes": [
+     "0x027910",
+     "0x027915"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "hook 0x02D384",
+    "bytes": [
+     "0x02D384",
+     "0x02D389"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "hook 0x020B9C",
+    "bytes": [
+     "0x020B9C",
+     "0x020BA1"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "engine_arm 0x022A0E",
+    "bytes": [
+     "0x022A0E",
+     "0x022A13"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "css neighbour row 0x18",
+    "bytes": [
+     "0x0212A4",
+     "0x0212AB"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "css ring xy 0x18",
+    "bytes": [
+     "0x05FB42",
+     "0x05FB45"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "css neighbour 0x08.down -> 0x18",
+    "bytes": [
+     "0x021226",
+     "0x021226"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "palette_copy 0x3AD600",
+    "bytes": [
+     "0x3AD600",
+     "0x3AD73F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "palette_copy 0x3B4280",
+    "bytes": [
+     "0x3B4280",
+     "0x3B4A7F"
+    ],
+    "written_in_zip": true
+   },
+   {
+    "site": "palette_copy 0x3A3AC0",
+    "bytes": [
+     "0x3A3AC0",
+     "0x3A3ADF"
+    ],
+    "written_in_zip": true
+   }
+  ],
+  "port_calls_into_ae_routines": [
+   {
+    "ae": "toremo-infinite-health",
+    "group": "toremo",
+    "ae_vsavj": "0x02980A",
+    "port_called_entry": "0x02973C",
+    "distance": "0xCE"
+   },
+   {
+    "ae": "toremo-infinite-meter",
+    "group": "toremo",
+    "ae_vsavj": "0x029A3A",
+    "port_called_entry": "0x029A16",
+    "distance": "0x24"
+   }
+  ],
+  "nearest_below_free_space": "0x0BF67D",
+  "oboro_relies_on": [
+   {
+    "address": "0x021226",
+    "stock": "0b",
+    "vsavjx": "18",
+    "changed_by_vsavjx": true
+   },
+   {
+    "address": "0x0212A4",
+    "stock": "0d060b000b060d06",
+    "vsavjx": "131818080b060d06",
+    "changed_by_vsavjx": true
+   },
+   {
+    "address": "0x05FB42",
+    "stock": "00a00070",
+    "vsavjx": "009f004f",
+    "changed_by_vsavjx": true
+   },
+   {
+    "address": "0x0293AA",
+    "stock": "0018",
+    "vsavjx": "00ff",
+    "changed_by_vsavjx": true
+   },
+   {
+    "address": "0x026FC0",
+    "stock": "0018",
+    "vsavjx": "00ff",
+    "changed_by_vsavjx": true
+   },
+   {
+    "address": "0x005C20",
+    "stock": "0907000a",
+    "vsavjx": "0907000a",
+    "changed_by_vsavjx": false
+   }
+  ]
+ },
+ "measured": {
+  "ranges": 158,
+  "differing_bytes": {
+   "opcode": 6144,
+   "data": 6156
+  },
+  "changes": 52,
+  "by_kind": {
+   "code": 30,
+   "data-table": 6,
+   "free-space-code": 1,
+   "pc-relative-table": 10,
+   "relocation": 1,
+   "text": 4
+  },
+  "by_mapping": {
+   "already-in-vsavj": 1,
+   "free-space": 1,
+   "near-vsavj": 1,
+   "not-applicable": 2,
+   "retarget": 3,
+   "same": 43,
+   "shift": 1
+  },
+  "by_group": {
+   "censorship": 2,
+   "core": 40,
+   "crash-dumps": 1,
+   "mixed": 1,
+   "toremo": 8
+  },
+  "agreement": {
+   "release-notes-1.5": {
+    "listed": 88,
+    "listed_and_changed": 87,
+    "listed_not_changed": 1,
+    "changed_not_listed": 93,
+    "not_implemented_unchanged": 3,
+    "listed_not_changed_at": [
+     "0x01064A"
+    ],
+    "changed_not_listed_at": [
+     "0x000164-0x000167",
+     "0x009928-0x00992D",
+     "0x01062A-0x01062F",
+     "0x0110A4-0x0111F9",
+     "0x020B38-0x020C55",
+     "0x03820E-0x038215",
+     "0x03D9BC-0x03D9BF",
+     "0x066140-0x066143",
+     "0x091564-0x091569",
+     "0x390BCE-0x390BDB",
+     "0x390BEE-0x390BFB",
+     "0x390C04-0x390C29",
+     "0x390C4E-0x390C5B",
+     "0x390C6E-0x390C7B",
+     "0x390C84-0x390CA9",
+     "0x390CCE-0x390CDB",
+     "0x390CEE-0x390CFB",
+     "0x390D04-0x390D29",
+     "0x390D4E-0x390D5B",
+     "0x390D6E-0x390D7B",
+     "0x390D84-0x390DA9",
+     "0x390DCE-0x390DDB",
+     "0x390DEE-0x390DFB",
+     "0x390E04-0x390E29",
+     "0x390E4E-0x390E5B",
+     "0x390E6E-0x390E7B",
+     "0x390E84-0x390EA9",
+     "0x390ECE-0x390EDB",
+     "0x390EEE-0x390EFB",
+     "0x390F04-0x390F29",
+     "0x390F4E-0x390F5B",
+     "0x390F6E-0x390F7B",
+     "0x390F84-0x390FA9",
+     "0x390FCE-0x390FDB",
+     "0x390FEE-0x390FFB",
+     "0x391004-0x391029",
+     "0x39104E-0x39105B",
+     "0x39106E-0x39107B",
+     "0x391084-0x3910A9",
+     "0x3A03AC-0x3A03C1",
+     "0x3A06F9-0x3A0723",
+     "0x3A0776-0x3A077D",
+     "0x3A079E-0x3A07B1",
+     "0x3A1ECC-0x3A1EDD",
+     "0x3A21F0-0x3A2243",
+     "0x3A224C-0x3A22E1",
+     "0x3A22EC-0x3A2329",
+     "0x3A2F0C-0x3A3067",
+     "0x3A3070-0x3A3087",
+     "0x3B7955-0x3B7955",
+     "0x3B7960-0x3B7961",
+     "0x3B7974-0x3B7980",
+     "0x3B798C-0x3B799F",
+     "0x3B79C8-0x3B79D1",
+     "0x3B79E8-0x3B79F1",
+     "0x3B7A3A-0x3B7A54",
+     "0x3B7A5D-0x3B7A83",
+     "0x3B7AA4-0x3B7AAD",
+     "0x3B7AF6-0x3B7AF6",
+     "0x3B7B14-0x3B7B19",
+     "0x3B7B54-0x3B7B55",
+     "0x3B7B5E-0x3B7B5F",
+     "0x3B7B68-0x3B7B74",
+     "0x3B7B80-0x3B7B97",
+     "0x3BCDB4-0x3BCE81",
+     "0x3BCE94-0x3BCEF1",
+     "0x3BCEFA-0x3BD003",
+     "0x3BD010-0x3BD0D1",
+     "0x3C7912-0x3C7919",
+     "0x3C792A-0x3C7939",
+     "0x3C7946-0x3C7959",
+     "0x3C796E-0x3C7979",
+     "0x3C798A-0x3C7999",
+     "0x3C79AC-0x3C79B9",
+     "0x3C79F6-0x3C79F8",
+     "0x3C7A0E-0x3C7A19",
+     "0x3C7A28-0x3C7A39",
+     "0x3CD6FD-0x3CD848",
+     "0x3CD85C-0x3CD879",
+     "0x3CE79C-0x3CE7B9",
+     "0x3CE95C-0x3CE979",
+     "0x3D9ED2-0x3D9EE8",
+     "0x3D9FC4-0x3D9FE1",
+     "0x3E0BC4-0x3E0C73",
+     "0x3E0C7C-0x3E0D1D",
+     "0x3E0D44-0x3E0D48",
+     "0x3E0D56-0x3E0D5E",
+     "0x3E0D72-0x3E0D72",
+     "0x3E0D84-0x3E0DDD",
+     "0x3E0E04-0x3E0E81",
+     "0x3E23C4-0x3E2513",
+     "0x3E251C-0x3E2533",
+     "0x3E253C-0x3E263D"
+    ]
+   },
+   "notes-1.5": {
+    "listed": 50,
+    "listed_and_changed": 49,
+    "listed_not_changed": 1,
+    "changed_not_listed": 126,
+    "not_implemented_unchanged": 1,
+    "listed_not_changed_at": [
+     "0x01064A"
+    ],
+    "changed_not_listed_at": [
+     "0x0010D2-0x0010E9",
+     "0x002456-0x00245D",
+     "0x002468-0x002469",
+     "0x0092C4-0x0092C7",
+     "0x00C468-0x00C667",
+     "0x01062A-0x01062F",
+     "0x010BAC-0x010D01",
+     "0x0110A4-0x0111F9",
+     "0x01F27C-0x01F27F",
+     "0x020B38-0x020C55",
+     "0x0218E4-0x0218E9",
+     "0x0218F4-0x0218F9",
+     "0x021904-0x021909",
+     "0x021914-0x021919",
+     "0x021924-0x021929",
+     "0x021944-0x021949",
+     "0x021954-0x021959",
+     "0x021964-0x021969",
+     "0x021974-0x021979",
+     "0x021984-0x021989",
+     "0x02F6B8-0x02F6CF",
+     "0x02F7B6-0x02F7B9",
+     "0x033550-0x033557",
+     "0x037EEE-0x037EFB",
+     "0x038110-0x03811B",
+     "0x03820E-0x038215",
+     "0x0382CC-0x0382D3",
+     "0x038580-0x038587",
+     "0x0391F2-0x0391F3",
+     "0x039322-0x039341",
+     "0x03D904-0x03D905",
+     "0x03D91C-0x03D91F",
+     "0x03D97A-0x03D983",
+     "0x03D9BC-0x03D9BF",
+     "0x03E4CE-0x03E4CF",
+     "0x040A20-0x040A21",
+     "0x040A2A-0x040A2B",
+     "0x040B94-0x040BA3",
+     "0x044370-0x04437B",
+     "0x04ACF4-0x04ACFF",
+     "0x04D45A-0x04D469",
+     "0x062EBA-0x062EC3",
+     "0x07E0E2-0x07E0E3",
+     "0x07F116-0x07F125",
+     "0x390BCE-0x390BDB",
+     "0x390BEE-0x390BFB",
+     "0x390C04-0x390C29",
+     "0x390C4E-0x390C5B",
+     "0x390C6E-0x390C7B",
+     "0x390C84-0x390CA9",
+     "0x390CCE-0x390CDB",
+     "0x390CEE-0x390CFB",
+     "0x390D04-0x390D29",
+     "0x390D4E-0x390D5B",
+     "0x390D6E-0x390D7B",
+     "0x390D84-0x390DA9",
+     "0x390DCE-0x390DDB",
+     "0x390DEE-0x390DFB",
+     "0x390E04-0x390E29",
+     "0x390E4E-0x390E5B",
+     "0x390E6E-0x390E7B",
+     "0x390E84-0x390EA9",
+     "0x390ECE-0x390EDB",
+     "0x390EEE-0x390EFB",
+     "0x390F04-0x390F29",
+     "0x390F4E-0x390F5B",
+     "0x390F6E-0x390F7B",
+     "0x390F84-0x390FA9",
+     "0x390FCE-0x390FDB",
+     "0x390FEE-0x390FFB",
+     "0x391004-0x391029",
+     "0x39104E-0x39105B",
+     "0x39106E-0x39107B",
+     "0x391084-0x3910A9",
+     "0x3A06F9-0x3A0723",
+     "0x3A0776-0x3A077D",
+     "0x3A079E-0x3A07B1",
+     "0x3A21F0-0x3A2243",
+     "0x3A224C-0x3A22E1",
+     "0x3A22EC-0x3A2329",
+     "0x3A2F0C-0x3A3067",
+     "0x3A3070-0x3A3087",
+     "0x3B7955-0x3B7955",
+     "0x3B7960-0x3B7961",
+     "0x3B7974-0x3B7980",
+     "0x3B798C-0x3B799F",
+     "0x3B79C8-0x3B79D1",
+     "0x3B79E8-0x3B79F1",
+     "0x3B7A3A-0x3B7A54",
+     "0x3B7A5D-0x3B7A83",
+     "0x3B7AA4-0x3B7AAD",
+     "0x3B7AF6-0x3B7AF6",
+     "0x3B7B14-0x3B7B19",
+     "0x3B7B54-0x3B7B55",
+     "0x3B7B5E-0x3B7B5F",
+     "0x3B7B68-0x3B7B74",
+     "0x3B7B80-0x3B7B97",
+     "0x3BCDB4-0x3BCE81",
+     "0x3BCE94-0x3BCEF1",
+     "0x3BCEFA-0x3BD003",
+     "0x3BD010-0x3BD0D1",
+     "0x3C7912-0x3C7919",
+     "0x3C792A-0x3C7939",
+     "0x3C7946-0x3C7959",
+     "0x3C796E-0x3C7979",
+     "0x3C798A-0x3C7999",
+     "0x3C79AC-0x3C79B9",
+     "0x3C79F6-0x3C79F8",
+     "0x3C7A0E-0x3C7A19",
+     "0x3C7A28-0x3C7A39",
+     "0x3CD6FD-0x3CD848",
+     "0x3CD85C-0x3CD879",
+     "0x3CE79C-0x3CE7B9",
+     "0x3CE95C-0x3CE979",
+     "0x3D9ED2-0x3D9EE8",
+     "0x3D9FC4-0x3D9FE1",
+     "0x3E0BC4-0x3E0C73",
+     "0x3E0C7C-0x3E0D1D",
+     "0x3E0D44-0x3E0D48",
+     "0x3E0D56-0x3E0D5E",
+     "0x3E0D72-0x3E0D72",
+     "0x3E0D84-0x3E0DDD",
+     "0x3E0E04-0x3E0E81",
+     "0x3E23C4-0x3E2513",
+     "0x3E251C-0x3E2533",
+     "0x3E253C-0x3E263D"
+    ]
+   }
+  },
+  "bytecode": {
+   "blocks": 28,
+   "blocks_exact": 23,
+   "mismatches": [
+    {
+     "address": "0x0BF78A",
+     "view": "data",
+     "length": 246,
+     "mismatching": 1,
+     "mismatching_at": [
+      "0x0BF87F"
+     ]
+    },
+    {
+     "address": "0x0BF880",
+     "view": "opcode",
+     "length": 444,
+     "mismatching": 2,
+     "mismatching_at": [
+      "0x0BF91D",
+      "0x0BF979"
+     ]
+    },
+    {
+     "address": "0x000166",
+     "view": "opcode",
+     "length": 2,
+     "mismatching": 2,
+     "mismatching_at": [
+      "0x000166",
+      "0x000167"
+     ]
+    },
+    {
+     "address": "0x01064A",
+     "view": "data",
+     "length": 6,
+     "mismatching": 6,
+     "mismatching_at": [
+      "0x01064A",
+      "0x01064B",
+      "0x01064C",
+      "0x01064D",
+      "0x01064E",
+      "0x01064F"
+     ]
+    },
+    {
+     "address": "0x0223EE",
+     "view": "opcode",
+     "length": 6,
+     "mismatching": 6,
+     "mismatching_at": [
+      "0x0223EE",
+      "0x0223EF",
+      "0x0223F0",
+      "0x0223F1",
+      "0x0223F2",
+      "0x0223F3"
+     ]
+    }
+   ]
+  }
+ },
+ "oboro_relies_on": {
+  "_comment": "vsavj bytes AE 1.5's Oboro code needs to be STOCK (Oboro's) for Oboro to work in the merged build. `expect` is vsavj's stock value (checked by --check); hacks/vsavjx/tools/ae15-clash.py reports which ones vsavjx.zip has changed. Add Huitzil's own slot-0x18 sites (clash_measured.huitzil_slot_0x18_sites) to this list when Huitzil moves off 0x18.",
+  "sites": [
+   {
+    "address": "0x021226",
+    "view": "data",
+    "expect": "0b",
+    "why": "Bishamon's Down neighbour (row 8, direction 2) is the '?' cell 0x0B; AE's hook 0x0BF6AE tests exactly d0 == 0x0B with +0x382 == 8. Any other value and Oboro can never be selected."
+   },
+   {
+    "address": "0x0212A4",
+    "view": "data",
+    "expect": "0d060b000b060d06",
+    "why": "neighbour row of cell 0x18: stock is a copy of Bishamon's row, so the cursor moves off Oboro as off Bishamon"
+   },
+   {
+    "address": "0x05FB42",
+    "view": "opcode",
+    "expect": "00a00070",
+    "why": "ring/cursor xy of cell 0x18 (PC-relative table 0x05FAE2 + 4*id): stock is Bishamon's (0xA0,0x70) -- Oboro is drawn on Bishamon's cell"
+   },
+   {
+    "address": "0x0293AA",
+    "view": "opcode",
+    "expect": "0018",
+    "why": "vanilla groups {0x08,0x18} (the two Bishamon forms) to skip an X-position add; Huitzil's port neutralises it to 0x00FF"
+   },
+   {
+    "address": "0x026FC0",
+    "view": "opcode",
+    "expect": "0018",
+    "why": "vanilla groups {0x08,0x18} to clear fp+0xB2; Huitzil's port neutralises it to 0x00FF"
+   },
+   {
+    "address": "0x005C20",
+    "view": "opcode",
+    "expect": "0907000a",
+    "why": "AE's demo pair 7 writes 18 08 000A here: the attract demo plays CHAR_ID 0x18 vs Bishamon"
+   }
+  ]
+ },
+ "toremo": {
+  "_comment": "AE 1.5's in-ROM training mode, rebased onto vsavj and kept as its OWN patch group (group 'toremo') so a build can include or omit it. User decision 2026-10-05: port now, naively (MBD's patches as written, no redesign), test later. Every site is at the SAME address in vsavj (checked by --check: `verify` windows of the toremo-* changes, the free-space span, and the absolute jump targets 0x009828, 0x00983C, 0x00A6A6, 0x00A6B4, 0x01559E, 0x029A40, 0x029F12). `ae` is the hack's bytes in `view` -- opcode-view bytes must be re-encrypted with vsavj's key; data-view bytes are written raw. Nothing here has been run.",
+  "toggle": {
+   "ram": "0xFF8000+0xA4 = 0xFF80A4",
+   "on_when": "== 0 (every routine starts `tst.b (0xA4,a5) ; bne <normal path>`)",
+   "menu": "service-menu LIVES, value 0, whose text '1 LIFE' AE renames 'TOREMO' (text at 0x01062A; the authors' 0x01064A is 0x20 too high [MEASURED])",
+   "fresh_nvram": "OFF on vsavj [ROM]: with no saved settings the loader at 0x001BE8 takes the region's default row from 0x00234A (Japan row 0x002366) and 0x001C4A copies row+0x14 (0x00237A = 0x01) to a5+0xA4. The Euro row's +0x14 (0x00246A) is also 0x01 and AE does not change it. A saved EEPROM overrides the default."
+  },
+  "ram_written": [
+   {
+    "ram": "player+0x50, +0x52 (a1 = the KO'd player; a6 in the refill)",
+    "what": "health words: 0x0090 instead of the KO's 0xFFFF (0x0BF880/0x0BF896); refill to 0x0090 (0x0BF91A..)"
+   },
+   {
+    "ram": "player+0x3F0 (via a4)",
+    "what": "refill timer: set to 0xFF (ROM; the authors' notes say 0x40), decremented at neutral (+0x05 == 0)"
+   },
+   {
+    "ram": "player+0x3B0",
+    "what": "bat count: the decrement is skipped (0x0BF8E6)"
+   },
+   {
+    "ram": "a5+0x109 (round clock)",
+    "what": "not decremented (0x0BF8C8)"
+   },
+   {
+    "ram": "player+0x109",
+    "what": "meter stock: set to 0x63 = 99 on any meter gain (0x0BF97E)"
+   },
+   {
+    "ram": "a5+0x04 (mode word)",
+    "what": "0x000C on Up+Start = (0x394,a6) == 0x8008: back to character select (0x0BF8BA)"
+   },
+   {
+    "ram": "CSS object +0x04",
+    "what": "0 instead of 4 (0x0BF932: P1 keeps control of the cursor)"
+   },
+   {
+    "ram": "CSS object +0x3BE, a5+0xB94",
+    "what": "frame counter to 0x1E, then P2's input word a5+0xB94 := P1's (0x394,a6) (0x0BF948)"
+   },
+   {
+    "ram": "a5+0x60",
+    "what": "Start bits := 3 (both players) on the title/CSS (0x0BF98A)"
+   }
+  ],
+  "sites": [
+   {
+    "change": "toremo-p1-start",
+    "vsavj": "0x008CC4",
+    "end": "0x008CC9",
+    "view": "opcode",
+    "stock": "102d00614600",
+    "ae": "4eb9000bf98a"
+   },
+   {
+    "change": "toremo-infinite-time",
+    "vsavj": "0x009822",
+    "end": "0x009827",
+    "view": "opcode",
+    "stock": "532d01096a14",
+    "ae": "4ef9000bf8c8"
+   },
+   {
+    "change": "toremo-bat-loss",
+    "vsavj": "0x00A6A0",
+    "end": "0x00A6A5",
+    "view": "opcode",
+    "stock": "532e03b06b0e",
+    "ae": "4ef9000bf8e6"
+   },
+   {
+    "change": "toremo-text",
+    "vsavj": "0x01062A",
+    "end": "0x01062F",
+    "view": "data",
+    "stock": "31204c494645",
+    "ae": "544f52454d4f"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x018A7C",
+    "end": "0x018A87",
+    "view": "opcode",
+    "stock": "337cffff0050337cffff0052",
+    "ae": "4eb9000bf8804eb9000bf896"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x02980A",
+    "end": "0x029815",
+    "view": "opcode",
+    "stock": "337cffff0050337cffff0052",
+    "ae": "4eb9000bf8804eb9000bf896"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x0281A8",
+    "end": "0x0281AB",
+    "view": "opcode",
+    "stock": "0001559e",
+    "ae": "000bf8fe"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x02090E",
+    "end": "0x020913",
+    "view": "opcode",
+    "stock": "1d7c00040004",
+    "ae": "4eb9000bf932"
+   },
+   {
+    "change": "toremo-p1-selects-p2",
+    "vsavj": "0x020974",
+    "end": "0x020979",
+    "view": "opcode",
+    "stock": "7000102e0004",
+    "ae": "4eb9000bf948"
+   },
+   {
+    "change": "toremo-fast-return",
+    "vsavj": "0x0223EE",
+    "end": "0x0223F1",
+    "view": "opcode",
+    "stock": "00029f12",
+    "ae": "000bf8ac"
+   },
+   {
+    "change": "toremo-infinite-meter",
+    "vsavj": "0x029A3A",
+    "end": "0x029A3F",
+    "view": "opcode",
+    "stock": "4a2e01116674",
+    "ae": "4ef9000bf970"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x0BF880",
+    "end": "0x0BF8AB",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a46608337c009000504e75337cffff00504e754a2d00a46608337c009000524e75337cffff00524e75"
+   },
+   {
+    "change": "toremo-fast-return",
+    "vsavj": "0x0BF8AC",
+    "end": "0x0BF8C7",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a466100c6e800803946608700c3b4000044e754ef900029f12"
+   },
+   {
+    "change": "toremo-infinite-time",
+    "vsavj": "0x0BF8C8",
+    "end": "0x0BF8E5",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a467124a2d010a6704532d01096a064ef9000098284ef90000983c"
+   },
+   {
+    "change": "toremo-bat-loss",
+    "vsavj": "0x0BF8E6",
+    "end": "0x0BF8FD",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a46706532e03b06b064ef90000a6a64ef90000a6b4"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x0BF8FE",
+    "end": "0x0BF931",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a466104a2c03f067104a2e00056604532c03f04ef90001559e197c00ff03f0303c00903d4000503d4000524ef90001559e"
+   },
+   {
+    "change": "toremo-infinite-health",
+    "vsavj": "0x0BF932",
+    "end": "0x0BF947",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2d00a466081d7c000000044e751d7c000400044e75"
+   },
+   {
+    "change": "toremo-p1-selects-p2",
+    "vsavj": "0x0BF948",
+    "end": "0x0BF96F",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "7000102e00044a00671c4a2d00a466160c2e001e03be66083b6e03940b944e75062e000103be4e75"
+   },
+   {
+    "change": "toremo-infinite-meter",
+    "vsavj": "0x0BF970",
+    "end": "0x0BF989",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "4a2e011167024e754a2d00a466061d7c006301094ef900029a40"
+   },
+   {
+    "change": "toremo-p1-start",
+    "vsavj": "0x0BF98A",
+    "end": "0x0BF99D",
+    "view": "opcode",
+    "vsavj_data_view": "all 0xFF (free space)",
+    "ae": "102d006146004a2d00a466061b7c000300604e75"
+   }
+  ],
+  "cannot_lift_naively": [],
+  "risks_for_test": [
+   "player +0x3F0 and +0x3BE are not proven free: stock vsavj code references +0x3F0 at 0x008A64, 0x009088, 0x009920, 0x009C8E, 0x0149E2, 0x014A1C and +0x3BE at 0x008A70, 0x0090A0, 0x05E2DC; vsav2 (the donor code the three ports run from the mirror) references them too (+0x3F0 at 0x007232, 0x007856, 0x008130, 0x0084B6, 0x0130D6, 0x013110) [ROM, operand scan, not traced]. The same is true of the Euro original, so AE itself carries the same risk.",
+   "instant-rematch (group core) uses P1+0x3BE/P2+0x3BE and P1+0x3BF too (a5+0x7BE/0xBBE/0x7BF): the two features share a field, as in AE.",
+   "the meter hook 0x029A3A is on the fall-through path of 0x029A16, which the ports' mirror code calls (thunk-patch target): in training, ported characters get 99 meters too -- the same rule as the cast.",
+   "the refill delay is 0xFF frames in the ROM, not the 64 the release notes promise."
+  ]
+ },
+ "not_rebased": [
+  {
+   "id": "vi-slapchop-uncensor",
+   "segments": [
+    "0x066140-0x066143",
+    "0x0BF708-0x0BF75D"
+   ],
+   "why": "not applicable: Euro-only censorship undone; vsavj already plays the Japan animation (user ruling). Porting would ADD a 50% chance of the Euro version, built from Euro sprite pointers (0x15E49E/0x15E4DC) that are not those addresses in vsavj."
+  },
+  {
+   "id": "bi-slapchop-uncensor",
+   "segments": [
+    "0x06D674-0x06D679",
+    "0x0BF75E-0x0BF87F"
+   ],
+   "why": "not applicable, as above: vsavj's loader already points at its JP animation (0x06D680 -> 0x1C6578); AE's rebuilt animation uses Euro sprite pointers 0x1D2D68..0x1D2DDA."
+  },
+  {
+   "id": "euro-palette-restores",
+   "why": "no-op: AE's bytes are byte-identical to vsavj's at +0xF4 (82 ranges in vm3.10b) -- the Euro palettes put back to the Japan ones vsavj already has."
+  },
+  {
+   "id": "euro-palette-near-restores",
+   "segments": [
+    "0x3CE95C-0x3CE979",
+    "0x3E23C4-0x3E2513"
+   ],
+   "why": "AE's restoration is approximate (4 bytes differ from vsavj's originals); keep vsavj's."
+  },
+  {
+   "id": "crash-dumps-enabled",
+   "segments": [
+    "0x000164-0x000167"
+   ],
+   "why": "superseded: gouki re-enables the same screen in vsavj by 0x166 := 0x0002 (wiki 'VSAV Crash-Dump Screen Re-enabled'); AE does it with two nops at 0x164. One of the two, not both."
+  },
+  {
+   "id": "version-screen-text",
+   "segments": [
+    "0x01C93E-0x01C98F"
+   ],
+   "why": "no clean rebase: region-indexed (vsavj shows the JAPAN entry), the text says EURO 970519, and AE's 4-line text is 28 bytes longer than any entry -- it cannot replace the JAPAN entry without overrunning USA. Option A (repoint 0x01C72A 00E0->0210, then the bytes apply same-address) is mechanical; the text is a decision."
+  },
+  {
+   "id": "title-text-colour",
+   "segments": [
+    "0x004F26-0x004F29"
+   ],
+   "why": "rebases only by retarget (Japan entry 0x004F12); whether to recolour JAPAN orange is a decision"
+  },
+  {
+   "id": "special-colours-relocated",
+   "segments": [
+    "0x020B38-0x020C55"
+   ],
+   "why": "rebases at the same address, but cannot be applied on top of vsavjx as is: AE's `jsr 0x0110A4 ; rts` + rts filler overwrites Huitzil's CSS hook `jsr 0xA200E4` at 0x020B9C. The hook must be re-spliced into AE's copy at 0x011108 (= 0x0110A4 + 0x64, where the copy holds the same `cmpi.b #2,(0x382,a6)`)."
+  }
+ ]
+}

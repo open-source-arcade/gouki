@@ -1,0 +1,156 @@
+title: Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment
+tags: VSAV CPS2 spec open OPEN char-id roster debug-menu
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20261002120000000
+
+''The question.'' morphus56k's blog ports fighters between CPS2 games
+([[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]]).
+Could the same be done to Vampire Savior — Anita, whose palettes are 23/30
+authored and whom PalMod lists as a character unit? This tiddler is the
+answer's first half: ''what the engine reads, per character, and where phobos
+has already decoded it'' — so the port is a list of tables rather than a
+mystery — and the measurement that turns the list into a census:
+''clone an existing character into a spare slot and watch which reads go
+wrong''. Nothing here has run. Every address is phobos's, cited into the
+pinned `reference/phobos` (0c0dc86); every claim about MvC is the blog's.
+
+!! 1. The ROM's own precedent: Oboro is an added character
+
+`[ROM]` VSAV's per-character tables are 32 entries deep and the roster uses
+`0x00..0x0F` (`0x0B` = Random Select). `0x10..0x18` is the ''EX-alias space'':
+each alias shares its base character's graphics bank
+(`reference/phobos/scripts/state/gfx-banks.lua`, generated from the word
+table at `0x0282D4`), and in the three handler families
+(`Roll_Handlers` `0x0BD47A`, `Pursuit_Handlers` `0x0BD4FA`,
+`Special_Attempt_Handlers` `0x0BD57A`) entries 16..31 duplicate 0..15 —
+''except slot `0x18`, which is Oboro's own block''
+(`reference/phobos/docs/per-character-tables.md`, "Special_Attempt_Handlers").
+Dark Gallon is `0x12` = Gallon + `0x10` with Gallon's bank; Oboro is
+`0x18` = Bishamon + `0x10` with Bishamon's bank and its own handlers
+(`reference/phobos/docs/cut-content-index.md`, "She has no engine slot").
+
+So Capcom added a character to this engine by ''aliasing a slot and diverging
+one table''. That is the method below. `[OPEN]` whether Oboro also has his
+own animation entries in the five masters or reads Bishamon's — one lookup
+in `reference/phobos/scripts/state/anim-index.lua` (Dark Gallon and Oboro
+"are still missing" from the annotated index per
+`reference/phobos/docs/animation-pipeline-decoded.md`, "The animation index").
+
+!! 2. What a character IS, to this engine
+
+Every row is something the engine reads through `CHAR_ID` (`player+0x382`,
+found by the idiom `move.b (A6+$382),d0 / add.w d0,d0 / move.w (pc,d0.w)`
+at 30 sites — `reference/phobos/docs/per-character-tables.md`, "How these
+are found").
+
+|!need |!where VSAV keeps it |!index |!decoded |!for a clone of X into slot N |h
+|graphics bank → tile page |`SetPlayerGraphicsBank` `0x0282B8`, word table `0x0282D4` → `player+0x18`; page = `(bank & 0x6000) << 3` |id×2, 25 rows present (`0x00..0x18`) |`[MEASURED]` live both ends (`gfx-banks.lua`) |write X's word at `0x0282D4 + 2N` — ''the table ends at `0x18`; what sits at `+0x32..` is the next data, so N ≥ `0x19` overwrites something'' `[OPEN]` what |
+|animation tables, five |masters `0xBCE7A` (movement, index-stable across the roster), `0xBCEFA` Attacks, `0xBCF7A` Hurt, `0xBCFFA` Throw, `0xBD07A` Projectile; each 32 longwords, second sixteen repeat the first |id×4 |`[ROM]`/`[MEASURED]` `anim-index.lua`, `anim-attacks.lua`, `anim-throw.lua`, `anim-projectile.lua` |copy X's longword into row N of each master — five writes, no new data |
+|frame records, boxes, sprites |24-byte records off `player+0x1C`; box ids in the record; sprite-list `0x0002` blocks → arrangement tables → tiles in the bank's page |via the anim tables |`[MEASURED]` `reference/phobos/docs/animation-pipeline-decoded.md` |nothing — the clone points at X's records |
+|move records |`player+0x8C` → numbered 32-byte slots (damage, boxes, properties); 1,315 across the roster |set at round start from a per-id pointer `[OPEN]` which site |`[ROM]` `reference/phobos/docs/character-move-data.md`, `tools/box_tables_from_rom.py --inventory` |find the writer of `player+0x8C` (a read watch on it during round start) and clone its source row |
+|input recognisers / specials |`Special_Attempt_Handlers` `0x0BD57A` (+ Roll, Pursuit) — per-id pointer to a handler block; recognisers are global stubs, pattern tables decoded |id×4 |`[ROM]` per-character-tables.md §Special_Attempt_Handlers |row N already aliases row N−16; for `0x19` that is Aulbath, so ''write X's pointer explicitly'' |
+|per-id parameters |prejump ticks (`prejump.lua`, committed not ROM-derived); `+0x44` word from `0x03D664`; `0x0BE1FA` (hypothesis); walk/jump speed tables "sized for 32" (wiki RE page) |id×2 |partly |each is a word-table row to copy; the ones not yet found are what the census finds |
+|palettes |PalMod's 10-slot layout per character; palette RAM `0x90C000` |select-screen costume → row |`[ROM]` `vsav_palettes.json`; Anita 23/30 |the one table Anita already has — the first thing to diverge after the clone fights |
+|character select |cursor grid `0x0211E4` (16 slots, `css-grid-map.lua`); confirm at `0x020B38`, any attack button, button = costume; Shadow-at-random `0x020C98` |slot, not id |`[ROM]` grid; driver `char-select.lua` |''not needed for the experiment'': poke `player+0x382 = N` at confirm instead. A 17th slot is a later, separate change |
+|the CSS → `CHAR_ID` write and round-start init |`[OPEN]` — not traced in phobos |— |— |the second measurement (§3) |
+|throws as a pair |Throw table `0xBCFFA` (thrower) and Hurt `0xBCF7A` (victim); which Hurt entry is the held pose for which throw is `[OPEN]` |— |partial |a clone inherits X's; a real port needs a HOLD on all fifteen opponents |
+|projectiles / children |Projectile table `0xBD07A`; the allocator and dispatch `[OPEN]` (the blog's hardest blocker on MvC: "the parent special-state handoff") |— |— |inherits X's; port-time work |
+|AI, voice, intro / win / ending text |not decoded here; MESSAGE TEST's player table `0x0111F8` is 32 entries with the second 16 aliasing the first |id |partial |inherits / absent; permit lanes |
+|room |4 MB program full-ish; GFX 32 MB |— |`[OPEN]` free space unmeasured |a clone needs zero bytes of new data |
+
+!! 2b. What the shipped `vsavjx` port added to this list `[MEASURED 2026-10-01]`
+
+''The clone-a-slot census below has since been run for real'' — Donovan/Pyron/Huitzil ship as playable
+`vsavjx` characters built by `hacks/vsavjx/tools/build-port.py`, using vs2 as the data oracle and the EX-alias "echo"
+scheme `slot = base + 0x10` (Victor `0x03`→Donovan `0x13`, Morrigan `0x05`→Pyron `0x15`, Bishamon `0x08`→Huitzil
+`0x18`). Three items the per-table list above did not yet have, all found the way §3 predicted (a ported slot
+reading its base char's data at a known address):
+
+* ''The gfx-bank page selector `owner+0x18` bit 12 must be CLEARED on every load, not just set.'' Beyond the
+  `0x0282D4` bank word (§2), each object's live bank word `owner+0x18` carries a ''bit 12'' (= high-byte bit 4)
+  that the draw-dispatcher trampoline tests (`btst #4,(0x18,a1)`) to route the object through the
+  page-`0x3000` (vs2 gfx, via the mirror) handler instead of the vanilla page-`0x2000` one. The port's
+  bank-bit-12 loaders were SET-ONLY, so the bit leaked: hover a ported char (bit set) → return to a stock char
+  (bit untouched) → the stock char drew from vs2 gfx = garbage. Fix: prepend `andi.w #0xEFFF,(0x18,a6)` so a
+  stock block leaves bit 12 `0`. See [[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]] §5.
+* ''The in-match per-char positional table `0xBE27A` (POINTER).'' A DATA-view pointer table, loader vsavj
+  `0x06E78E` / vsav2 `0x07B0F0`, `base + 4·CHAR_ID` → a per-char block indexed by opponent id (×2) + sub-pose
+  (×8) → facing-flipped x/y word-pairs (`fp+16`/`fp+20`) fed to the positioner `0x15546`/`0x15030` (throw/grab
+  attach coordinates). Echo slots aliased the base char exactly (`0x13`→Victor `0x98C28`, `0x15`→Morrigan
+  `0xA0010`, `0x18`→Bishamon `0xA74AA`), so a ported char used the base char's attach positions. Fixed as a
+  `char_tables` entry (vsavj `0xBE27A` / vsav2 `0xD8418`). Its donor pointers are LOW (`0x0Cxxxx`), below the
+  `0x100000` floor the repoint guard used for CSS blocks but still inside the whole-vs2-program mirror — so
+  `char_tables` gained a per-table ''`donor_min`'' override (`0x1000` here), the sentinel reject
+  (`FF400000` = "no entry") preserved.
+* ''The PC-relative ADVISORY class (`id_table_audit.py --pcrel`).'' The data-table audit (POINTER/FLAT,
+  addr-register) is now a hard build gate (`build-port.py` runs it at build-end). PC-relative (opcode-view)
+  tables are ''classified, not gated'': a real per-char table is one where a ported slot PHOTOCOPIES its base
+  char in a table that otherwise varies across chars. 13 candidates — flat per-char params/coords, e.g.
+  `0x055344` (site `0x055300`), a facing-flipped X/Y offset into `fp+16`/`fp+20`, the PC-relative twin of
+  `0xBE27A`. ''Advisory, not a gate'' (the port runs without fixing them; some inherited params are harmless);
+  the fix path per table is to write the donor char's entry into the echo slot (opcode-image patch + mbdcps2
+  re-encrypt, the same path as the PC-relative bank word `0x0282D4`).
+
+''Note the slot-`0x18` collision.'' `0x18` is also vanilla vsavj's own Oboro ([[Oboro Bishamon]]) slot, and
+vsavj's engine hardcodes CHAR_ID==`0x18` comparisons (the `0018 0382` = `cmpi.b #0x18,(0x382,aN)` byte pattern
+appears ~4× in the opcode view) that now fire for the ported Huitzil in that slot — a separate cross-reference
+still in progress, noted here only so a port into `0x18` expects it.
+
+!! 3. The clone-a-slot experiment `[OPEN — not run]`
+
+''Why a clone before a port.'' The blog's ports failed for months on tables
+nobody knew were indexed by character. A clone touches ''every'' table at
+once and needs no new data: every row you forgot shows up as a wrong read at
+a known address, not as a crash to reverse. It is the census.
+
+''Set-up.'' A disposable `vsavj` set built with `~/dev/anita/mbdcps2` (`-d`
+decrypt, patch the data view, `-e` re-encrypt; the tool synthesizes the key —
+the blog's "disposable, attributable build"). Pick N = `0x19`: past the
+aliases, inside the 32-row tables, and a row the handler family already fills
+(as Aulbath). X = Demitri, the best-annotated character. Patches, all data
+view: `0x0282D4 + 0x32` ← Demitri's bank word `0x6000` (and record what was
+there); rows `0x19` of the five anim masters ← Demitri's longwords;
+`Special_Attempt_Handlers`/`Roll`/`Pursuit` row `0x19` ← Demitri's pointers;
+the `+0x44` and prejump rows. The move-record pointer's source is unknown —
+run the first pass without it and let the census say where it is read.
+
+''Run, in nbneo'' (`--set` the patched set; headless): load a CSS fixture,
+`nb.dbg.bp_add(0x020B38)` for the confirm, and at that break write
+`player+0x382 = 0x19` for P1 through `nb.mem.set_u8` on the work view; step
+into the match.
+
+''Judge by reads, never pixels'' (the rule from
+`reference/phobos/docs/secret-test-menu-decoded.md` §10):
+# in-match reached: `0xFF8004/8` read 4/4 (the mode words, gouki's
+  [[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]]);
+# `player+0x18` reads `0x6000` — the bank row was consumed;
+# `player+0x1C` walks into Demitri's main table (`anim-index.lua`
+  `BY_CHAR[1]`), and after a 5LP into his Attacks table;
+# `player+0x8C` — whatever it reads is the move-record pointer's source
+  exposed: compare against Demitri's value from a control run with
+  `CHAR_ID` = 1;
+# a read watch on `0x0282D4..0x0282D4+0x40` and on each master's row `0x19`
+  (`nb.dbg.on_watch(lo, hi, 'read')`, `wp_last().pc`) lists every consumer
+  PC — the census proper;
+# control: the same script with `CHAR_ID` = 1 must behave identically
+  (nbneo-rr's lua/lib/branch.lua counterfactual diff between the two runs: the work
+  RAM that differs must be `+0x382` and what derives from it, nothing else).
+
+''Sabotage'' (each seen red before the result is believed): `no-bank-row`
+(skip the `0x0282D4` patch — `player+0x18` must read garbage and the census
+must name `0x0282B8`); `wrong-id` (poke `0x18`, Oboro — must be
+distinguishable from the clone at the handler read).
+
+''Then the port.'' With "Demitri as `0x19`" fighting, diverge one table at a
+time — palette first (Anita's exists), then a palette-only Anita ''is''
+visibly a new selectable character, which is the smallest true result — and
+each divergence is a branch diff against the clone.
+
+!! 4. What this does not claim
+
+No byte has moved; the addresses are phobos's and are cited so they can be
+re-read. The row-`0x19` overwrite at `0x0282D4+0x32` is the one patch that
+may clobber neighbouring data and must be inspected first. The blog's account
+of ''why'' ports fail is theirs; the claim here is only that VSAV's per-
+character surface is enumerated well enough to run the census.

@@ -1,0 +1,23 @@
+title: Gouki Tooling — Game Packs and Absent-Not-Zero
+tags: CPS2 reference method MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §5.1 (original).
+
+The load-bearing rule across every tool in this repo: ''an unmeasured field is ABSENT, not zero — and a tool that needs an absent field refuses instead of defaulting.'' `pack.get()` raises rather than returning a default. A zero default would silently reproduce `phobos`'s own recorded failure mode for every future game — a scanner handed the wrong shift convention returning 0 entries with no error is the concrete precedent.
+
+Every game-pack field divides into four concerns: ROM layout, address spaces, sources/annotations, and game semantics. The first three are flat config; the fourth (roster, record sizes, table bases) is a per-game module, because it carries meaning, not just numbers. `games/sfa3/game.toml` has ''no'' `[ghidra]` section and ''no'' `[multiplexed]` section — not because those are empty, but because no Ghidra image and no known phase-multiplexed address exist for SFA3 yet, stated in a comment rather than defaulted to blank.
+
+Three interleaving issues recur across every CPS2 game, each the same shape — one number, several meanings, no error on the wrong choice:
+
+! ''Two images interleaved over one address range.'' Below the encryption bound the code view and data view are different bytes entirely (VSAV: 1,044,428/1,048,576 differ; SFA3: ''1,044,473/1,048,576'' `[MEASURED]`, independently re-run). Above it they are near-identical (SFA3: exactly 2 differing bytes, both at the boundary). ''The addressing mode picks the stream, not the address'' — a PC-relative read sees the decrypted image even below the bound. Every read API takes an explicit `view=`.
+```docs-check
+cps2.claims.view_diff_below(game="sfa3") == 1044473
+cps2.claims.view_diff_above(game="sfa3") == 2
+cps2.claims.view_diff_below(game="vsav") == 1044428
+cps2.claims.view_diff_above(game="vsav") == 2
+```
+! ''Ghidra's image shifted against hardware.'' VSAV: `+0x00` below `0x15C000`, `+0x1C` to `0x1CBE00`, `+0xF4` beyond — measured once by `phobos` at 0x200 resolution (a 16KB scan previously put the boundary wrong and decoded a character's animation table to zero entries). ''Absent for SFA3'' — no Ghidra project exists.
+! ''Phase-multiplexed addresses'' — one address, several claimants (VSAV's `+0x26` is both `CHARSELECT_TIMER` and `DOWN_TIMER`; VSAV's `char_id 0x0B` is Zabel mid-match and Random Select on the select screen). The game-pack field lists every claimant, never picks one.

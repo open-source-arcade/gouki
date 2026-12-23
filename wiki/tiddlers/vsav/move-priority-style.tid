@@ -1,0 +1,27 @@
+title: $:/gouki/move-priority/style
+tags: $:/tags/Stylesheet
+gouki-game: VSAV
+type: text/css
+created: 20261004000000000
+modified: 20261004000000000
+
+/* The move-priority viewer ($:/gouki/move-priority/viewer). Colours are translucent
+   so they read on any $:/palette, light or dark. */
+.gk-mp { margin: 0.5em 0 1.2em; }
+.gk-mp-controls { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; align-items: center; margin-bottom: 0.6em; }
+.gk-mp-label { display: inline-flex; gap: 0.4em; align-items: center; font-weight: 600; }
+.gk-mp-input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05em; width: 11em; padding: 2px 6px; }
+.gk-mp-select { max-width: 16em; }
+.gk-mp-verdict { border: 1px solid rgba(128,128,128,0.35); border-radius: 6px; padding: 0.5em 0.8em; margin-bottom: 0.6em; }
+.gk-mp-verdict ul { margin: 0.3em 0 0; }
+.gk-mp-win-line { font-size: 1.1em; margin-bottom: 0.3em; }
+.gk-mp-badge { display: inline-block; font-size: 0.75em; font-weight: 700; letter-spacing: 0.04em; padding: 1px 6px;
+  border-radius: 4px; background: #2e8b46; color: #fff; vertical-align: middle; }
+.gk-mp-badge-hit { background: #b7791f; }
+.gk-mp-table { width: 100%; }
+.gk-mp-table tr.gk-mp-win td { background: rgba(46,160,67,0.22); }
+.gk-mp-table tr.gk-mp-win td:first-child { box-shadow: inset 4px 0 0 #2e8b46; }
+.gk-mp-table tr.gk-mp-hit td { background: rgba(214,158,46,0.20); }
+.gk-mp-table tr.gk-mp-hit td:first-child { box-shadow: inset 4px 0 0 #b7791f; }
+.gk-mp-n { white-space: nowrap; }
+.gk-mp-foot { font-size: 0.85em; opacity: 0.8; margin-top: 0.4em; }

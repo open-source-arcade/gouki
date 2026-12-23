@@ -1,0 +1,245 @@
+title: phobos: Bugs and suggested improvements
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808094957000
+modified: 20260808094957000
+
+> ''Copied 2026-09-18 from phobos docs/bug-list.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+A snapshot taken 2026-08-08, from the night's audits and from defects found
+while building. ''fbneo-rr/TODO.md remains the living record'' — this is a
+list you can work down, not a second authority. Where a thread already exists it
+is named.
+
+Each entry says what is wrong, what it costs, and how it was established. ''A
+`[MEASURED]` entry was observed; a `[ROM/source]` entry was read; an `[OPEN]`
+entry is a strong argument nobody has confirmed.'' Several of the worst below
+are `[OPEN]` precisely because live runs were scarce tonight.
+
+Sources: `reference/phobos/docs/the-machines.md` §3 and §5,
+`reference/phobos/docs/settings-inventory.md`, fbneo-rr/RETIRE_FBNEO_TODOS.md,
+`reference/phobos/docs/panel-cannibalisation.md`, and the working notes of fifteen agents.
+
+---
+
+!! A. User-visible, and someone will hit these
+
+''A1 — Every checkbox in the training menu resets to ON.'' `[MEASURED]`
+26 of 47 checkbox rows. The widget's `default_value` is independent of
+`config.lua`, 14 rows pass `0` meaning "off", and ''`0` is truthy in Lua''.
+Reset saves immediately, so it is destructive rather than cosmetic.
+→ `reference/phobos/docs/settings-inventory.md` §3.1.
+
+''A2 — The trainer no longer runs on the emulator its README names.'' `[OPEN]`
+`README.md` tells players to use Fightcade's stock `fcadefbneo.exe`. The stack
+calls `vsav.*`, `margin.*` and `rewind.*` — globals only this fork registers —
+at ''22 call sites across 8 files, with no namespace guard''. Member-level
+guards (`rewind.count and rewind.count()`) do not help: indexing a nil global
+raises first. Strong from source; ''nobody has watched it fail'', which is the
+one thing that would settle it.
+→ `reference/phobos/docs/the-machines.md` §3.1.
+
+''A3 — The picture is the wrong shape.'' `[MEASURED]`
+`bVidCorrectAspect` (default 1) and `BurnDrvGetAspect` are honoured by every
+video path ''except the ImGui shell'', which fits on pixel aspect. 384x224 is
+12:7 against a declared 4:3, so the shell draws ''28.6% wider'' than intended.
+Note this is the opposite direction from what I first told the user.
+→ `fbneo-rr` `806812029`'s `[OPEN]`.
+
+''A4 — Nine `Video > Fightcade` toggles do nothing.'' `[ROM/source]`
+`dx9DrawOSD`/`dx9AltDrawOSD` are both inside `if (!bShellWindow)`, so the classic
+OSD never draws in shell mode and `VidSNewShortMsg` is invisible — which also
+means five "NEED TO PORT" menu rows are really //"this action gives feedback
+nobody can see"//.
+→ fbneo-rr/RETIRE_FBNEO_TODOS.md.
+
+''A5 — Three settings cannot survive a launch.'' `[ROM/source]`
+`AppInit` stomps them after `ConfigAppLoad` (`main.cpp:731,738,739`).
+→ fbneo-rr/RETIRE_FBNEO_TODOS.md.
+
+''A6 — The Input Viewer's six controls do not persist.'' `[MEASURED]`
+All six absent from `ConfigAppSave`, verified `grep -c` → 0. Set them, restart,
+gone. This is a large part of //"I don't see settings"//.
+→ `reference/phobos/docs/settings-inventory.md` §8.1.
+
+---
+
+!! B. Correctness traps that will produce a confident wrong answer
+
+''B1 — One VSAV allowlist, four byte-identical copies, and a fifth that
+disagrees.'' `[MEASURED]`
+`vsav_timeline_record.cpp:103`, `guard_stun_detector.cpp:37`,
+`margin_publish.cpp:49`, `vsav_wakeup_panel.cpp:58` — plus `vsav_clock.cpp:99`,
+which also admits `vhunt2` and `vsav2`. ''Nothing checks they agree.''
+`tile_gfx_source.cpp` is the one that got it right: it gates on
+`HARDWARE_CAPCOM_CPS2`, a //capability// rather than a name.
+→ `reference/phobos/docs/the-machines.md` §3.2.
+
+''B2 — `emu.framecount()` does not go backwards on a rewind seek.'' `[OPEN]`
+`nSpecConfirmedFrame` is a bare int. Anything deriving position from it is wrong
+after a scrub. One of two candidates for the user's //"replays inputs
+incorrectly"//.
+
+''B3 — MacroLua cannot be told the machine jumped.'' `[ROM/source]`
+`stop_macro_playback` is reachable only through the table `registerBefore()`
+returns, so the machine-jump policy cannot reach it. The other candidate for B2's
+symptom.
+
+''B4 — Two cross-repo resolvers disagree on their own env var names.''
+`[MEASURED]` `FBNEO_REPO` versus `FBNEO_RR_REPO`. And lemalta/CLAUDE.md's claim
+that siblings read its manifest is ''false'' — zero hits.
+→ `reference/phobos/docs/the-machines.md` §3.3.
+
+''B5 — The row/ring join has a wrong form that tests clean.'' `[MEASURED]`
+`row r = ring index base + r` was true until `fbneo-rr 5b72e0994` and is false
+above `game_speed` 0 — and ''every harness pins speed 0'', the one setting where
+the two agree. Corrected in `reference/phobos/docs/panel-cannibalisation.md` §4.2 and
+implemented in `reference/phobos/scripts/state/macro-take.lua`, but any new code can
+repeat it.
+
+''B6 — `vsav.recordsave()` returns `false` for two different reasons.''
+`[ROM/source]` A missing `logs/` directory and an empty ring are indistinguishable
+from the bool. `LastRunPath()` is relative and resolves against the //calling
+script's// directory.
+
+---
+
+!! C. Checks that cannot fail, or that check the wrong thing
+
+These are the ones worth caring about most: each read as evidence while
+asserting nothing.
+
+''C1 — `A.same` is sequence equality.'' `[MEASURED, FIXED 2026-08-08]`
+On a string-keyed table both lengths are 0, so it passed for ''any'' two tables.
+268 calls in the suite, ''50 inert''. `A.deep` added; `A.same` now refuses the
+vacuous pair loudly. ''Assume the same shape exists elsewhere.''
+
+''C2 — Two spec files restored tripwire stubs with `pairs()`.''
+`[MEASURED, FIXED 2026-08-08]` `pairs()` never visits a `nil` value, and offline
+those globals start nil — so they restored ''nothing'' and left five stubs in
+`_G` answering any key with a function, for every spec registered afterwards.
+Fixed in `timeline_spec.lua` and `tape_spec.lua`; ''more copies are likely.''
+
+''C3 — A probe pinned a sentence instead of a promise.''
+`[MEASURED, FIXED 2026-08-08]` `verify_transport_deck.lua` asserted a literal
+notice string that another agent had legitimately reworded. Now asserts the
+claim — says "live", never promises a replay.
+
+''C4 — The naming convention `CLAUDE.md` mandates was the one nothing checked.''
+`[MEASURED, FIXED 2026-08-08]` `doc_links.py` skipped repo-qualified paths
+including `phobos/`, so ''61 references were unwatched''. 697 → 758 checked.
+
+''C5 — Nothing exercises the live classify path.'' `[MEASURED]`
+`ScrubLive.classify` referenced a bare global and raised on ''every drawn frame''
+while the suite was green at 1558, because no spec calls it the way
+`PhaseStrip.draw` does. ''This is the one on this list I would fix first'' — it is
+the class of defect that blanked the tape twice tonight.
+
+---
+
+!! D. The record disagreeing with the tree
+
+All `[MEASURED 2026-08-08]`. Each is a stale pointer read as fact.
+
+|claim |where |actual |h
+|`tools/` is 25 files |`reference/phobos/CLAUDE.md` |''35'' |
+|suite is 1249 |`reference/phobos/CLAUDE.md` |''1656'' |
+|138 harnesses |`reference/phobos/CLAUDE.md` |''149+'' |
+|lemalta has 27 subcommands |`reference/phobos/CLAUDE.md` |''26'' |
+|92 probes audited |`reference/phobos/docs/probe-inventory.md` |''155'' exist |
+|"29 threads is too many" |fbneo-rr/TODO.md index |''48'' |
+|`nWindowSize` "is NOT read in shell mode" |`cona.cpp:476`, written into every ini |false since `806812029` |
+|`AppMessage()` calls `IsDialogMessage(LuaConsoleHWnd,…)` |`run.cpp:815-825` |it does not; `LuaConsoleHWnd` exists nowhere in `src/` |
+
+---
+
+!! E. Built and never wired
+
+''E1 — 52 exported functions with no caller; 171 more only specs call.''
+`[MEASURED]` Of 778 exported. ''Neither number is a deletion list'' — the method
+is a name match, so a dispatch-table call looks dead and the 5 in
+`scripts/examples/` are certainly false positives. Read it as //"52 candidates"//.
+The 171 is a different problem with a different fix: ''test-first modules that
+were never wired'', 22% of the exported surface.
+
+''E2 — `reference/phobos/scripts/archive/MemoryReferenceInfo.lua`'', 1072 lines, named by
+no other file in `scripts/` or `docs/`. `[MEASURED]` The clearest single
+deletion candidate on this list.
+
+''E3 — The `airborne` legend key is an orphan.'' `[MEASURED]` It has a key and a
+`LABEL_COL` prefix row, and ''nothing anywhere emits an airborne label''. A key
+describing a lane that never draws is the "looks like data, says nothing"
+failure.
+
+''E4 — 34 dead settings keys'', plus a dead Lua Hotkey 5 that prints a string.
+→ `reference/phobos/docs/settings-inventory.md` §4.
+
+---
+
+!! F. Missing, and blocking more than one thing
+
+''F1 — Three ImGui bindings would unblock three features.''
+`SetTooltip`/`BeginTooltip`, window flags on `Begin`, and `PushStyleColor`. Today
+the hover readout cannot follow the pointer, the scrub notice cannot be
+borderless, and the deck cannot be drawn as chrome. `lua_imgui.cpp` registers 22
+functions and ''not one is an `ImDrawList` primitive''.
+
+''F2 — Throws are entirely absent from the tape.'' `[MEASURED]` No legend key, no
+label, no lane — while `THROW_STATE` (+0x009) is already mapped (`0x4` is throw,
+`0x6` is get-throw). Being thrown is a committed state you cannot act out of,
+which is exactly what the tape is for. The button oracle was confounded //because//
+`6MP`/`6HP` become throws.
+
+''F3 — The observed-state recorder cannot serve a second game.'' `[MEASURED]`
+Gated on a hardcoded seven-romset allowlist with a 25-byte VSAV-shaped sample.
+This is why Puppet is not yet the general utility it is meant to be; the
+extraction order is in fbneo-rr/TODO.md.
+
+''F4 — Tonight's decodes have not been published.'' `[MEASURED]` Crouch, guard,
+airborne and the HUD are all decoded and three are confirmed live, and none has
+reached `vsav-knowledge`. `reference/phobos/docs/publishing.md` says game facts go there in
+the same change.
+
+---
+
+!! G. Suggested improvements
+
+''G1 — A spec that drives the live path.'' C5 is the recurring shape: green suite,
+broken draw. One spec that calls `PhaseStrip.draw`'s dependencies the way the
+draw does would have caught the blanked tape //and// the vacuous checks.
+
+''G2 — A spec asserting every model label resolves to a non-fallback key.'' The
+grey-wash class of defect. One such sweep already exists — it reads the `lane(…)`
+literals out of the model sources rather than a list typed into the spec, so a
+new unnamed state fails a test instead of painting a lane grey. ''Copy that
+pattern wherever a vocabulary is mapped.''
+
+''G3 — More in-process self-tests.'' `[MarginFit]` and `[GameScale]` proved the
+pattern: a C++ mirror checkable only by a probe needing a cleared rig has, on the
+one machine that matters, no witness. `selftest_check.py` fails on a bad score, a
+stale log, a zero-assertion run ''or a missing log''.
+
+''G4 — Assert the capability, not the romset.'' B1's fix, and
+`tile_gfx_source.cpp` already shows it.
+
+''G5 — Compose the commit message before staging.'' `git add` is a ''shared
+mutable global'' — the index is per-repository, not per-session. An agent staged
+five files, spent ninety seconds writing a message, and another session's commit
+took 1090 lines with the wrong description. Stage and commit in one command.
+
+''G6 — Refresh `reference/phobos/docs/probe-inventory.md`.'' Its //method// is right ("a probe
+is worth keeping if re-running it can fail"); its counts are 63 probes behind.
+
+''G7 — Make a thickness below the content's need impossible, or say so.'' The
+band silently could not hold the tape at 120px when it needed 129. The drop
+notice now exists; this is the same lesson one level up.
+
+---
+
+!! Where I would start
+
+# ''C5'' — a spec that drives the live draw path. It is the defect class that cost the most tonight and the cheapest to prevent.
+# ''A1'' — checkboxes resetting to ON is user-visible, destructive, and a one-line class of fix.
+# ''A2'' — confirm or refute it with one launch under stock Fightcade. If true, the README is wrong for every player who follows it.
+# ''F4'' — publish the decodes while the measurements are fresh.
+# ''B1'' — one allowlist, asserted, before a sixth copy appears.

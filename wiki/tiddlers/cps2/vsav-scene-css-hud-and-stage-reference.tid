@@ -1,0 +1,1024 @@
+title: VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference
+tags: VSAV CPS2 reference method ROM OPEN attribution-external
+type: text/vnd.tiddlywiki
+created: 20260808000000000
+modified: 20260808000000000
+
+Everything the reference corpus knows about VSAV ''outside a live match'':
+how the game knows which screen it is on, the character-select screen (CSS),
+the HUD, and stages. Compiled from `reference/phobos`,
+`reference/vsav-knowledge` and `reference/fbneo-rr` — all three are
+read-only submodules, so nothing here is a gouki ROM finding. Every claim
+carries its file and, where the source is a text file, its line.
+
+''This tiddler is the VSAV side only.'' Where a mechanism looks like it
+should carry to SFA3 it is labelled ''structural prior, untested on SFA3''
+and tagged `[OPEN]`. Nothing here asserts anything about SFA3.
+
+!! 0. Headline — the scene mechanism, and what is still missing
+
+!!! 0.1 The answer: `0xFF8004` / `0xFF8008` ARE the screen selector, and the front-end lives in the OTHER top-level loop
+
+''This is a cross-source synthesis. No single submodule states it; all three
+halves are quoted below.'' `[ROM]` + `[ANNOTATION]`
+
+# phobos decoded the ''shape'': four nested PC-relative word switches on
+  `0xFF8000` / `0xFF8004` / `0xFF8008` / `0xFF800C`, and followed exactly one
+  path — states `2 → 4 → 4` — into the in-match tick
+  (`reference/phobos/docs/game-loop.md:314-336`). It also recorded that
+  ''more than one top-level loop dispatches on the same words'':
+  //"There is more than one top-level loop of the same shape (`0x004E82`,
+  `0x005050`, `0x008E0C`), each dispatching on `0xFF8000` and ending in a
+  TRAP #3 yield. `MainGameLoop` at `0x008E0C` is the gameplay one"//
+  (`:97-101`), and left //"which of the two is live during which phase"// as
+  its own open question #1 (`:1046-1056`).
+# The Ghidra annotation set names those same two words, and it does not call
+  them mode state — it calls them ''menu''. From
+  `reference/fbneo-rr/dev-env/annotations_local.json`, verbatim:
+
+```
+"005A46": {"label": "TestMenu_DepthDispatch",
+           "comment": "Test Menu Depth -- PC-relative jump table on test-menu depth (0xFF8008)"}
+"005EA6": {"label": "TestMenu_CursorDispatch",
+           "comment": "Test Menu Cursor Location -- PC-relative call table on test-menu cursor (0xFF8004), then the frame tail"}
+```
+
+  `0x005A46` is the ''same dispatch'' phobos anchored at `0x005A4E`: phobos
+  writes //"`0x005B64` (`case_1` of the switch at `0x005A4E`, on
+  `0xFF8008`)"// (`reference/phobos/docs/game-loop.md:332-334`), and
+  `reference/fbneo-rr/dev-scripts/ghidra_annotations.json` carries
+  `"005A4E": {"label": "switch"}`, `"005A58": "case_0"`,
+  `"005B64": "case_1"`, `"005BB0": "case_2"`.
+# The ''cases of that switch are the non-gameplay screens.'' Annotation
+  labels and comments in the `0x005050` loop's body, all from
+  `reference/fbneo-rr/dev-scripts/ghidra_annotations.json`:
+
+```
+0x00500A  ""              "Intro transitions"
+0x005050  ""              "Frame counter, running number for Logic"
+0x005300  ""              "Stage Select"
+0x00588C  ""              "Stage Select"
+0x005A46  TestMenu_DepthDispatch   "Test Menu Depth"
+0x005B64  case_1          (phobos: round-timer countdown, then JMP $93DA -> the match)
+0x005BB0  case_2
+0x005BEA  Demo_Matches    ""
+0x005BF4  ""              "Character Select"
+0x005C00  ""              "Stage Select"
+0x005C08  Demo_Matchups   ""
+0x005C48  ""              "Title Screen Variant - Flag"
+0x005EA6  TestMenu_CursorDispatch  "Test Menu Cursor Location"
+```
+
+''So `0x008E0C` (`MainGameLoop`) is the gameplay loop and `0x005050` is the
+front-end loop — intro transitions, the title screen, demo/attract matchups,
+character select, stage select and the operator test menu are all cases of
+its dispatch on `0xFF8008` / `0xFF8004`.'' That is the screen-selection
+mechanism, and it answers phobos's open question #1 in outline.
+
+''What is still open, and it is the obvious next job:'' nobody has
+enumerated the jump table at `0x005A4E` — how many entries, which case index
+selects which screen, and what `0xFF8004`/`0xFF8008` read on each. phobos's
+own byte-offset warning applies (`docs/game-loop.md:316-318`: the state is
+used as a ''byte'' offset, so state value 4 is case index 2). `[OPEN]`
+
+!!! 0.2 The same two words have three published readings, and they reconcile
+
+This looked like a three-way conflict and is not one. `[ROM]` + `[MEASURED]`
+
+|!reading |!source |h
+|mode-dispatch state words; the in-match path is `0xFF8000`=2, `0xFF8004`=4, `0xFF8008`=4 |`reference/phobos/docs/game-loop.md:319-325` |
+|"Test Menu Cursor Location" (`0xFF8004`) / "Test Menu Depth" (`0xFF8008`) |`reference/fbneo-rr/dev-env/annotations_local.json`, entries `005EA6` / `005A46` |
+|"is a match active", read as longwords |`reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua:428-431` |
+
+The third one is the key. Its literal predicate is:
+
+```lua
+active = function() return any_true({
+    (rd(0xFF8004) == 0x40000 and rd(0xFF8008) == 0x40000),
+    (rw(0xFF8008) == 0x2 and rw(0xFF800A) > 0),
+}) end,
+```
+
+`rd` is a longword read, so `0x00040000` at `0xFF8004` means ''word
+`0xFF8004` == 4 and word `0xFF8006` == 0'', and likewise at `0xFF8008`.
+''Those are exactly phobos's decoded in-match state values.'' The hitbox
+script is reading the mode-dispatch state words and testing for the
+in-match case; the annotations are naming the same words by what they mean
+on the ''menu'' screens. One pair of words, phase-multiplexed. Nothing
+needs reconciling except the names.
+
+(The second disjunct, `0xFF8008 == 2`, is a ''different'' case of the same
+dispatch and is not decoded anywhere. `[OPEN]`)
+
+!!! 0.3 There is a SCENE_POINTER, and one jump table on it `[ANNOTATION]` `[OPEN]`
+
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Reverse_Engineering.md:404`,
+inside the per-player struct listing:
+
+```
+0x384 | Scene Pointer
+```
+
+and `reference/fbneo-rr/dev-env/annotations_local.json`, verbatim:
+
+```
+"008728": {"label": "Continue_PromptDispatch",
+           "comment": "Playing, No Continue Prompt Flag -- Jump table on SCENE_POINTER (+0x384); returns early when +0x380 is set"}
+```
+
+So the "Scene Pointer" is not a dead name: ''at least one routine
+(`0x008728`) is a jump table indexed by it''. `+0x380` is the wiki's
+//"Playing, No Continue-Prompt Flag"// (`…RE.md:402`), consistent with
+`Continue_PromptDispatch` being the continue-screen path.
+
+''Two things are unresolved and must not be guessed.'' (a) The base. The
+wiki lists `+0x380`/`+0x384` under the ''player'' struct (P1
+`0xFF8780`/`0xFF8784`); the annotation comment states neither base, and
+`A5 = 0xFF8000` would make them `0xFF8380`/`0xFF8384`. (b) The value legend
+— what any scene-pointer value ''means'' is documented nowhere. `[OPEN]`
+
+Note the strong smell: `Continue_PromptDispatch` sits at `0x008728`,
+inside the same `0x008xxx` neighbourhood as `MainGameLoop` (`0x008E0C`) and
+its mode dispatch (`0x008F3C`). Not established, flagged for whoever chases
+it. `[OPEN]`
+
+''Both (a) and (b) are now decoded by disassembly'' in
+[[VSAV Scene Pointer (+0x384) Decoded — a per-player round-lifecycle sequencer, not the mode selector]]:
+the base is the ''player'' struct (`0xFF8784`/`0xFF8B84`, not `0xFF8384`);
+`0x008728` is the ''only'' dispatch on `+0x384` and is called per-player;
+it is gated off during play; and it is a per-player round-lifecycle
+sequencer, not a broad scene selector. The value legend is partly resolved
+(`0x06` = "Player is Visible", `0x04` = tear-down) and otherwise still
+`[OPEN — needs live]`.
+
+!!! 0.4 phobos itself has no scene concept, and says only "phase" `[MEASURED]`
+
+''phobos documents no scene table and does not use the word "scene" as a
+term of art.'' A case-insensitive `grep -rniE '\bscene\b'` over
+`reference/phobos` (excluding `.git`) returns 21 hits and every one is
+incidental English about whether the picture was moving — "a moving scene",
+"the scene stays static", "a static scene scores 0" — in probe headers
+about measurement validity (e.g.
+`reference/phobos/scripts/dev/investigate.lua:10`,
+`reference/phobos/scripts/probes/hitbox/investigate_anim_hitbox.lua:48`,
+`reference/phobos/scripts/state/cps2-hitboxes.lua:519`). The only two that
+mean a screen are loose usage in
+`reference/phobos/scripts/probes/css/css_confirm_probe.lua:12` and `:76`.
+
+The word phobos uses is ''phase''. The owning module is
+`reference/phobos/scripts/state/game-phase.lua`, and phobos's own
+`CLAUDE.md:110` lists it as the authority:
+
+```
+| match/CSS phase | scripts/state/game-phase.lua | a byte you guessed |
+```
+
+Its three return values are `"match"`, `"css"` and `"other"` (`:101-105`),
+and only two are characterised. From its own header, `:29-34`:
+
+> KNOWN LIMIT: that A/B separates IN-MATCH from CSS. It does NOT establish
+> how these read on the title screen, in attract mode, or in menus, because
+> the probe never visited them. on_css() therefore leads with
+> CHARSELECT_TIMER -- a character-select countdown is the one signal
+> unlikely to be running anywhere else -- but treat "not in a match" as
+> genuinely unknown territory rather than assuming it means CSS.
+
+and `elsewhere()` is named for that ignorance (`:97-99`): //"Neither
+playing nor selecting: title, attract, menus, transitions. Named for what
+it is (unknown) rather than implying it has been characterised."//
+
+The wiki's word is ''FUNCTIONS'', and it is prose with no addresses —
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Hacks.md:433-438`:
+
+> Think of it as different game states, called FUNCTIONS. … we have these
+> discrete functions where R.A.M. could be unique:
+> Service Menu   Game Intro & Ending animations   Character Select   Battle
+> Story Mode   Transitions
+
+!!! 0.5 The system block is PHASE-MULTIPLEXED, and the wiki lists it three times `[ANNOTATION]`
+
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Reverse_Engineering.md`
+documents `0xFF8000` ''three separate times under three different screen
+contexts'' — `0xFF8000 - Test Menu` (`:126`), `0xFF8000 - Global Settings`
+(`:148`), and the match usage phobos captures in `MemoryMap.Match` /
+`MemoryMap.TestMenu`. The offsets collide:
+
+|!offset |!as "Test Menu" |!as "Global Settings" |!in a match |h
+|`+0x04`/`+0x08` |Test Menu Cursor / Depth (annotations, §0.1) |— |mode-dispatch state words (§0.2) |
+|`+0x05` |Test Menu Cursor Location (`:127`) |Fight Transition Sequences (`:149`) |`RETURN_TO_CSS_TRIGGER`, write `0x0C` (`reference/phobos/scripts/state/memory-map.lua:945`) |
+|`+0x09` |Config Menu Option Pointer (`:129`) |Arcade Mode Transition Sequences (`:150`) |— |
+|`+0x0D` |service-menu sub-menu selector (`Vampire_Savior_Hacks.md:615`) |HUD Transitions (`:152`) |HUD announcements READY/FIGHT/K.O./LOSE/PERFECT (`Vampire_Savior_Hacks.md:617`) |
+|`+0x35` |Background Color Pointer (`:130`) |Background Base Color (`:155`) |— |
+
+phobos states the same rule from the other end
+(`reference/phobos/CLAUDE.md:209-210`): //"Some addresses are
+phase-dependent. `char_id 0x0B` is Zabel mid-match and Random Select on the
+select screen. Qualify //when// a value is read."//
+
+!!! 0.6 One more candidate screen-id byte, untested `[OBSERVED]` `[OPEN]`
+
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Hacks.md:620`:
+
+> Notice how 0xFF8001 changes values every time the game transitions to a
+> new game state. This is the delineation of R.A.M. during the game state.
+
+A memory-window observation from a tutorial exercise. Never decoded, never
+given a value legend, and ''never carried into
+`reference/phobos/scripts/state/memory-map.lua` or any tool''. Given §0.1,
+`0xFF8000`'s own two-entry switch is the more likely primary selector and
+`0xFF8001` is probably its low byte — ''not established''. `[OPEN]`
+
+!!! 0.7 Named-but-undecoded front-end state
+
+|!address |!name |!source |h
+|`0xFF8089` |`title_screen_variant_flag`; wiki //"Title Screen Pointer"//; cheat form //"Select Title FF8089 param"// |`reference/fbneo-rr/dev-scripts/ghidra_annotations.json` entry `FF8089`; `…RE.md:132`; `Vampire_Savior_Hacks.md:304` |
+|`0xFF80AC` |`player_count`; ''`== 3` means VS mode''; wiki //"Game play Scenario - Single or versus"// |`ghidra_annotations.json` entry `FF80AC`; `annotations_local.json` entries `00AD06`, and `…RE.md:164` |
+|`0xFF80A8` |per-player scenario bit-dispatch, used when `0xFF80AC` is clear |`annotations_local.json` entry `00AD06` |
+|`0xFF8114` |`STORY_PROGRESS`, story-mode win counter; indexes a longword table |`annotations_local.json` entries `009946`, `00A760` |
+|`0xFF8145` |//"Not Story Mode Flag"// |`annotations_local.json` entry `05E1C6`; `…RE.md:188` |
+|`0xFF8090` |game region word; gates the coin-mode clamp |`annotations_local.json` entry `0049C4`; `reference/phobos/docs/test-menu-decoded.md:66-73` |
+|`0xFF80D8` |card-mode flag |`annotations_local.json` entry `0030DC` |
+|`+0x180`/`+0x181` |//"Curtain Flag transition"// ×2 |`…RE.md:190-191` |
+|`+0x124` |//"Background State Flag - credits?"// — the question mark is the author's |`…RE.md:182` |
+|`0x01C69C` |`?_GameOverContinue` (ROM) |`ghidra_annotations.json` |
+|`0x8A3A` / `0x12FCE` / `0x2182E` / `0x27A9E` |Game Over Clear-Flags / Credits / High Scores / Intro Animations (ROM) |`…RE.md:1052`, `:1062`, `:1070`, `:1082` |
+
+!! 1. The four-level dispatch, as decoded `[ROM]`
+
+```
+008F3C  switch on 0xFF8000   table 0x8F48, 2 entries
+          state 2  -> 0x0090BA
+0090BA  switch on 0xFF8004   table 0x90C6, 8 entries
+          state 4  -> 0x009156   (case 2)
+009156  switch on 0xFF8008   table 0x9162, 6 entries
+          state 4  -> 0x0093CE   (case 2)
+0093CE  MOVE.W $C(A5),D0 / JSR 0x93C0(PC,D1.W)   sub-state on 0xFF800C
+0093DA  ... falls through into the in-match tick body
+```
+
+|!level |!state word |!table |!entries |!decoded case |h
+|1 |`0xFF8000` |`0x008F48` |2 |state `2` → `0x0090BA` |
+|2 |`0xFF8004` |`0x0090C6` |8 |state `4` → `0x009156` |
+|3 |`0xFF8008` |`0x009162` |6 |state `4` → `0x0093CE` |
+|4 |`0xFF800C` |`0x0093C0` |`[OPEN]` |falls through to `0x0093DA`, the in-match tick |
+
+''2 × 8 × 6 = 96 reachable combinations through `MainGameLoop` alone, of
+which phobos decoded ONE'' — plus the parallel dispatch in the `0x005050`
+front-end loop (§0.1), whose table has not been enumerated at all.
+
+Live evidence that both loops run: hooking TRAP #3 during a real match
+showed ''two'' TCBs (index 3 at `0xFF02BC`, index 4 at `0xFF02DC`) each
+yielding once per tick (`reference/phobos/docs/game-loop.md:1046-1056`).
+`[MEASURED]`
+
+The nesting is already written up on the gouki side and compared against
+SFA3 in [[SFA3 Game Loop — Method and Kernel Spine]] §7 and
+[[SFA3 Game Loop — Mode Dispatch and Tick Body]]. ''Do not re-derive it.''
+What those tiddlers do not say, and this one does: the same words are the
+screen selector, and the non-match cases live in the other loop.
+
+!! 2. The runtime phase detector — empirical, not decoded `[MEASURED]`
+
+Because the dispatch cases were never enumerated, phobos detects the screen
+by ''sampling RAM''. The derivation is an A/B inside one run: sample during
+a live match, write the return-to-CSS trigger, settle, sample again.
+`reference/phobos/scripts/probes/css/css_probe.lua` is the probe; the
+recorded separation (`reference/phobos/scripts/state/game-phase.lua:22-27`):
+
+|!probe |!in match |!on CSS |h
+|`CHAR_ACTIVE` (P1/P2), `+0x001` |`0x01` |`0x00` |
+|`CHARSELECT_TIMER`, `+0x026` |`0x00` |`0x16..0x19`, counting down |
+|`ANIM_FRAME_PTR`, `+0x01C` |a ROM address |`0x00000000` |
+|`CURRENT_STAGE`, `0xFF8101` |`0x08` |`0x00` |
+|`ROUND_TIMER`, `0xFF8109` |`0x60..0x63` |`0x00` |
+
+Ten addresses separated in total; the probe header (`:31-33`) names all ten,
+adding both `CHAR_SEL_CURSOR`s and P1's `ACTION_STATE`.
+
+The predicates (`game-phase.lua:70-105`):
+
+* `match_begun()` — both `CHAR_ACTIVE == 1`. Says both sides are ''locked
+  in'', not that the match is running.
+* `in_match(p)` — `ANIM_FRAME_PTR` in `[0x100000, 0x400000)`. This is what
+  proves a match is ''running''; the pointer reads `0x00000000` the moment
+  the game leaves a match.
+* `on_css()` — leads with `CHARSELECT_TIMER != 0`, then requires neither
+  `CHAR_ACTIVE`, then `not in_match(1)`. It leads with the countdown
+  deliberately: //"CHAR_ACTIVE == 0, ANIM_FRAME_PTR == 0 and CURRENT_STAGE
+  == 0 would all also hold on a title screen"// (`:86-88`).
+* `elsewhere()` — the residue. Uncharacterised by construction.
+
+Verified against a driven transition rather than merely inferred:
+`reference/phobos/scripts/probes/css/css_verify.lua` runs seven checks,
+four of them ''during'' the match as the non-vacuity control. `[MEASURED]`
+
+''An independent, cheaper predicate exists and neither repo uses it.''
+`reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua:428-431`
+(§0.2) tests the dispatch state words directly. It is a one-line
+"is a match running" that needs no per-player struct read. `[OPEN]`
+whether it is more robust than `in_match()`; nothing has compared them.
+
+''Two candidate phase bytes remain unused by any detector.''
+
+* `0xFF812D` — the frameskip decision reads it as //"determine_if_frameskip:
+  in active battle?"// (`reference/phobos/docs/game-loop.md:189`); phobos
+  elsewhere calls it //"`0x12D` … the round-start freeze"//
+  (`reference/phobos/docs/measurement.md:36`); the wiki names it
+  //"In-Match, No Active Battle Indicator"// (`…RE.md:183`);
+  `reference/fbneo-rr/TODO.md:333` names it as the missing
+  character-select discriminator — //"It also ignores 'in active battle'
+  (`0xFF812D`), so it drops frames on the character-select screen"// — and
+  ''no code in fbneo-rr reads it''. Four namings, no decode. `[OPEN]`
+* `0xFF8001` — §0.6. `[OPEN]`
+
+!! 3. Character select screen (CSS)
+
+The ''best-documented'' non-gameplay area in the corpus by a wide margin,
+and the only one with a ROM table decoded end to end.
+
+!!! 3.1 The CSS block IS the player block `[ROM]` `[ANNOTATION]`
+
+`P1_BASE = 0xFF8400`, `P2_BASE = 0xFF8800`, stride `0x400`
+(`reference/phobos/scripts/state/memory-map.lua:31-37`; independently
+`reference/fbneo-rr/src/burner/vsav_timeline_record.cpp:21-22`). The wiki
+states the same thing by heading the same addresses twice —
+`0xFF8400 - Player-1 Character Select` (`…RE.md:222`) and
+`CPS2 0xFF8400 - Player-1 Match` (`:234`). ''There is no separate CSS
+block'': every CSS field is an offset into the structure a fighter later
+occupies.
+
+|!offset |!P1 addr |!field |!source |h
+|`+0x001` |`0xFF8401` |`CHAR_ACTIVE`, `1` once locked in |`memory-map.lua:672`, `:1325` |
+|`+0x003` |`0xFF8403` |''Character Select Cursor Location'' |`…RE.md:240`; `memory-map.lua:129` |
+|`+0x026` |`0xFF8426` |Character Select Timer ''Minutes''; per-player countdown `0x1E`→0 |`…RE.md:224`; `memory-map.lua:338`, `:1327` |
+|`+0x027` |`0xFF8427` |Character Select Timer ''Seconds'' / time limit |`…RE.md:225`; `memory-map.lua:351` |
+|`+0x039` |`0xFF8439` |restriction timer, `0x1E`→0 over the first 30 frames; inputs ignored until zero |`…RE.md:226`; `memory-map.lua:1335-1340` |
+|`+0x042` |`0xFF8442` |''Start inputs at Random-Select Counter'' |`…RE.md:227` |
+|`+0x043` |`0xFF8443` |''Shadow at Random Select Flag'' |`…RE.md:228` |
+|`+0x044` |`0xFF8444` |''Start inputs at Portrait Counter'' |`…RE.md:229` |
+|`+0x045` |`0xFF8445` |''Shadow at Portrait Flag'' |`…RE.md:230` |
+|`+0x046` |`0xFF8446` |''Portrait ID Cache for Start Input'' |`…RE.md:231` |
+|`+0x08A` |`0xFF848A` |''Time Out Flag'' |`…RE.md:232` |
+|`+0x382` |`0xFF8782` |`CHAR_ID` — the selected character |`…RE.md:403`; `memory-map.lua:673`; fbneo-rr src/intf/video/win32/vsav_flow_panel.cpp:325 (''retired'' in fbneo-rr a555bfd, after the 2026-08-06 pin this tiddler was written against; the read is still in the retiring commit's parent) |
+|`+0x384` |`0xFF8784` |''Scene Pointer'' — §0.3 |`…RE.md:404` |
+|`+0x3AE` |`0xFF87AE` |Costume Colour |`…RE.md:412` |
+|`+0x3BC` |`0xFF87BC` |Shadow Flag |`…RE.md:420` |
+|`+0x3C1` |`0xFF87C1` |CHAR-Sel = Random Flag; reads `0x00` while merely ''hovering'' Random, so presumed set on confirm |`…RE.md:424`; `memory-map.lua:1346-1349` |
+|`+0x3BD`, `+0x3E0` |— |Character ID (Mirror) ×2 |`…RE.md:421`, `:425` |
+|`+0x3E1` |`0xFF87E1` |Character Palette |`…RE.md:426` |
+|— |`0xFF6198`/`0xFF6199` |P1/P2 Character ID Mirror (outside the player blocks) |`…RE.md:121-122` |
+|— |`0xFF8005` |`RETURN_TO_CSS_TRIGGER`, ''write-only'', `0x0C` forces a live match back to CSS |`memory-map.lua:945` |
+
+The restriction timer's ROM provenance is `CHAR-SEL_InputValueAssesment` at
+`0x020A3E` (`memory-map.lua:1336-1338`; the annotation set also carries
+`"020A34": {"label": "CHAR-SEL_Restriction-Timer"}`), and phobos records a
+correction on it: //"The P2 addresses were first recorded here as if global
+-- they came from annotations keyed by absolute address and happened to be
+the P2 instances."// (`:1331-1333`)
+
+The `+0x042`…`+0x046` cluster is the ''Shadow / START-input'' path, and it
+is exactly what phobos's `CLAUDE.md:160-167` calls //"the single most
+expensive lesson in the repo"//: four CSS probes were written from scratch
+to rediscover things the annotations already had, including `0xFF8842`
+//"Start inputs at Random-Select Counter"//, //"which explains a failure
+that was instead chased by guessing buttons for hundreds of frames"//. The
+player-facing rule is //"five total inputs are required to select a Shadow
+Character in VSAV"// (`Vampire_Savior_Hacks.md:512`).
+
+!!! 3.2 The grid-to-slot map is a ROM table, fully decoded `[ROM]`
+
+The single most transferable CSS finding. From
+`reference/phobos/tools/css_grid_from_rom.py:6-17`, verbatim:
+
+> `0x0211D4`  char_sel_direction_id_map: 16 bytes indexed by the joystick's
+> direction bits (right=1 left=2 down=4 up=8). Cardinals map to ids 0-3,
+> the four DIAGONALS to ids 4-7, invalid combos to 0xFF.
+> `0x0211E4`  character_select_neighbors: 16 slots x 8 direction-ids, one
+> byte per entry = the slot the cursor lands on. "Doesn't move" is encoded
+> as a SELF-LOOP (0x0B+down -> 0x0B: the randomizer box has no southern
+> neighbor; 0x0F+up likewise). A second, byte-identical 128-byte copy
+> follows at `0x021264` -- one table per player.
+
+The label `character_select_neighbors` at `0x0211E4` is independently
+present in the Ghidra set
+(`reference/fbneo-rr/dev-scripts/ghidra_annotations.json`), as is
+`"020C88": {"label": "Random_Character_Table", "size": 16}` — a 16-entry
+table backing Random Select.
+
+So the CSS cursor is a ''128-byte adjacency table per player'' (16 slots ×
+8 direction ids), reached through a 16-byte joystick-bits indirection. The
+decoded cardinal-only map is committed at
+`reference/phobos/scripts/state/css-grid-map.lua`, e.g.
+`[0x00] = { right = 0x0C, down = 0x08, left = 0x06, up = 0x07 }`.
+
+''The layout is not a rectangle and movement is not invertible.''
+`reference/phobos/scripts/state/css-grid.lua:4-7`: //"every direction wraps
+(no walls anywhere), and movements are not inverses -- 0x01+down->0x06 but
+0x06+up->0x03, the staggered-arc layout"//. Anything that infers a
+row/column grid from the on-screen portrait arrangement will route wrong.
+
+''ROM table and live observation agree exactly'' (`css-grid.lua:21-29`):
+//"All 43 empirically learned edges matched it exactly"//. `[MEASURED]` The
+walkers still learn at runtime purely so a disagreement is loud — //"a GRID
+CHANGED against the extracted map is a real finding, not exploration"//.
+
+''What is still missing is the geometry.'' No portrait row/column count, no
+cell→screen-coordinate mapping, no cursor-value→on-screen-position formula
+exists anywhere. `0x21184 | Character Select Formulas`
+(`…RE.md:1069`) is named and never expanded — and `0x21184` is the exact
+address `css_grid_from_rom.py` dumps from, so the adjacency table sits
+inside "the formulas" routine. A second, separate cursor exists:
+`"01E3C0": {"comment": "Portrait Cursor Location"}` in the Ghidra set, with
+no RAM address attached. `[OPEN]`
+
+!!! 3.3 Slot value ''is'' the character id `[ROM]` `[OBSERVED]`
+
+There is no separate grid-cell→character mapping to find:
+`CHAR_SEL_CURSOR` (`+0x003`) and `CHAR_ID` (`+0x382`) share one
+enumeration. phobos:
+`reference/phobos/scripts/utilities/game_memory.lua:19-38`; wiki:
+`…RE.md:581-600`. They agree.
+
+|!id |!character |!id |!character |h
+|`0x00` |Bulleta |`0x08` |Bishamon |
+|`0x01` |Demitri |`0x09` |Aulbath |
+|`0x02` |Gallon |`0x0A` |Sasquatch |
+|`0x03` |Victor |`0x0B` |''Random Select on CSS / Hyper Zabel in match'' |
+|`0x04` |Zabel |`0x0C` |Q-Bee |
+|`0x05` |Morrigan |`0x0D` |Lei-Lei |
+|`0x06` |Anakaris |`0x0E` |Lilith |
+|`0x07` |Felicia |`0x0F` |Jedah |
+|`0x12` |Dark / Shadow Gallon |`0x18` |Oboro Bishamon |
+
+`0x0B` is ''the'' canonical phase-dependent address in this corpus
+(`reference/phobos/CLAUDE.md:209-210`;
+`reference/phobos/scripts/state/memory-map.lua:1341-1344`;
+`reference/phobos/scripts/state/video/readout.lua:54-56`). Independent
+corroboration that slot 11 is a placeholder and not a fighter: its
+jump-physics row //"duplicates slot 4 byte for byte"//
+(`reference/phobos/docs/character-move-data.md:339-342`).
+
+Hidden characters are reached ''through the CSS'', not through a roster
+slot (`reference/phobos/docs/handoff-wakeup-visualizer.md:176-180`): Shadow
+is `CHAR_ID 0x12`, entered via Random Select, and `0x0209F0` rewrites it to
+`2` (Gallon) as its base. The wiki's CSS ROM functions (`…RE.md:1065-1069`):
+
+```
+0x20922 | Character Select
+0x20B38 | Character Color Select, not Auto Mode
+0x20C98 | Character Select, Check for SHADOW at Random Select
+0x20CCC | Character Select, Check for SHADOW at portraits
+0x21184 | Character Select Formulas
+```
+
+and the Ghidra set adds `0x020C58 Get_Random_Character` (//"Char-Sel
+Portrait ID = RANDOM"//), `0x020C80 CHAR-SEL-RANDOM`,
+`0x02068E Timer_CHAR-Select-Transition`, plus debug helpers
+`0x0BF8AC Toremo_Return_to_Charsel` and
+`0x0BF948 Toremo_Enable_P1_Select_P2_Character`.
+
+!!! 3.4 Confirm, and how the CSS hands off to the match `[ROM]` `[MEASURED]`
+
+From `reference/phobos/scripts/probes/css/css_confirm_probe.lua:6-13`,
+citing the annotation set:
+
+> `CHAR-SEL_InputValueAssesment` (`0x020A3E`) reads buttons only after the
+> restriction timer at `0xFF8839` counts down to zero.
+> `CHAR-SEL_Input-Analysis` (`0x020B38`): ANY single attack button confirms;
+> each button just picks a costume (LP/MP/HP/LK/MK/HK). There is no special
+> confirm button to discover.
+
+Measured on a real transition (`:41-47`, log 2026-07-26): CSS reached at
+frame 99 with `P1cur=0x01 P2cur=0x05`, `restrict=0x1E`; the restriction
+timer counts `0x1E → 0x00` one per frame over ''thirty'' frames; the match
+started with `CHAR_ACTIVE` going `0x00/0x00 → 0x01/0x01`. `[MEASURED]`
+
+''The handoff is that there is no handoff.'' Because the CSS and the
+fighter share one `0x400`-stride block, "communicating the choice to the
+match" is a write into `+0x382` of the block that fighter will occupy, and
+`+0x001` going to `1` is the lock-in. The trainer verifies the result
+through `get_character(P1_BASE)` — the same `CHAR_ID` accessor a mid-match
+reader uses (`reference/phobos/scripts/state/char-select.lua:202-210`).
+
+''The cursors are settled before `on_css()` flips.''
+`reference/phobos/scripts/probes/css/css_transient.lua:41-47` recorded
+exactly two states across a 420-frame window: `0x00` while the match tears
+down, `0x01` once CSS is up — //"on_css() first went true at f164 with
+P1cur ALREADY 0x01"//. A separate 720-frame watch found ''0'' cursor
+changes with nothing pressed (`reference/phobos/docs/measurement.md:44-45`).
+`[MEASURED]`
+
+!!! 3.5 CSS graphics, as palettes `[ANNOTATION]`
+
+The only per-screen ''graphics'' data in the corpus is PalMod's palette
+offset table, `reference/vsav-knowledge/vsav_palettes.json` (unit ''Bonus
+Palettes''):
+
+|!array |!rows |!notable offsets |h
+|`VSAV_A_BONUS_CSS_PALETTES` |28 |P1 select ring `0x23aca`, ''frames 2-13'' `0x294ea`…`0x2964a`, flash `0x297ea`; P2 mirror `0x23aea`, `0x2966a`…`0x297ca`, flash `0x2980a` |
+|`VSAV_A_BONUS_CSI_PALETTES` |1 |Character Select Icons `0x237Aa` → `0x239Aa` |
+|`VSAV_A_BONUS_TITLES_PALETTES` |35 |''Character Select BG'' `0x518fa` → `0x51a5a`; ''Title Screen - Background'' `0x40332`; ''Title Screen - VS Logo'' 16x16 and 32x32 sets; ''Lord of the Vampire'' 1-4 |
+
+So the ''cursor ring is a 13-frame palette animation per side'' — the one
+concrete piece of CSS presentation data anywhere. Per-character CSS assets
+are listed per fighter, e.g. `…RE.md:3074-3088` (Bulleta: //"Versus
+Screen/Character Select Portraits"// `0002BF0C`…, //"Character Select
+Icon"// `000237AC`) and `:3540-3547` (//"Backgrounds / Character Select …
+Start 0005189C / End 00051A5B"//).
+
+!!! 3.6 One CSS-only setting `[ROM]`
+
+Auto-guard free select (`0xFF80BB`) is read ''on the CSS'', not mid-match:
+`TST.B 0xBB(a5)` at `0x020AF8` and `0x020B10`, each followed by
+`CMPI.B #$12,0x382(a6)` — Ghidra's comment is "Character ID = Shadow
+Gallon", i.e. Shadow is excluded from free select. A write lands at the
+''next'' character select
+(`reference/phobos/docs/test-menu-decoded.md:134-138`).
+
+!! 4. HUD
+
+!!! 4.1 What the HUD reads `[ROM]` `[ANNOTATION]`
+
+The ''values'' are ordinary player fields; the ''HUD-only state'' is
+separate. From `reference/phobos/scripts/state/memory-map.lua:1484-1545`
+and `reference/phobos/docs/video-layers-decoded.md:257-271`, cross-checked
+against the wiki and the fbneo-rr sources.
+
+|!element |!address |!notes |!source |h
+|health, recoverable |`+0x050` = `0xFF8450` |word |`memory-map.lua:675`; `reference/fbneo-rr/fbneo-training-mode/games/vsav/vsav.lua:8` |
+|health, permanent |`+0x052` = `0xFF8452` |word; ''the bar merges the two'' |`memory-map.lua:676`; `…/games/vsav/vsav.lua:10` |
+|max health |`0x0120` |and `0x90` from the second bat |`…/games/vsav/vsav.lua:3`; `reference/fbneo-rr/dev-env/annotations_local.json` entry `022374` |
+|round-start health source |`0xFF815A` |`Round_InitHealth` `0x022374` seeds `+0x50`/`+0x52` from it, and `+0x138` with that minus `0x90` |`annotations_local.json` entry `022374` |
+|meter fill |`+0x10A` = `0xFF850A` |word, ''current stock's fill only'', `0x000..0x090` |`memory-map.lua:677`; `…/games/vsav/vsav.lua:13` |
+|meter stocks |`+0x109` = `0xFF8509` |byte, 0..10 |`memory-map.lua:682`; `…/games/vsav/vsav.lua:16` |
+|round clock |`0xFF8109` |`match_clock`; wiki //"Game Clock Value"//; writing `0x63` freezes the display |`ghidra_annotations.json` entry `FF8109`; `…/games/vsav/vsav.lua:129-131`; `…RE.md:172` |
+|bats remaining |`0xFF8108` |seeded by `MOVE.B (A5+$00A4),(A5+$0108)` at `0x008FC0` |`memory-map.lua:1515-1518` |
+|bats lost, per player |`+0x3B0` |decremented by `KO_DecrementBatCount` `0x00A684` |`memory-map.lua:1544`; `annotations_local.json` entry `00A684` |
+|combo hits received |`+0x144` / `+0x145` |`COMBO_COUNTER`; indexed by `Combo_LookupTableEntry` `0x00AFD4` and `MatchRating_FromComboCounter` `0x00D6F2` |`memory-map.lua:1536-1537`; `annotations_local.json` entries `00AFD4`, `00D6F2` |
+|banner / notification |`+0x3B5` |`0x00` none, `0x02` First Attack, `0x04` Tech-Hit, `0x06` Guard Cancel, `0x08` Down, `0x0A` Fight, `0x0C` Reversal, `0x0E` Winner! |`memory-map.lua:1538-1540`; legend `…RE.md:546-555` |
+|deathblow type |`+0x3B6` |`0x00` Normal, `0x04` Time Over, `0x05` GC Finish, `0x06` Dark Force, `0x07` Cheap Finish |`memory-map.lua:1541-1543`; legend `…RE.md:570-579` |
+|announcements READY/FIGHT/K.O./LOSE/PERFECT |`0xFF800D` |''also'' the service-menu sub-menu selector and ''HUD Transitions'' — §0.5 |`Vampire_Savior_Hacks.md:615-617`; `…RE.md:152` |
+|time-over win / lose |`0xFF808A` / `0xFF810D` |`is_time_over_win` / `is_time_over_loss` |`ghidra_annotations.json` entries `FF808A`, `FF810D`; `…RE.md:163`, `:173` |
+|match finish indicator |`+0x120` |`0xFF` = Perfect |`…RE.md:179` |
+|life-bars master flag |`0xFF2000` |''Life Bars Flag'' |`…RE.md:111` |
+|super-bar flags |`0xFFF000` |same address phobos records as `SUPER_METER_OBJ` |`…RE.md:123`; `memory-map.lua:1507` |
+|super meter Y |`0xFFF015` |''Super Meter Y-Coordinate'' |`…RE.md:124` |
+|P1 lifebar X |`0xFF5DDD` |''PL1 Lifebar X-Coordinate'' |`…RE.md:117` |
+|win-streak counter (mirrors) |`+0x39F`, `+0x3F0` | |`…RE.md:413`, `:428` |
+
+Two arithmetic facts the bars depend on, both easy to get wrong:
+
+* ''Meter is `stocks × 0x90 + fill`.'' `METER` alone under-reports by a
+  whole bar per banked stock — //"the single easiest way to misread this
+  game"// (`reference/phobos/docs/video-layers-decoded.md:266-269`). The
+  fbneo-rr trainer sidesteps it by writing stocks and leaving the meter
+  word commented out (`…/games/vsav/vsav.lua:115-118`).
+* ''Full health is `0x120` at round start and `0x90` from the second bat''
+  (`Round_InitHealth 0x022374`; `0x018A60` annotated "2nd Bat = Health
+  0x90"). `[ANNOTATION]`
+
+''One VSAV/VSAV2 delta worth knowing'': VSAV freezes the clock with a byte
+write `wb(0xFF8109, 0x63)` and VSAV2 with a word write
+`ww(0xFF8109, 0x6300)`
+(`reference/fbneo-rr/fbneo-training-mode/games/vsav2/vsav2.lua:128`). Same
+address, different width.
+
+''One conflict, recorded rather than resolved'': the fbneo-rr trainer reads
+`+0x144`/`+0x145` as a ''hitstun'' test
+(`…/games/vsav/vsav.lua:85-91`, `playerOneInHitstun`) while the annotations
+read the same bytes as the ''combo counter''. phobos records both
+(`memory-map.lua:1531-1534`) and prefers the combo reading. `[OPEN]`
+
+''The training-mode HUD's own combo counter does not read RAM at all'' — it
+is derived in Lua from a health delta plus the hitstun flag
+(`reference/fbneo-rr/fbneo-training-mode/fbneo-training-mode.lua:1015-1026`),
+which is why it disagrees with the game's counter on multi-hit moves.
+
+The player-facing element glossary is one short file,
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_HUD.md`: Damage
+Gauge, Recoverable Health (white), Permanent Damage (red), //"Life
+Markers . Typically referred to as 'Bats' or 'Stocks'"//, Timer, Special
+Stock Gauge, Notification.
+
+!!! 4.2 What draws the HUD `[MEASURED]`
+
+''The HUD is sprites, and it cannot be hidden on its own.'' Two
+measurements, 2026-08-06,
+`reference/phobos/docs/video-layers-decoded.md:383-418`:
+
+# `verify_hud_is_sprites.lua` — with sprites off, the HUD band changed
+  56.9% of pixels while the fighter band (the control) changed 40.6%. The
+  HUD is drawn as objects; no scroll-layer bit touches it.
+# `investigate_sprite_bands.lua` — sweeping CPS2's per-priority-band sprite
+  mask one bit at a time. The decisive line, quoted verbatim in that doc:
+
+```
+CONFIRM 0x7F vs 0x00 (band 7 cleared vs ALL sprites off):
+  fighter region differs by 0.0%
+  HUD  region differs by 0.0%
+```
+
+Every VSAV object appears to live in band 7, so //"There is no mask value
+that hides the HUD and keeps the fighters."// `[OPEN]` remains only on
+whether band 7 is genuinely every object's hardware priority or whether
+bit 7 acts as a master enable in this build — indistinguishable from Lua,
+and nothing depends on it. ''Note this supersedes
+`reference/fbneo-rr/TODO.md:1088`, which still lists //"Is the HUD on
+sprites or on SCROLL1?"// as open.''
+
+Mechanically the HUD elements are entries in the shared object array at
+`0xFFE800` (6 slots, `0x200` stride, driven from `0x088FE8` — step 8 of the
+in-match tick, `reference/phobos/docs/game-loop.md:180`), reaching the
+screen through `BuildSpriteList` at `0x01ABC8` — annotated //"Builds CPS2
+object RAM at 0x708000 from the 20 priority buckets"//
+(`reference/fbneo-rr/dev-env/annotations_local.json` entry `01ABC8`).
+
+!!! 4.3 Per-element HUD switches: reachable, unmeasured, unsafe `[OPEN]`
+
+Verbatim from `reference/fbneo-rr/dev-scripts/ghidra_annotations.json`:
+
+```
+"0892E6": "Life Bar HUD is set to enabled at 0xFFF200"
+"08B2B4": "Super Meters Indicator is set to enabled at 0xFFF000"
+"08C134": "FREE PLAY Indicator is set to enabled at 0xFFF200"
+```
+
+phobos ships none of them as toggles, for two stated reasons
+(`reference/phobos/docs/video-layers-decoded.md:293-303`): `0xFFF200` is
+''claimed by two different elements in two different phases'', and //"the
+instruction at `0x0892E6` is `move.b #1, 0x1(a6)` — the byte is the
+object's `+0x01`, not the base. The comment names the base; the write is
+one byte higher."//
+
+!!! 4.4 Two published HUD names this corpus corrects `[ROM]` vs `[ANNOTATION]`
+
+* ''`0xFF803D` "HUD Location" / `0xFF803F` "HUD Origin"'' (`…RE.md:157-158`)
+  are the low bytes of `0xFF803C` / `0xFF803E`, the ''CPS2 global sprite X
+  and Y offsets'' pushed to `0x400008` / `0x40000A` every frame. //"They do
+  move the HUD, because the HUD is sprites, but they move ''every'' sprite,
+  fighters included."// —
+  `reference/phobos/docs/video-layers-decoded.md:310-316`.
+* ''`0xFF803A` "Standing Height mirror — used for air-throw elevation
+  checks"'' (`…RE.md:156`) is the layer-vs-sprite priority word, written as
+  `0x2461`/`0x4261`/`0x4621`/`0x2641`/`0x6241` immediately after the
+  layer-control shadow at ~190 stage-setup sites. Both claimants are kept
+  rather than one picked (`…video-layers-decoded.md:318-325`).
+
+A third conflict, from the annotation set itself: `0xFF87BE` is commented
+//"Lose a bat flag 0xFF87BE"// at `0x00A692` and ''also'' //"Auto-Guard
+disable flag 0xFF87BE"// elsewhere in the same file — while phobos records
+`AUTO_GUARD_DISABLE = 0xFF87B2` (`memory-map.lua:809`). Three claims, no
+resolution. `[OPEN]`
+
+!!! 4.5 HUD graphics, as palettes `[ANNOTATION]`
+
+`reference/vsav-knowledge/vsav_palettes.json`, unit ''Bonus Palettes'':
+
+|!array |!rows |!notable |h
+|`VSAV_A_HUD_PALETTES` |13 |''Lifebar and super meter'' `0x1A6Ea`; ''Life Bar Blending 1/8''…''8/8'' `0x293ea`→`0x294ea`; ''Round Bats / Meter Numbers'' `0x1a76a` |
+|`VSAV_A_HUD_P1_PALETTES` / `_P2_` |79 each |''Combo Number/Wincounter/Combo Text'' `0x1A70a`, then the super-meter grid ''Level 0 Frame 2''…''Level 9+ Frame 8'' (`0x29c8a`→`0x2a64a`) — ''10 meter levels × up to 8 frames'' |
+|`VSAV_A_BONUS_TEXT_PALETTES` |13 |the announcements as graphics: Ready `0x2984a`, Fight `0x2986a` + ''Fight Flash 1-5'' `0x2896a`→`0x28A0a`, KO `0x2988a`, Perfect/Complete `0x298aa`, Time Over `0x298ca`, Draw Game `0x298ea`, You Win `0x2990a`, You Lose `0x2992a` |
+
+Matching ROM graphics anchors: `…RE.md:3552-3571` — //"Hud / Lifebar and
+super meter / 1A6EC / Life bar blending / 293FC 2941C 2943C 2945C 2947C /
+Combo Number/Wincounter/Combo Text / 1A70C / Flash Combo
+Counter/Timer/Fight Logo / 1A72C"//.
+
+''No HUD tile indices or screen coordinates exist anywhere in the corpus.''
+Palettes yes, objects yes, tiles no. The only coordinates are the training
+overlay's own drawing positions
+(`reference/fbneo-rr/fbneo-training-mode/games/vsav/config.lua:47-71`),
+which are screen positions for the ''script's'' HUD, not the game's.
+`[OPEN]`
+
+!! 5. Stages
+
+!!! 5.1 Stage identity `[OBSERVED]` `[ANNOTATION]`
+
+Three sources, and they agree once the width is settled. The wiki records a
+''WORD'' at `+0x100` (`…RE.md:170` — `0x100 | WORD - Stage Value*`); the
+Ghidra set carries `"FF8100": {"label": "stage_id", "size": 2}`; phobos
+records the ''byte'' at `+0x101`
+(`reference/phobos/scripts/state/memory-map.lua:944`). ''These are not in
+conflict'' — values are `0x0000`..`0x0018`, so on a big-endian 68000 the
+whole value lives in the low byte at `0xFF8101`. Recorded explicitly
+because the two forms read like a disagreement.
+
+|!value |!stage |!value |!stage |h
+|`0x00` |Feast of the Damned |`0x0E` |War Agony |
+|`0x02` |Concrete Cave |`0x10` |Forever Torment |
+|`0x04` |Tower of Arrogance |`0x12` |Green Scream |
+|`0x06` |Red Thirst |`0x14` |Iron Horse Iron Terror |
+|`0x08` |Deserted Chateau |`0x16` |Fetus of God |
+|`0x0A` |Abaraya |`0x18` |''Game Over'' |
+|`0x0C` |Vanity Paradise | | |
+
+''A delta between the sources, worth carrying:'' the wiki has ''thirteen''
+values including `0x18 | Game Over` (`…RE.md:210`, echoed in
+`reference/fbneo-rr/dev-env/annotations_sync.py:176-186`); phobos's
+`reference/phobos/scripts/ui/stage-data.lua:5-18` has ''twelve'' and stops
+at `0x16`, defaulting any unknown value to "Feast of the Damned"
+(`:35-37`). ''So the stage id space includes at least one non-gameplay
+screen'' and phobos's table would silently mislabel it. `[OBSERVED]`
+
+''Beware a displacement collision:'' `0xFF8101` is `CURRENT_STAGE` at
+system scope while `+0x101` in the ''player'' struct is
+`NORMAL_GROUP_IS_KICK` — flagged explicitly at
+`reference/phobos/scripts/state/memory-map.lua:615-616`.
+
+The default stage per character is a plain Lua table in
+`reference/phobos/scripts/ui/stage-select.lua:29-45` with no ROM address
+cited. Independently,
+`reference/vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Secrets.md:223-228`
+gives a versus-mode ''probability'' table — //"the possibility out of 16
+that a specific stage will appear when that particular character challenges
+in versus mode"// — so the character→stage relation is weighted, not a
+function. Neither has been reconciled to ROM. `[OPEN]`
+
+!!! 5.2 Stage select `[ANNOTATION]` — and a phobos `[OPEN]` this closes
+
+VSAV has ''no player-facing stage select''. phobos drives one by hooking a
+ROM routine and overwriting a register:
+`memory.registerexec(0xAEC4, ...)` then
+`memory.setregister("m68000.d0", desired_stage)`
+(`reference/phobos/scripts/ui/stage-select.lua:8`, `:51-56`), triggered by
+P1-Coin on the CSS. phobos names `0xAEC4` only
+`STAGE_WRITE_FUNC_MEMCPY_ADDR` and does not say what it is.
+
+''The annotation set names it.''
+`reference/fbneo-rr/dev-scripts/ghidra_annotations.json`:
+
+```
+"00AE7C": {"label": "Stage-Write_Variables",  "comment": "PL1 Visible"}
+"00AEC4": {"label": "STAGE_Write_2P",         "comment": "Stage Select 2P"}
+"00AEFA": {"label": "StageWriteStoryMode",    "comment": "PL-1 & PL-2 Scenarios - VS Mode"}
+"00BB68": {"label": "Stage-Select_Values"}
+```
+
+So phobos's hook address is `STAGE_Write_2P`. ''This closes a phobos
+`[OPEN]` at zero cost, by reading the annotations it already ships beside.''
+
+The cheat form is a direct write — //"Select Background FF8101 param"//
+(`Vampire_Savior_Hacks.md:304`) — with the caveat //"Set before entering
+the match, otherwise the game will crash"//
+(`Vampire_Savior_Training.md:130`).
+
+!!! 5.3 Stage id → assets: the mapping DOES exist `[ANNOTATION]` `[OPEN]`
+
+Four annotated routines index ROM data by the stage id, from
+`reference/fbneo-rr/dev-env/annotations_local.json` and
+`reference/fbneo-rr/dev-scripts/ghidra_annotations.json`, verbatim:
+
+```
+"017144": {"label": "StageSelect_TableWalk",
+           "comment": "Stage-Select? -- Indexes the 0x171A2 table by 0xFF8100 and walks the selected entry"}
+"01C3E4": {"label": "TestMenu_LoadStagePalette",
+           "comment": "... Copies palette data to 0x90C000 for the stage selected by 0xFF8100"}
+"01C450": {"label": "TestMenu_SelectStageAsset_A",
+           "comment": "... Picks one of three 0x18-entry asset banks by 0xFF8100. 8 call sites"}
+"01C49A": {"label": "TestMenu_SelectStageAsset_B",
+           "comment": "... Same 0x18-entry bank walk as 0x01C450 over a different set of bases"}
+"01E54E": {"label": "stage_lookup", "size": 24}
+"07D372": {"label": "LoadStageAnimation"}
+"2775BC": {"label": "Stage_Animation_Lookup_Table", "size": 2}
+"0092BE": {"label": "Stage_SelectVariant",
+           "comment": "Stage Variant -- Clears the stage variant (0xFF8140) and re-derives it from story progress"}
+```
+
+''`0x18` = 24 entries is exactly the stage-id space'' (`0x00`..`0x18` in
+steps of 2 is 13 stages; a 24-entry bank indexed by the raw byte would be
+`0x18` wide). `stage_lookup` at `0x01E54E` is declared 24 bytes. ''None of
+these tables has been dumped or decoded by anyone.'' `[OPEN]` — and this is
+the highest-value untouched lead in the stage area.
+
+Note the stage-variant address disagrees between sources: the annotation
+says `0xFF8140`, the wiki says `+0x141` //"Stage Variant Flag"//
+(`…RE.md:187`). Both recorded, neither resolved. `[OPEN]`
+
+!!! 5.4 The stage / camera block, and a probable published-heading error
+
+`…RE.md:212-220` heads a block `0xFF8280 - Stage / Camera`:
+
+```
+0x00 | Camera/Boundary Activation
+0x30 | 16x16 Tile Pointer
+0x34 | 16x16 Tile Pointer
+0x40 | Camera Top Boundary
+0x42 | Camera Bottom Boundary
+0x44 | Camera Left Boundary
+0x46 | Camera Right Boundary
+```
+
+but the Ghidra set gives those four boundaries ''absolute'' addresses —
+`"FF8240": camera_top_edge`, `"FF8242": camera_bottom_edge`,
+`"FF8244": camera_left_edge`, `"FF8246": camera_right_edge` (all size 2) —
+and phobos independently carries `CAMERA_BOTTOM_EDGE = 0xFF8242` and
+`CAMERA_RIGHT_EDGE = 0xFF8246`
+(`reference/phobos/scripts/state/memory-map.lua:810-811`).
+
+''`0xFF8240 = 0xFF8200 + 0x40`, not `0xFF8280 + 0x40`.'' So either the
+wiki's heading should read `0xFF8200`, or its `+0x40..+0x46` rows belong to
+a different base than its `+0x00`/`+0x30`/`+0x34` rows. Two of three
+sources agree on the absolute addresses, so ''use `0xFF8240..0xFF8246` and
+treat the two `16x16 Tile Pointer` words as `0xFF8230`/`0xFF8234`
+unconfirmed''. `[OPEN]`
+
+phobos separately uses `CAMERA_BASE = 0xFF8280` with //"+ 0x20 == camera x,
++ 0x24 == camera y"// (`memory-map.lua:799`), i.e. `0xFF82A0`/`0xFF82A4`,
+corroborated by four fbneo-rr dev scripts using `CAM_X = 0xFF82A0`. A
+''third'' camera-ish address is
+`reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua:405`,
+`screen_left = 0xFF8290`. Three claimants for "the camera", none
+reconciled. `[OPEN]`
+
+''The two `16x16 Tile Pointer` words are the only pointer-shaped
+stage-graphics fields named in RAM anywhere, and nothing reads them.''
+`[OPEN]`
+
+Related single flags: `+0x33` Background Layers Flag and `+0x35` Background
+Base Color (`…RE.md:154-155`), `+0x123` screen/camera shake as a hit effect
+(`:181`), `+0x207`/`+0x208` background/foreground mirror and placement
+(`:193-194`), `0xFF1E50` Story Mode Stage Select Mirror (`:110`), and the
+ROM routines `0x01F20C Camera_Boundaries/Stage_Extents`,
+`0x01DA3C ?_ManageStage&Camera`, `0x004D60 ?_LoadStage/BGM`.
+
+!!! 5.5 Stage graphics — layers, priority and scroll `[ROM]`
+
+Well covered in `reference/phobos/docs/video-layers-decoded.md`,
+`reference/phobos/docs/cps2-hardware-registers.md`, and independently at
+`…RE.md:630-747`.
+
+* ''VSAV never writes the video registers directly per frame.'' It writes a
+  work-RAM shadow at `0xFF8018..0xFF802E` and copies shadow → hardware once
+  per frame at `0x001288`, so the whole video configuration is readable and
+  writable with plain RAM access.
+* ''Three copies of every scroll value'': logical (`0xFF8018..0xFF802E`),
+  staged (`0xFF8040..0xFF8056`), live CPS-A via the `0x804100` mirror. The
+  staged word is a ''conversion'', not a copy: X is `logical − k`, Y is
+  `k − logical` (`video-layers-decoded.md:110-127`). ''A screenshot shows
+  the staged values, one frame behind the logical camera.''
+* ''Tilemap bases'': SCROLL1 (8x8) `0x900000`, SCROLL3 (32x32) `0x904000`,
+  SCROLL2 (16x16) `0x908000`, palette RAM `0x90C000`, other VRAM /
+  rowscroll table `0x90E000` (`0x800` bytes), object RAM `0x708000`; plus
+  `0x918000` //"Dark force 16x16"// and `0x91C000` //"Dark force Palette"//
+  (`…RE.md:663-669`;
+  `reference/phobos/scripts/state/memory-map.lua:1384-1389`, `:1571`).
+* ''Per-stage reconfiguration is ~190 sites'', each writing the layer
+  control shadow `0xFF8032` and the layer-vs-sprite priority `0xFF803A` as
+  an adjacent pair; the common in-match pair is `0x1B0E` / `0x2461`, with
+  four other pairs. ''The init value `0x1B02` is a boot state that NONE of
+  the ~190 sites writes'' — do not quote it as VSAV's layer order
+  (`video-layers-decoded.md:151-166`; the wiki says the same at
+  `…RE.md:645`).
+* `[OPEN]` ''which layer-control shadow is live'', `0xFF8032` or
+  `0xFF8156` — the two commit sites branch on `0xFF8096` (monitor Y-flip)
+  with opposite polarity (`video-layers-decoded.md:427-430`;
+  `reference/fbneo-rr/TODO.md:1094-1096`). Anything overriding layer control
+  must write both.
+* ''20 software priority buckets collapse to 8 hardware levels'', so a
+  bucket index is not a z-order (`video-layers-decoded.md:186-188`).
+* ''Rowscroll is used, and by a non-gameplay screen'': FBNeo's own mask
+  comment is //"Vampire - Row scroll effect in VS screen background"//
+  (`reference/phobos/docs/cps2-hardware-registers.md:233-235`); the wiki
+  adds //"The warping on the ground"// (`…RE.md:691-699`). ''Nobody has
+  looked at the table.'' `[OPEN]`
+* Per-tick stage work is step 5 of the in-match tick,
+  `?_ManageStage&Camera` at `0x01DA3C`; the stage-object handlers occupy
+  `0x07D396`–`0x080870` — all 29 call sites of the per-object on-screen test
+  `0x0154CC` are in that range
+  (`reference/phobos/docs/game-loop.md:1029-1033`). `[ROM]` Two named
+  per-stage behaviours sit in that range:
+  `0x07E0D4 Stage_LunaLooksRare` and `0x07F0A6 Stage_AbarayaObaaRage`.
+
+!!! 5.6 Per-stage animation, as palettes `[ANNOTATION]`
+
+`reference/vsav-knowledge/vsav_palettes.json`, unit ''Stages''
+(`VSAV_A_STAGE_COLLECTION`), is 46 groups: every stage has a base group, an
+`_EX` group, and — for ten of the twelve — a `_PARTS` animation group.
+Animation-palette counts are a direct proxy for how animated a stage is:
+
+|!stage |!base |!animation `_PARTS` |h
+|Iron Horse, Iron Terror |5 |''175'' |
+|Feast of the Damned |5 |''141'' |
+|Deserted Chateau |7 |75 |
+|Forever Torment |6 |34 |
+|War Agony |11 |25 |
+|Abaraya |5 |19 |
+|Fetus of God |7 |16 |
+|Tower of Arrogance |7 |8 |
+|Red Thirst |5 |4 |
+|Green Scream |6 |3 |
+|Concrete Cave |6 |''none'' |
+|Vanity Paradise |8 |''none'' |
+
+The `_EX` groups mirror the base and `_PARTS` counts exactly — every stage
+has a second full palette set. The naming grammar is documented in
+`reference/vsav-knowledge/vsavwiki_tiddlywiki.html` ("Stage naming
+convention"): rows are `<depth>BG.<layer>.<variant>.<frame>` where depth is
+the tile bank's colour depth (`8BG`, `16BG`, `32BG`) — and ''`SS.0.0.0` is
+the scrolling / select-screen palette''. Stage ordering and character
+association are in
+`reference/vsav-knowledge/vampire_savior_palmod_knowledge.json`
+(`stages.storage_order`, 12 entries, `sprite_index`
+`0x81 (indexCPS2Sprites_VSAV1_Stages)`).
+
+One parsing oddity to expect: the Fetus of God EX arrays use additive
+per-region corrections (`"0x488fa + 0x5e00"`, `"0x5d102 + 0x6e60"`) with
+the source's own comment //"This looks wrong but is mapped correctly?"//
+(`reference/vsav-knowledge/vsav_etc.json`,
+`offset_conventions.additive_stage_shifts`).
+
+!! 6. Dead ends — searches already run, do not repeat
+
+|!search |!result |!source |h
+|`grep -i '\bscene\b'` across phobos |21 hits, all incidental English; phobos has no scene concept |§0.4 |
+|attract / demo-mode ''state byte'' |absent. Only test-menu `0x99 Demo Sound`, the prose "Battle-Demo", and the ROM labels `Demo_Matches` / `Demo_Matchups` |§0.1, §0.7 |
+|continue-screen ''state byte'' |absent. Only `0x98 Continues Enabled`, `CONTINUES_LIVE +0x11F`, `+0x380` "Playing, No Continue-Prompt Flag", and `Continue_PromptDispatch` |§0.3, §0.7 |
+|ending / credits state |absent. Only ROM function names and `+0x124` "Background State Flag - credits?" — the question mark is the author's |§0.7 |
+|CSS grid geometry (rows/columns/screen coords) |''absent''. Only the adjacency table and `RANDOM_SLOT = 0x0B` |§3.2 |
+|name plates, win icons, order select |''zero hits'' in any submodule. The visible round markers are the "bats" (`0xFF8108`); win-''streak'' mirrors are `+0x39F`/`+0x3F0` |§4.1 |
+|HUD tile indices or screen coordinates |''absent''. Palettes and objects only |§4.5 |
+|a `gamestate.lua` / `is_in_match` / `match_state` symbol for vsav |''does not exist''. `reference/fbneo-rr/fbneo-training-mode/games/vsav/` holds exactly two files, `vsav.lua` and `config.lua`, with no state module |`reference/fbneo-rr/fbneo-training-mode/games/vsav/vsav.lua` |
+|a `detector/vsav*.inf` for FBNeo's generic `GameDetector` |''does not exist''. `vid_overlay.cpp`'s `GameDetector` (start / winner / end states) has no VSAV data file |`reference/fbneo-rr/src/intf/video/win32/vid_overlay.cpp` |
+|the `vsav.*` Lua API for scene/stage/character state |''exposes none''. Its whole surface is lanes, records, clock and frameskip |`reference/fbneo-rr/docs/LUA_API.md` |
+|`reference/fbneo-rr/vsav-knowledge/` |''an empty, uninitialised git submodule''. The populated copy is the top-level `reference/vsav-knowledge` |`reference/fbneo-rr/.gitmodules` |
+|''annotations/vsavj.json'' inside fbneo-rr |''not in this checkout'' — gitignored and regenerable. The committed annotation data is `reference/fbneo-rr/dev-scripts/ghidra_annotations.json` (11,920 entries) and `reference/fbneo-rr/dev-env/annotations_local.json` (the curated prose) |`reference/fbneo-rr/CLAUDE.md` |
+|the hardware video registers at `0x800100` |''zero'' real hits; 94 byte-coincidences. VSAV uses the `0x804000` mirror |`reference/phobos/scripts/state/memory-map.lua:1376-1378` |
+|three "stage name" RAM labels at `0xFF8004`/`0xFF8008`/`0xFF800A` |''fabricated'' by a parser bug — the wiki's own "Stage Value / Result" value legend was ingested as an address map. 112 of 441 address-like lines in that section are legend rows; 25 fabricated entries were live. The addresses are real (they are the mode-dispatch state words, §0.2); the names never were |`reference/phobos/scripts/state/memory-map.lua:904-929`; guard at `reference/fbneo-rr/dev-env/annotations_sync.py:176-190` |
+|`CHARSELECT_TIMER` `+0x026` as a CSS-only field |''misnomer''. Mid-match the same byte is knockdown down-time, roll-slide length, and Q-Bee's float timer |`reference/phobos/scripts/state/memory-map.lua:329-350`; `reference/phobos/docs/wakeup-decoded.md:99-102` |
+|scanning for video-register writes with "abs.l is the first extension word" |missed ''every'' per-frame commit site (`move.w (d16,A5),abs.l`); widening it took the count 20 → 74 |`reference/phobos/docs/video-layers-decoded.md:66-72` |
+|`movea.l #imm32,An` / `lea abs.l,An` into `0x800000-0x807FFF` |''zero'' of each. Every register access is a direct absolute-long move; there is no pointer-walking path |`reference/phobos/docs/video-layers-decoded.md:82-84` |
+|a sprite-mask value that hides the HUD but keeps the fighters |does not exist — §4.2 |`reference/phobos/docs/video-layers-decoded.md:396-411` |
+|"the CSS cursor changes on its own" |measured: ''0'' changes across 720 frames |`reference/phobos/docs/measurement.md:44-45` |
+|writing four CSS probes from scratch |''the annotations already had all of it''. phobos calls this //"the single most expensive lesson in the repo"//, and one probe-derived conclusion was committed as fact and was wrong |`reference/phobos/CLAUDE.md:160-167` |
+
+''One generated-file trap, found while compiling this tiddler.''
+`reference/vsav-knowledge/data/memory-map.json` is generated from phobos's
+`memory-map.lua`, and its generator attaches a preceding comment block to
+the ''following'' entry. Its `CHAR_SEL_CURSOR` (`+0x003`) row carries a
+`note` that is entirely about `BLOCKING_OR_HIT_FLAG` (`+0x005`) — an
+eleven-state machine dispatched at `0x02244C`, ending //"dummyState.lua's
+is_blocking_or_hit reads this as a bare literal: 0xFF8405"//, which is
+`+0x05`, not `+0x03`. ''Read the `.lua`, not the `.json`, for anything
+note-bearing.'' `[MEASURED]`
+
+!! 7. Coverage verdict — which of the four areas VSAV actually documents
+
+|!area |!verdict |h
+|''Character select (CSS)'' |''WELL.'' A ROM adjacency table decoded end to end with a regeneration tool, a verified phase predicate, measured confirm timing, the slot↔char-id identity, the full per-player CSS field list including the Shadow/START-input cluster, five named ROM routines, and a 13-frame cursor-ring palette animation. The one real gap is screen geometry. This is the strongest structural template of the four. |
+|''HUD'' |''WELL for the RAM, PARTIALLY for the drawing, NOT AT ALL for tiles.'' Every value the bars, clock, bats, banners and deathblow read is named with sources and conflicts, the announcements have a full palette set, and "the HUD is sprites" is `[MEASURED]`. Which object slot is which element is `[OPEN]`; no tile index or screen coordinate exists anywhere. |
+|''Stages'' |''PARTIALLY, but better than it first looks.'' Stage id, the 13-value legend, the camera block and the layer/priority/scroll machinery are solid, every stage has a full palette-animation inventory, and — the thing a first pass misses — ''four annotated ROM routines index stage assets by `0xFF8100`'' (§5.3). None of those tables has been dumped. Stage select is now identified (`STAGE_Write_2P`, §5.2), closing a phobos `[OPEN]`. |
+|''Scene / mode / game-state'' |''BARELY DOCUMENTED, BUT NOW LOCATED.'' No submodule states the mechanism; assembling the three of them does (§0.1): `0xFF8004`/`0xFF8008` are the selector, `MainGameLoop` owns the match and `0x005050` owns the front end, and the annotation labels inside that loop name intro, title, demo, character select and stage select as its cases. What remains genuinely absent is the ''legend'': no case index, no value table, no per-screen predicate beyond match and CSS, and a `SCENE_POINTER` (`+0x384`) with one known jump table and no documented values. |
+
+!! 8. Structural priors for SFA3 — all `[OPEN]`, untested
+
+Stated as priors only. Per this repo's rules a mechanism holds for VSAV
+until a second game agrees; none of these has been checked against SFA3
+here.
+
+* The screen selector is a nested PC-relative word-switch chain on
+  `0xFF8000` / `0xFF8004` / `0xFF8008` / `0xFF800C`, state used as a
+  ''byte'' offset. ''Already partially confirmed on SFA3'' — see
+  [[SFA3 Game Loop — Method and Kernel Spine]] §7, which found the same four
+  fields and the same shape with one extra setup block. ''Which case index
+  is which screen is untested on SFA3.''
+* The non-match screens live in a ''different top-level loop'' from the
+  gameplay one, dispatching on the same state words. Structural prior,
+  untested on SFA3. Worth noting that
+  [[SFA3 Game Loop — Method and Kernel Spine]] §1 found only ''one'' SFA3
+  loop matching VSAV's spine signature — so if this prior holds, SFA3's
+  front-end loop has a different shape and has not been looked for.
+* The system block `0xFF8000..0xFF80FF` is ''phase-multiplexed'': the same
+  offset means different things on different screens (§0.5). Expect to need
+  a screen qualifier on every system-block name. Structural prior, untested
+  on SFA3.
+* CSS state lives in the ''same per-player struct'' the fighter later
+  occupies, so the "handoff" is a write into a field of a block that already
+  exists, not a copy between two structures. Structural prior, untested on
+  SFA3.
+* The CSS cursor topology is a ROM adjacency table (slots × direction ids),
+  one copy per player, reached through a joystick-bits→direction-id
+  indirection — not a computed grid. Structural prior, untested on SFA3.
+* At least one character id is phase-dependent (VSAV's `0x0B`). Expect the
+  class, not the value. Structural prior, untested on SFA3.
+* The HUD is objects in a shared object-array slot, not a dedicated layer,
+  and the same slot is reused by other screens. Structural prior, untested
+  on SFA3.
+* A non-gameplay screen can occupy a ''stage id'' (VSAV's `0x18` = "Game
+  Over"), so a stage table read as "the list of fighting backgrounds" may be
+  short by the screens. Structural prior, untested on SFA3.
+* Stage assets are reached by indexing fixed-width ROM banks with the stage
+  id (§5.3), not by a per-stage pointer stored in RAM. Structural prior,
+  untested on SFA3 — and untested on VSAV too, since none of those banks has
+  been dumped.
+* Video registers are written through a work-RAM shadow with a per-frame
+  commit and a staged double-buffer, so any screen's layer configuration is
+  readable from RAM. CPS2-kernel behaviour and the most likely of all of
+  these to transfer. Structural prior, untested on SFA3.
+
+''Out of scope but recorded so it is not rediscovered:''
+`reference/fbneo-rr` contains SFA3-side non-gameplay data of its own —
+`reference/fbneo-rr/fbneo-training-mode/games/sfa3/gamestate.lua` (with
+`curr_gamestate` / `match_state` fields, commented out) and an SFA3 branch
+of `reference/fbneo-rr/src/intf/video/win32/vid_overlay.cpp`'s
+`GameDetector`. This tiddler deliberately does not use or evaluate them.

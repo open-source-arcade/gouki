@@ -1,0 +1,77 @@
+title: Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games
+tags: VSAV2 VSAV CPS2 finding MEASURED ROM palette roster
+type: text/vnd.tiddlywiki
+created: 20260920150000000
+modified: 20260920150000000
+
+''Research over flagging.'' Rather than paint the palettes the port lacks in
+a debug colour, the copier's reads were mapped: for every palette-RAM slot
+written across round start, the ROM address it came from, on vsav2 running
+Huitzil and on vsavjx (`probes/nbneo/palette-slot-sources.lua`). The diff
+names each missing palette and its source. All `[MEASURED 2026-09-20]`.
+
+!! 1. What the map showed
+
+* During a fight the copier never runs; every fight-time palette write is a
+  per-frame effect (fades, flashes: vsav2 `0x01ED68`, vsavj `0x01FFC8`).
+  The sprite bank `0x90C000` is loaded at ''round start'', mostly by bulk
+  copies from a staging buffer (sources hidden), plus a few direct ROM
+  copies.
+* The direct ones that differ: slots `0x1B`/`0x1C`, loaded by ''effect
+  type `0x04`'' (a shared type whose handler vsav2 changed) from an address
+  it computes from the object's `+0x0A` CHAR_ID and the button colour
+  `+0x3AE` — no table, ''arithmetic with per-character special cases''.
+
+!! 2. The formulas (vsavj `0x05F09E`, vsav2 `0x06B0xx`)
+
+|!set |!vsavj |!vsav2 |h
+|A (1 palette per colour, → slot `0x1B`/`0x1C`) |base `0x3AC000`; generic `(16c + id)·0x20`; Dark Gallon `(0xB6 + c)`; ''Oboro `(0xB0 + c)`'' → `0x3AD600 + c·0x20` |base `0x3C117C`; generic `(16c + r)·0x20` with a roster remap `r` (Huitzil `0x10 → 0x0B`, the old Phobos slot); Oboro/Pyron special-cased |
+|B (5 palettes per colour) |base `0x3AD700`; generic `(17c + id)·5·0x20`; ''Oboro `(5c + 0x35C)`'' → `0x3B4280 + c·0xA0` |base `0x3C2BBC`; generic `(18c + r)·5·0x20` → Huitzil `0x3C329C + c·0xB40` |
+
+Since nothing can redirect arithmetic, the port ''copies the data'': the
+builder's `palette_copies` overwrite Oboro's blocks in vm3j.10b with
+Huitzil's (60 palettes). Generalises to any character: two formulas per
+game, read once.
+
+!! 3. The header-4 tile offset
+
+With the palettes right, the beam body still drew tile `0x44C0` where
+vsav2 drew `0x4EC0`. The header-4 sprite handler adds a constant to the
+data tile before the fixed page: vsavj `addi.l #$38000000` (all three
+dispatchers), vsav2 `#$42000000`. The mirror trampolines now carry the
+''donor's'' handler copy (`h4_donor` in the engine map) with the page bit,
+so a mirror object's fixed-page blocks use the donor's layout. The ES
+Plasma Beam now matches vsav2 frame for frame.
+
+!! 4. Still open: the charge-up glow
+
+Not a palette after all: on vsav2 the glow is an effect object of the
+''shared'' type `0x02`, sub-type `0x11`, animating `0x2B8160` in the shared
+effects row — a sub-type vsav2 added to a handler both games have (vsavj
+`0x05E798`, vsav2 `0x06A78C`, 1,610 vs 1,652 bytes). Two pieces are in
+place for it: vsav2's handler is thunk-mapped as a block, and the pool
+trampolines now carry ''owner-keyed dispatch'' (`mirror_if_owner` in the
+config): a listed shared type runs the donor's handler when the object's
+owner (`+0x30` or `+0x32`) is a mirror object, vsavj's otherwise. What is
+missing is the spawn: on vsavjx no `02/11` object ever exists, and on
+vsav2 the write that creates it was not seen by a write watch on the pool
+(the object is there at init+400 on the oracle with no observed type
+write) — the creation path is something other than a type-byte store into
+this pool. `[OPEN]`. Voices are muted for now (`"voices": "mute"`).
+
+!! 5. The name plate, parked with what is known
+
+The HUD is all sprites (`sprite_mask = 0` blanks it). Across round start
+exactly ''one'' write into the HUD's RAM sprite block depends on P1's
+CHAR_ID: the word at `0x0893A0`, from the 32-word table `0x089884`
+(vsavj) / `0x0990CE` (vsav2) — vsavj `0x08 = 0x18 = 0x05A2` (Oboro shares
+Bishamon's), vsav2 `0x10 = 0x05A0`, `0x11 = 0x0B60`, `0x13 = 0x0B62`. It
+is a 2×2 piece (`attr 0x112A`, x −0x38, y −8). Setting vsavj's slot-`0x18`
+word to `0x05A0` changed nothing visible, and reading the tiles straight
+from the GFX ROMs (32 bytes per tile per bitplane ROM, the loader's
+layout) gave noise at every candidate index, so the page base those
+words sit on is not settled. The MESSAGE-TEST string table (`0x0111F8`)
+is NOT the HUD name (pointing slot `0x18` at Jedah's string changed
+nothing). `[OPEN]` — the clean next step is an emulator-side read-only
+region for the decoded tile data, so a tile index can be checked by
+looking rather than by re-deriving the ROM interleave.

@@ -1,0 +1,18 @@
+title: VSAV as the Permanent Control
+tags: VSAV CPS2 finding ROM MEASURED correction MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §5.2 (original).
+
+Control values, reproduced from the ROM rather than treated as inputs: code/data diff `1,044,428/1,048,576` below the bound, `2` above; absolute `jsr`/`jmp` `11,075` below `0x100000`, `11` at or above.
+
+```docs-check
+cps2.claims.abs_branch_below(game="vsav") == 11075
+cps2.claims.abs_branch_above(game="vsav") == 11
+```
+
+''A real bug the control caught, not a hypothetical.'' `.cache/vsav/` held genuine cached images that reproduced every published figure for an entire session — and could not be rebuilt, because `vsavj.zip` is maincpu-only and `mbdcps2` refused it (whole-set validation required every file of every region even for operations that only read `maincpu`+`key`). The control read as reproducible while it was not, because nothing checked whether the cached image could be regenerated from committed inputs. Fixed at the source (mbdcps2 validation is now region-aware, upstreamable, not yet pushed) — the general lesson, carried forward: ''a cached artifact is not evidence until it has been rebuilt from committed inputs at least once.'' A second, related bug in the same tool (`-d` ignored the directory component of `-o`, silently writing to the wrong path while printing the correct one) was found and fixed in the same pass.
+
+Three internal disagreements in `phobos`'s own published numbers were found and must be resolved (pick a side, cite the measurement) before any of them is copied forward: annotations ''16,453 vs 16,489''; Demitri anim blocks ''110 vs 111''; breakpoints ''584 vs 585''. `phobos`'s own claim that "all eleven" above-bound branch targets point outside the 4MB ROM was checked and found to be ''9 of 11'' — the other two land inside the ROM above the bound.

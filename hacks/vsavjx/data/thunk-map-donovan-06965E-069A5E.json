@@ -1,0 +1,106 @@
+{
+ "game": "vsav2",
+ "character": "donovan",
+ "char_id": "0x13",
+ "block": "0x06965E-0x069A5E",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "003554",
+   "vsavj": "003554",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "003574",
+   "vsavj": "003574",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "005052",
+   "vsavj": "004C96",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C3A",
+   "vsavj": "015546",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "engine object allocator, pool 0x3800; delta +0x18B8, RAM offset 7A44->79C0 [VERIFIED]; must thunk"
+  },
+  {
+   "vsav2": "015770",
+   "vsavj": "017028",
+   "method": "signature-24-exact",
+   "note": "3 copies in the window; 24/24 bytes agree vs 23"
+  },
+  {
+   "vsav2": "01579C",
+   "vsavj": "017054",
+   "method": "signature-24-exact",
+   "note": "4 copies in the window; 24/24 bytes agree vs 23"
+  },
+  {
+   "vsav2": "01AE14",
+   "vsavj": "01C3A4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "05C750",
+   "vsavj": "054570",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "05C77A",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "projectile-row loader by the owner's char id, a leaf; its `lea $d7218.l` (vsav2 table 4) is rewritten to vsavj's table 4 by the patch generator (family-table reloc); run from the mirror [shared leaf; Donovan calls it too]"
+  },
+  {
+   "vsav2": "05C884",
+   "vsavj": "0546A4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "05C936",
+   "vsavj": "054756",
+   "method": "signature-8-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "05C968",
+   "vsavj": "054760",
+   "method": "signature-16-bounded",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+title: Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong
+tags: VSAV2 VSAV CPS2 method roster measured
+type: text/vnd.tiddlywiki
+created: 20260920220000000
+modified: 20260920220000000
+
+''The last hand-listed part of a port config is now derived.'' `hacks/vsavjx/tools/port-closure.py --port P`
+prints `blocks`, `claimed_types`, `anim_roots` and the `mirror_if_owner` candidates next to the
+config's current values; `--write` replaces the first three. Run on Huitzil (`0x10`) it reproduced
+the working port from the CHAR_ID alone and corrected the hand list in four places.
+
+!! 1. How each is found (all shapes measured on vsav2, 2026-09-20)
+
+|!what |!rule |!Huitzil |h
+|seeds |the character's rows in the family tables that are code and not shared: shared = the same row in ≥ 3 roster slots, or a target twin by 32-byte masked signature |18 rows, `0x054C9C`..`0x05748A` and one at `0x0C742A` |
+|the block |''a character's code is contiguous per game'': `[lowest seed, the first code row of ANY other character above it)` — every one of the 32 columns bounds it, not just the 16 playable |`0x054C9C..0x0574CE`; Pyron's (`0x11`) table-6 row is at `0x0574CE` |
+|PC-relative growth |`bsr`/`bra` targets leaving the block, and the arms of `jmp (2,pc,d1.w)` word tables — which are ''self-terminating'': the smallest offset in the table is the table's own length (reading past it into code produced hundreds of bogus blocks on the first attempt) |none leave |
+|types |`move.b #t,(2,aN)` / `move.w #tt.ss,(2,aN)` / `move.l #$0100ttss,(aN)` in a block, the pool being the allocator `jsr`'d within the 0x60 bytes before (the six allocators are in the engine map, both games: they have no signature twin because only their pool-bookkeeping RAM offsets differ, `7A42` vs `79BE`); transitively through helpers the block calls that stamp, and through the handlers of claimed types |effects `0x73 0x75 0x77`, projectiles `0x44..0x48`, pool-0x5400 `0x10 0x1F` |
+|his vs shared |a type is ''his'' if the donor's handler differs from the target's by masked signature AND either the target's slot is a placeholder (the one handler value filling ≥ 3 slots of the table, `0x080B44` in pool 0x5400) or nothing in the TARGET image stamps that type into that pool; a type the target does stamp is a `mirror_if_owner` candidate |candidates `0x3800: 0x02, 0x52` (the glow handlers, which vsav2 grew by one switch arm each — `007C/0092` vs `007E/0094`) |
+|handler blocks |`[table[t], next handler above it)` per claimed type |eight handler blocks |
+|leaves |absolute call targets from any block that the thunk-map resolver (`hacks/vsavjx/tools/thunk-map.py`, now an importable `Resolver`: signatures, bounded signatures with a widening window, recogniser stubs, voice stubs, the `hand` map) cannot place in the target: they run from the mirror, so they are blocks, and a target inside a block maps to the mirror by the new `in-block` rule |the projectile pool's five leaf helpers `0x05C750..0x05C968` and the init-child copy routine `0x05C7BE..0x05C81A` (the hand range ended at `0x05C800`, before its `rts`) |
+|roots |`movea.l #`/`lea` immediates in `0x100000..0x3FFFFF` in every block, plus tables 0-4 by CHAR_ID; names kept from the config where the address is already named |nine rows |
+
+!! 2. What the hand list had wrong
+
+* ''Pyron's code was in Huitzil's blocks.'' `0x0574CE..0x057C50` (inside the hand "handler block"), the "tail stubs" `0x057C58..0x057CD0`, `0x059400..0x0594A0` and the effect `0x76` handler `0x08ACF8..0x08B0DA` are Pyron's — reached only by branches from his code; `0x05946A`, the one stamp of `0x76`, is in his table-18 arm. Nothing of Huitzil's reached them, so the mirror copies were dead weight, but `claimed_types` carried `0x76` and `anim_roots` walked `0x2695D0` as "fx76" — it is Pyron's attacks row (`0x2695D0` = column `0x11` of table 1). Retracted in [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]].
+* ''Pool-0x5400 type `0x1F` was unclaimed.'' His `0x48` projectile handler stamps it (`0x068CD0`/`0x068CE6`); vsav2's handler is `0x0926E4`, vsavj's slot the placeholder. It ran the placeholder on vsavjx.
+* ''`0x5400: 0x10` is his outright'', not shared: the two target stamps of `0x10` (`0x00E40E`, `0x010AB8`) have no pool-0x5400 allocator before them, and the target's slot is the placeholder — the earlier "override semantics" was right for the wrong reason.
+* the copy routine's extent, above.
+
+!! 3. The stall the new smoke found — in the OLD build too
+
+`probes/nbneo/huitzil-smoke.lua` (six moves, then a seeded random soak) stalled at frame 1364 in
+both the hand-listed and the derived build: the CPU spinning in the mirror's sprite walker
+(`0xA1A43A..0xA1A484`) with `a0 = 0x2C0142`, a vsav2 pointer read out of vsavj's ROM, drawing
+effect object `02/03` whose animation pointer was `0xCB8198`. `0x2B8198` is entry `0x2B8180` of
+the shared-effects row plus `3 × 8`: the type-`0x02` handler ''indexes'' its animation by sub-type
+instead of stepping it, and record 1 carries the end flag, so the walker never reached records
+2..15 and their block pointers stayed vsav2-absolute. `hacks/vsavjx/tools/anim-relocs.py` now fills those
+gaps: between two visited records of a row and past the last, every slot at the row's majority
+stride whose `+4` is a valid block is relocated too (233 more, 7,086 in all). `[MEASURED
+2026-09-20]` 2,857 frames without a stall on vsavjx after the fill; the same probe on vsav2 itself
+plays the same animation set for all six moves.
+
+!! 4. VSAV side
+
+The rules are engine rules with vsavj addresses: pool placeholder `0x080B44`; allocators
+`0x016F8E 0x016FBA 0x016FE6 0x017012 0x01703E 0x01706A` (+0x18B8 from vsav2's); the
+self-terminating switch-table shape; the per-character contiguous code block bounded by the
+next character's first row (vsavj's own roster lays out the same way — the seeds of any slot
+give its block). Filed with the engine facts in [[VSAV Engine Mechanisms Found Through the Huitzil Port, Measured on vsavj]].

@@ -1,0 +1,5912 @@
+{
+ "_comment": "every write this build makes into the vsavj image (build-port ledger); hacks/vsavjx/tools/overwrites-check.py classifies it against the reviewed overwrites list",
+ "manifest": "vsavjxae15-core.expected-roms.json",
+ "zip_sha256": "e90a493482414f6026fc52baefb3f2bfb02705417421a31307e91e140ff7df0d",
+ "port_ids": [
+  "0x1E",
+  "0x1A",
+  "0x1D"
+ ],
+ "writes": [
+  {
+   "at": "0x000166",
+   "n": 2,
+   "view": "opcode",
+   "kind": "decision",
+   "id": null,
+   "why": "decision: gouki's crash-dump re-enable (wiki 'VSAV Crash-Dump Screen Re-enabled'), not AE's nops at 0x164",
+   "old": "04A2",
+   "new": "0002"
+  },
+  {
+   "at": "0x0010D2",
+   "n": 24,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: alt-title-on-coin",
+   "old": "1B7C00000089302D00907200E248010167061B7C00010089",
+   "new": "4A2D00C366061B7C00010089720072007200720072007200"
+  },
+  {
+   "at": "0x002366",
+   "n": 1,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: service-defaults (retargeted to the Japan entry)",
+   "old": "00",
+   "new": "12"
+  },
+  {
+   "at": "0x002379",
+   "n": 1,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: service-defaults (retargeted to the Japan entry)",
+   "old": "05",
+   "new": "03"
+  },
+  {
+   "at": "0x003E44",
+   "n": 10,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: char-id mask 0x003E44 (skip): port ids 1",
+   "old": "0242000F223C00000360",
+   "new": "4EB900A201E04E714E71"
+  },
+  {
+   "at": "0x004086",
+   "n": 10,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: char-id mask 0x004086 (skip): port ids 1",
+   "old": "0242000F223C00000360",
+   "new": "4EB900A2020E4E714E71"
+  },
+  {
+   "at": "0x004F12",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: title-text-colour (retargeted to the Japan entry)",
+   "old": "FFFFFFFF",
+   "new": "FF62FF62"
+  },
+  {
+   "at": "0x005C08",
+   "n": 32,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: demo-matchups",
+   "old": "0F0300100200000C0C0800080E040004060A0002010500000907000A0D060006",
+   "new": "080100000A0200100707000C0D060006020300040E0900121808000A10100014"
+  },
+  {
+   "at": "0x0092C4",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: boss-stage-on-start",
+   "old": "01456626",
+   "new": "00606620"
+  },
+  {
+   "at": "0x009928",
+   "n": 6,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: instant-rematch",
+   "old": "2369039003E4",
+   "new": "4EB9000BF99E"
+  },
+  {
+   "at": "0x00A3D2",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: demo-colours",
+   "old": "00014E8A",
+   "new": "000BF6D4"
+  },
+  {
+   "at": "0x00C468",
+   "n": 512,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: stage-select-weights",
+   "old": "0202020202020404040404040E0E0E0E0000000000000000000002020204040402020202020202020204040606121212020202020204040404040E0E0E1010100202020404041010101010101010101002020204040408080808080808080808060606060606060606060606101010100202020204040404040404040C0C0C0C0A0A0A0A0A0A0A0A0E0E0E0E0E0E0E0E0C0C0C0C1212121212121212121212120C0C0C0C101010101212121212121212020202040404101010101010101010100C0C0C0C0C0C0C0C12121212121212120000000808080C0C0C0C0C0C0C0C0C0C080808080808080808080C0C0C0C0C0C00020406080A0C0E10120002040810100202020202020404040404040E0E0E0E0000000000000000000002020204040402020202020202020204040606121212020202020204040404040E0E0E1010100202020404041010101010101010101002020204040408080808080808080808060606060606060606060606101010100202020204040404040404040C0C0C0C0A0A0A0A0A0A0A0A0E0E0E0E0E0E0E0E0C0C0C0C1212121212121212121212120C0C0C0C101010101212121212121212020202040404101010101010101010100C0C0C0C0C0C0C0C12121212121212120000000808080C0C0C0C0C0C0C0C0C0C080808080808080808080C0C0C0C0C0C00020406080A0C0E1012000204081010",
+   "new": "020006040A080E0C121016140E0E0E0E020006040A080E0C1210161400000000020006040A080E0C1210161402020202020006040A080E0C1210161404040404020006040A080E0C1210161410101010020006040A080E0C1210161408080808020006040A080E0C1210161406060606020006040A080E0C1210161404040404020006040A080E0C121016140A0A0A0A020006040A080E0C1210161412121212020006040A080E0C1210161412121212020006040A080E0C1210161406060606020006040A080E0C121016140C0C0C0C020006040A080E0C121016140C0C0C0C020006040A080E0C1210161408080808020006040A080E0C1210161416161616020006040A080E0C121016140E0E0E0E020006040A080E0C1210161400000000020006040A080E0C1210161402020202020006040A080E0C1210161404040404020006040A080E0C1210161410101010020006040A080E0C1210161408080808020006040A080E0C1210161406060606020006040A080E0C1210161404040404020006040A080E0C121016140A0A0A0A020006040A080E0C1210161412121212020006040A080E0C1210161412121212020006040A080E0C1210161406060606020006040A080E0C121016140C0C0C0C020006040A080E0C121016140C0C0C0C020006040A080E0C1210161408080808020006040A080E0C1210161416161616"
+  },
+  {
+   "at": "0x00F752",
+   "n": 16,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-mode-text",
+   "old": "3120434F494E20203120435245444954",
+   "new": "4F424F524F204D4F4445202020202020"
+  },
+  {
+   "at": "0x010BAC",
+   "n": 342,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: special-colours-relocated",
+   "old": "302D0008323B00064EFB1002000401F0546D00084EB900016C4E4EB900014EA470001B40AF381B40AF391B40AF3A1B40AF3B3B4000223B7C010000247001720043F9009040004EB90001500E6100029E4EBA02704E713B7C1B0E00323B7C2461003A4EB900017012670E28BC010000003B4CAF3E61000366610002D46100047A4CFA000F00F843F90090C70048D1000F4CFA000F00F843F90090C72048D1000F4CFA000F00F843F90090C74048D1000F4CFA000F00F843F90090C76048D1000F4CFA000F00F843F90090C78048D1000F4CFA000F00F843F90090C7A048D1000F4CFA000F00F843F90090C7C048D1000F4CFA000F00F843F90090C7E048D1000F43F90091C000303C00FF223CF000F00022C151C8FFFC41F90090C400705F4CD804FE48D104FE43E9002051C8FFF23B7C000200AE4EB90001C21E207C003A8B0043F90090C3807E004EB90001C3A44EB900016FBA671E",
+   "new": "0240770072066100010E66000052720761000124660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E000703946720610000A06700000A72001D7C00120382610000A46700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE0C2E0011039466061D7C000803AE0C2E0022039466061D7C000903AE102E0382B02903826610102E03AEB02903AE66061D7C000003AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E7574014E75"
+  },
+  {
+   "at": "0x0110A4",
+   "n": 342,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: special-colours-relocated",
+   "old": "47F90090058C41FA00DA6100006047F90090059441FA00D46100005247F90090059C41FA00CC6100004447F9009005A441FA00C86100003647F9009005AC41FA00C2610000286100005A6100006C6100FF4C47F90090102449ED04007000102C0382D04041FA00EED0F0000047EB0004721F7A0F740014186B140642000036823741000247EB008051CDFFEA4E7536BC0020377C0000000247EB008051CDFFF04E7547F9009010147000102DAF3A41FA0058D0F0000060B447F90090101C7000102DAF3B41FA0062D0F00000609E73DE45C4F6ED29B28E90710EB573116DAA68B1831B30B7003EB39E437E9F8C69457BCB15A818B5251FA084A2E08EE08C4C5B5348B1A41FD203C08B9BE024FBF02215118287722183170C56D085F8A5A54525112A9A3B3B822F1FD1BDE81733DB1109BC32E81EF022AA8F8A44F843524A0A8A0C08EC1ADD2E6B7476FD5744A6A1C34EBDD3A097AF13",
+   "new": "0240770072066100010E66000052720761000124660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E000703946720610000A06700000A72001D7C00120382610000A46700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE0C2E0011039466061D7C000803AE0C2E0022039466061D7C000903AE102E0382B02903826610102E03AEB02903AE66061D7C000003AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E7574014E75"
+  },
+  {
+   "at": "0x011108",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: CSS entry: vsavj's select has a secret p (moved into AE's copy: 020B9C -> 011108)",
+   "old": "0C2E00020382",
+   "new": "4EB900A200A0"
+  },
+  {
+   "at": "0x01AFB0",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "player-object draw detour",
+   "old": "303B00084EFB0004",
+   "new": "4EF900A199CE4E71"
+  },
+  {
+   "at": "0x01B2C6",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: css mini-face bank bit 12 (last 3 faces)",
+   "old": "51CDFFD64E75",
+   "new": "4EB900A200EE"
+  },
+  {
+   "at": "0x01B7FA",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "effect-object draw detour",
+   "old": "303B00064EFB0002",
+   "new": "4EF900A1A24A4E71"
+  },
+  {
+   "at": "0x01BA80",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "pool-6800 draw detour",
+   "old": "303B00064EFB0002",
+   "new": "4EF900A1A4D84E71"
+  },
+  {
+   "at": "0x01BB26",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: HUD converter (6 tiles)",
+   "old": "C04300402000",
+   "new": "4EB900A20066"
+  },
+  {
+   "at": "0x01C72A",
+   "n": 2,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: version-screen-text (option A: JAPAN -> the EURO entry)",
+   "old": "00E0",
+   "new": "0210"
+  },
+  {
+   "at": "0x01C93E",
+   "n": 82,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: version-screen-text (AE's text at the EURO entry)",
+   "old": "2041204D205020492052204520202053204120562049204F20527F12300139203720302035203120397F143C014520552052204F00000A2401562041204D205020492052204520202053204120562049204F",
+   "new": "2053204120562020202041204520532054204820452054204920437F0E30015653415641452076312E3520203234313033317F123C014555524F203937303531397F1248014B796C65572026204D42440000"
+  },
+  {
+   "at": "0x01F27C",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: fetus-of-god-extents",
+   "old": "00A002E0",
+   "new": "01000280"
+  },
+  {
+   "at": "0x020A7C",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-select",
+   "old": "1D4000031D400382",
+   "new": "4EB9000BF6AE4E71"
+  },
+  {
+   "at": "0x020B38",
+   "n": 286,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: special-colours-relocated",
+   "old": "024077007206610000D8660000527207610000EE660000487200080000086600003E7201080000096600003472020800000A6600002A72030800000C6600002072040800000D6600001672050800000E6600000C720002400700660272004A2D00BF66300C2E000203826628082E0007039467206100006A6700000A72001D7C001203826100007A6700000A72011D7C0012038243ED04004A2E0381660443ED0800102D008D802D00AC0C000003662A10290381012D01316720102E0382B02903826616B22903AE66105201020100070C0000126604020100011D4103AE4E750C40030067160C40060067100C400500670A0C400700670474004E7574014E750C40300067160C40600067100C405000670A0C407000670474004E757401",
+   "new": "4EB9000110A44E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E754E75"
+  },
+  {
+   "at": "0x0211F6",
+   "n": 2,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: dark-gallon-up",
+   "old": "0E0F",
+   "new": "0E12"
+  },
+  {
+   "at": "0x02123E",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x0B",
+   "why": "css_cell nb 0x0B down",
+   "old": "0B",
+   "new": "1A"
+  },
+  {
+   "at": "0x0212B4",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "css_cell nb 0x1A right",
+   "old": "05",
+   "new": "1E"
+  },
+  {
+   "at": "0x0212B5",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "css_cell nb 0x1A left",
+   "old": "0E",
+   "new": "1D"
+  },
+  {
+   "at": "0x0212B6",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "css_cell nb 0x1A down",
+   "old": "09",
+   "new": "1A"
+  },
+  {
+   "at": "0x0212B7",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "css_cell nb 0x1A up",
+   "old": "04",
+   "new": "0B"
+  },
+  {
+   "at": "0x0212CC",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "css_cell nb 0x1D right",
+   "old": "0E",
+   "new": "1A"
+  },
+  {
+   "at": "0x0212CD",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "css_cell nb 0x1D left",
+   "old": "00",
+   "new": "1D"
+  },
+  {
+   "at": "0x0212CE",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "css_cell nb 0x1D down",
+   "old": "0B",
+   "new": "1D"
+  },
+  {
+   "at": "0x0212CF",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "css_cell nb 0x1D up",
+   "old": "0C",
+   "new": "08"
+  },
+  {
+   "at": "0x0212D4",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "css_cell nb 0x1E right",
+   "old": "04",
+   "new": "1E"
+  },
+  {
+   "at": "0x0212D5",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "css_cell nb 0x1E left",
+   "old": "0D",
+   "new": "1A"
+  },
+  {
+   "at": "0x0212D6",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "css_cell nb 0x1E down",
+   "old": "09",
+   "new": "1E"
+  },
+  {
+   "at": "0x0212D7",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "css_cell nb 0x1E up",
+   "old": "02",
+   "new": "09"
+  },
+  {
+   "at": "0x0218E4",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "44454D000100",
+   "new": "4D5743000700"
+  },
+  {
+   "at": "0x0218F4",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "4D4F52000501",
+   "new": "445047000C01"
+  },
+  {
+   "at": "0x021904",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "424545000C02",
+   "new": "444446000102"
+  },
+  {
+   "at": "0x021914",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "4C494C000E03",
+   "new": "444343000B03"
+  },
+  {
+   "at": "0x021924",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "414E41000604",
+   "new": "446952000504"
+  },
+  {
+   "at": "0x021944",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "44454D000100",
+   "new": "4D494B000D00"
+  },
+  {
+   "at": "0x021954",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "4D4F52000501",
+   "new": "464952000F01"
+  },
+  {
+   "at": "0x021964",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "424545000C02",
+   "new": "4E414D000202"
+  },
+  {
+   "at": "0x021974",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "4C494C000E03",
+   "new": "424F58000A03"
+  },
+  {
+   "at": "0x021984",
+   "n": 6,
+   "view": "data",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: ranking-names",
+   "old": "414E41000604",
+   "new": "414D46000904"
+  },
+  {
+   "at": "0x022A0E",
+   "n": 10,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: engine arm (jump state: hold up = hover ",
+   "old": "0C2E0006038267003D76",
+   "new": "4EB900A200C84E714E71"
+  },
+  {
+   "at": "0x027910",
+   "n": 12,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: +0x1BC round counter: vsav2's round-star",
+   "old": "0C2E000603826604522E01BC",
+   "new": "4EB900A26B564E714E714E71"
+  },
+  {
+   "at": "0x028308",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "graphics bank word, slot 0x1A",
+   "old": "4000",
+   "new": "7000"
+  },
+  {
+   "at": "0x02830E",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "graphics bank word, slot 0x1D",
+   "old": "0000",
+   "new": "7000"
+  },
+  {
+   "at": "0x028310",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "graphics bank word, slot 0x1E",
+   "old": "0000",
+   "new": "7000"
+  },
+  {
+   "at": "0x02D384",
+   "n": 16,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: the gate 0x02D374 (vsav2 0x02CB50): Anak",
+   "old": "0C2E0006038266080C2E000301BC645A",
+   "new": "4EB900A2CB624E714E714E714E714E71"
+  },
+  {
+   "at": "0x02E9D8",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "002A",
+   "new": "0014"
+  },
+  {
+   "at": "0x02E9DA",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "0018",
+   "new": "0012"
+  },
+  {
+   "at": "0x02E9E4",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "0015",
+   "new": "0013"
+  },
+  {
+   "at": "0x02E9E6",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "000A",
+   "new": "000D"
+  },
+  {
+   "at": "0x02E9E8",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "001B",
+   "new": "0016"
+  },
+  {
+   "at": "0x02E9EA",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x02E970 (Bulleta throw",
+   "old": "0007",
+   "new": "0010"
+  },
+  {
+   "at": "0x02F6B8",
+   "n": 24,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: bulleta-intro-winstreak",
+   "old": "386E00320C2C000203826700003A0C2C0012038267000030",
+   "new": "4A2E039F66404E714E714E714E714E714E714E714E714E71"
+  },
+  {
+   "at": "0x02F7B6",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: bulleta-winpose-table",
+   "old": "00040000",
+   "new": "000A000A"
+  },
+  {
+   "at": "0x03321E",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x0331EA (per-opponent ",
+   "old": "0020",
+   "new": "0010"
+  },
+  {
+   "at": "0x033224",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x0331EA (per-opponent ",
+   "old": "0010",
+   "new": "0020"
+  },
+  {
+   "at": "0x033226",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x0331EA (per-opponent ",
+   "old": "0010",
+   "new": "0018"
+  },
+  {
+   "at": "0x033550",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: gallon-dark-intro",
+   "old": "0C2E001203826602",
+   "new": "70204A2E03946702"
+  },
+  {
+   "at": "0x037EEE",
+   "n": 14,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: zabel-taunts",
+   "old": "0C2C000D0382672C0C2C00000382",
+   "new": "0C2E00810394672C0C2E00900394"
+  },
+  {
+   "at": "0x038110",
+   "n": 12,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: zabel-intros",
+   "old": "00000382670E0C2C000D0382",
+   "new": "00100394670E0C2C00010394"
+  },
+  {
+   "at": "0x03820E",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: zabel-perfect-lp-win",
+   "old": "322D015AB26E0052",
+   "new": "72000C2E00810394"
+  },
+  {
+   "at": "0x0382CC",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: zabel-mk-win-afro",
+   "old": "2525252525252526",
+   "new": "2626262626262626"
+  },
+  {
+   "at": "0x038580",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: zabel-df-afro",
+   "old": "5252525252525253",
+   "new": "5353535353535353"
+  },
+  {
+   "at": "0x0391F2",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: morrigan-intro-winstreak",
+   "old": "03B4",
+   "new": "039F"
+  },
+  {
+   "at": "0x039322",
+   "n": 32,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: morrigan-winpose-table",
+   "old": "020406080A0C0204020406080A0C060A020406080A0C0A0C020406080A0C0204",
+   "new": "040208060E0C1210040208060C0A100E021206040A080E0C1210040208060C0A"
+  },
+  {
+   "at": "0x03D904",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-taunts",
+   "old": "01BB",
+   "new": "0149"
+  },
+  {
+   "at": "0x03D91C",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-taunts",
+   "old": "4A2C01BB",
+   "new": "4A6C0156"
+  },
+  {
+   "at": "0x03D97A",
+   "n": 10,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-taunts",
+   "old": "4EB900014E8A0200001F",
+   "new": "706670660C2E00810394"
+  },
+  {
+   "at": "0x03D9BC",
+   "n": 4,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-taunts",
+   "old": "4A2C01BB",
+   "new": "4A6C0156"
+  },
+  {
+   "at": "0x03E4CE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-enhanced-win",
+   "old": "0006",
+   "new": "0007"
+  },
+  {
+   "at": "0x040322",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "0008",
+   "new": "000A"
+  },
+  {
+   "at": "0x040324",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "005B",
+   "new": "005C"
+  },
+  {
+   "at": "0x04032E",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "0000",
+   "new": "0016"
+  },
+  {
+   "at": "0x040330",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "005C",
+   "new": "0060"
+  },
+  {
+   "at": "0x040332",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "FFFE",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x040334",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x0402BA (per-opponent ",
+   "old": "0056",
+   "new": "0076"
+  },
+  {
+   "at": "0x0409F0",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: char-id mask 0x0409F0 (unmasked): port i",
+   "old": "0200000F0C000006",
+   "new": "4EB900A2023C4E71"
+  },
+  {
+   "at": "0x040A20",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: felicia-cpu-intro",
+   "old": "03B4",
+   "new": "0394"
+  },
+  {
+   "at": "0x040A2A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: felicia-cpu-intro",
+   "old": "6712",
+   "new": "6612"
+  },
+  {
+   "at": "0x040B94",
+   "n": 16,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: felicia-winpose-table",
+   "old": "02020204040606060808080A0A0C0C0C",
+   "new": "040208060C0A040208060C0A0E0E0E0E"
+  },
+  {
+   "at": "0x042478",
+   "n": 1,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative byte table 0x04245A (per-opponent, rea",
+   "old": "02",
+   "new": "00"
+  },
+  {
+   "at": "0x0424E2",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "FFFF",
+   "new": "FFFB"
+  },
+  {
+   "at": "0x0424E4",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "0012",
+   "new": "000C"
+  },
+  {
+   "at": "0x0424EE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "0007",
+   "new": "FFF8"
+  },
+  {
+   "at": "0x0424F0",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "000C",
+   "new": "0013"
+  },
+  {
+   "at": "0x0424F2",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "0000",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0424F4",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x04247A (per-opponent ",
+   "old": "000B",
+   "new": "0010"
+  },
+  {
+   "at": "0x044370",
+   "n": 12,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: aulbath-mirror-intro",
+   "old": "B02C038266144A2E0381660E",
+   "new": "4A2E039467144A2E0394670E"
+  },
+  {
+   "at": "0x04ACF4",
+   "n": 12,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: leilei-alt-audio",
+   "old": "4A2D0145670A0C2E0002039F",
+   "new": "4A2E0038660A0C2E000303B6"
+  },
+  {
+   "at": "0x04D45A",
+   "n": 16,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: lilith-winpose-table",
+   "old": "020406080A0C020406080A0C02040204",
+   "new": "040208060C0A020E06040A080E0C0402"
+  },
+  {
+   "at": "0x04FAFC",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: char-id mask 0x04FAC8 (mute_call): port ",
+   "old": "4EB900004CF4",
+   "new": "4EB900A20266"
+  },
+  {
+   "at": "0x053CEC",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "0008",
+   "new": "0028"
+  },
+  {
+   "at": "0x05400A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "021C",
+   "new": "0016"
+  },
+  {
+   "at": "0x054050",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "0022",
+   "new": "0016"
+  },
+  {
+   "at": "0x054092",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "001E",
+   "new": "0016"
+  },
+  {
+   "at": "0x0540A8",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "005A",
+   "new": "0016"
+  },
+  {
+   "at": "0x0540BE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: oboro-intro-shorten",
+   "old": "003C",
+   "new": "0016"
+  },
+  {
+   "at": "0x054470",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "projectiles (0x1400 pool) dispatcher detour",
+   "old": "207B001270004E90",
+   "new": "4EB900A5C5F44E71"
+  },
+  {
+   "at": "0x0553AC",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "FFCE",
+   "new": "FFFA"
+  },
+  {
+   "at": "0x0553AE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "0043",
+   "new": "005C"
+  },
+  {
+   "at": "0x0553B8",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "FFE7",
+   "new": "FFE6"
+  },
+  {
+   "at": "0x0553BA",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "0045",
+   "new": "005A"
+  },
+  {
+   "at": "0x0553BC",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "FFEC",
+   "new": "FFEA"
+  },
+  {
+   "at": "0x0553BE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x055344 (per-opponent ",
+   "old": "0049",
+   "new": "0050"
+  },
+  {
+   "at": "0x0586BE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x05868A (per-opponent ",
+   "old": "0034",
+   "new": "0018"
+  },
+  {
+   "at": "0x0586C4",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x05868A (per-opponent ",
+   "old": "002A",
+   "new": "0020"
+  },
+  {
+   "at": "0x0586C6",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x05868A (per-opponent ",
+   "old": "0024",
+   "new": "0025"
+  },
+  {
+   "at": "0x058768",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0000",
+   "new": "0010"
+  },
+  {
+   "at": "0x05876A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0054",
+   "new": "0060"
+  },
+  {
+   "at": "0x058774",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0000",
+   "new": "0006"
+  },
+  {
+   "at": "0x058776",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0043",
+   "new": "0060"
+  },
+  {
+   "at": "0x058778",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0006",
+   "new": "0000"
+  },
+  {
+   "at": "0x05877A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x058700 (per-opponent ",
+   "old": "0052",
+   "new": "0058"
+  },
+  {
+   "at": "0x058B40",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "FFF9",
+   "new": "0006"
+  },
+  {
+   "at": "0x058B42",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "0062",
+   "new": "0064"
+  },
+  {
+   "at": "0x058B4C",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "FFFF",
+   "new": "0000"
+  },
+  {
+   "at": "0x058B4E",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "005D",
+   "new": "0070"
+  },
+  {
+   "at": "0x058B50",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "000C",
+   "new": "0002"
+  },
+  {
+   "at": "0x058B52",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x058AD8 (per-opponent ",
+   "old": "0051",
+   "new": "007A"
+  },
+  {
+   "at": "0x059A34",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "0000",
+   "new": "000E"
+  },
+  {
+   "at": "0x059A36",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "FFFB",
+   "new": "0006"
+  },
+  {
+   "at": "0x059A40",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "FFF4",
+   "new": "0005"
+  },
+  {
+   "at": "0x059A42",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "FFFA",
+   "new": "0000"
+  },
+  {
+   "at": "0x059A44",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "0000",
+   "new": "FFFE"
+  },
+  {
+   "at": "0x059A46",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x0599CC (per-opponent ",
+   "old": "FFF9",
+   "new": "FFFA"
+  },
+  {
+   "at": "0x05B086",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x05B01E (per-opponent ",
+   "old": "0000",
+   "new": "0004"
+  },
+  {
+   "at": "0x05B088",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x05B01E (per-opponent ",
+   "old": "008C",
+   "new": "008D"
+  },
+  {
+   "at": "0x05B092",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x05B01E (per-opponent ",
+   "old": "FFF9",
+   "new": "000A"
+  },
+  {
+   "at": "0x05B094",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x05B01E (per-opponent ",
+   "old": "0083",
+   "new": "0092"
+  },
+  {
+   "at": "0x05B098",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x05B01E (per-opponent ",
+   "old": "0080",
+   "new": "008D"
+  },
+  {
+   "at": "0x05D3FC",
+   "n": 8,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: anakaris-big-coins",
+   "old": "024000FF66027C3D",
+   "new": "207C000BF69A4E90"
+  },
+  {
+   "at": "0x05E542",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "effects (0x3800 pool) dispatcher detour",
+   "old": "207B001270004E90",
+   "new": "4EB900A6A4F04E71"
+  },
+  {
+   "at": "0x05F136",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: palette formula A (effect type 4 set A, ",
+   "old": "207C003AC000",
+   "new": "4EB900A20124"
+  },
+  {
+   "at": "0x05F1B6",
+   "n": 6,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: palette formula B (effect type 4 set B, ",
+   "old": "207C003AD700",
+   "new": "4EB900A20182"
+  },
+  {
+   "at": "0x05F268",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "0070",
+   "new": "00F0"
+  },
+  {
+   "at": "0x05F26A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "0080",
+   "new": "0098"
+  },
+  {
+   "at": "0x05F274",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "0080",
+   "new": "00C0"
+  },
+  {
+   "at": "0x05F276",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "0098",
+   "new": "0080"
+  },
+  {
+   "at": "0x05F278",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "0068",
+   "new": "00C0"
+  },
+  {
+   "at": "0x05F27A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x05F200 (CSS/VS screen",
+   "old": "00A0",
+   "new": "0094"
+  },
+  {
+   "at": "0x05F334",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: face-icon loader: a block in the mirror ",
+   "old": "41F000FC2D48001C",
+   "new": "4EB900A200444E71"
+  },
+  {
+   "at": "0x05FB4A",
+   "n": 4,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "css_cell ring slot 0x1A",
+   "old": "01000080",
+   "new": "00BB003E"
+  },
+  {
+   "at": "0x05FB56",
+   "n": 4,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "css_cell ring slot 0x1D",
+   "old": "00C00078",
+   "new": "009F004F"
+  },
+  {
+   "at": "0x05FB5A",
+   "n": 4,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "css_cell ring slot 0x1E",
+   "old": "00E00088",
+   "new": "00D70052"
+  },
+  {
+   "at": "0x05FC3C",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: name loader A: a block in the mirror nee",
+   "old": "41F000FC2D48001C",
+   "new": "4EB900A200004E71"
+  },
+  {
+   "at": "0x05FCE6",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "hook: name loader B: a block in the mirror nee",
+   "old": "41F000FC2D48001C",
+   "new": "4EB900A200224E71"
+  },
+  {
+   "at": "0x062EBA",
+   "n": 10,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: leilei-direction-sync",
+   "old": "4EB900014E8A024000FF",
+   "new": "700070000C2E0001000B"
+  },
+  {
+   "at": "0x06D70E",
+   "n": 1,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative byte table 0x06D6F4 (per-opponent, rea",
+   "old": "20",
+   "new": "18"
+  },
+  {
+   "at": "0x06D89A",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0008",
+   "new": "0010"
+  },
+  {
+   "at": "0x06D89C",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0012",
+   "new": "0008"
+  },
+  {
+   "at": "0x06D89E",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "002B",
+   "new": "0019"
+  },
+  {
+   "at": "0x06D8A0",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0044",
+   "new": "002A"
+  },
+  {
+   "at": "0x06D8B2",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "FFE8",
+   "new": "0010"
+  },
+  {
+   "at": "0x06D8B4",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0008",
+   "new": "0010"
+  },
+  {
+   "at": "0x06D8B6",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0019",
+   "new": "0029"
+  },
+  {
+   "at": "0x06D8B8",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "002A",
+   "new": "0042"
+  },
+  {
+   "at": "0x06D8BA",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "FFFF",
+   "new": "0006"
+  },
+  {
+   "at": "0x06D8BC",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0005",
+   "new": "000E"
+  },
+  {
+   "at": "0x06D8BE",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0016",
+   "new": "001F"
+  },
+  {
+   "at": "0x06D8C0",
+   "n": 2,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative per-char table 0x06D7CA (per-opponent ",
+   "old": "0027",
+   "new": "0030"
+  },
+  {
+   "at": "0x076ACA",
+   "n": 1,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "target patch [id 0x1A]: PC-relative byte table 0x076AB0 (per-opponent anim",
+   "old": "3A",
+   "new": "17"
+  },
+  {
+   "at": "0x076ACD",
+   "n": 1,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "target patch [id 0x1D]: PC-relative byte table 0x076AB0 (per-opponent anim",
+   "old": "49",
+   "new": "30"
+  },
+  {
+   "at": "0x076ACE",
+   "n": 1,
+   "view": "opcode",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "target patch [id 0x1E]: PC-relative byte table 0x076AB0 (per-opponent anim",
+   "old": "4E",
+   "new": "21"
+  },
+  {
+   "at": "0x07E0E2",
+   "n": 2,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: luna-looks",
+   "old": "8404",
+   "new": "BC04"
+  },
+  {
+   "at": "0x07F116",
+   "n": 16,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: abaraya-rage",
+   "old": "00000000000000000000000000000002",
+   "new": "02020202020202020202020202020202"
+  },
+  {
+   "at": "0x080A98",
+   "n": 8,
+   "view": "opcode",
+   "kind": "hook",
+   "id": null,
+   "why": "pool 0x5400 dispatcher detour",
+   "old": "207B001270004E90",
+   "new": "4EB900A8F1AA4E71"
+  },
+  {
+   "at": "0x0898B8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "HUD table +0: face icon beside the timer (builders vsavj 0x089370 / vsav2 0x098BBA: a word by CHAR_ID)",
+   "old": "05C2",
+   "new": "1562"
+  },
+  {
+   "at": "0x0898BE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "HUD table +0: face icon beside the timer (builders vsavj 0x089370 / vsav2 0x098BBA: a word by CHAR_ID)",
+   "old": "05A8",
+   "new": "0FA0"
+  },
+  {
+   "at": "0x0898C0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "HUD table +0: face icon beside the timer (builders vsavj 0x089370 / vsav2 0x098BBA: a word by CHAR_ID)",
+   "old": "05CC",
+   "new": "1560"
+  },
+  {
+   "at": "0x089994",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "HUD table +0: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0598",
+   "new": "1555"
+  },
+  {
+   "at": "0x089996",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "HUD table +2: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x089998",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "HUD table +4: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "FFE8",
+   "new": "FFE8"
+  },
+  {
+   "at": "0x08999A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "HUD table +6: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0003",
+   "new": "0003"
+  },
+  {
+   "at": "0x0899AC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "HUD table +0: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "04A4",
+   "new": "0EAB"
+  },
+  {
+   "at": "0x0899AE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "HUD table +2: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0102",
+   "new": "0102"
+  },
+  {
+   "at": "0x0899B0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "HUD table +4: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "FFF0",
+   "new": "FFE8"
+  },
+  {
+   "at": "0x0899B2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "HUD table +6: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x0899B4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "HUD table +0: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "04CC",
+   "new": "1553"
+  },
+  {
+   "at": "0x0899B6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "HUD table +2: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0102",
+   "new": "0102"
+  },
+  {
+   "at": "0x0899B8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "HUD table +4: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "FFF0",
+   "new": "FFF0"
+  },
+  {
+   "at": "0x0899BA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "HUD table +6: in-fight name plate (vsavj 0x08968C / vsav2 0x098ED6: 8 bytes by CHAR_ID = tile, attr, x, count)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x091564",
+   "n": 6,
+   "view": "opcode",
+   "kind": "ae15",
+   "id": null,
+   "why": "ae15: instant-rematch",
+   "old": "4DED01804A16",
+   "new": "4EB9000BF9AC"
+  },
+  {
+   "at": "0x0B8C80",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FFFF",
+   "new": "FEFE"
+  },
+  {
+   "at": "0x0B8C82",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FFFF",
+   "new": "FEFE"
+  },
+  {
+   "at": "0x0B8C84",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0000",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8C86",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0000",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8C88",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0000",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8C8A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8C8C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8C8E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8C90",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8C92",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0102",
+   "new": "0001"
+  },
+  {
+   "at": "0x0B8C94",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0202",
+   "new": "0101"
+  },
+  {
+   "at": "0x0B8C96",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0303",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8C98",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0304",
+   "new": "0203"
+  },
+  {
+   "at": "0x0B8C9A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0404",
+   "new": "0303"
+  },
+  {
+   "at": "0x0B8C9C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0505",
+   "new": "0404"
+  },
+  {
+   "at": "0x0B8C9E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0506",
+   "new": "0405"
+  },
+  {
+   "at": "0x0B8CE0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FCFC",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8CE2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FCFC",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8CE4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FDFD",
+   "new": "0101"
+  },
+  {
+   "at": "0x0B8CE6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FDFD",
+   "new": "0101"
+  },
+  {
+   "at": "0x0B8CE8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FDFD",
+   "new": "0101"
+  },
+  {
+   "at": "0x0B8CEA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8CEC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8CEE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8CF0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8CF2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFF",
+   "new": "0203"
+  },
+  {
+   "at": "0x0B8CF4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FFFF",
+   "new": "0303"
+  },
+  {
+   "at": "0x0B8CF6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0000",
+   "new": "0404"
+  },
+  {
+   "at": "0x0B8CF8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0001",
+   "new": "0405"
+  },
+  {
+   "at": "0x0B8CFA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0505"
+  },
+  {
+   "at": "0x0B8CFC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0202",
+   "new": "0606"
+  },
+  {
+   "at": "0x0B8CFE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0203",
+   "new": "0607"
+  },
+  {
+   "at": "0x0B8D00",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "FEFE"
+  },
+  {
+   "at": "0x0B8D02",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "FEFE"
+  },
+  {
+   "at": "0x0B8D04",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8D06",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8D08",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0B8D0A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8D0C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8D0E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8D10",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFE",
+   "new": "0000"
+  },
+  {
+   "at": "0x0B8D12",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FEFF",
+   "new": "0001"
+  },
+  {
+   "at": "0x0B8D14",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "FFFF",
+   "new": "0101"
+  },
+  {
+   "at": "0x0B8D16",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0000",
+   "new": "0202"
+  },
+  {
+   "at": "0x0B8D18",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0001",
+   "new": "0203"
+  },
+  {
+   "at": "0x0B8D1A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0101",
+   "new": "0303"
+  },
+  {
+   "at": "0x0B8D1C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0202",
+   "new": "0404"
+  },
+  {
+   "at": "0x0B8D1E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `0240 001f eb48 3800 d029 03b3`, 1 lookup site(s) (vsavj 018C10)",
+   "old": "0203",
+   "new": "0405"
+  },
+  {
+   "at": "0x0BCBC0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBC2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBC4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBC6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBC8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBCA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBCC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBCE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCBD0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCBD2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCBD4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCBD6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCBD8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCBDA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCBDC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCBDE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC20",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC22",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC24",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC26",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC28",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC2A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC2C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC2E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC30",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCC32",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCC34",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC36",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC38",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC3A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC3C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC3E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC40",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC42",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC44",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC46",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC48",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC4A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC4C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC4E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BCC50",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCC52",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0101",
+   "new": "0101"
+  },
+  {
+   "at": "0x0BCC54",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC56",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC58",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC5A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC5C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCC5E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `eb48`, 1 lookup site(s) (vsavj 02D54A)",
+   "old": "0202",
+   "new": "0202"
+  },
+  {
+   "at": "0x0BCEE2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 0 row 0x1A <- donor row + mirror (data)",
+   "old": "001EC1A4",
+   "new": "00C7F548"
+  },
+  {
+   "at": "0x0BCEEE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 0 row 0x1D <- donor row + mirror (data) (main row: keep Bishamon's only with --dummy-pose)",
+   "old": "002172E6",
+   "new": "00C45872"
+  },
+  {
+   "at": "0x0BCEF2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 0 row 0x1E <- donor row + mirror (data)",
+   "old": "0022F99E",
+   "new": "00C64086"
+  },
+  {
+   "at": "0x0BCF62",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 1 row 0x1A <- donor row + mirror (data)",
+   "old": "001EED80",
+   "new": "00C81696"
+  },
+  {
+   "at": "0x0BCF6E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 1 row 0x1D <- donor row + mirror (data)",
+   "old": "00218B70",
+   "new": "00C4A3CE"
+  },
+  {
+   "at": "0x0BCF72",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 1 row 0x1E <- donor row + mirror (data)",
+   "old": "00234914",
+   "new": "00C695D0"
+  },
+  {
+   "at": "0x0BCFE2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 2 row 0x1A <- donor row + mirror (data)",
+   "old": "001ED36E",
+   "new": "00C8709C"
+  },
+  {
+   "at": "0x0BCFEE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 2 row 0x1D <- donor row + mirror (data)",
+   "old": "0021D932",
+   "new": "00C47EDC"
+  },
+  {
+   "at": "0x0BCFF2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 2 row 0x1E <- donor row + mirror (data)",
+   "old": "00232644",
+   "new": "00C66554"
+  },
+  {
+   "at": "0x0BD062",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 3 row 0x1A <- donor row + mirror (data)",
+   "old": "001ED460",
+   "new": "00C87192"
+  },
+  {
+   "at": "0x0BD06E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 3 row 0x1D <- donor row + mirror (data)",
+   "old": "0021DA28",
+   "new": "00C47E66"
+  },
+  {
+   "at": "0x0BD072",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 3 row 0x1E <- donor row + mirror (data)",
+   "old": "0023273C",
+   "new": "00C65FD0"
+  },
+  {
+   "at": "0x0BD0E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 4 row 0x1A <- donor row + mirror (data)",
+   "old": "001F40BE",
+   "new": "00C89EF6"
+  },
+  {
+   "at": "0x0BD0EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 4 row 0x1D <- donor row + mirror (data)",
+   "old": "0021FDCA",
+   "new": "00C4FED6"
+  },
+  {
+   "at": "0x0BD0F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 4 row 0x1E <- donor row + mirror (data)",
+   "old": "0023AAFA",
+   "new": "00C6D5B4"
+  },
+  {
+   "at": "0x0BD162",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 5 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00047DF6",
+   "new": "00A5AE20"
+  },
+  {
+   "at": "0x0BD16E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 5 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004AA52",
+   "new": "00A57450"
+  },
+  {
+   "at": "0x0BD172",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 5 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "000505CA",
+   "new": "00A59424"
+  },
+  {
+   "at": "0x0BD1E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 6 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046046",
+   "new": "00A5949A"
+  },
+  {
+   "at": "0x0BD1EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 6 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004ADF8",
+   "new": "00A54C9C"
+  },
+  {
+   "at": "0x0BD1F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 6 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D70C",
+   "new": "00A574CE"
+  },
+  {
+   "at": "0x0BD262",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 7 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046EAC",
+   "new": "00A59D54"
+  },
+  {
+   "at": "0x0BD26E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 7 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B5EE",
+   "new": "00A55560"
+  },
+  {
+   "at": "0x0BD272",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 7 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E212",
+   "new": "00A57CF0"
+  },
+  {
+   "at": "0x0BD2E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 8 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046EAC",
+   "new": "00A59D54"
+  },
+  {
+   "at": "0x0BD2EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 8 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B5EE",
+   "new": "00A55560"
+  },
+  {
+   "at": "0x0BD2F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 8 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E212",
+   "new": "00A57CF0"
+  },
+  {
+   "at": "0x0BD362",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 9 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046EAC",
+   "new": "00A59D54"
+  },
+  {
+   "at": "0x0BD36E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 9 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B5EE",
+   "new": "00A55560"
+  },
+  {
+   "at": "0x0BD372",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 9 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E212",
+   "new": "00A57CF0"
+  },
+  {
+   "at": "0x0BD3E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 10 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046420",
+   "new": "00A5A802"
+  },
+  {
+   "at": "0x0BD3EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 10 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004C276",
+   "new": "00A56D84"
+  },
+  {
+   "at": "0x0BD3F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 10 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D9CC",
+   "new": "00A58DD2"
+  },
+  {
+   "at": "0x0BD462",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 11 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "000462D6",
+   "new": "00A5988C"
+  },
+  {
+   "at": "0x0BD46E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 11 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B148",
+   "new": "00A54EB6"
+  },
+  {
+   "at": "0x0BD472",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 11 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E09C",
+   "new": "00A57852"
+  },
+  {
+   "at": "0x0BD4E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 12 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00024EA4",
+   "new": "00A5AAA0"
+  },
+  {
+   "at": "0x0BD4EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 12 row 0x1D <- donor row is engine code (6 share) = target 024EA4",
+   "old": "0004D0A2",
+   "new": "00024EA4"
+  },
+  {
+   "at": "0x0BD4F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 12 row 0x1E <- donor row is engine code (6 share) = target 024EA4",
+   "old": "0004DB5A",
+   "new": "00024EA4"
+  },
+  {
+   "at": "0x0BD562",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 13 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046C3C",
+   "new": "00A59920"
+  },
+  {
+   "at": "0x0BD56E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 13 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B37A",
+   "new": "00A550E2"
+  },
+  {
+   "at": "0x0BD572",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 13 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004DC2C",
+   "new": "00A57C74"
+  },
+  {
+   "at": "0x0BD5E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 14 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046CB2",
+   "new": "00A59A22"
+  },
+  {
+   "at": "0x0BD5EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 14 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B30E",
+   "new": "00A5522E"
+  },
+  {
+   "at": "0x0BD5F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 14 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004DCF6",
+   "new": "00A579C2"
+  },
+  {
+   "at": "0x0BD662",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 15 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "0004626A",
+   "new": "00A597C2"
+  },
+  {
+   "at": "0x0BD66E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 15 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B0B6",
+   "new": "00A54E42"
+  },
+  {
+   "at": "0x0BD672",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 15 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D8A4",
+   "new": "00A577C0"
+  },
+  {
+   "at": "0x0BD6E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 16 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "0004677E",
+   "new": "00A5ABEA"
+  },
+  {
+   "at": "0x0BD6EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 16 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004AB5E",
+   "new": "00A571D4"
+  },
+  {
+   "at": "0x0BD6F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 16 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D40A",
+   "new": "00A5921C"
+  },
+  {
+   "at": "0x0BD762",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 17 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046B9A",
+   "new": "00A5AD8C"
+  },
+  {
+   "at": "0x0BD76E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 17 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004AD38",
+   "new": "00A573F0"
+  },
+  {
+   "at": "0x0BD772",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 17 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D6A4",
+   "new": "00A5933A"
+  },
+  {
+   "at": "0x0BD7E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 18 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046B66",
+   "new": "00A5ADD6"
+  },
+  {
+   "at": "0x0BD7EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 18 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004AD74",
+   "new": "00A57420"
+  },
+  {
+   "at": "0x0BD7F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 18 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D6D8",
+   "new": "00A593EE"
+  },
+  {
+   "at": "0x0BD862",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 19 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046600",
+   "new": "00A5AB64"
+  },
+  {
+   "at": "0x0BD86E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 19 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004AAA8",
+   "new": "00A57020"
+  },
+  {
+   "at": "0x0BD872",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 19 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004D380",
+   "new": "00A58FDC"
+  },
+  {
+   "at": "0x0BD94A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "0002",
+   "new": "0003"
+  },
+  {
+   "at": "0x0BD94C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "4000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BD94E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "FFFE",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x0BD950",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "0000",
+   "new": "6000"
+  },
+  {
+   "at": "0x0BD962",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "0001",
+   "new": "0003"
+  },
+  {
+   "at": "0x0BD964",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "8000",
+   "new": "2000"
+  },
+  {
+   "at": "0x0BD966",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "FFFD",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x0BD968",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "6000",
+   "new": "4000"
+  },
+  {
+   "at": "0x0BD96A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "0003",
+   "new": "0004"
+  },
+  {
+   "at": "0x0BD96C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "4000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BD96E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "FFFD",
+   "new": "FFFC"
+  },
+  {
+   "at": "0x0BD970",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748 d041`, 2 lookup site(s) (vsavj 0228D6)",
+   "old": "4000",
+   "new": "8000"
+  },
+  {
+   "at": "0x0BD9E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "base row",
+   "old": "000A9518",
+   "new": "00AC8DF8"
+  },
+  {
+   "at": "0x0BD9EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "base row",
+   "old": "000AD582",
+   "new": "00AC4370"
+  },
+  {
+   "at": "0x0BD9F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "base row",
+   "old": "000AE9D4",
+   "new": "00AC75FE"
+  },
+  {
+   "at": "0x0BDA62",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "l64 row",
+   "old": "000A946C",
+   "new": "00AC8BB8"
+  },
+  {
+   "at": "0x0BDA6E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "l64 row",
+   "old": "000AD46E",
+   "new": "00AC4250"
+  },
+  {
+   "at": "0x0BDA72",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "l64 row",
+   "old": "000AE8D4",
+   "new": "00AC7502"
+  },
+  {
+   "at": "0x0BDAE2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "proj_box_a row",
+   "old": "000B6466",
+   "new": "00AD0CA8"
+  },
+  {
+   "at": "0x0BDAEE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "proj_box_a row",
+   "old": "000B6902",
+   "new": "00AD05F4"
+  },
+  {
+   "at": "0x0BDAF2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "proj_box_a row",
+   "old": "000B6F60",
+   "new": "00AD098E"
+  },
+  {
+   "at": "0x0BDB62",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "proj_box_b row",
+   "old": "000B642A",
+   "new": "00AD1002"
+  },
+  {
+   "at": "0x0BDB6E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "proj_box_b row",
+   "old": "000B6F44",
+   "new": "00AD05C0"
+  },
+  {
+   "at": "0x0BDB72",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "proj_box_b row",
+   "old": "000B708A",
+   "new": "00AD0986"
+  },
+  {
+   "at": "0x0BE05A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE05C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE05E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE060",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE062",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0009",
+   "new": "0007"
+  },
+  {
+   "at": "0x0BE064",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "6000",
+   "new": "C000"
+  },
+  {
+   "at": "0x0BE066",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE068",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "8300",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE06A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0003",
+   "new": "0004"
+  },
+  {
+   "at": "0x0BE06C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "E000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE06E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE070",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FB00",
+   "new": "FB00"
+  },
+  {
+   "at": "0x0BE072",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0009",
+   "new": "0007"
+  },
+  {
+   "at": "0x0BE074",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "8000",
+   "new": "E000"
+  },
+  {
+   "at": "0x0BE076",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE078",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "8300",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE07A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +32: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFB",
+   "new": "FFFB"
+  },
+  {
+   "at": "0x0BE07C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +34: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "E000",
+   "new": "C000"
+  },
+  {
+   "at": "0x0BE07E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +36: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE080",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +38: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0500",
+   "new": "0500"
+  },
+  {
+   "at": "0x0BE082",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +40: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0009",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE084",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +42: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "A000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE086",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +44: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE088",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +46: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "8300",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE0EA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0EC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0EE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0F0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0F2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE0F4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "C000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0F6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE0F8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "A000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE0FA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0004",
+   "new": "0004"
+  },
+  {
+   "at": "0x0BE0FC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE0FE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE100",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FB00",
+   "new": "FB00"
+  },
+  {
+   "at": "0x0BE102",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE104",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "E000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE106",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE108",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "A000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE10A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +32: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFB",
+   "new": "FFFC"
+  },
+  {
+   "at": "0x0BE10C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +34: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "C000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE10E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +36: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE110",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +38: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0500",
+   "new": "0500"
+  },
+  {
+   "at": "0x0BE112",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +40: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0008",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE114",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +42: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE116",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +44: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE118",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +46: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "A000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE11A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE11C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE11E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE120",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE122",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE124",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "E000",
+   "new": "6000"
+  },
+  {
+   "at": "0x0BE126",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE128",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "9A00",
+   "new": "9000"
+  },
+  {
+   "at": "0x0BE12A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0004",
+   "new": "0005"
+  },
+  {
+   "at": "0x0BE12C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "2000",
+   "new": "C000"
+  },
+  {
+   "at": "0x0BE12E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE130",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FB00",
+   "new": "F500"
+  },
+  {
+   "at": "0x0BE132",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0008",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE134",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "8000"
+  },
+  {
+   "at": "0x0BE136",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE138",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "9A00",
+   "new": "9000"
+  },
+  {
+   "at": "0x0BE13A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +32: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFB",
+   "new": "FFFA"
+  },
+  {
+   "at": "0x0BE13C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +34: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "C000",
+   "new": "4000"
+  },
+  {
+   "at": "0x0BE13E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +36: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE140",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +38: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0500",
+   "new": "0B00"
+  },
+  {
+   "at": "0x0BE142",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +40: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "0008",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE144",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +42: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "2000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE146",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +44: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE148",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +46: CHAR_ID-indexed record, scaling `4880 3400 d040 d042 e948 d041`, 1 lookup site(s) (vsavj 027A64)",
+   "old": "9A00",
+   "new": "9000"
+  },
+  {
+   "at": "0x0BE1AE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 1 lookup site(s) (vsavj 028DD4)",
+   "old": "0018",
+   "new": "0018"
+  },
+  {
+   "at": "0x0BE1B4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 1 lookup site(s) (vsavj 028DD4)",
+   "old": "0018",
+   "new": "0018"
+  },
+  {
+   "at": "0x0BE1B6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 1 lookup site(s) (vsavj 028DD4)",
+   "old": "0018",
+   "new": "0018"
+  },
+  {
+   "at": "0x0BE22E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `d040`, 6 lookup site(s) (vsavj 0318BC)",
+   "old": "0004",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE234",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `d040`, 6 lookup site(s) (vsavj 0318BC)",
+   "old": "0008",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE236",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `d040`, 6 lookup site(s) (vsavj 0318BC)",
+   "old": "0008",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE2E2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: in-match per-char positional table (loader vsavj 0x06E78E / vsav2 0x07B0F0): base + 4*CHAR_ID -> per-char block; the block is indexed by opponent id (x2) + sub-pose (x8) to yield x/y word-pairs (fp+16/fp+20, facing-flipped) fed to the positioner at 0x15546/0x15030. Donor block is LOW (0x0Cxxxx), inside the whole-vs2-program mirror, so donor_min lets it past the 0x100000 CSS-block floor. Audit 0x0BE27A.",
+   "old": "000AA2E2",
+   "new": "00ACA1CA"
+  },
+  {
+   "at": "0x0BE2EE",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: in-match per-char positional table (loader vsavj 0x06E78E / vsav2 0x07B0F0): base + 4*CHAR_ID -> per-char block; the block is indexed by opponent id (x2) + sub-pose (x8) to yield x/y word-pairs (fp+16/fp+20, facing-flipped) fed to the positioner at 0x15546/0x15030. Donor block is LOW (0x0Cxxxx), inside the whole-vs2-program mirror, so donor_min lets it past the 0x100000 CSS-block floor. Audit 0x0BE27A.",
+   "old": "000AE324",
+   "new": "00AC56AA"
+  },
+  {
+   "at": "0x0BE2F2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: in-match per-char positional table (loader vsavj 0x06E78E / vsav2 0x07B0F0): base + 4*CHAR_ID -> per-char block; the block is indexed by opponent id (x2) + sub-pose (x8) to yield x/y word-pairs (fp+16/fp+20, facing-flipped) fed to the positioner at 0x15546/0x15030. Donor block is LOW (0x0Cxxxx), inside the whole-vs2-program mirror, so donor_min lets it past the 0x100000 CSS-block floor. Audit 0x0BE27A.",
+   "old": "000AFBFE",
+   "new": "00AC7F98"
+  },
+  {
+   "at": "0x0BE3CA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "0001",
+   "new": "0002"
+  },
+  {
+   "at": "0x0BE3CC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "8000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE3CE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "FFFE",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x0BE3D0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "0000",
+   "new": "6000"
+  },
+  {
+   "at": "0x0BE3E2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "0001",
+   "new": "0001"
+  },
+  {
+   "at": "0x0BE3E4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "5000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE3E6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "FFFD",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x0BE3E8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "6000",
+   "new": "C000"
+  },
+  {
+   "at": "0x0BE3EA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x0BE3EC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "2000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE3EE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "FFFD",
+   "new": "FFFD"
+  },
+  {
+   "at": "0x0BE3F0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 e748`, 1 lookup site(s) (vsavj 02647A)",
+   "old": "4000",
+   "new": "6000"
+  },
+  {
+   "at": "0x0BE73A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE73C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE73E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE740",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE742",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0009",
+   "new": "0007"
+  },
+  {
+   "at": "0x0BE744",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "6000",
+   "new": "C000"
+  },
+  {
+   "at": "0x0BE746",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE748",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "8300",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE74A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x0BE74C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "9000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE74E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE750",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FB00",
+   "new": "FB00"
+  },
+  {
+   "at": "0x0BE752",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0009",
+   "new": "0007"
+  },
+  {
+   "at": "0x0BE754",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "8000",
+   "new": "E000"
+  },
+  {
+   "at": "0x0BE756",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE758",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "8300",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE79A",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE79C",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE79E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7A0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7A2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE7A4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "C000",
+   "new": "8000"
+  },
+  {
+   "at": "0x0BE7A6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7A8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "7000"
+  },
+  {
+   "at": "0x0BE7AA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x0BE7AC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE7AE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7B0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FB00",
+   "new": "FB00"
+  },
+  {
+   "at": "0x0BE7B2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE7B4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "E000",
+   "new": "8000"
+  },
+  {
+   "at": "0x0BE7B6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7B8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "7000"
+  },
+  {
+   "at": "0x0BE7BA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7BC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +2: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7BE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +4: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7C0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +6: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE7C2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +8: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE7C4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +10: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "C000",
+   "new": "6000"
+  },
+  {
+   "at": "0x0BE7C6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +12: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7C8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +14: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "9000"
+  },
+  {
+   "at": "0x0BE7CA",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +16: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0002",
+   "new": "0002"
+  },
+  {
+   "at": "0x0BE7CC",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +18: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "A000"
+  },
+  {
+   "at": "0x0BE7CE",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +20: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7D0",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +22: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FB00",
+   "new": "F500"
+  },
+  {
+   "at": "0x0BE7D2",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +24: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "0007",
+   "new": "0008"
+  },
+  {
+   "at": "0x0BE7D4",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +26: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "E000",
+   "new": "8000"
+  },
+  {
+   "at": "0x0BE7D6",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +28: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "FFFF",
+   "new": "FFFF"
+  },
+  {
+   "at": "0x0BE7D8",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +30: CHAR_ID-indexed record, scaling `4880 eb48 d041`, 1 lookup site(s) (vsavj 02663C)",
+   "old": "A000",
+   "new": "9000"
+  },
+  {
+   "at": "0x0BE82E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 8 lookup site(s) (vsavj 02407A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE834",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 8 lookup site(s) (vsavj 02407A)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE836",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 8 lookup site(s) (vsavj 02407A)",
+   "old": "0048",
+   "new": "004E"
+  },
+  {
+   "at": "0x0BE86E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 2 lookup site(s) (vsavj 026394)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE874",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 2 lookup site(s) (vsavj 026394)",
+   "old": "0000",
+   "new": "0000"
+  },
+  {
+   "at": "0x0BE876",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct +0: CHAR_ID-indexed record, scaling `4880 d040`, 2 lookup site(s) (vsavj 026394)",
+   "old": "0020",
+   "new": "0028"
+  },
+  {
+   "at": "0x0BE894",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char struct: CHAR_ID-indexed record, scaling `none`, 1 lookup site(s) (vsavj 02238C)",
+   "old": "3C",
+   "new": "3C"
+  },
+  {
+   "at": "0x0BE897",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char struct: CHAR_ID-indexed record, scaling `none`, 1 lookup site(s) (vsavj 02238C)",
+   "old": "3C",
+   "new": "3C"
+  },
+  {
+   "at": "0x0BE898",
+   "n": 1,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char struct: CHAR_ID-indexed record, scaling `none`, 1 lookup site(s) (vsavj 02238C)",
+   "old": "3C",
+   "new": "3C"
+  },
+  {
+   "at": "0x0BF102",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 20 row 0x1A <- donor row + mirror (data)",
+   "old": "0010C202",
+   "new": "00B01BC8"
+  },
+  {
+   "at": "0x0BF10E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 20 row 0x1D <- donor row + mirror (data)",
+   "old": "0010F4CA",
+   "new": "00B000E0"
+  },
+  {
+   "at": "0x0BF112",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 20 row 0x1E <- donor row + mirror (data)",
+   "old": "00110668",
+   "new": "00B00F28"
+  },
+  {
+   "at": "0x0BF182",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 21 row 0x1A <- donor row + mirror (data)",
+   "old": "0010CDFE",
+   "new": "00B02674"
+  },
+  {
+   "at": "0x0BF18E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 21 row 0x1D <- donor row + mirror (data)",
+   "old": "0010FBD4",
+   "new": "00B0090C"
+  },
+  {
+   "at": "0x0BF192",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 21 row 0x1E <- donor row + mirror (data)",
+   "old": "00110E46",
+   "new": "00B01814"
+  },
+  {
+   "at": "0x0BF202",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 22 row 0x1A <- donor row + mirror (data)",
+   "old": "0010D642",
+   "new": "00B02B82"
+  },
+  {
+   "at": "0x0BF20E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 22 row 0x1D <- donor row + mirror (data)",
+   "old": "001103E6",
+   "new": "00B00E26"
+  },
+  {
+   "at": "0x0BF212",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 22 row 0x1E <- donor row + mirror (data)",
+   "old": "001114B6",
+   "new": "00B01AB4"
+  },
+  {
+   "at": "0x0BF282",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 23 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046C60",
+   "new": "00A59944"
+  },
+  {
+   "at": "0x0BF28E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 23 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B53E",
+   "new": "00A55106"
+  },
+  {
+   "at": "0x0BF292",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 23 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004DC50",
+   "new": "00A57940"
+  },
+  {
+   "at": "0x0BF302",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 24 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00046DCA",
+   "new": "00A59ADC"
+  },
+  {
+   "at": "0x0BF30E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 24 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004B42A",
+   "new": "00A55478"
+  },
+  {
+   "at": "0x0BF312",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 24 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004DF02",
+   "new": "00A57AB2"
+  },
+  {
+   "at": "0x0BF382",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 25 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00047E60",
+   "new": "00A5AE8C"
+  },
+  {
+   "at": "0x0BF38E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 25 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004C6C0",
+   "new": "00A56C7A"
+  },
+  {
+   "at": "0x0BF392",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 25 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004DF9A",
+   "new": "00A58D28"
+  },
+  {
+   "at": "0x0BF402",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 26 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00047F40",
+   "new": "00A5AEC8"
+  },
+  {
+   "at": "0x0BF40E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 26 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004D008",
+   "new": "00A56D68"
+  },
+  {
+   "at": "0x0BF412",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 26 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E052",
+   "new": "00A58D90"
+  },
+  {
+   "at": "0x0BF482",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 27 row 0x1A <- donor row + mirror (below 0x100000, assumed DATA)",
+   "old": "000AB47A",
+   "new": "00ACB01A"
+  },
+  {
+   "at": "0x0BF48E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 27 row 0x1D <- donor row + mirror (below 0x100000, assumed DATA)",
+   "old": "000AE834",
+   "new": "00AC742A"
+  },
+  {
+   "at": "0x0BF492",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 27 row 0x1E <- donor row + mirror (below 0x100000, assumed DATA)",
+   "old": "000B0AC6",
+   "new": "00AC8B18"
+  },
+  {
+   "at": "0x0BF502",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 28 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00076F20",
+   "new": "00A5AF14"
+  },
+  {
+   "at": "0x0BF50E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 28 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "00076E88",
+   "new": "00A5748A"
+  },
+  {
+   "at": "0x0BF512",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 28 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "00073352",
+   "new": "00A59462"
+  },
+  {
+   "at": "0x0BF592",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 29 row 0x1E <- donor row is engine code (1 share) = target 07515E",
+   "old": "00000000",
+   "new": "0007515E"
+  },
+  {
+   "at": "0x0BF602",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 30 row 0x1A <- donor row is engine code (15 share) = target 02676C",
+   "old": "0002676C",
+   "new": "0002676C"
+  },
+  {
+   "at": "0x0BF60E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 30 row 0x1D <- donor row is engine code (15 share) = target 02676C",
+   "old": "0002676C",
+   "new": "0002676C"
+  },
+  {
+   "at": "0x0BF612",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 30 row 0x1E <- donor row is engine code (15 share) = target 02676C",
+   "old": "0002676C",
+   "new": "0002676C"
+  },
+  {
+   "at": "0x0BF682",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "family 31 row 0x1A <- donor row + mirror (mapped block)",
+   "old": "00047F6E",
+   "new": "00A5AEF6"
+  },
+  {
+   "at": "0x0BF68E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "family 31 row 0x1D <- donor row + mirror (mapped block)",
+   "old": "0004D07A",
+   "new": "00A56D70"
+  },
+  {
+   "at": "0x0BF692",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "family 31 row 0x1E <- donor row + mirror (mapped block)",
+   "old": "0004E080",
+   "new": "00A58DC6"
+  },
+  {
+   "at": "0x0BF69A",
+   "n": 20,
+   "view": "opcode",
+   "kind": "free",
+   "id": null,
+   "why": "ae15-free: anakaris-big-coins",
+   "old": "74A6D903336E5F8FC2E19C2F9D472F36740066C0",
+   "new": "0240FFFF670C102C03AE0C00000666027C3D4E75"
+  },
+  {
+   "at": "0x0BF6AE",
+   "n": 38,
+   "view": "opcode",
+   "kind": "free",
+   "id": null,
+   "why": "ae15-free: oboro-select",
+   "old": "F3978FB6E6E34C8A2E974C023188470CC0396FBEB74EA9E48E7C5349F0ED3A2219DC72C06874",
+   "new": "0C2E0008038266140C00000B660E0C39000000FF80976604103C00181D4000031D4003824E75"
+  },
+  {
+   "at": "0x0BF6D4",
+   "n": 36,
+   "view": "opcode",
+   "kind": "free",
+   "id": null,
+   "why": "ae15-free: demo-colours",
+   "old": "27E55AD63A561E5A9F16437495FB3057663A551DD34430A9B799CBBC2D363BA0739D53EB",
+   "new": "0C2D0063010966064EF900014E8A102D9E2A0240000E137B000C03AE1D7B000703AE4E75"
+  },
+  {
+   "at": "0x0BF6F8",
+   "n": 16,
+   "view": "opcode",
+   "kind": "free",
+   "id": null,
+   "why": "ae15-free: demo-colours (colour table)",
+   "old": "7B23B41387BB37D79C2B0CFFEDA521C4",
+   "new": "07070207050707060505020400000000"
+  },
+  {
+   "at": "0x0BF99E",
+   "n": 158,
+   "view": "opcode",
+   "kind": "free",
+   "id": null,
+   "why": "ae15-free: instant-rematch",
+   "old": "93588C27687C92C7C7F3B1AA53D712C2E8B587B53FF2051EEF3FA7D1B698D09AA1436BED9CE2BC96F66FC6D213E2A985789EC83E863599000A6ED8CAAAC37063A138C6C4709155A72BA95C43DFA313C78A2F6B8F342433077F6B2082C6C089D1F6BECF5028C23AA5D9E6D760735B4B7297218B55B33B1042A1E9CDD5EFE75B8486D592F3C6F834A52BF6E09DFF9B87B03A6B60AC61896DB38FBCA3F9CB9B",
+   "new": "2369039003E41B7C006907BF4E754DED01800C2D006907BF660000800C2D0004000566760C2D00040009666E0C2D0008000D66667E017003C02D07940C000003670A1B7C000007BE7E006006062D000107BE7003C02D0B940C000003670A1B7C00000BBE7E006006062D00010BBE0C2D003C07BE6D240C2D003C0BBE6D1C4A07671870007E003B4000043B4000083B40000C3B4007BE1B400BBE4A164E75"
+  },
+  {
+   "at": "0x208268",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "0x208234: self-relative word-offset animation table (loader 0x083896 -> 0x015084, opponent id x2). A donor offset is meaningless here (relative to vs2's table), so row 0x1A keeps the record the port inherited at its former echo slot 0x13",
+   "old": "0090",
+   "new": "0058"
+  },
+  {
+   "at": "0x20826E",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "0x208234: self-relative word-offset animation table (loader 0x083896 -> 0x015084, opponent id x2). A donor offset is meaningless here (relative to vs2's table), so row 0x1D keeps the record the port inherited at its former echo slot 0x18",
+   "old": "00A8",
+   "new": "0080"
+  },
+  {
+   "at": "0x208270",
+   "n": 2,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "0x208234: self-relative word-offset animation table (loader 0x083896 -> 0x015084, opponent id x2). A donor offset is meaningless here (relative to vs2's table), so row 0x1E keeps the record the port inherited at its former echo slot 0x15",
+   "old": "00B0",
+   "new": "0068"
+  },
+  {
+   "at": "0x267312",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: VS-screen portrait, P1 side (loader 0x05F328 / 0x06B3DE with d0 = id: base + 4*id)",
+   "old": "00273676",
+   "new": "00CA7F68"
+  },
+  {
+   "at": "0x26731E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: VS-screen portrait, P1 side (loader 0x05F328 / 0x06B3DE with d0 = id: base + 4*id)",
+   "old": "002736E2",
+   "new": "00CA7B06"
+  },
+  {
+   "at": "0x267322",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: VS-screen portrait, P1 side (loader 0x05F328 / 0x06B3DE with d0 = id: base + 4*id)",
+   "old": "00273720",
+   "new": "00CA7F2C"
+  },
+  {
+   "at": "0x267392",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: VS-screen portrait, P2 side (d0 = id + 0x20: base + 0x80 + 4*id)",
+   "old": "002739BC",
+   "new": "00CA7F86"
+  },
+  {
+   "at": "0x26739E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: VS-screen portrait, P2 side (d0 = id + 0x20: base + 0x80 + 4*id)",
+   "old": "00273A28",
+   "new": "00CA7E36"
+  },
+  {
+   "at": "0x2673A2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: VS-screen portrait, P2 side (d0 = id + 0x20: base + 0x80 + 4*id)",
+   "old": "00273A66",
+   "new": "00CA7F4A"
+  },
+  {
+   "at": "0x267492",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: CSS cursor face icon, P1 side (loader vsavj 0x05F328 / vsav2 0x06B3DE: base + 0x180 + 4*id; the object stores the record view, block at +4)",
+   "old": "00271BC0",
+   "new": "00CA63F0"
+  },
+  {
+   "at": "0x26749E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: CSS cursor face icon, P1 side (loader vsavj 0x05F328 / vsav2 0x06B3DE: base + 0x180 + 4*id; the object stores the record view, block at +4)",
+   "old": "00271C40",
+   "new": "00CA5E4A"
+  },
+  {
+   "at": "0x2674A2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: CSS cursor face icon, P1 side (loader vsavj 0x05F328 / vsav2 0x06B3DE: base + 0x180 + 4*id; the object stores the record view, block at +4)",
+   "old": "00271C92",
+   "new": "00CA639C"
+  },
+  {
+   "at": "0x267512",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: CSS cursor face icon, P2 side (same loader, base + 0x200 + 4*id)",
+   "old": "00271FD2",
+   "new": "00CA6416"
+  },
+  {
+   "at": "0x26751E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: CSS cursor face icon, P2 side (same loader, base + 0x200 + 4*id)",
+   "old": "00272052",
+   "new": "00CA625A"
+  },
+  {
+   "at": "0x267522",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: CSS cursor face icon, P2 side (same loader, base + 0x200 + 4*id)",
+   "old": "002720A4",
+   "new": "00CA63C6"
+  },
+  {
+   "at": "0x267592",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: CSS side-name block, loader A (vsavj 0x05FC36 / vsav2 0x06BDCC): a table of block pointers by CHAR_ID, entry = base + 4*id; the object gets base - 4 + 4*id, a record pointer whose block is at +4",
+   "old": "00272F94",
+   "new": "00CA7672"
+  },
+  {
+   "at": "0x26759E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: CSS side-name block, loader A (vsavj 0x05FC36 / vsav2 0x06BDCC): a table of block pointers by CHAR_ID, entry = base + 4*id; the object gets base - 4 + 4*id, a record pointer whose block is at +4",
+   "old": "00272FBE",
+   "new": "00CA73A8"
+  },
+  {
+   "at": "0x2675A2",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: CSS side-name block, loader A (vsavj 0x05FC36 / vsav2 0x06BDCC): a table of block pointers by CHAR_ID, entry = base + 4*id; the object gets base - 4 + 4*id, a record pointer whose block is at +4",
+   "old": "00272FCC",
+   "new": "00CA7664"
+  },
+  {
+   "at": "0x267612",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "char table: CSS name block, loader B (0x05FCE0 / 0x06BE76): the object at (0x40|0x140, 0x18) with bank 0x2000",
+   "old": "002721D4",
+   "new": "00CA657E"
+  },
+  {
+   "at": "0x26761E",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "char table: CSS name block, loader B (0x05FCE0 / 0x06BE76): the object at (0x40|0x140, 0x18) with bank 0x2000",
+   "old": "002721FE",
+   "new": "00CA64D6"
+  },
+  {
+   "at": "0x267622",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "char table: CSS name block, loader B (0x05FCE0 / 0x06BE76): the object at (0x40|0x140, 0x18) with bank 0x2000",
+   "old": "0027220C",
+   "new": "00CA6570"
+  },
+  {
+   "at": "0x2689FE",
+   "n": 2,
+   "view": "data",
+   "kind": "pointer",
+   "id": null,
+   "why": "css_miniface block pointer -> mirror DFB154",
+   "old": "0027",
+   "new": "00DF"
+  },
+  {
+   "at": "0x268A00",
+   "n": 2,
+   "view": "data",
+   "kind": "pointer",
+   "id": null,
+   "why": "css_miniface block pointer -> mirror DFB154",
+   "old": "2A68",
+   "new": "B154"
+  },
+  {
+   "at": "0x38C200",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1A",
+   "why": "palette table row",
+   "old": "0038F4A0",
+   "new": "00D9CB9C"
+  },
+  {
+   "at": "0x38C20C",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1D",
+   "why": "palette table row",
+   "old": "003902A0",
+   "new": "00D9BC9C"
+  },
+  {
+   "at": "0x38C210",
+   "n": 4,
+   "view": "data",
+   "kind": "row",
+   "id": "0x1E",
+   "why": "palette table row",
+   "old": "003907A0",
+   "new": "00D9C19C"
+  },
+  {
+   "at": "0x3A3AC0",
+   "n": 32,
+   "view": "data",
+   "kind": "palette",
+   "id": null,
+   "why": "huitzil palette copy: CSS mini-face palette: vsav2's Huitzil honeycomb-icon palette (vs2 live CSS obj ",
+   "old": "0111022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0016",
+   "new": "011106300A400C600E800FA30FD50FF807000C300F50044507780AAB0DDE0013"
+  },
+  {
+   "at": "0x3A3AE0",
+   "n": 32,
+   "view": "data",
+   "kind": "palette",
+   "id": null,
+   "why": "pyron palette copy: CSS mini-face palette: vsav2's Pyron honeycomb-icon palette (vs2 live CSS obj pa",
+   "old": "0111022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0017",
+   "new": "0FFF0FE90FC60FA30F820F720E520C3109200CCD0FFF0BFF08DF05BD049C0011"
+  },
+  {
+   "at": "0x3A3B20",
+   "n": 32,
+   "view": "data",
+   "kind": "palette",
+   "id": null,
+   "why": "donovan palette copy: CSS mini-face palette: vsav2's Donovan honeycomb-icon palette (vs2 live CSS obj ",
+   "old": "0222022203330444055506660777088809990AAA0BBB0CCC0DDD0EEE0FFF0019",
+   "new": "0FFF0DA80C860B750A640743053203220ACE078D04580FD60B840C2209220005"
+  }
+ ]
+}

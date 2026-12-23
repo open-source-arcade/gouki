@@ -1,0 +1,46 @@
+# games/mvsc/game.toml
+# Marvel vs. Capcom: Clash of Super Heroes (CPS2, Euro 980123). Fields
+# present here are MEASURED on 2026-09-18; a field that has not been measured
+# is ABSENT, never zero. Onboarded for the morphus56k control result -- see
+# the wiki tiddler "MvC Debug Master Block at ROM $C0 -- Reproduced, and the
+# Idiom That Hides It".
+[game]
+id    = "mvsc"
+title = "Marvel vs. Capcom: Clash of Super Heroes"
+
+[rom]
+set          = "mvsc"       # keys into mbdcps2 roms.json
+zip          = "mvsc.zip"   # ~/ROMs/mvsc.zip, 22,699,761 bytes
+program_size = 0x400000     # roms.json mvsc.maincpu.size
+
+[encryption]                # [MEASURED] 2026-09-18: `mbdcps2 -d -z ~/ROMs/mvsc.zip -n mvsc`
+lower = 0x000000            #   "Lower limit = 0x000000 / Upper limit = 0x100000"
+upper = 0x100000
+
+# file -> base offset in the concatenated maincpu image (roms.json operations).
+[parts]
+mvce_03a = 0x000000
+mvce_04a = 0x080000
+mvc_05a  = 0x100000
+mvc_06a  = 0x180000
+mvc_07   = 0x200000
+mvc_08   = 0x280000
+mvc_09   = 0x300000
+mvc_10   = 0x380000
+
+# NO [player], [char_id], [anim], [boxes], [ghidra], [multiplexed] sections:
+# nothing of the gameplay layer has been measured for this game here. The
+# kernel-layer finding (CPS2 Thesis) predicts 0xFF8000 / 0xFF8400 / 0xFF8800
+# transfer; that is a prediction to test, not a field to declare.
+
+# [MEASURED] 2026-09-18, `python3 tools/control.py --game mvsc` on the images
+# mbdcps2 built: the same shape as VSAV (1,044,428 / 2) and SFA3 (1,044,473 / 2).
+[control]
+code_data_diff_below = 1044408
+code_data_diff_above = 2
+abs_branch_below     = 17317   # absolute jsr/jmp targets below 0x100000 -- VSAV 11,075
+abs_branch_above     = 3       # and at/above -- VSAV 11
+
+[wiki]
+tag   = "MVSC"
+index = "Gouki"

@@ -1,0 +1,101 @@
+title: Unifying the Sprite-Viewer Architecture — Generator, Not Fork
+tags: CPS2 spec open tooling animation-records
+type: text/vnd.tiddlywiki
+created: 20261001000000000
+modified: 20261001000000000
+
+<<callout correction "2026-12-22: BUILT. One page, docs/viewer/index.html, now shows both games and knows neither. Each game has an adapter (cps2/viewer/vsav.py, cps2/viewer/sfa3.py) that turns its data into one shape, and a [viewer] section in its game.toml. python3 tools/viewer_build.py writes the data. The blocker below was removed by games/vsav/anims.json. The byte-identical gate was not used: the old SFA3 page draws two characters from the wrong graphics page and ignores piece flips, so it is wrong to match. tools/sprite_viewer.py is kept for its evidence panels until someone moves them.">>
+
+<<callout note "2026-12-23: the Vampire Savior roster is 20. Donovan, Huitzil and Pyron are read from the Vampire Savior 2 ROM, Oboro Bishamon and Dark Gallon from Vampire Savior's own hidden slots (ids 24 and 18). cps2/viewer/vsav_rom.py reads any of them from the [character_tables] and [move_box] sections of the ROM's game.toml.">>
+
+<<callout note "2026-12-23: the viewer also shows stages (12 of Vampire Savior, 26 of Street Fighter Alpha 3) and, for Vampire Savior, the sprites no animation table leads to. A new game gets stages from [stage], [stage.colours] and [stage.capture] in its game.toml and one run of tools/stage_capture.py.">>
+
+<<evd MEASURED 2026-12-23>> ''6,971 Vampire Savior sprite lists are outside the characters' animation tables'' (`tools/vsav_unlisted_sprites.py`, `games/vsav/unlisted-sprites.json`). 3,893 lie in one character's own data: win poses, helpers, effects. All 1,106 of those seen in play used that character's graphics page, and 809 used only its colour set; the others wear one special line. The other 3,078 are shared: stage objects, hit sparks, portraits, screen text, ending pictures. 1,445 of them were seen in play, so their colours are known.
+
+<<evd INFERRED 2026-12-23>> The animations made from them are runs of frame records found side by side. No code that starts them has been read. The names of the eight shared sections were given by eye.
+
+<<ev OPEN>> Alpha 3 has shared art too. Most of its sprite lists use header `0x0006`, which has no tile-count checksum, so the scan that found these cannot tell its lists from other data.
+
+<<evd ROM 2026-12-23>> ''phobos's tables, and so `games/vsav/anims.json`, are short.'' The attack and throw tables of several characters hold more animations than were exported: Q-Bee 111 attacks (30 exported), Zabel 101 (30), Sasquatch 82 (32), Victor 112 (63), Anakaris 106 (66). The hurt table (`0x0BCF7A`, about 121 per character) was not exported at all. Every exported animation agrees with the ROM reader record for record, except two that the export cut at 64 frames (Anakaris index 1, Q-Bee projectile 20). The viewer shows them all; the export, `move-boxes.json` and the fact database still hold the short set.
+
+<<evd MEASURED 2026-12-23>> ''Attack entries 0 to 29 are the 30 normals in one order on all 15 characters'' (`tests/test_viewer.py`, against `frame-data-measured.json`). Donovan, Huitzil and Pyron get their normals' names from that order, marked as inferred.
+
+Two sprite viewers exist, with two architectures. The goal is ''one
+architecture, best composition'': the generator becomes the base, both games
+flow through it, and the styling and the animation player are written once.
+This tiddler records the design and, honestly, ''why the VSAV half is blocked''
+on a missing ingredient rather than on a missing refactor.
+
+!! The two viewers today
+
+|!Viewer |!How it is built |!Source of pixels/anim |
+|SFA3 `docs/sfa3/sfa3-sprites.html` |''Generator'' — `tools/sprite_viewer.py` over the `cps2/` library (`gfx.py` tile decode, `atlas.py`, `anim.py`), regenerable from ROM | ROM + `games/sfa3/sources/palmod-sfa3.json`, read live |
+|VSAV `docs/vsav/vsav-sprites.html` |''Imported fork'' — authored in phobos, committed verbatim | pixel data baked into the page (`ROM_ATLAS`, `ROM_DELTA`, `ANIMS`) |
+
+The generator is the better base and is ''already proven on VSAV'': its tile
+decoder is cross-checked byte-for-byte against the VSAV page's own `ROM_ATLAS`
+(`python3 -c "from cps2 import gfx; print(gfx.pixel_nibbles_selfcheck())"`,
+3/3). So the //pixel// half of a regenerated VSAV viewer would be real today.
+
+!! The blocker <<ev OPEN>>
+
+''VSAV has no animation-records ingredient in gouki.'' The generator needs,
+per game: anim tables, a palmod source, atlas params, portrait source — and
+the //frame chain// (which tile-pieces compose each frame, with their offsets
+and durations). For SFA3 that chain is decoded from ROM by `cps2/anim.py`
+driven by `games/sfa3/game.toml`'s `[anim]` section. For VSAV it is ''not'':
+
+* `games/vsav/game.toml` ''deliberately declares no `[anim]` section'' — its own comment says these "are not gouki measurements" and "nothing about it is decoded from ROM until it is measured", because [[VSAV is the control|Method: Validate on VSAV First]].
+* `games/vsav/frames/*.json` is the ''move frame-data DB'' (Mizuumi-seeded startup/active/recovery numbers), not sprite-piece arrangement records. Different thing.
+* The only VSAV frame chain that exists is the `ANIMS` array ''baked into phobos's page''.
+
+So regenerating the VSAV viewer through the generator would mean importing
+phobos's `ANIMS` as a committed, `attribution-external` ingredient (a new
+//games/vsav/sources/anim-records-phobos.json//, say) and teaching the
+generator to read a pre-decoded frame chain instead of decoding one from ROM.
+That is a real, bounded task — but it is ''data plumbing and a provenance
+decision'', not a styling refactor, and it must not be faked by decoding VSAV
+anim from ROM (which gouki has deliberately not done).
+
+!! `cps2/anim.py` is SFA3-coupled, not yet a shared core
+
+Despite its docstring ("the shared core"), `cps2/anim.py` hardcodes
+`load_pack("sfa3")`, `games/sfa3/sources/…` paths, the SFA3 four-column
+animation model and SFA3 human-task answers throughout. Game-parameterising it
+(`--game vsav|sfa3` driven by a per-game `[viewer]`/`[anim]` config block) is
+the other half of the work.
+
+!! Proposed shape
+
+# A per-game `[viewer]` config block (anim source, palmod source, atlas params, out-path, portrait source), read by a game-parameterised `tools/sprite_viewer.py --game vsav|sfa3`.
+# `cps2/gfx|atlas` stay the shared engine (already game-agnostic); `cps2/anim.py` gains a game argument and a "pre-decoded frame chain" path for games whose chain is imported rather than ROM-decoded.
+# ''One'' shared animation-player HTML template carrying the [[adopted styling|Adopting the vsav-sprites Styling Wiki-Wide]], so the speed selector / loop / frame-step transport is written once (see the playback-parity note below).
+# Regenerate ''both'' viewers through it.
+
+!! Hard regression gate (for whoever does the refactor)
+
+* `docs/sfa3/sfa3-sprites.html` must stay ''byte-identical'' (it is git-ignored, so diff a pre-refactor build against the post-refactor build), or every diff must be justified.
+* `cps2.gfx.pixel_nibbles_selfcheck()` must still pass.
+* `python3 tools/check_all.py` green.
+
+!! Why this was not forced in the integration pass
+
+The task that imported `docs/vsav/vsav-sprites.html` chose the ''low-risk''
+composition: host phobos's proven original and make it reachable
+([[VSAV Interactive Viewers — Sprites and the Wakeup Timeline]]). Forcing the
+generator refactor in the same pass would have (a) needed the provenance
+decision above made blind, and (b) risked the SFA3 byte-identical gate for no
+immediate reader benefit. The unification is therefore recorded here as
+''scoped, remaining work'', not done.
+
+!! Playback parity, noted here because it belongs in the shared template
+
+A review of both players found them sound; the one real asymmetry:
+
+* SFA3's player has a ''speed selector, loop toggle, and prev/next-animation'' transport, and honours each frame's ROM hold duration (1× = ROM tick timing).
+* VSAV's player has ''frame step + flip only'' and plays on a fixed `setInterval(…, 110)` — honest, because the baked `ANIMS` carry ''no per-frame duration'', so there is nothing to time against.
+
+A speed //multiplier// (a pure viewing aid that invents no data) and a loop
+toggle would bring VSAV to parity and belong in the ''single shared template'',
+not as a one-off edit to the imported fork — which is why they are deferred to
+this refactor rather than patched into `docs/vsav/vsav-sprites.html` now.

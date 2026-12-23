@@ -1,0 +1,455 @@
+title: phobos: Chain combos and renda, decoded and kept apart
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260806011023000
+modified: 20260806011023000
+
+> ''Copied 2026-09-18 from phobos docs/chain-and-renda-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Two mechanics that are constantly described as one — including in this repo's
+own notes, and in the framing of the task that produced this file. They are
+separate code paths, reached in a fixed order, ending in two adjacent but
+different bytes.
+
+''Everything below is static: read from the program ROM and from the
+annotations. Nothing here was measured on a running game.'' The one probe that
+exists is `reference/phobos/scripts/probes/moves/verify_chain_vs_renda.lua`, and it has never
+been run — see What is still open.
+
+Confidence tags: `[ROM]` decoded from instructions · `[ANNOTATION]` Ghidra's
+claim, not independently checked · `[WIKI]` published player-facing claim ·
+`[MEASURED]` observed live · `[OPEN]` undetermined.
+
+---
+
+!! The distinction, in one table
+
+| |''chain combo'' (magic series) |''renda'' (連打, rapid-fire) |h
+|what it does |cancels a normal into a ''different, higher'' normal |re-cancels a normal into ''itself'' |
+|decided at |`0x028E6E` `ChainCancel_Decide` |`0x028FB0` `Renda_Decide` |
+|sets |`CHAIN_FLAG` ''+0x119'' (`st.b`, `0x028ED0`) |`RENDA_FLAG` ''+0x11A'' (`st.b`, `0x028FF0`) |
+|tested |second |''first'' |
+|needs the attack to have connected |''yes'' — `+0x39` at `0x028E66` |no; never reads `+0x39` |
+|works in the air |yes |''no'' — `AIR_STATE` gate at `0x028FB0` |
+|permission carried in |a global 6-entry mask table in code |''bit 0 of the animation frame's flag byte'' |
+|button selection |any higher button in the series |the button that started the move, computed |
+|two buttons at once |''drops the chain'' (`0x028F78`) |unaffected |
+|costs you a special cancel |''yes'' — `canPlayerDoSpecialMove` reads `+0x119` |no — nothing there reads `+0x11A` |
+|per-character? |''no.'' No `CHAR_ID` read in the routine |yes, in effect: the enabling bit is per-move animation data |
+
+All `[ROM]`. The two flags are adjacent bytes and are cleared together in the
+same mass reset (`0x026EEA` / `0x026EF6`), which is probably how they came to be
+treated as one thing.
+
+!!! The one-line version
+
+> A chain changes which button you are pressing. A renda does not.
+> `Renda_Decide` computes the button it is looking for ''from the move already
+> running'' — that arithmetic //is// the mechanic.
+
+---
+
+!! Where both live: one routine, two branches
+
+`0x028E42` is the attack-input routine. It has ''78 call sites'' across every
+character block, and both mechanics are inside it. `[ROM]`
+
+```
+0x028E42  MatchIntro_GateOnCleanFinish   ; time-over / disarmament -> return
+0x028E56  tst.b  0x3B4(a6)               ; inputs locked -> elsewhere
+0x028E5E  bsr.w  0x028FB0                ; ---- RENDA_DECIDE ----
+0x028E62  bne.w  0x028ED4                ;      renda taken: start the move, and
+                                         ;      SKIP the chain path entirely
+0x028E66  tst.b  0x39(a6)                ; ATTACK_CONNECTED -- chain needs it
+0x028E6A  beq.w  return
+;-- ChainCancel_Decide
+0x028E6E  tst.b  0x1B2(a6)               ; CHAINS_DISABLED -> return
+0x028E76  move.w 0x12E(a6), d0           ; BUTTON_LATCH
+0x028E7A  tst.b  0x169(a6)               ; CHAIN_TIMER still running?
+0x028E80  or.w   0x126(a6), d0           ;   yes -> fold in this tick's presses
+0x028E84  andi.w #0x7700, d0             ; buttons only
+0x028E8C  bsr.w  0x028F78                ; EXACTLY ONE button, or drop
+0x028E94  bsr.w  0x028F36                ; d1 = successor mask for this move
+0x028E98  and.w  d1, d0
+0x028E9E  ...ladder...                   ; decode the surviving bit
+0x028ED0  st.b   0x119(a6)               ; ---- CHAIN_FLAG ----
+0x028ED4  move.b d2, 0x102(a6)           ; strength   <- both paths land here
+0x028ED8  move.b d3, 0x101(a6)           ; punch/kick
+0x028EFA  clr.b  0x39(a6)                ; the chain permission is consumed
+0x028EFE  clr.w  0x12E(a6)               ; the latch is consumed
+```
+
+`[ROM]`, bytes verified — the whole listing is regenerable with
+`python3 tools/m68k_english.py 0x028E42 --max-insns 200`.
+
+''Two things fall straight out of the order.'' `0x028E62` branches to `0x028ED4`,
+//past// `st.b 0x119` — so a renda re-cancel starts a move without ever setting
+`CHAIN_FLAG`. And `Renda_Decide` is called at `0x028E5E`, //before// the
+`ATTACK_CONNECTED` gate at `0x028E66` — so a renda does not need the move to
+have touched anybody.
+
+---
+
+!! The chain combo
+
+!!! The magic series is six numbers, and they are global
+
+`0x028F36` switches on `INCOMING_MOVE_STRENGTH` (+0x102, values 0/2/4) through a
+three-entry jump table at `0x028F44`, then folds in one extra button when
+`NORMAL_GROUP_IS_KICK` (+0x101) is zero. `[ROM]`
+
+|move running |successor mask |may chain into |h
+|LP (light punch) |`0x7600` |LK MP HP MK HK |
+|LK (light kick) |`0x6600` |MP HP MK HK |
+|MP |`0x6400` |HP MK HK |
+|MK |`0x4400` |HP HK |
+|HP |`0x4000` |HK |
+|HK |`0x0000` |— |
+
+Read as an order that is exactly ''LP < LK < MP < MK < HP < HK'', with any rung
+skippable. This is the published magic series (`[WIKI]`,
+vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Controls.md §Chain Combo)
+recovered from the machine, and it agrees.
+
+''No `CHAR_ID` is read anywhere in `0x028E42`, `0x028F36`, `0x028F78` or
+`0x028FB0`'' — verified by scanning the whole routine for the offset word
+`0x0382`, zero occurrences. The series is global — there is no per-character chain table and
+no per-move successor mask. `[ROM]` What //is// per-character is the lockout
+(below), not the ordering.
+
+''No mask contains LP.'' LP can start a chain and can never end one — which is
+precisely the gap renda fills. The priority ladder at `0x028E9E` confirms it
+from the other side: it tests bits 12 (LK), 9 (MP), 13 (MK), 10 (HP), 14 (HK)
+and never bit 8 (LP). `[ROM]`
+
+These six numbers are not copied into Lua by hand. `reference/phobos/tools/chain_tables_from_rom.py`
+reads them out of the ROM, asserts every fixed instruction byte before believing
+any immediate, and `--check` re-reads and diffs the committed copy.
+
+!!! One button, or the chain drops
+
+`0x028F78` counts set button bits and ends `cmpi.w #1,d1`. The caller drops the
+chain unless exactly one is down. `[ROM]` That is the ROM behind the published
+line //"pressing multiple buttons during the chain cancel window will cause the
+chain to drop"// `[WIKI]`.
+
+!!! The chain needs the attack to have connected
+
+`+0x39` (Ghidra: //"Attack Hit Flag"//, named `ATTACK_CONNECTED` here) is set to 1
+on the ''attacker'' at `0x018230`, inside the routine that registers a
+connection, and cleared at `0x028EFA` the instant a chain consumes it. So it is
+''one chain per connection'', and a whiffed normal cannot be chained. `[ROM]`
+
+(a6 is the attacker in that routine: the annotation on `0x0182D8` records that
+a1 holds the defender there, not a6.)
+
+!!! The chain input buffer is `+0x169`, not `+0x167`
+
+`CHAIN_TIMER` (+0x169) is the only timer the chain path reads. While it is
+nonzero, `Chain_Timer_Check` (`0x027E76`) and the chain path itself (`0x028E80`)
+OR `INPUT_PRESSED` into `BUTTON_LATCH` (+0x12E). The latch is then read
+regardless of whether the timer is still up — so a button pressed early still
+chains. `[ROM]`
+
+Two immediate writers exist in the whole image:
+
+|site |value |context |h
+|`0x018262` |''14'' |on the attacker, when an attack registers |
+|`0x023974` |''0xFF'' |on a human player entering the block state (`0x023960`) |
+
+Both decrement ''once per tick'' on `Reduce_Player_Timers` (`0x022500`), and both
+are ''bytes'' — `tst.b`/`subq.b`. Do not carry `RENDA_WINDOW`'s word-ness across;
+they are three steps apart on the same ladder and different widths. `[ROM]`
+
+`[OPEN]` The `0xFF` site sits with `BLOCK_STUN_TIMER` and `TECH_HIT_TIMER` in a
+block that is writing the ''defender's'' struct. Whose buffer `+0x169` is there
+has not been established.
+
+!!! The chain lockout, `+0x1B2`
+
+Exactly four references in the image `[ROM]`: two clears (`0x022A92`,
+`0x022C28`), one mass-reset write (`0x026F62`), and ''two character-block sites
+that set it to 1'' — `0x036468` and `0x04B09C` — each of which also clears
+`BUTTON_LATCH` in the same breath. Nonzero refuses the chain outright at
+`0x028E6E`; renda never reads it.
+
+That is the shape of the published //"Zabel/Lei-Lei/Q-Bee: chains are disabled,
+you may only use one button out of airdash"// `[WIKI]`, but `[OPEN]`: which
+characters own those two sites is not established. The nearest Ghidra labels are
+bare `case_N`. Resolving it is a per-character block-boundary question, not a
+new investigation — `reference/phobos/scripts/state/breakpoint-catalog.lua` indexes annotations
+by character and is the place to start.
+
+---
+
+!! Renda
+
+!!! The whole mechanic, `0x028FB0`
+
+```
+tst.b   0x38(a6)          ; AIR_STATE must be 0        -> ground only
+move.b  0x111(a6), d0
+cmp.b   0x110(a6), d0     ; must be equal (+0x110 is IN_DARK_FORCE)
+move.b  0x21(a6), d0
+btst    #0, d0            ; ANIM_NEW_FLAG bit 0 must be SET
+move.w  0x126(a6), d0
+andi.w  #0x7700, d0       ; some button pressed this tick
+move.b  0x102(a6), d1     ; the strength of the move ALREADY RUNNING
+lsr.w   #1, d1            ;   0/2/4 -> 0/1/2
+addq.w  #8, d1            ;   -> bit 8/9/10  = LP/MP/HP
+tst.b   0x101(a6)
+addq.w  #4, d1            ;   kick -> bit 12/13/14 = LK/MK/HK
+btst    d1, d0            ; was THAT button pressed again?
+```
+
+`[ROM]`, bytes verified. The arithmetic is the definition: LP looks for LP, MK
+looks for MK. The tail (`0x028FF0`) sets `RENDA_FLAG` and reloads d2/d3 from the
+player's own `+0x102`/`+0x101` ''unchanged'' — start the same move again.
+
+!!! The renda window is animation data, not a timer
+
+The permission is ''bit 0 of `ANIM_NEW_FLAG` (+0x21)''. `[ROM]`
+
+`+0x20..+0x23` are one long of animation-frame data, copied wholesale by
+`move.l (a0), 0x20(a6)` at `0x027EEC` every time the animation cursor advances —
+already decoded and live-verified in this repo (one writer, every firing on a
+frame change), and already annotated. `+0x21` is that record's ''flag byte'';
+`0x40` is loop and `0x80` is stop.
+
+So the renda window is ''per-move and per-frame, carried in the animation
+data''. That is what the published page means by:
+
+> *"Each light normal has a hard-coded renda window (or lack of a renda window).
+> ''Only light normals can have a renda window, and not every light normal has
+> one.'' … Bishamon's 2LP does not have a renda window."* `[WIKI]`
+> — vsav-knowledge/vsav-wiki-clean/Vampire_Savior_Renda_Bonus.md
+
+It is not a table you can index and it is not a countdown. It is a bit set on
+the frames of each attack animation that permit the re-cancel. ''This is the
+answer to "where is the per-character renda data" and it had not been written
+down anywhere.''
+
+`[OPEN]` Two loose ends on that bit. First, "only light normals can have one" is
+a //wiki// claim; nothing in `Renda_Decide` restricts the strength — a heavy with
+the bit set would renda. Whether any non-light animation carries bit 0 is a ROM
+sweep over the attack animation records, and it has not been done. Second, a
+handful of code sites write `+0x21` directly (`0x02ED4C`, `0x037D76` and four
+siblings, `0x03CFF8`, `0x0761F4`); none was checked for whether it can set bit 0.
+
+!!! Renda works on whiff; the chain does not
+
+`Renda_Decide` is called before the `ATTACK_CONNECTED` gate and never reads
+`+0x39`, `+0x1B2`, `+0x169` or `+0x12E`. `[ROM]` The published page says
+//"This works on hit, whiff, and block"// `[WIKI]`. The ROM ordering is why.
+
+!!! Renda keeps your special cancel
+
+`canPlayerDoSpecialMove` (`0x0290D4`) and `Reversal-Super_Check` (`0x02925C`)
+both `tst.b 0x119(a6)` and refuse while `CHAIN_FLAG` is set. ''Neither reads
+`+0x11A`.'' `[ROM]`, from an exhaustive a6-displacement scan of `0x000000` to
+`0x080000`: `+0x11A` has 15 references and none is in either routine.
+
+That is exactly the published distinction:
+
+> *"vsav locks you out of special/super cancelling during a chain … ''Renda
+> cancelling does not lock you out of special cancelling'', which enables combos
+> like Zabel's 2LK 5LK 64PP."* `[WIKI]`
+
+!!! What `RENDA_FLAG` then does
+
+Three readers, and they are what the flag is //for// `[ROM]`:
+
+* `0x0188EE` — a renda-cancelled hit takes a ''different hitstop record'' (`moveq #0x60` offsets into the hit-stop table).
+* `0x048602` — Q-Bee's dispatch ''skips the near/far proximity test'' and forces animation `0x54`. Already in `reference/phobos/docs/dasm/attack-dispatch.asm`.
+* `0x0506F8` / `0x0507D0` — the same shape in Jedah's block.
+
+Per-character writers also exist outside `Renda_Decide` (`0x04C30C`, `0x04C342`,
+`0x04CEC0`, `0x04CEFC`), so some characters set the flag themselves. `[OPEN]`
+which, and why.
+
+---
+
+!! The third thing, which is neither: the renda //bonus//
+
+This is where the existing repo notes go wrong, and it is worth stating plainly.
+
+`RENDA_WINDOW` (+0x15E), `RENDA_COUNTER` (+0x161), `RENDA_DECAY_TIMER` (+0x162)
+and `MoveRecord.RENDA_STEP` (+0x1C) are ''not the renda cancel''. They are the
+accumulator at `0x0182B4` that gives the //bonus// for having done one:
+
+> //"the attack will gain *//+3 extra frame advantage'' (blockstun/hitstun), and
+> it causes additional pushback for the attacker."* `[WIKI]`
+
+Nothing in `Renda_Decide` reads any of those four fields, and nothing in the
+accumulator reads `RENDA_FLAG`. `[ROM]` They are the same //mechanic// to a
+player and different //machinery// in the ROM — one decides whether you may
+re-cancel, the other decides what you get for it.
+
+''So the premise "`RENDA_WINDOW` is the renda window, find its width" is wrong,
+and this is the finding, not a quibble.'' The window that decides whether a
+renda cancel is //permitted// is the animation-frame bit above. `+0x15E` gates the
+bonus accumulation and nothing else.
+
+!!! Is the published `RENDA_WINDOW` value right?
+
+''Yes — it is a WORD, and the published fix is correct.'' `[ROM]`, re-verified
+here against the ROM on 2026-08-06:
+
+* the ladder step at `0x0224A0` is `4A6E 015E` = `tst.w`, followed by `536E 015E` = `subq.w #1` — decremented ''once per tick'';
+* the annotation, the `memory-map.lua` comment and the published vsav-knowledge/data/memory-map.json entry all say WORD and all agree.
+
+Two things the published entry does //not// say, and should:
+
+* `[OPEN]` its own comment already flags that the values (512 to 32767) are far larger than "window" suggests. On a per-tick decrement 32767 ticks is about nine minutes. Either these are not tick counts or `+0x15E` is not primarily a renda field. The name is the ROM's framing, not a measured duration.
+* The published comment is ''truncated mid-sentence'' for `RENDA_FLAG` (//"guards a"//), because `gen_memory_map.py` keeps only the trailing `--` comment. That is a known fbneo-rr/TODO.md item; the `memory-map.lua` entries rewritten in this change put the load-bearing sentence on the entry line so it survives publication.
+
+!!! The one probe that exists has never confirmed any of it
+
+`reference/phobos/scripts/probes/moves/investigate_renda_a3.lua` hooks the accumulator at
+`0x0182B4`. Its committed log (scripts/investigate_renda_a3.log, run
+2026-07-29) reads:
+
+```
+# mashed LP for 120 ticks. Total 0x0182B4 firings: 0, for P1 (a1==P1_BASE): 0
+# FAIL captured at least one A3 event for P1
+```
+
+''Nobody has ever observed `0x0182B4` fire.'' Two files claim otherwise —
+`investigate_move_advantage_sweep.lua:115-117` says renda_a3 //"proved this site
+CAN fire multiple times"//, and `scripts/dev/moves-panel.lua:23-26` repeats the
+optimistic framing. Both are contradicted by the committed log. `[OPEN]`
+
+The probe also has two design problems that this decode explains:
+
+# it ''held LP every tick with no gap''. `Renda_Decide` reads `INPUT_PRESSED` (+0x126), the //rising edge//. A held button has no rising edge after the first tick, so a gapless hold presses the button exactly once. The mash must release between presses.
+# it mashed with ''Morrigan'' as the attacker while its stated evidence is Demitri's framedata.
+
+---
+
+!! The cancel-timer tables — and a name that is misleading
+
+`LoadCancelableAttackAnimation` (`0x027E86`) loads two per-(character,
+animation) bytes before falling through into `LoadAttackAnimation`: `[ROM]`
+
+```
+a0 = 0x0BE89A + CHAR_ID*30   ; lsl #5 then minus *2, at 0x027E92-0x027E96
++0x167 = a0[anim_id]
+a0 = 0x0BEC5A + CHAR_ID*30
++0x168 = a0[anim_id]
+```
+
+''Ghidra names `0x0BE89A` `chain_cancel_timers`. The chain routine never reads
+`+0x167`.'' `[ROM]` An exhaustive a6-displacement scan finds `+0x167` with
+exactly ''five'' references: the ladder pair at `0x0224D4`/`0x0224DA`, a clear at
+`0x0274EC`, and ''one reader — `0x02915A`, inside `canPlayerDoSpecialMove`''.
+It is the ''special-cancel window''. `+0x168` is the same shape, read at
+`0x0292EA` (EX cancels).
+
+This matters because "chain cancel timers" is exactly the phrase someone reaches
+for when asking "how long is the chain window", and it would send them to the
+wrong byte. The chain window is `+0x169`.
+
+`[OPEN] — do not publish a per-character row yet.` The per-character stride is
+''30 bytes'', but the index is the attack animation id, which reaches at least
+`0x54` (Q-Bee's renda animation, `reference/phobos/docs/dasm/attack-dispatch.asm`). So character
+slices ''overlap'', and "character N's row" is not a well-defined 30 bytes. The
+raw bytes are inspectable and the pair is clearly structured (the two tables are
+byte-identical except `0x0A` → `0x0C`, with `0x03` elsewhere):
+
+```bash
+python3 tools/chain_tables_from_rom.py --cancel-timers   # report-only
+```
+
+Resolving the index domain means enumerating the animation ids actually passed
+at the ''82 call sites'' of `0x027E86` (80 `jmp.l`, 2 `jsr.l`). That is a bounded, mechanical job and it is the
+best-value next step in this area.
+
+---
+
+!! What this repo can now use
+
+!!! `reference/phobos/scripts/state/chain-rom.lua` — generated, auditable
+
+```bash
+python3 tools/chain_tables_from_rom.py           # regenerate
+python3 tools/chain_tables_from_rom.py --check   # OK: ... matches the ROM
+```
+
+The generator asserts every fixed instruction byte before believing an
+immediate, so a ROM that does not match raises instead of emitting a plausible
+wrong table.
+
+!!! `reference/phobos/scripts/state/chain-renda.lua` — the decision, as pure functions
+
+`ChainRenda.decide(state)` models `0x028E42` in ROM order and returns
+`{kind="renda"|"chain", strength, group, bit}` or `nil, reason`. It reads no
+memory; callers pass a snapshot. `renda_check` and `chain_check` are separately
+callable, which is what makes "both could fire, renda wins" testable.
+
+!!! `reference/phobos/scripts/tests/chain_renda_spec.lua` — 19 tests
+
+```bash
+lua scripts/tests/run.lua
+```
+
+`792 passed, 0 failed` with the suite as it stands; the spec is ''not yet
+registered'' — see the handoff note at the end.
+
+Four perturbations were applied and each was confirmed to fail, then reverted.
+One of them is worth reading about: the first ordering perturbation (running
+`chain_check` before `renda_check`) ''passed'', because every test case had one
+mechanic refusing on its own gates and the order therefore did not matter. The
+fix was a state where both are genuinely live — a stale `BUTTON_LATCH` holding a
+different button plus a same-button press this tick. //A perturbation that does
+not fail is a finding about the test.//
+
+---
+
+!! What is still open
+
+|# |open question |where to start |h
+|1 |Which characters own the two `CHAINS_DISABLED` sites `0x036468` / `0x04B09C`? |per-character block boundaries; `reference/phobos/scripts/state/breakpoint-catalog.lua` |
+|2 |The cancel-timer tables' index domain (stride 30 vs anim ids > 30) |enumerate d0 at the 82 `jmp 0x027E86` sites |
+|3 |Does any non-light attack animation carry `ANIM_NEW_FLAG` bit 0? |sweep the attack animation records; would test the wiki's "lights only" |
+|4 |Whose `+0x169` is the `0xFF` write at `0x023974` (attacker or blocker)? |the caller of `0x023960` |
+|5 |`RENDA_WINDOW` values are 512–32767 on a per-tick decrement — nine minutes. Is `+0x15E` a renda field at all? |its six immediate writers |
+|6 |Nobody has ever seen `0x0182B4` fire. Two files claim otherwise. |fix the mash to release between presses (rising edge) and re-run |
+|7 |Per-character `RENDA_FLAG` writers `0x04C30C` / `0x04C342` / `0x04CEC0` / `0x04CEFC` |as #1 |
+|8 |`+0x111` vs `+0x110` — the gate both `Renda_Decide` and `canPlayerDoSpecialMove` share |`+0x110` is `IN_DARK_FORCE`; `+0x111` is unnamed |
+
+''Everything on this page is static.'' No claim here is `[MEASURED]`. The probe
+written alongside it, `reference/phobos/scripts/probes/moves/verify_chain_vs_renda.lua`, carries
+its own run command and pass condition and ''has not been run''.
+
+---
+
+!! Reproducing any of it
+
+```bash
+python3 tools/re_search.py "renda|chain|cancel"
+python3 tools/m68k_english.py 0x028E42 --max-insns 200   # the whole routine
+python3 tools/m68k_english.py 0x028FB0 --max-insns 80    # Renda_Decide
+python3 tools/m68k_english.py 0x027E86 --max-insns 30    # the cancel-timer load
+python3 tools/chain_tables_from_rom.py --check
+python3 tools/chain_tables_from_rom.py --cancel-timers
+lua scripts/tests/run.lua
+```
+
+Thirteen entries were added to `annotations-overlay.json` as part of this change
+(`Renda_Decide`, `ChainCancel_Decide`, `ChainCancel_SuccessorMask`,
+`ChainCancel_ExactlyOneButton`, `ChainCancel_PriorityLadder`,
+`ChainCancel_SetFlag`, `Renda_SetFlag_ReturnSameMove`,
+`AttackInput_TryRenda_Then_Chain`, `LoadCancelableAttackAnimation`,
+`Ladder_ChainTimer_Step`, `Attack_Registered_GrantChain`,
+`CanDoSpecial_ChainLockout`, and `special_cancel_timers` — the last being
+`0x0BE89A` renamed from `chain_cancel_timers`, with `"override": true`, for the
+reason given above). Each carries a `verify.bytes` signature; twelve are checked
+against the CODE image and `0x0BE89A` against the DATA image, since it is a
+table rather than instructions.
+
+`python3 tools/rewrite_annotations_hw.py --verify` reports all thirteen `ok`.
+These entries were lost once already, on 2026-08-06, when a concurrent session
+rewrote the whole overlay file from a stale in-memory copy. If they go missing
+again that is the mechanism — the file must only ever be edited read-modify-write.
+''`python3 tools/rewrite_annotations_hw.py` still needs running'' to merge them
+into `vsavj-hw.json` — it was deliberately not run here.

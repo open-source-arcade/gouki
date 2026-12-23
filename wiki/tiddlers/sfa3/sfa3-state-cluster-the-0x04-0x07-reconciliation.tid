@@ -1,0 +1,124 @@
+title: SFA3 State Cluster — The +0x04..+0x07 Reconciliation
+tags: SFA3 VSAV finding ROM MEASURED state-cluster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/state-model.md'' §3-§4 (original).
+
+Continues [[SFA3 State Cluster — The Directory and Admission Process]].
+
+!! 3. The +0x04/+0x05/+0x06/+0x07 reconciliation
+
+The task's central question: ''docs/sfa3/disassembly-notes.md'' already
+documents a ''word'' at `+0x04` (peon2's own `local status = rw(obj.base +
+0x4)`, already CONFIRMED in the seed as `unthrowable status 0x4` at
+`0x02E436: cmpiw #516,%a1@(4)`) compared against `0x200`/`0x202`/`0x204` in
+the throw-legality dispatch. `memory_addresses.lua` separately names
+`+0x05` ''substate'', `+0x06` ''state'', `+0x07` ''air_state'' as three
+independent bytes. Are these the same bytes seen two ways?
+
+''Yes -- and it goes one byte further than a word.'' `+0x04` is a ''long''
+(4 bytes: `+0x04 +0x05 +0x06 +0x07`), not a word overlapping `+0x05`. The
+proof is mechanical, not inferred: ''685'' places in the ROM set all four
+bytes at once with a single `movel`. Two worked examples:
+
+```
+0x028692:  2d7c 0200 0600   movel #0x02000600,%fp@(4)
+             +04=0x02  +05=0x00  +06=0x06 (jumping)   +07=0x00
+
+0x02B412:  2d7c 0200 0610   movel #0x02000610,%fp@(4)
+             +04=0x02  +05=0x00  +06=0x06 (jumping)   +07=0x10
+```
+(the second is the tail of the user-supplied flip-recovery routine, §5 --
+it transitions the player into `state=jumping` on a successful air recovery)
+
+Decoding all 685 packed writes and tabulating each byte:
+
+|!byte |!field |!values seen (count) |h
+|`+0x04` |(unnamed, always high in the throw dispatch's word view) |`0x02` (632), `0x04` (26), `0x06` (25) |
+|`+0x05` |substate |`0x00`(644) `0x02`(20, = ''being_hit'') `0x04`(12) `0x06`(2) `0x08`(1) `0x0C`(1) `0x0E`(1) `0x10`(2) |
+|`+0x06` |state |`0x00`(157,=idle) `0x02`(9,=crouching) `0x04`(17,=walking) `0x06`(44,=jumping) `0x08`(2) `0x0A`(18,=doing_normal_move) `0x0C`(2) `0x0E`(283,=doing_special_move) `0x10`(151,=v_trigger) |
+|`+0x07` |air_state |`0x00`(613) `0x02`(41) `0x04`(9) `0x06`(6,=jump_attack) `0x08`(1) `0x0A`(6) `0x0C`(3) `0x0E`(3) `0x10`(1) |
+
+`[MEASURED]` `python3` scan over `cps2.dasm.iter_disassembly`, filtered to
+`movel #imm,{fp,a1}@(4)`, decoded per-byte. All ''7'' of constants.lua's
+named `state` values, its one named `substate` value, and its one named
+`air_state` value appear in these distributions -- as does every extra
+literal sfa3.lua itself compares against but constants.lua never names
+(`state == 0x08`, `air_state == 0x04`, `air_state == 0x00`). That is why the
+importer marks all three offsets and all twelve values CONFIRMED (§2).
+
+''The throw dispatch's word-at-+0x04 test is a special case of this
+long, not a separate field.'' ''docs/sfa3/disassembly-notes.md'''s
+`0x200`/`0x202`/`0x204` comparisons decompose as high byte (`+0x04`) = `0x02`
+in all six occurrences, low byte (`+0x05` = substate) = `0x00`/`0x02`
+(being_hit)/`0x04`. Globally, though, `+0x04` is ''not'' pinned to `0x02` --
+it also takes `0x04` and `0x06` (26 and 25 times respectively). So `+0x04`
+is itself a real, independently-varying byte, not a constant filler; the
+throw dispatch just only ever tests the one case where it equals `0x02`.
+What `+0x04` actually enumerates beyond that is `[OPEN]` -- not guessed here.
+
+Extra corroboration inside the existing, already-CONFIRMED unthrowable()
+routine itself (previously mislabeled): ''docs/sfa3/disassembly-notes.md''
+lines 201/250 read `0x02e414: cmpib #14,%fp@(6)` and
+`0x02e660: cmpib #14,%fp@(6)` as //"thrower substate != 0xE"//. Given
+`+0x06` = state and `doing_special_move = 0x0E`, that comment names the
+wrong field -- it is ''state'', not substate. `[ROM]` re-verified fresh at
+both addresses; not corrected in disassembly-notes.md itself (out of this
+task's scope), flagged here so the next reader doesn't inherit it.
+
+!!! VSAV has the //identical// cluster shape, at the //identical// offset
+
+`reference/phobos/scripts/state/memory-map.lua`'s `Player.ACTION_STATE`
+comment (independently derived, VSAV-side, unrelated codebase) diagrams
+''the same four-byte layout at the same offset'':
+
+```
+[0x004]   [0x005 = BLOCKING_OR_HIT_FLAG]   [0x006 = ACTION_SUB_STATE]   [0x007 = LANDED_STATE]
+          (Status 1)                       (Status 2)
+```
+
+Two of the four bytes carry the //same value meaning the same thing// across
+both games, independently reverse-engineered:
+
+* VSAV's `BLOCKING_OR_HIT_FLAG` (Status 1, `+0x005`) is an 11-state machine
+  where `0x02` = "Hurt or Block". SFA3's `substate` (`+0x005`) has exactly
+  one named value, `being_hit = 0x02`. Same offset, same value, same concept.
+* VSAV's `ACTION_SUB_STATE` (Status 2, `+0x006`) is documented: `byte == 0x0E
+  -> special move`. SFA3's `state` (`+0x006`) has `doing_special_move =
+  0x0E`. Same offset, same value, same concept.
+
+This is the strongest evidence in this document for the session's thesis:
+''the engine kernel transfers with constants intact.'' The four-byte
+status/sub-state/phase cluster at `+0x004..+0x007`, and at least two of its
+byte-level value encodings, are not something SFA3 invented -- they are the
+CPS2 engine's own template, carried into VSAV with the same shape.
+
+VSAV's `+0x007` is named `LANDED_STATE` and explicitly documented as "NOT
+merely a landing flag... the phase index of whichever sub-state machine is
+running" -- selected by a separate byte (`MOVE_SUBSTATE`, `+0x140`), and
+capable of counting up to 14 within one sub-state machine. That is a much
+better structural match for SFA3's `+0x07` than "a small airborne-only enum"
+is: the packed-write distribution above shows `+0x07` mostly small
+(0/2/4/6/8/10/12/14/16) at //transition// time, but the standalone
+`moveb #imm,{fp,a1}@(7)` distribution (not shown above, checked separately)
+ranges continuously up to ''40'' -- consistent with a phase index that
+advances during the state, not a boolean. See §4 for what this means for
+the "air_state" name specifically.
+
+!! 4. The A3-vs-VSAV comparison: air_state and counter_hit
+
+This is what the user actually asked. Answered as a table, each cell
+independently sourced.
+
+|! |!SFA3 (`air_state`, peon2's name) |!VSAV counterpart |h
+|''Byte position'' |`+0x07`, inside the same 4-byte status cluster as substate/state |`+0x007` = `LANDED_STATE`, ''same position'', same cluster (§3) |
+|''What that position actually holds'' |A phase/sub-index: small at state-transition time (0-16, packed-write evidence), but a //continuous// range up to 40 when read standalone -- consistent with a running counter, not a boolean |Explicitly documented as ''NOT a flag'' -- "the phase index of whichever sub-state machine is running" |
+|''Genuine "is this player airborne" boolean'' |`+0x31` (`rb(obj.base+0x31) > 0`), already CONFIRMED independently 3x in the seed (`unthrowable opp.air 0x31` / `ground 0x031` / `air 0x031`, all `0x02E39E: tstb %a1@(49)`) |`AIR_STATE = 0x038` (byte, `~= 0` means airborne) -- ''a different offset, outside the cluster entirely'' |
+|''Structural verdict'' |peon2's name "air_state" for `+0x07` is a likely misnomer, positionally inherited from checking it during jump frames. Its actual role parallels VSAV's `LANDED_STATE` (phase index within a sub-state machine); the real "is airborne" boolean lives elsewhere in the struct (`+0x31`), just like VSAV's does (`+0x038`). |Same two-tier shape: a phase-index byte inside the compact status cluster, plus a standalone boolean elsewhere in the struct. Offsets differ (`0x31` vs `0x38`) -- gameplay-data layer, not kernel -- but the ''pattern'' (cluster phase-index + separate standalone airborne flag) is identical between the two games. |
+
+|! |!SFA3 (`counter_hit_related`, peon2's name) |!VSAV counterpart |h
+|''Offset / native accesses'' |`+0xC7`. Sparse in native (non-trainer) code: ~12 total accesses ROM-wide (`tstb`/`moveb`, register `a1`/`a4`), always gated behind `+0xA9` (`is_attacking`) and tested with `bmis` (branch-if-negative -- i.e. the byte is read as SIGNED). `[MEASURED]` e.g. `0x023DD2: tstb %a1@(0xA9)` then `0x023DD8: tstb %a1@(0xC7); bmis ...` |''No native field found under any name.'' Searched `reference/phobos/scripts/state/memory-map.lua` and every file in `reference/phobos/docs/` for "counter hit" / "counterhit" -- zero hits. |
+|''How the training-mode script actually uses it'' |peon2's own `sfa3.lua` (lines 382-389) ''writes'' `0x00`/`0xFF` to `+0xC7` itself, based on comparing P1's state to P2's substate -- a ''synthetic'' flag the trainer computes and injects, not a native read. `0xFF` (negative as signed byte) matches the native code's own `bmis` convention for this byte -- suggestive that `+0xC7` is a genuine native signed-flag byte the trainer is repurposing, but //what it natively means// (its native writer was not located in this pass) is `[OPEN]`. |`reference/phobos/scripts/trainers/guardCancel.lua` implements VSAV's "counter"/reversal/guard-cancel training feature the same way: by ''injecting'' a fake attack (writing `ACTION_SUB_STATE = 0x0E00` and `INCOMING_MOVE_STRENGTH`/`INCOMING_MOVE_VALUE` onto the dummy) rather than reading a "was this a counter hit" bit. The closest //native// field is `ATTACK_CONNECTED` (`+0x039`, Ghidra "Attack Hit Flag") -- a one-shot chain-permission flag set on the attacker when ANY attack connects (hit or block), not a counter-hit classification. |
+|''Structural verdict'' |No evidence either game's engine natively exposes a single "counter hit" bit. Both training tools ''synthesize'' counter-hit/reversal detection by comparing player states across frames and writing the result into player-struct bytes, rather than reading one out. SFA3's `+0xC7` genuinely has some native signed-flag role (co-located with the native attack-connect check, same `bmis` convention) that this pass did not fully resolve; VSAV's engine-native analog in the same neighborhood is the differently-scoped `ATTACK_CONNECTED`. ''This is the field with no clean same-position VSAV counterpart'' -- consistent with the thesis that gameplay-data-layer fields, especially ones this specific to a training tool's own bookkeeping, do not transfer. |

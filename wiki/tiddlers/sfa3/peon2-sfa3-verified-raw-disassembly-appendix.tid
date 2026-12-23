@@ -1,0 +1,280 @@
+title: peon2-sfa3-verified — Raw Disassembly Appendix
+tags: SFA3 reference ROM MEASURED throw-legality invulnerability
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/peon2-sfa3-verified.md'' (original), Appendix §A-§G.
+
+The raw disassembly with byte columns backing the findings in [[peon2-sfa3-verified — Cited Code Address Verification]] — kept together as the evidence trail rather than split per-claim.
+
+!! A. Throw-legality routine 0x02E366 - 0x02E4B6 (ground/VC paths)
+```
+   2e366:	4a2e 003e      	tstb %fp@(62)
+   2e36a:	6700 01be      	beqw 0x2e52a
+   2e36e:	4a2e 00b9      	tstb %fp@(185)
+   2e372:	6608           	bnes 0x2e37c
+   2e374:	4a2d 010e      	tstb %a5@(270)
+   2e378:	6600 01b0      	bnew 0x2e52a
+   2e37c:	326e 0038      	moveaw %fp@(56),%a1
+   2e380:	4a69 0050      	tstw %a1@(80)
+   2e384:	6b00 01a4      	bmiw 0x2e52a
+   2e388:	4a29 025d      	tstb %a1@(605)
+   2e38c:	6600 019c      	bnew 0x2e52a
+   2e390:	2229 00c8      	movel %a1@(200),%d1
+   2e394:	0281 ffff ff00 	andil #-256,%d1
+   2e39a:	6700 018e      	beqw 0x2e52a
+   2e39e:	4a29 0031      	tstb %a1@(49)
+   2e3a2:	6600 0186      	bnew 0x2e52a
+   2e3a6:	4a29 0067      	tstb %a1@(103)
+   2e3aa:	6600 017e      	bnew 0x2e52a
+   2e3ae:	0240 00ff      	andiw #255,%d0
+   2e3b2:	eb48           	lslw #5,%d0
+   2e3b4:	266e 00a0      	moveal %fp@(160),%a3
+   2e3b8:	47f3 0000      	lea %a3@(0,%d0:w),%a3
+   2e3bc:	2469 009c      	moveal %a1@(156),%a2
+   2e3c0:	1429 00cb      	moveb %a1@(203),%d2
+   2e3c4:	6700 0164      	beqw 0x2e52a
+   2e3c8:	0242 00ff      	andiw #255,%d2
+   2e3cc:	e74a           	lslw #3,%d2
+   2e3ce:	45f2 2000      	lea %a2@(0,%d2:w),%a2
+   2e3d2:	4eb9 0002 4936 	jsr 0x24936
+   2e3d8:	6200 0150      	bhiw 0x2e52a
+   2e3dc:	6000 00d8      	braw 0x2e4b6
+   2e3e0:	1d40 032f      	moveb %d0,%fp@(815)
+   2e3e4:	326e 0038      	moveaw %fp@(56),%a1
+   2e3e8:	2069 001c      	moveal %a1@(28),%a0
+   2e3ec:	4a28 000d      	tstb %a0@(13)
+   2e3f0:	6600 0138      	bnew 0x2e52a
+   2e3f4:	4a29 025d      	tstb %a1@(605)
+   2e3f8:	6600 0130      	bnew 0x2e52a
+   2e3fc:	6064           	bras 0x2e462
+   2e3fe:	1d40 032f      	moveb %d0,%fp@(815)
+   2e402:	4a2e 003e      	tstb %fp@(62)
+   2e406:	6700 001a      	beqw 0x2e422
+   2e40a:	0c6e 0200 0004 	cmpiw #512,%fp@(4)
+   2e410:	6600 0118      	bnew 0x2e52a
+   2e414:	0c2e 000e 0006 	cmpib #14,%fp@(6)
+   2e41a:	6600 010e      	bnew 0x2e52a
+   2e41e:	6000 ff46      	braw 0x2e366
+   2e422:	326e 0038      	moveaw %fp@(56),%a1
+   2e426:	4a29 023f      	tstb %a1@(575)
+   2e42a:	6600 00fe      	bnew 0x2e52a
+   2e42e:	4a29 025d      	tstb %a1@(605)
+   2e432:	6600 00f6      	bnew 0x2e52a
+   2e436:	0c69 0204 0004 	cmpiw #516,%a1@(4)
+   2e43c:	6724           	beqs 0x2e462
+   2e43e:	0c69 0200 0004 	cmpiw #512,%a1@(4)
+   2e444:	671c           	beqs 0x2e462
+   2e446:	4a29 024e      	tstb %a1@(590)
+   2e44a:	6600 0016      	bnew 0x2e462
+   2e44e:	0c69 0202 0004 	cmpiw #514,%a1@(4)
+   2e454:	6600 00d4      	bnew 0x2e52a
+   2e458:	0c29 000c 0054 	cmpib #12,%a1@(84)
+   2e45e:	6600 00ca      	bnew 0x2e52a
+   2e462:	4a2d 010e      	tstb %a5@(270)
+   2e466:	6600 00c2      	bnew 0x2e52a
+   2e46a:	4a29 0031      	tstb %a1@(49)
+   2e46e:	6600 00ba      	bnew 0x2e52a
+   2e472:	4a29 0067      	tstb %a1@(103)
+   2e476:	6600 00b2      	bnew 0x2e52a
+   2e47a:	2229 00c8      	movel %a1@(200),%d1
+   2e47e:	0281   	andil #-256,%d1
+```
+
+!! B. Throw-legality routine 0x02E636 - 0x02E6BE (air path)
+```
+   2e636:	1d40 032f      	moveb %d0,%fp@(815)
+   2e63a:	326e 0038      	moveaw %fp@(56),%a1
+   2e63e:	4a29 0031      	tstb %a1@(49)
+   2e642:	6700 fee6      	beqw 0x2e52a
+   2e646:	4a2e 003e      	tstb %fp@(62)
+   2e64a:	6700 0022      	beqw 0x2e66e
+   2e64e:	4a29 024e      	tstb %a1@(590)
+   2e652:	6600 001a      	bnew 0x2e66e
+   2e656:	0c6e 0200 0004 	cmpiw #512,%fp@(4)
+   2e65c:	6600 fecc      	bnew 0x2e52a
+   2e660:	0c2e 000e 0006 	cmpib #14,%fp@(6)
+   2e666:	6600 fec2      	bnew 0x2e52a
+   2e66a:	6000 fcfa      	braw 0x2e366
+   2e66e:	4a29 025d      	tstb %a1@(605)
+   2e672:	6600 feb6      	bnew 0x2e52a
+   2e676:	4a29 00d6      	tstb %a1@(214)
+   2e67a:	6600 feae      	bnew 0x2e52a
+   2e67e:	4a29 023f      	tstb %a1@(575)
+   2e682:	6600 fea6      	bnew 0x2e52a
+   2e686:	4a29 02ce      	tstb %a1@(718)
+   2e68a:	6600 fe9e      	bnew 0x2e52a
+   2e68e:	0c69 0204 0004 	cmpiw #516,%a1@(4)
+   2e694:	6712           	beqs 0x2e6a8
+   2e696:	0c69 0202 0004 	cmpiw #514,%a1@(4)
+   2e69c:	670a           	beqs 0x2e6a8
+   2e69e:	0c69 0200 0004 	cmpiw #512,%a1@(4)
+   2e6a4:	6600 fe84      	bnew 0x2e52a
+   2e6a8:	2229 00c8      	movel %a1@(200),%d1
+   2e6ac:	0281 ffff ff00 	andil #-256,%d1
+   2e6b2:	6700 fe76      	beqw 0x2e52a
+   2e6b6:	4a29 0067      	tstb %a1@(103)
+   2e6ba:	6600 fe6e      	bnew 0x2e52a
+```
+
+!! C. Game invulnerability predicate 0x024D34
+```
+   24d34:	0c11 0001      	cmpib #1,%a1@
+   24d38:	6600 002e      	bnew 0x24d68
+   24d3c:	1029 0067      	moveb %a1@(103),%d0
+   24d40:	8029 025d      	orb %a1@(605),%d0
+   24d44:	8029 00d6      	orb %a1@(214),%d0
+   24d48:	8029 02ce      	orb %a1@(718),%d0
+   24d4c:	6600 001a      	bnew 0x24d68
+   24d50:	2069 001c      	moveal %a1@(28),%a0
+   24d54:	4a28 0008      	tstb %a0@(8)
+   24d58:	6700 e3a6      	beqw 0x23100
+   24d5c:	4aa9 00d8      	tstl %a1@(216)
+   24d60:	6600 0006      	bnew 0x24d68
+   24d64:	7001           	moveq #1,%d0
+   24d66:	4e75           	rts
+   24d68:	7000           	moveq #0,%d0
+   24d6a:	4e75           	rts
+```
+
+!! D. Vulnerability box dispatch 0x022FEE (tables 0x90/0x94/0x98, ids 0xC8/C9/CA)
+```
+   22fee:	2b69 00c8 a332 	movel %a1@(200),%a5@(-23758)
+   22ff4:	6700 00f8      	beqw 0x230ee
+   22ff8:	102d a332      	moveb %a5@(-23758),%d0
+   22ffc:	674c           	beqs 0x2304a
+   22ffe:	0240 00ff      	andiw #255,%d0
+   23002:	e748           	lslw #3,%d0
+   23004:	2469 0090      	moveal %a1@(144),%a2
+   23008:	45f2 0000      	lea %a2@(0,%d0:w),%a2
+   2300c:	6100 16ee      	bsrw 0x246fc
+   23010:	6238           	bhis 0x2304a
+   23012:	522e 00ea      	addqb #1,%fp@(234)
+   23016:	3029 02da      	movew %a1@(730),%d0
+   2301a:	3340 02e8      	movew %d0,%a1@(744)
+   2301e:	3369 02dc 02ea 	movew %a1@(732),%a1@(746)
+   23024:	9069 02dc      	subw %a1@(732),%d0
+   23028:	6a02           	bpls 0x2302c
+   2302a:	4440           	negw %d0
+   2302c:	3340 02e2      	movew %d0,%a1@(738)
+   23030:	3029 02de      	movew %a1@(734),%d0
+   23034:	3340 02ec      	movew %d0,%a1@(748)
+   23038:	3369 02e0 02ee 	movew %a1@(736),%a1@(750)
+   2303e:	9069 02e0      	subw %a1@(736),%d0
+   23042:	6a02           	bpls 0x23046
+   23044:	4440           	negw %d0
+   23046:	d169 02e2      	addw %d0,%a1@(738)
+   2304a:	102d a333      	moveb %a5@(-23757),%d0
+   2304e:	674c           	beqs 0x2309c
+   23050:	0240 00ff      	andiw #255,%d0
+   23054:	e748           	lslw #3,%d0
+   23056:	2469 0094      	moveal %a1@(148),%a2
+   2305a:	45f2 0000      	lea %a2@(0,%d0:w),%a2
+   2305e:	6100 169c      	bsrw 0x246fc
+   23062:	6238           	bhis 0x2309c
+   23064:	542e 00ea      	addqb #2,%fp@(234)
+   23068:	3029 02da      	movew %a1@(730),%d0
+   2306c:	3340 02f0      	movew %d0,%a1@(752)
+   23070:	3369 02dc 02f2 	movew %a1@(732),%a1@(754)
+   23076:	9069 02dc      	subw %a1@(732),%d0
+   2307a:	6a02           	bpls 0x2307e
+   2307c:	4440           	negw %d0
+   2307e:	3340 02e4      	movew %d0,%a1@(740)
+   23082:	3029 02de      	movew %a1@(734),%d0
+   23086:	3340 02f4      	movew %d0,%a1@(756)
+   2308a:	3369 02e0 02f6 	movew %a1@(736),%a1@(758)
+   23090:	9069 02e0      	subw %a1@(736),%d0
+   23094:	6a02           	bpls 0x23098
+   23096:	4440           	negw %d0
+   23098:	d169 02e4      	addw %d0,%a1@(740)
+   2309c:	102d a334      	moveb %a5@(-23756),%d0
+   230a0:	674c           	beqs 0x230ee
+   230a2:	0240 00ff      	andiw #255,%d0
+   230a6:	e748           	lslw #3,%d0
+   230a8:	2469 0098      	moveal %a1@(152),%a2
+   230ac:	45f2 0000      	lea %a2@(0,%d0:w),%a2
+   230b0:	6100 164a      	bsrw 0x246fc
+```
+
+!! E. Attack box + object iteration 0x024FCE (anim 0x1C, id 0x9, shift 5, table 0xA0, stride 0x100)
+```
+   24fce:	7000           	moveq #0,%d0
+   24fd0:	206e 001c      	moveal %fp@(28),%a0
+   24fd4:	1028 0009      	moveb %a0@(9),%d0
+   24fd8:	6776           	beqs 0x25050
+   24fda:	eb48           	lslw #5,%d0
+   24fdc:	266e 00a0      	moveal %fp@(160),%a3
+   24fe0:	47f3 0000      	lea %a3@(0,%d0:w),%a3
+   24fe4:	7e0b           	moveq #11,%d7
+   24fe6:	43ed 1400      	lea %a5@(5120),%a1
+   24fea:	4a11           	tstb %a1@
+   24fec:	6724           	beqs 0x25012
+   24fee:	102e 0059      	moveb %fp@(89),%d0
+   24ff2:	b029 0059      	cmpb %a1@(89),%d0
+   24ff6:	671a           	beqs 0x25012
+   24ff8:	7000           	moveq #0,%d0
+   24ffa:	1029 00c8      	moveb %a1@(200),%d0
+   24ffe:	6712           	beqs 0x25012
+   25000:	e748           	lslw #3,%d0
+   25002:	2469 0090      	moveal %a1@(144),%a2
+   25006:	45f2 0000      	lea %a2@(0,%d0:w),%a2
+   2500a:	6100 f878      	bsrw 0x24884
+   2500e:	6500 0044      	bcsw 0x25054
+   25012:	43e9 0100      	lea %a1@(256),%a1
+   25016:	51cf ffd2      	dbf %d7,0x24fea
+   2501a:	7e0b           	moveq #11,%d7
+   2501c:	43ed 2000      	lea %a5@(8192),%a1
+```
+
+!! F. Push box 0x024A80 (id 0xCB, table 0x9C, shift 3) + health +0x50 / unpushable +0x67
+```
+   24a80:	7000           	moveq #0,%d0
+   24a82:	102e 00cb      	moveb %fp@(203),%d0
+   24a86:	6700 0128      	beqw 0x24bb0
+   24a8a:	7200           	moveq #0,%d1
+   24a8c:	122c 00cb      	moveb %a4@(203),%d1
+   24a90:	6700 011e      	beqw 0x24bb0
+   24a94:	4a2e 0067      	tstb %fp@(103)
+   24a98:	6600 0116      	bnew 0x24bb0
+   24a9c:	4a2c 0067      	tstb %a4@(103)
+   24aa0:	6600 010e      	bnew 0x24bb0
+   24aa4:	4a6e 0050      	tstw %fp@(80)
+   24aa8:	6b00 0106      	bmiw 0x24bb0
+   24aac:	4a6c 0050      	tstw %a4@(80)
+   24ab0:	6b00 00fe      	bmiw 0x24bb0
+   24ab4:	206e 009c      	moveal %fp@(156),%a0
+   24ab8:	226c 009c      	moveal %a4@(156),%a1
+   24abc:	e748           	lslw #3,%d0
+   24abe:	e749           	lslw #3,%d1
+   24ac0:	41f0 0000      	lea %a0@(0,%d0:w),%a0
+   24ac4:	43f1 1000      	lea %a1@(0,%d1:w),%a1
+```
+
+!! G. Player bases 0x0251A8 (a5+0x400 / a5+0x800)
+```
+   251a8:	7000           	moveq #0,%d0
+   251aa:	206e 001c      	moveal %fp@(28),%a0
+   251ae:	1028 0009      	moveb %a0@(9),%d0
+   251b2:	6738           	beqs 0x251ec
+   251b4:	eb48           	lslw #5,%d0
+   251b6:	266e 00a0      	moveal %fp@(160),%a3
+   251ba:	47f3 0000      	lea %a3@(0,%d0:w),%a3
+   251be:	43ed 0400      	lea %a5@(1024),%a1
+   251c2:	4a2e 0059      	tstb %fp@(89)
+   251c6:	6604           	bnes 0x251cc
+   251c8:	43ed 0800      	lea %a5@(2048),%a1
+   251cc:	7000           	moveq #0,%d0
+   251ce:	2069 001c      	moveal %a1@(28),%a0
+   251d2:	1028 0009      	moveb %a0@(9),%d0
+   251d6:	6714           	beqs 0x251ec
+   251d8:	eb48           	lslw #5,%d0
+   251da:	2469 00a0      	moveal %a1@(160),%a2
+   251de:	45f2 0000      	lea %a2@(0,%d0:w),%a2
+   251e2:	6100 f518      	bsrw 0x246fc
+   251e6:	6204           	bhis 0x251ec
+```
+
+---
+
+See also: [[peon2-sfa3-verified — Method and Verdict Totals]] (Verdict totals, §0, §3), [[peon2-sfa3-verified — Cited Code Address Verification]] (§1-§2), and [[peon2-sfa3-verified — VSAV/SFA3 Delta Table and Residual Gaps]] (§4-§5).

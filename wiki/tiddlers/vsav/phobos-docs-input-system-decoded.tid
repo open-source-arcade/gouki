@@ -1,0 +1,562 @@
+title: phobos: How VSAV reads your inputs
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260807124230000
+modified: 20260807124230000
+
+> ''Copied 2026-09-18 from phobos docs/input-system-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Decoded from the program ROM, 2026-08-07. Every claim is marked `[ROM]`
+(read out of the instructions or a table in the image), `[MEASURED]` (a
+number this repo has measured live), or `[OPEN]` (not established — do not
+publish it as fact).
+
+Re-derive everything here with:
+
+```bash
+python3 tools/input_checks_from_rom.py --engines      # lanes, negative edge, windows
+python3 tools/input_checks_from_rom.py --precedence   # poll order and motion containment
+python3 tools/input_checks_from_rom.py --check        # the gates behind both
+```
+
+The five questions this was written to answer are the five sections. If you
+only read one thing: ''there is no input buffer in this game.'' There are
+forty-odd independent little state machines, one per move per player, each
+with its own randomised expiry timer. Almost every intuition that comes from
+the phrase "N-frame buffer" is wrong here.
+
+---
+
+!! 0. The shape of it
+
+```
+  CPS2 pad ports  0x804001 / 0x804011 / 0x804020 / 0x804021
+        |
+        |  Get_CPS2_Inputs  0x001528      ONCE PER DRAWN FRAME  [MEASURED]
+        v
+  0xFF8058 (P1) / 0xFF805C (P2)           the global pad latch
+        |
+        |  BufferInput  0x014E52          ONCE PER LOGIC TICK   [ROM]
+        v
+  player +0x394  raw          (+0x396 = last tick's raw)
+        |
+        |  Input_LatchHistory  0x022114   [ROM]
+        v
+   +-------------------- both lanes load from +0x394 --------------------+
+   |                                                                     |
+ LANE A                                                              LANE B
+ +0x122 held   -> +0x124 prev                     +0x12A held  -> +0x12C prev
+ +0x126 pressed   +0x128 released                 +0x1AC pressed  +0x1AE released
+ normalised by FACING (+0x00B)                    normalised by INPUT_SIDE (+0x120)
+   |                                                                     |
+   v                                                                     v
+ dashes 66/44        chains, normals,        every special and super motion
+ (Check6644Input)    renda, pushblock        (the other seven engines)
+```
+
+Then, per actionable tick, the character's ''special-attempt block''
+(`Special_Attempt_Handlers` 0x0BD57A, one block per character) runs
+straight-line:
+
+```
+lea   0x310(a6), a4          ; this MOVE's tracker slot
+jsr   INPUT_623+P_Check      ; -> lea pattern,a3 ; bra CheckArcInput
+bne.w DE_SPCL_DemonCradle    ; d0 != 0 means THIS motion just completed
+... next entry ...
+```
+
+`reference/phobos/tools/attempt_tables_from_rom.py` prints every block. `[ROM]`
+
+---
+
+!! 1. "How many frames is the buffer?"
+
+''There is no buffer, and no single number.'' `[ROM]`
+
+What exists is a per-move ''tracker slot'', 8 bytes, in the player struct at
++0x300, +0x308, +0x310 … +0x358 — one per entry in that character's attempt
+block, allocated by the `lea` in the entry itself. Layout, from the engines
+that use it:
+
+|offset |meaning |h
+|+0 |state: 0 idle, then 2 / 4 / 6 as elements are consumed (the engine's jump-table index) |
+|+1 |pattern index — byte offset of the element being waited for |
+|+2 |charge engine: a second countdown; mash engine: per-button press counters |
+|+4 |''the window'' — ticks left before this motion in progress is thrown away |
+|+6 |charge engine: ticks the charge direction has been held (a word) |
+
+The window at +4 is decremented ''once per call'', and the recogniser is only
+called on a tick the character is actionable. The advance/expire logic, from
+`CheckArcInput` case_1 (0x029F96): `[ROM]`
+
+```
+subq.b #1, 4(a4)          ; tick the window
+beq.w  0x02A57A           ; expired -> clr.b (a4): the whole motion is discarded
+... compare this element against lane B ...
+bne.w  0x02A57C           ; NO MATCH -> return 0, state and index UNTOUCHED
+addq.b #2, (a4)           ; matched -> next element
+bsr.w  0x02A524           ; ... and arm a FRESH window
+```
+
+!!! The window is randomised
+
+`0x02A524` — the shared tail every engine but the dash one branches to: `[ROM]`
+
+```
+addq.b #2, 0x1(a4)                          ; pattern index += 2
+jsr    Get_Next_RNG          (0x014E8A)
+andi.w #0x1F, d0
+move.b 0x02A55A(pc, d0.w), 0x4(a4)          ; window := table[rng & 31]
+```
+
+The 32-entry table at ''0x02A55A'' (CODE view — it is fetched PC-relative
+alongside the instruction, the same rule the `Input_FacingSwapTable` entry
+records): `[ROM]`
+
+```
+14 15 14 16 14 17 14 18 14 19 14 15 14 16 14 17
+14 18 14 19 14 15 14 16 14 17 14 18 14 15 14 16
+```
+
+|ticks |slots |probability |h
+|14 |16 |50 % |
+|15 |4 |12.5 % |
+|16 |4 |12.5 % |
+|17 |3 |9.4 % |
+|18 |3 |9.4 % |
+|19 |2 |6.3 % |
+
+So: ''14 to 19 ticks, mean 15.34, redrawn from the RNG for every element of
+every motion.'' `[ROM]`
+
+Three consequences, all of which contradict a fixed-buffer model:
+
+* ''The window is per ELEMENT, not per motion.'' A 236 gets 14–19 ticks between 2 and 3, and another 14–19 between 3 and 6, and another 14–19 to press the button. A slow-but-steady 236 can take 50+ ticks and still work.
+* ''It is not reproducible.'' The same input on the same frame can succeed and fail depending on RNG state. A TAS or a frame-perfect training drill that works once is not guaranteed to work again.
+* ''Recognising a motion CONSUMES the game's RNG.'' `Get_Next_RNG` advances the shared seed at 0xFF80D4. Holding a direction that keeps advancing a motion perturbs every other RNG consumer in the game. `[ROM]`
+
+!!! The exceptions, and they matter
+
+|what |window |source |h
+|every special/super motion |14–19, RNG, per element |0x02A524 |
+|''dashes 66 / 44'' |''fixed 12'', twice (tap → neutral, neutral → tap) |0x02A550 |
+|charge moves, the charge itself |''60 ticks'', from pattern word 0 |0x02A2EA |
+|charge moves, after release |armed at 10, then a second counter at +2 starting 6 steps by 2 re-arming 2 |`[OPEN]` total |
+|mash moves |no window at +4 at all; three per-strength counters |`[OPEN]` |
+
+The dash engine is worth spelling out because it is the one people mean when
+they say "the buffer feels different for dashes". `Check6644Input`
+(0x02A4C8): `[ROM]`
+
+# `INPUT_PRESSED` contains the direction → window := 12.
+# Within 12 ticks the stick must return to ''neutral'' (whole direction nibble zero) → window := 12 again. Any //other// direction resets to idle.
+# Within 12 ticks the direction must be ''pressed again'' (an edge, not a hold) → dash.
+
+So a dash is at most 24 ticks end to end, in two fixed halves, and it
+genuinely requires passing through neutral. No RNG anywhere.
+
+Charge is 60 ticks of the charge direction ''uninterrupted'' — `Check4628Input`
+case_1 branches to the reset tail the moment the direction stops matching, so
+a single tick off the charge direction restarts the whole 60. `[ROM]`
+`[2]8+P`, `[2]8+KK`, `[4]6+P`, `[4]6+K` all carry `0x003C` = 60 in pattern
+word 0. `28+K`, `46+P` and `64+PP` carry `0x0001` — they use the same engine
+with an effectively absent charge.
+
+---
+
+!! 2. "When do my inputs drop?"
+
+Four distinct mechanisms. They are usually lumped together and they behave
+completely differently.
+
+!!! (a) The window expires — the common one
+
+Covered above. Note what does ''NOT'' drop a motion: `[ROM]`
+
+* a direction that matches nothing. `CheckArcInput` returns 0 on a mismatch ''without touching the state or the index''. Only expiry resets.
+* the character becoming un-actionable. The attempt block is not walked, so the window is not decremented. ''A motion in progress FREEZES rather than expiring'' while you are in an attack, in hitstun, or in blockstun. This is the mechanism behind pre-buffering, and it is why a motion started before a wake-up is still live when you become actionable.
+
+Both together mean a recogniser matches a ''subsequence'' of your stick path,
+not a contiguous run. Garbage in between is free, as long as no single gap
+exceeds that element's window.
+
+!!! (b) The edge is consumed by the wrong tick — frameskip
+
+`Get_CPS2_Inputs` (0x001528) refreshes the global pad latch ''once per drawn
+frame'' `[MEASURED]` — that rate is the calibration reference this repo's
+whole game-loop investigation was built on. `BufferInput` (0x014E52) copies
+that latch into the player struct ''once per logic tick'' `[ROM]`, from
+`MainGameLoop` at 0x008E16.
+
+When a frame computes two ticks, the second tick re-latches ''identical''
+bytes. `+0x124 := +0x122` then `+0x122 := +0x394` with `+0x394` unchanged, so
+`INPUT_PRESSED` and `INPUT_RELEASED` are ''zero on that tick'' — while the
+motion windows still decrement, because the attempt block still runs. `[ROM]`
+
+The practical shape: at raised `game_speed`, rising edges get rarer relative
+to the logic clock but the windows do not get longer. `[OPEN]` — the
+structure is read out of the ROM; the live consequence has not been measured,
+and it cannot be measured with the existing harnesses, which pin
+`game_speed = 0` (see `reference/phobos/docs/harness.md`). That is a genuine gap, not a
+formality.
+
+!!! (c) A press is never sampled at all
+
+The pad is read once per drawn frame at 60 Hz. Anything shorter than one
+frame does not exist. Nothing in the ROM extends this — there is no
+sub-frame latch and no "any press since last read" accumulator anywhere on
+this path. `[ROM]`
+
+!!! (d) Another motion took the branch first
+
+Section 4. This one does not feel like a dropped input — it feels like the
+wrong move came out — but the input was read correctly and consumed by
+something else.
+
+---
+
+!! 3. "When are my inputs confirmed?"
+
+Two different meanings of "confirmed", and conflating them has cost time here
+before.
+
+!!! The GAME's notion
+
+The game does not have one. There is no acknowledgement step: an input is
+sampled, latched, edge-detected and offered to every armed recogniser in the
+same tick. The closest thing to a commitment is a recogniser ''taking its
+branch'' — `bne.w <handler>` — at which point the move id is written to
+`player+0x106` and the tracker is cleared (`0x02A580`: `clr.b (a4)`). `[ROM]`
+
+That is the observable to key on. `reference/phobos/scripts/state/input-checks.lua`'s
+`MOVE_MOTION` table exists precisely so you can read +0x106 and get back the
+motion the ROM matched, instead of hooking recognisers and reading poll order
+(see section 4).
+
+Two smaller latches that //are// real buffers, and are the only things in this
+game that deserve the word: `[ROM]`
+
+* `BUTTON_LATCH` (+0x12E) — `INPUT_PRESSED` is OR'd into it while `CHAIN_TIMER` (+0x169) runs, and the chain path reads it whether or not the timer is still up. A button pressed early still chains.
+* `+0x1AC | +0x1AE` — see negative edge, section 5.
+
+!!! The EMULATOR's notion
+
+`SpecConfirmedFrame()` (`fbneo-rr` src/burner/spec/spec_step.cpp:60)
+advances only on a non-resim step:
+
+```cpp
+if (!SpecIsResim()) nSpecConfirmedFrame++;
+else nSpecResimSteps++;
+```
+
+This is about ''speculation and rollback'', not about the game reading a pad.
+It stands still through run-ahead re-simulation. A frame can be re-simulated
+several times with the same inputs; the game's recognisers run every time,
+but only the last pass is on the confirmed timeline. ''These two notions have
+nothing to do with each other'' — do not use `SpecConfirmedFrame()` to reason
+about input windows, and do not describe the game as having a confirmation
+step because the emulator does.
+
+---
+
+!! 4. "DP vs QCF — when do two verifiers disagree?"
+
+The suspicion that motivated this section was that the recogniser block's
+order is the priority list. ''That is half right, and the half that is wrong
+is the more important half.''
+
+!!! Both motions really can be complete at once
+
+Every move has its ''own'' tracker slot, so all of a character's motions
+advance in parallel and independently. `[ROM]` Combined with "a mismatch does
+not reset", two recognisers can both be sitting in their final state with a
+live window.
+
+!!! First, time. Then, order.
+
+The patterns, from the tables at 0x02A616 / 0x02A636 (DATA view): `[ROM]`
+
+```
+236+P   0004 0006 0012 0F00     ->  2, 3, 6(final), any punch
+623+P   0002 0004 0016 0F00     ->  6, 2, 3(final), any punch
+```
+
+Neither is a subsequence of the other, so the ROM alone does not rank them.
+But consider the stick path a player actually produces when they throw a
+fireball ''while walking forward'', which is most of the time:
+
+```
+6 ... 2 ... 3 ... 6 + P
+^     ^     ^
+|     |     +-- 623 reaches its FINAL element here and arms 14-19 ticks
+|     +-------- 623 element 2
++-------------- 623 element 1
+```
+
+623 completes ''one element early, on an earlier tick'', and then waits
+14–19 ticks for any punch. The punch that was meant to finish the 236 lands
+inside that window. `[ROM]` The dragon punch is not winning a tie — it
+finished first. No amount of poll-order reordering would change that case.
+
+Poll order settles only the genuine tie, where both are in their final state
+on the same tick. And it is ''per character'', because the block is:
+
+| |623 polled at |236 polled at |winner |h
+|Demitri |3 |4 |623 |
+|Gallon |2 |3, 6 |623 |
+|Victor |2 |4 |623 |
+|Morrigan |5 |6, 7 |623 |
+|Anakaris |4, 7 |6, 8, 9 |623 |
+|Felicia |0, 1 |5 |623 |
+|''Bishamon'' |''4'' |''0'' |''236'' |
+|Sasquatch |2, 3 |8 |623 |
+|Lei-Lei |0 |4 |623 |
+|Lilith |1, 2 |5, 6 |623 |
+|Jedah |4 |6 |623 |
+|Oboro |3, 8 |6 |623 |
+
+''Bishamon is the only character in the cast whose 236 is polled before his
+623.'' `[ROM]` Any statement of the form "the dragon punch always has
+priority" is wrong for exactly one character, which is the classic shape of a
+per-character rule published as a global one. `tools/input_checks_from_rom.py
+--check` gates this so it cannot rot.
+
+!!! The overlaps that ARE derivable from ROM
+
+Where one motion's element list is a genuine subsequence of another's, the
+shorter one completes strictly earlier no matter what the block says.
+`--precedence` computes these; the ones that land on the ''same button
+family'', i.e. that are not disambiguated by which button you press: `[ROM]`
+
+* ''Zabel'' — `64+PP` (Evil Scream, super) is inside `6324+P` (Skull Punish). Every Skull Punish motion completes Evil Scream two elements earlier.
+* ''Aulbath'' — `632+P` is inside `6324+P`, and `632+K` inside `6324+K`. `632` is a strict prefix of `6324`.
+* ''Morrigan'' — `6324+P` is a strict prefix of `63214+K`. Different button family, so this one is designed around rather than a collision.
+* ''Sasquatch'' — `4123+P`, `4123+K` and `236+P` all sit inside `41236+Start`.
+
+!!! The limit of this analysis, and it is a real one
+
+The recogniser decides which handler is ''entered''. The handler can still
+decline — a command throw checks range, an ES checks meter
+(`CHAR_SPCL_StrengthAllocation`, see `reference/phobos/docs/per-character-tables.md`). The
+`Vampire_Savior_Bulleta.md` wiki page's claim that a full 63214 gives you
+Basket instead of Sent Typhoon is consistent with that: Sent Typhoon's
+recogniser wins the branch, its handler declines out of range, and the block
+is not resumed — the //next tick's// pass reaches 214+P. `[OPEN]` — the
+decline-and-retry path has not been read out of the ROM here, only inferred.
+Do not publish it without reading the handler.
+
+---
+
+!! 5. The thing nobody documents: two lanes, and negative edge
+
+!!! Two lanes
+
+`Input_LatchHistory` (0x022114) loads ''both'' lanes from the same raw word:
+`[ROM]`
+
+```
+move.w 0x122(a6), 0x124(a6)      ; lane A prev := lane A now
+move.w 0x394(a6), 0x122(a6)      ; lane A now  := raw
+move.w 0x12a(a6), 0x12c(a6)      ; lane B prev := lane B now
+move.w 0x394(a6), 0x12a(a6)      ; lane B now  := raw
+```
+
+They carry identical bits. They diverge ''only'' in which facing byte
+normalises the direction nibble, in `Input_ApplyFacingToDirection`
+(0x02218E): `[ROM]`
+
+* ''Lane A'' swaps back/forward iff `FACING` (+0x00B) is nonzero.
+* ''Lane B'' swaps iff — airborne (+0x038) or dashing (+0x115) ? `FACING` : ''`+0x120`'' — is nonzero.
+
+And `+0x120` is not the animation facing. It is recomputed every tick from
+raw positions (0x022160): `[ROM]`
+
+```
+d0 = myX(+0x10) - oppX(+0x10)
+if -22 <= d0 <= +22:  return          ; DEAD ZONE - leave +0x120 alone
++0x120 := (myX < oppX) ? 1 : 0
+```
+
+So ''+0x120 is the positional side bit, with 45 pixels of hysteresis around
+the crossover'', while `FACING` is the animation's facing, which does not
+flip mid-attack or mid-jump. Grounded and not dashing, the special-move
+recognisers use the positional one; the dash recogniser always uses the
+animation one.
+
+''That is the structural answer to "when do two verifiers disagree".'' During
+a crossup, or any moment the animation faces one way while you are positioned
+the other, `623` and `66` disagree about which direction is "forward" ''on
+the same tick, from the same button bits''. `[ROM]`
+
+This also closes an `[OPEN]` in `reference/phobos/scripts/state/memory-map.lua`: it recorded
+`PEON2_DIRECTION_DISCREPANCY = 0x120`, noting that peon2's training script
+reads facing there while this codebase reads +0x00B, and that the two were
+"not reconciled". They are both right. They are different fields, and the
+game uses both, for different recognisers. `[ROM]`
+
+Engine-by-engine, from `--engines`: `[ROM]`
+
+|engine |lane |negative edge? |h
+|CheckArcInput (236/214/623/632/4123/6324/63214/263) |B |''yes'' |
+|Check2SpecialInput (22/28) |B |no |
+|CheckCommandEXInput (Midnight Bliss etc.) |B |no |
+|Check41236StartInput |B |''yes'' |
+|Check360720Input |B ''+ raw (+0x394)'' |''yes'' |
+|Check4628Input (charge) |B |''yes'' |
+|CheckMashInput |B |no |
+|''Check6644Input (dashes)'' |''A'' |no |
+
+`Check360720Input` additionally reads the ''un-normalised'' +0x394 four
+times — a rotation does not care which way you are facing. `[ROM]`
+
+!!! Negative edge
+
+`CheckArcInput`'s button test (0x029FEC): `[ROM]`
+
+```
+move.w 0x1ac(a6), d0        ; buttons PRESSED this tick
+or.w   0x1ae(a6), d0        ; OR buttons RELEASED this tick
+```
+
+''A button RELEASE fires the move.'' This is why holding a punch, doing the
+motion, and letting go works. And it is //not// universal: four of the eight
+engines OR in the released word and four do not, so it applies to quarter
+circles, dragon punches, half circles, charges, 360s — and ''not'' to
+command-EX sequences, 22-family motions, mashes, or dashes. `[ROM]` No wiki
+page this repo mirrors makes that distinction.
+
+!!! Pattern word format
+
+For the flat-direction engines: `[ROM]`
+
+|bits |meaning |h
+|0–3 |required direction, facing-normalised: bit 0 back, 1 forward, 2 down, 3 up |
+|4 |''FINAL'' direction element — the next word is the button spec |
+|6 |button spec: multi-button mode |
+|7 |direction: match if ''any'' of these bits is held, rather than exact equality |
+|8–10, 12–14 |button spec: LP MP HP, LK MK HK (mask 0x7700) |
+|11 |button spec: all three punches (an ES) also matches |
+|15 |button spec: all three kicks also matches; in a raw input word, ''START'' |
+
+Bit 15 is START because `BufferInput` rolls 0xFF8060 bit 0 into bit 15 of the
+player's raw word (0x014E64: `lsr.b #1,d0; roxr.w #1,d1`). `[ROM]` That
+corrects the note in `reference/phobos/scripts/state/memory-map.lua` saying bit 15 is unused —
+it is unused by the //masks the recognisers apply// (0x770F), which is a
+different statement.
+
+---
+
+!! 6. Can we build a general visualizer? Yes — and it is unusually cheap
+
+''Verdict: feasible, and more informative than any input display this game
+has had, because the state it would show is already in RAM.''
+
+Everything a viewer needs is a plain memory read. No hooks, no exec
+breakpoints, no inference:
+
+|what to draw |where it lives |notes |h
+|the raw pad, per player |+0x394, +0x396 |pre-normalisation |
+|both lanes, held + edges |+0x122/4/6/8, +0x12A/C, +0x1AC/E |draw them as two rows — when they differ, that is the story |
+|the side bit and the animation facing |+0x120, +0x00B |a divergence marker |
+|''every motion's progress'' |tracker slots +0x300 … +0x358 |state at +0, element index at +1 |
+|''every motion's remaining window'' |tracker +4 |the bar that is the actual answer to "how much time do I have" |
+|charge held |tracker +6 (charge engine) |a word, counts up |
+|what the game committed to |+0x106 → `InputChecks.MOVE_MOTION` |the motion the ROM matched |
+
+The slot-to-move mapping is already generated:
+`reference/phobos/tools/attempt_tables_from_rom.py` gives (character, slot, motion, handler),
+and `reference/phobos/scripts/state/input-checks.lua` + `reference/phobos/scripts/state/move-index.lua` join it
+to names. So a panel can label each row with the actual move.
+
+What this would show that a scrolling input display cannot, and that nothing
+in this repo currently shows:
+
+* which motions are ''armed right now'', and how many ticks each has left — including the ones the player did not intend to start
+* the moment 623 completes during a 236, with 236 still one element behind
+* the charge bar, and the exact tick a charge is broken
+* lane A and lane B disagreeing during a crossup
+* the window value actually rolled, so the RNG variation is visible rather than a statistical claim
+
+!!! What it needs that the existing surfaces do not provide
+
+`reference/phobos/scripts/ui/phase-strip.lua` is a scrolling per-tick tape with an event lane
+and a margin band that can carry cells, so the ''time axis already exists''
+and should be reused rather than rebuilt. What is missing is a per-tick
+//vector// of ~10 rows (one per armed motion), where the tape's cells are
+scalar. Two honest options:
+
+# ''A margin band of stacked cells'' — one row per tracker slot, colour by state, brightness by remaining window. Fits the existing tape; needs the band to accept a column of cells rather than one.
+# ''A dedicated panel'', no time axis: current state of all slots as horizontal bars. Much simpler, loses the history, and history is where the 623-beat-the-236 story is legible.
+
+Recommendation: (1), as a new band, reusing the tape. It is the only one that
+shows the thing worth showing.
+
+Costs and cautions, in order of how likely they are to bite:
+
+* ''Sample on the TICK clock, not a gui layer.'' The window at +4 decrements once per attempt-block call. A per-frame sampler at raised `game_speed` will miss ticks and the bars will visibly lie. `reference/phobos/scripts/dev/recorder.lua` is the right cadence. → `reference/phobos/docs/harness.md`
+* ''The slots are per character.'' Read the block from `attempt_tables_from_rom` for the live `char_id`; do not hardcode 0x300. Slots are reused across characters for different moves.
+* ''+0x1F0 and +0x1F8 are the dash trackers'', not in the 0x300 range, and they are //shared// — 66 and 88 use +0x1F0, 44 and 22 use +0x1F8. The 88 and 22 recognisers are dead (no callers anywhere in the image), so no live conflict, but a viewer that labels +0x1F0 "88" would be wrong.
+* ''A slot's meaning at +2 and +4 differs by engine.'' Charge, mash and arc all use those bytes differently. Label from the engine, not generically.
+
+`[OPEN]`, and this is the honest state of it: ''nothing in this document has
+been observed running.'' The addresses are `[ROM]`; that they are readable and
+meaningful mid-match is not established.
+
+!!! The probe ran. It returned 3/6, and the instrument is the suspect
+
+`reference/phobos/scripts/probes/engine/verify_motion_trackers.lua`, clear rig, Demitri, one run
+`[MEASURED 2026-08-07]`:
+
+```
+armed on the 0x300 slots : 1 x1, 2 x1, 3 x1, 12 x2, 13 x20, 14 x29, 15 x14,
+                           16 x7, 17 x13, 18 x6, 19 x1, 240 x1, 241 x6
+armed on the dash slots  : 11 x10, 12 x19
+state bytes observed     : 0 x7414, 1 x66, 2 x975, 4 x225, 51 x62, 240 x15, 241 x63
+
+FAIL every state byte is 0/2/4/6           (offender: 51)
+FAIL every armed special window is 14..19  (offender: 241)
+FAIL every armed dash window is exactly 12 (offender: 11)
+```
+
+''Do not read this as a refutation of sections 1 and 6.'' Three defects in the
+probe were found statically afterwards, each sufficient on its own to produce
+outliers, and none of them a fact about the game. `[MEASURED 2026-08-07, static]`
+
+# ''It scans twelve slots (`+0x300`..`+0x358`) for every character. Demitri has seven.'' `0x338`/`0x340`/`0x348`/`0x350`/`0x358` belong to other characters (`python3 tools/attempt_tables_from_rom.py --char DE`), so five of the twelve sampled bytes are not Demitri's trackers at all. This section's own caution — //"The slots are per character … do not hardcode 0x300"// — is the one the probe ignored.
+# ''It scores all slots against the arc engine's rule.'' Of Demitri's seven, `0x310` is `Check360720Input` and `0x330` is `CheckCommandEXInput`. This section already says //"A slot's meaning at +2 and +4 differs by engine"//, and the annotation at `0x02A524` adds that `Check360720Input` enters the arm tail four bytes in, at `0x02A528`, ''without advancing the pattern index''. There is no reason its state byte stops at 6.
+# ''Its stated clock assumption is false.'' The header says *"ONE FRAME IS ONE TICK HERE… `game_speed` 0, so there is no frameskip"*. That is the emulator's frameskip; the game's own skipped tick is separate and `game_speed` does not touch it (`reference/phobos/docs/game-loop.md` §427–436 `[ROM]`; `reference/phobos/scripts/dev/recorder.lua`'s header `[MEASURED]`). On a doubled-tick frame the window is armed ''and decremented'' before a per-frame poll sees it. That fits the two largest outliers exactly: `13 x20` where the floor should be 14, and dash `11 x10` where the constant should be 12.
+
+So the standing of this document is unchanged, not worsened: sections 1 and 6
+remain a ''ROM decode awaiting confirmation'', and the 14–19 figure still must
+not be published as measured. What has changed is that the confirmation needs a
+different instrument.
+
+The design for that instrument is ''`reference/phobos/docs/input-shape-measurement-plan.md`'':
+hook the window ''write'' (`0x02A532` / `0x02A548` for the RNG draw,
+`0x02A552` for the dash's literal 12 — bytes confirmed with
+`python3 tools/m68k_english.py --max-insns 10 0x02A524`) and read the slot from
+`a4` and the RNG index from `d0`, instead of polling bytes on a clock that
+cannot see the arm. It also proposes the boundary sweeps that measure the window
+from ''outside'', and a ROM reader — named and specced in §2 of that plan, and
+not written yet — that emits the per-character slot→engine map so no consumer
+hardcodes a stride again.
+
+The probe as written can still be re-run, but its histogram is not evidence
+until points 1–3 are fixed:
+
+```bash
+lemalta status          # must list no instance of this checkout first
+lemalta test --alongside \
+  --lua scripts/probes/engine/verify_motion_trackers.lua \
+  --log verify_motion_trackers.log --marker MOTION_TRACKERS_DONE \
+  --timeout 300
+```
+
+---
+
+!! Dead ends and things deliberately not claimed
+
+* `CheckMashInput` keeps three counters at tracker +2/+4/+6, one per button strength pair (masks 0x1100, 0x2200, 0x4400 — light, medium, heavy). The pattern's bytes 2..7 are three (decay, threshold) pairs; `P-x5` carries decay 16/13/10 and threshold 4. ''The label says x5 and the compare says 4'' — another instance of the tool's own warning that a label can disagree with its instructions. `[OPEN]` — the decay/reset half was not read.
+* The charge engine's post-release button window is armed at 10 with a second counter at +2 starting at 6, stepping by 2 and re-arming +4 at 2. The total is ''not'' 10+2+2+2; that would be an unbound decomposition of the kind this repo has published wrongly before. `[OPEN]` until each term is bound to an observable.
+* Four recognisers have no caller anywhere in the 4 MB image (0x029EAA, 0x029F26, 0x029F30, 0x029F3A). Arming one and waiting looks exactly like arming a live one that never fires.
+* `reference/phobos/scripts/legacy/vsavscriptv2.lua` was checked first, as the brief asked. It contains ''no reverse engineering of the input system at all'' — its input half is a scrolling display of `joypad.getdown()`, i.e. the emulator's view of the pad, and its move-notation half is ~2,000 lines of `gui.text` hardcoded against per-move state bytes (0xFF8700, 0xFF8708 …) with a comment at line 163 admitting *"I need a better special move check."* It is a display, not a model. Nothing in it needed correcting because it claims nothing about the buffer.

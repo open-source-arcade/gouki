@@ -1,0 +1,206 @@
+title: Gouki Wiki — Tiddler Conventions
+tags: process index reference
+type: text/vnd.tiddlywiki
+
+The tag taxonomy and `.tid` authoring rules for this wiki. Read this before
+adding a tiddler for a new game or a new document. Source: this conversion's
+own working notes, 2026-08-07.
+
+For the //visual// vocabulary — what `code`, `''bold''`, `//italic//`, an
+evidence badge and a callout each mean, and the reusable components that
+enforce one meaning per mark — see
+[[Wiki Style Vocabulary — One Meaning Per Style]].
+
+!! Why `.tid` files, one per tiddler
+
+`~/dev/anita/vsav-rewiki/CLAUDE.md` and `README.md` record the reason in
+full: a single-file TiddlyWiki keeps every tiddler in one JSON blob inside a
+`<script>` tag, and a malformed hand-edit corrupts it ''silently'' — the file
+still opens, and tiddlers are simply gone. That repo exists because a whole
+session's findings were reported as published when they were not in the
+wiki at all.
+
+So here: **`wiki/tiddlers/*.tid` is the source of truth. `wiki/sfa3-wiki.html` (and `wiki/vsav-wiki.html`, `wiki/mvsc-wiki.html`)
+is a generated artifact, built by `tools/wiki_build.py`, never hand-edited.**
+`.tid` files keep `git diff` readable, let `tools/doc_links.py` scan the
+paths they name, and let `tools/docs_check.py` find their `docs-check`
+directives — a single-file store defeats all three.
+
+!! The `.tid` file format
+
+```
+title: A Descriptive Title
+tags: SFA3 finding MEASURED char-id
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Body text starts after one blank line. Everything above is a `key: value`
+header block.
+```
+
+* `title` — free text, spaces allowed. This is the canonical identifier;
+  the filename does not have to match it.
+* `tags` — space-separated bare words (no spaces inside a tag, so no
+  `[[bracket]]` wrapping is ever needed here — see the taxonomy below).
+* `type` — always `text/vnd.tiddlywiki` in this wiki. (TiddlyWiki also
+  supports `text/x-markdown` via a bundled plugin, but that plugin is not
+  vendored here — see `tools/wiki_build.py`'s docstring — so bodies are
+  written in TiddlyWiki's own wikitext, not Markdown.)
+* `created`/`modified` — TiddlyWiki timestamp format `YYYYMMDDHHMMSSmmm`,
+  UTC. Optional but included for anything with a known date in the source
+  material.
+
+Filenames are a lowercase kebab-case slug of the title, organised under
+`wiki/tiddlers/<area>/` (`master/`, `sfa3/`, `cps2/`, `specs/`, `process/`)
+purely for human navigation of the source tree — `tools/wiki_build.py`
+recurses the whole directory, so the split has no effect on the built wiki.
+
+!! Wikitext, converted from the source Markdown
+
+The source corpus is Markdown; TiddlyWiki wikitext is a different syntax.
+Converting a large corpus by hand is itself a "malformed edit" risk, so the
+rule was to touch only what actually differs and leave everything else
+alone:
+
+|!Markdown |!TiddlyWiki wikitext |!Changed? |
+|`# / ## / ###` |`!` `!!` `!!!` |yes |
+|`''bold''` |`''bold''` |yes |
+|`- item` / `* item` |`* item` |yes (bullets must be `*`) |
+|`1. item` |`# item` |yes |
+|`` `inline code` `` |`` `inline code` `` |no — same syntax |
+|` ```fenced code``` ` |` ```fenced code``` ` |no — TiddlyWiki wikitext supports fenced code blocks natively |
+|`> blockquote` |`> blockquote` |no — same syntax |
+|Markdown pipe tables |`|cell |cell |` rows, header row suffixed `|h` |yes — see below |
+|the docs-check HTML-comment directive |unchanged, verbatim |no — see below |
+
+Table example:
+
+```
+Markdown:
+| offset | field |
+|---|---|
+| +0x04 | unnamed |
+
+TiddlyWiki:
+|offset |field |h
+|+0x04 |unnamed |
+```
+
+!! `docs-check` directives survive unchanged
+
+`tools/docs_check.py` looks for an inline HTML comment (open `<!--`, the
+word `docs-check:`, the check expression, close `-->`) and for fenced
+` ```docs-check ` blocks, by scanning raw text line-by-line — it never
+parsed Markdown structure to find them. So these directives are carried
+into tiddler bodies byte-for-byte, exactly as they appeared in the source
+`.md` file. The only change needed was to `tools/docs_check.py`'s own
+`_docs()` (and `tools/doc_links.py`'s) file-discovery glob, so it now walks
+`wiki/tiddlers/**/*.tid` — the directive syntax itself is untouched, per
+the non-negotiable in the conversion brief: "adapt the scanner, not the
+directives' meaning."
+
+(Note for anyone editing //this// tiddler: writing the directive's own open
+and close markers on the same line, even as illustration, makes
+`docs_check.py`'s line-scanner treat it as a real directive and fail to
+parse it — which is exactly what happened here during this conversion.
+Keep the open and close markers on separate lines, or describe the shape
+in prose, when merely explaining the syntax rather than writing a real
+directive.)
+
+!! The tag taxonomy
+
+Four axes, all as flat tags (a tiddler carries several at once):
+
+|!axis |!values |!purpose |
+|game |`SFA3` `VSAV` `CPS2` |per-game filtering. `CPS2` marks cross-game/engine-kernel content that is not specific to one title (§2.1's split: the kernel layer transfers, so a kernel finding is tagged `CPS2`, not just `SFA3`). A tiddler comparing both games carries both `SFA3` and `VSAV`. |
+|kind |`finding` `method` `spec` `reference` `open` `dead-end` |what sort of article this is: an established result, a validated technique, a design document, a full evidence/disassembly appendix, an unresolved question, or a documented wrong turn. |
+|confidence |`ROM` `MEASURED` `OBSERVED` `OPEN` |mirrors this repo's existing prose convention exactly — `[ROM]` read directly from the decrypted image, `[MEASURED]` a reproducible scan/count, `[OBSERVED]` a human judgement, `[OPEN]` a real unanswered question. A tiddler may carry more than one if its content mixes confidence levels; the body text still carries the tag inline at the specific claim, the tiddler-level tag is the ''strongest or most representative'' level. |
+|meta |`correction` `attribution-external` `index` `MASTER` |`correction` marks a tiddler whose primary value is documenting a mistake and its fix — these are flagged explicitly because they are this project's most valuable content, not a byproduct to be trimmed. `attribution-external` marks content sourced from outside gouki's own analysis and merely verified here (the user's flip-predicate/`+0x54` RE, a user's sprite identification, PalMod's or the wiki scrape's own labels) — never launder these as gouki's own discovery. `index` marks a pure-navigation tiddler (a `<<toc>>` page, nothing else). `MASTER` marks a tiddler whose content is a direct section of the original docs/MASTER.md (since deleted; see the ''Gouki'' index tiddler). |
+
+Topic tags (freeform, added where useful for a tighter `<<toc>>` grouping):
+`char-id`, `game-loop`, `memory-map`, `state-cluster`, `animation-records`,
+`box-tables`, `throw-legality`, `invulnerability`, `meter`, `roster`,
+`palette`, `palmod`, `peon2`, `tooling`, `onboarding`, `decompiler`,
+`dasm-interchange`, `human-id-tasks`, `process`.
+
+!! Reading the wiki
+
+```
+<<toc 'SFA3'>>
+```
+every SFA3 tiddler, flat.
+
+```
+<<toc 'CPS2'>>
+```
+cross-game / engine-kernel tiddlers, including the tooling docs.
+
+```
+<<toc 'correction'>>
+```
+every documented mistake-and-fix, across every game — the single most
+useful query in this wiki, per the conversion brief's own instruction that
+these are preserved because "the //class// recurs."
+
+```
+<<toc 'open'>>
+```
+the standing punch list.
+
+Combining axes needs the list/filter mechanism rather than `<<toc>>`
+itself (`<<toc>>` walks one tag):
+
+```
+<<list-links filter:"[tag[SFA3]tag[correction]]">>
+```
+SFA3 corrections specifically.
+
+!! `.tid` is the sole source of truth — the old ''docs/*.md'' corpus is gone
+
+The original ''docs/**/*.md'' corpus (`MASTER.md`, the eight ''docs/sfa3/*.md''
+files, ''docs/palette-anchored-discovery.md'', ''docs/palmod-cps2-data-model.md'',
+''docs/phobos-seam-inventory.md'', ''docs/backlog.md'', and the six
+''docs/superpowers/specs/*.md'' design docs) was ''deleted'' once every
+document's content was verified present in `wiki/tiddlers/`. An earlier
+draft of this note argued for keeping both, on the reasoning that deleting
+the `.md` corpus would require rewriting every cross-reference inside it to
+keep `tools/doc_links.py` passing. That reasoning was correct about the
+mechanics but wrong about the conclusion: keeping both meant the SAME
+`docs-check` directives lived in two files with only one of them scanned —
+`tools/docs_check.py`'s `_docs()` was still pointed at ''docs/**/*.md'' at
+that point, so the `.tid` copies were unverified drift waiting to happen,
+exactly the shape of `CLAUDE.md`'s own failure #2. Duplication with only one
+side checked is worse than a bigger one-time edit, so the corpus was
+deleted, `tools/docs_check.py` and `tools/doc_links.py` were pointed at
+`wiki/tiddlers/**/*.tid` (see above), and every cross-reference that named a
+since-deleted `.md` path was fixed — either retargeted at the tiddler that
+now carries that content, or, where a mention was purely historical prose
+("originally written up in..."), de-linked (the backtick styling removed,
+since backtick-quoted paths are exactly what `tools/doc_links.py` checks).
+
+`CLAUDE.md` itself is not documentation in the same sense — it is read
+automatically by coding agents working in this repo, so the file stays, but
+its discursive content (the rules, the failure catalogue) now lives in
+`wiki/tiddlers/process/` tiddlers and `CLAUDE.md` points at them rather than
+repeating them.
+
+''docs/sfa3/roster-check.html'' and ''docs/sfa3/sfa3-sprites.html'' are
+generated HTML artifacts, not documentation prose, and were out of scope for
+this conversion — they still exist, still get built by
+`tools/roster_contact_sheet.py` and `tools/sprite_viewer.py`, and still
+contain a small number of relative hyperlinks into `docs/sfa3/` filenames
+that no longer exist; regenerating them was out of scope too. `tools/*.py`
+and `cps2/*.py` source comments that name an old ''docs/*.md'' path by way of
+explaining provenance were likewise not rewritten — `tools/doc_links.py`
+never scanned source code, only documentation, so this was never a checked
+property and updating every such comment repo-wide was out of scope for a
+documentation conversion.
+
+!! Onboarding a new game
+
+Add the game's own tag value (e.g. `VH2` for Vampire Hunter 2) to the game
+axis above, tag its tiddlers `CPS2` wherever a finding is kernel-level and
+shared, and use the same kind/confidence/meta axes unchanged — nothing
+about the taxonomy is SFA3-specific. `<<toc 'VH2'>>` then works with zero
+further setup.

@@ -1,0 +1,114 @@
+title: $:/gouki/move-priority/data/bishamon
+type: application/json
+gouki-game: VSAV
+slug: bishamon
+char-id: 0x08
+char-name: Bishamon
+page: Move Priority — Bishamon
+inputs: 236+P 360+P 4123+KK 6324+PP 623+P 4123+P [4]6+P [4]6+K 22+PP Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 0,
+   "input": "(no standard input — hand-written check before the list; writes move id 0x14)",
+   "keys": "",
+   "move": "(no name in phobos)",
+   "handler": "0x041994",
+   "refused": "try #1",
+   "resume": "1"
+  },
+  {
+   "n": 1,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "(no name in phobos) (ES: two buttons + a stock)",
+   "handler": "0x041A04",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "360+P",
+   "keys": "360+P",
+   "move": "Command Throw (ES: two buttons + a stock)",
+   "handler": "0x0418D6",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Bricks — needs a meter stock",
+   "handler": "0x04192A",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "6324+PP",
+   "keys": "6324+PP",
+   "move": "Oni Kubi — needs a meter stock",
+   "handler": "0x04190E",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Kienzan (ES: two buttons + a stock)",
+   "handler": "0x0417E4",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "4123+P",
+   "keys": "4123+P",
+   "move": "Air K.D. (ES: two buttons + a stock)",
+   "handler": "0x041878",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "[4]6+P",
+   "keys": "[4]6+P",
+   "move": "(no name in phobos) (ES: two buttons + a stock)",
+   "handler": "0x041820",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "[4]6+K",
+   "keys": "[4]6+K",
+   "move": "Iai Giri High / Iai Giri Low (ES: two buttons + a stock)",
+   "handler": "0x041840",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "22+PP",
+   "keys": "22+PP",
+   "move": "OTG Slap Chop — needs a meter stock",
+   "handler": "0x041952",
+   "refused": "try #10",
+   "resume": "10"
+  },
+  {
+   "n": 10,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x041A86",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+title: VSAV Palettes — Every Palette in the ROM, Named
+tags: VSAV CPS2 finding ROM MEASURED palettes palmod OPEN
+type: text/vnd.tiddlywiki
+created: 20261004060000000
+modified: 20261004060000000
+
+!! In one minute
+
+* ''Every palette PalMod knows — 4,194 of them — is now dumped straight from the ROM'' with its colours, its address, PalMod's own label, and a structured name: who it belongs to, which colour set (the button you pick the character with), and what it colours (the body, an effect on the character, a portrait, a move's graphics, a stage layer and frame).
+* ''PalMod covers less than half of what is there.'' Inside the stretch of ROM PalMod's palettes span, 4909 more 32-byte lines look exactly like palette data and are not named by PalMod — 282 separate runs, mostly in the stage and title/bonus regions (the biggest: 755 lines after "Feast of the Damned", 684 after the title-screen background).
+* ''Open the viewer:'' `docs/vsav/vsav-palettes.html` — search by name, move or address; filter by owner, kind and colour set; click a palette for its sixteen colours and words.
+
+!! Where the colours come from
+
+<<ev SOURCE>> PalMod's VSAV definitions (`games/vsav/sources/palmod-vsav.json`, imported by `tools/palmod_import.py`) give each palette an offset into the program ROM file `vm3.10b`; vsavj's file is `vm3j.10b`, every offset `+0xF4` (PalMod's variant shift). That file is maincpu `0x380000`–`0x3FFFFF`.
+
+<<callout correction "2026-10-04: this said 'VSAV palette lines are in DIRECT index order'. That was then narrowed to an OPEN question, and is now MEASURED below: the ROM words are in the order the hardware uses, pen p -> word p, pen 15 transparent.">>
+
+<<ev MEASURED>> ''Which word is drawn: a pixel with pen value p is drawn in word p, and pen 15 is transparent — so word 15 is never shown and word 0 IS a colour.'' `probes/nbneo/palette-word-order.lua`: with only sprites shown, every word of every sprite palette painted black, one word at a time painted white — words 0 to 14 each change the picture, word 15 never does (controls: all-black renders identically twice, all-white differs from it). The palettes it paints are the ones the hardware reads: CPS graphics RAM at the palette base `0x90C000` (`[ROM]` the CPS-A palette register `0x80410A` is written from `0xFF8048` at `0x00176A`, initialised `0x90C0` at `0x000A0C`), not the game's work-RAM staging copy at `0xFF4000` (painting only that changed nothing). The game's copy keeps ROM order; the sprites page's palettes equal the ROM words in stored order.
+
+<<callout correction "2026-10-04: the convention the sprites page and cps2/gfx.py's docstring use -- 'index = raw ^ 0xF, colour = word index, word 0 transparent' -- is REVERSED for VSAV: the colour of a pixel is word (raw nibble), and word 15 is the transparent one. (What counts as 'most drawn' was itself mis-measured twice; see the correction under 'Which colours are drawn most'.) docs/vsav/vsav-sprites.html drew VSAV characters in the wrong colours; fixed since (see below). SFA3's own measured rule (word raw + 1, cps2/anim.py rom_palette_hex) differs by one from VSAV's and is not re-examined here.">>
+
+!! The index → word rule, settled
+
+<<ev OBSERVED>> ''A pixel of decoded index v (what `cps2/gfx.py` `tile_pixels` returns, 0 = empty) is drawn in ROM palette word `(16 − v) mod 16`: word 0 is the line's header (the counter-like word) and is never drawn; word 1 is the outline; words 1–15 are the colours'' — the same rule SFA3 measured (`cps2/anim.py` `rom_palette_hex`). Found by the Homelab STL viewer agent rendering `games/vsav/representative-sprites.json`: under `16 − v` all fifteen characters come out right, under every other candidate none do. Re-checked here: by eye (B.B. Hood's red hood, white apron and blonde hair; Morrigan's green hair and bat-print tights; Victor's blue-grey skin and green jacket), and by the edge test — pixels next to empty space are darker than interior pixels for 14 of 15 characters (13 under `word = v ^ 0xF`, 9 under `word = v`).
+
+<<ev MEASURED>> ''How the screen probe fits'': `probes/nbneo/palette-word-order.lua` painted the palette RAM the hardware reads (`0x90C000`), where ''entry'' 15 is the transparent one. The ROM line carries the header word in front, so ROM word k is RAM entry k − 1 and ROM word 0 is not a colour at all. The probe was right about RAM; reading its result as a statement about ROM words was the mistake.
+
+<<callout correction "2026-10-04, in order: (1) 'direct order' -- overclaimed; (2) 'pen p draws ROM word p, word 0 is a colour, black at runtime, the outline' -- wrong: it carried the RAM layout over to ROM words, and 'Demitri's slot holds 0000 in word 0' was the header, not an outline colour; (3) usage counts were keyed first by the wrong word, then by v, then by word v ^ 0xF (which is the RAM entry, one short of the ROM word) -- all wrong. The rule above is the one that renders every character correctly. Thanks to the Homelab STL viewer agent, whose renders settled it.">>
+
+!! Which colours are drawn most — by character
+
+<<ev ROM>> `tools/vsav_anim_export.py` (gouki's port of phobos's animation export, which could not run here: it writes inside phobos and reads through Ghidra) decodes every character animation from phobos's ROM-generated tables — 123 to 266 animations and 5,500 to 13,100 distinct tiles per character — and counts every drawn pixel by the ROM palette ''word'' it is drawn in (word = 16 − decoded index; empty pixels land on word 0, the header — see the rule above), weighted by how long each frame is on screen. Written to `games/vsav/anims.json` and `games/vsav/palette-usage.json`; the counts attach to each character's ''body'' palettes by metadata (the obvious owner — which palette slot a piece is drawn with is chosen at runtime and is not in the data). Effect, part, stage and UI palettes are not attributed yet. <<callout correction "2026-10-04: two earlier versions of these counts were wrong, both the same way: cps2/gfx.py tile_pixels returns the decoded INDEX v with 0 = EMPTY (41% of Demitri's pixels), and the word drawn is v ^ 0xF. The first version keyed by the right word but treated word 0 as transparent, so empty pixels showed up as 'index 15, most drawn' (read then as white, then as an outline); the second keyed by v itself, putting empty pixels on word 0 (read as 'black, the outline'). The Homelab STL viewer agent found the second from the data -- word 0 at a median 46%, the share empty space would have. Now empty pixels land on word 15 (never drawn) and are left out of the order. [Superseded the same day: v ^ 0xF is the RAM ENTRY, not the ROM word; the ROM word is one more, (16 - v) mod 16, and empty pixels land on word 0, the header -- see the rule above.]">>
+
+<<ev MEASURED>> e.g. B.B. Hood (LP): word 14 (`#D10`, her red hood) first, then word 2 (white), word 15 (`#900`) and word 1 (`#222`, the outline). Word 0 — the counter-like header — is where the empty pixels fall and is never drawn.
+
+!! Which tiles are drawn with which palette — measured
+
+<<callout correction "2026-10-04: the first census read each sprite slot's colours from the game's work-RAM staging buffer at 0xFF4000 + slot*0x20. That buffer holds real palettes but is NOT indexed by sprite slot: Demitri's standing tiles carry slot 10, palette RAM slot 10 holds his LP colours, the staging buffer has them in slot 2. Every tile -> palette credit from it was wrong (the Homelab STL viewer agent saw Demitri's body come back as 'Morrigan Bats'), and its '91% of tiles one palette' is withdrawn. The match rate had proved only that the buffer holds palettes, not that the slots line up.">>
+
+<<ev MEASURED>> ''The census now reads the hardware palette RAM'' (`probes/nbneo/palette-census.lua`): every frame, the CPS2 sprite list (`obj` view) gives each drawn tile its slot (`attr & 0x1F`) and flips, and the slot's colours come from palette RAM `0x90C000 + slot × 0x20` (`video` view). `tools/vsav_palette_census.py` matches RAM entries 0–14 to ROM words 1–15 and writes `games/vsav/palette-usage-measured.json` (per palette: tiles, tile-frames, pixels per word) and ''`games/vsav/piece-palettes.json`'' — for every ROM sprite list a player drew, each piece's palette content and flips, by following the player's current animation frame (`+0x1C`) to its list. Stepped with `nb.step`, not in real time: 146 save states × 240 frames in 38 s, plus ''30,000 frames of attract mode'' (title, intro, story screens, demo fights on several stages) in 27 s.
+
+* ''The ROM palette line carries a header word'': of 523 distinct palette contents read from hardware RAM, 403 equal a ROM line with RAM entries 0–14 = ROM words 1–15, and ''none'' equal one with entries 0–14 = words 0–14. With RAM entry 15 transparent (the screen probe) and the decoder's index being `raw ^ 0xF`, that gives the rule above — `(16 − v) mod 16` — from measurements, with no judgement by eye. The one assumption left: the decoder's raw nibble is the hardware's pen (empty tiles decode to raw 15, the transparent pen, which fits). Note `raw = v ^ 0xF` and `15 − v` are the same number for v in 0..15, so the RAM entry was never in dispute — ''the header offset was the whole question, and this census is what settles it'' (the sprite draw-order pixel test below settles the entry half). The comparison masks both sides to the low 12 bits: RAM carries brightness `F` in the top nibble where the ROM stores `0`, and a raw 16-bit compare matches nothing.
+* <<ev MEASURED>> ''Reproduced independently by nbneo-rr'' (nbneo `c9f5521`, `palette_header`): its own palette catalogue against its own `video` view, no gouki code or data — RAM entry e = ROM word e + 1 matches 24 of 32 sprite slots, entry e = word e matches 0.
+* 67393 tiles seen; ''55787 (83%) were drawn with exactly one ROM palette'' (a tile counts once per ROM palette, so a fade of one palette is not several). 793 distinct palette contents across runs, 686 matching a ROM palette; 469 ROM palettes seen.
+
+<<callout correction "2026-10-04: the sprite-list walker (probes/nbneo/lib/cps2-obj.lua) counted BLANK entries -- all four words zero, which FBNeo's CpsObjGet skips as 'sprite blank' and never draws -- as tile 0 in slot 0. Skipping them removed 75 palette contents seen only through slot 0 of a blank entry (868 -> 793; 733 -> 686 matched; 470 -> 469 palettes) and one tile; the one-palette count did not move.">>
+* ''Standing characters come out in their own body palettes'' (Demitri, Morrigan, Bulleta checked against their standing sprite lists). Identical palettes stay ambiguous — each character's body and "Pharaoh's Curse" rows hold the same colours.
+* Coverage is what was played: absent means not seen.
+
+!! Each palette on screen, as drawn — snapshots
+
+<<ev MEASURED>> ''For every palette content the census saw, one captured frame of the sprites drawn with it, laid out as on screen'' — `games/vsav/palette-snapshots.json` (`tools/vsav_palette_snapshots.py`; `--check` in `check_all`, `--sabotage` fails). The census keeps, per content, the frame and buffer half where its entries covered the most 16×16 tiles, and lists those entries (position, tile, size, flips, priority, list index) with the fixture or attract-mode frame and the game-mode words. 793 snapshots, 686 matched to ROM palettes, 469 palettes with one; 40 lie wholly off screen. Rows are the decoded index (0 = transparent), zlib-compressed; colour = ROM word `(16 − v) mod 16`. Rendered and checked by eye: Demitri's body, the HUD life-bar frame (both mirrored halves line up), the hitspark burst.
+
+* ''Screen position'' is the entry's 10-bit signed x, y less the sprite offset the game writes to the CPS2 object registers — <<ev ROM>> `0x0012D4 move.w $3C(a5),$400008` and `0x0012DC move.w $3E(a5),$40000A`, the boot constants `0x40`/`0x10` at `0x000952`/`0x00095A`. <<ev MEASURED>> the probe read `0xFF803C`/`0xFF803E` on every snapshot: `0040:0010` on all 871.
+* ''Only this palette's entries are drawn'': a sprite in another palette lying over them is left out. Sprites only — the scroll layers (stage backgrounds) are not in the census yet.
+* <<ev OPEN>> which half of the double-buffered list the hardware shows is not read: a snapshot may be the list one frame before the picture it ends up in. Both halves are real lists.
+
+!!! Overlap: the later entry is on top
+
+<<callout correction "2026-10-04: cps2/sprites.py composed overlapping pieces with the EARLIER piece on top -- stated as an assumption. It is the other way round; the representative sprites (22 of them) were regenerated.">>
+
+<<ev MEASURED>> ''Where two sprite entries overlap, the later one in the list is drawn on top.'' `probes/nbneo/obj-draw-order.lua` switched the scroll layers off (layer mask `0x01`; mask 0 draws nothing), dumped the sprite list and palette RAM, stepped once and read the picture (`nb.video.pixel`, nbneo-rr 443fcfb); `tools/obj_draw_order.py` composes every (half, moment, rule) combination and compares. On attract frames 1889, 7218 and 20646 (the census's most-disputed), the list as it stood before the step, composed later-on-top, reproduces ''63,806 of 63,806'' sprite pixels; on the 13,808 pixels where the two rules disagree, later-on-top matches 13,808 and earlier-on-top 0. FBNeo's `Cps2ObjDraw` says the same.
+
+<<ev MEASURED>> ''The game writes a ROM sprite list's pieces into the hardware list in ROM order'': of the 24 ROM lists whose pieces all appear among the snapshots' entries, 23 are contiguous and in order (1 is not). So within one ROM sprite list the last piece is on top. A small sample; `cps2/sprites.py compose` keeps `on_top` explicit.
+
+The palette sheets (`games/vsav/palette-sheets.json`, `docs/vsav/palette-sheets/index.html`) show, per palette, the tiles drawn with it — the HUD frame and life bars, blue spark bursts, stage sprites, effects — regenerated from this census.
+
+!! Names
+
+PalMod's label is kept as written (`palmod_name`); the structured parts are built from it, the PalMod knowledge base's [[Button Labels]], [[Status Effects]] and [[Stage naming convention]]:
+
+|!kind |!count |!what it is |
+| body | 150 | the character's own colours, per colour set (LP … AK) |
+| effect-on-character | 749 | the character while poisoned, zapped, burned, under Pharaoh's Curse, or turned by Midnight Bliss |
+| move-or-part | 742 | a move's or part's graphics (e.g. Bulleta's Critters, Anakaris's Mummies) |
+| portrait / intro | 299 / 30 | select/win portraits, intro/outro |
+| status | 297 | the per-character status rows (ES 1–4, EX 1–8, Stone, …) |
+| stage | 1156 | `<depth>BG.<layer>.<variant>.<frame>` decoded: colour depth of the tile bank, background layer, colour variant, animation frame |
+| ui | 721 | HUD, title/select screen, match text, bonus |
+| unidentified | 50 | PalMod's own "Unknown Extra" / "Unused" |
+| unnamed | 4909 | looks like palette data, not in PalMod |
+
+<<ev OPEN>> what the unnamed lines are. Each one records the named palettes it sits between and, when both neighbours share an owner, that owner — a hint from position, not an identification. The largest runs sit inside stage and title-screen regions, which suggests stage animation frames and variants PalMod does not list.
+
+Generated by `tools/vsav_palettes.py` (`--check` in `check_all`; `--sabotage` changes one colour and fails): `games/vsav/palettes.json` and `docs/vsav/vsav-palettes.html`.

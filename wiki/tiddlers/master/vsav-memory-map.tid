@@ -1,0 +1,184 @@
+title: VSAV Memory Map
+tags: VSAV CPS2 reference memory-map ROM MEASURED OPEN attribution-external
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+The VSAV (Vampire Savior) work-RAM map in one place: the system/scene words,
+the per-player struct by offset, and the match-wide fields. Same shape as
+[[SFA3 Memory Map]] — VSAV is the ''permanent control'' this project measures
+SFA3 against, and the two maps are byte-identical at the kernel-side addresses
+(player bases, the `0x400` player stride, the projectile pools). See
+[[CPS2 Thesis: What Transfers Across Games]] for why that part does not move.
+
+''Provenance and confidence.'' The offsets are consolidated from phobos's
+`reference/phobos/scripts/state/memory-map.lua` (the authority for the VSAV RAM
+map) and the nbneo-rr port of it, ''nbneo-rr/lua/lib/vsav.lua'' (`M.FIELDS`,
+which cites `memory-map.lua` line by line and re-measures against savestate
+fixtures). This is `attribution-external`: the addresses are phobos/nbneo work
+verified here, not gouki-native RE. A row's tag is the ''strongest claim its
+source actually supports'' — several fields phobos names are `[SOURCE]`-only or
+`[OPEN]`, and are marked as such rather than promoted. The deep mechanics
+(wakeup, chain, guard) are cross-referenced, not duplicated.
+
+''Byte order.'' Work RAM is mapped byte-swapped per 16-bit word: the 68000's
+byte at address `a` lives at host index `a ^ 1` (`SekMapMemory(CpsRamFF,
+0xFF0000, 0xFFFFFF, MAP_RAM)`; `ReadByte` does an unconditional `a ^= 1`). A
+byte read that drops the `^1` does not error and does not look empty — it
+silently reports BULLETA for every player. Read through the accessor, not raw.
+`[MEASURED 2026-08-14, nbneo-rr vsav.lua header]`
+
+!! System and scene words
+
+```
+0xFF0000   WORK_BASE       start of mapped work RAM, 0x10000 long          [ROM]  SekMapMemory(CpsRamFF,0xFF0000,0xFFFFFF)
+0xFF8000   SYSTEM_BASE     A5 (system base); the same absolute value SFA3 uses [ROM]
+0xFF8400   P1_BASE         Player 1 struct base  (== SYSTEM_BASE + 0x400)   [ROM]
+0xFF8800   P2_BASE         Player 2 struct base  (== SYSTEM_BASE + 0x800)   [ROM]
+```
+
+`PLAYER_STRIDE = P2_BASE - P1_BASE = 0x400`, identical to SFA3's. VSAV reloads
+`A5 = 0xFF8000` per-vblank rather than once at boot, but the value is the same,
+`[ROM]`.
+
+The ''scene words'' select which non-gameplay screen is running. The in-match
+tick reads them as `0xFF8000`=2, `0xFF8004`=4, `0xFF8008`=4 (the last two as
+words; the hitbox scripts read `0xFF8004` as the longword `0x00040000`). The
+''value legend'' — what any other value of a scene word means — is documented
+nowhere. `[OPEN]` See
+[[VSAV Non-Gameplay Screens — Scene/Phase, CSS, HUD and Stage Reference]] for
+the full mode-dispatch decode; do not duplicate it here.
+
+|!Address |!Name |!Reads (in match) |!Confidence |!Source |
+|`0xFF8000` |scene / mode-dispatch word |`2` |ROM/OBSERVED |`memory-map.lua`; scene tiddler §0 |
+|`0xFF8004` |scene word 2 (`STAGE_OR_OBJECT_STATE_1`) |word `4` |OBSERVED |`memory-map.lua:1259` |
+|`0xFF8008` |scene word 3 (`STAGE_OR_OBJECT_STATE_2`) |word `4` |OBSERVED |`memory-map.lua:1260` |
+|`0xFF800A` |scene word 4 (`STAGE_OR_OBJECT_STATE_3`) |`> 0` |OBSERVED |`memory-map.lua:1261` |
+
+!! Per-player struct — add to P1_BASE (0xFF8400) or P2_BASE (0xFF8800)
+
+Offsets are into the `0x400`-byte player struct. The confidence column is the
+level the source supports: `ROM` = the offset is read/written at a disassembled
+address; `MEASURED` = reproduced by a fixture sweep; `OBSERVED` = a live/human
+judgement; `SOURCE` = named by phobos but not independently re-derived here;
+`OPEN` = a genuine unanswered question. Unless noted, the source is phobos
+`reference/phobos/scripts/state/memory-map.lua` (mirrored, and in several rows
+re-measured, in ''nbneo-rr/lua/lib/vsav.lua'' `M.FIELDS`).
+
+!!! Identity, facing, position
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note / source |
+|`+0x382` |`CHAR_ID` |b |Selected character index |MEASURED |15 distinct values, 1 per character, over the fixtures; also the CHAR_ID the port toolchain indexes by |
+|`+0x00B` |`FACING` |b |`1` = facing right, `0` = left |MEASURED |290/290 slots agree with x-ordering (smaller `x_pos` reads 1) |
+|`+0x00A` |`ROLL_DIRECTION` |b |Roll direction (r/w) |ROM |`rolling.lua` resolves the side |
+|`+0x1A8` |`ROLL_FACING_NORM` |b |facing XOR roll direction; picks the ROLL down-time table |ROM |`GroundRollCheck` |
+|`+0x010` |`X_POS` |w |Absolute X, larger is right |MEASURED |round-start pair P1 552 / P2 728 (176 apart); ''corrects'' phobos's "range 117 / 0 on a jump" annotation |
+|`+0x014` |`Y_POS` |l |16.16 fixed; integer Y is the high word |ROM/MEASURED |phobos annotates "word" but its own reader reads a dword; grounded fixtures read 40, not 0 |
+|`+0x03A` |`FLOOR_Y` |w |Integer floor; compared against `Y_POS>>16` |ROM | |
+
+!!! Velocity and acceleration (signed longs)
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x040` |`X_VELOCITY` |l |signed; negated when facing left |ROM | |
+|`+0x044` |`Y_VELOCITY` |l |signed; ''positive is UP'' |ROM | |
+|`+0x048` |`X_ACCELERATION` |l |signed; negated when facing left |ROM | |
+|`+0x04C` |`Y_ACCELERATION` |l |signed; ''negative is gravity'' |ROM | |
+
+!!! State cluster and action
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x004` |`ACTION_STATE` |b |top of the per-player state cluster |ROM | |
+|`+0x005` |`BLOCKING_OR_HIT_FLAG` |b |"Status ONE"; `2` = hurt-or-block |ROM |nbneo `st2`; name is off-by-one vs the address, read the OFFSET |
+|`+0x006` |`ACTION_SUB_STATE` |b |"Status TWO"; a phase counter inside the hurt/block state; `2` opens the pushback walk |ROM |nbneo `status2`; also bare literals `0xFF8406`/`0xFF8806` |
+|`+0x007` |`LANDED_STATE` |b |phase index (`2` = standing) |ROM/MEASURED |writes `2` at `0x022626`; 31/32 fixture slots read 2 with the `^1` |
+|`+0x009` |`THROW_STATE` |w |`0x4` = "is throw", `0x6` = "get throw" |ROM |`dummyState.lua` |
+|`+0x038` |`AIR_STATE` |b |`0` / `1` / `2` / `0xFF` |ROM/MEASURED |fixture sweep: 0×253, 1×15, 0xFF×22 |
+|`+0x039` |`ATTACK_CONNECTED` |b |non-zero; one chain's worth of permission |ROM | |
+|`+0x105` |`IS_ATTACKING` |b |non-zero |ROM |also read as a bare literal |
+|`+0x115` |`IS_DASHING` |b |non-zero |ROM | |
+|`+0x121` |`IS_CROUCHING` |b |non-zero; ''`1` = stance, `2` = crouching normal / alpha counter'' |ROM/MEASURED |NOT a boolean — `== 1` drops crouching attacks; swept 0×269, 1×18, 2×3 |
+|`+0x140` |`MOVE_SUBSTATE` |b |the `0x0247FA` dispatch index (a.k.a. `RECOVERY_SUBSTATE`; `WAKEUP_TIMER` is a deprecated alias of the same byte) |ROM |see wakeup cross-ref |
+
+!!! Damage, health and meter
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x050` |`WHITE_LIFE` |w |the health bar the HUD draws down (chip-recoverable) |MEASURED |a hit read against +0x050 is the damage the bar shows |
+|`+0x052` |`RED_LIFE` |w |permanent health behind the white bar |SOURCE/OPEN |16 values seen, health-shaped; not proven to be health |
+|`+0x109` |`METER_STOCKS` |b |banked meter stocks (0–10) |MEASURED |confirmed by cross-check: `0xFF8509` == peon2's p1meterstocks; total = `STOCKS*0x90 + METER` |
+|`+0x10A` |`METER` |w |current stock's fill, `0x000`–`0x090`; ''a WORD'' |MEASURED |a byte write corrupts the gauge (lands in the high half) |
+
+!!! Hit reaction, freeze and knockdown
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x054` |`GET_HIT_TYPE` |b |`0xFF` = BLOCKED |ROM | |
+|`+0x059` |`MOVE_STRENGTH_RECEIVED` |b |selects the pushback curve |ROM |nbneo `strength` |
+|`+0x05A` |`KNOCKDOWN_TYPE` |b |knockdown type |ROM | |
+|`+0x05C` |`HITFREEZE_TIMER` |b |non-zero during hit-freeze |ROM |`framedata.lua` |
+|`+0x026` |`DOWN_TIMER` |b |knockdown down-time, then the roll slide length (context-dependent; also `CHARSELECT_TIMER`/`FLOAT_TIMER` off-match) |ROM/MEASURED |whole-cast slide lengths measured 2026-08-02; measure as the countdown's LENGTH |
+|`+0x11B` |`DISABLE_GROUND_ROLL` |b |non-zero → `Set_Player_Roll_Data` returns early |ROM | |
+|`+0x186` |`GROUND_ROLL_FLAG` |b |set to 1 by the roll branch |ROM | |
+|`+0x17A` |`WAKEUP_GATE` |b |never set; sub-state 48 unreachable |ROM/OPEN | |
+
+See [[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]]
+for the down-timer / roll / getup mechanics that read these bytes.
+
+!!! Animation
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x01C` |`ANIM_FRAME_PTR` |l |pointer into the 68k ROM; the current frame record |ROM/MEASURED |99% lockstep with tile-set changes |
+|`+0x020` |`ANIM_TIMER` |b |advances ~every displayed frame — the per-frame driver |ROM | |
+|`+0x021` |`ANIM_NEW_FLAG` |b |flips when a new animation begins |ROM/MEASURED |36/36 |
+|`+0x023` |`ANIM_FRAME_MARK` |b |a per-frame cue with no single global meaning; the consuming state decides |ROM/OPEN |"phase ends here" in wakeup handlers; attack-animation meaning `[OPEN]` |
+|`+0x018` |`GFX_BANK` |w |page = `(value & 0x6000) << 3` |ROM |`ANIM_FRAME_SIZE` is also `0x018` as a constant (24 bytes/frame), a different use |
+
+See [[phobos: The VSAV animation pipeline, decoded]] and
+[[phobos: When a move is over: the animation terminator, decoded]].
+
+!!! Timers, cancels, chain and Dark Force
+
+|!Offset |!Field |!W |!Meaning |!Confidence |!Note |
+|`+0x110` |`IN_DARK_FORCE` |b |non-zero = in Dark Force |ROM/OPEN |P1 confirmed; P2 UNCONFIRMED |
+|`+0x143` |`THROW_INVULN_TIMER` |b |throw-invulnerability countdown |ROM | |
+|`+0x147` |`INVULN_TIMER` |b |strike-invulnerability countdown |ROM | |
+|`+0x158` |`BLOCK_STUN_TIMER` |b |a genuine countdown |ROM |nbneo `blockstun` |
+|`+0x164` |`PUSHBACK_TIMER` |w |pushback-curve index — ''ASCENDING, not a countdown'' |ROM |nbneo `pushback` |
+|`+0x167` |`CANCEL_TIMER` |b |non-zero; SPECIAL-cancel window |ROM | |
+|`+0x168` |`EX_CANCEL_TIMER` |b |non-zero; EX-cancel window |ROM | |
+|`+0x169` |`CHAIN_TIMER` |b |chain input-buffer window (ticks) |ROM |see chain cross-ref |
+|`+0x119` |`CHAIN_FLAG` |b |non-zero; a chain cancel was taken |ROM | |
+|`+0x15E` |`RENDA_WINDOW` |w |non-zero opens the renda accumulation branch |ROM | |
+|`+0x161` |`RENDA_COUNTER` |b |running renda total |ROM | |
+|`+0x15C` |`MASH_TIMER` |w |mash timer |ROM | |
+|`+0x156` |`CURSE_TIMER` |w |Anakaris curse timer |ROM | |
+|`+0x149` |`PROJECTILE_ACTIVE` |w |autoguard's incoming-projectile check |ROM | |
+
+See [[phobos: Chain combos and renda, decoded and kept apart]] for the chain /
+renda distinction and [[phobos: Guardability — when a player can block, and when they cannot]]
+for the block predicate that reads `BLOCKING_OR_HIT_FLAG` and the stun timers.
+
+!! Match-wide fields (SYSTEM_BASE-relative, 0xFF8000)
+
+Read identically for both players — one absolute address regardless of which
+player's field names it. `[SOURCE]` phobos `memory-map.lua`, `MemoryMap.Match`.
+
+|!Offset |!Address |!Field |!Meaning |
+|`+0x081` |`0xFF8081` |`LOGICAL_FRAME_COUNTER` |the logical frame count |
+|`+0x0B4` |`0xFF80B4` |`ANIMATION_FRAME_COUNTER` |the animation frame count |
+|`+0x101` |`0xFF8101` |`CURRENT_STAGE` |stage id (`stage-data.lua`) |
+|`+0x109` |`0xFF8109` |`ROUND_TIMER` |round-timer digit; `0x63` holds the displayed clock (write-only freeze) |
+|`+0x08A` |`0xFF808A` |`TIME_OVER_WIN` |time-over win flag |
+|`+0x10D` |`0xFF810D` |`TIME_OVER_LOSE` |time-over lose flag |
+|`+0x10E` |`0xFF810E` |`DISARMAMENT` |disarmament flag |
+|`+0x118` |`0xFF8118` |`FRAMESKIP_FLAG` |(also read off the live `A5`, not SYSTEM_BASE) |
+
+//`ROUND_TIMER`, `CURRENT_STAGE` and the scene words are `[OPEN]` on their full
+value legends — the offsets are sourced, the meaning of every value is not.//
+
+!! What is byte-identical to SFA3
+
+`P1_BASE 0xFF8400`, `P2_BASE 0xFF8800`, the `0x400` player stride and
+`SYSTEM_BASE 0xFF8000` are the same in both games — kernel-side layout that does
+not move between CPS2 fighters. The per-player ''offsets'' diverge (SFA3's state
+cluster is `+0x04..+0x07`, decoded in [[SFA3 State Cluster (+0x04..+0x07)]]; its
+animation frame record hangs off `+0x1C`, a different chain). Compare with
+[[SFA3 Memory Map]].

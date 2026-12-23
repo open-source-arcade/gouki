@@ -1,0 +1,107 @@
+title: SFA3 Animation Records — VSAV Comparison, Dead Ends, and Open Items
+tags: SFA3 VSAV finding dead-end open ROM MEASURED animation-records tooling
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/animation-records.md'' §10-§13 (original).
+
+!! 10. Comparison against VSAV — summary table
+
+|! |!VSAV |!SFA3 |!delta |h
+|animation pointer |`player+0x1C` |`player+0x1C` |''same'' |
+|frame record size |24 bytes (`0x18`) |''20 bytes (`0x14`)'' |different, both cross-validated (§2) |
+|duration mirror field |`player+0x20` |`player+0x32` |shape identical, offset moved |
+|"animation ended" flag |`player+0x21` |`player+0x33` |shape identical, offset moved |
+|sprite-list header dispatch |jump table, ≥6 valid slots (this session) |jump table, 11 valid slots |same mechanism, wider table |
+|arrangement encoding |per-animation table only (`+0x06` ptr) |''two forms'': per-animation table (`0x0002`) AND shared 16px-grid lookup (`0x0006`) |SFA3 adds a second, more compact encoding |
+|piece descriptor |`[tile][size][unused=0x00 always]` |`[tile][size][ctrl, nonzero 2.4% of the time]` |`ctrl` is load-bearing in SFA3 (§6) |
+|tile page field |`player+0x18` |`player+0x1A` |''+0x02'' |
+|tile page table |`0x0282D4`, ~25 entries |`0x02FC94`, ''32 entries'' |relocated + widened |
+|tile page formula |`(bank & 0x6000) << 3` |''same formula'' |unchanged |
+|attack box id |frame-record `+0x0A` |frame-record `+0x09` |`-0x01` (already in disassembly-notes.md §5.6) |
+
+''The single most significant difference:'' the frame record is a different
+size (20 vs 24 bytes) — not merely relocated fields on a fixed-size record,
+which is the pattern every other comparison in this repo's SFA3 work has
+found so far (CHAR_ID, box tables, the game-loop's field offsets). This is
+the first place a //structural// dimension (not just a constant) changed
+between the two games.
+
+!! 11. Dead ends and failed scans, recorded so they aren't re-run
+
+! ''Reading `0x015084`'s stride (16) as VSAV's player-record size.'' It is
+  //a// valid copy of the shared advance idiom, correctly labeled
+  `LoadAnimationById` by Ghidra, but the label was applied to a repeated
+  pattern without distinguishing which of (at least) six copies is the
+  player's. Caught by the VSAV-first validation rule: the number
+  contradicted phobos's own published, live-cross-validated 24-byte figure,
+  which is the stronger evidence. See §2.
+! ''Trusting the header-word "validator" framing at face value.'' Would
+  have made `0x0002`/`0x000A` look like an arbitrary VSAV-only observation
+  rather than two entries in a jump table both games share the mechanism
+  for (§4).
+! ''Assuming the `0x0002` arrangement-table form is what real SFA3 data
+  uses.'' It is structurally traced and decodable, but the one table this
+  session fully decoded (75 animations, 254 sprite-list blocks) uses
+  `0x0006` — the shared-offset-table form — ''exclusively''. Decoding
+  `0x0002`'s handler without checking real data against it would have
+  produced a correct-looking decoder for a form that may not appear in this
+  character's data at all.
+! ''A naive cluster count as a roster count.'' The 157-candidate `--scan`
+  naturally groups into more than 28 clusters once main + secondary tables
+  (Attacks-shaped, Hurt-shaped, etc., all structurally similar to a main
+  table by this scan's criteria) are counted together. Reported honestly in
+  §8 as "not the roster" rather than forced to fit.
+
+!! 12. Not yet decoded — stated plainly
+
+* `[OPEN]` ''Frame record offsets `0x0A`–`0x13`.'' Referenced at 20+ static
+  sites (§2's histogram: `+0x12` 37 hits, `+0x0D` 9, `+0x0F` 9, `+0x10` 12,
+  `+0x13` 11, others fewer) but none individually traced to a meaning this
+  session.
+* `[OPEN]` ''Frame record `+0x02`/`+0x03`.'' Small, mostly-zero values;
+  copied into the duration-mirror longword alongside `+0x00`/`+0x01` but not
+  otherwise read anywhere found this session.
+* `[OPEN]` ''Sprite-list headers `0x00`, `0x04`, `0x08`, `0x0A`, `0x0C`,
+  `0x0E`, `0x10`, `0x12`, `0x14`'' — structurally valid dispatch slots (§4),
+  none traced to a decoder.
+* `[OPEN]` ''The shared offset table's (`0x0229AE`) exact indexing formula
+  and extent.'' Every observed value is a clean 16px-grid coordinate; the
+  byte-offset-to-coordinate mapping itself (why index `0x140` gives `(0,80)`
+  rather than some other row/column arithmetic) was not derived.
+* `[OPEN]` ''Character identity of the decoded table (`0x146218`) and of any
+  of the other 156 candidates.'' No Ghidra project, no annotation source —
+  this is the same wall `char-id.md` and `game-loop.md` hit repeatedly on
+  SFA3, and it isn't resolved here either.
+* `[OPEN]` ''Whether the `0x0002` arrangement-table sprite-list form occurs
+  anywhere in SFA3's real data'', or is vestigial/shared-engine-only.
+* `[PARTIALLY RESOLVED, was OPEN]` ''Hitboxes beyond attack-id.'' VSAV's doc
+  establishes the vulnerability id, pursuit flag and a state flag all live
+  in the frame record too (`+0x09`, `+0x0B`, `+0x10` there). This session
+  CONFIRMS SFA3's attack id (`+0x09`) AND vulnerability id (`+0x08`, corrected
+  from "flag" — §7) both live in the record, and separately CONFIRMS the box
+  TABLE address mechanism generally (`disassembly-notes.md` §5.7: CHAR_ID →
+  `0xDD012` → variant → 5 tables, worked end-to-end for CHAR_ID 0 with real
+  numeric boxes). What is still `[OPEN]`: SFA3's pursuit flag and state-flag
+  analogues (not searched for this session), which of the three vuln-id
+  player-struct slots frame-record `+0x08` populates, and — the binding
+  constraint on turning any of this into a drawn rectangle — character
+  identity of every table this repo has decoded (previous bullet).
+* `[OPEN]` ''CPS2 hardware object-table word roles'' (`d0`/`d1`/`d2`/`d3` →
+  Y/X/tile/attribute) are inferred from the OR-in-page-bits and
+  swap/movem pattern, not independently confirmed against a known-good
+  hardware format reference.
+
+!! 13. Tooling
+
+`tools/anim_from_rom.py` (stdlib-only):
+
+```
+python3 tools/anim_from_rom.py --check                # recompute every claim above
+python3 tools/anim_from_rom.py --scan                  # candidate per-character tables
+python3 tools/anim_from_rom.py --decode ADDR INDEX     # full decode of one animation
+python3 tools/anim_from_rom.py --emit ADDR INDEX       # ANIMS-shape JSON
+```
+
+`--check` is wired into `python3 tools/check_all.py`.

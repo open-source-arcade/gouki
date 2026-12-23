@@ -1,0 +1,75 @@
+title: peon2-sfa3-verified — VSAV/SFA3 Delta Table and Residual Gaps
+tags: SFA3 VSAV finding reference MEASURED attribution-external peon2 throw-legality invulnerability
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/peon2-sfa3-verified.md'' (original), §4-§5.
+
+!! 4. VSAV / SFA3 delta table — Task 5
+
+!!! 4.1 Fields present in BOTH blocks
+
+|Field |sfa3 (L173-244) |vsav (L400-448) |Delta |h
+|`address.player` |0xFF8400 |0xFF8400 |''IDENTICAL'' |
+|`address.projectile` |0xFF9400 |0xFF9400 |''IDENTICAL'' |
+|`address.screen_left` |0xFF8290 |0xFF8290 |''IDENTICAL'' |
+|`offset.object_space` |0x100 |0x100 |''IDENTICAL'' |
+|`offset.flip_x` |0x0B |0x0B |''IDENTICAL'' |
+|`offset.hitbox_ptr` |nil |nil |''IDENTICAL'' |
+|`number.players` |4 |2 |''+2'' |
+|`number.projectiles` |24 |32 |''-8'' |
+|box_list shape |6 entries, order push/v/v/v/throwable/attack |same 6, same order |''IDENTICAL'' |
+|box_list `anim_ptr` pattern |nil×5, then 0x1C |nil×5, then 0x1C |''IDENTICAL'' |
+|box_list `id_shift` pattern |3,3,3,3,3,5 |3,3,3,3,3,5 |''IDENTICAL'' |
+|push `addr_table_ptr` |0x9C |0x90 |''+0x0C'' |
+|push `id_ptr` |0xCB |0x97 |''+0x34'' |
+|vuln1 `addr_table_ptr` / `id_ptr` |0x90 / 0xC8 |0x80 / 0x94 |''+0x10 / +0x34'' |
+|vuln2 `addr_table_ptr` / `id_ptr` |0x94 / 0xC9 |0x84 / 0x95 |''+0x10 / +0x34'' |
+|vuln3 `addr_table_ptr` / `id_ptr` |0x98 / 0xCA |0x88 / 0x96 |''+0x10 / +0x34'' |
+|throwable `addr_table_ptr` / `id_ptr` |0x9C / 0xCB |0x90 / 0x97 |''+0x0C / +0x34'' |
+|attack `addr_table_ptr` / `id_ptr` |0xA0 / 0x09 |0x8C / 0x0A |''+0x14 / −0x01'' |
+|`friends` |{0x17, 0x22} |{0x08, 0x10, 0x11, 0x37} |different values, 2 vs 4 |
+|`active` clause 1 |FF8004==0x40000 ''and FF8008==0x60000'' |FF8004==0x40000 ''and FF8008==0x40000'' |''value delta 0x60000 vs 0x40000'' |
+|`active` clause 2 |FF8008==2 and FF800A>0 |FF8008==2 and FF800A>0 |''IDENTICAL'' |
+|`unpushable` |1 term, +0x67 |1 term, +0x134 |1 term each; ''equals `invulnerable[1]` in BOTH'' |
+|`invulnerable` |4 plain terms: 0x067,0x25D,0x0D6,0x2CE |4 terms, last compound: 0x134,0x147,0x11E,(0x145>0 and 0x1A4==0) |''structurally different'' |
+|`unthrowable` |5-term prefix + 3-way branch (VC/ground/air) |flat 5-term `any_true` |''structurally different'' |
+|`process_throw` |applies `rws(base+0x1E4)` x-shift, then `define_box` |`define_box` only |sfa3 adds a shift |
+
+!!! 4.2 Fields present in only ONE block
+
+|Field |Present in |Note |h
+|`throw_box_list` (2 entries: 0xA0/0x32F throw, 0xA0/0x82 tripwire) |''sfa3 only'' |vsav's block models no throwbox at all |
+|`clones` (10 romset variants) |''vsav only'' |sfa3 has a single romset here |
+
+!!! 4.3 What this does and does not say about "same engine, different constants"
+
+''Supports the hypothesis.'' The whole address block is byte-identical (player, projectile, screen_left), as are `object_space`, `flip_x` and `hitbox_ptr=nil`. The box_list is the same six-entry structure in the same order with the same `id_shift` vector and the same `anim_ptr` pattern. Most tellingly, ''all four box-id bytes move by one uniform +0x34'' and remain four consecutive bytes in both games (vsav 0x94/0x95/0x96/0x97 → sfa3 0xC8/0xC9/0xCA/0xCB). My disassembly independently confirms the sfa3 side of that: `0x022FEE` loads `%a1@(200)` as a ''longword'' covering 0xC8-0xCB and then indexes its three low bytes into tables 0x90/0x94/0x98 — and the unthrowable test `rd(base+0xC8) & 0xFFFFFF00 == 0` is the same longword asking "are all three vulnerability ids zero". The engine really is shared.
+
+''Contradicts it, and these should not be glossed over.''
+
+! ''The deltas are not one constant — the pointer-table array is reordered.'' Ids move uniformly (+0x34) but the tables do not: +0x10 for the three vulnerability tables, +0x0C for push/throwable, +0x14 for attack. The cause is a genuine layout change: vsav's array runs `[vuln1 0x80, vuln2 0x84, vuln3 0x88, attack 0x8C, push 0x90]` while sfa3's runs `[vuln1 0x90, vuln2 0x94, vuln3 0x98, push 0x9C, attack 0xA0]`. ''Attack and push swap slots.'' No single rebasing constant can express this.
+! ''The attack `id_ptr` moves the wrong way'': 0x0A → 0x09, −1, while everything else moves up. Explained by disassembly — `0x024FD4: moveb %a0@(9),%d0` reads it off the //animation// struct (`%a0 = *(fp+0x1C)`), a different struct entirely from the player struct that carries the +0x34 shift. Consistent once understood, but fatal to any naive "add the delta" port.
+! ''`unthrowable` is a different algorithm, not different constants.'' vsav is a flat 5-term disjunction. sfa3 is a 5-term prefix followed by a real 3-way dispatch on (VC / opponent-grounded / opponent-airborne) with different offset sets per branch. The ROM confirms the branch is real: `0x02E372` → VC, `0x02E406` → ground, `0x02E64A` → air, three distinct code paths.
+! ''`throw_box_list` exists only in sfa3.'' A whole mechanism (throw and tripwire boxes drawn from the attack table via ids 0x32F/0x82) that the vsav block does not model.
+! ''`process_throw` differs behaviourally'' — sfa3 applies a signed x-shift from +0x1E4, confirmed at `0x050976` (`movew %fp@(484),%d0` / `addw %fp@(16),%d0`), where +0x10 is pos_x. vsav applies none.
+! ''`invulnerable` differs in shape'': vsav's fourth term is compound (`0x145>0 and 0x1A4==0`); sfa3's four are all plain — and the ROM's own predicate at `0x024D3C` is indeed a flat four-way `OR`.
+! ''players 4 vs 2 has a real memory consequence.'' With the default `player_space` = 0x400 (`cps2-hitboxes.lua:607`), sfa3 enumerates 0xFF8400 / 0xFF8800 / 0xFF8C00 / 0xFF9000 — and player 4's slot ends exactly where the projectile pool begins at 0xFF9400. Confirmed: `0x0251BE: lea %a5@(1024),%a1` (P1) and `0x0251C8: lea %a5@(2048),%a1` (P2), and the projectile pools at `%a5@(5120)` = 0xFF9400 and `%a5@(8192)` = 0xFFA000, twelve objects each at stride 0x100 — i.e. 24 contiguous projectiles, matching `projectiles = 24` exactly.
+
+''Net:'' the //data layout// hypothesis holds well (shared struct grammar, uniform +0x34 id shift). The //code// hypothesis does not — sfa3's throw legality, throwbox system and player count are genuinely different logic, not retuned constants.
+
+---
+
+!! 5. Residual gaps, stated plainly
+
+* `0x82` (tripwire id_ptr) — ''UNCONFIRMED'', cannot be separated from 1260 unrelated uses.
+* `active()` values `0x40000` / `0x60000` — ''UNCONFIRMED''. The addresses 0xFF8004/8 are confirmed as a game-mode longword pair written together (`0x003FAC`/`0x003FB0`), but neither literal is ever stored to or compared against them; the only occurrences of 0x60000 in the code region are 16.16 velocity constants (`0x0294C4`, `0x02B4E6`).
+* `p1meter` / `p2meter` — ''PARTIAL'', offset should be ''0x11E (word)'', not 0x11F.
+* `friends` {0x17, 0x22} — ''PARTIAL''. Both confirmed as character-ID literals compared at player+0x2 (`0x024DB2`, `0x02330E`, `0x023E8A`, `0x02423E`); the "friend" semantics is an inference disassembly cannot settle.
+* `0x5E` combo counter, `0x0B` flip_x, `0xFF8290` screen_left — ''PARTIAL'': the fields are real and player-relative, the specific meanings are plausible but unproven.
+* Fields the ROM uses that the Lua omits entirely, worth adding: `+0x3E` (VC latch), `+0x50` (health, sign-tested for KO), `+0xD8` and anim `+0x8` (extra vulnerability conditions at 0x024D50-0x024D60), and the global `0xFF810E` gating the ground path.
+
+---
+
+See also: [[peon2-sfa3-verified — Method and Verdict Totals]] (Verdict totals, §0, §3), [[peon2-sfa3-verified — Cited Code Address Verification]] (§1-§2), and [[peon2-sfa3-verified — Raw Disassembly Appendix]] (§A-§G).

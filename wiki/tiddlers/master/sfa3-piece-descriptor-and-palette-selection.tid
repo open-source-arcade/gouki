@@ -1,0 +1,57 @@
+title: SFA3 Piece Descriptor and Palette Selection
+tags: SFA3 VSAV finding ROM MEASURED OPEN palette animation-records MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.5.6 (original).
+
+<<callout correction "2026-12-22: the byte is neither unused in VSAV nor flip-only in SFA3. Its low five bits pick a palette line, so the per-piece palette IS in the animation data. The 14,260 pieces measured below came from tables that happen not to use it. See [[The Fourth Byte of a Sprite Piece — Flips and a Palette Line]].">>
+
+The piece descriptor is `[tile#(word)][size(byte)][ctrl(byte)]`, the same 4-byte shape `phobos` documents for VSAV. ''VSAV's `ctrl`-equivalent byte is `0x00` in all 51,008 samples `phobos` examined'' ("unused"). ''SFA3's is NOT always zero'': 62 of 2,606 sampled pieces (2.4%) carry `ctrl ∈ {0x20, 0x40, 0x60}` — always exactly one or both of bits 5/6 set, consistent with the drawing routine XORing this byte against the player's global flip byte (`+0x0B`), giving individual sub-pieces a //per-piece// flip override independent of the character's overall facing. `[OPEN]`, structural not live-confirmed.
+
+''Palette selection is definitively not in the animation data, in either game — this closes out what was initially treated as a gap in the decode and is instead a limit of static analysis.'' Measured over all ''14,260'' sampled pieces across six decoded tables: `ctrl & 0x0F` is `0` for every single piece. A palette index would occupy the low bits if it were there; it never does. Confirmed from the human side too: table `0x146218` (identified as Ryu, see ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem'') rendered with Ryu's own byte-verified palette (`0x32C0D2`, ramp `580 111 EA7 D85 A53 842 530 FFF 600 667 555 444 333 222 900 600`) still produces a brown gi where index 7 should be white — ''none of the palettes tried was correct'', and that negative result is itself the finding, not a placeholder for one still missing. The per-piece palette index is the low 5 bits of the //third word// of the live CPS2 sprite-object entry (`w3 & 0x1F`), written by the game at runtime, per piece per frame — genuinely absent from the static ROM data, in both games, and dependent on runtime state (ISM, player slot, boss variant) even if captured live. `phobos` reaches the identical conclusion for VSAV in its own words, adopted here as a requirement: ''the runtime palette bank... is not in this dataset and cannot be derived from it — the default is a choice, labelled as one.'' The SFA3 sprite viewer therefore presents the palette dropdown as an explicit user choice, never as a derived value.
+
+<<<
+''CORRECTION 2026-08-07 — one sentence above is superseded, and the ramp it quotes is misread.'' The leading `580` is not a colour: word 0 of a palette line is a sequential line counter sitting in CPS2 index 0, the transparent index, so a line carries 15 colours and not 16. See ''SFA3 Palette Blocks Located Against An External Colour Reference''.
+
+More importantly the premise no longer holds. Once each character's palette block was located against an external colour reference, sprites rendered in correct, character-appropriate colours — animation slot 13 with block 10 gives M. Bison charging Psycho Power, purple cape and gold shoulder rings and blue energy; slot 26 with block 21 gives Blanka. The pixel path was re-checked independently at the same time and is unchanged and correct (`build_pixel_nibbles`' `^ 0xF`; blank tiles decode to index 0).
+
+<<<
+''SOLVED 2026-08-07 — and the 2026-08-07 correction above was itself wrong.'' The palette line is stored in ''reverse index order'': on-screen index `v` takes ROM word `(16 - v) mod 16`, not word `v`. Rendering `word[v]` is what produced the brown gi, and it was a real decode fault after all — not, as the block above claimed, merely the wrong block paired with the slot.
+
+''How it was settled, after four wrong guesses.'' capcomcolors' Ryu X-Ism Punch GIF was LZW-decoded to pixels, its pose located in our own data by mask overlap (IoU 0.842 — table `0x146218` entry 10), and the index→colour correspondence read off pixel by pixel. The rule held for 10 of 10 indices carrying enough pixels to measure. Every earlier attempt — transparent index, 9-word header, ±1 shift, brightness nibble, and "it is palette assignment" — was reasoning from a rendered picture to a cause. This measured the correspondence directly.
+
+''MECHANISM FOUND 2026-08-08, and it agrees.'' The rule above was measured from decoded
+reference pixels -- a statistical argument, with no account of //why// the line should run
+backwards. It has one now, from the opposite direction: ''every game pointer to a palette
+line is `palmod_line + 2`'', and the loader copies 16 words starting from there.
+Destination word `j` therefore takes ROM word `j + 1` -- the same rule stated forwards --
+and the next line's counter word lands harmlessly in the transparent pen.
+
+Checked against the six palette-block bases this repo had already located by colour-set
+matching, a method that knows nothing about pointers: ''6 of 6 game pointers are exactly
+(measured line + 2)''. Two methods with no shared assumption, one answer. The reversal is
+not a quirk of the data; it is a `+2` in the loader.
+
+|!character |!measured line |!game pointer |!diff |
+|Ryu |`0x32C0D2` |`0x32C0D4` |+2 |
+|Ken |`0x32C492` |`0x32C494` |+2 |
+|Akuma |`0x32C852` |`0x32C854` |+2 |
+|Charlie |`0x32CC12` |`0x32CC14` |+2 |
+|Chun-Li |`0x32CFD2` |`0x32CFD4` |+2 |
+|Adon |`0x32D392` |`0x32D394` |+2 |
+
+Derivation, and the palette-script VM around it: ''SFA3 Stage, HUD and Character Select --
+First Pass''.
+
+''Why it makes everything else fit.'' With `raw = v ^ 0xF` (the pre-XOR nibble `cps2.gfx` decodes) the rule is equivalently `word[raw + 1]`: raw 0–14 take words 1–15, the fifteen colours, and raw 15 takes word 0 — the palette-line counter, which is exactly the transparent index and is never drawn. That is why blank tiles decode to raw 15, why capcomcolors' colour sets are 15 wide and never 16, and why word 0 can hold bookkeeping at all. Three separate observations that each looked like a curiosity are one fact.
+
+<!-- docs-check: cps2.claims.palette_colour_at_index(game="sfa3", addr=0x32C0D2, index=7) == "667" -->
+<!-- docs-check: cps2.claims.palette_colour_at_index(game="sfa3", addr=0x32C0D2, index=15) == "111" -->
+<<<
+
+So ''none of the palettes tried was correct'' recorded a ''palette-assignment'' failure — the wrong block paired with the slot — while phrasing it as a property of the decode. The claim it was attached to is unaffected and still stands: `ctrl & 0x0F` is still 0 across all 14,260 pieces, the per-piece index is still runtime state, and the viewer still presents it as a choice. What changed is that the //block// is now measured, so the choice is between a character's six ISM/button groups rather than among 28 unlabelled candidates.
+<<<
+
+//Further source: ''docs/sfa3/animation-records.md'' §6–§7, "Palette selection is NOT in the piece descriptor" section.//

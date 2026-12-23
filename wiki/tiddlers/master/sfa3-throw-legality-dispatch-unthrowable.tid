@@ -1,0 +1,25 @@
+title: SFA3 Throw-Legality Dispatch (unthrowable)
+tags: SFA3 VSAV finding ROM MEASURED throw-legality MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.6 (original).
+
+''The clearest evidence in this project that SFA3 and VSAV share data layout but not code.'' VSAV's `unthrowable` predicate is a flat five-term disjunction, evaluated unconditionally. SFA3 restructures the //same kind// of fields (status codes, flag bytes, struct offsets in the same numeric neighbourhood) into a genuine three-way dispatch — is this a custom-combo (VC) situation, is the victim grounded, or is the victim airborne — evaluated ''before'' the ordinary legality questions.
+
+''Register roles are mirrored against peon2's own naming — this must be resolved before assigning any offset to a struct, not after.'' peon2's Lua asks `unthrowable(obj)`, fetching the opponent as `opp = obj.base + 0x38`. The ROM routine runs with the //thrower// held in `%fp`, and reaches the //victim// — the object being asked "can you be thrown" — through `+0x38` into `%a1`. So ''ROM `%a1` == Lua `obj`; ROM `%fp` == Lua `opp`'' — the reverse of the naive reading. Because `+0x38` is a mutual pointer this is consistent, not contradictory, but getting it backwards makes every offset in this section look misattributed to the wrong side.
+
+''The shared five-term prefix'', run regardless of victim state: victim not KO'd (`+0x50` health sign), not flagged `+0x25D`, no vulnerability id set in the packed `+0xC8` longword, not flagged `+0x031`, not flagged `+0x067`. Immediately after, the code computes the attacker's attack-box lookup and the victim's throwable-box lookup and calls a box-overlap test — the prefix gates //legality//, only then does the code check //proximity//.
+
+''The dispatch itself'', above the prefix: a VC latch at thrower `+0x3E` (not a raw flag — a value the game itself writes, from `+0xB9`, four instructions above the address peon2's own Lua cites for this branch — peon2's citation is off by 0x16 bytes, testing a derived field the Lua never names, though both fields are real). If the latch is clear and the thrower's VC flag (`+0xB9`) is also clear, a //global// (`0xFF810E`, ''not'' player-relative — the Lua's own citation omits this gate) must also be clear or the throw fails outright.
+
+''Ground arm'' (`0x02E3FE`/`0x02E422`): victim status must be `0x200`, `0x202`, or `0x204`, with `0x202` additionally requiring `+0x54 == 0xC` (the reel/knockdown enumeration, see ''SFA3 Flip Predicate and the +0x54 Reel Enumeration''), and any status other than `0x200`/`0x204` requiring `+0x24E == 0`, plus the same `+0x23F`/`+0x25D` gates seen nowhere else. There is a loop-back (`0x02E41E: braw 0x2E366`) to the top-level dispatch if the thrower's own status/substate check fails on entry — the routine can re-evaluate VC/ground/air more than once per call.
+
+''Air arm'' (`0x02E636`/`0x02E66E`): requires the victim actually airborne (`+0x031 != 0`), then four flag checks (`+0x25D`, `+0x0D6`, `+0x23F`, `+0x2CE`) that don't all appear together in the ground arm, converging back into the shared prefix's box-overlap test.
+
+''Net: the data-layout hypothesis holds (shared struct grammar, uniform `+0x34` id-byte shift); the code hypothesis does not'' — a port assuming "same engine, same algorithm, just retuned constants" would drop the entire branch structure and be wrong. Confirmed at `0x02E37C` in three independent predicates carrying the same `+0x2CE` test (`invulnerable`, `unthrowable`, and the flip predicate, see ''SFA3 Flip Predicate and the +0x54 Reel Enumeration'') — consistent with a general "in a protected/special state" flag rather than anything throw-specific.
+
+''The throw x-shift, an SFA3-only refinement:'' when a throw connects, SFA3 applies a signed horizontal offset read from `+0x1E4` on top of the thrower's current x-position (`0x050976`), before committing the new position. VSAV's `process_throw` has no analogue at all — it calls `define_box` and stops. A small delta, evidence in the same direction as the dispatch restructuring: SFA3 extended the shared engine's throw path with genuinely new behaviour, not just retuned numbers.
+
+//Further source: ''docs/sfa3/disassembly-notes.md'' §1, §6; ''docs/sfa3/peon2-sfa3-verified.md'' §1, §4; ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' §3.//

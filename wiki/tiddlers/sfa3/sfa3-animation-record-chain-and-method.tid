@@ -1,0 +1,235 @@
+title: SFA3 Animation Record Chain and Method
+tags: SFA3 VSAV finding method ROM MEASURED animation-records
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/animation-records.md'' §1-§3, Reproduce, Environment note (original).
+
+''Found 2026-08-06.'' Static ROM analysis only — no emulator, no live runs, no
+Ghidra project (SFA3 has none). This is the chain from a player to the sprite
+pieces drawn for the current frame: the last piece needed for an SFA3
+sprite/animation viewer. VSAV's equivalent chain, fully decoded with live
+capture, is `reference/phobos/docs/animation-pipeline-decoded.md` — that
+document is the map this one follows and diverges from where the ROM says to.
+
+Tags follow this repo's standard: `[ROM]` (decoded from instructions/data in
+the program image), `[MEASURED]` (a static scan/count over the image,
+recomputed in this session), `[OPEN]` (a question, not an answer).
+
+''Headline result:'' SFA3's player animation record is ''20 bytes'', not
+VSAV's 24 — and the record carries an explicit ''per-frame hold-duration
+byte'' that VSAV's own published doc left as an open question. Getting to
+that required first discovering that VSAV itself has //several// copies of the
+same "advance one animation frame" routine with //different// hardcoded
+strides (8, 16, 24) sharing one Ghidra label — so "the" frame record size is
+not a single fact about a game, it is a fact about //which// copy a given
+object type uses. That correction is as much a part of this document as the
+SFA3 numbers are.
+
+!! 1. The chain
+
+```
+player + 0x1C                 animation pointer            CONFIRMED [ROM]
+  |                            (154 static reader sites, disassembly-notes.md §5.3)
+  v
+20-byte frame record
+  +0x00  byte      hold duration -- mirrored to player+0x32 and counted
+                    down there each tick; 0xFF = "hold forever"
+  +0x01  byte      flags -- see the 3-way branch below
+  +0x02  byte      [OPEN] almost always 0, sometimes 1 (3/254 in the sample)
+  +0x03  byte      [OPEN] almost always 0, sometimes 1 or 2 (22/254)
+  +0x04  long  -->  sprite-list block
+  +0x08  byte       vulnerability box id                    CONFIRMED [ROM] -- corrected
+                     2026-08-06 from an earlier "per-frame vulnerability-
+                     suppression flag" reading; it is an id that VARIES
+                     across a real animation (values 0,1,2,3,4,5,6,8,0x10,
+                     0x13,0x14,0x15,0x16,0x17,0x1C,0x1E,0x1F,0x21,0x45,
+                     0x46,0x47,0x49,0x51,0x58 measured across this page's
+                     1,557 decoded frames -- see §7), 0 meaning "no vuln
+                     box this frame" the same way 0 does for +0x09. Matches
+                     VSAV's frame-record +0x09 exactly (the same -0x01
+                     delta as the attack id, §10).
+  +0x09  byte       attack box id                          CONFIRMED [ROM] (disassembly-notes.md §5.3)
+  +0x0A..0x13       [OPEN] -- referenced (see §7) but not individually decoded
+  +0x14  long       loop/jump target -- ONLY present/meaningful when +0x01 is
+                     negative; extends this specific record past 20 bytes
+  v
+sprite-list block, header-dependent (word at +0x00 selects a JUMP TABLE
+entry, not merely a validator -- see §4)
+  header 0x0002  arrangement-table form (VSAV's shape)
+  header 0x0006  shared-offset-table form (the only form seen in the one
+                 table decoded end-to-end this session)
+  v
+piece descriptor: [tile#(word)][size(byte)][ctrl(byte)]     same shape as
+                                                              VSAV, ctrl byte
+                                                              is NOT always
+                                                              zero (§6)
+```
+
+Two things this record does NOT carry, matching VSAV exactly:
+
+* the ''tile page'', from `player + 0x1A` (VSAV: `+0x18`) — §5
+* the ''facing'', applied at draw time from `player + 0x0B` (`flip_x`,
+  already in `games/sfa3/game.toml`), combined with the piece's own `ctrl`
+  byte — §6
+
+!! 2. Method: validate every scan on VSAV before trusting it on SFA3
+
+Per this repo's rule and ''docs/sfa3/char-id.md'''s own worked example, the
+frame-record-stride question was answered by a scan, and the scan was run on
+VSAV first, where the "24-byte record" answer is already published.
+
+''The naive approach fails immediately.'' Disassembling
+`reference/phobos/docs/animation-mapping-handoff.md`'s own cited
+`LoadAnimationById` address (`0x015084`) shows a "flags byte / bmi / btst #6
+/ lea +N" idiom identical in shape to what this document calls the
+frame-advance routine — but its own advance step is `lea %a0@(16),%a0`,
+''16 bytes, not 24''. Read in isolation this would have overwritten VSAV's
+published, live-validated 24-byte figure with a wrong one.
+
+''Why it's wrong: there are several copies.'' Dumping the full cluster
+`0x015030`–`0x01538C` in VSAV shows ''six'' near-identical copies of the same
+idiom, one after another, each with its own hardcoded stride:
+
+|!VSAV address |!stride |!paired object-table-write routine follows? |h
+|`0x015030` |8 |yes (simple palette-fold, no arrangement ptr) |
+|`0x01505A` |''24'' |yes (full arrangement-ptr chain, `0x0282D4`-style bank at `+0x018`) |
+|`0x01509C` |16 |yes |
+|`0x015182` |16 |yes |
+|`0x015268` |16 |yes |
+|`0x01534C` |8 |yes (inline piece draw, `0x90c000` object table base) |
+
+Ghidra's `LoadAnimationById`/`ReduceAnimationTimer` labels (per the phobos
+handoff table) were evidently applied to ''one instance of a repeated
+pattern'', not verified per-copy. The 24-byte figure IS correct — it is
+`0x01505A`'s copy, cross-validated live by phobos against Demitri's captured
+pointer deltas and against all 110 of Demitri's named block sizes — but nothing
+about the label alone tells you which of the six copies is "the player's".
+
+''The validated scanner.'' Search the whole low-code region (`< 0x100000`)
+for `moveb %aN@(1),%d0` preceded by a `subqb` (duration decrement) and
+followed by `lea %aN@(K),%aN` (the advance), collecting every distinct `K`:
+
+```python
+from cps2 import dasm
+from cps2.gamepack import load_pack
+import re
+
+def strides(game):
+    pack = load_pack(game)
+    insns = list(dasm.iter_disassembly(pack, 0, 0x100000, view="code"))
+    found = []
+    for i, insn in enumerate(insns):
+        if insn.mnemonic == "moveb" and insn.operands.strip().endswith(",%d0") \
+                and "@(1)" in insn.operands:
+            if not any("subqb" in b.mnemonic for b in insns[max(0,i-3):i]):
+                continue
+            s = set()
+            for f in insns[i+1:i+8]:
+                m = re.match(r"%a(\d)@\((\d+)\),%a(\d)", f.operands)
+                if f.mnemonic == "lea" and m and m.group(1) == m.group(3):
+                    s.add(int(m.group(2)))
+            if s:
+                found.append((insn.addr, sorted(s)))
+    return found
+```
+
+`[MEASURED]` VSAV: strides `{8, 16, 24}` over ''13 sites'' total
+(`0x01503A`, `0x015356`, `0x05305C`, `0x070DEC`, `0x07242C`, `0x08685E`:
+stride 8 — `0x0150A6`, `0x01518C`, `0x015272`: stride 16 — `0x015064`,
+`0x05457A`, `0x05B82A`, `0x05FA1E`: stride 24). The known-good 24-byte
+figure is present, at 4 independent sites, among candidates the scan did
+not know to look for in advance. ''This scan is trustworthy because it
+reproduces VSAV's published figure without being told where to look for
+it.''
+
+`[MEASURED]` SFA3: strides `{8, 20}` — ''no 16, no 24.'' Only two families
+exist in the low code region. `0x08` is too small to hold the CONFIRMED
+`+0x09` attack-box-id field (disassembly-notes.md §5.3, independently
+derived from a completely different trace — the invulnerability predicate
+and the attack-box lookup), which rules out 8 for the player record. ''20 is
+the only remaining candidate, and it is corroborated independently'' by the
+offset histogram in §7 (every plain-field read this session found stops at
+`+0x13`, none at `+0x14` or beyond except as the address-arithmetic advance
+target itself).
+
+Three SFA3 sites carry stride 20 (`0x01B69C`, `0x02A7F4`, `0x03321A`) against
+VSAV's one confirmed 24-byte site — plausibly P1/P2/a third context, not
+resolved further this session.
+
+!! 3. Frame record — byte columns
+
+```
+offset  width  meaning                                    confidence
+0x00    byte   hold duration; mirrored to player+0x32,     [ROM]
+               decremented there each tick; 0xFF = forever
+0x01    byte   flags (3-way branch, see below)             [ROM]
+0x02    byte   unknown, almost always 0x00                 [OPEN]
+0x03    byte   unknown, almost always 0x00                 [OPEN]
+0x04    long   -> sprite-list block                        [ROM]
+0x08    byte   vulnerability box id (0 = none this frame)  CONFIRMED [ROM] -- see below
+0x09    byte   attack box id                                CONFIRMED [ROM] (disassembly-notes.md §5.3)
+0x0A    ..     referenced by 155 static sites total but     [OPEN]
+0x13           not individually decoded past 0x08/0x09
+0x14    long   loop/jump target (only when flags is negative) [ROM]
+```
+
+''The flags byte, `0x024D50`/`0x0146402`-style records confirm all three
+branches occur in real data'' (254-record sample from table `0x146218`,
+§8): `0x00` (179, plain advance), `0x80` (70, loop/jump), `0x40` (5,
+freeze/end). Disassembled at `0x01B692`–`0x01B6F6` (one of the three
+stride-20 sites):
+
+```
+0x01B692  subqb   #1,%fp@(50)          ; player+0x32, the mirrored duration
+0x01B696  bnes    0x01B6DE             ; still counting down -> done, no advance
+0x01B698  moveal  %fp@(28),%a0         ; a0 = current frame record (player+0x1C)
+0x01B69C  moveb   %a0@(1),%d0          ; d0 = flags
+0x01B6A0  beqs    0x01B6AA             ; 0x00 -> default advance
+0x01B6A2  bmis    0x01B6B0             ; negative (bit7) -> indirect jump
+0x01B6A4  btst    #6,%d0
+0x01B6A8  bnes    0x01B6DA             ; bit6 -> freeze (falls through to 0x01B6AA otherwise)
+0x01B6AA  lea     %a0@(20),%a0         ; DEFAULT: a0 += 20 (record stride)
+0x01B6AE  bras    0x01B6EE
+0x01B6B0  moveal  %a0@(20),%a0         ; LOOP: a0 := *(record+0x14) (a stored longword pointer)
+0x01B6B4  bras    0x01B6EE
+0x01B6DA  st      %fp@(51)             ; player+0x33: "this animation ended" flag
+0x01B6DE  rts                          ; frozen -- no advance, no duration refresh
+0x01B6EE  movel   %a0,%fp@(28)         ; write new anim_ptr
+0x01B6F2  movel   %a0@,%fp@(50)        ; refresh duration mirror from the NEW record's +0x00..+0x03
+```
+
+This directly answers phobos's own `[OPEN]` question on
+`animation-pipeline-decoded.md`'s Open list ("Whether the animation frame
+record carries a duration... If it does, pose count and tick length are
+different numbers") — ''for SFA3, yes, unambiguously'': `+0x00` is a real
+countdown value (`1`–`16` and `0xFF` observed, §8), not a type marker. The
+same generic mechanism (mirror-to-scratch-field, count down, refresh on
+advance) exists in VSAV too, confirmed by disassembling the SAME code shape
+at VSAV `0x015030`–`0x015098` (see §2) — the duration mirror there is
+`player+0x20`/`+0x21`, not `+0x32`/`+0x33`. ''Same mechanism, different
+offset'' — the pattern this whole investigation keeps finding: engine-level
+//shape// transfers, gameplay-data //offsets// do not.
+
+!! Reproduce
+
+```bash
+cd ~/dev/gouki   # or this worktree
+python3 tools/anim_from_rom.py --check
+python3 tools/anim_from_rom.py --decode 0x146218 0
+```
+
+!! Environment note
+
+Produced in an isolated git worktree
+(`.claude/worktrees/anim-records`, branch `sfa3-animation-records`), created
+fresh from `main` (`aaaf7d2`) rather than reused from a dirty parent
+checkout — the parent had unrelated in-flight, uncommitted work (a
+docs-claim-registry module, a docs-check tool, a `game.toml` diff) that this
+document does not touch or depend on. Submodules
+(`reference/phobos`, `reference/fbneo-rr`, `reference/vsav-knowledge`) were
+`git submodule update --init`'d fresh in this worktree.
+`python3 tools/doc_links.py`, `python3 tools/control.py --check` and
+`python3 tools/anim_from_rom.py --check` all pass as of this document's
+commit.

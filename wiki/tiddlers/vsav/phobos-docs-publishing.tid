@@ -1,0 +1,200 @@
+title: phobos: Publishing a finding: which artifact, and in what order
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260806010414000
+modified: 20260806010414000
+
+> ''Copied 2026-09-18 from phobos docs/publishing.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Docs in //this// repo describe how our tooling works. Anything true about
+''Vampire Savior itself'' — an address, a data structure, a RAM field, a
+corrected assumption — belongs in the knowledge base as well, in the same change
+that found it.
+
+The expensive part is that ''five artifacts in `~/dev/anita/vsav-knowledge` all
+look like "the wiki" and hold different content.'' Picking the wrong one
+publishes nothing, and that has now happened twice, in opposite directions.
+
+|artifact |what it actually is |engine RE? |h
+|''root `index.html` + `data/*.json`'' |''the live site.'' A hand-maintained shell (30 topics) that `fetch()`es the generated JSON at run time |''yes — this is what a reader sees'' |
+|`site/out/` + vsav-knowledge/tools/build_site.py |a ''generated prototype'', 6 of those 30 topics, proving the mechanism before the other 24 migrate |yes, but not the live surface yet |
+|`vsavwiki_tiddlywiki.html` |single-file TiddlyWiki, ''PalMod / palette data'' |no |
+|`vsav-wiki-clean/*.md` |scraped Mizuumi mirror |no; editing it does nothing |
+|`wiki/*.json` |per-character framedata |no |
+
+''Corrected 2026-08-05.'' This table used to name `site/out/` as "the generated,
+published site — ''yes, this one''". That is wrong, and it matters in both
+directions:
+
+* site/out/index.html says so itself: *"this is a prototype, not the site. the live knowledge base is still the hand-maintained index.html at the repo root (30 topics). these six pages exist to show the mechanism end to end on real data before the other 24 are migrated."* Nothing links to `site/out/`; it is reachable only by typing the path. That is deliberate, not an orphan.
+* ''But the publication route is the same either way, so the pipeline below works.'' Both surfaces read data/memory-map.json; the root `index.html` fetches it at run time (see its `getJSON("./data/…")` calls). Regenerating after editing `memory-map.lua` reaches the live site. A previous audit read "site/out is linked from nothing" as "publication is broken" — it is not.
+
+The thing to check is therefore ''data/memory-map.json'', which both surfaces
+consume, not one rendered page.
+
+---
+
+!! Engine RE publishes through the generator, from phobos
+
+No HTML and no Markdown is ever hand-edited.
+
+```bash
+# 1. edit scripts/state/memory-map.lua HERE, and commit HERE first --
+#    the generator DELETES what phobos does not yet have.
+# 2. then, in vsav-knowledge:
+cd ~/dev/anita/vsav-knowledge        # these three tools live THERE, not here
+python3 tools/gen_memory_map.py     # memory-map.lua  -> data/memory-map.json
+python3 tools/build_site.py         # data/*.json     -> site/out/
+python3 tools/check_all.py          # must be 5/5
+```
+
+`reference/phobos/scripts/state/memory-map.lua` is authoritative; the site mirrors it.
+
+!!! Both failures, recorded because each invites the other back
+
+* ''Writing the mirror is not one incident. It is the single largest engine-RE publication route by volume, and every byte of it is stranded.'' This entry used to describe 2026-08-01 alone — the jump-kinematics table at `0x0BDB7A`, the Anakaris outlier and the `+0x140` sub-state machine going into `vsav-wiki-clean/*.md` and being reported as "the wiki debt is cleared". Measured 2026-08-05, ''nine'' commits touched `vsav-wiki-clean/` and *nothing else*:
+
+```bash
+cd ~/dev/anita/vsav-knowledge
+for c in $(git log --format=%h -- vsav-wiki-clean/); do
+  [ "$(git show --stat --name-only --format="" $c | grep -cv '^vsav-wiki-clean/')" -le 1 ] \
+    && git log -1 --format='%h %s' $c
+done
+```
+//(fence de-indented for TiddlyWiki)//
+
+  `c46fdf0` ES encoding + move-class box-id ordering · `ad85fea` ES byte
+  constraints · `2257e36` class ordering is first-hit-only · `d6274c3` the
+  Hitboxes and Hits page · `de14852` near/far mechanism behind the ±1 damage
+  discrepancy · `7bb1171` the class-ordering RETRACTION · `fcfbf7d` near/far
+  dispatch and per-character thresholds for 13 characters · `ff50d4c` CPS2 video
+  registers, the `0x804000` mirror, the RAM shadows · `b1fa9fb` prejump is 4
+  ticks for the cast, 3 for Anakaris.
+
+  Confirmed stranded, not merely duplicated — `0x804000`, `prejump` and
+  `near/far` each appear in `vsav-wiki-clean/` and in ''zero'' of
+  `index.html`, `data/*.json`, `site/out/*.html`.
+
+  ''Two of those nine are retractions'', which is the part that bites hardest:
+  a correction published only into a dead end leaves the //original wrong claim//
+  as the only version anyone can reach.
+
+  `PROGRESS.md` already flagged this ("three files are original work in a
+  directory named like a mirror") and nothing acted on it. Recovering this
+  content is real, unscheduled work — it is not a "remember not to do that
+  again" item.
+
+  ''Re-derived 2026-08-06, and three of the four framing claims above are
+  wrong.'' Keeping the original text because the correction is only legible
+  against it. Run the command as written and count:
+
+# ''It is twelve commits of original RE, not nine.'' The `-le 1` command returns thirteen; twelve are original work and one (`6b0c8ce`) is a regeneration of the scraped mirror. The three the list above misses are the oldest and are //not// the least substantial: `e5ff764` (the animation table named, and the whole sprite pipeline — 184 lines), `3d7620c` (`0x164` corrected from a countdown to an ascending index, `0x0182D8` named, the `attacker_base+0x8C` record layout) and `b5c8e14` (the `+0x1C` recovery-constant ''retraction''). A list assembled by eye stopped at the newest nine.
+# ''The content is not lost. It was never absent from phobos.'' Every claim in those twelve commits was checked against this repo: the move record and its `[DISPROVED]` `+0x1C` are `memory-map.lua`'s `MoveRecord`, near/far is `ProximityDispatch`, the jump table and the Y-position sign convention are block comments on `Player`, prejump is `reference/phobos/scripts/state/prejump.lua` plus `reference/phobos/docs/character-move-data.md`, the animation tables are `reference/phobos/docs/animation-pipeline-decoded.md`. ''The strandedness was a publication defect, not a knowledge loss'' — see the next section.
+# ''No wrong claim was ever reachable.'' The retracted originals were published into `vsav-wiki-clean/` too, and grep for them across `index.html`, `data/*.json` and `site/out/*.html` returns zero — the same zero the retraction returns. A correction sitting in a dead end beside its own original is much less dangerous than a correction sitting in a dead end beside a live original, and that is what this actually is. The severity was overstated; the debt is real.
+
+  The one thing in those twelve with no counterpart anywhere in phobos is
+  `d6274c3`'s ''`Vampire_Savior_Hitboxes_Explained.md`'' — 436 lines of
+  plain-language explanation of the same facts, written for a player rather
+  than for someone auditing an address. Its numbers were spot-checked from the
+  ROM 2026-08-06 and hold (near `5MP` 11 / far 10, near `5HP` 14 / far 13;
+  Demitri 83 slots, Bishamon 104). It is the only genuine content recovery left
+  here, and it is a //page//, not a field: it lands as a 7th generated page in
+  vsav-knowledge/site/pages.toml + `site/templates/pages/`, not in
+  `memory-map.lua`.
+
+!!! The generator threw away ~70% of the map, and the renderers threw away the rest
+
+Fixed 2026-08-06. Two independent losses sat between `memory-map.lua` and a
+reader, and each one alone is enough to explain "grep the built page finds
+nothing":
+
+* ''`gen_memory_map.py` carried only the trailing `-- comment`.'' In `memory-map.lua` the trailing comment is a label (`-- word`, `-- byte, the 0x0247FA dispatch`) and the ''block comment above the entry'' is the decoded content. Measured 2026-08-06: 251 entries, ''88 with an empty trailing comment'' and ''167 carrying a block comment that reached no reader''. `reference/phobos/tools/m68k_symbols.py` now captures the block above each entry (`Field.note`), the block above each `MemoryMap.X = {` (`table_notes`), and comment lines that wrap onto a second line at the same column as the entry's own `--`, which were also being dropped mid-sentence.
+* ''Both renderers hardcoded a seven-name section whitelist'' — `Player`, `System`, `Match`, `PlayerAbsolute`, `CharSelect`, `Unconfirmed`, `ExecHooks`. `MoveRecord`, `AnimLoaders`, `AnimTableDirectories`, `CharDirectories`, `Projectile`, `TestMenu` and the rest were exported by the generator into data/memory-map.json and then discarded by `index.html`'s `genMemoryMap()` and site/templates/pages/memory-map.html.j2. ''This is the whole reason a grep of the built page for the `+0x1C` retraction returned nothing while the JSON beside it contained it.'' Both now iterate the JSON's own section order.
+* ''`ProximityDispatch` matched no parser at all.'' Its entries are tables (`DE = { sites = {...}, tables = {...} }`), not `NAME = 0xHEX`, so the near/far dispatch for 13 characters exported as nothing. `MemoryMap.groups` parses that shape now and the JSON carries a `groups` key. `VideoHardware.SPRITE_OFFSET` is nested for the opposite reason — its values are sprite shifts, not addresses — so only entries holding nested lists of hex literals are emitted, and that invariant survives.
+
+The standing check, which is now the 6th line of `check_all.py`:
+
+```bash
+cd ~/dev/anita/vsav-knowledge
+python3 tools/gen_memory_map.py --audit
+```
+
+It reports every piece of comment text `memory-map.lua` attaches to an entry
+that does ''not'' appear in data/memory-map.json, and exits nonzero if there
+is one. Made to fail once, as gate 5 requires: blanking the `note` key in
+`build()` makes it report 121 losses instead of passing.
+
+Before / after on the published JSON. The "before" column is the committed
+data/memory-map.json as of 2026-08-05; the "after" column also picks up
+sections phobos had gained since that regeneration (`TestMenu`, `Hud`,
+`HudPlayer`, `VideoStaged`), which is why the field total rises by more than
+the fix alone accounts for. Zero fields were removed — the deletion-heavy diff
+the generator's docstring warns about did not occur.
+
+| |before |after |h
+|fields published |198 |251 |
+|fields carrying any text |146 |213 |
+|fields carrying ''no'' text |52 |38 |
+|previously-empty fields that gained text |— |''33 of 52'' |
+|pre-existing fields that gained block-comment text |— |''144'' |
+|table-valued entries (`ProximityDispatch`) |0 |14 |
+|section-level notes |0 |20 |
+
+The 38 that still carry none are entries whose only context in the source is
+their section's own block comment, which now publishes above the table.
+
+* ''2026-08-02 — named the TiddlyWiki as the source of truth.'' It is not, for engine work. Measured before correcting it: a full-text search of all 74 tiddlers for `Ground-Roll`, `Throw-Tech`, `0xFF84`, `Get-Hit`, `Hitbox`, `Player struct` and `Frame Data` returns ''zero'' hits. It is characters, stages, `sGame_PaletteDataset`, `ColMode formats`.
+
+''Name the artifact and confirm the finding is in it before claiming anything is
+published. Grep the built page, not your intent.''
+
+!! Palette / sprite / stage knowledge goes in the TiddlyWiki
+
+Use `~/dev/anita/vsav-rewiki/twctl.py` (private,
+`open-source-arcade/vsav-rewiki`). It routes writes through the official
+TiddlyWiki CLI, never writes in place, backs up first, and refuses to write if
+any tiddler would be lost. Run `twctl.py roundtrip` before any write.
+
+''Never hand-splice the HTML.'' A malformed store corrupts it silently — it
+still opens, and tiddlers are just gone.
+
+!! `check_all.py` failing is a real signal
+
+On 2026-08-02 vsav-knowledge's `gen_lua_api` check failure was dismissed as another repo's churn.
+It was ''our own'' API surface missing from the published reference —
+`spec.*` and `savestate.library*`, 23 → 28 modules and 261 → 340 functions,
+purely additive, zero removals. The staleness was our work not reaching the
+site, not someone else's noise.
+
+!! Amending what is already there is half the job
+
+The wiki carried `0xbce7a | ? animations` for years; it is the master
+animation-table pointer array, and it could be named because all sixteen of its
+entries matched tables derived from the other direction. ''Look for the entry
+your finding corrects or completes'' before adding a new one — an unnamed table
+you can now name, a field documented without the sign convention that makes it
+usable.
+
+''Check every address against the ROM before publishing, not after.'' Five of
+the sixteen rows in that table were wrong on the first pass because they were
+transcribed from notes rather than read from the image. Wrong addresses in a
+shared wiki are worse than none: they cost someone else a debugging session, and
+they carry our name. See `reference/phobos/docs/dasm/WORKFLOW.md` for the two mechanical traps
+(byte-swapped words; opcode and data views differing below `0x100000`).
+
+---
+
+!! Pushing
+
+`open-source-arcade/vsav-knowledge` is ''private as of 2026-08-02'' (it was
+public; one push carried 66 files of scraped Mizuumi assets, an ad script among
+them, which is reason enough). Its default branch is `master`, not `main`.
+
+Commit freely. ''Do not push without asking'' — publishing to a shared repo is
+the user's call, not ours, whatever its visibility.
+
+Before any push, state three things and check them:
+
+# ''The branch and its upstream.'' Work has sat on a branch whose name did not describe it (`unify-checkout-discovery`) with no upstream, and gone out as `HEAD:master`.
+# ''What rides along.'' Diff the file list, not just your own commits — that is how 66 files of scraped third-party assets nearly went to a public remote.
+# ''Visibility, before the push rather than after.''

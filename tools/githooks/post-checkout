@@ -1,0 +1,4 @@
+#!/bin/sh
+# rebuild the fact database after a branch switch, not a file checkout ($3 = 1 for a branch) (tools/githooks/rebuild-db)
+[ "$3" = "1" ] || exit 0
+exec "$(dirname "$0")/rebuild-db"

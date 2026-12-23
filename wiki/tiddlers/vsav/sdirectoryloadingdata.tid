@@ -1,0 +1,14 @@
+title: sDirectoryLoadingData
+tags: VSAVwiki [[Data structures]] struct source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Which ROM file(s) to expect</em></p>
+<pre><code><span class="kw">struct</span> sDirectoryLoadingData {
+    std::vector&lt;sFileRule&gt; rgRuleList;   <span class="cm">&#47;&#47; { name, size } pairs</span>
+    FileReadType eReadType = FileReadType::Sequential;
+};</code></pre>
+    <p>VSAV arcade: one rule <code>{ L"vm3.10b", 0x80000 }</code>. Dual-ROM games ([[Vampire Hunter 2]], [[Darkstalkers: Night Warriors]]) keep two of these and pick one via a loading key. All Vampire ROMs read <code>Sequential</code>.</p>

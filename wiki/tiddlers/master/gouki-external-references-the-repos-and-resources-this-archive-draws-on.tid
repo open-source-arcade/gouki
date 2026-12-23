@@ -1,0 +1,68 @@
+title: Gouki External References — the Repos and Resources This Archive Draws On
+tags: reference index CPS2 VSAV SFA3 MVSC MASTER
+type: text/vnd.tiddlywiki
+created: 20260918000000000
+modified: 20260929000000000
+
+''This is an archival project.'' The CPS2 reverse-engineering work on this
+machine is spread over a dozen repositories that were built to go hand in
+hand — the emulators, the Lua research stacks, the published knowledge base,
+the emulator-neutral interface, the wiki tooling — and nothing until now
+listed them in one place with what each holds and how current gouki's copy
+of it is. Every row below was verified on 2026-09-18 by listing the path and
+reading its head commit; a row says ''where'', ''what'', ''entry point'' and
+''state''. Paths outside this tree are written without backticks on purpose:
+`tools/doc_links.py` reads a backticked path as a claim about ''this'' tree.
+
+!! 1. The pinned references, and how stale the pins are
+
+|!submodule |!pinned at |!upstream head 2026-09-18 |!what has happened since |h
+|`reference/phobos` |''0c0dc86, 2026-09-18'' (was 6351a44, 2026-08-06) |0c0dc86 |secret-test-menu-decoded.md, chain-and-renda, wakeup-decoded revisions, per-character tables, cut-content-index, anim-attacks/throw/projectile.lua, character-lab-spike.md |
+|`reference/fbneo-rr` |''32bde6c, 2026-09-18'' (was 59d27b1, 2026-08-06) |32bde6c |TODO.md threads incl. SECRET TEST and character-lab; annotations/vsavj-hw.json regenerated; the input-architecture handoff |
+|`reference/vsav-knowledge` |ce8bae5, 2026-08-06 |(working checkout at ~/dev/anita/vsav-knowledge) |data/animation-pipeline.json sibling tables indexed; vsav_etc.json; the GitHub Pages hub |
+
+''Moved 2026-09-18'' for phobos and fbneo-rr (vsav-knowledge's pin already matched its remote). `tools/control.py --check` reads ROM images, not the references, and stayed green; the one thing the move broke was a citation into a file fbneo-rr had since retired (`vsav_flow_panel.cpp`, a555bfd), caught by `tools/doc_links.py` and re-cited. ''nbneo-rr is not a reference submodule at all'' and is now where
+the live VSAV checks run (see §2).
+
+!! 2. The repositories
+
+|!repo |!where |!what it is |!entry point |!relationship to gouki |h
+|''gouki'' |~/dev/gouki |CPS2-general RE tooling: game packs, absent-not-zero readers, VSAV as control, this wiki |`CLAUDE.md`, then the tiddler [[Gouki]] |this |
+|''phobos'' |~/dev/anita/phobos (origin open-source-arcade/phobos) |VSAV training-mode Lua for FBNeo; the RAM map of record (scripts/state/memory-map.lua); ~60 decoded-mechanism docs; 40 knockdown tapes |CLAUDE.md, docs/harness.md, docs/game-loop.md |pinned in `reference/phobos`; the source gouki's VSAV facts are checked against |
+|''fbneo-rr'' |~/dev/anita/fbneo-rr (origin open-source-arcade/fbneo-rr, private) |the FBNeo fork phobos runs on: Lua bridge, exec hooks, rollout, GDB stub; TODO.md is the cross-repo backlog (its tools/todo-check.py) |CLAUDE.md, TODO.md |pinned in `reference/fbneo-rr`; read-only reference since 2026-09 — the work moved to nbneo-rr |
+|''nbneo-rr'' |~/dev/anita/nbneo-rr (main checkout; agents work in worktrees) |a CPS2 emulator built as a version-controlled machine: states form a DAG; Lua `nb.*` bindings; lua/lib/ takes an injected byte reader; every RE check ships with sabotage arms in ctest; PROPOSALS/scratch/ is the inter-session shelf |CLAUDE.md, docs/API.md, lua/CHANGELOG.md, docs/FACTS.md |''not pinned''; runs every game in ~/ROMs (`--set mvsc|vsavj|sfa3|mshvsf|xmvsf`); probes/nbneo/ here run inside it |
+|''vsav-knowledge'' |~/dev/anita/vsav-knowledge (open-source-arcade/vsav-knowledge; also vendored inside fbneo-rr) |the published knowledge base: PalMod's 4,194 VSAV palettes (vsav_palettes.json), the Mizuumi wiki scrape (wiki/<char>.json, assets/wiki/, vsav-wiki-clean/), data/animation-pipeline.json, gen_lua_api.py, repos.py (anchor-by-owned-file), the Pages hub |README.md, knowledge-base-plan.md |pinned in `reference/vsav-knowledge`; PalMod facts gouki imports come from its JSON |
+|''vsav-assets'' |~/dev/anita/vsav-assets (private, git-lfs) |15 community sprite rip sheets, the instrument-set soundfont |README.md |binary companions of vsav-knowledge |
+|''vsav-rewiki'' |~/dev/anita/vsav-rewiki |twctl.py for the single-file PalMod TiddlyWiki; ''holds no engine RE by measurement'' |CLAUDE.md |the origin of this wiki's one-tiddler-per-file rule ([[Gouki Wiki — Tiddler Conventions]]) |
+|''emuapi'' |~/dev/emuapi |a Lua interface more than one emulator conforms to: adapters for flycast-dojo, fbneo-rr, nbneo-rr, agnes, mock; the three-layer model (tool / game profile / emuapi); conformance suite; the machine spine |ARCHITECTURE.md, MODEL.md, profiles/README.md, NBNEO_SURVEY.md, FEATURE_MAP.md |the layer a gouki game pack would be READ THROUGH: a profile is "machine bytes → concepts", which is what games/<id>/ already is |
+|''flycast-dojo'' |~/dev/flycast-dojo (+ ~/dev/flycast-sync-draft, ~/dev/flycast-dojo7-draft) |the Dreamcast host emuapi was first verified on (GGPO, video capture); its own RE session ran the same day as the MvC control here |emuapi/adapters/flycast.lua |the second host that keeps emuapi neutral |
+|''morphus56k mirror'' |~/dev/anita/reference/morphus56k |58-post mirror of morphus56k.com/blog (2026-09-18, wget, all 200): CPS-2 character porting into MvC, the SECRET TEST character lab, agent-directed RE method |README.md there (fetch receipt, post table) |the control result [[MvC Debug Master Block at ROM $C0 — Reproduced, and the Idiom That Hides It]] and the spike [[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]] |
+|''cps2-dispatch'' |~/dev/anita/cps2-dispatch |Ghidra cannot follow CPS2's two jump-table idioms; problem statement, costed fixes, prior art (MBD 2023; phobos jump_tables.py) |README.md, docs/problem.md |why dispatch targets are `case_N`; the "citation gains specificity" failure in [[Failure Catalogue — How This Repo Has Actually Been Got Wrong]] |
+|''mbdcps2'' |~/dev/anita/mbdcps2 (Go) |CPS2 decrypt/encrypt/.mra diff+patch; region-aware validation fixed locally 2026-08-06 |README.md |how gouki builds its decrypted images (.cache/); the disposable-build tool for flipping a ROM word |
+|''MBD CPS2 notes'' (mirror) |~/dev/anita/vsav-knowledge/mbd-cps2 (fetched 2026-09-29) |verbatim mirror of MBD's Obsidian CPS2 notes: CPS2 Graphics (MAME gfx-ROM format), CPS2 Encryption, Vsav Reversing (65 KB), the mbdcps2/CPS2-Utils READMEs, the AE 1.5 hack changelog |README.md there |external third-party RE, cross-checked in [[CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode]] and [[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]] |
+|''a3'' |~/dev/anita/a3 |SFA3 knowledge scraper: SuperCombo wiki + sfzero3, translated and merged to per-character JSON |docs/specs/ |the SFA3 frame-data answer key ([[SFA3 Frame-Data Cross-Validation and the CHAR_ID Matching Problem]]) |
+|''lemalta'' |~/dev/anita/lemalta |the launch/teardown/screenshot runner for fbneo-rr probes (`lemalta test --alongside`) |README, `lemalta test --help` |how phobos probes run; the nuke-scoping incident lives in fbneo-rr CLAUDE.md |
+|''PalMod'' |~/dev/PalMod |the palette editor whose C++ headers are the source of vsav_palettes.json and games/sfa3/sources/palmod-sfa3.json |palmod/Game/*_DEF.h |[[PalMod CPS2 Games Survey and the SFA3 Extract]] |
+|''peon2 fbneo-training-mode'' |~/dev/anita/fbneo-rr/fbneo-training-mode |86 per-game Lua modules, 17,759 lines, zero address verification |hitboxes/cps2-hitboxes.lua |games/sfa3/sources/peon2-sfa3.json; the reason [[SFA3 Throw-Legality Dispatch (unthrowable)]] exists |
+|''mame'' |~/dev/anita/mame |MAME source (2026-08-11) |— |the debugger the blog used; the cross-implementation oracle nbneo names |
+|''Ghidra'' |~/dev/anita/vsav-knowledge/ghidra |Ghidra 12 source checkout (2025-11) |— |the VSAV project's image is shifted against hardware above 0x15C000 (phobos rewrite_annotations_hw.py); no SFA3 or MvC project exists `[OPEN]` |
+|''ROMs'' |~/ROMs (canonical); copies at ~/dev/anita/fbneo-rr/roms, ~/dev/investneo/roms |39 sets incl. vsav, vsavj, sfa3, mvsc, mshvsf, xmvsf |— |[[New Game Onboarding — Coverage Survey and Seed Procedure]] records the four-directory non-uniqueness |
+|''VSAV_MatchDB'' / ''VSAV_MatchDB_Web'' |~/dev/anita/VSAV_MatchDB, ~/dev/anita/VSAV_MatchDB_Web |match-footage database + Discord bot / web front |README.md |a replay corpus if one is ever re-emulated |
+|''fightcade-quark-dl'' |~/dev/anita/fightcade-quark-dl |Firefox extension + native host to fetch Fightcade quark replays |README.md |same |
+
+!! 3. Threads that cross repos, as of 2026-09-18
+
+* ''The SECRET TEST door.'' Decoded in phobos, tracked in fbneo-rr TODO.md,
+  control reproduced on MvC in nbneo from gouki's probes/nbneo/; next: read
+  watch armed before boot, and a `lea`/PC-relative scan of VSAV's boot.
+* ''The character lab.'' Spec in [[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]];
+  in emuapi's terms a VSAV ''profile'' plus one ''tool''; nbneo's
+  lua/panels/ (wiki, palettes) are the panel shape; nbneo's
+  lua/lib/branch.lua is the counterfactual diff.
+* ''Porting the RE notebook here.'' phobos's docs/ (about 60 files) and the
+  fbneo-rr TODO threads are the notebook; this wiki is the archive with the
+  conventions and gates (docs-check, doc_links, control). Two are ported
+  (this section's tiddlers); the rest is `[OPEN]` and should move the
+  submodule pins first so citations can be backticked again.
+
+//Verification: every path in §2 was listed and, where a git repo, its head commit read on 2026-09-18. Commands: `ls`, `git log -1 --date=short`. Nothing here is a claim about a repo's contents beyond its own README and the files named.//

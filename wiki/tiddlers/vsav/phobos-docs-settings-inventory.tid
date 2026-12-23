@@ -1,0 +1,969 @@
+title: phobos: The settings inventory: every mechanism that configures behaviour
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260809090929000
+modified: 20260809090929000
+
+> ''Copied 2026-09-18 from phobos docs/settings-inventory.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''Audited 2026-08-07.'' Phase 1 of "we need a settings menu, there are so many
+errant configuration options". The sprawl ''is'' the finding, so this catalogues
+it before anything is designed.
+
+---
+
+!! Amendment 2026-08-08 — Steps 1a, 1b, 2a, 2b, 2c and 2d have landed
+
+Read this before the sections below: several of them describe a tree that no
+longer exists, and each is annotated in place. ''Nothing here was measured
+live'' either — the user had an instance open again.
+
+|step |what shipped |where |h
+|2b |the nine number-valued booleans are real booleans |`reference/phobos/scripts/config.lua` |
+|2c |the five missing defaults, ''plus eight nobody had counted'' |`reference/phobos/scripts/config.lua` |
+|2a |`:reset()` reads `config.lua`, it does not take the widget's word |`reference/phobos/scripts/ui/menu/defaults.lua` |
+|2d |the spec whose absence let all of this accumulate — 15 cases |`reference/phobos/scripts/tests/settings_keys_spec.lua` |
+|1a |11 dead keys deleted from `config.lua`; 3 held for a decision |`reference/phobos/scripts/config.lua` |
+|1b |Lua Hotkey 5 unregistered |`reference/phobos/scripts/hooks/hotkeys.lua` |
+|§3.2 |both miswired rows fixed |`reference/phobos/scripts/ui/menu/tree.lua` |
+
+''Three things this pass found that the 2026-08-07 audit did not.'' Each was
+found by the spec, which is the argument for writing it:
+
+# ''`config.lua` could not answer "what was the default?" at all.'' §2.1 says `app.lua:52` binds the live global to `default_training_settings` ''by reference''. So step 2a as written — "`:reset()` should read `config.default_training_settings[key]`" — would have read back the user's current value and reset would have been a ''silent no-op'', which is worse than the bug it replaces because the key press does nothing and says nothing. The fix is `config.declared_defaults`, a shallow copy taken at file-load time before `app.lua` has run.
+# ''Eight more keys had a menu row and no default'', not five: `hud_hide_p1_name`, `hud_hide_p2_name`, `hud_hide_p1_frame`, `hud_hide_p2_frame`, `hud_hide_p1_outer`, `hud_hide_p2_outer`, `hud_hide_p1_gauge`, `hud_hide_p2_gauge`. Their rows are ''generated'' from `HudTrainer.MENU_ITEMS` (§5 row 1's preferred pattern), so a scan of `tree.lua`'s literals — which is how the 2026-08-07 table was built — cannot see them. The spec sweeps the generating module instead.
+# ''`pb_type_rec = 0` is not a disagreement, it is out of range.'' Both pb keys index a 1-based list, `list.lua` concatenates `tostring(list[i])`, and index 0 drew the literal text ''"nil"'' in the menu on every fresh install. §3's table records it only as "menu says 1, config says 0".
+
+''Still open, and each needs a decision rather than a patch'' — see §4.1 and
+Step 1a:
+
+* `bulletproof_reversal` — kept, zero readers, behaviour hardcoded at `reference/phobos/scripts/trainers/guardCancel.lua:117`.
+* `enable_custom_palette` / `p1_char_palette` / `p2_char_palette` — kept, zero readers, feature never implemented. Exempted ''by name'' in the spec, so the exemption is a check rather than an omission.
+* `show_ground_special` — live reader, no key, no row. Untouched.
+* `reference/phobos/scripts/training_settings.json` — ''not touched by this pass.'' It is a committed per-machine artefact and it was dirty from another session throughout; the dead keys deleted from `config.lua` are still in it and get merged back into the live table, harmlessly. Step 1d is still the right fix and is still open.
+* The four locale files were ''not touched'' either, for the same reason (a live edit from another session). `S.menu.choices.INPUT_EVENT_TYPE` is now an unused catalog entry.
+
+This is the companion to `reference/phobos/docs/feature-inventory.md`, which audited //features//
+on 2026-08-05 and is still broadly accurate. This one audits ''mechanisms'' —
+how a setting is declared, stored, read and reset — which that document does not
+cover, and it re-measures the dead/duplicate lists rather than restating them.
+
+Every claim below is marked `[ROM]` / `[MEASURED]` / `[OBSERVED]` / `[OPEN]` and
+cites `file:line`. ''Nothing here was measured live'' — the user had a training
+instance open for the whole session, so this is a source audit plus the offline
+spec suite. Anything that needs the running game is marked `[OPEN]` with the
+command that would settle it.
+
+!! How to redo this
+
+```bash
+cd ~/dev/anita/phobos
+
+# the persisted file vs the declared defaults
+python3 -c "import json;print(len(json.load(open('scripts/training_settings.json'))))"
+grep -cE '^\t[a-zA-Z_]+ =' scripts/config.lua
+
+# every environment variable read anywhere in the Lua
+grep -rn --binary-files=text getenv scripts/ --include='*.lua'
+
+# the C++ side. --binary-files=text is NOT optional: one stray non-UTF8 byte
+# makes grep classify a source as binary and suppress every match silently.
+grep -rn --binary-files=text getenv ~/dev/anita/fbneo-rr/src/
+```
+
+The two scripts that produced the default-disagreement and dead-key tables are
+inline in this document's git history for the commit that added it; they are
+~30 lines of Python each over `tree.lua` and `config.lua` and are cheap to
+rewrite. `[MEASURED 2026-08-07]`
+
+---
+
+!! 1. The nine mechanisms
+
+There is no single settings system. There are ''nine independent ones'', and
+five of them cannot be reached from inside the game.
+
+|# |mechanism |where declared |where stored |reachable in-game? |count |h
+|1 |''training menu'' (Lua Hotkey 1) |`reference/phobos/scripts/ui/menu/tree.lua` |`reference/phobos/scripts/training_settings.json` |yes |~104 rows in 9 categories |
+|2 |''`config.lua` defaults'' |`scripts/config.lua:5-237` |in-memory table, aliased |no — it //is// the live table |128 keys |
+|3 |''`training_settings.json`'' |written by the menu |`reference/phobos/scripts/training_settings.json` (''committed'') |indirectly |139 keys |
+|4 |''module-level Lua flags'' |the module itself |nowhere — reset each launch |no |3 user-facing + ~6 dev |
+|5 |''environment variables'' |at each read site |the shell that launched |no |34 in `scripts/`, 7 in `tools/` |
+|6 |''`input.registerhotkey` 1-9'' |`reference/phobos/scripts/hooks/hotkeys.lua` |FBNeo's input mapper |only via FBNeo's Input menu |7 registered |
+|7 |''FBNeo game inputs'' (Volume Up/Down, Coin) |`scripts/core/controller.lua:64,77` |FBNeo's input mapper |only via FBNeo's Input menu |3 |
+|8 |''the Input Viewer panel'' (Alt+L) |`fbneo-rr` C++ |in-memory C++ globals |yes, second window |see §7 |
+|9 |''FBNeo's own menus'' (Video, Audio, Game/Replay, Input) |`fbneo-rr` C++ |config/fbneo-active.ini |yes |stock |
+|10 |''the OTHER training mode'' — `fbneo-rr/fbneo-training-mode/` |its own Lua |games/vsav/config.lua |yes, from the stock ''Game'' menu |~35 keys |
+
+Counts `[MEASURED 2026-08-07]`, commands in "How to redo this" above.
+
+''The user-visible consequence.'' A person who wants to change how the trainer
+behaves has to know which of ten places to look, and five of the ten are only
+discoverable by reading source. There is no index. This document is the first
+one.
+
+!!! 1.1 Mechanism 10 is the one nobody has counted: a whole second training mode
+
+`[MEASURED 2026-08-07]` `fbneo-rr` bundles ''the upstream Fightcade training
+mode'', and it supports VSAV.
+
+* `fbneo-rr/src/burner/win32/scrn.cpp:953-954` — the stock ''Game -> Lua Scripting... -> Fightcade Training Mode'' menu item runs `FBA_LoadLuaCode("fbneo-training-mode/fbneo-training-mode.lua")`.
+* fbneo-rr/fbneo-training-mode/games/vsav/config.lua (113 lines) and games/vsav/vsav.lua (135 lines) exist. So does `vsav2` and `vamp`.
+* Its own defaults table is `fbneo-training-mode.lua:123-209`, ~35 keys across `refillhealth*`, `refillmeter*`, `hud`, `interactivegui`, `inputs`, `recording`, `hitbox` — the same subject matter as phobos's ''Gauge'', ''Display'', ''Recording'' and hitbox settings, for the same game.
+* Its config path is `fbneo-training-mode.lua:212,237` — `games/<dirname>/config.lua`, loaded and saved via `tableio.lua`.
+
+This is a second, complete, reachable configuration surface for VSAV training,
+with no relationship to `training_settings.json`. ''A player who opens the Game
+menu finds it before they find ours.'' Nothing in phobos mentions it.
+
+`[OPEN]` whether it is actually launchable in this build alongside phobos's
+script, and what happens if both are loaded. Cheap to settle, but it needs a
+run, and the rig was not free during this audit.
+
+---
+
+!! 2. The storage layer, and why `training_settings.json` is committed and always dirty
+
+This is the single largest structural problem, and it is upstream of everything
+in §3-§5.
+
+!!! 2.1 The defaults table and the live table are the SAME table
+
+```lua
+-- scripts/app.lua:52
+training_settings = configModule.default_training_settings
+```
+
+`[MEASURED 2026-08-07]` `reference/phobos/scripts/app.lua:52` binds the global `training_settings`
+to `config.lua`'s `default_training_settings` ''by reference, not by copy''. So:
+
+* there is no surviving record of what the default //was// once a file is loaded;
+* `scripts/utilities/training_data.lua:15-21` merges the JSON into it key by key;
+* `scripts/utilities/training_data.lua:6-11` writes ''the whole merged table'' back out.
+
+A key that ever entered the JSON therefore survives forever, even after
+`config.lua` stops declaring it and after every reader is deleted. That is the
+mechanism behind §4's dead list.
+
+!!! 2.2 `globals.config.options` is NOT replaced — the warning comments are wrong
+
+`scripts/ui/margin.lua:656-659` and `reference/phobos/scripts/hooks/register-start.lua:96` both
+warn that `globals.config.options` is //"REPLACED (not mutated) when the settings
+are reloaded"//, and `Margin.attach` takes an `options_fn` rather than a table
+because of it.
+
+`[MEASURED 2026-08-07]` ''In the current tree that is not true.''
+`scripts/config.lua:241-244`'s `registerBefore()` returns the one global
+`training_settings` table unchanged, and nothing anywhere rebinds
+`training_settings` after `app.lua:52` — the only other assignment in the repo is
+`reference/phobos/scripts/probes/video/verify_video_menu_layers.lua:191`, a probe.
+`load_training_data` mutates key-by-key. So the table identity is stable and a
+captured reference would work today.
+
+Keep the `options_fn` pattern — it costs nothing and is right the moment a
+reload does rebind — but ''the comment states a property the code does not
+have'', and a future reader will trust it. Worth correcting in place.
+Not corrected here: `margin.lua` is not mine to churn mid-audit.
+
+!!! 2.3 The file is a committed runtime artefact, and every menu press rewrites it
+
+`reference/phobos/scripts/ui/menu/navigation.lua` calls `util.save_training_data()` at ''seven''
+call sites (lines 65, 82, 101, 113, 121, 129, 137) — after every left, right,
+validate and reset. Each call serialises the entire table.
+
+Because Lua table iteration order is unspecified, the key order changes between
+writes. `[MEASURED 2026-08-07]` the working-tree diff against `HEAD` is
+''+98/-86 lines for a file with 139 keys'' — almost entirely reordering:
+
+```bash
+git diff --stat scripts/training_settings.json
+```
+
+Consequences, all currently live:
+
+* ''Every session that opens the menu produces a large spurious diff.'' The file is dirty right now from another session, and its diff is unreadable.
+* ''A real settings change is invisible inside the reorder.'' The working copy genuinely differs from `HEAD` in `block_chance` (1 -> 5), `guard` (2 -> 1), `display_recording_gui` (true -> false), `show_scrolling_input` (true -> false) and `display_hud` (a string -> false) — five real changes buried in 184 changed lines.
+* ''It is a per-machine file in version control.'' Whoever's settings were committed last is what a fresh clone gets, not `config.lua`'s defaults.
+
+`[OPEN]` whether anything depends on the committed copy existing. Nothing in
+`scripts/` requires it — `load_training_data` handles a missing file by using
+`{}` (`training_data.lua:16-18`) — but `lemalta` may ship it into the runtime
+directory. Settle with `grep -rn training_settings ~/dev/anita/lemalta`.
+
+!!! 2.4 The path is relative and resolves next to the script
+
+`reference/phobos/scripts/app.lua:51` sets `training_settings_file = "training_settings.json"`,
+with no directory. FBNeo `chdir()`s to the script's own directory, so it
+resolves to `reference/phobos/scripts/training_settings.json` — which is why the committed file
+is there and not at the repo root. Same mechanism as the `--log` trap in
+`CLAUDE.md`. `[MEASURED 2026-08-07]`
+
+---
+
+!! 3. Defaults that disagree — 23 rows
+
+> ''FIXED 2026-08-08.'' Every row in the table below now agrees, and it agrees
+> in both directions: `:reset()` reads `config.lua` through
+> `reference/phobos/scripts/ui/menu/defaults.lua`, and `reference/phobos/scripts/tests/settings_keys_spec.lua`
+> asserts that the literal each widget still passes matches what `config.lua`
+> declares — because a literal that is merely //inert// is the "looks like data,
+> says nothing" failure, and the next reader of `tree.lua` believes it. The
+> section is kept as the record of what was wrong.
+
+Every menu widget takes its own `default_value` argument, used by `:reset()`
+(the "Reset to default" key, `scripts/ui/menu/navigation.lua:127-130`, which
+saves immediately). That argument is ''independent of `config.lua`'', and
+nothing checks the two agree.
+
+`[MEASURED 2026-08-07]`, by parsing `tree.lua`'s widget calls against
+`config.lua`'s table:
+
+|key |widget |menu `default_value` |`config.lua` default |effect of pressing Reset |h
+|`display_hud` |checkbox |`S.menu.descriptions.HUD_DESC` |`true` |sets it to a ''description string'' |
+|//(none — key slot is `1`)// |checkbox |`"use_character_specific_slots"` |— |writes `training_settings[1]` |
+|`display_movelist` |checkbox |`1` |`false` |on |
+|`display_recording_gui` |checkbox |`1` |`false` |on |
+|`display_pushbox_axis` |checkbox |`1` |`false` |on |
+|`mo_enable_frame_data` |checkbox |`0` |`true` |on (see §3.1) |
+|`throw_tech` |checkbox |`0` |`true` |on |
+|`infinite_time` |checkbox |`0` |`true` |on |
+|`looped_playback` |checkbox |`0` |`true` |on |
+|`enable_slot_2` |checkbox |`0` |`true` |on |
+|`p1_infinite_df` |checkbox |`0` |`true` |on |
+|`p2_infinite_df` |checkbox |`0` |`true` |on |
+|`display_pb_counter` |checkbox |`1` |''absent'' |on |
+|`show_damage_calc` |checkbox |`1` |''absent'' |on |
+|`show_gc_trainer` |checkbox |`1` |''absent'' |on |
+|`show_curse_timer` |checkbox |`false` |''absent'' |off |
+|`recording_slot` |list |`1` |`4` |slot 1 |
+|`pb_type_rec` |list |`1` |`0` |— |
+|`gc_freq` |list |`5` |`1` |— |
+|`block_chance` |list |`5` |`1` |— |
+|`gc_delay` |integer |`0` |`1` |— |
+|`p1_refill_timer` |integer |`0` |`1` |— |
+|`p2_refill_timer` |integer |`0` |`1` |— |
+
+!!! 3.1 `0` is truthy in Lua, so Reset turns a checkbox ON
+
+> ''FIXED 2026-08-08'', in three places rather than one, because one was not
+> enough. `config.lua` declares real booleans (2b); `:reset()` reads
+> `config.lua` (2a); and `checkbox.lua:reset()` ''coerces `0` to `false`
+> explicitly'' rather than relying on either. That third one matters: the
+> obvious coercion `not not v` is WRONG here — `not not 0` is `true` — so a
+> widget that trusted truthiness would have reintroduced the whole bug on the
+> fallback path. `settings_keys_spec.lua` has a case for it.
+
+`reference/phobos/scripts/ui/menu/widgets/checkbox.lua:23` draws `YES` when
+`self.object[self.property_name]` is truthy, and `:reset()` (line 39-41) assigns
+`default_value` verbatim. ''`0` is truthy in Lua.''
+
+```bash
+lua -e 'local v=0; if v then print("0 is TRUTHY") end'   # prints
+```
+
+`[MEASURED 2026-08-07]` ''26 of 47 checkbox rows pass `0`, `1` or `true` as
+`default_value`, so Reset sets them ON. 14 of those pass `0`, plainly meaning
+"off".'' Only the 18 rows that pass a literal `false` reset correctly:
+
+* reset-to-ON, meant off: `enable_slot_1`..`enable_slot_5`, `looped_playback`, `use_recording_savestate`, `random_playback`, `p1_infinite_df`, `p2_infinite_df`, `infinite_time`, `p1_instant_meter_refill`, `p2_instant_meter_refill`, `throw_tech`, `mo_enable_frame_data`, `display_combo_counter`, `display_airdash_trainer`, `display_dash_interval_trainer`, `display_dash_length_trainer`
+* reset-to-ON, meant on: `display_movelist`, `display_recording_gui`, `display_hitbox_default`, `display_pb_counter`, `show_damage_calc`, `show_gc_trainer`, `display_pushbox_axis`, `bgm_on`
+
+This is one fix in one place — coerce `default_value` in `checkbox.lua`, or make
+the widget read `config.lua` instead of taking the argument at all (§Phase 2).
+
+!!! 3.2 Two rows are miswired, and the proof is committed
+
+> ''FIXED 2026-08-08.'' Both rows are corrected in `reference/phobos/scripts/ui/menu/tree.lua`
+> and `settings_keys_spec.lua` now fails on a literal in the `property_name`
+> slot at all. ''The committed artefacts are still there'' —
+> `"1":"use_character_specific_slots"` and the `display_hud` description
+> string are both in `reference/phobos/scripts/training_settings.json`, which this pass did not
+> touch (Step 1d).
+
+Both were already found by `reference/phobos/docs/feature-inventory.md` on 2026-08-05 and are
+''still live''; re-verified against the current tree.
+
+`checkbox_menu_item`'s signature is
+`(_name, _object, _property_name, _default_value, description)`
+(`reference/phobos/scripts/ui/menu/widgets/checkbox.lua:4`).
+
+* ''`reference/phobos/scripts/ui/menu/tree.lua:280`'' — //Use Character Specific Slots// passes `training_settings, 1, "use_character_specific_slots"`, so `1` lands in the `property_name` slot. The toggle writes `training_settings[1]`; the real key is never touched. The artefact is committed: `git show HEAD:scripts/training_settings.json` contains `"1":"use_character_specific_slots"`. `macro.lua` reads the real key, so the feature works and the toggle does nothing.
+* ''`reference/phobos/scripts/ui/menu/tree.lua:338`'' — //HUD// passes only four arguments, so `S.menu.descriptions.HUD_DESC` lands in `default_value` and `description` is `nil`. The row shows ''no description'', and Reset sets `display_hud` to the string. That is committed too: `"display_hud":"Shows Health and Meter values"` in `HEAD`.
+
+---
+
+!! 4. Dead options — 34 keys with no reader anywhere
+
+`[MEASURED 2026-08-07]` a literal token sweep over every `.lua` in `scripts/`,
+`legacy/` and `archive/`, ignoring comment lines and excluding `config.lua` and
+`scripts/i18n/`. A key here appears in ''no executable line of any script''.
+
+Two exceptions are called out first because a naive sweep gets them wrong:
+
+* ''`video_hide_band0..7`, `video_hide_scroll1..3` are NOT dead.'' Their keys are built at runtime by string concatenation — `reference/phobos/scripts/trainers/vsav-video-layers.lua:330` (`"video_hide_scroll" .. n`) and `:341` (`"video_hide_band" .. n`) — and consumed through `VideoLayers.MENU_ITEMS`. A literal grep finds nothing and is wrong.
+* ''`matchup_p1_char` / `matchup_p2_char`'' appear only in `tree.lua`, but at `tree.lua:267-268` inside the GO button's action. Live.
+
+!!! 4.1 Genuinely dead (34)
+
+> ''PARTLY ACTIONED 2026-08-08.'' Eleven of these were declared in
+> `reference/phobos/scripts/config.lua` and are deleted from it: `counter_attack`,
+> `counter_attack_random_upback`, `delay_after`, `hb_config_draw_axis`,
+> `input_event_type`, `playkey`, `push_block_type`, `recordkey`,
+> `show_hitboxes`, `toggleloopkey`, `togglepausekey` — each re-measured on
+> the day rather than taken from this table. Four are ''kept pending a
+> decision'' (`bulletproof_reversal` and the palette trio). The rest were
+> never in `config.lua` at all: they live only in
+> `reference/phobos/scripts/training_settings.json`, which Step 1d is about.
+> 
+> Re-derive the list rather than trusting this one — the sweep is
+> `reference/phobos/scripts/tests/settings_keys_spec.lua`'s
+> //"every key config.lua declares is reached by something"//, and it runs in
+> `lua scripts/tests/run.lua`.
+
+|key |why |evidence |h
+|`air_guard` |never read |no non-comment occurrence |
+|`counter_attack` |never read (`counter_attack_button`/`_stick` are separate live keys) |— |
+|`delay_after` |never read |— |
+|`draw_timers` |never read |— |
+|`frameskip_test_num` |never read |— |
+|`graph_data_index` |never read; the debug-graph feature was removed (`scripts/globals.lua:126-132`) |— |
+|`hide_super_meter` |never read |— |
+|`p2_block_chance` |never read (`block_chance` is the live one) |— |
+|`p2_throw_tech` |never read (`throw_tech` is the live one) |— |
+|`random_upback` |never read (`counter_attack_random_upback` is the declared-not-bound one) |— |
+|`show_dummy_inputs` |never read |— |
+|`stun_item` |never read (`lei_lei_stun_item` is the live one) |— |
+|`show_hitboxes` |never read (`display_hitbox_default` is the live one) |— |
+|`hb_config_draw_axis` |read-then-ignored — `config.lua:228-232` says so in the file: //"cps2-hitboxes.lua unconditionally forces draw_axis to true"// |`config.lua:233` |
+|`enable_custom_palette`, `p1_char_palette`, `p2_char_palette` |the palette-swap feature was never implemented |— |
+|`inp_history_scroll`, `show_scrolling_input`, `skip_nedge_displays` |''became dead 2026-08-06'' when ui/inputHistory.lua was deleted; `reference/phobos/docs/margins.md:994` records removing them "with their menu entries and their strings", but they are ''still in `training_settings.json`'' |`docs/margins.md:990-996` |
+|`playkey`, `recordkey`, `togglepausekey`, `toggleloopkey` |MacroLua keybinds. `reference/phobos/scripts/app.lua:39` claims they were "migrated into config.lua"; nothing reads them. Record/playback is bound to ''FBNeo game inputs'' instead (`scripts/core/controller.lua:64,77`), and loop toggle to `input.registerhotkey(3)` (hooks/hotkeys.lua:33) |`grep -rn playkey .` returns only the declaration, the JSON and a comment |
+|`push_block_type` |choice list built in `tree.lua:173`, bound to nothing (`pb_type`/`pb_type_rec` are the live keys) |`tree.lua:173` |
+|`input_event_type` |choice list `{None, Guard Cancel, Push Block}` fully built at `tree.lua:180`, bound to no widget |`tree.lua:180` |
+|`counter_attack_random_upback` |choice list built at `tree.lua:176`, bound to no widget |`tree.lua:176` |
+|`bulletproof_reversal` |zero readers. `guardCancel.lua:112` declares a ''local variable of the same name'', which is not the setting — the behaviour survives as a hardcoded `not use_true_reversal` fallback at `guardCancel.lua:117` |`guardCancel.lua:112-117` |
+|`frame_trap_trainer` |zero readers; `display_frame_trap_trainer` is the live key |ui/hud/frame_trap_trainer.lua:8 |
+|`stage` |`[OPEN]` — `reference/phobos/scripts/ui/stage-select.lua` exists and is live, but the token `stage` as a settings key has no read. Likely superseded by `globals.state.desired_stage`. Settle by reading `stage-select.lua` end to end |
+
+`show_ground_special` is ''live'' (`scripts/trainers/timers.lua:263,266`) but has
+''no menu entry and no `config.lua` default'' — invisible and unreachable.
+
+!!! 4.2 Reachable but not in `config.lua` — nil on a fresh install (5)
+
+`display_pb_counter`, `show_curse_timer`, `show_damage_calc`, `show_gc_trainer`,
+plus `show_ground_special` above. Each has a menu row (except the last) and no
+declared default, so on a clone with no `training_settings.json` they are `nil`
+until touched. Three of them default the row to ON via §3.1.
+
+!!! 4.3 Dead hotkey
+
+''FIXED 2026-08-08 — slot 5 is unregistered now'', and
+`reference/phobos/scripts/hooks/hotkeys.lua` says so where the registration was. It used to be
+`print("=======RESETTING======")` and nothing else. Leaving it registered was
+the worse half: `input.gethotkey(5)` reports a registered slot, so §6.3's new
+`hotkey-bindings.lua` readout would have offered Alt+5 as a thing you can
+press.
+
+''REUSED 2026-08-09 — slot 5 now walks the tape's transitions backwards''
+(`reference/phobos/scripts/state/tape-marks-live.lua`'s `jump_back`). It is worth recording //why//
+this slot rather than slot 8: `reference/phobos/scripts/state/scrub-live.lua`'s header refuses a
+new binding outright — //"NO NEW HOTKEY, deliberately … an eighth undocumented
+one is the thing CLAUDE.md names"// — so a feature that needs a key spends a dead
+slot instead of growing the count. Seven bindings before, seven after.
+
+''It is the first one that documents itself.'' The marks list carries a `JUMP`
+row naming the key, and that row is //derived// from `input.gethotkey(5)` through
+`HotkeyBindings.describe` rather than hand-written — so on a build where nothing
+reaches the slot it says //"no key reaches the jump slot on this build"// instead
+of instructing the user to press a key that does not exist. That is the caller
+sketch §6.3 below says is still owed for `CONTROLS_HELP`, built once for one
+row; the same shape works for the other six.
+
+---
+
+!! 5. Duplicates — one fact with two writers
+
+|# |the fact |writer A |writer B |checked? |h
+|1 |''the 8 Margins menu rows'' |`scripts/ui/margin-layout.lua:1087-1096` `MENU_ITEMS`, whose own comment says //"Here rather than in the menu tree so the menu cannot drift"// |`scripts/ui/menu/tree.lua:448-455`, which ''lists all 8 literally anyway'' |''no'' — no spec compares them. Contrast the Video category, which //is// generated (`Tree.video_category()`, `tree.lua:527-543`) |
+|2 |''`PhaseStrip.MAX_ROWS = 3`'' (`phase-strip.lua:972`) |`phase-strip.lua` |`margin-layout.lua:1595-1596` `TAPE.rows = 3`, comment: //"Mirrors PhaseStrip.MAX_ROWS"// |`[OPEN]` — no spec found asserting they agree |
+|3 |''`PhaseStrip.PX_PER_TICK = 5`'' (`phase-strip.lua:167`) |`phase-strip.lua` |`margin-layout.lua:1593-1594` `TAPE.px_per_tick = 5` |`[OPEN]` — same |
+|4 |''input-pad metrics / palette'' |`reference/phobos/scripts/ui/margin-layout.lua` `METRICS` |fbneo-rr/src/intf/video/win32/input_icons.h:30, `margin_panels.cpp:4,762,786` — each says "mirrored from phobos" |partly — `margin_panels.cpp:1192` notes a probe compares the fonts |
+|5 |''`config.lua` default vs menu `default_value`'' |`reference/phobos/scripts/config.lua` |every widget call in `tree.lua` |''no'' — 23 disagreements, §3 |
+|6 |''infinite round timer'' |`reference/phobos/scripts/trainers/roundTimer.lua` (setting-driven) |legacy/vsavscriptv2.lua `timer()`, unconditional every frame |no — the legacy one wins silently (`feature-inventory.md:88-91`) |
+|7 |''health refill'' |`reference/phobos/scripts/trainers/healthAndMeter.lua` |legacy/vsavscriptv2.lua `p1life()`, hardcoded and unconditional |no (`feature-inventory.md:144-146`) |
+|8 |''which player's inputs are shown'' |Margins menu (`margin_inputs_p1/p2`) |//deliberately not duplicated// — `docs/margins.md:230-232` rejects a second control for exactly this reason |yes, by design |
+
+Duplicate 8 is the one to copy: it is the only place in the codebase where a
+second way to express a setting was ''rejected in writing'' with the reason.
+
+---
+
+!! 6. Undiscoverable — environment variables and module flags
+
+!!! 6.1 Module-level Lua flags — no menu, no file, reset every launch
+
+|flag |file:line |default |what it does |audience |h
+|`PhaseStrip.legend_on` |`reference/phobos/scripts/ui/phase-strip.lua:1404` |`true` |kill switch behind the `margin_legend` menu row. Its own comment: //"not a second user-facing setting"// |internal |
+|`PhaseStrip.draw_on_game` |`reference/phobos/scripts/ui/phase-strip.lua:832` |`false` |draw the tape over the game instead of in the band |dev |
+|`PhaseStrip.mark_predicted` |`reference/phobos/scripts/ui/phase-strip.lua:827` |`false` |mark predicted phases distinctly |dev |
+|`PhaseStrip.filters.only` / `.hide` / `.hide_empty` |`scripts/ui/phase-strip.lua:50-53` |`{}`, `{}`, `true` |which lanes are drawn. ''`.hide` is overwritten every draw'' from the Input Viewer checkboxes (`phase-strip.lua:1493`), so setting it from Lua does nothing |C++-owned |
+|`PhaseStrip.MAX_ROWS` |`reference/phobos/scripts/ui/phase-strip.lua:972` |`3` |measured maximum lane concurrency — a ''measurement, not a preference'' |internal |
+|`Reactive.capture_tracebacks` |`reference/phobos/scripts/core/reactive.lua:58` |`false` |debug |dev |
+
+`reference/phobos/docs/feature-inventory.md:245` lists these as "module fields only" — correct,
+and this is the enumeration it did not give.
+
+!!! 6.2 Environment variables — 34 in `scripts/`, 7 in `tools/`
+
+`[MEASURED 2026-08-07]`. ''All 34 in `scripts/` are developer controls'' and none
+belongs in a player-facing menu. Only ''7'' are read outside `scripts/probes/`
+and `scripts/tests/`:
+
+|var |read at |default |what it does |h
+|`VSAV_SAVESTATE_DIR` |`reference/phobos/scripts/dev/harness.lua:168` |resolver fallback |where a harness looks for savestates |
+|`VSAV_CAPTURE_DIR` |`reference/phobos/scripts/dev/harness.lua:251` |resolver fallback |where captures land |
+|`VSAV_LIBRARY_DIR` |`reference/phobos/scripts/dev/harness.lua:362` |resolver fallback |savestate library root |
+|`DRY_RUN` |`reference/phobos/scripts/dev/timeline.lua:276` |unset |render nothing, report what would be rendered |
+|`VSAV_DOWNED` |`reference/phobos/scripts/dev/scenario.lua:143` |`"p1"` |which side the scenario knocks down |
+|`SYNC_FRAMES` |`reference/phobos/scripts/hitbox_sync_run.lua:36` |`1800` |run length for the hitbox-sync playground |
+|`ANIM_CHAR_PREFIX` |`reference/phobos/scripts/playground_sprite_explorer.lua:94` |`"DE"` |which character the sprite explorer opens on |
+
+The other 27 are probe-local: `VSAV_HOLD`, `VSAV_HOLD_SECONDS`,
+`VSAV_HOLD_BUTTON`, `VSAV_HOLD_ROLL`, `VSAV_ROLL_CHAR`, `VSAV_WAKEUP_MODE`,
+`VSAV_BP_CHAR`, `VSAV_BP_HOOKS`, `VSAV_BP_ARM_ALL`, `VSAV_TAPE_CYCLES`,
+`VSAV_TAPE_MODE`, `VSAV_TAPE_STRIP`, `VSAV_TAPE_TRACE`, `VSAV_DWELL_MIN`,
+`VSAV_RENDA_CHAR`, `VSAV_STRENGTH_CHAR`, `VSAV_SPRITES`, `VSAV_VIEWERS_CHAR`,
+`CHAR_TABLES_CHAR`, `CSS_MATCHUP`, `CSS_SAVESTATE_CHARS`, `MOVE_ADV_SAVESTATE`,
+`MOVE_ADV_SITUATION`, `MOVE_ADV_STRENGTHS`, `MOVE_ADV_TRACE`,
+`SPECIAL_PROBE_SAVESTATE`, `SPECIAL_PROBE_STRENGTH`.
+
+`tools/` (Python, all developer-only): `VSAV_ANNOTATIONS`
+(`annotations_xref.py:62`, `jump_tables.py:399`), `VSAV_WIKI_JSON`
+(`gen_breakpoints.py:95`), `VSAV_KNOWLEDGE` (`re_search.py:61`), `GHIDRA_HOME` /
+`GHIDRA_PROJLOC` / `GHIDRA_PROJECT` (`ghidra_rom.py:80,110,111`),
+`FBNEO_RR_REPO` (`ghidra_rom.py:203`).
+
+''None of these is documented in one place.'' Each is discoverable only by
+reading the file that reads it. That is defensible for probe controls — they
+travel in the probe's own header, which `tools/probe_headers.py --check`
+enforces — and is //not// defensible for the seven in §6.2's table, which are
+project-level paths.
+
+!!! 6.3 Hotkeys — 7, all undiscoverable from inside the game
+
+`reference/phobos/scripts/hooks/hotkeys.lua`, plus two FBNeo game inputs:
+
+|binding |action |file:line |h
+|Lua Hotkey 1 |toggle the training menu |`hotkeys.lua:67` |
+|Lua Hotkey 2 |state capture -> test fixture |`hotkeys.lua:71` |
+|Lua Hotkey 3 |toggle macro loop |`hotkeys.lua:63` |
+|Lua Hotkey 4 |return to character select, clear stats |`hotkeys.lua:46` |
+|Lua Hotkey 5 |jump back one tape transition |`hotkeys.lua:41` |
+|Lua Hotkey 6 |arm the wakeup scenario |`hotkeys.lua:86` |
+|Lua Hotkey 7 |ask the oracle |`hotkeys.lua:96` |
+|game input ''Volume Up'' |record dummy |`reference/phobos/scripts/core/controller.lua:77` |
+|game input ''Volume Down'' |play back dummy |`reference/phobos/scripts/core/controller.lua:64` |
+|game input ''Coin'' |stage select on CSS / swap control to dummy |`reference/phobos/scripts/vendor/macro.lua:125` |
+
+The only in-game documentation is the pre-match `CONTROLS_HELP` string
+(`reference/phobos/scripts/i18n/strings_en.lua`), which covers Hotkey 1, Hotkey 4 and the two
+Volume keys — ''4 of 10''. Hotkeys 2, 3, 6 and 7 are documented nowhere a player
+can see.
+
+!!!! There is now a mechanism to fix this — the bindings are queryable
+
+`[MEASURED 2026-08-07]` The reason this was undiscoverable is that a script
+could register a hotkey and could not ask what key reached it, so the only
+possible documentation was a hand-written string that nothing could check. That
+half is closed:
+
+* ''`input.gethotkey(slot)` / `input.gethotkeys()`'' — fbneo-rr/src/burner/lua/lua_input.cpp, in this fork's build (378 → 380 documented Lua bindings; see fbneo-rr/docs/LUA_API.md). Per slot it reports `name`, `registered`, `status` (`"bound"`/`"unbound"`/`"unknown"`), `binding`, `code`, `chord`, `chordkeys`, `chordactive`.
+* ''`reference/phobos/scripts/core/hotkey-bindings.lua`'' is the consumer: `describe(info)` answers "what do I press" and returns ''nil, never `""`'', for a slot nothing reaches; `rows(actions, infos)` takes a slot→label map and returns the help screen's data. Specced in `reference/phobos/scripts/tests/hotkey_bindings_spec.lua` (19 cases).
+
+Two findings that change what §6.3's table means:
+
+# ''The seven hotkeys are reached by a HARDCODED Alt+1..Alt+9'', not by anything configured. fbneo-rr/src/burner/win32/run.cpp fires `CMD_LUA_HOTKEY_1 + n` when Alt is held with a digit, gated on `kNetLua` (default 1). This is why the user's answer was "Alt+1".
+# ''All nine user-assignable `"Lua Hotkey n"` macros are `undefined`'' in fbneo-rr/config/games/vsavj.ini (lines 50-58) — verified statically, no run needed. So the configurable path is entirely unused on this romset, and the Alt chord is the only way in. fbneo-rr/config/games/vsav.ini (the other romset) //does// bind slots 1-4, so checking the wrong file inverts the answer.
+
+''`CONTROLS_HELP` has deliberately NOT been rewritten here'' — the i18n files
+were another session's live edit, and more importantly the point is that the
+string should be //derived// rather than hand-written again. The remaining work,
+and the caller sketch, are in fbneo-rr/TODO.md under //"Thread: hotkey bindings"//.
+
+Still not covered by that API: the three ''game inputs'' (Volume Up/Down, Coin)
+in the table above. They are `joypad.getup()` reads via
+`reference/phobos/scripts/core/hotkey-events.lua`, a different mechanism, and need a second
+source.
+
+---
+
+!! 7. Rows with no description at all
+
+`[MEASURED 2026-08-07]` ''9 menu rows pass `""` as their description'', all in
+the //Etc// category — so the one documentation surface the project has (the
+README's //"all features should be documented with description text within the
+training mode itself"//) is empty for them:
+
+`show_invuln_timer`, `show_mash_timer`, `show_throw_invuln_timer`,
+`show_curse_timer`, `show_pb_timer`, `show_pb_pushback_timer`,
+`show_pursuit_indicator`, `show_move_strength`, `show_projectile_count_limiter`.
+
+A tenth, `display_hud`, has a description that is declared but never reaches the
+widget (§3.2).
+
+---
+
+!! 8. The C++ side — the Input Viewer, and what does and does not survive a launch
+
+Sourced from a sweep of `fbneo-rr/src/`, every grep with `--binary-files=text`.
+The three claims this section rests on were re-verified directly.
+
+!!! 8.1 The Input Viewer panel — 6 controls, none persisted
+
+fbneo-rr/src/intf/video/win32/input_history_panel.cpp (471 lines). Registered
+as the tab named ''"Input Viewer"'' at `vid_secondwindow.cpp:219-222`. Reached
+with `Alt+L`, then find the tab ''by name'' — the docks are rearrangeable, so no
+position is stable.
+
+|control |widget |variable |declared |default |persisted |h
+|row mode `Full`/`Motion`/`Timing` |radio x3, `input_history_panel.cpp:334` |`g_inputViewerMode` |src/burner/input_history_data.h:90 |`INPUT_VIEWER_FULL` (`input_history_data.cpp:161`) |''no'' |
+|`Arcade pad above the rows` |checkbox, `:356` |`g_inputViewerPad` |`input_history_data.h:103` |`0` (`input_history_data.cpp:166`) |''no'' |
+|`Margins show` `Human`/`Engine`/`Both` |radio x3, `:381` |`g_marginInputLane` |`input_history_data.h:131` |`INPUT_LANE_SHOW_ENGINE` (`input_history_data.cpp:172`) |''no'' |
+|`shown` (draw cap, 1..80) |slider, `:401` |`g_inputHistoryDrawCount` |`input_history_data.h:47` |`16` (`input_history_data.cpp:156`) |''no'' |
+|`kept` (retention, 1..60 s) |slider, `:410` |`g_inputHistoryRetentionFrames` |`input_history_data.h:46` |`600` frames = 10 s |''no'' |
+|phase-tape lane hide (one box per kind) |checkbox, `:238`; `show all` `:255` |`s_hiddenKinds` in `margin_publish.cpp` |`margin_publish.h:282-285` |nothing hidden |''no'' |
+
+`[MEASURED 2026-08-07]` ''none of these six appears in `ConfigAppSave`'':
+
+```bash
+cd ~/dev/anita/fbneo-rr
+for v in g_inputViewerMode g_inputViewerPad g_marginInputLane \
+         g_inputHistoryDrawCount g_inputHistoryRetentionFrames g_marginPanelsEnabled; do
+  printf '%-32s %s\n' "$v" "$(grep -c --binary-files=text "$v" src/burner/win32/cona.cpp)"
+done          # all six print 0
+```
+
+The second window's ImGui context sets `io.IniFilename = nullptr`
+(`vid_secondwindow.cpp:554`), so ImGui does not save them either. `[MEASURED]`
+''every Input Viewer setting resets on every launch'', and the code says so at
+`input_history_data.h:82-84`.
+
+''This is the single worst discoverability problem in the settings surface'': it
+is the panel a player is most likely to want configured, and it is the one that
+forgets.
+
+!!! 8.2 What the fork DOES persist
+
+config/fbneo-active.ini, written by `ConfigAppSave()`
+(`src/burner/win32/cona.cpp:354-823`), read by `ConfigAppLoad()` (`:31`). No
+registry, no XML — grep found neither. Of this project's own settings, exactly
+''five'' are wired in (four when this was audited; the fifth landed the same
+day — see §8.5):
+
+|setting |ini line |default |where edited |h
+|`nFrameStepRepeatDelay` |`cona.cpp:760` |`500` ms (`main.cpp:63`) |Macro Editor panel `:449` |
+|`nFrameStepRepeatRate` |`cona.cpp:762` |`15` fps (`main.cpp:64`) |Macro Editor panel `:454` |
+|`bWmKeepFocusCompat` |`cona.cpp:643` |build-dependent (`scrn.cpp:39,41`) |— |
+|`szLuaRecentScripts[0..7]` |`cona.cpp:446-453` |— |Lua Console MRU |
+|`szShellHiddenPanels` |`cona.cpp:475` (read `:130`) |`Canvas` |''Shell > Tabs'' (§8.5) |
+
+Everything else this fork added resets each launch: every VSAV Timeline / Flow /
+Wakeup / Savestate / Tile Viewer / Wiki / Lab / Netplay / Profiler toggle, the
+whole debugger, the second window's dock layout, and which tab is selected.
+
+config/imgui-shell.ini (`vid_imguioverlay.cpp:68`) holds ''main-window
+geometry only'' — `Pos`/`Size`/`DockId` — not settings.
+
+!!! 8.3 The margin seam is the model to copy
+
+`[MEASURED]` the Lua/C++ split around the margins is the one place in this
+codebase where two owners write ''provably disjoint'' keys, and it holds:
+
+* ''Lua owns LAYOUT'' — which panel is in which region, thickness, shrink. `margin.publishconfig` (`lua_margin.cpp:748-757`) -> `MarginPublishConfig` (`margin_publish.cpp:333`). Menu rows at `tree.lua:445-457`.
+* ''C++ owns CONTENT'' — viewer mode, lane, pad, draw cap, retention, hidden tape kinds. Published ''read-only'' back to Lua at `margin_panels.cpp:1210, 1213,1214`; the contract is stated in prose at `margin_publish.h:485-500`.
+* A spec enforces it: `scripts/tests/margin_layout_spec.lua:1237-1239` asserts no `MENU_ITEMS` entry names a viewer setting.
+
+The one number genuinely duplicated across the seam is
+`DEFAULT_INPUT_COLUMN_PX = 152.0f` (`margin_publish.cpp:87`), and the comment at
+`:80-86` admits it. It only applies when no script is running.
+
+''Amended 2026-08-08 — the seam held, and it still cost a debugging session.''
+Disjoint keys are necessary and were not sufficient. Lua owned the layout
+settings and C++ owned the layout //outcome//, and nothing carried the outcome
+back: when `margin_shrink_game = 3` plus a thick bottom band left every side
+under its floor, the shell dropped all four ''in silence'' and the report was
+//"there's a bug and the margins are totally gone"//. Nothing was broken.
+
+The fix does not move a key. `MarginGeometry` now publishes, per side, the three
+facts that were previously only ink: `want_px` (what was asked for),
+`drop_reason` (`MarginDropReason`, and `MarginDropReasonText()` returns
+`MarginLayout.REASON_*` ''verbatim'' so there is one vocabulary, not two) and
+`clamped` (what the renderer draws `narrowed` for and nothing could assert on).
+They come back at `margin.layout().regions.<side>.{want,reason,clamped}`.
+
+''The rule this adds to §8.3's model: a seam that hands a setting one way must
+hand its OUTCOME back the other.'' A setting whose effect is unobservable from
+the side that owns it is a setting that can fail silently, and disjoint
+ownership makes that //more// likely rather than less — neither owner can see the
+whole story. → `reference/phobos/docs/margins.md` "When a margin is not there".
+
+!!! 8.4 Three-way write paths, C++ side
+
+|the fact |writer 1 |writer 2 |writer 3 |h
+|`nBurnLayer` / `nSpriteEnable` |Lua `emu.setlayers` (`lua_fba.cpp:391,425`) -> phobos ''Video'' menu category |stock hotkey `ToggleLayer` (`run.cpp:194-196`) |stock Win32 dialog `sfactd.cpp:23-59`, own restore at `:66-67` |
+|`bShowFPS`, `nAudVolume`, `nVidRunahead`, `bVidOverlay`, `bVidShowInputs`, `bVidDX9Bilinear`, … (12 keys) |stock Win32 menus |Lua `config.*` (`src/burner/lua/lua_config.cpp:55-188`) |`cona.cpp` persists whichever wrote last |
+
+`[MEASURED]` neither layer register is in `ConfigAppSave`. `nBurnLayer` is reset
+to `0xFF` by `DrvInit` (`drv.cpp:255`); ''`nSpriteEnable` is not'', so it
+survives a game load until something writes it. The phobos Video menu's "Game
+Default = put back what was there" and the stock dialog's "restore = `0xFF`"
+therefore disagree about what "before" means.
+
+''Naming collision worth fixing on sight:'' `config.video.showinputs`
+(`lua_config.cpp:130`) is Fightcade's //debug// input display — a different thing
+from the Input Viewer and the margin input columns, with a nearly identical name.
+
+!!! 8.5 Mechanism 11, added 2026-08-07: Shell > Tabs, and it persists
+
+Added //after// the audit above, so this section is a change to it rather than a
+finding about it. It is the eleventh mechanism, and it was built the way §8.1
+says the other six should have been.
+
+''What it does.'' The shell's tab strip carries 13 panels and already overflows
+into ImGui's own `◀ ▶` scroll arrows. ''Shell > Tabs'' in the game window's menu
+bar now ticks each tab on or off, plus a ''Show all tabs'' row; every docked tab
+also grew an ''X'' button that does the same thing.
+
+''Where the fact lives — one set, one writer.''
+fbneo-rr/src/intf/video/win32/vid_secondwindow.cpp:327, a
+`std::set<std::string>` of the HIDDEN panel names. The menu, the X buttons and
+the config file all read and write that one set;
+`VidPanelsGetHiddenSpec()` (`:338`) //is// the stored string rather than a copy of
+it, so the two cannot drift the way §8.4's three-way paths do.
+
+''Where it persists.'' config/fbneo-active.ini, key `szShellHiddenPanels`,
+comma-separated names — written `cona.cpp:475`, read `:130`. Three deliberate
+choices, each of which is a failure this document catalogues elsewhere:
+
+* ''Names, not indices.'' A bitmask would have silently re-pointed every bit at a different panel when VSAV Lab / Flow / Timeline were deleted the same day. An unknown name is inert.
+* ''Hidden set, not visible set'', so a panel added later is absent from the line and therefore //shown// — a new tab appears rather than silently not existing.
+* ''The line is written on every save'', so "absent" means first run (defaults apply) and never "the user hid nothing". It is read by hand rather than through the `STR()` macro, because that macro needs the label followed by a space and an editor stripping trailing whitespace off an empty value would turn "everything shown" into "absent".
+
+''Also added, same change:'' `Shell > Second window`, checked from a new
+read-only `VidSecondWindowIsVisible()` (`vid_secondwindow.cpp:1145`). Before it,
+`Alt+L` (src/burner/win32/run.cpp:890) was the only way to reach that window —
+an ''eighth'' undocumented hotkey on top of §6.3's seven. The old
+`Console  Alt+L` menu row's shortcut label was wrong (Alt+L is
+`VidSecondWindowToggle()`, not console focus) and the label is gone.
+
+''The Canvas tab is hidden by default and the `canvas.*` API is kept.''
+`[MEASURED 2026-08-07]` nothing has ever called `canvas.register` — not in
+`scripts/`, not in `fbneo-rr/fbneo-training-mode/`, not in `lemalta` — and
+`FBA_LuaCanvasRenderActive()` is `LuaCallbackIsSet("canvas")` with three call
+sites, all in `vid_secondwindow.cpp`. So the tab only ever drew its own
+placeholder. The API stays (it is a working, documented extension point,
+fbneo-rr/docs/LUA_API.md); only its empty tab is out of the way, and Shell > Tabs is
+now where a reader learns it exists.
+
+''No Lua binding, deliberately'' — see §8.3. Which tabs exist is frontend chrome
+on C++'s side of that seam, and a Lua setter would create the second writer this
+whole document is about.
+
+`[OPEN]` none of this has been seen running — the user had a training instance
+open. `python3 tools/selftest_check.py --check` reports
+`FAIL [ShellTabs] never reported` until the new binary launches once, which is
+the correct verdict rather than a defect.
+
+`[MEASURED 2026-08-08]` ''it has launched, and it is now `FAIL [ShellTabs] 8/9`,
+not `never reported`.'' The failing assertion is `vid_secondwindow.cpp:484`,
+//"the default hidden set serialises to exactly \"Canvas\""//. That is a real
+result rather than the by-design red above, and it belongs to this section's
+thread — noted here by the Shell > Margins change (§8.6), which does not touch
+that file or that set.
+
+!!! 8.6 Mechanism 12, added 2026-08-08: Shell > Margins, and it persists
+
+Built to §8.5's pattern, for the same reason and with the same argument about
+where a fact lives. It exists because of the failure amended into §8.3 above:
+three independent things decided whether the input display appeared, and only
+one of them was discoverable.
+
+|decides |where |discoverable before |now |h
+|the display ''exists'' |`margin_thick_*` + `margin_shrink_game` (Lua) |''no'' — dropped silently |outcome stated in three places (§8.3, `reference/phobos/docs/margins.md`) |
+|its ''options'' |Input Viewer tab |yes (§8.5) |unchanged, plus a dropped-side notice above the settings |
+|margins ''globally on'' |`g_marginPanelsEnabled` |''no user-facing control at all'' |`Shell > Margins > Show margins` |
+
+''The master switch had a setter and no control.'' `g_marginPanelsEnabled`
+(`margin_publish.cpp:10`) has always existed and the only way to reach it was
+`margin.enabled()` (`lua_margin.cpp`), a documented binding that
+`[MEASURED 2026-08-08]` ''nothing in `scripts/` calls'' — so "are the margins on"
+was a fact nobody could set from the UI and that no launch remembered.
+
+''Where it persists.'' config/fbneo-active.ini, key `nMarginPanels` — written
+`cona.cpp` beside `szShellHiddenPanels`, read in the same pass. Read by hand
+rather than through `VAR()`, because that macro assigns to a variable of the
+label's own name and this fact lives behind `MarginPanelsGet/SetEnabled()`
+precisely so no second copy exists to assign to. Absent means first run, so the
+built-in default (on) applies.
+
+''Not a Lua key, deliberately'' — §8.3's argument, applied to chrome. The
+margins are drawn by `margin_panels.cpp` in the ImGui overlay; they carry no
+game semantics; a `config.lua` counterpart would be a second //persisted// copy
+with `training_settings.json` and `fbneo-active.ini` free to disagree.
+`margin.enabled()` survives as a ''runtime'' override that persists nothing, so
+there is still exactly one stored copy.
+
+''`margin_thick_*` and `margin_shrink_game` were deliberately NOT migrated.''
+They are the user's own settings, one of them (`= 3`, Never) a considered
+choice, and moving them is the cleanup this document proposes in Phase 2 rather
+than a side effect of a bug fix. The honest arrangement in the meantime, and it
+is what shipped: ''the settings stay in Lua and their outcome is stated in the
+shell'', with `Shell > Margins` naming where they live rather than offering a
+second switch that would disagree with the first.
+
+`[OPEN]` not seen running — the user had a training instance open for the whole
+of the change, so every live run was forbidden. `lemalta build` exits 0 and
+`MarginPanelsMenu`, `MarginPanelsSideStatus`, `MarginPanelsDroppedCount` and
+`MarginDropReasonText` are in the linked `fbneods.exe` (`nm -C`), and the
+`nMarginPanels` / `no room (game locked)` strings are in it. What is unverified
+is everything a photograph would settle: that the menu draws, that the notice
+lands where it is meant to, and that the ini round-trips.
+
+---
+
+!! 9. Environment variables, across all three repos
+
+A parallel sweep found ''103 unique names'' across `phobos`, `fbneo-rr` and
+`lemalta`. The full table is not reproduced here; what matters for a settings
+menu is the classification and the disagreements.
+
+''13 are player-relevant'', and all 13 belong to `lemalta`, not to the trainer:
+`FBNEO_DISPLAY`, `FBNEO_WORKSPACE`, `FBNEO_WM`, `FBNEO_BUILD`, `WINE_ROOT`,
+`WINEPREFIX`, `ROM_PATH`, `DISPLAY`, `TRAINING_ROM`, `TRAINING_SAVESTATE`,
+`TRAINING_LUA`, `QUARK_REPLAY_DIR`, `QUARK_OVERLAY`.
+
+''~90 are developer-only'' and none belongs in a player-facing menu.
+
+!!! 9.1 Variables read with disagreeing defaults or disagreeing types
+
+Each re-verified directly. These are the ones that will produce a wrong
+measurement rather than an inconvenience.
+
+* ''`VSAV_HOLD` is read with three incompatible meanings.'' `[MEASURED 2026-08-07]`, 8 read sites:
+** boolean, empty string is FALSE — `verify_video_menu_layers.lua:135`, `verify_advantage_line.lua:200`
+** boolean, empty string is TRUE — `verify_video_shadow_live.lua:117`, `verify_pk_pair_row.lua:272`, `verify_input_provenance.lua:385`, `verify_defender_lanes.lua:198`
+** ''a frame count'' — `verify_margin_tape.lua:452` (default 40), `verify_margin_geometry.lua:449` (default `MIN_SAMPLES + 10`)
+
+  So `VSAV_HOLD=1` means "hold indefinitely" in six probes and "draw exactly one
+  frame" in two. `CLAUDE.md:360` documents only the first meaning.
+
+* ''`VSAV_ROLL_CHAR` has five different defaults across 20 read sites'' — `morrigan` x13, `zabel` x3, `demitri` x2, `victor` x1, `felicia` x1. `[MEASURED 2026-08-07]`:
+
+```bash
+grep -rho --binary-files=text 'VSAV_ROLL_CHAR") or "[a-z]*"' scripts/ --include='*.lua' | sort | uniq -c
+```
+//(fence de-indented for TiddlyWiki)//
+
+  This is a live hazard against CLAUDE.md's own per-character rule: an unset
+  sweep silently measures five different characters, and "measured across the
+  cast" is exactly what such a sweep looks like.
+
+* ''`VSAV_WAKEUP_MODE`'' defaults to `roll` in three probes and `getup` in `investigate_flag_23.lua:83`.
+* ''`VSAV_ANNOTATIONS`'' is expected to be a ''file'' by `reference/phobos/tools/annotations_xref.py:62` and `reference/phobos/tools/m68k_symbols.py:110`, and a ''directory'' by `reference/phobos/tools/jump_tables.py:399`. One value cannot satisfy all three.
+* ''`FBNEO_REPO` (lemalta) and `FBNEO_RR_REPO` (phobos `reference/phobos/tools/ghidra_rom.py:203`) name the same checkout.'' Setting one does nothing for the other.
+
+!!! 9.2 Documented but never implemented
+
+`[MEASURED 2026-08-07]` ''zero read sites'', three documents describing them:
+
+* ''`VSAV_LANE_DUMP`'' — described in `reference/phobos/docs/predictive-rerecord-sdd.md:1464`, `reference/phobos/docs/handoff-phases-and-reversal.md:103` and `docs/superpowers/plans/2026-08-04-attack-phase-leads.md:88,95,123,157,161`. `grep -rn VSAV_LANE_DUMP scripts/` returns nothing. The plan was never executed and the docs read as though it were.
+* ''`VSAV_ORACLE`'' — `reference/phobos/docs/predictive-rerecord-sdd.md:793`. No reader.
+* ''`FBNEO_NO_D3DX_EFFECT`'' — fbneo-rr/docs/graphics-modernization-plan.md, and ''pre-approved as a Bash prefix'' in fbneo-rr/.claude/settings.local.json:80. Zero hits in `src/`. An agent can run the allowlisted command and it silently does nothing.
+
+---
+
+!! 10. The four lists
+
+!!! DEAD — nothing reads it. Delete rather than give it a menu row. (34 + 3 docs)
+
+`air_guard`, `counter_attack`, `delay_after`, `draw_timers`,
+`frameskip_test_num`, `graph_data_index`, `hide_super_meter`, `p2_block_chance`,
+`p2_throw_tech`, `random_upback`, `show_dummy_inputs`, `stun_item`,
+`show_hitboxes`, `hb_config_draw_axis`, `enable_custom_palette`,
+`p1_char_palette`, `p2_char_palette`, `inp_history_scroll`,
+`show_scrolling_input`, `skip_nedge_displays`, `playkey`, `recordkey`,
+`togglepausekey`, `toggleloopkey`, `push_block_type`, `input_event_type`,
+`counter_attack_random_upback`, `bulletproof_reversal`, `frame_trap_trainer`,
+`"1"`, `stage` `[OPEN]`.
+Plus Lua Hotkey 5 (hooks/hotkeys.lua:12) and the three phantom env vars in
+§9.2.
+
+!!! DUPLICATED — one fact, two writers
+
+§5 rows 1-7, plus §8.4's two three-way register paths, plus ''the entire
+`fbneo-training-mode/` bundle'' (§1.1), which duplicates the whole trainer.
+
+!!! UNDISCOVERABLE — no in-game surface at all
+
+* every Input Viewer setting ''loses its value on exit'' (§8.1)
+* 6 module-level Lua flags (§6.1)
+* 41 environment variables (§6.2, §9)
+* 6 of 10 hotkeys are documented nowhere a player can see (§6.3)
+* `show_ground_special` is live with no menu row and no default (§4.1)
+* 9 menu rows have an empty description (§7)
+
+!!! DISAGREEING DEFAULTS
+
+23 keys where `config.lua` and the menu widget disagree (§3), of which ''26 of
+47 checkboxes reset to ON'' because `0` is truthy in Lua (§3.1); plus
+`VSAV_HOLD`, `VSAV_ROLL_CHAR`, `VSAV_WAKEUP_MODE`, `VSAV_ANNOTATIONS`,
+`FBNEO_BUILD` (§9.1).
+
+---
+
+! Phase 2 — the proposal
+
+''Nothing below is built.'' This is for approval or redirection.
+
+The headline: ''a settings menu is the wrong first move.'' The menu already
+exists — 104 rows across 9 categories — and it is not the problem. The problem
+is that a setting has no single owner, so the same fact is declared in up to
+four places with different values, and 34 of the rows control nothing. A menu
+that faithfully surfaces all of it makes the sprawl navigable instead of
+smaller.
+
+So the order is: ''delete, then unify the owner, then re-group.''
+
+!! Step 1 — delete. Safe to do now, mechanically.
+
+None of this needs a design decision. Each is "nothing reads it".
+
+''1a. The 34 dead settings keys'' (§10). Remove from `config.lua`,
+`training_settings.json`, `tree.lua`'s `localize()` where a choice list was
+built for one, and the four locale files. `[MEASURED]` the evidence for each is
+in §4.
+
+Three deserve a decision rather than a delete, because the //feature// was wanted
+and only the wiring is missing — `reference/phobos/docs/feature-inventory.md` records all three
+as intended:
+
+* `bulletproof_reversal` — marked shipped in `todo.txt`; the behaviour survives hardcoded at `guardCancel.lua:117`. Either re-expose it or delete the key and say the behaviour is unconditional.
+* `enable_custom_palette` / `p1_char_palette` / `p2_char_palette` — never implemented. Delete the keys; the feature request lives in `todo.txt`.
+* `show_ground_special` — the opposite problem: live code, no key, no row. Give it a default and a row, or delete the reader.
+
+''1b. Lua Hotkey 5'' (`scripts/hooks/hotkeys.lua:12-14`) — prints a string.
+
+''1c. The three phantom environment variables'' (§9.2). `VSAV_LANE_DUMP`,
+`VSAV_ORACLE` and `FBNEO_NO_D3DX_EFFECT` are described in six documents and
+implemented nowhere. Correct the documents — and remove
+`FBNEO_NO_D3DX_EFFECT` from fbneo-rr/.claude/settings.local.json:80, where it
+is pre-approved for agents to run.
+
+''1d. Stop committing `reference/phobos/scripts/training_settings.json`.'' It is a per-machine
+runtime artefact that every menu press rewrites in a new key order (§2.3).
+`git rm --cached` it and add it to `.gitignore`. `config.lua` is already the
+complete default set, and `load_training_data` handles a missing file
+(`training_data.lua:16-18`). ''This one change removes the largest recurring
+diff in the repo.'' `[OPEN]` first check nothing in `lemalta` copies the
+committed file into the runtime directory:
+`grep -rn training_settings ~/dev/anita/lemalta`.
+
+!! Step 2 — one fact, one writer
+
+''2a. `config.lua` becomes the only place a default is written.'' Today every
+widget also takes a `default_value`, and the two disagree 23 times (§3). The
+fix is to delete the parameter: `:reset()` should read
+`config.default_training_settings[key]`. That is one edit per widget file, it
+deletes the whole disagreement class, and it makes §3.1's truthiness bug
+unreachable because `config.lua` already uses real booleans.
+
+Sequencing matters — do ''2b first'', because 2a alone would make ten rows reset
+to a number.
+
+''2b. Fix the ten number-valued booleans in `config.lua`'' — `show_move_strength`,
+`show_pb_pushback_timer`, `show_pb_timer`, `show_throw_invuln_timer`,
+`show_mash_timer`, `show_invuln_timer`, `show_projectile_count_limiter`,
+`display_airdash_trainer`, `lei_lei_stun_item` are declared `0` and
+`throw_tech` is declared `true` while persisted as `0`. All ten drive checkboxes
+and should be `false`/`true`.
+
+''2c. Add the five missing defaults'' — `display_pb_counter`,
+`show_curse_timer`, `show_damage_calc`, `show_gc_trainer` and
+`show_ground_special` have menu rows or live readers and no `config.lua` entry
+(§4.2), so they are `nil` on a fresh clone.
+
+''2d. A spec that cannot be skipped.'' One new spec asserting ''every key a
+`tree.lua` widget names exists in `config.lua`, and nothing in `config.lua` is
+unreachable''. That is the check whose absence let all of §3 and §4 accumulate,
+and it is pure Lua so it runs in `reference/phobos/scripts/tests/run.lua`. Make it fail once by
+deleting a key.
+
+''2e. Generate the Margins category from `MarginLayout.MENU_ITEMS`'', the way
+`Tree.video_category()` already generates Video (§5 row 1). The module's own
+comment claims this is already true; it is not. Same treatment for the tape
+constants mirrored in `margin-layout.lua:1593-1596` — either import them from
+`PhaseStrip` or add a spec asserting they agree.
+
+''2f. Persist the Input Viewer's six settings'' (§8.1). They are the ones a
+player most wants remembered and the only ones that forget. The owner does not
+change — the panel stays the single writer — only the storage is added, via
+`VAR(...)` in `ConfigAppSave`/`ConfigAppLoad` beside `nFrameStepRepeatDelay`,
+which already proves the pattern works. ''Do not mirror them into
+`training_settings.json`'': that would create exactly the second writer the
+margin seam was designed to avoid, and `margin_layout_spec.lua:1237-1239`
+already asserts against it.
+
+!! Step 3 — then, and only then, the menu
+
+After steps 1-2 there are ~70 real settings with one owner each. The existing
+9 categories are close to right; three changes:
+
+# ''Split //Etc//.'' It currently holds `language`, `bgm_on`, `game_speed`, `display_pushbox_axis` and nine description-less timer overlays (§7). The timers are a coherent group — make ''Timers'' a category and write the nine descriptions, which is the only user documentation the project has. What is left of //Etc// is genuinely "Preferences": language, BGM, game speed.
+# ''A //Setup// category'' for what is currently hotkey-only and undiscoverable: return to CSS (Hotkey 4), arm wakeup scenario (Hotkey 6), ask the oracle (Hotkey 7). `hooks/hotkeys.lua:49-51` already anticipates this — *"a menu entry can be added beside it later without moving anything. Both would call the same two functions."* Keep the hotkeys; add rows that call the same functions.
+# ''A //Keys// page that is a READOUT, not a control.'' All ten bindings (§6.3) with what each does. It cannot be a control — FBNeo's own input mapper owns them, and a second writer is the failure being fixed. The current `CONTROLS_HELP` string covers 4 of 10 and only pre-match.
+
+''Nothing in the menu resizes the margin band while a round is live.'' The
+Margins category already changes band geometry, and `reference/phobos/docs/margins.md` records
+the legend being made permanent for exactly this reason. A settings-menu act is
+fine — the menu is open, the game is not being played — but no live toggle
+outside the menu may change a band's height, and no band may size itself to its
+content mid-round. `MarginLayout.TAPE`'s constant height
+(`margin-layout.lua:1588-1592`) is the existing statement of this rule; keep it.
+
+!! What stays out
+
+* ''All 41 environment variables'' (§6.2, §9). Probe knobs belong in probe headers, which `tools/probe_headers.py --check` already enforces. The seven path variables in §6.2 belong in `reference/phobos/docs/harness.md`, not a menu.
+* ''The 6 module-level Lua flags'' (§6.1). `PhaseStrip.MAX_ROWS` is a //measurement//, and `reference/phobos/docs/margins.md:244` already makes the argument: *"A settings field turns a measured fact into a number the user has to get right."*
+* ''`PhaseStrip.legend_on`'' — its own comment says it is the kill switch behind `margin_legend`, "not a second user-facing setting". Leave it.
+* ''Everything in the debugger, profiler and netplay panels.''
+
+!! The decision this document cannot make
+
+''What happens to `fbneo-rr/fbneo-training-mode/` (§1.1).'' There are two
+complete VSAV training modes in this workspace, and the one reachable from the
+stock ''Game'' menu is not ours. Any settings work here is undermined while a
+player can open the other one by accident. The options are to remove the menu
+item, to rename it so the two are distinguishable, or to accept it and say so.
+''That is a product call, not a refactor'' — flagging it, not deciding it.
+
+!! Suggested order
+
+|step |what |risk |reversible |h
+|1d |untrack `training_settings.json` |none once the `lemalta` grep is clean |yes |
+|1a-1c |delete dead keys, Hotkey 5, phantom env vars |low — each has zero readers |yes |
+|2b, 2c |fix the ten number-booleans, add five defaults |low |yes |
+|2d |the coverage spec |none — it is a test |yes |
+|2a |widgets read `config.lua` for defaults |medium — touches 8 widget files |yes |
+|2e |generate the Margins category |medium |yes |
+|2f |persist the Input Viewer settings |medium — C++, needs `lemalta build` |yes |
+|3 |re-group the menu, write the 9 descriptions |low |yes |
+
+''2026-08-08: 1a (partly), 1b, 2a, 2b, 2c and 2d are done'' — see the
+amendment at the top of this document. 1c, 1d, 2e and 2f are still open, and
+2f (persist the Input Viewer's six settings) has since shipped on the C++ side;
+§8.1's table is the one to re-read.
+
+Steps 1d, 1a-1c, 2b, 2c and 2d are the "safe to do now" set: each is
+mechanical, each has measured evidence in this document, and none needs a
+running emulator. ''Step 2f is the only one that compiles C++'', and none of the
+repo's checkers see a bad C++ edit — only `lemalta build` does.

@@ -1,0 +1,81 @@
+title: SFA3 Roster Identification — User-Supplied
+tags: SFA3 finding OBSERVED attribution-external char-id roster
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/char-id.md'' (original), "Roster identification —
+USER-SUPPLIED — 2026-08-07".
+
+''Attribution, stated plainly: the identification below is the user's
+own'', by eye, from ''docs/sfa3/roster-check.html'' — not derived by gouki.
+`[OBSERVED]`. The user identified 22 of 27 animation-table slots. This is
+the ground truth the three derivation attempts in
+[[SFA3 CHAR_ID Binding — Ruled-Out Approaches]] failed to produce, and it
+refutes the naive address-order-equals-portrait-order hypothesis in
+[[SFA3 Roster-Order Hypothesis]] while explaining exactly why it failed.
+
+Identified with default graphics-page settings.
+
+|!slot |!identified |!portrait idx |!note |h
+|0 |Ryu |0 |previously confirmed |
+|1 |Ken |1 | |
+|2 |Akuma |2 | |
+|3 |Charlie |3 | |
+|4 |Chun-Li |4 | |
+|5 |''Chun-Li, 2nd sprite set'' |— |ISM-dependent |
+|6 |Adon |5 | |
+|7 |Sodom |6 | |
+|8 |''Sodom, X-ism only'' |— |ISM-dependent |
+|9 |Guy |7 | |
+|10 |Birdie |8 | |
+|11 |Rose |9 | |
+|12, 13, 14 |//scrambled// |— |did not render coherently |
+|15 |Sagat |11 | |
+|16 |Dan |12 | |
+|17 |Sakura |13 | |
+|18 |Rolento |14 | |
+|19 |//cannot tell// |— | |
+|20 |Dhalsim |15 | |
+|21 |Zangief |16 | |
+|22 |Gen |17 | |
+|23 |''Boxer (Balrog)'' |— |absent from the portrait table |
+|24 |Cammy |20 | |
+|25 |E. Honda |21 | |
+|26 |//random palettes; Blanka's electricity at `0x300000`// |— |not a character moveset |
+
+!! What this establishes
+
+`[OBSERVED]` ''Some characters own MORE THAN ONE animation table, selected
+by ISM.'' Chun-Li holds slots 4 and 5; Sodom holds 7 and 8, the second
+X-ism only. The user: //"depending on whether u pick x or a or v she has a
+diff sprite"//. SFA3's three ISMs (V/X/Z, PalMod naming Z as A-Ism) are not
+only a palette and moveset distinction — for some characters they are a
+different ''sprite set''.
+
+''So slot index is not CHAR_ID, and no fixed offset relates them.'' The
+sequence tracks portrait order but accumulates drift as ISM-variant tables
+are inserted: `+0` through slot 4, `+1` from Adon, `+2` from Guy, `+4` from
+Sagat, `+5` from Dhalsim. A single-offset correction was never going to
+work.
+
+''Boxer (Balrog) occupies slot 23'' and is absent from PalMod's portrait
+table — one of the three characters (Balrog, Juni, Juli) with palettes but
+no portrait entry. So the portrait table is not a complete roster.
+
+!! The Dolls prediction is REFUTED
+
+`[OBSERVED]` Slots 18 and 19 were predicted to be Juni and Juli, on the
+reasoning that PalMod's portrait table has empty slots at 18/19 and the
+three characters lacking portraits are Balrog, Juni and Juli. ''Slot 18 is
+Rolento.'' The prediction rested on portrait index equalling slot index,
+which the drift above disproves. Recorded rather than quietly dropped — it
+was a genuinely discriminating test and it discriminated.
+
+`[OPEN]` Slots 12, 13, 14, 19 and 26 are unidentified. 12-14 and 26 render
+incoherently, which given slot 26 holds "random palettes" and a Blanka
+electricity effect suggests some of these are ''not character movesets at
+all'' — consistent with the table scan's mixed cluster sizes.
+
+`[OPEN]` Which ISM selects which of a multi-sprite-set character's tables,
+and where that selection is made in code.

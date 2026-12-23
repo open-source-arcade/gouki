@@ -1,0 +1,129 @@
+title: CPS2 QSound — The Audio Subsystem, and the Gap in This Corpus
+tags: CPS2 reference open ROM OPEN audio
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20260925000000000
+
+An honest chapter. Audio is the least-explored CPS2 subsystem in this archive:
+until now it had ''no dedicated tiddler'', only passing mentions in the video,
+harness and port docs. This page collects what is actually established — which
+is the //shape// of the hardware and where the game talks to it — and marks the
+internals `[OPEN]` rather than inventing them. Read
+[[How to Read a Claim in This Wiki]] for what the confidence tags mean before
+weighing any sentence here.
+
+!! 1. What QSound is
+
+CPS2's audio subsystem is ''QSound'': a ''Z80'' sound CPU paired with a QSound
+''DSP'' (Capcom's DL-1425). The 68000 main CPU does not synthesise sound. It
+posts commands into a shared mailbox and the Z80 — running a small per-game
+sound program — drives the DSP, which mixes the sample voices. In FBNeo this
+is three files: `reference/fbneo-rr/src/burn/drv/capcom/qs.cpp` (the subsystem
+and its 8 MHz Z80 clock / timer wiring), `reference/fbneo-rr/src/burn/drv/capcom/qs_z.cpp`
+(the Z80 side), and `reference/fbneo-rr/src/burn/drv/capcom/qs_c.cpp` (the DSP:
+16 voices, header credited to superctr's DL-1425 emulator). `[ROM]`
+
+The DSP is a 16-voice sample player — each voice a `qsound_voice` struct
+(bank, sample address, phase, rate, loop length, end address, volume, echo) in
+`reference/fbneo-rr/src/burn/drv/capcom/qs_c.cpp`. `[ROM]`
+
+!! 2. The `0x618000` command region
+
+phobos states it in one line, from the CPS-1-SDK cross-read:
+
+> CPS2 is QSound at `0x618000`. Nothing transfers.
+
+(`reference/phobos/docs/cps2-hardware-registers.md`, carried into
+[[phobos: CPS2 video hardware registers, and what the CPS-1 SDK tells us about them]].)
+
+On the emulator side that address is concrete. When `Cps == 2` and QSound is
+enabled, the window ''`0x618000`–`0x619FFF`'' is installed as a dedicated bus
+handler (`SekMapHandler(1, 0x618000, 0x619FFF, MAP_RAM)`,
+`reference/fbneo-rr/src/burn/drv/capcom/cps_mem.cpp`). 68K byte writes into it
+route to `CPSQSoundC0WriteByte` (same file), which mirrors each byte into the
+Z80's shared RAM (`CpsZRamC0`). The low end of the window is the
+''68K → Z80 command mailbox''; the handler runs `QsndSyncZ80()` on the last
+byte of a command so the Z80 gets its turn immediately after the command is
+complete. `[ROM]`
+
+Two details worth carrying forward:
+
+* Only ''odd'' byte addresses in the window are stored — the handler returns
+  early on an even address. The command bytes are packed one per word.
+* Like the video register file (see the hardware-registers tiddler), the game
+  reaches audio through a fixed ''window'', not through the chip's canonical
+  addresses; searching for a chip address directly will not find the write
+  sites.
+
+!! 3. The Z80 side
+
+The Z80 executes a per-game sound program out of `CpsZRom`, banked into its
+`0x8000`–`0xBFFF` window (`QsndZBankMap`,
+`reference/fbneo-rr/src/burn/drv/capcom/qs_z.cpp`). It reads the mailbox the
+68K filled and writes QSound DSP registers through `QsndZWrite` →`QscWrite`
+(same file). That is the whole path: ''68K → `0x618000` mailbox → Z80 program
+→ DSP voice registers → mixed samples''. `[ROM]`
+
+!! 4. What "does not transfer" means here — two different claims
+
+This is the one place the corpus is easy to misquote, so state it precisely.
+
+# ''CPS1 sound hardware → CPS2: nothing transfers.'' That is what phobos's
+  "Nothing transfers" sentence is about — `ccps`'s OKI / YM2151 / `mus` code is
+  CPS-1 audio hardware and has no CPS2 counterpart at all. Different chips.
+  (`reference/phobos/docs/cps2-hardware-registers.md`.)
+# ''Across CPS2 games, the boundary is the data, not the hardware.'' The QSound
+  //hardware// — the `0x618000` mailbox, the Z80, the DSP — is shared CPS2
+  kernel: identical in every CPS2 fighter. What is per-game is the //content//:
+  the sample ROMs and the Z80 sound program. This is the project's central
+  split ([[CPS2 Thesis: What Transfers Across Games]]) applied to audio — the
+  engine kernel transfers, the gameplay/asset data does not.
+
+The port work makes claim 2 concrete. Porting Huitzil from vsav2 into vsavj,
+his voice calls carry ''vsav2 sample ids'' (`0x73C`, `0x73D`, `0x749`, …) that
+''have no vsavj equivalent'' — so each ported voice stub either falls silent or
+must borrow an existing vsavj id
+([[Huitzil's Thunk Map — All 69 Engine Calls Classified; 55 Have a vsavj Routine, 14 Do Not]];
+[[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]]).
+The mailbox and the DSP came across unchanged; the sample numbers did not.
+`[MEASURED]`
+
+!! 5. What is `[OPEN]` — most of the internals
+
+Be explicit: below the hardware shape, this corpus has ''not'' decoded QSound.
+
+* ''The 68K → Z80 command protocol.'' The mailbox is located; which command
+  words select which samples, banks, panning or effects is `[OPEN]`. No decode
+  of the command vocabulary exists here.
+* ''The Z80 sound program.'' Undisassembled in this corpus. `[OPEN]`
+* ''Caller-PC attribution of QSound writes.'' The nbneo character-lab spike
+  ships a `qsound_panel.cpp` that captures QSound-bus writes, but attributing
+  each write to the 68K caller PC is listed as `[OPEN]`
+  (`reference/phobos/docs/character-lab-spike.md`, carried into
+  [[phobos: A character laboratory for VSAV — a documentation spike]]).
+* ''Sample-id → sound mapping.'' Only partially observed, and only per game
+  (the Huitzil voice-stub ids above).
+* ''Determinism.'' The only audio facts the rerecord work needed: a re-fed
+  input trace requires ''non-NULL sound'' to reproduce
+  ([[phobos: Running things: lemalta, the Dev harness, and the clock you sample on]]);
+  savestate ''sound state diverges across re-simulation by design'', so hashing
+  it makes a correct replay look broken; and `ZetScan` rebuilds the Z80 decode
+  cache on state load
+  (`reference/phobos/docs/predictive-rerecord-sdd.md`). These constrain how you
+  //drive// audio, not what it //does//.
+
+!! 6. Where audio is touched elsewhere in the wiki
+
+* Configuration: the stock ''Audio'' menu is mechanism 9 of nine in
+  [[phobos: The settings inventory: every mechanism that configures behaviour]].
+* Driving it deterministically:
+  [[phobos: Running things: lemalta, the Dev harness, and the clock you sample on]].
+* Tracked as a standing gap: [[Backlog — Next-Cycle Punch List]].
+
+!! Provenance
+
+Hardware shape and the `0x618000` routing are `[ROM]` from the FBNeo CPS2
+sources named above; the "QSound at `0x618000`" identification is phobos's
+(`reference/phobos/docs/cps2-hardware-registers.md`). The per-game sample-id
+boundary is `[MEASURED]` from the Huitzil port. Everything under §5 is a
+genuine `[OPEN]` — a real unexplored subsystem, not a placeholder.

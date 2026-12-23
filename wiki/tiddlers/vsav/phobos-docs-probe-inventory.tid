@@ -1,0 +1,419 @@
+title: phobos: Which probes are worth keeping, and which are spent
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808102438000
+modified: 20260808102438000
+
+> ''Copied 2026-09-18 from phobos docs/probe-inventory.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+160 probes in `scripts/probes/`, 36 tools in `tools/`. Not all of them are worth
+the same, and the difference is not age — it is ''whether re-running one would
+tell you anything''.
+
+''Re-derived 2026-08-08 by `reference/phobos/tools/probe_inventory.py`, and that is the change
+that matters more than the numbers.'' This page was audited by hand on
+2026-08-02 at 92 probes and was 67 behind by the time anyone looked again — a
+count that can only be refreshed by hand is a count that will be stale, and a
+stale number in a doc is read as current. The classification is now a tool with
+a `--check` mode, the same shape as `reference/phobos/tools/wakeup_tables_from_rom.py`: it
+re-derives from the probe files, diffs against the table below, and exits 1 on a
+disagreement.
+
+```bash
+python3 tools/probe_inventory.py            # the table and the lists
+python3 tools/probe_inventory.py --check    # exit 1 if this page disagrees
+python3 tools/probe_inventory.py --update   # rewrite the table in place
+python3 tools/probe_inventory.py --list "no harness"
+```
+
+The method below is unchanged and is the good part. Two corrections went into
+the classifier, both taken from defects this page recorded against its own
+earlier hand-run:
+
+* ''A hand-rolled assertion helper counts.'' The 2026-08-02 run filed `savestate/verify_savestate_paths` as assertion-free because it defines its own `check()` rather than calling `Dev.check`, then corrected it in prose. A classifier whose known false positive is written underneath it will misfile the next one identically, so probe-local `check`-ish helpers are counted.
+* ''A constant assertion is not an assertion.'' `Dev.check(run, true, …)` prints `SUMMARY: 1 passed` whether the instrument armed or not. Those are counted separately and listed by the tool rather than inflating the regression class.
+
+!! The test that actually separates them
+
+A probe is worth keeping if ''re-running it can fail''. That needs two things:
+
+# `Dev.begin{require = ...}` — so a wrong rig aborts with a named cause instead of measuring the wrong character. Three runs once produced confident conclusions against a rig where the assumed character was never loaded.
+# Assertions — `Dev.check`, so the run has a verdict rather than a printout.
+
+A probe with neither is not a check, it is a transcript of an afternoon.
+
+!! The counts
+
+|class | n|meaning |h
+|''regression'' | 119|harness + 3 or more assertions. Re-runnable, can fail. Keep. |
+|''historical'' | 34|harness, 0-2 assertions. Answered a question that is now in a doc. Keep the doc; the probe is a citation. |
+|''no harness'' | 6|cannot abort on a wrong rig. Trust nothing a re-run says without reading it first. |
+|''superseded'' | 1|a `_v2` exists beside it. |
+
+Re-derive with `python3 tools/probe_inventory.py`; `--check` fails when this table and the tree disagree. Total 160.
+
+Re-derive with `python3 tools/probe_inventory.py`; `--check` fails when this table and the tree disagree. Total 159.
+
+!!! The regression class is the asset
+
+`verify_*` probes that assert a known answer are the reason a refactor is safe.
+`verify_roll_timeline` (23 checks) caught nothing today but proved the 87-file
+probe move and the savestate-resolver rewrite were sound, in one run. That is
+what they are for — they earn their keep on the days you change something else.
+
+!!! The 6 without a harness
+
+Nine on 2026-08-02, six now — `bp_prove_move`, `verify_impossible_gate`
+and `investigate_attacker_actionable` gained one. ''Print the live list rather
+than trusting this block'', which is the whole reason the tool exists:
+`python3 tools/probe_inventory.py --list "no harness"`. The block below was true
+on 2026-08-08 and two probes landed from a concurrent session while it was being
+written, which is the ordinary condition of this repo rather than an anecdote.
+
+```
+anim/investigate_anim_tiles          engine/bp_isolate
+anim/investigate_sprite_load         engine/bp_live_check
+hitbox/investigate_anim_hitbox       savestate/verify_savestate_paths
+```
+
+''`verify_savestate_paths` is still listed and is still not a defect'', but for
+a narrower reason than before. It is genuinely harness-free — its own line 52
+says so, "rather than the Dev.begin / Dev.check pair, so there is no `require`"
+— and it rolls a `check()` helper with 10 call sites, which the classifier now
+counts, so it is no longer misfiled as assertion-free. It is a real check and it
+stays. What it cannot do is abort on a wrong rig, and that is what this class
+means.
+
+It is also the case that proves the extraction is reading CODE rather than
+PROSE: its only mention of `Dev.begin` is inside that comment, and the regex
+this classifier replaced would have matched it and filed the probe as
+harnessed. `[MEASURED 2026-08-08]` — see `reference/phobos/tools/probe_headers.py`'s `find_begin`,
+which strips Lua comments and balances braces, and which four probes needed
+before their headers were audited at all.
+
+The other five are genuinely unguarded. `bp_*` are breakpoint-harness
+experiments from before the breakpoint API settled. `verify_impossible_gate` is
+off this list: it was named `verify_` while asserting nothing — the most
+misleading combination in the tree, because the prefix is a promise — and it
+asserts now.
+
+!!! Superseded
+
+`moves/investigate_move_strength_received` has a `_v2` beside it. Only one such
+pair exists; the tree is cleaner than expected on this axis.
+
+!! Tools are a different question
+
+`tools/*.py` are judged by whether they can ''audit'' rather than just produce.
+The ones that carry a `--check` re-derive their output from the ROM and diff it
+against the committed copy, so a stale table fails a command instead of being
+believed:
+
+```
+wakeup_tables_from_rom.py --check     verify_dasm.py --check
+rewrite_annotations_hw.py --check     gen_memory_map.py --check   (vsav-knowledge)
+rewrite_annotations_hw.py --verify    doc_links.py
+roll_handlers_from_rom.py             (gated: must reproduce a hand-decoded case)
+```
+
+That is the shape worth copying. A tool that prints an answer once and is
+deleted teaches nothing; a tool that re-derives and reports what disagrees is
+the reason a table can be trusted a month later.
+
+''Counter-example in the same tree:'' `box_tables_from_rom._anim_phases` had no
+check of any kind and returned `{}` for every character for weeks — see
+`reference/phobos/docs/measurement.md`. It had zero callers, which is the only reason that cost
+nothing.
+
+!! What to do with this
+
+* Deleting the historical 29 would be wrong. They are the citation behind findings in `docs/`, and `git log` alone does not say what a probe measured.
+* The 8 genuinely unguarded ones should get `Dev.begin{require}` before anyone re-runs them and believes the output.
+* `verify_impossible_gate` should either assert something or lose the `verify_` prefix. A name that promises a check is worse than no name. *(2026-08-06: it asserts something now — its two header greps are pinned by a spec that reads the probe. See "The six broken probes" below.)*
+
+!! The header sweep, 2026-08-06
+
+`reference/phobos/tools/probe_headers.py` went from ''45 disagreeing / 26 with no command'' to
+''0 / 0'' across 109 harnesses. Most of it was mechanical — 45 files gained a
+missing `--alongside`, two `--log`s naming the wrong directory were made bare —
+but four things came out of it that are not about headers at all.
+
+''Six probes' only final assertion is `Dev.check(run, true, ...)`.'' A constant.
+They print `SUMMARY: 1 passed, 0 failed` whether the instrument armed or not,
+which is precisely the shape gate 5 exists to catch, and it is worse than an
+absent check because it reads as evidence:
+
+```
+blockstun/investigate_pushback_selector_direct   moves/investigate_move_properties_table
+moves/investigate_move_properties_table_hit      moves/investigate_move_strength_received_v2
+moves/investigate_mp_move_record                 engine/investigate_0182b4_ever_fires
+```
+
+Each header now says so and states the pass condition against the LOG BODY
+instead. `investigate_0182b4_ever_fires` is the defensible one — zero firings is
+its //result//, so it must not be an error — but the other five are defects.
+
+''Eleven files contain a constant `Dev.check(run, true, …)`, and only six of them
+are the defect above.'' (Twelve by the end of that day — `engine/verify_margin_geometry`
+landed from a concurrent session at 1/4, in the pattern the table below calls
+fine. Re-run the count rather than trusting the number.) Counted 2026-08-06 with
+
+```bash
+python3 - <<'EOF'
+import os, re
+for dp, _, fns in os.walk("scripts/probes"):
+    for fn in sorted(fns):
+        if not fn.endswith(".lua"): continue
+        p = os.path.join(dp, fn)
+        t = open(p, errors="replace").read()
+        m = re.match(r'\s*--\[\[(.*?)\]\]', t, re.S)          # drop the header
+        b = "\n".join(l for l in (t[m.end():] if m else t).split("\n")
+                      if not l.strip().startswith("--"))       # and the comments
+        c = re.findall(r'Dev\.check\s*\(\s*run\s*,\s*([^\n]*)', b)
+        k = sum(1 for x in c if re.match(r'true\b', x.strip()))
+        if k: print("%-64s %d/%d constant" % (p, k, len(c)))
+EOF
+```
+
+The five that are ''not'' defects, and why, so nobody "fixes" them:
+
+|file |constant / total |why it is fine |h
+|`anim/verify_defender_lanes` |1/10 |eight real assertions; the constant is the //hold// status line, printed last so a screenshot has a live moment to land on |
+|`engine/playground_hold_attack` |1/4 |same shape — a `playground_` hold rig, not a check |
+|`engine/playground_hold_knockdown` |1/6 |same |
+|`engine/side_switch_repro` |1/5 |its header expects a ''crash, not a SUMMARY''; the constant reports what was reached |
+|`wakeup/investigate_wakeup_entry` |1/2 |the real check is `control_hits > 100`; the constant reports the firing count, and the header already says so |
+
+The distinction that matters: a constant `Dev.check` is a ''log line wearing a
+check's clothes''. It is a defect when it is the //only// thing standing behind a
+result, and merely noisy when a real assertion sits beside it. Read the ratio,
+not the presence.
+
+''`make_pointblank_savestate.lua` cannot write its artefact.'' //(Fixed
+2026-08-06 — see "The six broken probes" below. Kept for the diagnosis.)// `DEST` is
+`devtools.script_path() .. "../dev-scripts/savestates/…"`, which since the move
+to `scripts/probes/<subject>/` resolves to `scripts/probes/dev-scripts/`, a
+directory that does not exist; the store is at the checkout root, three levels
+up. `ls dev-scripts/savestates/ | grep pointblank` returns nothing, so
+`vsavj_p1_demitri_pointblank.fs` has never landed. The SOURCE side survives only
+because `Dev.begin` routes it through `Harness.state_path`, which falls back to
+the basename across every depth. The fix is to resolve `DEST` the same way.
+
+''`drive_knockdown_for_panel.lua` emits its marker before its hold.'' //(Fixed
+2026-08-06 — see "The six broken probes" below. Kept for the diagnosis.)// It calls
+`Dev.finish` (marker `PANEL_READY`) and //then// idles indefinitely — but
+`lemalta test` tears the run down the moment the marker appears, so the state
+the script exists to hold is killed while the run reports a clean pass. Its
+header now leads with `lemalta launch --alongside --lua …`, which does not poll.
+The other hold rigs (`playground_hold_knockdown`, `verify_defender_lanes`) emit
+the marker last; this one should too.
+
+''The checker was skipping ten files entirely, and two of them were broken.''
+It matched `Dev.begin{}` only, but `reference/phobos/scripts/dev/timeline.lua`'s `Timeline.run{}`
+is a second entry point that passes log/marker straight through — so three
+Timeline probes were never audited. `verify_impossible_gate.lua` carried the
+wrong-directory `--log` ''in a probe whose entire pass condition is two
+`grep -q` against that path'', so the assertion could never fire; and
+`investigate_move_advantage_sweep.lua` had no runnable command at all, only a
+`--lua ...` fragment. Both fixed; the checker now matches both entry points and
+derives Timeline's defaults from `name` (`timeline.lua:263-264`).
+
+Note the two paths in `verify_impossible_gate`'s header are //deliberately
+different//: `--log` is bare (lemalta resolves it beside the script), the `grep`
+needs the full `scripts/probes/engine/…` path (your shell runs from the root).
+
+''Stale logs sit at names no probe writes any more'', which is the same hazard
+that made `verify_macro_playback` read as a live failure for six days:
+
+```
+engine/panel_knockdown.log              pre-dates the per-character slug; the
+                                        probe now writes panel_knockdown-<slug>.log
+wakeup/actionable_total-morriganroll-.log  and three siblings with the same
+                                        malformed slug — all "0 passed, 2 failed,
+                                        PRECONDITIONS FAILED", while the correctly
+                                        named actionable_total-morrigan-roll.log
+                                        from 15 minutes later reads 11 passed, 0 failed
+```
+
+They are gitignored evidence, so nothing removes them. Check a log's mtime and
+its slug against the probe's current `Dev.begin{log=}` before believing it.
+
+!! The expectation sweep, 2026-08-06
+
+The header sweep above closed "can this be run". This one closes "can the result
+be judged" — the other half of CLAUDE.md's rule, and the half no checker can
+see. ''20 probes gained a pass condition''; every probe outside
+`scripts/probes/engine/` and `scripts/probes/video/` now has one. Those two
+directories were another session's lane that day and are the remaining backlog:
+''21 files'' (20 engine, 1 video), listed by
+
+```bash
+python3 - <<'EOF'
+import os, re
+# The header is the leading --[[ ]] block, but SOME files put line comments
+# above it (investigate_substate_battery's supersession banner), so strip those
+# first or the block is missed entirely and the file reads as having no header.
+WORDS = r'\b(EXPECT|PASS looks|PASS means|PASS IS|FAIL LOOKS|A WRONG result|Judge the LOG BODY)'
+for dp, _, fns in os.walk("scripts/probes"):
+    for fn in sorted(fns):
+        if not fn.endswith(".lua"): continue
+        p = os.path.join(dp, fn)
+        t = re.sub(r'\A(?:[ \t]*--(?!\[\[)[^\n]*\n|[ \t]*\n)+', '', open(p, errors="replace").read())
+        m = re.match(r'\s*--\[\[(.*?)\]\]', t, re.S)
+        if not re.search(WORDS, m.group(1) if m else ""):
+            print(p)
+EOF
+```
+
+''This cannot become a `--check`, and that is the point.'' A real expectation is
+prose — `0 -> 4x1 -> 6x24 -> 2x21` — so any keyword a tool could grep for is
+satisfiable by typing the keyword; the `WORDS` list above already had to grow
+twice to stop accusing headers that were fine. The scan finds files with no
+attempt. It cannot tell a specific expectation from a vague one, and a green run
+of it is not evidence that anything is judgeable.
+
+''Nine of the twenty cited a real committed log'', marked `[MEASURED]` with its
+date; the other eleven state the pass condition structurally and say plainly
+`[OPEN] -- no log sits beside this probe`. Nothing was back-filled from memory.
+
+!!! Two headers named a log nothing writes, and the checker could not see them
+
+`probe_headers.py` parses `log = "x.log"` and `log = "x-" .. slug .. ".log"`.
+It did ''not'' parse the third form, which four probes use:
+
+```lua
+log = ("flag23-%s-%s.log"):format(slug, mode)
+```
+
+After `log =` the expression regex wants a quote or an identifier, finds `(`,
+and returns "no log" — so the `--log` comparison was ''skipped entirely'' for
+those four files, inside a green `0 disagreeing` report. Two were wrong:
+
+|probe |header said |probe writes |h
+|`wakeup/investigate_flag_23` |`flag23-victor.log` |`flag23-victor-getup.log` |
+|`wakeup/record_wakeup_detail` |`wakeup_detail-morrigan.log` |`wakeup_detail-morrigan-roll-p1.log` |
+
+Both are the hang-on-a-successful-run defect the checker exists to catch. Both
+headers are fixed, and `parse_log_expr` now converts each `%s`/`%d` to a
+wildcard — verified discriminating: `flag23-victor-getup.log` matches,
+`flag23-victor.log` and `flag23-victor-getup.txt` do not.
+
+`record_wakeup_detail`'s render line named `wakeup_detail-morrigan.ndjson` too,
+so the artifact it points `reference/phobos/tools/timeline.py` at did not exist either.
+
+!!! `verify_actionable_total.lua`'s early-abort branches are broken
+
+`[MEASURED 2026-08-06]` Commit `9d59e7a` inserted the "EVERY TICK" block at
+''five'' sites when it should have matched one. Four of them are inside
+`if not X then … end` precondition guards — the observable-rollout check, the
+ROM-decode check, the `t0` check and the `finish` check — where `t0`, `finish`
+and `landing` are undefined globals. Any run that trips a precondition raises
+`'for' initial value must be a number` instead of logging its named failure and
+exiting. `luac -p` passes; the file is syntactically fine and semantically
+wrong. Only the copy after `local A/B/C` is reachable in a healthy run, which is
+why all four committed logs look clean. The fix is to delete the four duplicated
+blocks and restore each guard to `Dev.check(...); Dev.finish(run); return`.
+
+```bash
+grep -c "EVERY TICK, not only the first" scripts/probes/wakeup/verify_actionable_total.lua   # 5; should be 1
+```
+
+!!! The seven known "runs but cannot be judged" probes were already handled
+
+`verify_roll_timeline`, `verify_knockdown_prediction`, `side_switch_repro`,
+`verify_tick_stream_rate`, `css_transient`, `investigate_named_anims` and
+`investigate_blockstun_recovery_sweep` all already carry the disagreement in
+their headers, with the log winning over the prose. Nothing was needed. Re-check
+before re-opening that thread.
+
+!!! More stale logs, at names no probe writes
+
+Added to the list further down:
+
+```
+wakeup/record_animation_roll.log              the survivor of the fifteen-runs-
+wakeup/record_animation_roll.ndjson           into-one-filename overwrite. Reads
+                                              8 passed against the per-character
+                                              logs' 11, so it also predates three
+                                              of the current checks
+wakeup/actionable_total-{morrigan,zabel}{roll,getup}-.log
+                                              four malformed slugs; all read
+                                              "0 passed, 2 failed / PRECONDITIONS
+                                              FAILED" because the whole string
+                                              went to the savestate resolver
+                                              ("vsavj_p1_morrigan roll.fs")
+```
+
+Each is now named in the header of the probe it looks like it belongs to.
+
+!! The six broken probes, fixed 2026-08-06
+
+The header sweep above deliberately changed no behaviour, so it left six probes
+whose ''code'' was broken. All six are now fixed. ''None of them has been run
+since'' — this session could not launch the emulator, so every expectation in
+the six headers is structural and marked `[OPEN]`.
+
+Four of the six were one defect wearing four costumes: ''there was no write-side
+equivalent of `Harness.state_path`.'' Reading a savestate resolved from anywhere;
+writing one did not, so each producer hand-built a relative path, and each of
+those paths died when the probes moved into `scripts/probes/<subject>/`.
+
+|probe |the defect |now |h
+|`engine/verify_impossible_gate` |pass condition is two `grep -q`; the second searched for `no distance is negative` while the gate emits `no distance is **ever** negative` |grep fixed; the line is built by `Timeline.timeout_line` and both grep strings are pinned by `timeline_spec` |
+|`savestate/make_pointblank_savestate` |`DEST` → `scripts/probes/dev-scripts/`, absent |`Dev.save_path` + `Dev.save_state_file` |
+|`css/css_make_savestate` |`Library.open{dir="."}`, plus `savestate.save("savestates/…")` |`Dev.library_dir` (as a function) + `Dev.save_state_file` |
+|`css/css_savestate_verify` |`Library.open{dir="."}` |`Dev.library_dir` (as a function) |
+|`savestate/capture_motion_savestate` |both of the above at once |both fixes |
+|`engine/bp_variant` |requires Morrigan on P1, loads no savestate |`savestate = "morrigan"` |
+|`wakeup/drive_knockdown_for_panel` |marker emitted //before// the hold |bounded hold first, `Dev.finish` last; `VSAV_HOLD_SECONDS` (0 = forever) |
+
+''`savestate.save` reports success on a write that never happened'', and that is
+why four probes stayed broken while looking healthy. Its Lua binding calls
+`BurnStateSave` and returns 0 unconditionally, and it never raises — so
+`Dev.check(run, pcall(savestate.save, p), "saved …")`, which three of them wrote
+verbatim, ''cannot fail''. `Harness.save_state_file` replaces it: it `os.remove`s
+the destination, saves, then re-opens the file and reads the `FB1 ` header back.
+The pre-delete is not tidiness — stock Lua 5.1 has no `mtime`, so freshness has
+to be //arranged//, or a stale blob from July reads exactly like today's capture.
+
+''`Library.open{dir=}` now accepts a resolver function'', and probes must pass
+one. A savestate producer straddles both of FBNeo's working directories — it
+opens the manifest at load time (cwd = the script's directory) and writes it from
+a callback (cwd = the checkout root) — so a relative `dir` resolved once is
+correct for exactly half the run.
+
+!!! Which old numbers survive
+
+* ''`css_make_savestate` (45/0), `css_savestate_verify` (60/0) and `capture_motion` (3/0), all 2026-07-27: still good.'' They predate the move, so `dir = "."` and `"savestates/"` genuinely //were// `dev-scripts/` when they ran. The 15 blobs, the 22620-byte midjump fixture and the 16-entry manifest are on disk with that date, which is the durable evidence. Nothing could have run correctly between the move and this fix, and no log from that window exists.
+* ''`bp_variant` (0 passed, 1 failed, 2026-07-26): a record of an //abort//, not a result.'' It stopped at frame 0 on the precondition, so it contains no hit counts and no verdict. Its central question has still never been asked; treat the first post-fix run as new.
+* ''`make_pointblank_savestate`: nothing to re-judge.'' `vsavj_p1_demitri_pointblank.fs` has never existed (`find . -name '*pointblank*'` returns only the script), and nothing in the checkout references it, so no probe is quietly running on a substitute. It should be catalogued in the manifest once a run produces it — the probe does not do that yet. `[OPEN]`
+!!! One fixture has five consumers, and the new pre-delete puts it at risk
+
+`vsavj_p1_morrigan_midjump.fs` — `capture_motion_savestate`'s output — is loaded
+by `reference/phobos/scripts/hitbox_sync_run.lua`, `reference/phobos/scripts/hitbox_fingerprint.lua`,
+`reference/phobos/scripts/dev/investigate.lua`, probes/hitbox/investigate_anim_hitbox.lua and
+probes/anim/investigate_sprite_load.lua.
+
+''None of them was ever affected'', because the 22620-byte blob was written
+2026-07-27, before the move that broke its producer, and has sat on disk since.
+That is the good version of this story: the producer was silently writing
+nothing while every consumer kept working off the pre-existing file, so nothing
+measured the wrong thing.
+
+''It is now the fragile version.'' `Harness.save_state_file` deletes the
+destination before saving, so a failed `capture_motion_savestate` run leaves
+those five with no fixture at all. That is the deliberate trade — a loud absence
+over a stale blob nobody can date — but re-run `capture_motion_savestate` before
+you need them, not after, and check its check-3 line.
+
+* ''`verify_impossible_gate` and `drive_knockdown_for_panel`: no committed log.'' Any remembered `2 passed, 0 failed` from the latter's `test` form came from the broken ordering and says nothing about the hold. The former's header also claimed `SUMMARY: 0 passed, 1 failed`; the real figure is ''2 passed, 1 failed'' (Timeline runs three end-of-run checks and only "every rep completed" is meant to fail). Read the failing line, not the count.
+
+''The checker itself was accusing seven correct headers.'' Probes that name
+their log after the character (`log = "rollout_oracle-" .. slug .. ".log"`) had
+the literal prefix read as the whole filename, so the correct
+`--log rollout_oracle-felicia.log` was flagged as the hang-causing mismatch —
+and the "fix" that invites (`--log rollout_oracle-`) would have //created// that
+hang. `probe_headers.py` now parses the concatenation into a pattern, and scopes
+`--log`/`--marker` to `test` commands only, since `launch` has neither flag
+(`lemalta.py:7431-2`). Verified still discriminating: `oracle-felicia.log`,
+`rollout_oracle-felicia.txt` and a bare `rollout_oracle-` are all still caught.

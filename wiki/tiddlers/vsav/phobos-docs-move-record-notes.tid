@@ -1,0 +1,3675 @@
+title: phobos: Per-move properties table -- running notes
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/move-record-notes.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Working log for decoding `attacker_base+0x8C`'s 32-byte-per-move records
+(see `reference/phobos/docs/hit-interactions-handoff.md` item 1, `reference/phobos/docs/game-loop.md` §8).
+Not a polished doc -- raw dumps, reasoning, and dead ends as they happen.
+Claims marked `[ROM]` (read from the ROM data image, not in doubt),
+`[MEASURED]` (observed live), `[GUESS]` (pattern-matched, unconfirmed),
+`[WIKI]` (from `vsav-knowledge/wiki/*.json`, community-sourced -- lower
+confidence, see caveat below).
+
+Once this settles, the durable version goes into `reference/phobos/docs/game-loop.md` §8 and
+`reference/phobos/docs/hit-interactions-handoff.md` per usual; this file is the scratch pad
+along the way.
+
+---
+
+!! Phase 1 -- full 32-byte dump, Demitri LP/MP/HP `[ROM]`
+
+Previously only 4 of these 32 bytes had ever been read (`reference/phobos/docs/game-loop.md`'s
+table: `+0x0C`, `+0x0F`, `+0x19`, `+0x1C`). Read the rest with the ROM's DATA
+view (`dump_data()`, required below `0x100000` per `CLAUDE.md` -- `dump()`
+would silently return the wrong, instruction-decrypted bytes here), now
+exposed as `python3 tools/ghidra_rom.py <addr> --record`:
+
+```
+offset  LP(0x093F34)  MP(0x093F74)  HP(0x093FD4)
++0x00   FF             FF             FF
++0x01   CB             CA             C0     <- varies
++0x02   00             00             00
++0x03   4F             48             40     <- varies
++0x04   00             00             00
++0x05   1E             26             2C     <- varies
++0x06   00             00             00
++0x07   07             08             08     <- varies
++0x08   05             0A             0D     <- varies
++0x09   03             06             07     <- varies
++0x0A   00             00             00
++0x0B   00             00             00
++0x0C   00             01             02     <- varies (already known)
++0x0D   00             01             02     <- varies (NEW)
++0x0E   00             00             00
++0x0F   00             00             00     (already known: constant)
++0x10   01             01             01
++0x11   01             02             03     <- varies (NEW)
++0x12   01             02             03     <- varies (NEW)
++0x13   00             00             00
++0x14   06             0C             12     <- varies (NEW)
++0x15   00             00             00
++0x16   00             00             00
++0x17   00             00             00
++0x18   00             00             00
++0x19   00             01             02     <- varies (already known)
++0x1A   00             00             00
++0x1B   00             00             00
++0x1C   14             1E             28     <- varies (already known = 20/30/40)
++0x1D   00             00             00
++0x1E   00             00             00
++0x1F   00             00             00
+```
+
+''Most of the record is zero/constant for these 3 moves.'' Only 11 of 32
+bytes vary at all across LP/MP/HP. That narrows the search a lot before
+guessing meaning.
+
+!!! Reading it as words, not bytes -- `+0x00..0x07` is the box geometry
+
+`reference/phobos/scripts/state/cps2-hitboxes.lua`'s `box_list` entry for `type = "attack"`
+already documents this record as starting with 4 fields it reads for
+drawing: `val_x`, `val_y`, `rad_x`, `rad_y`. Every `00 XX` pair in
+`+0x00..0x07` is consistent with those being 16-bit ''words'', not 8 lone
+bytes:
+
+|word |LP |MP |HP |as |reading |h
+|`+0x00` |`0xFFCB` |`0xFFCA` |`0xFFC0` |signed |-53, -54, -64 (`val_x`) |
+|`+0x02` |`0x004F` |`0x0048` |`0x0040` |signed |79, 72, 64 (`val_y`) |
+|`+0x04` |`0x001E` |`0x0026` |`0x002C` |signed |30, 38, 44 (`rad_x`) |
+|`+0x06` |`0x0007` |`0x0008` |`0x0008` |signed |7, 8, 8 (`rad_y`) |
+
+`rad_x` (attack-box half-width) growing 30 -> 38 -> 44 from LP to HP is
+exactly what you'd expect -- heavier punches reach further. This is a real
+confirmation of the existing `cps2-hitboxes.lua` field layout, not a new
+claim, but it's the first time it's been checked against actual numbers
+rather than just "it draws a plausible-looking box on screen."
+
+!!! `+0x09` matches wiki white_damage EXACTLY `[ROM]` cross-checked against `[WIKI]`
+
+```
++0x09:            03   06   07
+wiki white_damage: 3    6    7   (vsav-knowledge/wiki/demitri.json, 5LP/5MP/5HP)
+```
+
+Exact match, all three moves, no rounding involved. This is a ''much''
+stronger correlation than the earlier `+0x1C` finding (which only matched 2
+of 3 moves and was off by 2 for HP) -- worth flagging because chip/white
+damage is also the kind of number community datamining gets right reliably
+(it's read directly off a life-bar pixel count, not inferred from timing),
+unlike frame-advantage numbers, which the user has flagged as the
+harder-to-trust category. Treating `+0x09` as ''white (chip) damage'' with
+higher confidence than anything else found so far.
+
+!!! `+0x08` -- CONFIRMED: permanent (red) damage, not raw damage `[ROM]` cross-checked against `[WIKI]`
+
+Corrected reading, per the user: VSAV's health bar has two damage
+components -- per vsav-wiki-clean/Vampire_Savior_HUD.md, ''red is the
+PERMANENT/unrecoverable portion, white is the TEMPORARY/recoverable
+portion'' (opposite of what "white_damage" alone suggests without that
+context). The wiki's `damage` field is the total; `white_damage` is only
+the recoverable slice. So permanent (red) damage = `damage - white_damage`
+-- not `damage` itself, which is why the original comparison in this doc
+looked merely "close but not exact":
+
+```
+move   damage  white  perm(=damage-white)  ROM +0x08
+5LP      8       3            5                05   exact
+5MP     16       6           10             11 (0x0B, id3) / 10 (0x0A, id4)
+5HP     20       7           13             14 (0x0E, id5) / 13 (0x0D, id7)
+5LK      8       3            5                05   exact
+5MK     19       7           12                0C   exact
+5HK     22       8           14                0E   exact
+```
+
+4 of 6 exact; MP/HP match exactly on the OTHER sub-frame id (the one from
+`investigate_mp_move_record.lua`'s original uninterrupted capture, ids
+2/4/7) rather than this session's hit-verified id (1/3/5), off by exactly
+1 there. Plausible, not just excused: this session's capture setup holds
+P1/P2 at minimum pushbox distance, so the earliest possible active frame
+connects -- if a swing's hitbox "ramps up" over 2 active sub-frames, that's
+the partial/opening one, not the canonical full-extension frame most
+normal-spacing hits land on. Kicks only had one captured id each and
+matched exactly regardless.
+
+''`+0x08` = permanent (red) damage. `+0x09` = white (temporary) damage --
+an adjacent, self-consistent damage pair.'' This is now the second
+confirmed field in the record, same confidence tier as `+0x09`.
+
+!!! `+0x0C`, `+0x0D`, `+0x19` are collinear -- can't be individually identified from 3 moves
+
+All three read exactly `{0, 1, 2}` across LP/MP/HP. `+0x11`/`+0x12` do the
+same thing shifted by one (`{1, 2, 3}`). ''This is the actual reason
+`+0x0C`/`+0x19` (the pseudocode doc's "hitstop vs hitstun" pair) has stayed
+unidentified'' -- with only a strength-ordered triad of moves, every field
+that simply encodes "which of these 3 moves is this" will show the identical
+0/1/2 pattern, whether it's really hitstop, hitstun, priority, a chain-tier,
+or a plain redundant copy of the strength index. ''Three collinear data
+points cannot distinguish four-plus hypotheses.'' This is exactly why
+Phase 4 (Demitri's LK/MK/HK) matters before touching another character: if
+kicks reproduce the same 0/1/2 pattern, that's consistent with a pure
+strength-tier field; if a kick's hitstun/hitstop genuinely differs from its
+punch counterpart (plausible -- kicks and punches don't always match
+frame-for-frame), the fields will finally separate.
+
+`+0x14` = `6, 12, 18` = exactly 6x the `+0x11`/`+0x12` value. Could be
+derived from the same tier index (6 * tier) or could be its own thing that
+happens to land on a multiple for this move set -- ''`[GUESS]`'', same
+caveat as above.
+
+!!! `+0x1C` -- REVISED: confirmed to be the renda-accumulator step, NOT a general recovery constant `[MEASURED]`
+
+The earlier session's headline finding ("`+0x1C` is very likely the actual
+'how much extra recovery this move causes' constant") does not survive a
+direct test, and the mechanism now explains //why// it only ever "loosely"
+matched.
+
+`reference/phobos/docs/game-loop/05-player-update.c`'s `maybe_register_hit_or_block()` shows
+`field_0x1C` is read and added to the defender's `renda_counter_0x161`
+''only inside the `0x0182B4` accumulation branch'', which `game-loop.md`'s
+own prose says is gated on four conditions -- critically, `player+0x15E`
+(the renda window) must already be ''nonzero'' for the accumulation to run
+at all; if it's zero (as it is before any prior hit has opened a renda
+window), execution "skips straight to the write" and `0x0182B4` never
+executes.
+
+Tested directly: `reference/phobos/scripts/probes/moves/investigate_move_advantage_sweep.lua` now arms a
+`cpu.setbreak` exec-hook on `0x0182B4` (same technique as
+`investigate_renda_a3.lua`, which only ever tested deliberate rapid
+mashing) during the same single, isolated LP/MP/HP hits used for the
+advantage measurement below. Result: ''`0x0182B4` fired 0 times for all
+three moves'', even though each hit was real and correctly detected
+(`hurt` transitioned, advantage computed normally). This matches the gate
+exactly -- these are first, isolated hits, so `+0x15E` starts at 0 and the
+accumulation branch is skipped every time.
+
+''Conclusion: `+0x1C` is the per-move renda-accumulation step (only
+relevant during rapid light-attack chaining), not a general "recovery gap"
+constant that applies to every hit.'' Its earlier apparent match to the
+measured 20/30/38-tick block-stun gap was most likely coincidental --
+plausible since many per-move fields scale monotonically with strength
+(see the `+0x0C`/`+0x0D`/`+0x19`/`+0x11`/`+0x12` collinearity above, which
+is the same phenomenon). ''What actually encodes hit/block recovery
+duration is still open'' -- back to unidentified, not just unconfirmed.
+
+!!! Real on-hit advantage, LP/MP/HP `[MEASURED]`
+
+`reference/phobos/scripts/probes/moves/investigate_move_advantage_sweep.lua` (framedata.lua's
+attacking/hurt/thrown/hitfreeze algorithm, ported standalone -- P1 attacks,
+P2 stands neutral so every hit connects, real single non-mashed hits, one
+savestate reload per rep):
+
+|strength |startup |atkrecov |hitstun |advantage |box_id (see caveat) |h
+|LP |8 |18 |30 |''+12'' |`0x01` |
+|MP |12 |36 |40 |''+4'' |`0x03` |
+|HP |16 |60 |48 |''-12'' |`0x05` |
+
+These are the real, ROM-derived (not wiki) advantage numbers to correlate
+the record's bytes against in Phase 3. None of the already-known bytes
+(`+0x0C/0x0D/0x19` = 0/1/2, `+0x11/0x12` = 1/2/3, `+0x14` = 6/12/18,
+`+0x1C` = 20/30/40) land anywhere near these hitstun/advantage values by
+eye -- worth stating plainly rather than forcing a fit. `+0x09`
+(white_damage, confirmed exact in Phase 1) remains the strongest finding so
+far.
+
+> ''RESOLVED in Phase 10'' ("The residual ±1 is spacing, and so is the
+> `box_id` caveat"): `box_id` is a function of ''spacing''. Point-blank
+> connects with one active sub-frame and mid range with the next --
+> `0x01/0x03/0x05` vs `0x02/0x04/0x07`, reproduced on demand by changing only
+> the declared situation. Both sessions were right about different distances.
+> Neither capture logic was wrong. The caveat below is kept for its reasoning
+> about the 1-tick collision lag, which is still correct and still needed.
+
+''Caveat on `box_id`:'' these ran `0x01/0x03/0x05`, not the earlier
+session's `0x02/0x04/0x07` (also not a clean, single-offset difference --
+HP differs by 2, LP/MP by 1). The capture logic samples the animation's
+current box-id byte and, on the tick the defender's `hurt` flag transitions,
+uses the PREVIOUS tick's nonzero reading (to account for `game-loop.md`'s
+documented 1-tick collision-detection lag) -- but the mismatch persisted
+even after that fix, and isn't a clean off-by-one, so there's still a real
+discrepancy between this script's capture and the earlier session's
+values. ''Not yet resolved -- flagging rather than picking one.'' Both
+scripts read `table_ptr` as `0x093EF4`/`0x093EF4`/`0x093EF4` for all three
+strengths, which matches the earlier session, so the table BASE isn't in
+question -- only which record-index byte is "the" canonical one for a
+move whose active frames may carry more than one box id as the animation
+advances. Needs the full per-tick trace (`MOVE_ADV_TRACE=1` env var, added
+to the script but not yet successfully captured -- the one attempt timed
+out, see below) before trusting either value over the other.
+
+''Run note:'' the first two `--log investigate_move_advantage_trace.log`
+attempts both timed out with "harness log: never created" -- turned out to
+be specific to that `--log` filename, not the script or the env vars:
+re-running the identical env vars against `--log
+investigate_move_advantage_sweep.log` (the filename every other run in this
+doc used) worked immediately. Unexplained lemalta quirk, not chased further
+since it's tooling not game behavior -- noted here in case it recurs.
+
+''RESOLVED in Phase 9 below (2026-07-30): not a quirk.'' `lemalta test --log X`
+must name the same file the script declares in `Dev.begin{log = ...}`. lemalta
+waits for the file it was told about while the script writes the one it was
+configured with, so a mismatched name blocks until timeout with the log never
+created. Reproduced both directions; see Phase 9 for the detail.
+
+!!! box_id RESOLVED: `investigate_mp_move_record.lua`'s values were from a later, uninterrupted animation frame `[MEASURED]`
+
+The per-tick trace (`MOVE_ADV_TRACE=1`) for LP shows `box_id` going
+`0x00` (ticks 3-8, startup) -> `0x01` (ticks 9-36) -> `0x00` (ticks 37-48,
+recovery) -> not-attacking (tick 49+). Critically, ''`p2.hurt` flips to
+`true` on the exact same tick `box_id` first reads `0x01`'' -- so `0x01` is
+provably the record active at the instant of impact, not an early or
+stale read.
+
+The earlier session's `0x02/0x04/0x07` came from `investigate_mp_move_record.lua`,
+which holds the attack button with ''no opponent in range at all'' -- so
+Demitri's punch plays out uninterrupted, and the animation can advance past
+the frame that would have connected into a //later// active sub-frame with a
+different box id. This hit-based capture is the right one to trust for
+correlating against real measured hits, since it's provably the record that
+caused this specific, real hit.
+
+''Dumped both ids per move to check what actually differs
+(`base+id*0x20`, ids 1/3/5 = this session's hit-based capture; 2/4/7 = the
+earlier session's uninterrupted capture):''
+
+* ''LP (id 1 vs id 2): byte-for-byte IDENTICAL, all 32 bytes.'' No ambiguity here at all -- the earlier "0x02" and this session's "0x01" happen to be the same data for this move.
+* ''MP (id 3 vs id 4) and HP (id 5 vs id 7): differ ONLY in `+0x00..0x07` (box geometry -- expected, the fist is in a different position on a later animation frame) and `+0x08` (the damage candidate, by exactly 1: MP `0x0B` vs `0x0A`, HP `0x0E` vs `0x0D`).'' Every other field -- `+0x09` (white_damage), `+0x0C/0x0D`, `+0x11/0x12`, `+0x14`, `+0x19`, `+0x1C` -- is byte-identical between a move's two sampled sub-frame records.
+
+''This is a real structural finding, not just a resolved discrepancy: the
+record fields split cleanly into PER-ACTIVE-FRAME (box geometry, and
+maybe `+0x08`) vs. genuinely PER-MOVE (everything else, including all the
+still-unidentified fields).'' Practical consequence: which specific
+sub-frame's box id gets captured doesn't matter for correlating the
+per-move fields against measured advantage -- they're constant across a
+move's sub-frames either way. It only matters if `+0x08` turns out to be
+real (still unconfirmed) and one needs to know exactly which sub-frame's
+value to use.
+
+---
+
+!! Open, going into Phase 3 / Phase 4
+
+* ''What actually encodes hit/block recovery duration is unidentified again'' -- the `+0x1C` hypothesis is down, not just unconfirmed. None of the currently-known bytes obviously match the real advantage numbers above by eye.
+* `box_id` capture is resolved for correlation purposes (see above) -- the per-move fields don't depend on which sub-frame id is used.
+* Need Demitri's LK/MK/HK box ids + advantage to break the `+0x0C`/`+0x0D`/`+0x19`/`+0x11`/`+0x12` collinearity -- still the binding constraint. Three collinear moves (LP/MP/HP) cannot distinguish more than one hypothesis no matter how many more bytes get dumped from them.
+* `+0x00..0x07` (box geometry) is corroborated, not newly discovered -- already in `cps2-hitboxes.lua`. Not claiming this as new.
+* `+0x08` is now CONFIRMED (permanent/red damage, see below -- resolved after this list was first written; leaving this line as a trail marker).
+
+---
+
+!! Phase 4 -- Demitri's LK/MK/HK `[MEASURED]` + `[ROM]`
+
+Live-measured (same script, `MOVE_ADV_STRENGTHS=lk,mk,hk`) and dumped
+(`base=0x093EF4`, ids `0x08`/`0x0A`/`0x0C`):
+
+|strength |startup |atkrecov |hitstun |advantage |box_id |h
+|LK |10 |20 |30 |''+10'' |`0x08` |
+|MK |12 |42 |40 |''-2'' |`0x0A` |
+|HK |20 |54 |48 |''-6'' |`0x0C` |
+
+Kicks occupy their own id range (`0x08/0x0A/0x0C`), spaced by 2 just like
+the punches (`0x01/0x03/0x05`) -- consistent with each move owning 2
+adjacent sub-frame records (see the box_id section above), punches and
+kicks just living in different parts of the table.
+
+!!! The collinearity DIDN'T break -- it's stronger than suspected `[ROM]`
+
+The plan's stated hope for this phase was that kicks would separate
+`+0x0C`/`+0x19` (etc.) from a pure strength-tier reading. They didn't --
+they made the opposite case, decisively:
+
+```
+off    LP  MP  HP  LK  MK  HK
++0x0C  00  01  02  00  01  02   (LP=LK, MP=MK, HP=HK -- exact)
++0x0D  00  01  02  00  01  02   (exact)
++0x11  01  02  03  01  02  03   (exact)
++0x12  01  02  03  01  02  03   (exact)
++0x14  06  0C  12  06  0C  12   (exact)
++0x19  00  01  02  00  01  02   (exact)
++0x1C  14  1E  28  14  1E  28   (exact -- 20/30/40 regardless of punch or kick)
+```
+
+''Every one of these fields is byte-identical between the punch and kick of
+the same strength tier.'' Not "close" -- exact, across a totally different
+box-id range, a totally different animation, a totally different move.
+That rules out "coincidence from a small strength-ordered sample" (the
+Phase 1 worry) and replaces it with a stronger, cleaner conclusion: ''these
+fields are a pure strength-tier lookup (weak/medium/strong -> a small fixed
+constant), not per-move data at all.'' `+0x1C` scaling as `20 + 10*tier`
+(20/30/40) is likely the actual formula, not a per-move-authored number.
+
+''Consequence for the plan:'' no normal move, from ANY character, can ever
+separate `+0x0C` from `+0x0D` from `+0x19`, or otherwise individually
+identify them -- they'll always read identically across all six normals of
+any character, because that's what the field actually IS. Testing a second
+character's normals (Phase 5) can still check whether the //tier formula
+itself// is universal (does every character's `+0x1C` read `20/30/40`, or
+does the formula's constants vary per character?), but it cannot make
+further progress on WHAT `+0x0C`/`+0x0D`/`+0x19` individually mean. That
+needs a move that ISN'T reducible to "which of the 3 strength tiers is
+this" -- i.e. eventually a special/command move, which the plan had
+deferred as a separately-hard problem (motion-input automation). Flagging
+this now rather than discovering it after Phase 6.
+
+`+0x09` (white_damage) holds up for 5 of 6 moves now (LP/MP/HP/LK/HK exact
+against vsav-knowledge/wiki/demitri.json) but MK reads `0x06` where the
+wiki says `7` -- a real, single-move discrepancy, not smoothed over.
+Plausibly the same sub-frame variation already seen in `+0x08` (this
+session only sampled ONE of MK's ≥2 sub-frame records) rather than a wrong
+field identification, given 5/6 is very strong odds against coincidence
+for a field with this little cardinality -- but stated as a real gap, not
+assumed away.
+
+---
+
+!! Phase 5 -- BLOCKED: `savestate.load()` silently doesn't switch character
+
+Attempted to repeat Phases 1-2 against Morrigan
+(`MOVE_ADV_SAVESTATE=../dev-scripts/savestates/vsavj_p1_morrigan.fs`). The
+run completed with no errors and produced numbers -- but they were
+''byte-for-byte identical to the Demitri run'' (same startup/atkrecov/
+hitstun/box_id/table_ptr for all 6 strengths), and the log's own
+`Harness.describe_players()` line read `P1=Demitri (DE)  P2=Morrigan (MO)`
+-- the same as every Demitri run in this doc.
+
+Cross-checked with independent, already-existing tooling
+(`investigate_char_tables.lua`, which predates this session and is
+unrelated to today's script) rather than trusting my own script might have
+a bug: same result. Tried three different savestate files
+(`vsavj_p1_morrigan.fs`, `vsavj_p1_zabel.fs`, `vsavj_p1_bulleta.fs`) --
+''all three report `CHAR_ID 0x01 (Demitri)`, P1=Demitri, P2=Morrigan,
+identical down to unrelated fields'' (`player+0x44` ground/jump values
+matched exactly across all three runs). `savestate.load()`'s `pcall`
+reports success every time; the log prints "loading savestate: &lt;correct
+per-character path&gt;" every time; the actual emulator state never changes.
+
+''This is the same class of failure `reference/phobos/docs/savestate-api-handoff.md`
+already documented for `savestate.save`'' (`BurnStateSave`'s Lua binding
+discards its own return value, so `pcall` succeeding proves nothing) --
+but a different, previously-undocumented symptom: that doc's open blocker
+was "`lemalta test --lua` isn't executing scripts at all" (timeout, log
+never created). This is different and sharper: ''execution works fine,
+results get produced, but `savestate.load()` itself is the thing silently
+no-op'ing.'' Added as a new, more specific data point to that doc.
+
+''Consequence: every result in this document is Demitri-only, and no
+result from a `savestate.load()` mid-script reload (the recovery/advantage
+sweep pattern used throughout this session AND in
+`investigate_blockstun_recovery_sweep.lua` from the earlier session) can
+currently be trusted to have actually reloaded between reps either'' --
+within a single already-Demitri run this was undetectable (reloading
+"back to Demitri" and "not reloading, already Demitri" look identical),
+which is exactly why this stayed invisible until a genuinely different
+character was requested. Not able to fix from `phobos` -- this is
+`fbneo-rr` (C++) territory, `lua_savestate.cpp`, same file
+`savestate-api-handoff.md` already names for the `.save` side.
+
+''RESOLVED, same session.'' Root cause found by the user/another agent
+working in `fbneo-rr`: FBNeo intentionally `chdir()`s to the Lua script's
+own directory before running (already documented in this repo's own
+`CLAUDE.md` for asset loading -- turns out it also governs where
+`savestate.load()`'s relative path resolves). `fbneo-rr/dev-scripts/` is a
+real, separate directory (a different investigation's scratch space --
+`gekko_*`/`quark_*`/`objtap_*` files) with ''no `savestates/` subdirectory
+at all'', so ../dev-scripts/savestates/vsavj_p1_X.fs resolved to nothing
+there -- and thanks to the same unreportable-failure pattern as Mystery 1,
+that silently left the emulator on whatever state was already running
+instead of erroring. ''Fix: copied `phobos/dev-scripts/savestates/*.fs`
+into `fbneo-rr/dev-scripts/savestates/`.'' Confirmed immediately after:
+`CHAR_TABLES_CHAR=morrigan` now correctly reports `P1=Morrigan (MO)`,
+`CHAR_ID 0x05 (Morrigan)`.
+
+---
+
+!! Phase 5 -- Morrigan, now unblocked `[MEASURED]` + `[ROM]`
+
+Repeated Phases 1-2 for real this time. `table_ptr` differs from Demitri's
+(`0x09F390` vs `0x093EF4`) as expected -- per-character constant, confirmed
+directly for a second character for the first time.
+
+|strength |startup |atkrecov |hitstun |advantage |box_id |h
+|LP |8 |18 |30 |''+12'' |`0x01` |
+|MP |13 |46 |40 |''-6'' |`0x03` |
+|HP |17 |42 |2 |''-40'' |`0x06` |
+|LK |13 |18 |30 |''+12'' |`0x08` |
+|MK |12 |30 |40 |''+10'' |`0x0A` |
+|HK |16 |70 |60 |''-10'' |`0x0C` |
+
+Full records dumped at each id (`base=0x09F390`).
+
+!!! The tier-lookup formula generalizes -- confirmed on a second character `[ROM]`
+
+`+0x0C/0x0D/0x11/0x12/0x19` and `+0x1C`'s `20/30/40` progression are
+''IDENTICAL to Demitri's'', for LP/MP/HP/LK/MK: same 0/1/2, 1/2/3, and
+`20+10*tier` values, byte-for-byte. This is the real Phase 5 result: the
+strength-tier lookup found in Phase 4 isn't Demitri-specific -- it's a
+shared, character-independent encoding (or at minimum, two characters now
+independently confirm the exact same constants for the exact same tiers).
+
+!!! HK breaks the pattern -- explained, not hand-waved: it's genuinely a 2-hit move
+
+Morrigan's `+0x14` reads `0x05` (not the tier-2-predicted `0x12`=18) and
+`+0x1C` reads `0x0A`=10 (not `0x28`=40). Before assuming the formula just
+"doesn't hold sometimes," checked vsav-knowledge/wiki/morrigan.json:
+''5HK's `damage` field is `"19,21"` and `white_damage` is `"7,7"` --
+comma-separated, two values.'' Morrigan's 5HK is a genuine two-hit
+normal, structurally different from the other five (all single-hit). The
+tier formula was only ever tested against single-hit moves; a multi-hit
+move plausibly has its own distinct constants by design (or this
+session's single-record capture only grabbed one of its two hits' records,
+which wouldn't be expected to fit a single-hit tier table anyway). Not
+claiming this as a broken formula -- it's an out-of-scope move for the
+comparison, now correctly identified as such rather than silently averaged
+in.
+
+!!! HP is a real, unexplained anomaly -- flagged, not resolved
+
+> ''RESOLVED, and it was never a property of the move.'' `hitstun=2` is a
+> measurement artifact with a specific, reproduced cause -- see
+> "`hitstun=2` was the measurement, not the move" below. The same signature
+> was reproduced on //Demitri// LP and MP, on demand, and made to disappear.
+> The paragraph below is kept as written because its reasoning -- "re-run
+> with the dummy slightly further back so the hit lands later in the active
+> window" -- was pointing at the right variable (spacing) for the wrong
+> reason. Morrigan's 5HP should be re-measured with the fixed probe before
+> anything is concluded about its box_id gap.
+
+Unlike HK, there's no equivalent clean explanation for HP yet:
+`hitstun=2, advantage=-40` is a wild outlier next to every other
+measurement in this document (every other hitstun value is 30-60), and the
+box_id gap from MP (`0x03`) to HP (`0x06`) is +3, not the usual +2 seen
+everywhere else -- suggesting Morrigan's 5HP may have 3 active sub-frame
+records instead of 2, and this session's point-blank capture setup may
+have caught an atypical one (tail-end/transitional frame, not the "main"
+hit). vsav-knowledge/wiki/morrigan.json shows 5HP as single-hit (not the
+HK explanation), so this needs a dedicated look -- dump ids `0x04`/`0x05`
+too and compare, or re-run the advantage capture with the P2 dummy
+slightly further back so the hit lands later in the active window. ''Not
+resolved this session -- recorded as open rather than smoothed over.''
+
+!!! Damage pair (`+0x08`/`+0x09`) holds up again, same noise pattern
+
+Single-hit moves only (LP/MP/HP/LK/MK; HK excluded, see above):
+
+```
+move  damage white perm(calc) ROM+0x08   |  white(wiki) ROM+0x09
+5LP     6      3        3        04 (+1)      3            03  exact
+5MP    15      6        9        0A (+1)      6            06  exact
+5HP    19      6       13        0D exact      6            07  (+1)
+5LK     6      3        3        03  exact     3            03  exact
+5MK    15      6        9        09  exact     6            06  exact
+```
+
+3/5 exact, 2/5 off by exactly 1 -- same magnitude and same "occasional
+±1, never more" pattern seen in Demitri's data (there it was MP/HP that
+drifted; here it's LP/MP for perm-damage and HP for white-damage --
+different specific moves each time, reinforcing that this is
+sub-frame-selection noise rather than a systematic per-character or
+per-strength bias). ''Confirms `+0x08`/`+0x09` generalize as the damage
+pair.''
+
+!! Where this leaves Phase 6
+
+The core finding -- tier-lookup fields are a shared, cross-character
+constant table, and the damage pair reads correctly -- is now confirmed on
+2 of 15 characters, not 1. Two real open items before trusting a full
+15-character sweep: (1) Morrigan's HP anomaly needs an actual explanation,
+not just a flag, in case it's a capture-method problem that would silently
+corrupt every future character's HP reading too; (2) multi-hit normals
+(now known to exist -- Morrigan's 5HK, likely others across the roster)
+need to be identified UP FRONT from wiki data (comma-separated
+damage/white_damage is the tell) and excluded or handled specially, not
+discovered move-by-move after the fact.
+
+---
+
+!! Phase 6 -- a SPECIAL move: the zeroes are not padding `[ROM]`+`[MEASURED]`
+
+`reference/phobos/scripts/probes/moves/investigate_special_record_probe.lua` finally ran (it had failed 4x
+with the never-created-log timeout, all before the savestate fix; it worked
+first try afterward, unchanged). Demon Cradle, `623P`, Demitri.
+
+Instrument proved itself: captured `sub_state=0x0E`, which is
+`Harness.SPECIAL` -- a real special move actually came out, not a normal
+mis-fired. Two records, ids `0x25` and `0x26`, same table base `0x093EF4`.
+
+```
+off   LP(0x01)  HP(0x05)  DC_a(0x25)  DC_b(0x26)
++0x08  05        0E        12          0E
++0x09  03        07        06          04
++0x0C  00        02        02          02
++0x0D  00        02        02          02
++0x11  01        03        03          03
++0x12  01        03        05          05    <-- != +0x11 for the FIRST time
++0x14  06        12        09          09    <-- not 6 * (+0x11)
++0x16  00        00        01          01    <-- NONZERO ONLY ON SPECIAL
++0x17  00        00        05          05    <-- NONZERO ONLY ON SPECIAL
++0x19  00        02        02          02
++0x1A  00        00        01          01    <-- NONZERO ONLY ON SPECIAL
++0x1C  14        28        46          46    <-- 70, breaks the 20/30/40 ladder
++0x1F  00        00        01          01    <-- NONZERO ONLY ON SPECIAL
+```
+
+!!! Four always-zero bytes light up: `+0x16`, `+0x17`, `+0x1A`, `+0x1F`
+
+Across all 12 normals measured (6 moves x 2 characters) these read `0x00`
+without exception. On a special they carry `01`, `05`, `01`, `01`. ''The
+zero region is not padding'' -- it holds fields normals simply don't use.
+What they mean is unidentified; Demon Cradle's distinguishing properties
+per the wiki are multi-hit (`8x10`), invulnerability (`1-8 whole body`),
+and being a special at all, so those are the candidate meanings to test,
+not conclusions. `[OPEN]`
+
+!!! `+0x11` and `+0x12` are DIFFERENT fields -- the predicted disambiguation worked
+
+On every normal ever measured, `+0x11 == +0x12` (1/2/3 by tier). Here
+`+0x11 = 3` but `+0x12 = 5`. ''This is exactly the separation that Phase 4
+proved no normal move could ever provide'', and it's the single concrete
+reason the "probe a special" item was ranked as high-information. They are
+two independent fields that happen to agree on normals.
+
+`+0x14 = 9` is likewise not `6 * (+0x11)` = 18, nor `6 * (+0x12)` = 30 --
+so `+0x14` is independent too, and the "`+0x14` == 6*tier_B" reading from
+Phase 1 was an artifact of normals only.
+
+!!! `+0x1C` is per-move after all, not tier-locked
+
+Reads `0x46` = 70 for Demon Cradle, breaking the 20/30/40 ladder every
+normal followed. ''This corrects a claim made in this very document''
+(Phase 4 called it "likely `20 + 10*tier`, not a per-move-authored
+number"): it IS per-move-authored; the normals just happen to be
+regular. What does NOT change is the mechanism result -- `0x0182B4` is
+still its only reader and still never fires on an isolated hit -- so
+`+0x1C` remains renda-step, not a general recovery constant. Both things
+are true: per-move value, renda-only effect.
+
+!!! `+0x0C` / `+0x0D` / `+0x19` STILL cannot be separated
+
+All three read `0x02` here, same as each other, same as HP's tier-2 value.
+A special move was the hoped-for disambiguator and it did separate
+`+0x11`/`+0x12` -- but not these. Need a move whose properties differ from
+a tier-2 normal in whatever dimension these encode. `[OPEN]`
+
+!!! Damage pair does NOT cleanly extend to this multi-hit special `[OPEN]`
+
+Wiki gives Demon Cradle `damage: "8x10"`, `white_damage: "2x10"` (8 dmg x
+10 hits; per-hit perm = 8-2 = 6). Record reads `+0x08=18, +0x09=6` (DC_a)
+and `+0x08=14, +0x09=4` (DC_b). `+0x09=6` matches the per-hit PERMANENT
+figure, which is the opposite assignment to the one confirmed on 11
+single-hit normals. Do not resolve this by picking whichever reading fits
+-- multi-hit moves may encode damage differently, or the wiki's `AxB`
+notation may not mean what's assumed here. Flagged, unresolved.
+
+---
+
+!! Phase 7 -- the table is derivable from ROM for ALL 16 characters `[ROM]`
+
+No emulator needed, which retroactively makes most of the "blocked on
+savestates" framing above unnecessary for the ROM half of this work.
+
+!!! `loadPlayerBoxes` (0x028DD4), decoded
+
+Found by querying the annotations for box-related labels (`028DD4
+loadPlayerBoxes`) rather than by byte-searching -- the search that came
+first found nothing and cost time. Decoded from instructions:
+
+```
+MOVE.B  $382(A6),D0                 ; CHAR_ID
+EXT.W D0 / ADD.W D0,D0 / ADD.W D0,D0 ; -> CHAR_ID*4
+MOVEA.L #$000BE17A,A0 ; MOVE.W (A0,D0.W),$132(A6)   [char*2 -- other table]
+MOVEA.L #$000BD9FA,A0 ; MOVE.L (A0,D0.W),$64(A6)    Box_Schemes
+MOVEA.L #$000BD97A,A0 ; MOVEA.L (A0,D0.W),A0        box DIRECTORY
+MOVEA.L A0,A1         ; MOVE.L A1,$60(A6)
+MOVE.W  (A1),D1   / LEA (A1,D1.W),A0 / MOVE.L A0,$80(A6)   head
+MOVE.W  $2(A1),D1 / LEA (A1,D1.W),A0 / MOVE.L A0,$84(A6)   body
+MOVE.W  $4(A1),D1 / LEA (A1,D1.W),A0 / MOVE.L A0,$88(A6)   foot
+MOVE.W  $6(A1),D1 / LEA (A1,D1.W),A0 / MOVE.L A0,$90(A6)   push
+MOVE.W  $8(A1),D1 / LEA (A1,D1.W),A0 / MOVE.L A0,$8C(A6)   ATTACK
+RTS
+```
+
+`player+0x8C = dir[CHAR_ID] + u16(dir[CHAR_ID] + 8)`, where
+`dir = u32(0x0BD97A + CHAR_ID*4)`.
+
+''Why a byte search finds nothing.'' The pointers are never stored -- they
+are computed from ''self-relative 16-bit offsets''. Searching the ROM for
+Demitri's `0x093EF4` as a longword returns 0 hits in both the data and
+true images. Verified with a control that CAN pass: the hurtbox pointer
+`0x093B6A` IS found, 4 times. Without that control the zero result would
+have been indistinguishable from a broken search.
+
+''Slot order != struct order.'' The directory runs head, body, foot,
+''push, attack''; the player struct runs +0x80/84/88 head/body/foot then
+''+0x8C attack, +0x90 push''. Slots 3 and 4 swap. Reading the directory in
+struct order gives every character a pushbox where the attack table should
+be -- and the result still looks like a plausible box table, so it would
+not announce itself.
+
+!!! All 16 tables, and how strongly they're confirmed
+
+`reference/phobos/tools/box_tables_from_rom.py` (new) derives head/body/foot/push/attack for
+every character; `--verify` checks against live-captured values and exits
+non-zero on mismatch.
+
+Independent confirmations, from two unrelated efforts:
+
+* ''2 live'' -- Demitri `0x093EF4`, Morrigan `0x09F390`, captured from a running player struct earlier this session. Both match exactly.
+* ''6 annotations'' -- Ghidra labels `Attack` at `0x09250A`, `0x093EF4`, `0x097D28`, `0x09AF2A`, `0x0A17AE`, `0x0A67AA`. ''All 6 match'' derived attack tables. A 7th `Attack` label (`0x0BCEFA`) is the animation table and correctly does NOT match.
+* 15 of 17 `Hurtboxes` labels match a derived directory; the 2 that don't are the pointer table itself (`0x0BD97A`) and `0x0B3450`, a 17th entry outside the 16-slot table (unexplained, `[OPEN]`).
+
+!!! Index 0x0B is Hyper Zabel, not Random Select `[ROM]`
+
+`CLAUDE.md` records char_id `0x0B` as an unresolved disagreement
+(`game_memory.lua` says "Random Select", `charMoves.lua` says "Zabel").
+These box tables are read ''mid-match'' off `player+0x382`, where Random
+Select cannot occur. The ROM settles it: the sibling per-character table at
+`0xBCE7A` holds `0x167326` at index `0x0B`, which `anim-index.lua`
+independently names `HZ` (Hyper Zabel / Dark-Force Zabel -- "technically
+his own character, the 16th" per the wiki). Every other index in that table
+agrees with `anim-index.lua` too, so the ordering is not in doubt.
+`box_tables_from_rom.py` overrides the shared name map for this index only,
+with that reasoning inline.
+
+!!! NEGATIVE RESULT: box ids are per-character, confirmed the hard way
+
+Assumed all characters share Demitri/Morrigan's id layout (punches
+`0x01/0x03/0x05`, kicks `0x08/0x0A/0x0C`) and checked whether the tier
+ladder held: ''38 of 96 records''. It does not generalize. The records
+themselves are well-formed -- they're simply not the moves assumed. This
+re-confirms what the original handoff warned and this session briefly
+forgot: ''the id->move mapping must be captured live, per character.''
+Deriving the table ADDRESS from ROM is free; deriving which id is 5HP is
+not.
+
+!!! The tier fields ARE separable -- correcting an earlier claim in this doc `[ROM]`
+
+Surveyed ''every'' record in all 16 attack tables (936 non-empty records)
+instead of the 13 this session had been reasoning from, so nothing depends
+on an id->move guess:
+
+```
++0x0C == +0x0D : 870/936  (92%)   -> 66 records where they differ
++0x0C == +0x19 : 727/936  (77%)   -> 209 records where they differ
+```
+
+''They are not the same field.'' Phase 4 and Phase 6 both concluded these
+were inseparable ("no normal move from any character can ever separate
+them"); that was true of the //sample//, not of the fields. A wider read of
+data already on disk refuted it -- no new measurement required.
+
+Concrete targets for live measurement, where the pair actually splits
+(66 records total, first few):
+
+```
+Zabel    id 0x2A-0x2C   0x0C=04 0x0D=00 0x19=02
+Zabel    id 0x2D        0x0C=02 0x0D=00 0x19=02
+Zabel    id 0x2E-0x2F   0x0C=01 0x0D=00 0x19=02
+Demitri  id 0x38        0x0C=04 0x0D=01 0x19=00
+Gallon   id 0x35        0x0C=00 0x0D=02 0x19=02
+Bulleta  id 0x33        0x0C=04 0x0D=02 0x19=00
+```
+
+''Caveat on the survey bound:'' table length is a heuristic (next known
+table address, capped at 64 records). High-id records may lie past the real
+end -- some read implausibly (`0x19=0xEF`, `0x19=0xA8`, all-zero `+0x1C`),
+which is what running off the end looks like. The aggregate percentages are
+robust because the common combos dominate, but ''do not trust an individual
+high-id record without bounding the table properly first.'' Finding the
+real terminator is `[OPEN]`.
+
+!!! `+0x1C = 0x46` (70) is common, not Demon-Cradle-specific
+
+Second most common combo in the whole survey: `0x0C=02 0x11=03 0x19=02
+0x1C=46`, 92 records. Phase 6 read `0x46` off Demon Cradle and treated it
+as that move's own value; it's a widely-shared constant. The three
+"textbook tier" normals combos are still the most common overall
+(117 + 82 + 62 = 261 records), so the ladder is real -- it's just the
+normals' corner of a bigger space.
+
+!!! RETRACTION (same session): the survey percentages were half contamination
+
+The 92% / 77% figures above do not support what they were used to claim.
+Two problems, found by a check that could have vindicated them and didn't:
+
+''1. The percentages are contaminated.'' Divergence rate for
+`+0x0C != +0x19`, bucketed by box id:
+
+```
+id < 0x10    16/244   ( 6%)
+id 0x10-0x1F 40/245   (16%)
+id 0x20-0x2F 73/224   (32%)
+id >= 0x30   80/223   (35%)
+```
+
+Monotonically rising with id -- the signature of running off the end of
+each table into unrelated data, which the heuristic bound was already
+flagged as risking. The high-id records are doing most of the work in
+those percentages.
+
+''2. The percentage is the wrong statistic anyway.'' Agreement rate is a
+property of //sample composition//, not of the fields: if most records are
+ordinary normals, and normals have these fields equal by construction, a
+high agreement rate says "most moves are normals" and nothing about
+whether the fields are the same field. ''What matters is whether credible
+counterexamples exist, and how many'' -- not the ratio.
+
+Restricting to id < 0x10 (least likely to be past-end), 16 divergent
+records survive, and ''every single one has `+0x0C == +0x0D`'':
+
+```
+Bulleta      id 0x0F   0x0C=00 0x0D=00 0x19=01
+Hyper Zabel  id 0x01-0x0E (14 consecutive)  0x0C=02 0x0D=02 0x19=00 or 01
+Lilith       id 0x07   0x0C=00 0x0D=00 0x19=02
+```
+
+So, corrected:
+
+* ''`+0x19` IS separable from `+0x0C`.'' `[ROM]` Fourteen consecutive structurally-consistent Hyper Zabel records plus two other characters is not what corruption looks like. This part of the correction stands.
+* ''`+0x0C` vs `+0x0D` is NOT established.'' `[OPEN]` Zero low-id counterexamples. All 66 sit at high ids that are plausibly past the table end. ''The earlier claim in this document that they are separable is withdrawn'' -- they may still be one field mirrored, exactly as Phases 4 and 6 concluded.
+
+Bounding the tables properly (`[OPEN]`, listed in the handoff) would settle
+this immediately, and is now the blocking item for this question rather
+than a tidiness concern.
+
+!!! Untested categories: ES and EX `[OPEN]`
+
+Per the user, VSAV has ''four'' move classes, not two:
+
+|class |what it is |probed here? |h
+|normals |LP/MP/HP/LK/MK/HK |yes -- 12 (2 characters) |
+|specials |one-button, e.g. `623P` Demon Cradle |yes -- exactly 1 |
+|''ES'' |''two-button specials'' (enhanced) |''no'' |
+|''EX'' |''supers'' |''no'' |
+
+Half the taxonomy is unmeasured, and the unmeasured half is where the
+distinguishing properties live. This matters directly for the four
+special-only bytes (`+0x16`/`+0x17`/`+0x1A`/`+0x1F`), still unidentified:
+Demon Cradle differs from a normal along several axes at once, so nothing
+is attributable from it alone. ES and EX add axes a plain special lacks
+(two-button activation; meter cost), which is exactly the leverage needed
+to attribute individual bytes.
+
+Existing repo data to start from rather than rediscovering: ''
+`reference/phobos/scripts/state/char-moves/demitri.lua` already flags supers with
+`isEX = true`'' (Demon Billion, Midnight Bliss, Midnight Pleasure) and
+carries their meter costs as `min_meter_stocks`, and
+vsav-knowledge/wiki/demitri.json lists the inputs (`263PP`, `263KK`,
+`LP,MP,6,MK,MK`). `investigate_special_record_probe.lua` already drives a
+motion+button sequence and asserts `sub_state == 0x0E`; extending its
+`SEQUENCE` table is the whole job, though the sub_state assertion will
+need checking -- a super may report a different ACTION_SUB_STATE than a
+special, and blindly reusing `0x0E` would make a successful super look
+like a failed probe.
+
+!!! CONFOUND: "high box id" and "past table end" are not distinguishable yet
+
+The retraction above assumed high-id records are past-table-end garbage.
+That assumption is ''not established, and there is a direct counterexample'':
+Demon Cradle -- a real, live-captured, verified special -- sits at box id
+''0x25'', far above the `< 0x10` window used as "safe".
+
+Specials live at high ids. So:
+
+* The `< 0x10` window contains essentially only NORMALS. Any statement derived from it ("+0x0C only takes 0/1/2") is a statement about normals, not about the field's range.
+* The rising divergence rate (6% -> 16% -> 32% -> 35% by id bucket) has ''two competing explanations'' and this data cannot separate them: (a) contamination past each table's end, or (b) real structure -- normals at low ids, specials/ES/EX at high ids, with these fields genuinely diverging more for non-normals.
+
+Both the earlier "209 counterexamples prove separability" claim AND the
+subsequent retraction of it lean on resolving this. ''Bounding the tables
+properly is not tidiness -- it is the load-bearing open question'' for
+every field-identity claim in this document.
+
+!!! Is ES encoded as a strength byte? `[OPEN]`, weak evidence against
+
+Per the user's question (ES DP on Demitri = `623PP`, two punches + DP
+motion): is ES-ness just another value in the strength byte, rather than a
+separate mechanism?
+
+Value distribution of `+0x0C`, restricted to `< 0x10` (n=244):
+`00:75  01:69  02:100` -- exactly three values, nothing else.
+Across all ids (n=936, contaminated): `00:391 01:118 02:384 04:38 05:2
+06:2 09:1` -- the 04/05/06/09 values appear ONLY at high ids.
+
+The one confirmed non-normal record (Demon Cradle, id 0x25) reads
+`+0x0C = 02`, i.e. in the normal 0/1/2 range. So the single trustworthy
+data point argues ''against'' ES/EX being a distinct strength value.
+
+But n=1, and per the confound above the 04/05/06 values sit exactly where
+real ES/EX records would also sit. ''Not answerable without probing an
+actual ES move and recording its box id'' -- which then also yields a
+confirmed high-id record, and so helps settle the confound itself. Two
+questions, one experiment:
+
+    ES Demon Cradle = 623PP   (Demitri; two punches + DP motion)
+    EX Demon Billion = 263KK  (super; wiki demitri.json "Ex Moves")
+    EX Midnight Bliss = 263PP (super)
+
+Capture each move's box id, then read that record. If ES lands at an id
+whose `+0x0C` is 03/04, the strength-byte hypothesis is confirmed; if it
+reads 0/1/2 like everything else, ES-ness lives somewhere else -- most
+likely in the four special-only bytes.
+
+!!! Bounding attempt 1: `+0x10 == 1` is NOT a terminator `[ROM]` (negative result)
+
+`+0x10` reads `0x01` in all 13 confirmed-valid records (12 normals + Demon
+Cradle), so it looked like a structural invariant that could mark each
+table's end. It isn't. Mapping `+0x10 == 1` across ids 0..71
+(`1` = conforms, `X` = doesn't, `.` = all-zero record):
+
+```
+Demitri   X111111111111111111111111111111111X1X1111111XXX1111111XX1XXXXXX1111X11X1
+Morrigan  .111111111111XXX111X111111111111111111111111111XXXXXXX1XXXXXXXXXXXXXXXXX
+Bulleta   .111111111111111111111111111111XXXX11111X1XX11X11111XX1111XXXXXXXXXXXXXX
+```
+
+Non-conforming records appear //interleaved// with conforming ones well
+inside the plausible range (Morrigan ids `0x0D`-`0x0F` and `0x13`), not
+only in a tail. So there is no clean edge by this test, and `+0x10` is not
+a per-record validity flag. Two readings, both still open: the tables are
+sparse (some ids legitimately unused/non-attack), or `+0x10` means
+something that is simply 1 for most moves.
+
+Bounding therefore needs a different signal -- candidates not yet tried:
+the extent implied by the //other// four box tables in the same character
+block (attack is the highest-addressed of the five for both characters
+checked, so the next character's block start is an upper bound), or a
+count stored alongside the directory, or cross-referencing which ids are
+ever actually observed live. ''The confound remains unresolved.''
+
+---
+
+!! Phase 8 -- the tables are BOUNDED, and the retraction is itself retracted `[ROM]`
+
+Run it: `python3 tools/box_tables_from_rom.py --bounds` (evidence per
+character), `--verify` (the checks that can fail).
+
+!!! The terminator: an offset table, not a heuristic
+
+Each attack table is followed immediately by an ''offset table'', and it is
+unmistakable. For all 15 characters that have one, its first `u16` is
+`0x0040` (`0x0080` for Zabel) and the entries ascend by a per-character
+stride. Demitri's boundary at `0x094954` reads:
+
+```
+0040 0140 0240 0340 0440 0540 0640 0740   <- stride 0x100
+```
+
+and Anakaris's at `0x0A204E`:
+
+```
+0040 0070 00A0 00D0 0100 0130 0160 0190   <- stride 0x30
+```
+
+That is a ''positively identified next structure'', which is what makes this
+different from every previous attempt. The scan itself stops at the first
+record with `+0x0A`/`+0x0B` nonzero (the struct's `_zero_0A_0B`, which the
+offset table's own bytes violate), and then //corroborates// the stop by
+checking the bytes there really are that ascending table. Both are reported;
+a boundary that does not match the shape is printed `[WEAK]` rather than
+quietly counted. None currently are.
+
+''What the offset table is FOR is not established.'' `[OPEN]` It is
+per-character, starts at 0x40, and ascends; that is all this says.
+
+!!! The extents `[ROM]`
+
+|char |id |table |records |box ids |bound |h
+|Bulleta |0x00 |0x09250A |58 |0x00-0x39 |terminator |
+|Demitri |0x01 |0x093EF4 |83 |0x00-0x52 |terminator |
+|Gallon |0x02 |0x095FDE |72 |0x00-0x47 |terminator |
+|Victor |0x03 |0x097D28 |120 |0x00-0x77 |terminator |
+|Zabel |0x04 |0x09AF2A |94 |0x00-0x5D |terminator |
+|Morrigan |0x05 |0x09F390 |100 |0x00-0x63 |terminator |
+|Anakaris |0x06 |0x0A17AE |69 |0x00-0x44 |terminator |
+|Felicia |0x07 |0x0A2B70 |113 |0x00-0x70 |terminator |
+|Bishamon |0x08 |0x0A67AA |104 |0x00-0x67 |terminator |
+|Aulbath |0x09 |0x0A828C |67 |0x00-0x42 |terminator |
+|Sasquatch |0x0A |0x0A9822 |86 |0x00-0x55 |terminator |
+|Hyper Zabel |0x0B |0x0ABA74 |24 |0x00-0x17 |next block |
+|Q-Bee |0x0C |0x0AC1AE |65 |0x00-0x40 |terminator |
+|Lei-Lei |0x0D |0x0ADA24 |72 |0x00-0x47 |terminator |
+|Lilith |0x0E |0x0AED3E |118 |0x00-0x75 |terminator |
+|Jedah |0x0F |0x0B1138 |70 |0x00-0x45 |terminator |
+
+''Hyper Zabel is the exception and it is not a failure'': its whole block is
+only 0x300 bytes, all 24 records are structurally valid, and the next
+character's directory arrives before any terminator. The block bound //is// the
+extent there.
+
+The block bound itself now rests on two facts checked for all 16 rather than
+guessed from two: ''the attack table is the highest-addressed of the five''
+for every character, and ''the directory bases ascend with CHAR_ID''.
+`--verify` asserts both, so a future ROM change that breaks either is caught
+rather than silently producing wrong extents.
+
+!!! NEGATIVE RESULT: "does this look like a record" does not work `[ROM]`
+
+Rejecting records whose `rad_x`/`rad_y` look implausibly large cuts ''Bulleta
+at 0x36 and Lei-Lei at 0x35, and both are wrong'' -- the records immediately
+after them are plainly still moves. Bulleta has a legitimate `rad_x` of
+`0x0FFF` and Lei-Lei one of `0x0190`. Recorded because it is a tempting test
+and it fails quietly: a plausibility filter on real game data mostly measures
+the filter author's imagination. This joins `+0x10 == 1` (Phase 7) on the
+list of things not to retry.
+
+!!! The survey, re-run in bounds -- the retraction was the artifact `[ROM]`
+
+The claim was that `+0x0C`/`+0x0D`/`+0x19` are separable fields; it was half
+retracted when divergence was seen climbing 6% -> 16% -> 32% -> 35% with box
+id, "consistent with reading past each table's end". It was exactly that.
+
+| |records |`+0x0C != +0x0D` |`+0x0C != +0x19` |h
+|unbounded (to the next block) |4422 |52.1% |68.9% |
+|''in bounds'' |''1315'' |''7.9%'' |''24.9%'' |
+
+The in-bounds numbers reproduce the ORIGINAL survey almost exactly -- it
+reported `+0x0D` equal to `+0x0C` in 92% of records (8% divergence, measured
+7.9%) and `+0x19` equal in 77% (23% divergence, measured 24.9%). ''So the
+original claim stands and the retraction is withdrawn'': `+0x0D` and `+0x19`
+are separate fields from `+0x0C`, and the runaway divergence was an artifact
+of surveying past the table ends.
+
+Divergence by box-id quartile, in bounds:
+
+```
+ids 0x00-0x1D  n=474   0C!=0D   2.5%   0C!=19  10.5%
+ids 0x1D-0x3B  n=463   0C!=0D   8.0%   0C!=19  31.3%
+ids 0x3B-0x59  n=298   0C!=0D  16.8%   0C!=19  35.6%
+ids 0x59-0x77  n=115   0C!=0D   7.8%   0C!=19  33.9%
+```
+
+''Sharpening `+0x0C` vs `+0x0D` specifically.'' Across all 16 characters there
+are 256 in-bounds records at box id `< 0x10`, and ''zero'' of them have
+`+0x0C != +0x0D`. So the handoff doc's observation survives exactly as
+stated: low-id records never separate the two. What changes is the status of
+the 104 that do -- they are now known to sit INSIDE verified extents, so
+"past-end contamination" is no longer available as an explanation for them.
+The counterexamples stand, and `+0x0C`/`+0x0D` are separable fields; the
+separation simply only shows up at higher box ids, where the specials live.
+That is a claim about where to look, not a licence to quote a global ratio.
+
+A climb remains, but it ''plateaus and then falls'' instead of running away.
+That is the shape "high ids are specials, and specials break the tier
+lookup" predicts (Phase 6 showed exactly that for Demon Cradle), and it is
+not the shape reading garbage produces. The two confounds the retraction
+could not separate -- "past the table end" vs "a non-normal move" -- are now
+separated, and it was the first one doing the damage.
+
+Still `[OPEN]`: whether ES-ness is encoded as a strength byte. `+0x0C` is
+only 0/1/2 at low ids, and the `04/05/06` values live exactly where real
+ES/EX records would; that question is untouched by this and needs live
+capture of an ES move's box id, not more ROM reading.
+
+!!! The guard `[ROM]`
+
+`tools/ghidra_rom.py --record` now refuses to hand back plausible-looking
+bytes without saying what they are:
+
+```
+$ python3 tools/ghidra_rom.py 0x0949F4 --record
+# character : Demitri (id 0x01)
+# table     : 0x093EF4  attack / per-move properties
+# box id    : 0x58
+# extent    : 0x52 max (83 records, bound by terminator)
+# source    : ROM (table address live-confirmed)
+WARNING: 0x0949F4 is Demitri box id 0x58, PAST the verified extent (0x52).
+The bytes below are not a move record -- do not survey them as one.
+```
+
+It exits 3 on an out-of-bounds read, and warns separately when the address is
+not record-aligned (the `+0xNN` labels would not line up with the struct).
+`source` distinguishes a live-confirmed table address (Demitri, Morrigan)
+from a derived one (the other 14).
+
+---
+
+!! Phase 9: first clean multi-rep run, and two infrastructure corrections `[MEASURED]`
+
+Run 2026-07-30 17:12, `investigate_move_advantage_sweep.lua` against the
+timeline after `132b5c9` (per-rep savestate re-resolution). This is the
+''first run in which `every rep started from a freshly loaded savestate`
+actually passed'' -- every earlier multi-rep result in this document was
+produced with reps 2..N measuring the tail of rep 1.
+
+```
+rep  startup  atkrecov  hitstun  advantage  box_id  table_ptr  a3_hits
+lp   situation: spacing is 39, expected at most 36
+mp        11        36       40         +4    0x03   0x093EF4        0
+hp        14        61       49        -12    0x05   0x093EF4        0
+```
+
+MP and HP broadly confirm the Phase-2 table (`mp` advantage `+4` exact; `hp`
+advantage `-12` exact, components drift by 1-2 ticks run to run). `0x0182B4`
+still fires 0 times, consistent with the `+0x1C` disproof above.
+
+!!! The LP anomaly was never a measurement -- the situation was never established
+
+Two runs earlier the same day (the pre-migration control and the migrated
+probe, before Situation was wired in) BOTH reported LP as
+`startup=8 atkrecov=19 hitstun=2 advantage=-17`, against this document's
+committed `8/18/30/+12`. That looked like an irreproducibility in the
+committed numbers. It is not.
+
+With `Situation` verifying, the LP rep ''aborts'': `spacing is 39, expected
+at most 36`. The tape shows why -- all three reps walk in and reach exactly
+36 at the `close_distance -> verify_situation` transition, but by the tick
+verification reads it, LP has drifted back to 39 while MP and HP have not:
+
+```
+lp     89  verify_situation  -   spacing 36   <- phase close_distance->verify_situation
+hp    306  verify_situation  -   spacing 36   <- ... then attack at 307, verified ok
+```
+
+So `hitstun=2, advantage=-17` is what a Demitri LP measures when it is thrown
+from 3px too far out. ''It is an invalid reading that previously looked
+exactly like a valid one'', which is the failure Feature 4 was specified to
+catch -- and it caught it on its first real outing. The committed
+`8/18/30/+12` stands; the 2/-17 pair should not be quoted.
+
+''Still open, and rep-1-specific `[OPEN]`:'' LP fails and MP/HP pass, every
+time. Rep 1 runs off the savestate loaded by `Dev.begin` at script-load time,
+reps 2-3 off an in-callback reload -- the obvious suspect is a difference in
+settle between those two paths, but that is a hypothesis, not a measurement.
+Whoever picks this up: the LP rep is a reliable reproduction, and the tape
+(`tools/tape.py <log>.ndjson`) shows the drift directly.
+
+Note this also means ''`hitstun=2` is a signature of an out-of-range hit'',
+not a property of a move. Morrigan's 5HP anomaly earlier in this document
+(`hitstun=2, advantage=-40`, still open) has exactly that signature and
+should be re-run under `Situation` before being treated as real.
+
+!!! The "unexplained lemalta quirk" is explained -- `--log` must match the script
+
+The Run note in Phase 2 above records two timeouts against
+`--log investigate_move_advantage_trace.log` as an "unexplained lemalta
+quirk, not chased further". It is not a quirk and it is fully general:
+
+''`lemalta test --log X` must name the same file the script itself declares''
+in `Dev.begin{log = ...}` / `Timeline.run{log = ...}`. lemalta waits for the
+file it was told about; the script writes the one it was configured with. Name
+them differently and lemalta blocks until timeout on a file that is never
+created, with an empty-looking failure and no error from the script.
+
+Reproduced both ways today: `--log move_adv_sweep.log` against a script
+declaring `investigate_move_advantage_sweep.log` timed out at 300s with the
+log never created; the identical command with the matching name succeeded
+immediately. The earlier trace attempts hit exactly this -- the script
+declares `investigate_move_advantage_sweep.log` regardless of the env vars,
+so only that spelling ever worked.
+
+Cheapest guard: read the script's declared log name rather than inventing one.
+
+---
+
+!! Phase 10: ES-ness is encoded, and four bytes carry it `[ROM]`
+
+No emulator. Derived entirely from the ROM by joining three things that
+already existed: `anim_names_from_rom.py --char DE` (111 named Demitri
+animation blocks), the `+0x0A` box-id byte in each 24-byte animation frame,
+and `box_tables_from_rom.py`'s verified extents. Reproduce with the snippets
+in this section's commit message.
+
+''The annotations already name ES variants outright'' -- `ES_Chaos_Flare`,
+`ES_Demon_Cradle`, `ES_Dash_Demon_Cradle`, `ES_Bat_Spin_*`. This was reachable
+without driving a single input, and the earlier plan to probe ES live was
+solving a problem the annotations had already solved. (Demitri only: 12
+distinct `ES_` labels exist in the whole file, all his. Coverage is uneven --
+see CLAUDE.md.)
+
+!!! Box ids stratify by move class
+
+Joining every named Demitri block to the box ids its frames actually carry:
+
+|class |box ids |range |h
+|normals |32 ids, contiguous |`0x00`-`0x1F` |
+|specials |18 ids |`0x23`-`0x41` |
+|ES |11 ids |`0x2B`-`0x48` |
+|supers (EX) |5 ids |`0x4D`-`0x50` |
+
+So the table is ''ordered by move class'', and "high box id" and "not a
+normal" really are near-synonyms for this character -- which is exactly the
+confound that forced the earlier `+0x0C`/`+0x0D`/`+0x19` retraction. It is now
+a measured property rather than a suspicion.
+
+`box id 0x00` appears in every class: it is the no-attack-box placeholder on
+non-active frames, and must be excluded from any per-class survey or it
+contaminates all four.
+
+!!! The four "special-only" bytes are not special-only
+
+`+0x16`/`+0x17`/`+0x1A`/`+0x1F` were called a "zero region that is not
+padding" on the strength of 12 normals and one special. Surveyed across all
+''1315 in-bounds records, all 16 characters'', 67% have at least one nonzero.
+With denominators, by box-id band:
+
+```
+band          n     +0x16   +0x17   +0x1A   +0x1F     any
+id<0x10     256        6%     19%      0%      1%     22%
+0x10-0x1F   248       10%     37%     11%      9%     40%
+id>=0x20    811       63%     70%     77%     81%     90%
+```
+
+They are ordinary fields that are mostly zero on normals, and normals are what
+the original sample was. Note also they are ''not one region'' -- distinct
+value counts across all in-bounds records are `+0x16`: ''2'' (a boolean),
+`+0x1A`: 8, `+0x1F`: 7, `+0x17`: 48. Treating them as a block is wrong.
+
+''`+0x16` is a flag'' -- only `0x00`/`0x01` ever occur, in 1315 records.
+
+And the tidy hypothesis dies: supers read `+0x16 = 0` and `+0x1A = 0` on all
+5 of their box ids, while specials and ES read them nonzero. Whatever `+0x16`
+and `+0x1A` mean, "is not a normal" is not it.
+
+!!! What ES actually changes -- replicated, with a control
+
+Compare the same move family across LP/MP/HP/ES, first active record of each.
+Two independent families, both Demitri:
+
+```
+             Demon_Cradle              Dash_Demon_Cradle
+off      LP   MP   HP   ES         LP   MP   HP   ES
++0x08    18   19   20    6         18   19   20    6    tier ladder, ES far lower
++0x09     6    7    8    2          6    7    8    2    tier ladder, ES far lower
++0x14     9    9    9    0          9    9    9    0    ES DIFFERS
++0x1A     1    1    1    2          1    1    1    2    ES DIFFERS
++0x1E     0    0    0   16          0    0    0   16    ES DIFFERS
++0x1F     1    1    1    2          1    1    1    2    ES DIFFERS
+```
+
+''`+0x14`, `+0x1A`, `+0x1E`, `+0x1F` change for ES while the three strength
+tiers agree, in both families.'' `[ROM]`
+
+The control earned its keep -- it killed a candidate. `+0x13` looked like a
+fifth (`0,0,0 -> 1` on Demon Cradle) but reads `1,1,1,1` on Dash Demon Cradle,
+so it is move-specific, not ES-specific. `+0x12` likewise: a `5,6,7 -> 9`
+ladder on one family, flat `9,9,9,9` on the other. One family alone would
+have published both.
+
+ES also carries ''more box ids'' than its LMH siblings (4 and 3, vs 2 each)
+and much lower per-hit damage (`+0x08` 18/19/20 -> 6). Consistent with ES
+being multi-hit: more active records, less damage per hit. Whether the total
+exceeds the single-hit version is `[OPEN]` and needs the live measurement.
+
+!!! Projectiles carry no attack box on the player `[ROM]`
+
+All four Chaos Flare variants (LP/MP/HP/ES) have `+0x0A = 0` on ''every''
+frame -- 8 frames each, no exceptions. The fireball's boxes live in the
+separate projectile table (see the wiki's Throw/Projectile indexing entry),
+not in the player's attack table. This is why a Chaos Flare join comes back
+empty; it is a structural fact, not a failed lookup.
+
+''Consequence:'' any survey that treats "record exists" as "move exists"
+undercounts projectile specials for every character who has one.
+
+!!! Open
+
+* All of the above is ''one character''. Only Demitri has `ES_` annotations, so replication elsewhere needs the box-id ranges derived another way.
+* `+0x1E = 0x10` on ES in both families is a suspiciously round value; worth checking whether it is a bitfield rather than a count.
+* Supers were compared as a class, never LMH-vs-EX within one family, because supers have no strength variants to hold constant.
+
+---
+
+!! Phase 10: `hitstun=2` was the measurement, not the move `[MEASURED]`
+
+Phase 9 caught the LP reading as invalid and stopped one step short of why.
+Its two conclusions are corrected here, both by measurement rather than by
+argument, and the corrected probe now produces ''byte-identical output on two
+consecutive runs'' -- which no earlier version of it did.
+
+```
+rep  startup  atkrecov  hitstun  advantage  box_id  table_ptr
+lp         8       17       30        +13    0x01   0x093EF4
+mp        11       37       41         +4    0x03   0x093EF4
+hp        16       59       49        -10    0x05   0x093EF4
+```
+
+!!! Correction 1: 36 is not a distance the players ever rest at
+
+Phase 9 read the LP abort as rep-1-specific and suspected "a difference in
+settle between the two savestate load paths". It is neither rep-specific nor
+about loading. ''Spacing is in motion the entire time the gate is looking at
+it.'' `close_distance` walks P1 in while sampling `|dx|`, so the gate fires on
+whatever value the walk happens to be passing through on the tick it looks.
+
+Measured directly (`_probe_spacing.lua`, since deleted -- walk in, release,
+watch): the gate fires at 36, and with the stick released the distance goes
+`36 33 33 33 33 …` -- ''33, reached two ticks after release and held for at
+least 40''. 36 is a value the walk passes through; 33 is where the players
+stand. Verification a tick after the gate read 39 for LP simply because LP's
+walk cycle was on a different phase than MP's and HP's -- not because rep 1 is
+special.
+
+The fix is a state gate, not a tick count: `Situation.reach` now emits a
+`settle_spacing` phase between `close_distance` and `verify_situation` that
+drives ''no input'' and waits for the distance to be the same on two
+consecutive ticks. `Dev.after_ticks` would have been the wrong tool here --
+it would have picked a number and hoped, which is the failure mode CLAUDE.md's
+"don't settle-and-hope" section exists for.
+
+With spacing settled, LP reads `hitstun=30` -- the committed value -- and no
+longer aborts.
+
+!!! Correction 2: `hitstun=2` is NOT a signature of an out-of-range hit
+
+Phase 9's closing note says `hitstun=2` means the hit landed from too far out,
+and recommends re-running Morrigan's 5HP under `Situation` on that basis. That
+is wrong, and following it would have produced a second wrong explanation.
+
+Once spacing was settled, ''the anomaly moved to MP'' -- same run, same
+verified situation, `hitstun=2, advantage=-35` for a move whose real numbers
+are 41 and +4. A cause that moves between moves when the situation is held
+fixed is not a property of either move.
+
+The tape (`reference/phobos/tools/tape.py`) shows what actually happens, on the tick:
+
+```
+mp 197  attack  -  p2 {hurt: True,  hitfreeze: True}    <- the hit lands
+mp 198  attack  -  p2 {hurt: False, hitfreeze: False}   <- ...and blinks OFF
+mp 199  attack  -  p2 {hurt: True,  hitfreeze: True}    <- ...and back on
+```
+
+''The defender's hit flags drop for exactly one tick shortly after impact'',
+`BLOCKING_OR_HIT_FLAG` and both players' hitfreeze together. Any measurement
+that counts a `hurt: 1 -> 0` transition reads that blink as the end of hitstun
+and reports ~2. LP had no blink on the same run, which is exactly why the
+anomaly looked like a property of the //move// rather than of the //method//, and
+why it hopped from LP to MP when the spacing changed which tick the hit landed
+on.
+
+`framedata.lua`'s algorithm -- which this probe ports and the live trainer
+uses -- counts precisely this transition, so ''the live frame-data display is
+subject to the same artifact''; it has simply never been checked against a
+reference. Worth doing.
+
+The probe now requires the recovery to survive a tick before it counts,
+keeping the tick number it was first seen at so confirmation costs latency and
+not accuracy. That is the whole fix, and it is what makes two consecutive runs
+agree.
+
+!!! What this does to the committed numbers
+
+|strength |committed (Phase 2) |now |delta |h
+|LP |8 / 18 / 30 / ''+12'' |8 / 17 / 30 / ''+13'' |atkrecov -1 |
+|MP |12 / 36 / 40 / ''+4'' |11 / 37 / 41 / ''+4'' |startup -1, both recoveries +1 |
+|HP |16 / 60 / 48 / ''-12'' |16 / 59 / 49 / ''-10'' |atkrecov -1, hitstun +1 |
+
+`box_id` and `table_ptr` match the committed table exactly for all three. The
+advantage column is confirmed for MP, off by one for LP, and off by two for
+HP.
+
+''The remaining ±1 is NOT the blink `[MEASURED]` (negative result).'' The
+obvious hypothesis was that the blink tick, counted as a non-freeze tick while
+both recoveries subtract `freeze_ticks`, lands directly on these numbers. The
+probe now counts blinks per rep, so the hypothesis was testable in one run:
+
+```
+rep  startup  atkrecov  hitstun  advantage  blinks
+lp         8       17       30        +13       -     <- 0 blinks, still atkrecov -1
+mp        11       37       41         +4       1
+hp        16       59       49        -10       1
+```
+
+''LP blinks zero times and still differs from the committed table by one
+tick.'' So the blink cannot be the explanation, or at least not the whole one.
+Recorded as a negative result rather than quietly dropped -- the hypothesis
+was written down before the run, and it lost.
+
+The likelier remaining account is that the //committed// numbers were taken at a
+different distance. The test that would settle it: re-measure at a second
+declared spacing (`Situation.PRESETS.mid_range_hit`) and see whether the
+components move together with distance.
+
+''That test was run -- see the next section. They do, and the committed table
+turns out to be the mid-range one.''
+
+''Re-run Morrigan's 5HP under the fixed probe.'' Its `hitstun=2,
+advantage=-40` has this signature, and both explanations offered for it so far
+(a third active sub-frame; an out-of-range hit) were reached before the blink
+was known about.
+
+!!! The residual ±1 is spacing, and so is the `box_id` caveat `[MEASURED]`
+
+The test proposed immediately above was run: the same three moves, same
+probe, same savestate, only the declared situation changed from
+`point_blank_hit` to `mid_range_hit` (`MOVE_ADV_SITUATION=mid_range_hit`).
+Both runs below reproduced byte-for-byte on a repeat.
+
+```
+                startup  atkrecov  hitstun  advantage  box_id  blinks
+point_blank  lp        8       17       30        +13    0x01       0
+             mp       11       37       41         +4    0x03       1
+             hp       16       59       49        -10    0x05       1
+mid_range    lp        8       18       30        +12    0x02       0
+             mp       14       38       40         +2    0x04       0
+             hp       18       49       48         -1    0x07       0
+```
+
+Three things fall out, and one of them closes a caveat that has been carried
+in this document since Phase 2.
+
+''1. The committed Phase 2 table is the MID-RANGE measurement.'' Demitri LP at
+mid range reads `8 / 18 / 30 / +12` -- the committed numbers exactly, every
+column. The probe that produced them described itself as point-blank; it was
+not. The residual ±1 in Phase 10's table is therefore not error in either
+measurement: the two tables were taken at different distances, and only now is
+the distance a declared parameter rather than whatever the walk happened to
+leave behind.
+
+''2. `box_id` is a function of spacing.'' Phase 2's caveat reads: //"these ran
+`0x01/0x03/0x05`, not the earlier session's `0x02/0x04/0x07` -- also not a
+clean, single-offset difference"//. It is a clean difference; it just is not an
+offset. Point-blank connects with one active sub-frame and mid range with the
+next one along, per strength:
+
+| |LP |MP |HP |h
+|point-blank |`0x01` |`0x03` |`0x05` |
+|mid range |`0x02` |`0x04` |`0x07` |
+
+So the earlier session and the later one were both right, about different
+distances. ''Any per-move record read live must state the spacing it was
+captured at, or it names an arbitrary one of the move's sub-frame records'' --
+which is precisely the provenance problem Feature 3 solved for the ROM side
+and which was, until now, wide open on the live side.
+
+''3. The blink is a point-blank phenomenon.'' Zero blinks in either mid-range
+run; one each for MP and HP point-blank. Not explained -- recorded because it
+is a reproducible correlation and the next person should not have to
+rediscover it.
+
+Advantage varies with distance by a lot (`hp` is `-10` point-blank and `-1` at
+mid range), which is expected for a move whose recovery overlaps the
+defender's, and is worth stating plainly: ''"the advantage of Demitri's 5HP"
+is not a number, it is a function of spacing.'' Any single figure quoted for
+it -- including the wiki's -- is quoting a distance it probably did not state.
+
+---
+
+!! Phase 11: does the class ordering generalize? Partly -- and the byte signature does not `[ROM]`
+
+Phase 10 found Demitri's box ids ordered by move class. Two follow-ups: does
+the ordering hold for another character, and can Demitri's ES byte-signature
+find ES on characters that have no annotations? ''Yes (with care), and no.''
+
+!!! First, the coverage reality
+
+Named animation blocks exist for ''4 of 16'' characters: Demitri 111,
+Bishamon 25, Bulleta 12, Anakaris 1. ''Morrigan has zero.'' She is richly
+annotated for //breakpoint handlers// (126 entries, 4x Demitri) and not at all
+for animation blocks -- two separate efforts with opposite coverage. Asking
+"is Morrigan annotated" without saying //for what// gets the wrong answer,
+which is the failure CLAUDE.md already records once.
+
+!!! The ordering holds: every character has a contiguous low band
+
+Using "+0x16, +0x1A, +0x1F all zero" as a normals proxy, scanning up from box
+id 1 (id 0 is the no-attack-box placeholder and must be excluded):
+
+```
+char          n   normals band   first nonzero      char          n   normals band   first nonzero
+Bulleta      58   0x01-0x1A      0x1B               Bishamon    104   0x01-0x23      0x24
+Demitri      83   0x01-0x1F      0x20               Aulbath      67   0x01-0x28      0x29
+Gallon       72   0x01-0x1B      0x1C               Sasquatch    86   0x01-0x27      0x28
+Victor      120   0x01-0x1A      0x1B               Hyper Zabel  24   (none)         0x01
+Zabel        94   0x01-0x29      0x2A               Q-Bee        65   0x01-0x14      0x15
+Morrigan    100   0x01-0x0F      0x10               Lei-Lei      72   0x01-0x2D      0x2E
+Anakaris     69   0x01-0x1A      0x1B               Lilith      118   0x01-0x04      0x05
+Felicia     113   0x01-0x2B      0x2C               Jedah        70   0x01-0x1A      0x1B
+```
+
+''15 of 16 have the structure'' -- a contiguous zero band at the bottom, then
+a boundary. Hyper Zabel is the exception (boundary at the very first record),
+consistent with a 24-record boss-shaped table.
+
+''But the boundary is per-character and Demitri's 0x1F is not typical''
+(range 0x05 to 0x2E). Do not carry Demitri's ranges to another character;
+derive the boundary from that character's own records.
+
+!!! Validated on Bishamon, whose tags are all normals
+
+His 25 named blocks are `5*`/`2*` normals plus idle/walk/intro -- no specials
+or supers -- so they test the bottom of the ordering:
+
+''26 of 27 tagged normal box ids fall in `0x01`-`0x1A`'', contiguous, at the
+very bottom. Exactly Demitri's shape.
+
+His tagged set contains no `j*`/`8j*` blocks at all, which explains the gap
+between his tagged normals ending at `0x1A` and the proxy boundary at `0x24`:
+`0x1B`-`0x23` are plausibly the untagged jumping normals. `[GUESS]` -- it fits,
+but nothing here tests it.
+
+''One outlier, unexplained `[OPEN]`:'' `2MP` yields `{0x15, 0x3B}`. `0x3B` is
+deep in the special band. Either a genuine second hit reaching a far record or
+a block-boundary artifact; not determined, and not worth assuming either way.
+
+''Address trap, hit and avoided here:'' `anim_names_from_rom.py --char` prints
+''Ghidra'' addresses. Bishamon's table is `0x1C4C62` Ghidra = `0x1C4C7E`
+hardware (+0x1C). Reading at the printed address lands 28 bytes short and
+returns plausible garbage -- CLAUDE.md's documented shift, still live. Demitri
+sits below `0x15C000` where the shift is zero, which is why Phase 10 was
+unaffected and why this stayed invisible there.
+
+!!! The ES byte-signature does NOT generalize -- negative result
+
+Phase 10 found `+0x1E = 0x10` on ES in two Demitri families. Tested as a
+roster-wide ES detector, it fails outright:
+
+* ''12 of 16 characters have ZERO records with `+0x1E = 0x10`'' -- Bulleta, Gallon, Victor, Zabel, Morrigan, Anakaris, Felicia, Bishamon, Sasquatch, Hyper Zabel, Lei-Lei, Jedah. Every character in VSAV has ES moves, so a marker absent for twelve of them is not the ES marker.
+* Of the 21 records matching roster-wide, ''16 are Demitri's''. Aulbath 1, Q-Bee 3, Lilith 1.
+
+And it is not even exact within Demitri. Against the annotation ground truth:
+
+```
+ES ids (annotated)  : 2B 2C 2D 2E 35 36 37 47 48
++0x1E == 0x10 ids   : 21 22 23 24 2B 2C 2D 2E 35 36 37 44 45 47 48 49
+recall  9/9  = 100%      precision 9/16 = 56%
+```
+
+Every annotated ES id does carry it -- so it is a ''necessary condition, not a
+sufficient one'' -- but 7 non-ES ids carry it too, and two of those (`0x23`,
+`0x24`) belong to other named blocks, so they are positively not ES.
+
+`+0x1E`'s value distribution says why: `0x00` x1103, `0x20` x131, `0xFF` x29,
+`0x10` x21, `0x30` x20, `0x08` x5, `0x80` x3, `0x0A` x2, `0x60` x1. Those are
+''bit flags'' (`0x30 = 0x10|0x20`), so `+0x1E` is a bitfield and `0x10` is one
+bit that Demitri's ES moves happen to set. Phase 10's "suspiciously round,
+worth checking whether it is a bitfield" was the right suspicion.
+
+''So Phase 10's four bytes describe what ES does to those two Demitri
+families. They are not an ES detector, and must not be used as one.''
+
+!!! How the missing tags actually get made
+
+The structural half is already done and roster-wide:
+`reference/phobos/scripts/state/anim-candidates.lua` (regenerate with
+`anim_names_from_rom.py --write-candidates`) derives ''93 anim_table-shaped
+runs'' by a purely structural test -- it found Gallon, who has no annotation
+at all. Morrigan's runs are in there.
+
+What is missing is only the ''naming'', and naming is authored, not derived.
+The recipe, per move:
+
+# Perform a known input while capturing the animation pointer (`0xFF841C` P1 / `0xFF8C1C` P2) per tick to ndjson.
+# The captured pointer falls inside exactly one candidate run, at a known frame index (`(ptr - base) // 24`).
+# That run is that move -- author the label, address and size.
+# `anim_names_from_rom.py --join <capture.ndjson>` then names future captures automatically.
+
+Needs the emulator, one capture per move. That is the cheapest route to
+testing whether the class ordering holds above the normals band for a
+character other than Demitri -- which is the part still untested.
+
+!!! Morrigan 5HP: the anomaly was the artifact `[MEASURED]`
+
+Re-run with the fixed probe, all six strengths, both presets. Phase 5's
+`hitstun=2, advantage=-40` for 5HP does not reproduce:
+
+```
+              startup  atkrecov  hitstun  advantage  box_id  blinks
+point_blank  hp     18       42       48         +6    0x06       0
+mid_range    hp     18       50       49         -1    0x07       1
+committed    hp     17       42        2        -40    0x06
+```
+
+`atkrecov` and `box_id` match the committed row exactly at point-blank; only
+the hitstun-derived pair moved, from `2/-40` to `48/+6`. That is the blink
+signature and nothing else. ''Neither explanation offered for it previously --
+a third active sub-frame, or an out-of-range hit -- was needed.'' MK and HK
+reproduce the committed row column-for-column at point-blank, which is the
+control that makes the HP change meaningful rather than a general drift.
+
+Note Morrigan's committed table is the ''point-blank'' one, where Demitri's is
+mid-range (previous section) -- more evidence that spacing was never held
+fixed across sessions, only now declared.
+
+`[OPEN]`, unchanged and not chased here: Morrigan HK reads `box_id 0x63` at
+mid range against `0x0C` point-blank -- not a neighbouring sub-frame like every
+other move, and `0x63` is the very last in-bounds id for her table (extent 100,
+ids `0x00..0x63`). HK is her genuine two-hit normal, so a second hit landing at
+a different distance plausibly indexes somewhere else entirely, but that is a
+guess and the number sits suspiciously exactly at the table's last valid entry.
+
+---
+
+!! Phase 12: multi-hit moves scatter their slots, which bounds the class ordering `[MEASURED]`
+
+Phase 11 left Bishamon's `2MP` open -- it yields slots `0x15` and `0x3B`, and
+`0x3B` sits in his special-move region. Two readings were possible: a genuine
+second hit reaching a far slot, or a block-boundary artifact. Neither was
+assumed; the frames were dumped.
+
+```
+Bishamon 2MP, 9 frames, slot id per frame:
+  frame 0  slot 0x00
+  frame 1  slot 0x00
+  frame 2  slot 0x15   <- first hit
+  frame 3  slot 0x00
+  frame 4  slot 0x00
+  frame 5  slot 0x00
+  frame 6  slot 0x3B   <- second hit, four frames later
+  frame 7  slot 0x00
+  frame 8  slot 0x00
+```
+
+''Sequential, not simultaneous, and not an artifact.'' It is a real two-hit
+normal whose two hits are four frames apart.
+
+!!! What this costs the class-ordering result
+
+''A move's slots are not contiguous and need not be near each other.'' The
+first hit sits at `0x15`, among the normals; the second at `0x3B`, among the
+specials. So Phase 11's proxy identifies the class of a ''first hit only''.
+A later hit of a multi-hit normal can live arbitrarily high in the table.
+
+This is the same shape as Morrigan's 5HP, whose second hit lands at the very
+last valid slot. Two characters, same pattern -- so it is a property of how
+multi-hit moves are stored, not a per-character quirk.
+
+Phase 11's headline survives but must be stated more narrowly: the ordering
+describes where a move's FIRST attacking moment is stored. It is not a map of
+"which slots belong to normals".
+
+!!! Can two attack boxes be active at once?
+
+Not through this table. An animation frame carries exactly ''one'' slot byte
+(`+0x0A`), and one slot holds exactly ''one'' box (`BOX_GEOMETRY` is 8 bytes,
+`+0x00..0x07`). There is no room in either structure for a second simultaneous
+attack box.
+
+So if VSAV has moves with two attack boxes live on the same frame, the second
+comes from somewhere other than the attack table -- the projectile and throw
+tables are the obvious candidates, both of which are separate tables in the
+same per-character block. ''`[OPEN]`, and deliberately not resolved here:''
+nothing above tests whether such moves exist. What is established is only that
+//this// structure cannot express one.
+
+!!! Naming
+
+Every address in this phase has a name now (`reference/phobos/scripts/state/memory-map.lua`:
+`Player.MOVE_DATA_TABLE`, `MemoryMap.MoveRecord.*`). Prior phases quote raw
+offsets because no vocabulary existed when they were written; prefer the names
+from here on, and add one when a field graduates from `FIELD_<offset>` to
+something confirmed.
+
+!! Phase 11: hardening -- every guard made to fire, and what that turned up `[MEASURED]`
+
+`reference/phobos/docs/re-harness-tooling-todo.md` asks for a deliberate failure by name for
+three of the four features ("Make it fail on purpose once"). None had been run
+live; all four features were trusted on the strength of their guards never
+having fired, which is indistinguishable from their guards being wired to
+nothing. Two scripts now do it:
+
+* `reference/phobos/scripts/probes/engine/verify_guards_fire.lua` -- 13 assertions, all of them that a guard FIRES and that its message names the specific thing that broke. Passes.
+* `reference/phobos/scripts/probes/engine/verify_impossible_gate.lua` -- ''expected to fail''; the artifact is the message, asserted from the shell. Produces:
+
+```
+# phase 'impossible' timed out after 20 ticks; gate was `a distance below
+  zero, which no two positions can be`, |dx| was 174, and no distance is
+  ever negative
+```
+//(fence de-indented for TiddlyWiki)//
+
+Feature 3's guard was verified separately: `ghidra_rom.py 0x094FF4 --record`
+warns and ''exits 3'', an in-bounds read exits 0.
+
+!!! It found a real bug, in the emulator, not the harness `[FIXED]`
+
+`savestate.load` on a file that exists and is not a savestate returned
+''`ok=true`''. In `BurnStateLoad` (src/burner/state.cpp):
+
+```c
+INT32 nRet = 0;
+fread(szReadHeader, 1, 4, fp);
+if (memcmp(szReadHeader, szHeader, 4) == 0) {   // "FB1 "
+    nRet = BurnStateLoadEmbed(fp, -1, bAll, pLoadGame);
+}
+// no else -- nRet is still 0, which means SUCCESS
+```
+
+''This is the root of the entire silent-savestate-failure class'', and it
+survived the fix that was supposed to close it: `cfbd91c60` plumbed the return
+value out to Lua as `(ok, err)`, but the return value itself was wrong for the
+commonest failure there is -- a path that resolves to something that is not a
+state. Every layer above it was reporting faithfully; the bottom layer was
+lying.
+
+Fixed by giving the header check an `else` that returns `-2` (the code
+`BurnStateLoadEmbed` already uses for "not the right file type"), and by gating
+the movie-extra parse and the `.luasav` sidecar callback on the state having
+actually loaded. A //missing// file already returned 1, so every caller already
+handled a non-zero return. Verified: the guard now reports
+`ok=false, err=could not load '...' (missing, or not a valid savestate...)`,
+and the advantage sweep reproduces its numbers byte-for-byte across the fix.
+
+!!! NEGATIVE RESULT: two identical runs do NOT produce identical tapes `[MEASURED]`
+
+Feature 2's stated acceptance -- //"`--diff` reports nothing for two identical
+runs"// -- ''is not achievable, and the reason is worth more than the criterion
+was.'' Two consecutive runs of the same probe, same savestate, same situation,
+producing byte-identical summary numbers, diverge at tape row 151 (188 rows vs
+193).
+
+It is not a clock shift. Every phase spans the ''exact same tick range in both
+runs'':
+
+```
+rep/phase                 run A            run B
+('mp','close_distance')   162-256 (65)     162-256 (65)
+('mp','attack')           259-334 (11)     259-334 (13)   <- same ticks, more changes
+('hp','attack')           377-475 ( 9)     377-475 (12)   <- same ticks, more changes
+```
+
+Same start, same end, ''different number of observed state changes inside''.
+The tape records only changed ticks, so that is the game's flags toggling a
+different number of times across an identical window -- i.e. ''the blink from
+Phase 10 is non-deterministic between runs, while everything else is
+deterministic.'' The emulator's timing is stable; the sampling of the hit flags
+is not.
+
+Three consequences:
+
+# ''The blink is a sampling race, not game behaviour.'' The game reaches the same states on the same ticks either way. That is why the debounce works and why the measurements survive: transitions are counted, absolute ticks are not.
+# ''`tools/tape.py --diff` is a debugging aid, not a determinism assertion.'' Between two runs of any probe that lands a hit it will report divergence, correctly. Use it to see where two runs parted company, not to assert they did not.
+# ''A tape-level regression test would be permanently red'', so the thing to pin is the derived measurement, which IS stable across runs, the emulator fix, and the blink count.
+
+---
+
+!! Phase 13: RETRACTION -- projectiles DO have records, and labels are not unique `[ROM]`
+
+!!! The error
+
+Phase 10 claimed: //"Projectiles carry no attack box on the player -- all four
+Chaos Flare variants read `+0x0A = 0` on every frame,"// and concluded that a
+survey treating "record exists" as "move exists" ''undercounts projectile
+specials''. The first clause is true and the conclusion is ''wrong''.
+
+Demitri's listing contains ''two'' blocks named `LP_Chaos_Flare`:
+
+```
+0x12E51A   8 frames   slots 00 00 00 00 00 00 00 00   <- Demitri casting
+0x1333D4  20 frames   slots 3F 3F 3F ... 3F           <- the fireball itself
+```
+
+The projectile has its own animation block, and it carries slot `0x3F` on
+every one of its 20 frames -- a record in the ''same'' attack table, not a
+separate one. Same for MP (`0x40`), HP (`0x41`) and ES (`0x42`).
+
+So projectile specials are ''not'' undercounted: their records are present and
+reachable, via the projectile's animation block rather than the caster's.
+
+!!! The cause, which is the more useful finding
+
+''Animation labels are not unique, and keying by label silently drops data.''
+Ten labels repeat in Demitri's listing alone -- `5LP` appears twice (two
+sub-frame variants), and each Chaos Flare name appears twice (caster and
+projectile). The Phase 10 script built `blocks[label] = ...`, kept whichever
+block came first, and discarded the rest. It reported a confident zero.
+
+''Always keep blocks as a list of `(addr, frames, label)`.'' A label is a
+description, not a key.
+
+The Phase 10/11 class-ordering results are ''unaffected'' -- that script did
+iterate a list, which is why `0x3F`-`0x41` already appear in its "specials"
+range and `0x42` in its "ES" range. Only the Chaos-Flare-specific claim, which
+came from the dict version, was wrong.
+
+!!! Also retracted: "ES is multi-hit"
+
+Phase 10 said ES carrying more slots was //"consistent with ES being
+multi-hit."// The frame-level view says otherwise:
+
+```
+LP_Demon_Cradle  3f   active f1-2  slots 25/26
+ES_Demon_Cradle  7f   active f1-6  slots 2B/2C/2D/2E
+```
+
+ES has ''one longer active window with more sub-frames'', not several separate
+windows. More sub-frames is not more hits.
+
+!!! What IS derivable about hits, and what is not `[MEASURED]`
+
+Dumping the slot byte per animation frame gives each move's ''active-window
+structure'' -- when attack boxes are live, for how long, which records, and the
+gaps between windows. Across Demitri's 30 named normals and his specials,
+every move is a single active window. Bishamon's `2MP` is the counterexample:
+two windows four frames apart (Phase 12).
+
+''Two separated windows are unambiguously two hits.'' A single long window is
+''not'' unambiguously one hit -- a sustained active box can hit repeatedly
+under the game's re-hit rules, which live in code and are not in this data.
+ES Demon Cradle's six-frame window is exactly that ambiguous case, and its
+first sub-frame reads `RED_DAMAGE` 6 against LP's 18, which would be strange
+for a single-hit enhanced move and is suggestive of repeat hits -- but
+suggestive is all it is.
+
+''So: active-window structure is ROM-derivable roster-wide; hit COUNT is not.''
+Deriving hit counts needs the re-hit logic, or a live measurement. Do not
+publish a hit count sourced from frame data alone.
+
+!!! Consequence for the earlier ES damage question
+
+Phase 10 left open whether ES total damage exceeds the single-hit version.
+That cannot be answered from `RED_DAMAGE` sums without knowing the hit count,
+which per the above is not in this data. It stays `[OPEN]`, and the route is a
+live measurement, not more ROM reading.
+
+---
+
+!! Phase 14: Bishamon's air normals and specials, found without annotations `[ROM]`
+
+Phase 11 guessed that Bishamon's slots `0x1B`-`0x23` were his untagged jumping
+normals -- the gap between his tagged ground normals (ending `0x1A`) and his
+first special-flavoured slot (`0x24`). ''Confirmed, and the specials came with
+it.'' No emulator, no new annotations.
+
+!!! The method: attacks live in a SIBLING table
+
+`anim_table_for(<XX>_anim_table)` returns the character's MAIN animation table
+-- idle, walk, jump, hurt reactions. Bishamon's has 50 entries of which
+''exactly one'' carries an attack slot. Concluding from that that his attacks
+are unfindable would have been wrong.
+
+Each character has ''five'' animation tables, indexed by CHAR_ID*4:
+
+```
+main  0xBCE7A    attacks 0xBCEFA    hurt 0xBCF7A    throw 0xBCFFA    projectile 0xBD07A
+```
+
+Bishamon: main `0x1C4C7E`, ''attacks `0x1C6578`'' (98 animations), hurt
+`0x1CBDBA`, throw `0x1CBEAE`, projectile `0x1CE572`.
+
+Two traps, both hit here:
+
+* ''Read the table pointers from the DATA image.'' They live below `0x100000`.
+* ''`anim_table_for` wants a HARDWARE address.'' Handed the Ghidra address it returns ''0 entries'' -- silently, no error. Bishamon's table is Ghidra `0x1C4C62` / hardware `0x1C4C7E`.
+
+!!! Air normals: `0x1B`-`0x23`, nine slots, three L/M/H triples
+
+Nine consecutive single-slot animations, 3-7 frames each -- structurally
+identical to his tagged ground normals, sitting immediately after them:
+
+```
+anim        f   slot   red  white
+0x1C7682    6   0x1B     4    3
+0x1C772A    6   0x1C     9    7
+0x1C77D2    7   0x1D    12    8
+0x1C7892    3   0x1E     4    3
+0x1C78DA    4   0x1F     9    7
+0x1C796A    4   0x20    12    8
+0x1C79FA    3   0x21     3    3
+0x1C7A42    3   0x22     7    6
+0x1C7A8A    4   0x23     9    7
+```
+
+Three clean light/medium/heavy triples. The first two are ''byte-identical in
+damage'' (4/9/12), which is the punch-equals-kick tier pattern already
+confirmed on Demitri -- so those two triples are almost certainly the air
+punches and the air kicks. The third triple (3/7/9) is a different set.
+
+''Which slot is which input is still `[OPEN]`'' -- the triples are unambiguous,
+the labels are not. Demitri carries 12 air normals (6 neutral-jump + 6
+diagonal) where Bishamon has 9, so some of his are presumably shared between
+jump directions. Naming them needs one capture per move (Phase 11's recipe).
+
+Also visible: six unnamed animations just before the gap carry slots
+`13`/`15`+`3B`/`16`/`18`/`19`/`1A` -- duplicates of the tagged crouching
+normals. Alternate variants, the same way `5LP` has two tagged blocks.
+
+!!! Specials: six families of three, and the strength adds hits
+
+```
+0x44 / 0x45 / 0x46    red 12 / 5 / 3
+0x55 / 0x56 / 0x57    red 12 / 5 / 3
+0x5B / 0x5C / 0x5D    red 13 / 5 / 3
+0x4A / 0x4B / 0x4C    red 10 / 5 / 3
+0x58 / 0x59 / 0x5A    red 10 / 5 / 3
+0x5E / 0x5F / 0x60    red 11 / 5 / 3
+```
+
+Each family is three separate animations with increasing frame counts, and the
+LP version's animation carries one slot, MP two, HP three:
+
+```
+0x1C8726   8f   slots 44
+0x1C8876   9f   slots 44 45
+0x1C89C6  10f   slots 44 45 46
+```
+
+So ''the strength buys extra hits, and each extra hit does less than the last''
+(12, then 5, then 3). Strongly suggested rather than proven: per Phase 13 a
+slot count is not a hit count on its own. What makes it more than suggestive
+here is that these are three DISTINCT animations of increasing length, not one
+animation with a longer active window -- but confirming it needs the active
+windows checked for separation, or a live count.
+
+!!! Limitation of this walk, stated so it is not trusted too far
+
+Frames were walked until the `+0x17 == 0xFF` terminator with a ''64-frame cap''.
+Roughly a dozen of Bishamon's 98 attack animations hit that cap, meaning the
+walk ran past the real end into whatever follows -- their slot lists (e.g.
+`04 18 52 53`, `05 06 07 25 3A 52`) mix bands and are ''not trustworthy''.
+Every result quoted above comes from an animation that terminated normally.
+
+A proper block-end rule -- rather than a cap -- is the obvious next
+improvement, and would make this a roster-wide inventory instead of a
+per-character one.
+
+---
+
+!! Phase 15: it is NEAR vs FAR normals, not sub-frames -- correcting today's conclusion `[ROM]`
+
+Vampire Savior has ''proximity normals'': a standing normal plays a different
+move depending on how close you are. This is standard for Capcom fighters and
+well known to players; it was not accounted for anywhere in this document, and
+it explains a result we attributed to something else today.
+
+!!! The structure
+
+```
+Demitri, animation blocks per normal:
+  5LP   2 blocks   slot 01 red=5      |  slot 02 red=5
+  5MP   2 blocks   slot 03 red=11     |  slot 04 red=10
+  5HP   2 blocks   slots 05/06 red=14 |  slot 07 red=13
+  5LK   2 blocks   slot 08            |  slot 09
+  5MK   2 blocks   slot 0A            |  slot 0B
+  5HK   2 blocks   slot 0C            |  slot 0D
+  2LP   1 block    slot 0E
+  2MP   1 block    slot 0F
+  2HP   1 block    slot 10
+  2LK   1 block    slot 11
+  2MK   1 block    slot 12
+  2HK   1 block    slot 13
+```
+
+''Every standing normal has exactly two blocks. Every crouching normal has
+exactly one.'' That is the near/far distinction, visible in the data.
+
+!!! What it corrects
+
+`a2621a9` measured the same three moves at two declared distances and found:
+
+```
+point_blank  lp/mp/hp -> box ids 0x01 / 0x03 / 0x05
+mid_range    lp/mp/hp -> box ids 0x02 / 0x04 / 0x07
+```
+
+and concluded //"point-blank connecting with one active sub-frame and mid range
+with the next."// ''The measurement is right and reproducible; the mechanism is
+wrong.'' Those are not two sub-frames of one animation -- they are the ''near
+block and the far block'', two different moves. `0x01`/`0x03`/`0x05` is
+Demitri's near set and `0x02`/`0x04`/`0x07` is his far set, exactly as the
+blocks are laid out.
+
+This also disposes of the "+/-1 damage" puzzle that ran through Phases 1-9.
+Near 5MP does 11 and far 5MP does 10; near 5HP does 14 and far 5HP does 13.
+That is not a sub-frame artifact or measurement noise -- ''they are different
+moves with different authored damage.'' Any table that lists one number for
+"Demitri 5MP" is describing one of the two.
+
+Phase 13's claim that duplicate labels are "two sub-frame variants" is likewise
+wrong for the normals: duplicate standing-normal labels are near/far. (The
+duplicate //Chaos Flare// labels really are caster-vs-projectile, which is a
+different cause of the same symptom -- and is why "labels are not unique" is
+still the right rule.)
+
+!!! What this means for measuring anything
+
+''A live reading of a standing normal must say which of the two it caught'', and
+"point blank" versus "mid range" is not a fine-grained knob -- it selects a
+different move outright. The `Situation` presets that made this reproducible are
+doing more work than they were designed for: they are not controlling for a
+sub-frame, they are choosing between two moves.
+
+Crouching normals have no such split, so they are the cleaner target for any
+measurement that wants to isolate a single record.
+
+!!! Not clean for every character `[OPEN]`
+
+Bishamon does not show the tidy 2-and-1 split: his `5LK` and `5MK` each have
+''three'' tagged blocks, while `5LP` and `5MP` have two. Either he has more
+than two proximity variants for some buttons, some tagged blocks are chain or
+follow-up frames rather than proximity variants, or his annotations are less
+precise than Demitri's. Not resolved. Demitri is the clean case and is what the
+claim above rests on.
+
+The general lesson stands regardless: ''a "move" is not one animation, and the
+count of blocks per label is meaningful data rather than noise to be
+deduplicated away.''
+
+---
+
+!! Phase 16: read the annotations FIRST -- three things were already documented `[ROM]`+`[WIKI]`
+
+Prompted to check the existing RE before publishing more. Doing so found that
+''three of the last four phases re-derived documented knowledge'', and that one
+published claim is wrong. CLAUDE.md's most expensive lesson, collected again --
+and again by searching for the structure I had in mind rather than the topic.
+
+!!! 1. Morrigan's records ARE annotated -- 85 of them, by move name
+
+Phase 11 said //"Morrigan has zero named animation blocks"// and concluded she
+could not be classified without a live capture. The first half is true. The
+conclusion was wrong: her ''records'' are annotated even though her animations
+are not, which is strictly better for this purpose.
+
+```
+slot 0x01 MO_Close-ST.LP    0x02 MO_FAR-ST.LP     0x03 MO_Close-ST.MP
+slot 0x04 MO_FAR-ST.MP      0x06 MO_CLOSE-ST.HP   0x07 MO_FAR-ST.HP
+slot 0x0C MO_CLOSE-ST.HK    0x0E MO_Close-ST.HK2  0x0F MO_Close-ST.HK3
+slot 0x10 MO_DarknessIllusion-Air                 0x11 MO_FAR-ST.HK
+slot 0x12 MO_CR.LP  ... 0x18 MO_CR.HK   0x19 MO_D.LP ... 0x1E MO_D.HK
+slot 0x25 MO_LP-ShadowBlade ... 0x2E MO_ES-ShadowBlade
+```
+
+They are keyed by ''record address'' (`0x09F390 + slot*0x20`), not by animation
+address, which is why every animation-block search missed them. ''Search the
+topic, not the structure you already have in mind.''
+
+!!! 2. Near/far was already documented, with per-move pixel thresholds
+
+Phase 15 presented near/far as a finding. It is community knowledge and it is
+on this project's own wiki, per move, with thresholds -- e.g. on the Demitri
+page:
+
+```
+At 32 pixels away from the opponent this turns into Far 5MP.
+At 36 pixels away from the opponent this turns into Far 5HP.
+At 52 pixels away from the opponent this turns into Far 5MK.
+```
+
+The annotations also name the switching code: `0x04861A`, //"Close normals vs
+Far normals"//.
+
+What Phase 15 //did// add is the mapping to records and the damage difference.
+That part stands; the discovery framing does not.
+
+''`0x04861A` has not been decoded'' and is the obvious next target: it should
+yield the threshold for every move mechanically instead of per-move prose.
+`[OPEN]`
+
+!!! 3. THE TOOLING BUG: `point_blank = 36` sits exactly ON the 5HP threshold
+
+Our `Situation` preset `point_blank_hit` uses spacing ''36''. Demitri's 5HP
+turns into Far 5HP at ''36 pixels''. The preset is parked precisely on the
+boundary between two different moves.
+
+That is not a fine distinction -- it decides which of two separately authored
+moves you measure. Every 5HP measurement taken at that preset is one pixel of
+noise away from measuring the other move, and the LP rep's observed drift to
+39 (Phase 9) sits on the far side of it.
+
+''Recommended: move `point_blank_hit` well inside the near band (Demitri's
+tightest documented threshold is 32, so ~24-28), and add a `far` preset
+outside 52.'' Not applied here -- `situation.lua` belongs to the other session
+today. Flagged as the highest-value tooling fix currently known.
+
+!!! 4. RETRACTED: the class ordering does NOT generalize
+
+Phase 11 published //"15 of 16 characters show a contiguous zero band at the
+bottom, then a boundary"// and read that band as "the normals". The band
+detection is real. The interpretation is ''wrong'', and Morrigan disproves it:
+
+```
+0x0F  MO_Close-ST.HK3          normal
+0x10  MO_DarknessIllusion-Air  HER SUPER  <-- proxy's "boundary"
+0x11  MO_FAR-ST.HK             normal
+0x12..0x18  MO_CR.*            normals
+0x19..0x1E  MO_D.*             normals (aerials)
+0x25+       ShadowBlade        specials
+```
+
+Her normals run to `0x1E` with a ''super parked at `0x10`''. The proxy was
+right that `0x10` is not a normal (red=129, `FIELD_1A`=11, `FIELD_1F`=3 -- it
+looks nothing like a normal). It was wrong that everything after it is
+non-normal.
+
+So: ''the first non-normal record is detectable; "everything below it is
+normals, everything above is not" is false.'' Demitri happens to be cleanly
+ordered. Morrigan is not. Any per-character extent derived from the proxy is
+a lower bound on the normals, not the boundary.
+
+This also explains Phase 11's oddity that Morrigan's band ended at `0x0F` while
+other characters ran to `0x2E` -- not a short normals set, an early super.
+
+!!! 5. Independent validation of RED_DAMAGE
+
+The Demitri wiki page gives CL.5HP as ''Total Damage 21, White Damage 7''.
+`21 - 7 = 14`, and the ROM record for near 5HP reads `RED_DAMAGE = 14`.
+Exact, against a number nobody involved here produced. The
+`red = total - white` identity is confirmed from outside this project.
+
+!!! Standing instruction for whoever is next
+
+Before deriving anything about a character's moves, run ''both'' searches:
+
+```
+label/comment contains the move name          (finds record annotations)
+label starts with <XX>_ and looks like a run  (finds animation blocks)
+```
+
+Coverage is uneven ''per structure'', not just per character: Demitri has 111
+animation blocks and Morrigan has none, while Morrigan has 85 named records
+and Demitri has none. Checking one and concluding "not annotated" is how the
+last three phases each did more work than they needed to.
+
+!!! RETRACTION: the live trainer does NOT have the blink `[MEASURED]`
+
+Phase 10 above says:
+
+> `framedata.lua`'s algorithm -- which this probe ports and the live trainer
+> uses -- counts precisely this transition, so ''the live frame-data display is
+> subject to the same artifact''; it has simply never been checked against a
+> reference. Worth doing.
+
+''That was wrong, and it was reasoned rather than measured.'' It is true that
+`framedata.lua:122` counts the identical transition. It is not true that it
+sees the same thing, because it is not on the same clock:
+
+* Every `investigate_*` probe subscribes to the ''frameskip TICK stream'' (`frameskip.get_current_frame_frameskip_data():subscribe`).
+* `framedata.lua` runs from `emu.registerafter` (`reference/phobos/scripts/core/systems.lua`'s `registerAfterSystems`), once per emulated ''FRAME''.
+
+Measured on the frame clock -- same savestate, same three attacks, defender's
+hurt flag sampled after every `emu.frameadvance()`:
+
+```
+lp: hurt-frames=22 blinks=0   0001111111111111111111111000000000...
+mp: hurt-frames=24 blinks=0   0000011111111111111111111111100000...
+hp: hurt-frames=27 blinks=0   0000000111111111111111111111111111...
+```
+
+''Zero one-frame dropouts, and the hurt runs are perfectly contiguous.'' The
+blink is an artifact of tick sampling and does not exist frame to frame, which
+also explains cleanly why it was non-deterministic between runs (Phase 11) --
+the game state never blinked at all; the sampling did.
+
+Consequences:
+
+# ''Do not "fix" `framedata.lua`.'' It has no bug here. Adding a debounce would delay every reading it makes by a frame to defend against something it cannot observe.
+# The debounce in `investigate_move_advantage_sweep.lua` stays -- it is on the clock where the artifact is real.
+# ''A probe that wants to avoid the artifact entirely can sample the frame clock'', at the cost that its numbers no longer line up tick-for-tick with the harness's own counters (CLAUDE.md's "sample on the TICK clock" rule exists for that alignment). That is a real trade, now with evidence on both sides, rather than a rule to follow blindly.
+
+The general lesson is the one this document keeps re-learning: //"counts the
+same transition"// is not //"sees the same data"//. The clock is part of the
+measurement.
+
+!!! Every row now records the distance it was taken at `[MEASURED]`
+
+The conclusion above -- //"any per-move record read live must state the spacing
+it was captured at"// -- was a recommendation with nothing implementing it.
+Now `Situation`'s verify phase stamps the ''measured'' distance onto each
+rep's result, and the sweep gives it a column:
+
+```
+rep  spacing  startup  atkrecov  hitstun  advantage  box_id
+lp        33        8       17       30        +13    0x01
+mp        33       11       37       41         +4    0x03
+hp        33       16       59       49        -10    0x05
+# situation: point_blank_hit (declared spacing 36, measured 33/33/33)
+```
+
+''The declared number is not the measured number, at either preset'':
+`point_blank_hit` declares 36 and measures 33; `mid_range_hit` declares 60 and
+measures 57. Both off by exactly one walk step (3), because a preset's
+`spacing = N` means "at most N" and the gate fires on the first tick inside
+the bound, after which releasing the stick settles one step closer.
+
+So every table in this document written before today is labelled with a
+distance the players were not at. Going forward the log prints both, and
+`spacing` travels with the row into the NDJSON stream -- a table of results
+without its distance is not comparable to another table of results, and that
+is not a style preference: it cost two sessions and produced one retraction.
+
+---
+
+!! Phase 17: near/far DECODED -- thresholds for 13 characters, from ROM `[ROM]`
+
+`0x04861A` ("Close normals vs Far normals") is decoded, and with it the whole
+proximity-normal mechanism. Thresholds are now derivable mechanically instead
+of read from per-move prose.
+
+!!! The mechanism
+
+```
+0x048608  moveq  #0, d0
+0x04860A  move.b 0x102(a6), d0          ; D0 = attack strength (INCOMING_MOVE_STRENGTH)
+0x04860E  move.w 0x48624(pc, d0.w), d1  ; D1 = THRESHOLD_TABLE[strength]
+0x048612  cmp.w  0x130(a6), d1          ; vs player+0x130, annotated "Distance from Opponent"
+0x048616  bcc.b  0x4861A                ; within threshold -> keep the CLOSE index
+0x048618  addq.w #1, d0                 ; beyond it -> index+1 = the FAR variant
+0x04861A  addi.w #0, d0
+0x04861E  jmp    LoadCancelableAttackAnimation (0x027E86)
+```
+
+Three things worth pulling out:
+
+# ''`player+0x130` is the live distance to the opponent'', already annotated and ''not in `memory-map.lua`''. Add it.
+# ''Far is literally `close_index + 1`.'' This is the same adjacency seen from the data side in Phase 15 (`5LP` -> slots `01|02`, `5MP` -> `03|04`); now confirmed as the mechanism rather than inferred from layout.
+# `0x04861A` itself is `ADDI.W #0,D0` -- a no-op. It is the fall-through label, which is why the annotation sits there and why the site looks empty in isolation. The real work is the four instructions above it.
+
+!!! Finding every site
+
+The comparison `cmp.w 0x130(a6),d1` is bytes `B2 6E 01 30`, and it occurs
+''30 times'' in `0x000000-0x100000`. 28 have a PC-relative table read
+(`move.w d16(pc,d0.w),d1` = `32 3B ..`) within 20 bytes above them. Each table
+is ''3 words'' -- L/M/H -- and the sites come in ''pairs: punches, then kicks.''
+
+Attribution uses the 16 `<XX>_Handle_Special_Attempt` anchors: a site belongs
+to the character whose anchor is the ''next one above it''. That rule is not
+assumed -- it is what puts Demitri's pair in Demitri's block, and Demitri is
+the one character whose thresholds are independently published.
+
+!!! The table `[ROM]`
+
+Distance (px) beyond which a standing normal becomes its FAR version:
+
+|character |punches L/M/H |kicks L/M/H |sites |h
+|Bulleta |6 / 6 / 18 |6 / 6 / 18 |`0x02D3B0` `0x02D41E` |
+|''Demitri'' |''28 / 32 / 36'' |''40 / 52 / 60'' |`0x02FB2E` `0x02FBAC` |
+|Gallon |36 / 36 / 32 |36 / 36 / 36 |`0x0314A2` `0x031532` |
+|Victor |32 / 64 / 64 |32 / 64 / 64 |`0x0338E4` `0x0339CE` |
+|Morrigan |36 / 36 / 32 |36 / 36 / 36 |`0x038994` `0x038A12` |
+|Felicia |36 / 36 / 32 |36 / 36 / 36 |`0x03EA74` `0x03EAE0` |
+|Bishamon |36 / 36 / 32 |36 / 36 / 36 |`0x0410CE` `0x041164` |
+|Aulbath |40 / 40 / 40 |40 / 40 / 40 |`0x043836` `0x0439B0` |
+|Sasquatch |36 / 36 / 32 |36 / 36 / 36 |`0x0460BE` `0x046120` |
+|Q-Bee |36 / 36 / 32 |36 / 36 / 36 |`0x048612` `0x0486D4` |
+|Lei-Lei |40 / 40 / 48 |40 / 40 / 40 |`0x04AE82` `0x04AEFE` |
+|Lilith |36 / 36 / 32 |36 / 36 / 36 |`0x04D772` `0x04D7C6` |
+|Jedah |16 / 48 / 48 |16 / 48 / 48 |`0x05067A` `0x050716` |
+
+!!! Validated against the only published numbers
+
+The Demitri wiki page is the sole source anywhere giving these, and gives three:
+
+```
+5MP far at 32  ->  ROM punch M = 32   MATCH
+5HP far at 36  ->  ROM punch H = 36   MATCH
+5MK far at 52  ->  ROM kick  M = 52   MATCH
+```
+
+''3 of 3.'' That validates the mechanism, the table format, the punch-then-kick
+pairing, and the attribution rule simultaneously.
+
+!!! Open, and stated rather than smoothed over
+
+* ''Zabel, Anakaris and Oboro Bishamon have no site.'' Either they have no proximity normals, or theirs dispatch differently. Not determined. `[OPEN]`
+* ''Bulleta has two pairs'', `[6,6,18]` and `[16,48,48]` at `0x02D6F0`/ `0x02D834`. A second stance or mode is plausible for her; unverified. The table above lists only her first pair. `[OPEN]`
+* ''Seven characters share `36/36/32` and `36/36/36` exactly.'' Consistent with a copied default, but nothing here proves those sites are really theirs rather than one shared routine reached from several blocks. Demitri, Bulleta, Victor, Aulbath, Lei-Lei and Jedah differ, so the mechanism is genuinely per-character -- the identical rows are the ones to re-check first. `[OPEN]`
+* Hyper Zabel has no `Handle_Special_Attempt` anchor at all, so he is outside this attribution entirely.
+
+!!! Consequence for our tooling, now quantified
+
+`Situation`'s `point_blank_hit` preset uses spacing ''36''. That is exactly the
+threshold for ''seven characters' light and medium punches'' and for Demitri's
+heavy punch. Measuring at 36 sits on the boundary for most of the roster, not
+just for the one move noticed in Phase 16.
+
+''Safe near band across the whole roster is below 6px'' (Bulleta's minimum),
+which is impractical; per-character presets driven by this table are the real
+fix. A `far` preset needs to clear 64 (Victor's maximum).
+
+---
+
+!! Phase 18: adjacency is the NORM -- Phase 12 over-generalized from one example `[ROM]`
+
+Sasquatch's records are annotated (69 of them, under the ''`SAS_`'' prefix --
+which is why every `SA_` prefix search found nothing). Twenty-one of them name
+a //specific hit// of a multi-hit move, which is exactly the ground truth Phase 12
+lacked:
+
+```
+SAS_CloseHP      0x05  ->  SAS_CloseHP2ndHit      0x06
+SAS_FarHP        0x07  ->  SAS_FarHP2ndHit        0x08
+SAS_CloseHK      0x0D  ->  SAS_CloseHK2ndHit      0x0E
+SAS_FarHK        0x0F  ->  SAS_FarHK2ndHit        0x10
+SAS_Cr.HP        0x13  ->  SAS_Cr.HP2ndHit        0x14
+SAS_8J.HK        0x1E  ->  SAS_8J.HK2ndHit        0x1F
+SAS_9J.HK        0x26  ->  SAS_9J.HK2ndHit        0x27
+SAS_LK-BigTyphoon 0x3D ->  SAS_LK-BigTyphoon2ndHit 0x3E
+SAS_MK-BigTyphoon1st&3rdHit 0x3F -> ...2ndHit     0x40
+SAS_ES-BigBlow1stHit 0x46 -> 2ndHit 0x47 -> 3rdHit 0x48
+SAS_GC-BigTyphoon 0x4E  ->  SAS_GC-BigTyphoon2ndHit 0x4F
+```
+
+''11 of 11 second-hit records sit in the slot immediately after their base
+move.'' Zero exceptions.
+
+!!! Correcting Phase 12
+
+Phase 12 stated: //"a move's slots are NOT contiguous and need not be near each
+other"//, and drew the conclusion that the class ordering "identifies the class
+of a FIRST hit only". That was generalized from ''one'' example -- Bishamon's
+`2MP` at slots `0x15` and `0x3B`.
+
+The correct statement: ''consecutive hits of a multi-hit move are stored in
+adjacent slots, as the rule.'' Bishamon's `2MP` is an outlier, not the pattern,
+and why it reaches `0x3B` is now a specific open question rather than an
+illustration of a general principle.
+
+This is the same error shape as the `+0x1E` ES signature and the class
+ordering: one character's arrangement published as a property of the game. The
+fix each time was the same -- find a second, independent source before
+generalizing. Here that source cost nothing; it was sitting in the annotations.
+
+!!! Consequence
+
+The class ordering is ''less damaged'' than Phase 12 implied. Since second hits
+are normally adjacent, they normally fall in the same band as their base move,
+so a band boundary is not routinely crossed by multi-hit moves. It remains true
+that the ordering is not a rule of the game -- Morrigan's super at `0x10`
+(Phase 16) settles that independently and is unaffected by this correction.
+
+!!! Prefix traps, recorded so they stop costing time
+
+`SAS_` (Sasquatch), `HZA_` (Hyper Zabel handlers), lowercase `Li_` (Lilith).
+Bulleta's and Demitri's record names are largely ''unprefixed'' (`5LP`,
+`LP_Demon_Cradle`). A search keyed on the two-letter character code misses all
+of these. ''Search by address range against the known table extents'', which is
+what `box_tables_from_rom.py --inventory` now does.
+
+!!! Also newly known
+
+* ''Hyper Zabel has 23 named animation blocks'', not 0 as Phase 11 assumed.
+* ''Gallon has no `anim_table` annotation at all'' -- but `anim-candidates.lua` finds his table structurally, so it exists and is merely unregistered.
+* ''`0x0B19F8`-`0x0B9138`'' holds a projectile/extra-box region with 29 named box records (`MO_SoulFist`, `BU_LP_Missile`, `SAS_DF-Penguins`, ...) plus `handicap_dmg_modifier` and 12 `defense_bonus_table` rows. ''It is in no extent table we have'' -- and it is the first place to look for whether a second simultaneous attack box is possible. `[OPEN]`
+
+---
+
+!! Phase 19: the near/far table was WRONG for Bulleta, and Zabel does have one `[ROM]`
+
+Phase 17's table was published from a hand-rolled scan. An independent
+re-derivation found three errors in it. All are now fixed in
+`box_tables_from_rom.py --inventory`, which reproduces the corrected result.
+
+!!! Error 1 -- `cmp.w 0x130(a6),d1` alone is NOT the signature
+
+12 of the 30 raw matches are not proximity dispatch. They are a camera /
+screen-edge test in ''shared engine code'' (`a6` is `SYSTEM_BASE` there, not a
+player struct) sitting directly above a `jmp (pc,d1.w)` switch, whose offset
+entries read as a perfectly plausible 3-word threshold table.
+
+That is where "Bulleta 6/6/18" came from: `0x02D3A6` holds `00 06 00 06 00 12`,
+the offsets for `jmp 0x2d3a6(pc,d1.w)`. The enclosing routine has ''32 callers''
+across every character block.
+
+''The discriminator is the tail `jmp` to an animation loader.'' A real site ends
+at `0x027E86` or `0x027EB8`; nothing else does. Requiring it removes every false
+positive and keeps every true one.
+
+''Bulleta's real and only pair is `16/48/48`'' at `0x02D6F0`/`0x02D834` --
+identical to Jedah's.
+
+!!! Error 2 -- the attribution rule had no lower bound
+
+"The character whose `Handle_Special_Attempt` is the next anchor above" gives
+the ''first'' character everything from `0x000000` upward, including all shared
+engine code. Every false positive above therefore landed on Bulleta, which is
+also why she alone appeared to have two pairs.
+
+!!! Error 3 -- the PC-relative displacement is 8 bits, not 16
+
+`move.w d16(pc,Dn.w),Dy` uses a ''brief extension word'': the displacement is
+its ''low byte, signed''; the high byte is index register / size / scale.
+
+Reading all 16 bits agrees by luck whenever the high byte is zero -- which is
+every standing-normal site -- so this was invisible until Zabel's `34 3B 10 18`
+was decoded as `+0x1018` and pointed `0x10000` past the real table. ''A bug that
+only misfires on the one case you have not looked at yet.''
+
+!!! What was actually missing: Zabel, and dash attacks
+
+Scanning only `d1` hid an entire second system. Widening to all eight data
+registers finds it:
+
+|character |kind |site |thresholds |h
+|Zabel |''dash attack'' |`0x0358B2` |48 / 80 / 80 (punch and kick) |
+|Lilith |''dash attack'' |`0x04D988` |36 / 36 / 36 |
+
+Zabel's is ''fused'' -- one comparison serves punches and kicks, with
+`0x101(a6)` selecting base 0 or 6 -- and it uses `d2`, which is why a `d1`-only
+scan reported him as having nothing. Dash sites jump to `LoadAttackAnimation`
+(`0x027EB8`), standing sites to `LoadCancelableAttackAnimation` (`0x027E86`);
+the former falls through into the latter, so ''the entry point chosen IS the
+classification'' (chain-cancelable or not).
+
+''Lilith is the only character with both systems.''
+
+!!! Who genuinely has no proximity normals `[ROM]`
+
+''Anakaris, Hyper Zabel, Oboro Bishamon.'' Their standing normals index the
+animation directly by strength with no variant slot at all. Oboro's block has
+''zero'' references to `0x027E86` -- his normals are one animation per strength
+(`lsr.b #1,d0` gives 0/1/2, three slots not six).
+
+''Zabel's standing normals do take a two-slot index'' -- but key it on
+`0x103(a6)`, an input-derived field written by `TechHit_3Inputs`, not on
+distance. What actually selects it is `[OPEN]` and worth chasing: it is a
+proximity-normal-shaped mechanism driven by something else.
+
+!!! Confirmed, not merely assumed: the seven identical tables are real
+
+14 distinct sites, 14 distinct inlined tables, each inside the correct
+character's block, each with ''different surrounding code'' -- Bishamon's is
+preceded by an entirely different branch, Q-Bee's by a renda guard, Sasquatch's
+by an extra `bsr`. The values repeat because a 12-byte core is copy-pasted per
+character, not because one routine is being counted seven times. That was the
+specific worry that held publication back; it is resolved.
+
+!!! Two scanner traps recorded for the next tool
+
+* ''Lei-Lei's `addi` is byte-sized'' (`06 00 00 06`), not word (`06 40 00 06`). A scanner keyed on `0640` misses it.
+* ''Victor's `addi` sits 0x12 bytes past the compare'', with an intervening per-index startup-timer table. A short forward window misses it.
+
+Neither affects the current implementation, which keys on the loader `jmp`.
+
+---
+
+!! Phase 20: the region past Jedah's table, and an A/B test of our own workflow `[ROM]`
+
+Two agents, identical task, one difference: one was given
+`reference/phobos/docs/dasm/WORKFLOW.md`, the other explicitly denied it. An oracle (the
+annotated names in the region and their spans) was fixed in writing ''before''
+either reported, so it could not be tuned to fit.
+
+!!! The region
+
+`0x0B19F8`-`0x0B9138` is five structures, not one, and `0x0B9138` is not a
+boundary -- it is `Jedah_table + 0x8000`, our own scan cap. Full map in
+`reference/phobos/docs/character-move-data.md` §7.
+
+The finding with the most leverage: ''`--bounds`' "terminator" is the throw-
+position block'', and its address is just `THROW_POSITION[char_id]`
+(`0x0BE27A`). Verified 15/16; Hyper Zabel is the exception because his block
+lives inside Zabel's at `+0x40` -- which also explains Zabel's "0x0080 first
+entry", never a quirk, just a 32-entry header. ''The extent can be read rather
+than scanned.''
+
+!!! The disagreement, and how it was settled
+
+Both agents decoded the same code for animation frame `+0x16`: index
+`0x0BF41A[char]`, 8-byte records, an alternate id used when `0xBC(a5)` is set,
+and values 3/4 XOR-swapped by facing. They disagreed on what the table IS:
+
+* ''sound-effect table'' (control), closing the old `[OPEN]` on `+0x16`
+* ''object-spawn table'' (workflow agent), which became step 1 of its four-step answer to "can two attack boxes be live at once"
+
+Settled from the ROM rather than by preferring a source. `0x004CE2` conditionally
+adds `0x300` and jumps to `0x003316`, which computes `X(a6) - X(a3)`, clamps to
+`[0, 0x17F]` -- ''383, the CPS2 screen width'' -- indexes a byte table at
+`0x003366`, and ORs the byte into the high half of `d2`. That table is a
+monotonic ramp `9 -> 23`: ''fifteen stereo pan positions, left to right.''
+
+''It is audio.'' Object spawning does not clamp to screen width and compute a
+pan byte. The control was right.
+
+Note what the losing side overrode: the Ghidra label is
+`character_attack_sounds?`. ''The question mark was doing real work.''
+
+!!! What the experiment says about the workflow doc
+
+Uncomfortable, and worth writing down rather than filing away:
+
+* Both agents were byte-accurate everywhere checked (12/12 and 7/7), both hit 6/6 on the oracle, and both independently found the throw-directory bound.
+* ''The agent WITH the doc made the more consequential error'', and made it at precisely the step flagged in advance as the doc's weakest -- "apply a structural discriminator", which is a principle rather than a procedure.
+* The control's distinguishing behaviour was ''restraint'': it refused to publish projectile record counts because the terminator overruns, and it graded its own cross-check as "too weak to be evidence, read the code instead". Neither is in the doc.
+
+So the doc did not transfer the thing that mattered. Sections on the mechanical
+traps (image choice, address convention, read-what-exists) are cheap and worth
+keeping; the narrative sections were a retelling of that day's mistakes and did
+not generalise. Cut accordingly.
+
+''The one rule that would have prevented the error, now added:'' a hedged
+annotation -- a `?` in the label -- is a hypothesis. If a conclusion depends on
+it, decode the callee. Both agents reached `0x0BF41A`; only one followed the
+call.
+
+!!! Dead ends, recorded so they are not re-paid
+
+* `0x0B9138` is a scan artefact, not a structure boundary.
+* `0x0B7220`-`0x0B8140` is velocity/vector tables, not boxes.
+* Oboro's throw block (`0x0B47A2`) is byte-identical to Bishamon's normal one and appears to be pointed at by nothing; his sound table differs from Bishamon's in ''3 bytes''. Whether either is dead is `[OPEN]`.
+* Projectile attack-table record counts are ''not'' bounded by the `+0x0A/+0x0B` heuristic -- it overruns into the next block, and there is no throw block behind a projectile block to bound it. Do not publish counts.
+* What writes `CHAR_ID = 0x18` was not determined; it is neither an immediate nor a bit-set on `+0x382`.
+
+---
+
+!! Phase 21: attack recovery found -- it was never in the move record `[ROM]`
+
+''What encodes hit/block recovery duration'' has been `[OPEN]` since the
+`+0x1C` disproof, and the search kept failing because it was looking in the
+wrong structure.
+
+''It is the animation's own frame durations.'' `SetPlayerAnimation`
+(`0x015092`) loads the ANIMATION FRAME's byte `+0x00` into the frame timer, so
+a move's phases are just sums over its frames, split by which of them carry a
+non-zero attack slot at `+0x0A`:
+
+```
+startup  = sum of durations BEFORE the first active frame
+active   = sum ACROSS the active frames
+recovery = sum AFTER the last active frame
+```
+
+That is why seven strength-scaling fields were surveyed and none encoded
+recovery. There was nothing to find: the 32-byte record describes //the hit//,
+the animation describes //the timing//.
+
+!!! Validated 9/9 against an independent source
+
+The community frame data on the wiki's Demitri page, which nobody here
+produced, against sums taken straight from the ROM:
+
+```
+move        ROM s/a/r     wiki s/a/r     delta
+5LP far     3/3/5         4/3/7          (1, 0, 2)
+5MP far     6/3/18        7/3/20         (1, 0, 2)
+5HP far     8/3/24        9/3/26         (1, 0, 2)
+5LK far     4/3/6         5/3/8          (1, 0, 2)
+5MK far     6/4/22        7/4/24         (1, 0, 2)
+5HK far     9/3/26        10/3/28        (1, 0, 2)
+5MP near    5/3/17        6/3/19         (1, 0, 2)
+5HP near    7/5/24        8/5/26         (1, 0, 2)
+5MK near    5/3/20        6/3/22         (1, 0, 2)
+```
+
+''ACTIVE frames match EXACTLY, nine times out of nine.'' Startup and recovery
+differ by a //constant// `+1` and `+2`. A wrong model does not produce a constant
+offset across nine moves and two proximity variants, so the decomposition is
+right.
+
+''But what the offset IS was asserted, not tested, and that was an
+overclaim.'' It was written up as "counting conventions (the input frame, and
+returning to neutral)". Two explanations fit the same evidence equally well:
+
+* ''(a) a counting convention'' -- the published data numbers from the input frame and counts two extra frames of returning to neutral that the block does not contain; or
+* ''(b) three REAL ticks outside the block'' -- a wind-up or reel-back before the animation, a transition after it -- that happen to total a constant 3.
+
+ROM cannot separate them. Demitri's `5LP` block is exactly 3 frames
+(`dur 3/3/5` = 11 ticks), frame 2 carries the `0xFF` end marker, and the next
+24 bytes are already the FAR variant's first frame -- so there is ''no hidden
+fourth frame in the block''. Three ticks are missing either way; what is in
+dispute is whether they are ticks at all.
+
+`reference/phobos/scripts/probes/wakeup/investigate_attacker_actionable.lua` separates them, because it counts
+ticks rather than rows: hold UP from the attack's first tick and watch
+`AIR_STATE` flip, borrowing the ground truth from
+`investigate_blockstun_actionable.lua` rather than inventing one. Landing on 11
+supports (a); landing on 14 supports (b); landing on neither means the model is
+wrong in a way neither covers, which would be the most useful result. `[OPEN]`
+
+!!! What is NOT done, and why no table shipped
+
+Extracting this roster-wide needs a reliable end-of-animation rule, and the
+obvious one is wrong. Walking the ATTACKS animation table (`0x0BCEFA`) and
+stopping at `+0x17 == 0xFF` gives Demitri `5HP` a recovery of ''12'' where the
+named block gives ''24'' -- it truncates mid-animation. A run produced 553
+"unambiguous" moves at that accuracy, which is worse than producing none, so
+`--lua` deliberately emits no phase table.
+
+Two things must be settled first:
+
+# ''A real end-of-animation rule.'' `+0x17` is not it. The named blocks carry an explicit frame count and agree with the wiki; whatever gives that count is what to find.
+# ''Slot reuse.'' A slot can appear in several animations -- a move, a fragment, a dash version -- and they disagree. Keying phases by slot alone is ambiguous, so either key by animation or emit only slots where every animation agrees (the latter is implemented and was still not enough, because the truncation made disagreeing animations agree on a wrong value).
+
+!!! Consequence for the timeline
+
+`reference/phobos/scripts/dev/moves-panel.lua` can project a defender but not an attacker, so
+its "stun difference" line is not frame advantage. Once phases are extractable
+the attacker's recovery becomes derivable and that line becomes real frame
+advantage -- ''that is the single highest-value thing left in this document.''
+
+---
+
+!! Phase 22: the actionable frame does NOT match the animation model `[MEASURED]`
+
+Phase 21 said a move's phases are its animation frame durations, validated 9/9
+against published frame data with a constant +1/+2 offset, and asked whether
+that offset is a counting convention or three real ticks outside the block.
+
+`reference/phobos/scripts/probes/wakeup/investigate_attacker_actionable.lua` measures it directly: hold UP
+from the attack's first tick, watch `AIR_STATE` flip. Ground truth borrowed
+from `investigate_blockstun_actionable.lua` -- a jump cannot partially succeed.
+
+```
+        measured   ROM sum   published
+  LP      27         11        14
+  MP      67         27        30
+  HP      83         35        38
+```
+
+''Neither.'' And the gap GROWS with strength -- 16, 40, 48 -- so it is not a
+constant offset and not a prejump constant either. Something scales.
+
+This does not overturn Phase 21's decomposition: ACTIVE frames still match the
+published data exactly 9/9, which a wrong decomposition would not do. What it
+overturns is the assumption that ''animation total == time until actionable''.
+
+!!! The clock confound is RULED OUT `[MEASURED]`
+
+It was the top suspect and it is wrong. `Frameskip.rates()` for the speed the
+harness actually runs at:
+
+```
+speed  skips/32  drawn/32  ticks per drawn frame
+  0        0        32          1.000     <- what the harness forces
+  7        7        25          1.280     <- the savestate's original
+```
+
+The harness sets speed 0 ("every tick is drawn"), so tick and displayed frame
+are ''the same clock, 1:1'', during this measurement. Even the savestate's own
+speed 7 is only 1.28x. Neither is near what would be needed.
+
+!!! It is a RATIO, not an offset -- and it is close to 2
+
+```
+        measured   ROM sum   ratio      vs published   ratio
+  LP      27         11       2.45          14          1.93
+  MP      67         27       2.48          30          2.23
+  HP      83         35       2.37          38          2.18
+```
+
+The gap is not constant, but the RATIO very nearly is. That reframes the
+question: nothing is missing from the lifecycle, something is counting twice.
+
+Candidates, cheapest first:
+
+# ''The tick subscription fires more than once per logic tick.'' The probe counts `phase_tick` off `frameskip.get_current_frame_frameskip_data()`. If that stream emits twice per computed tick, every duration in this document measured through it is doubled. Testable without the game by counting emissions against `LOGICAL_FRAME_COUNTER` (0x081), which the main loop increments exactly once per tick at 0x008E10.
+# ''Frame durations are in units of 2 ticks.'' `SetPlayerAnimation` loads frame+0x00 into the timer and `Animate_Frame` decrements it once per call -- if it is called on a half-rate cadence the stored value is in 2-tick units and every ROM sum here is half of the real duration.
+
+Both predict the same 2x and are distinguished by check 1, which needs no
+emulator run of its own -- it can ride along on any existing probe.
+
+!!! Remaining confounds, none of which explain a ratio
+
+# ''Prejump.'' `AIR_STATE` flips some frames after the up input. Constant, so it cannot produce a ratio, though it inflates every row.
+# ''The attack may not be the one predicted.'' The probe backs up holding LEFT, so the move that comes out is the FAR variant -- which is what the published figures above are -- but holding a direction into an attack can also select something else entirely.
+# ''`started` was tick 2-3, not 0'', so a few ticks of input buffering are inside the measurement.
+
+!!! What this costs the panel
+
+`moves-panel.lua` still cannot project attacker recovery, and Phase 21's
+suggestion that it nearly could was premature. The decomposition is sound; the
+mapping from it to wall-clock ticks is not established. `[OPEN]`
+
+!!! Process note
+
+Two self-inflicted errors on this run, both previously documented in this very
+file. The first invocation passed `--log investigate_attacker_actionable.log`
+while `Timeline.run{name = "attacker_actionable"}` derives
+`attacker_actionable.log` -- the mismatch rule root-caused in Phase 9, walked
+straight into. And the first successful run reported "actionable at tick 0" for
+two of three reps because each rep ends holding UP and the next began mid-jump:
+no gate on `AIR_STATE == 0` before measuring. That is the settle-and-hope rule
+in CLAUDE.md. A `land` phase now gates it.
+
+---
+
+!! Phase 23: the tick stream fires TWICE per logic tick `[MEASURED]`
+
+The ~2.4x in Phase 22 is not in the game. ''It is in our instrument.''
+
+```
+401 stream emissions over 207 logical frames -> 1.937 per tick
+```
+
+`reference/phobos/scripts/probes/engine/verify_tick_stream_rate.lua`. Ground truth is LOGICAL_FRAME_COUNTER
+(`0xFF8081`), which `MainGameLoop` increments exactly once per iteration at
+`0x008E10` before anything else in the frame -- so it cannot itself be
+double-counted by whatever is doubling the stream.
+
+!!! What this invalidates
+
+''Every duration measured through
+`frameskip.get_current_frame_frameskip_data()` is roughly doubled.'' That is
+the sampling clock for the advantage sweep, the blockstun work, and Phase 22.
+
+Phase 22's numbers, scaled -- ''provisional, and a reason to re-measure rather
+than a correction to trust:''
+
+```
+        measured   /1.937   /2.000   ROM sum   published
+  LP      27        13.9     13.5      11        14    <- lands on the published figure
+  MP      67        34.6     33.5      27        30
+  HP      83        42.9     41.5      35        38
+```
+
+Two divisors, because two different things were measured: the //stream// emitted
+1.937 per tick, while the underlying //hook// fires a clean 2.000 (see below).
+Those do not compose into one constant, which is precisely why these should be
+re-measured on the fixed clock instead of scaled.
+
+LP lands essentially exactly on its published 14. MP and HP overshoot by ~5,
+which is the right order for prejump (confound 3) plus the input-buffer ticks
+(confound 5) that were never subtracted.
+
+So the animation model from Phase 21 looks ''right'', and Phase 22's "matches
+neither prediction" was an artefact of the measuring clock. The `+1/+2` offset
+question is still open, but for a duller reason than reel-back frames.
+
+!!! ~~Why: the hook is on a bare shared `rts`~~ -- WRONG, retracted same day
+
+The original explanation here was that `0x008E6A` is a shared `rts` and the
+hook counted callers rather than events. ''It is wrong.'' Measured with
+`reference/phobos/scripts/probes/engine/investigate_exec_hook_rate.lua`:
+
+```
+                        nVidRunahead 1      nVidRunahead 0
+  0x8E6A (shared rts)        1.99                1.000
+  0x8E16 (loop return)       1.99                1.000
+  0x8E10 (the increment)   600 hits/300 ticks  300 hits/300 ticks
+```
+
+`0x8E6A` fires ''once'' per logical tick. Its converging paths are
+alternatives within one call, so the `rts` executes once per frame. The theory
+was written without reconciling against `reference/phobos/docs/game-loop.md:97`, which already
+recorded `0x8E6A` as firing once per logic tick.
+
+!!! Why, actually: run-ahead steps every frame twice `[MEASURED]`
+
+fbneo-rr/config/fbneo-active.ini ships `nVidRunahead 1`, and
+`src/burner/win32/run.cpp:390-403` then does, per displayed frame:
+
+```c
+SpecStep(nCurrentFrame, SPEC_RENDER_AUDIO);   // the confirmed frame
+RunaheadSaveState();
+SpecStep(nCurrentFrame + 1, SPEC_DRAW | SPEC_RESIM);   // speculative
+RunaheadLoadState();                          // ...and discard it
+```
+
+Two full emulated frames per displayed frame, the second rolled back. So
+''every exec hook at every address fires exactly 2.000x'', through both
+`memory.registerexec` and `cpu.setbreak` (they share the M68K PC-changed
+callback). The rollback also makes `LOGICAL_FRAME_COUNTER` run //backwards//,
+which showed up as 31 deltas of 255 at game speed 3.
+
+Proof that closes it: hook `0x008E10`, the `addq.b #1, 0x81(a5)` that IS the
+counter. 600 hits for 300 increments. No claim about addresses survives that.
+
+!!! This is much wider than the frameskip stream
+
+Every exec-hook ''count'' in this project is doubled while run-ahead is on --
+`reference/phobos/scripts/state/breakpoint-catalog.lua`'s 585 entries, and `dummyState.lua`'s
+behavioural hooks, which now //act// twice per frame. A hook read only as "did
+this ever fire" is safe, because zero stays zero; that is why the `+0x1C`
+disproof (`0x0182B4`, 0 fires) is unaffected.
+
+!!! The fix, and what it does not guarantee
+
+`frameskip-service.lua` emits only when `LOGICAL_FRAME_COUNTER` moves
+''forward'', suppressing both the duplicate (delta 0) and the rollback (delta
+"-1"). Verified 1.003/tick at game speed 0 ''and'' 3, 10/10
+(`reference/phobos/scripts/probes/engine/verify_tick_stream_rate.lua` -- which now measures both regimes,
+because the first version of the fix passed at speed 0 and failed at speed 3).
+
+`[OPEN]`: the surviving emission may come from the ''speculative'' step rather
+than the confirmed one -- the speculative frame reaches N+1 first, so the
+confirmed frame's N+1 is the one suppressed. Both simulate the same inputs, so
+ordinary values agree, but anything rollback-sensitive could differ. The clean
+fix is for `fbneo-rr` to expose `SPEC_RESIM` to Lua so observers can skip
+speculative steps; `run.cpp:396-398` states that as the intent already.
+
+!!! Do not "fix" this by dividing by two
+
+Still true, but for a different reason than first written: the factor IS a
+clean 2.000 per hook firing, yet the stream measured 1.937, so the two do not
+compose the way a single constant would. Re-measure on the fixed clock rather
+than scaling old numbers. Predicted: 20/30/38 -> ''10/15/19''.
+
+!!! Next, in order
+
+# ~~Decode the exits of `FrameSkip_Confirmation`~~ -- done, and not the cause.
+# Re-run Phase 22 on the corrected clock; check whether LP/MP/HP land on 14/30/38.
+# ''Audit every committed duration'' in this document for whether it came through this stream. Several did.
+# Report the run-ahead/`SPEC_RESIM` gap to `fbneo-rr` -- it is an emulator change, and that repo has another agent working in it.
+
+---
+
+!! Phase 24: Status 1 is an 11-STATE MACHINE, and we model one state `[ROM]`
+
+> ''Correction, 2026-07-30.'' The conclusion drawn at the end of this phase --
+> that the recovery window probably lives in one of the ten unmodelled states
+> -- is ''wrong'', and the ten states have been named on the community wiki
+> since the KyleW era. They are Normal, Hurt-or-Block, Throw, Be Thrown, Win
+> Pose, Time Up Lose, Trigger Opponent Win-pose, Intro, Cursed, Time Up Win
+> (`vsav-wiki-clean/Vampire_Savior_Reverse_Engineering.md:429-440`). None is a
+> recovery state.
+> 
+> The wiki's own `0x164` entry says why, and said it before this phase was
+> written: Status 1 ''stays at 0x02'' and leaves it some ticks //after// pushback
+> ends. So the window is inside state `0x02`, not beside it. Look at that
+> state's handler `0x0237C6`, which dispatches on ''Status 2'' -- a denser
+> 14-entry table at `0x022614`, also already named on the wiki.
+> 
+> This is the CLAUDE.md opening lesson twice over: the table shape was
+> rediscovered from scratch when it was already documented, and then a
+> hypothesis was written into `memory-map.lua` as if it were a lead when the
+> disproving data was in the repo next door. Grep wide, then narrow.
+
+Asked whether a state is missing before "return to neutral". Yes -- ten of them.
+
+`BLOCKING_OR_HIT_FLAG` (`+0x05`) is treated throughout this codebase as
+effectively a flag: `== 2` means blocking-or-hit, anything else does not. It is
+not a flag. It indexes an 11-entry jump table:
+
+```
+0x02244C  moveq  #0, d0
+0x02244E  move.b 0x05(a6), d0            ; Status 1
+0x022452  move.w 0x02245A(pc,d0.w), d1   ; self-relative offset table
+0x022456  jmp    0x02245A(pc,d1.w)
+```
+
+Resolved, with the Ghidra labels:
+
+```
+0x00  Status1_0                       0x0C  Status1_c
+0x02  Status1_2   <-- the ONLY one we model
+0x04  Status1_4   (Character ID)      0x0E  case_7      (Character ID)
+0x06  Status1_6   (Status 2 value)    0x10  Status1_10  (Curse Timer)
+0x08  Status1_8   (human controlled?) 0x12  Status1_12  (Character ID)
+0x0A  Status1_a                       0x14  (unnamed)
+```
+
+`0x16` resolves to the odd address `0x0225A1`, i.e. past the table -- 11 real
+entries.
+
+!!! Why this matters more than it looks
+
+The timeline projects a `~20/30/38` frame "until actionable" segment and marks
+it ''estimated'', because what encodes it is unknown. But the player is
+presumably //in one of these ten states// during that window, and ''Status 1 is
+already read every tick'' by the panel.
+
+If the gap corresponds to a distinct Status 1 value, then the estimate becomes
+a live segment -- the same upgrade `hurt`/`waking` got when it turned out
+ACTION_STATE distinguishes them. That is the cheapest remaining path to
+replacing the timeline's one guessed segment with a measurement.
+
+Three of the labels already hint at their own shape: `0x04`, `0x0E` and `0x12`
+dispatch further on Character ID, so those states are per-character; `0x06`
+dispatches on Status 2; `0x10` involves the Curse Timer.
+
+!!! Next
+
+# ''Log Status 1 per tick through a blocked hit.'' The sequence it walks between impact and actionable names the missing states directly, and needs no disassembly -- the panel already reads the field.
+# Decode whichever value occupies the gap.
+# Promote the timeline's estimated segment to `live`.
+
+This also retires a mild embarrassment: `memory-map.lua` documents this field
+with a comment about its "block/hit ambiguity", which framed an 11-state
+machine as a two-way ambiguity.
+
+---
+
+!! Phase 25: knockdown was BLANK on the timeline -- found by watching it `[MEASURED]`
+
+Reported from the live panel, on Demitri's `2HK`: after hitfreeze the timeline
+''goes blank'', and throw invuln is the one thing reading accurately through
+that window.
+
+''`2HK` is a knockdown.'' A knockdown produces no blockstun, so every segment
+`project()` knows about finds nothing and it renders empty. ''A blank timeline
+is indistinguishable from "neutral, act now"'' -- the exact opposite of the
+truth, on the one occasion the defender is most helpless.
+
+!!! The window was never unmeasurable
+
+`THROW_INVULN` (`+0x143`) and `INVULN` (`+0x147`) run through it, and both are
+in the shared decrement ladder at `0x02246E`, so they are ''exact countdowns'',
+not estimates. They were already being read and displayed as flags; nothing new
+had to be decoded. The timeline simply had no segment for the state they
+describe.
+
+They ''bound'' the window rather than define it -- being throw-invulnerable is
+not the same as being unable to act -- so the segment is tagged `live` for the
+number and named `down (invuln)` / `waking (invuln)` for what it actually is,
+rather than claimed as a recovery duration.
+
+A spec pins that invuln must NOT displace blockstun, since the two overlap on
+an ordinary blocked hit and a knockdown segment appearing there would be wrong.
+
+!!! Why this was only found by looking
+
+Nothing in the ROM says "the timeline will be blank here". It took running the
+thing and watching a specific move. ''The panel's value is not only that it
+displays findings -- it exposes the shape of what is missing'', and a blank
+region is a much louder signal than a wrong number.
+
+Knockdown/wakeup remains only partly modelled: the invuln countdown is exact,
+but what governs the down duration itself is `[OPEN]`, and `+0x140` (set to
+`0x30` by the wakeup batch at `0x024996`) is still not observed decrementing.
+
+---
+
+!! Phase 26: block recovery re-measured on the fixed clock `[MEASURED]`
+
+`reference/phobos/scripts/probes/blockstun/investigate_blockstun_recovery_sweep.lua`, P1 Demitri blocking P2
+Morrigan's lp/mp/hp, savestate reload between reps. ''Run twice, identical
+both times'' -- same gaps, same impact ticks. Deterministic, not a sample.
+
+```
+strength   block-stun timer   gap after it hits 0   impact -> actionable
+  lp             11                    8                    19
+  mp             11                   13                    24
+  hp             11                   16                    27
+```
+
+!!! The old numbers were 20/30/38, and halving them would have been wrong
+
+Phase 23 warned "do not fix this by dividing by two" on the theory that the
+1.937 rate was ragged. The rate turned out to be a clean 2.000 per hook firing
+(Phase 23's correction), which made halving look safe after all. It is not:
+
+```
+            published   /2 (predicted)   MEASURED
+   lp          20             10             8
+   mp          30             15            13
+   hp          38             19            16
+```
+
+Off by 2, 2 and 3. The old figure was not a clean multiple of the true one,
+because the broken clock inflated the //count of samples// while the probe's own
+phase logic -- how long it held a button, when it started looking -- was also
+denominated in those samples. Two errors, not one. ''The rule stands and now
+has a measured reason: re-run the probe, never scale the number.''
+
+!!! Blockstun length does not scale with strength `[MEASURED]`
+
+The block-stun timer runs ''11 ticks for light, medium and heavy alike''. Only
+the gap //after// it reaches zero scales (8 / 13 / 16). So "heavier attacks give
+more blockstun" is false at this level -- heavier attacks give more of whatever
+occupies the post-timer window, which is still the unidentified thing Phase 24
+was chasing. That window is inside Status 1 state `0x02`; see the correction at
+the head of Phase 24.
+
+This also means the timeline panel's two segments are measuring genuinely
+different mechanisms, and only the first is a published counter.
+
+!!! Method note: the probe had to be fixed before it could be re-run
+
+The first attempt at re-measuring timed out on all three reps with no error.
+Cause: the corrected stream was emitting on the run-ahead //speculative// step,
+so the probe's `joypad.set` calls were being rolled back and P2 never attacked.
+Fixed by emitting on the confirmed step (first firing per `emu.framecount()`).
+
+''Any probe that ACTS through the tick stream was silently broken by the clock
+fix until that landed, and would have failed the same way'' -- a clean timeout
+with no diagnostic. If an old driving probe times out, suspect this first.
+
+---
+
+!! Phase 27: hitfreeze OVERLAPS blockstun; +0x140 is neither of its names `[MEASURED]`
+
+`reference/phobos/scripts/probes/wakeup/investigate_wakeup_and_hitfreeze.lua`. Two scenarios in one run, both
+recording raw per-tick values rather than inferring.
+
+!!! Q2 -- ANSWERED: the panel was double-counting hitfreeze
+
+Predicted from the ROM (`tools/m68k_english.py 0x02246E`): the shared ladder
+decrements `BLOCK_STUN_TIMER` (`0x158`) at `0x022492`, ''before'' the hitfreeze
+gate at `0x0224C4` (`tst.b 0x5C(a6) / bne`) which skips only the cancel timers.
+So blockstun should tick while the defender is frozen. Confirmed live -- P1
+Demitri blocking P2 Morrigan's HP, both counters falling together:
+
+```
+tick  freeze  blockstun        tick  freeze  blockstun
+  34      11         14          39       5          8
+  35       9         12          40       3          6
+  36       8         11          41       2          5
+  37       7         10          42       1          4
+  38       6          9          43       0          3
+```
+
+8 of the 10 frozen ticks. `MovesPanel.project()` was emitting `hitfreeze` and
+`blockstun` as consecutive segments and summing them: ''11 + 14 = 25 ticks to
+actionable where the truth is ~14'' -- nearly double, on every hit.
+
+Fixed: a segment may now carry `counts_as`, which is what it contributes to the
+total as distinct from what it displays. Hitfreeze contributes only the part
+extending //beyond// blockstun. It still shows its real counter, because that
+number is genuinely useful at the moment of impact; it just no longer inflates
+the total, and `MovesPanel.bar()` draws the contribution so the bar matches.
+Four specs, including one that fails on the old summing behaviour.
+
+!!! Q1 -- NOT ANSWERED, and the probe says so
+
+Intent was to settle `+0x140`'s two committed names by watching it in two
+situations that predict opposite things. It did not work, for an instructive
+reason: ''the knockdown scenario never knocked anyone down.'' `ACTION_STATE`
+stayed `0x02020202` and reached `0x02020200` (waking) on 0 ticks. Morrigan's
+crouching HK just traded as an ordinary hit.
+
+The probe gates on that and refuses to conclude. Without the gate the run would
+have read as a clean disproof of the wakeup timer -- no `0x30`, no countdown --
+when in fact the wakeup case was never exercised. Same failure shape as
+settle-and-hope: a confident result measured in the wrong window.
+
+What WAS observed, in these two scenarios only:
+
+```
+blocked   : +0x140 == 2   on 27 ticks
+hit/sweep : +0x140 == 4   on 57 ticks, == 10 on 23 ticks
+```
+
+It holds a small ''constant'' and never counts down, never approaches `0x30`.
+That is neither a 48-tick wakeup timer nor a plain guarding boolean, so both
+committed names look wrong -- but do not rename anything on this yet, because
+the decisive scenario has not run. Suggestive: `2` while blocking vs `4` while
+being hit is exactly the block/hit distinction the codebase currently gets from
+`ACTION_STATE`. `[OPEN]`
+
+''Next:'' get a real knockdown. Demitri's own `2HK` is the known knockdown
+(Phase 25), so drive it from P1 against P2 and watch P2's `+0x140`, or find a
+Morrigan knockdown. The gate is already in place, so a run that fails to knock
+down will say so instead of producing a confident wrong answer.
+
+---
+
+!! Phase 28: the gap is Status 2 == 0x02, and ACTION_STATE is not a field `[MEASURED]`
+
+`reference/phobos/scripts/probes/wakeup/investigate_actionable_gap_state.lua`. Full state vector per tick from
+impact to actionable, P1 Demitri blocking P2 Morrigan, lp/mp/hp.
+
+!!! Static approach first, and it ran out
+
+The annotations DO name two routines that sound exactly right, and neither had
+been looked at:
+
+* `0x025FBA RecoverFromHitstun` -- the ''exit'', not the countdown. It sets `THROW_INVULN_TIMER := 5`, adds 5 to `REVERSAL` (`0x174`), clears the ground-roll flag, then dispatches to neutral/crouch/recovery. Worth noting on its own: `move.b #5, 0x143(a6)` is independent ROM confirmation of the wiki's long-published "throw invincibility ends 5 frames after recovery".
+* `0x02CF74 ?_Hit/Guard-Recovery_Conditions` -- hedged label, per WORKFLOW.md a hypothesis rather than a finding.
+
+`RecoverFromHitstun` has ''zero direct callers'': a scan of the entire true
+image below `0x100000` for `jsr.l`/`jmp.l`/`bsr.w`/`bsr.b` to `0x025FBA` found
+none. It is a jump-table target, and the tables hold self-relative 16-bit
+offsets, so the address never appears literally. The guard condition that
+encodes the duration is therefore not reachable by searching for the address.
+`[ROM]` -- dead end, recorded so it is not re-run.
+
+!!! DISPROVED: recovery is not the defender's animation
+
+Phase 21 established that //attack// startup/active/recovery are sums of
+animation frame durations, not stored constants. The obvious extension was that
+block recovery is the same. ''It is not.'' Through the entire blockstun window
+AND the whole gap, for all three strengths:
+
+```
+ANIM_FRAME_PTR  0x00130BB0   constant
+ANIM_TIMER      4            constant -- not advancing
+```
+
+The animation is //frozen//, and the pointer changes only on the actionable tick
+itself. Whatever counts the gap down, it is not animation playback.
+
+!!! The gap is spent in Status 2 == 0x02
+
+```
+        blockstun 0   actionable   gap    Status 2 during gap
+  lp        t42          t50        8      0x02
+  mp        t64          t76       12      0x02
+  hp        t52          t67       15      0x02
+```
+
+Status 1 stays `0x02` throughout (as Phase 24's correction predicted). Status 2
+enters `0x02` while blockstun is still counting, holds through the whole gap,
+and releases exactly at actionable. The wiki names Status 2 `0x02`
+''"Stand/Crouch Transition"''.
+
+So the window has a name and a state, and the remaining question is narrower
+than "what encodes recovery": it is //what counts down inside Status 2 state
+0x02//. The handler is reachable from the Status 2 table at `0x022614`.
+
+!!! ACTION_STATE IS NOT A FIELD -- it is a dword window over four bytes
+
+This falls straight out of the same capture and it invalidates two heuristics
+this codebase leans on. `memory.readdword(player + 0x004)` on a big-endian
+68000 spans `0x004..0x007`, which are:
+
+```
+  [0x004]  [0x005 = Status 1]  [0x006 = Status 2]  [0x007 = LANDED_STATE]
+```
+
+Verified 7/7 against independently-read `st1`/`st2` bytes in the same samples.
+So the two sentinels are compound `(status1, status2, landed)` tests:
+
+```
+  0x02020400  "currently hit"  ==  st1=2, st2=4 (Walk),                  landed=0
+  0x02020200  "waking up"      ==  st1=2, st2=2 (Stand/Crouch Transition), landed=0
+```
+
+''Both occur during an ordinary BLOCKED hit.'' Observed: `0x02020400` at lp
+t49 and hp t66; `0x02020200` at mp t62 and hp t49 -- every one of them a clean
+block, no knockdown and no hitstun anywhere in the run.
+
+Consequences, none of them yet fixed:
+
+* `st.hurt` (the hitstun/blockstun label, and the gate that suppresses the recovery tail) can be true while blocking.
+* `st.waking` names the `waking (invuln)` segment. It is currently saved by being gated on `blockstun == 0`, and at both observed `0x02020200` ticks blockstun was still non-zero -- luck, not design.
+* The comment in `memory-map.lua` describing these as ACTION_STATE //values// is what made them look like an enum. They are a coincidence of adjacency.
+
+`[OPEN]` -- do not "fix" this by picking new dword constants. The right shape
+is to test `Status 1`, `Status 2` and `LANDED_STATE` as the separate bytes they
+are, which needs the real hit and wakeup combinations measured (this run
+contains neither: it is all blocks).
+
+---
+
+!! Phase 29: +0x140 is a SUB-STATE INDEX, and the recovery machine is decoded `[ROM]`+`[MEASURED]`
+
+Prompted by MBD's 2023 note that Ghidra does not understand CPS2 jump tables.
+That is the whole reason this took four phases.
+
+!!! Why RecoverFromHitstun looked unreachable
+
+`0x025FBA` has no xref of ANY form: bsr.b/w, jsr.l, jmp.l, jsr/jmp (d16,PC),
+the entire Bcc family, pattern-1 tables bounded and unbounded, pattern-2
+per-character tables, and it appears zero times as a longword in either image
+view. The finder is sound -- the same code locates all six callers of
+`0x026058 Mass-Flag-Clearing`, including the `bsr.w` inside RecoverFromHitstun
+itself.
+
+The answer was a ''third dispatch form'' nobody had listed: `jsr (d8,PC,Xn)`
+(`0x4EBB`), as opposed to `jmp (d8,PC,Xn)` (`0x4EFB`). `reference/phobos/tools/jump_tables.py`
+scanned only for the `jmp` form. A //calling// dispatch also means the table's
+entries are subroutines that RETURN, not tail-called states.
+
+Two independent methods agree:
+
+* ''Runtime'' (`reference/phobos/scripts/probes/wakeup/investigate_recover_from_hitstun.lua`): break on `0x025FBA`, read the stack top -> `0x0237D2`, with `A6` = P1 Demitri, at `blockstun=0, status1=2, status2=4`.
+* ''Static'': entry `[0x04]` of the table at `0x0237D6`, dispatched by `jsr 0x237d6(pc,d1.w)` at `0x0237CE` -- and `0x0237D2` is precisely the instruction after that `jsr`.
+
+Index `0x04` is Status 2 = Walk, which is the `status2=4` the breakpoint
+recorded. Three-way agreement.
+
+!!! The block-recovery state machine, end to end
+
+`Status1_2` (`0x0237C6`) reads Status 2 and dispatches:
+
+```
+  [0x00] 0x0237DC   during blockstun
+  [0x02] 0x0247F2   THE GAP -- Status 2 == 0x02, 8/13/16 ticks (Phase 26/28)
+  [0x04] 0x025FBA   RecoverFromHitstun -- the actionable transition
+  [0x06] 0x024804
+```
+
+This closes the question open since Phase 24. The gap is not an unencoded
+mystery; it is the handler at `0x0247F2`.
+
+!!! And that handler indexes +0x140
+
+```
+0x0247F2  move.b 0x140(a6), d0
+0x0247F6  move.w 0x247fe(pc, d0.w), d1
+0x0247FA  jmp    0x247fe(pc, d1.w)
+```
+
+''`+0x140` is a SUB-STATE INDEX into a 28-entry table at `0x0247FE`.'' Both
+committed names are wrong:
+
+* `Player.WAKEUP_TIMER` -- it is not a timer. It never decrements, and it is absent from the `0x02246E` ladder, because indices are not counted down.
+* `PlayerAbsolute.P1_GUARDING`/`P2_GUARDING` -- it is not a boolean. `dummyState.lua` reads it as one and gets away with it only because it happens to be non-zero while blocking.
+
+Every previously puzzling observation now reconciles:
+
+|observed (Phase 27) |explanation |h
+|holds 2 while blocking |sub-state 1 |
+|holds 4, sometimes 10, while hit |different sub-states |
+|never counts down |it is an index |
+|absent from the decrement ladder |it is an index |
+|wakeup batch writes `0x30` (`0x0249BA`) |index `0x30` = `case_24` at `0x025D4C` -- ''the entry exists'', so the batch is SELECTING the wakeup handler, not setting a 48-tick duration |
+
+That last row is the one that settles it. `0x30` looked like a suspiciously
+round 48 and was chased as a duration for three phases; it is entry 24 of a
+table that really does have an entry 24.
+
+!!! Next
+
+The remaining question is narrow and concrete: inside `0x0247F2`'s sub-state
+handlers, what advances `+0x140` from the blocking sub-state to the one that
+dispatches to `RecoverFromHitstun`? That advance IS the 8/13/16-tick gap.
+Start at `case_1` (`0x024A22`), the sub-state observed while blocking.
+
+`[OPEN]` -- the 28-entry table's extent is bounded by the odd-target rule, not
+independently confirmed, and only sub-states 1, 2 and 5 (indices 2, 4, 10) have
+been observed live. Do not publish the whole table as a state list yet.
+
+---
+
+!! Phase 30: the gap IS the pushback curve; the timeline has no estimate left `[ROM]`+`[MEASURED]`
+
+Followed the chain Phase 29 opened, one dispatch at a time.
+
+```
+Status1_2 (0x0237C6)        jsr table 0x0237D6, indexed by Status 2
+  [0x02] -> 0x0247F2        jmp table 0x0247FE, indexed by +0x140 (28 entries)
+    [0x02] -> 0x024A22      jmp table 0x024A2E, indexed by LANDED_STATE (0x007)
+      [0x02] -> 0x024A3A    the per-tick blockstun body
+```
+
+Four nested dispatches, three of them indexed by bytes `0x005`, `0x006`,
+`0x007` -- which is exactly the span the `ACTION_STATE` dword covers. Phase 28
+found that dword is really four bytes; this is why they sit together.
+
+!!! What advances the state
+
+```
+0x024A3A  bsr.w  0x27de4        ; HitState_PushBack/HitStun
+0x024A3E  beq.b  0x24a58        ; still going -> stay in stun
+0x024A40  addq.b #2, 0x7(a6)    ; done -> LANDED_STATE += 2, leave the sub-state
+0x024A54  bra.w  0x24ada        ; case_2, "Write the Reversal R-Frame from Guard"
+```
+
+And `HitState_PushBack/HitStun` (`0x027DE4`) is a curve walk, not a timer:
+
+```
+0x027DEA  move.b 0x59(a6), d0     ; MOVE_STRENGTH_RECEIVED
+0x027DF0  lea.l  0x285de(pc), a0  ; Pushback_Tables -> this strength's curve
+0x027DFC  move.w 0x164(a6), d0    ; PUSHBACK_TIMER = ascending index
+0x027E00  move.b (a0,d0.w), d0    ; curve[index]
+0x027E04  bmi.b  0x27e2a          ; NEGATIVE sentinel -> return "done"
+0x027E06  addq.w #1, 0x164(a6)    ; else advance and keep going
+```
+
+!!! Confirmed live, exactly
+
+At the last stunned tick (`reference/phobos/scripts/probes/wakeup/investigate_actionable_gap_state.lua`):
+
+```
+  strength 0 : pushback_index 11 == curve length 11
+  strength 1 : pushback_index 16 == curve length 16
+  strength 2 : pushback_index 20 == curve length 20
+```
+
+Three for three, exact -- not "about". ''The defender becomes actionable
+exactly when the pushback curve is exhausted.'' There is no separate recovery
+timer, which is why four phases of looking for one found nothing.
+
+!!! Consequence: the timeline's last estimate is deleted
+
+`MovesPanel.project()` was emitting BOTH a `pushback` segment (`#curve -
+index`, derived and exact) AND an `until actionable` estimate. Those are the
+same window. The estimate counted it twice -- the same shape of bug as summing
+hitfreeze with blockstun, in the same direction: it made the defender look more
+helpless than they are.
+
+Removed. ''Every segment on the timeline is now `live` or `derived`; none is an
+estimate.'' A spec asserts that, so reintroducing one has to be deliberate.
+
+!!! What this does to the published claim
+
+The wiki currently says, of `0x164`: //"reaching its terminal value does NOT
+mean the defender can act again"//, with the gap given as 20/30/38 ticks. The
+first half is now contradicted directly -- reaching the terminal value is
+''exactly'' when they can act again. That claim was built on the doubled clock,
+and 8/13/16 was the corrected version of a number that should not have existed
+at all.
+
+!!! Second character: confirmed, and note exactly what varied
+
+Re-run with the probe iterating a roster and re-reading `CHAR_ID` after every
+savestate reload (a silently failed reload would otherwise read as
+confirmation on a character that was never in the match):
+
+```
+  Demitri   lp/mp/hp   index 11/16/20 == curve 11/16/20   EXACT
+  Morrigan  lp/mp/hp   index 11/16/20 == curve 11/16/20   EXACT
+  6/6 reps exact
+```
+
+Identical numbers for both defenders, which is what shared strength-indexed
+engine code predicts: the curve is chosen by `MOVE_STRENGTH_RECEIVED` (`0x059`)
+and the defender's identity never enters the selection.
+
+''`[OPEN]` -- the ATTACKER did not vary.'' Both savestates have P2 = Morrigan,
+so all six reps were Morrigan attacking. This establishes the mechanism is
+//defender//-independent and says nothing about whether every character's lp
+maps to strength 0. That is the remaining half of the generalisation, and it is
+the half that matters for a roster-wide claim -- do not correct the wiki's
+`0x164` text on this evidence alone.
+
+---
+
+!! Phase 31: the timeline's first END-TO-END test, and it FAILS `[MEASURED]`
+
+`reference/phobos/scripts/probes/wakeup/verify_timeline_predicts_actionable.lua`. Every previous test of the
+panel was internal -- ~25 specs feed synthetic tables into `project()` and
+prove a transform, 7 more stub `memory` and prove `read_side()` reads the
+offsets it means to. ''None proved the panel was TRUE.''
+
+The oracle: at each tick, the panel claims "N frames until actionable"; the
+game answers the same question by letting Status 1 leave `0x02`. They must
+agree. This runs the panel's OWN read path and OWN projection -- reimplementing
+either would test a copy rather than what ships.
+
+!!! Result: DISAGREES on all three strengths
+
+```
+  lp  worst +5 over 20 ticks     mp  worst +6 over 24     hp  worst +7 over 28
+```
+
+Always positive -- overstating, i.e. making the defender look more helpless
+than they are. Per-tick, with segment values:
+
+```
+  tick  predicted  actual   segments
+    33         22      17   hitfreeze=8(+0)+blockstun=11+pushback=11
+    39         15      11   hitfreeze=1(+0)+blockstun=4 +pushback=11
+    40         12      10   blockstun=2+pushback=10
+    42          8       8   pushback=8                      <- alone: EXACT
+    43          7       7   pushback=7                      <- alone: EXACT
+```
+
+!!! What it revealed
+
+''The pushback index does not start advancing until blockstun is nearly
+over.'' Until then `#curve - index` sits pinned at the full curve length (11),
+and the panel adds blockstun on top of it. Once the curve does start moving,
+`#curve - index` is EXACTLY the frames to actionable -- confirmed ticks 39-43.
+
+That is consistent with Phase 29/30: the curve walk lives in the Status 2 ==
+`0x02` handler, and Status 2 is still `0x00` during blockstun. The walk has not
+begun yet, so the index is not yet a countdown of anything.
+
+!!! Why this is NOT fixed by max()
+
+The obvious repair -- treat the windows as concurrent and take the largest --
+does not work. At tick 33 pushback reads 11 and the truth is 17. No function of
+the values the panel currently reads gives 17, because the missing quantity is
+//how long until the curve starts advancing//, which nothing on screen knows.
+
+Nor is it a constant overlap: solving `blockstun + curve_len - k` gives k = 5
+at tick 33 and k = 4 at tick 39.
+
+`[OPEN]` -- the bounded question this reduces to: ''what moves Status 2 from
+`0x00` to `0x02`?'' That transition starts the curve walk, so the frames until
+it IS the missing term. It is a specific transition in a decoded state machine,
+not an open-ended search.
+
+!!! Note on the sampling
+
+`pushback` occasionally drops by 2 in one sampled tick (7 -> 5 at tick 44),
+which puts the tail off by one. That is the stream emitting once per displayed
+frame while the logic advances twice, i.e. the known turbo/run-ahead limit in
+`frameskip-service.lua` -- not a panel bug. It bounds this oracle's precision
+at about +/-1 and cannot explain a +5.
+
+---
+
+!! Phase 32: the pushback curve lengths, all eight, from ROM `[ROM]`
+
+The timeline needed a curve length per received-strength value and only three
+were known (11/16/20, measured). Strength 3 was carried as 25 from a note, and
+4-7 were unknown and rendered as "?".
+
+Walked the table directly instead. `HitState_PushBack/HitStun` (`0x027DE4`)
+indexes a word table at `0x0285DE` by `MOVE_STRENGTH_RECEIVED * 2`, adds that
+offset to the table's own base, and walks signed bytes to a negative sentinel:
+
+```
+strength  offset   curve base   length   first bytes
+   0      0x0014   0x0285F2       11     4 4 4 4 3 3
+   1      0x0020   0x0285FE       16     3 4 4 4 5 6
+   2      0x0032   0x028610       20     4 5 6 7 8 8
+   3      0x0048   0x028626       24     10 10 10 10 10 10
+   4      0x0062   0x028640       24     0 0 0 0 0 0
+   5      0x007C   0x02865A       48     6 6 6 6 5 5
+   6      0x00AE   0x02868C       64     6 6 6 5 5 5
+   7      0x00F0   0x0286CE       20     12 14 16 16 16 16
+```
+
+Read with `reference/phobos/tools/ghidra_rom.py`'s ''data view'' -- `0x0285DE` is below
+`0x100000`, where the opcode and data views differ in 1,044,428 of 1,048,576
+bytes.
+
+''Two corrections fall out.'' Strength 3 is ''24, not 25'' -- an off-by-one
+that would have put every heavy-class countdown one frame long. And strength 4
+is a real 24-frame curve whose bytes are ''all zero'': duration with no
+pushback, which a "-1 = unknown" placeholder would have hidden rather than
+flagged.
+
+Self-checking, not asserted: 0/1/2 reproduce 11/16/20, which were measured
+against the running game three for three in Phase 30. The walk is therefore
+validated by something derived the other way before any of 3-7 is believed.
+
+!!! Native side reads this at runtime, and Lua still cannot
+
+`fbneo-rr`'s panel now reads these from `CpsRom` -- the raw program ROM, which
+is the view the game's own data reads see -- and self-checks against 11/16/20,
+falling back to a table wholesale if it disagrees rather than mixing a
+verified source with an unverified one.
+
+Lua has no equivalent: `memory.read*` below `0x100000` returns the OPCODE view
+(`reference/phobos/scripts/probes/engine/verify_threshold_rom_read.lua`), and `ReadValueAtHardwareAddress` --
+which is what that binding calls -- is subject to the same thing. So
+`reference/phobos/scripts/state/move-data.lua`'s generated curves stay the right answer on the
+Lua side. `[OPEN]` whether the native read passes its self-check in-game has
+not been observed yet; the failure mode is a visible fallback, not a wrong
+number.
+
+---
+
+!! Phase 33: +0x140 discriminates block/hit/knockdown; both ACTION_STATE sentinels do not `[MEASURED]`
+
+`reference/phobos/scripts/probes/engine/investigate_state_bytes.lua`. Three scenarios in one run, recording
+the defender's Status 1 / Status 2 / LANDED_STATE / `+0x140` every tick and
+reporting the DISTINCT combinations. The knockdown uses Demitri's `2HK`
+(Phase 25) driven by P1, so the defender there is P2 -- the previous attempt
+used Morrigan's crouching HK, which merely traded as a normal hit and would
+have read as a disproof if the probe had not gated on it.
+
+!!! The result, and it is disjoint
+
+```
+  scenario     +0x140 observed        0x02020400 "hit"   0x02020200 "waking"
+  block        2 only        (x27)    fires  (1 tick)    fires  (1 tick)
+  hit          0 only                 fires  (2 ticks)   fires  (2 ticks)
+  knockdown    4 (x120), 10 (x44)     never              fires  (2 ticks)
+```
+
+''Both committed sentinels are useless as discriminators.'' `0x02020400`
+("currently hit") fires while BLOCKING and never fires during the knockdown.
+`0x02020200` ("waking up") fires in all three, including an ordinary block.
+Phase 28 predicted this from the dword's byte decomposition; this measures it
+across the situations the panel actually labels.
+
+''`+0x140` separates all three cleanly'', and the sets do not overlap:
+
+```
+  0  -> being hit          (index 0 -> case_0,  0x024836)
+  2  -> blocking           (index 2 -> case_1,  0x024A22)
+  4  -> knockdown          (index 4 -> case_2,  0x024B24)
+  10 -> knockdown, later   (index 0x0A -> case_5, 0x024E5C)
+```
+
+which is consistent with Phase 29: it is a sub-state INDEX into the 28-entry
+table at `0x0247FE`, and those are the handlers those indices select. Four of
+the 28 are now attached to an observed situation.
+
+That also rehabilitates half of the old `P1_GUARDING` name -- the byte really
+is 2 exactly when guarding -- while confirming the name is still wrong: it is
+an index whose value happens to be 2 there, not a boolean.
+
+!!! LANDED_STATE depth tracks severity
+
+```
+  block      0 -> 2
+  hit        0 -> 2 -> 4
+  knockdown  0 -> 2 -> 4 -> 6 -> 8
+```
+
+The `addq.b #2, 0x7(a6)` progression decoded in Phase 30, seen running. A
+knockdown simply goes further through the same ladder.
+
+!!! What this fixes
+
+`hurt` should be `+0x140 == 0` while stunned, not a dword compare, and
+`waking` needs `+0x140` in the knockdown set rather than `0x02020200`. Both
+labels currently ride on tests that fire in every situation.
+
+`[OPEN]` -- one character per role and one move per scenario: Demitri blocking
+and being hit by Morrigan's HP, Morrigan knocked down by Demitri's 2HK. The
+mapping is disjoint across three scenarios, which is stronger than the single
+samples that produced this document's retractions, but "one character's
+arrangement published as a property of the game" is the recurring failure here.
+Confirm on a second attacker before treating the four indices as roster-wide.
+
+!!! Confirmed on a second attacker, and the gate had to change
+
+Re-ran with the roles swapped -- Demitri attacking, Morrigan defending -- from
+the same savestate, so both a second attacker and a second defender:
+
+```
+  situation    MO attacking   DE attacking   agree
+  block        2              2              YES
+  hit          0              0              YES
+  knockdown    4,10           4,10           YES
+```
+
+Identical in both directions. Engine behaviour, not one character's
+arrangement.
+
+''The first attempt reported a failure that was not real.'' The "did a
+knockdown happen" gate tested `ACTION_STATE == 0x02020200` -- the very sentinel
+this phase discredits. It fired ''zero times'' during a genuine Morrigan
+knockdown while firing during ordinary blocks, so a real knockdown scored as a
+failed scenario. Using a signal under test as the gate for testing it is
+circular, and here it was also simply wrong.
+
+Re-gated on `LANDED_STATE` depth: a different byte, a different ladder, ''4 on
+a hit and 8 on a knockdown'' for both attackers, plus the converse check that a
+plain hit does NOT reach that depth. Two independent bytes now agree on what a
+knockdown is; the discredited sentinel disagrees with both.
+
+---
+
+!! Phase 34: correlating the knockdown sub-states with sprites and boxes `[MEASURED]`
+
+`reference/phobos/scripts/probes/wakeup/investigate_knockdown_sprites.lua`. Demitri sweeps, Morrigan is the
+defender, and every tick records the sub-state alongside the animation pointer
+and the head/body/foot/push box IDs.
+
+The point is that the sprites are an INDEPENDENT witness. Everything about
+knockdown so far is a byte ladder, and a self-consistent numeric story with no
+outside check is the shape of this document's retractions.
+
+```
+  sub  ticks  distinct sprites  ticks with boxes
+    0      5                 1                 5
+    4     73                 6                73
+   10     28                 8                22
+```
+
+Both knockdown sub-states are real and visually distinct -- 6 and 8 different
+animation frames, not one held pose -- so the state split corresponds to
+something on screen rather than only to a jump-table index.
+
+!!! The hurtbox gap is at the END, not the beginning
+
+There is exactly ONE box transition in the whole arc:
+
+```
+  tick 41    sub 0 -> 4    boxes present          (73 ticks, throughout)
+  tick 137   sub 10        boxes GONE, new sprite (6 ticks)
+  tick 143   sub 0         boxes back, neutral
+```
+
+So for this knockdown the defender keeps a hurtbox for nearly the entire down
+period and loses it only for the last ~6 ticks of sub-state 10, immediately
+before becoming actionable. That reads as ''wakeup invulnerability'', and is
+consistent with `RecoverFromHitstun` setting `THROW_INVULN_TIMER := 5`
+(Phase 29) -- a number that has looked oddly small until now.
+
+!!! RESOLVED: that box is the PURSUIT box, and the flag lives in the sprite
+
+The reading below was wrong in its framing, and the correction is the finding.
+VSAV lets the attacker ''pursue'' (OTG) a downed opponent, and the box present
+while down is what makes that possible -- not a hurtbox that should not be
+there.
+
+''Pursuit eligibility is a per-ANIMATION-FRAME flag.'' From `Pursuit`
+(`0x027ACC`), which loads the OPPONENT's animation pointer and tests a byte
+inside the frame itself:
+
+```
+0x027AF4  movea.l 0x1c(a4), a3      ; the opponent's animation pointer
+0x027AF8  tst.b   0x0b(a3)          ; frame byte +0x0B
+0x027AFC  bpl.b   return            ; POSITIVE -> not pursuable
+0x027AFE  cmpi.b  #0xFD, 0x0b(a3)
+0x027B04  beq.b   return            ; 0xFD excluded explicitly
+```
+
+So bit 7 set means "this frame can be pursued", with `0xFD` carved out. That
+byte is ''not'' in this project's animation-frame layout
+(`reference/phobos/docs/animation-pipeline-decoded.md` documents `+0x09` and `+0x0A` and stops),
+and the wiki documents the pursuit machinery -- `0x18A` restriction timer,
+`0x36E` indicator, `0x0BD4FA Pursuit_Handlers`, `0x027ACC Pursuit` -- without
+this per-frame flag.
+
+Measured against the sub-states:
+
+```
+  sub   ticks   ticks with boxes   PURSUABLE ticks
+    0       5                  5                 0     <- neutral
+    4      73                 73                73     <- down, pursuable throughout
+   10      28                 22                22     <- rising
+```
+
+95 pursuable ticks inside the knockdown sub-states, ''0 while neutral''. And in
+sub-state 10 the box count and the pursuable count are identical, 22 and 22 --
+box presence and pursuit eligibility coincide tick for tick.
+
+So the earlier "hurtbox gap at the end of sub-state 10" is the moment pursuit
+stops being possible, which is the mechanic rather than an anomaly. The
+eligibility ending ~6 ticks before actionable also fits
+`RecoverFromHitstun` setting `THROW_INVULN_TIMER := 5` (Phase 29).
+
+`[OPEN]` -- `+0x0B`'s other values are unread: only "negative or not" and the
+`0xFD` exclusion are decoded, and a byte with a carve-out almost certainly
+encodes more than one bit. Morrigan's own `MO_Pursuit` / `MO_ES-Pursuit`
+blocks (`0x09FD70`, `0x09FF10`) and the per-character `Pursuit_Handlers` table
+at `0x0BD4FA` are the other half of this and are untouched.
+
+!!! The original framing, kept because the correction came from it
+
+The expectation was: knocked down -> no hitbox for a while -> a roll with
+intermittent boxes -> wakeup. What is measured is the near-opposite: boxes for
+almost all of it, one short gap at the end. Three ways that could be true, none
+yet distinguished:
+
+* ''Box ID 0 may not mean "no box".'' These are indices, and the attack-box work established slot 0 as a placeholder rather than a real record. If `0` is a legitimate hurtbox index, "boxes present" here is measuring the wrong thing entirely. `reference/phobos/docs/animation-pipeline-decoded.md` notes the vulnerability box id reads `01` always, which is suggestive but not a check.
+* ''A swept knockdown may not be the rolling one.'' VSAV distinguishes a ground roll (`+0x186` is annotated "Ground Roll Flag", read by `RecoverFromHitstun`) from simply being knocked down, and this probe only ever produces a sweep.
+* ''OTG is real in VSAV'', so keeping a hurtbox while down may be correct and the expectation wrong.
+
+`+0x070` "Hit-Box Disarmament Flag" is NOT the per-frame signal it sounds
+like: it read `1` on every tick of the run, including neutral. Whatever it
+gates, it is not "boxes off this frame".
+
+`[OPEN]` -- resolve box-ID-0 first, since it decides whether the other two
+questions are even being asked correctly. The objtap sprite capture reads what
+is actually drawn and would settle it independently of any ID convention.
+
+---
+
+!! Phase 35: the pursuit mechanic, decoded `[ROM]`
+
+Following the two open threads from Phase 34.
+
+!!! Pursuit_Handlers (`0x0BD4FA`) -- 32 entries, char_id-indexed
+
+Referenced exactly once, from `Pursuit+0x92` (`0x027B5E`). Read through the
+DATA view; it sits below `0x100000`.
+
+Entries `0x10`-`0x1F` mirror `0x00`-`0x0F`, the same aliasing the Status 2
+per-character tables use -- ''with one exception that matters'':
+
+```
+  [ 8] Bishamon   0x041684  case_8
+  [24] Oboro      0x05348E  case_16   <- its OWN handler, NOT Bishamon's
+```
+
+In the Status 2 table Oboro aliases straight to Bishamon's handler. Here it
+does not. ''So the variant aliasing is not uniform across tables'', and
+"Oboro is Bishamon" cannot be assumed per-table -- it has to be read per
+table. Index 11 likewise has its own handler (`case_11`), distinct from
+Zabel's `case_4`, consistent with in-match `0x0B` being Hyper Zabel rather
+than Zabel (CLAUDE.md's phase-dependent char_id warning).
+
+!!! A pursuit is a SPECIAL MOVE with P/K and ES variants
+
+Morrigan's handler (`case_5`, `0x03972E`):
+
+```
+0x03972E  move.b  #0x10, 0x106(a6)   ; INCOMING_MOVE_VALUE := special allocation
+0x039734  tst.b   0x101(a6)          ; NORMAL_GROUP_IS_KICK
+0x03973A  jsr     CHAR_SPCL_StrengthAllocation-P_Check
+0x039740  jmp     CHAR_ES-SPCL_ReduceMeter
+0x039746  jsr     CHAR_SPCL_StrengthAllocation-K_Check
+```
+
+Punch and kick take different paths and both end in the ES meter reduction, so
+an ES pursuit costs meter. That accounts exactly for Morrigan's four annotated
+blocks -- `MO_Pursuit` / `MO_Pursuit2` (P/K) and `MO_ES-Pursuit` /
+`MO_ES-Pursuit2`.
+
+!!! `+0x0B` is binary in practice, and it corroborates a hedged label
+
+Scanned every annotated animation block whose size is a multiple of the
+24-byte frame stride -- ''172 blocks, roster-wide'':
+
+```
+   0xFE (pursuable)              1   Knocked_Down?  frame 0
+   0xFD (excluded by Pursuit)    0
+   any other non-zero            0
+```
+
+And across Demitri's 111 blocks specifically, 642 of 643 frames are `0x00`.
+
+So the flag is effectively one bit with one carrier: ''the knocked-down frame,
+and nothing else''. That independently corroborates Ghidra's hedged
+`Knocked_Down?` label -- the question mark can come off. It also explains the
+live measurement cleanly: a single pursuable FRAME held for many ticks is why
+95 ticks read as pursuable while only a handful of sprites appear.
+
+`[OPEN]` -- the `0xFD` carve-out is real in code and unobserved in data.
+Annotation coverage is uneven (Demitri is rich, most characters are not), so
+"172 blocks" is a bound rather than a census: `0xFD` most likely lives in an
+unannotated block, and finding it would say what a //down-but-not-pursuable//
+frame is -- a hard knockdown, or the tail of a tech roll.
+
+---
+
+!! Phase 36: correcting Phase 35 -- `0xFE` is widespread, `0xFD` is unused `[ROM]`
+
+Phase 35 said the pursuit flag had "one carrier: the knocked-down frame and
+nothing else". ''That is wrong'', and the evidence to catch it was already on
+the page.
+
+!!! What went wrong
+
+That scan covered only annotated blocks whose `size` is a multiple of 24 --
+172 of them. Annotation coverage is uneven by design (Demitri rich, most
+characters thin), and the phase said so, calling 172 "a bound rather than a
+census". The headline then ignored its own caveat.
+
+Worse, ''the live capture already disagreed''. Phase 34 measured 95 pursuable
+ticks across 6 and 8 distinct sprites -- plainly more than one frame. A single
+carrier held for a long time was offered to explain it, and that explanation
+fit the number while contradicting the sprite count sitting next to it.
+
+!!! Scanning the animation region properly
+
+Every byte in `0x100000`-`0x400000`, with two discriminators rather than a
+label list:
+
+# the candidate's frame `+0x04` must point at a sprite-list block whose first word is `0x0002` -- the documented reliable validator;
+# it must sit in a RUN, with a neighbour 24 bytes either side that also validates. Real frames come in sequences; a lone hit that satisfies (1) is a coincidence.
+
+```
+  0xFE  464 frames in validated runs
+          156  (unannotated)      87  Hurt          40  ?
+           34  JE_anim_table      30  Attacks       27  LI_anim_table
+           26  Knocked_Down?      24  MO_anim_table  9  SA_anim_table
+
+  0xFD    2 frames, both inside 0x2836f8_?_offset_table
+```
+
+So pursuit eligibility is ''not'' one special frame. It is set across hurt and
+knockdown animation frames roster-wide -- `Hurt` and `Knocked_Down?` blocks
+plus every character's animation table -- which is what the live capture was
+showing all along.
+
+!!! `0xFD` is unused in shipped animation data `[MEASURED]`
+
+The only two survivors sit inside an offset table, not an animation: adjacent
+table entries that coincidentally satisfy both discriminators. There is no
+real frame carrying `0xFD`.
+
+So the `cmpi.b #0xFD` in `Pursuit` (`0x027AFE`) is ''defensive against a value
+this data never contains'' -- dead in practice. Recorded as a negative result:
+the "down but NOT pursuable" frame that carve-out implied does not exist, and
+looking for it again would be re-buying an answer.
+
+!!! The lesson, stated once
+
+A scan bounded by annotation coverage is a scan of what someone already
+labelled, not of the game. Phase 35 knew that and published the headline
+anyway. When a ROM scan and a live capture disagree about how many things
+there are, the live capture is the one that saw the game run.

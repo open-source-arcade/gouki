@@ -1,0 +1,105 @@
+title: Move Boxes — Hurt Boxes, Attack Boxes and Damage from the ROM
+tags: VSAV CPS2 finding ROM MEASURED boxes OPEN
+type: text/vnd.tiddlywiki
+created: 20261005200000000
+modified: 20261005200000000
+
+!! In one minute
+
+* ''Every exported animation frame now carries its boxes, read from the ROM'': the hurt boxes the defender is hit on, the push box, and the attack box with its 32-byte attack record. File `games/vsav/move-boxes.json`, written by `python3 tools/move_boxes.py --write` (library `cps2/boxes.py`, addresses in the `[move_box]` section of `games/vsav/game.toml`). Database tables `frame_box`, `hurt_box`, `attack_box`, `damage_level` and the view `move_box`.
+* ''A frame record holds two box numbers'': at `+0x0A` the attack-box id, and at `+0x08` a ''hurt-set'' number that picks four ids at once — three hurt boxes and the push box. The hurt ids are not in the frame record itself.
+* ''The attack box is non-zero on exactly the frames the game measured as active'', for 395 of the 402 measured normals whose animation is exported: same startup, same active runs, same box ids.
+* ''The two damage bytes are table rows, not damage.'' The low five bits pick a row of a damage table; the column is chosen at run time. On the table's upper half the row number //is// the damage, which is why the bytes looked like damage. Their sum matches the community wiki's damage for 239 of the 240 normals where the wiki gives one number.
+* <<ev OPEN>> ''Still open'': which damage-table column is used in a normal match, what most of the attack record's other bytes mean, and the 7 measured normals the animation does not reproduce.
+
+!! Words this page uses
+
+|!word |!meaning here |
+| ''frame record'' | one 24-byte step of an animation (`games/vsav/anims.json`, `frame.record` in the database) |
+| ''hurt set'' | the signed word at frame record `+0x08`: a row of the character's ''scheme table'', four bytes per row |
+| ''box'' | 8 bytes: x offset, y offset, x radius, y radius — a centre and two half-sizes, in pixels |
+| ''attack record'' | 32 bytes in the character's attack table, chosen by the frame's attack id; its first 8 bytes are the attack box |
+| ''resolver'' | which set of tables a frame's ids are looked up in: `player` (by character id) or `projectile` (by the object's `+0x9C`) |
+
+!! The chain, with the instruction that reads each step
+
+All PCs are vsavj's. Every table read below is through an address register, so it is the ''data'' view (the tables sit below `0x100000`).
+
+|!step |!what is read |!where |!evidence |
+|box directory |long at `0x0BD97A` + 4 × character id (`+0x382`); six signed self-relative words: hurt tables at `+0`, `+2`, `+4` (kept at player `+0x80`, `+0x84`, `+0x88`), push table at `+6` (`+0x90`), attack table at `+8` (`+0x8C`) |`0x028DD4`–`0x028E3C` |<<ev ROM>> |
+|scheme table |long at `0x0BD9FA` + 4 × character id, kept at player `+0x64` |`0x028DEA`, `0x028DF0` |<<ev ROM>> |
+|hurt set |frame record `+0x08` as a signed word, × 4, plus `+0x64`; the four bytes there are copied to player `+0x94`–`+0x97` |`0x027EF0`–`0x027F02` (and `0x027FD6` for the opponent's animation, `0x0545C6` for objects) |<<ev ROM>> |
+|hurt boxes |scheme byte 0 × 8 into the `+0x80` table, byte 1 into `+0x84`, byte 2 into `+0x88`; a zero byte means that box is absent |`0x018104`–`0x0181CE` |<<ev ROM>> |
+|push box |scheme byte 3 (`+0x97`) × 8 into `+0x90` |`0x02945C` (the throw test, see [[Throw Range — Throw Boxes, Push Boxes, and the 12-Pixel Rule]]) |<<ev ROM>> |
+|attack box |frame record `+0x0A` as a byte; zero = no attack box; else × 32 into `+0x8C` |`0x0180A6`–`0x0180B4` |<<ev ROM>> |
+|overlap |x offset negated when the owner's `+0x0B` (facing) is set; hit when the centre gap is no more than the sum of the radii, in x and in y (`bhi` = miss) |`0x019172` |<<ev ROM>> |
+|projectile tables |the object's `+0x9C` picks the animation table `0x0BD07A` and the box tables `0x0BDA7A` (directory) and `0x0BDAFA` (schemes) |`0x0545A0`, `0x0546E0`–`0x054736` |<<ev ROM>> |
+
+<<ev ROM>> ''The hit test refuses a defender whose frame record has hurt set 0'' (`0x018078`: `tst.w 8(a0)` / `beq`). The four ids of scheme row 0 are still copied, so the push box stays.
+
+<<ev ROM>> ''Throw-table animations use the thrown character's own tables.'' `0x027FA0` starts an animation from `0x0BCFFA` on the opponent (`a4` = `+0x32`), indexed by the opponent's character id, and resolves its hurt set through the opponent's `+0x64`. So a throw-table animation is listed under the character who plays it, and its boxes come from that character's tables.
+
+!! The 32-byte attack record
+
+Each field is named only as far as an instruction that reads it supports. The rest stay in `attack_box.raw`.
+
+|!offset |!what the ROM does with it |!where |!evidence |
+|`+0x00`–`+0x07` |the attack box: x offset, y offset, x radius, y radius |`0x019172` |<<ev ROM>> |
+|`+0x08` |damage byte ''A'': bits 0–4 pick a row of the damage table; the column is `+0x3B3` of the object whose address is at `0xFFB43A`, or column 0 when bit 5 is set; bit 7 is tested after the subtraction and then rewrites `+0x50` from `+0x138` (meaning <<ev OPEN>>). Its damage is subtracted from ''both'' `+0x50` and `+0x52` |`0x0189EA`, `0x018B8C`–`0x018BC8`, `0x018AB0`–`0x018AEA` |<<ev ROM>> |
+|`+0x09` |damage byte ''B'': the same decode; skipped when the defender's `+0x11C` is set; subtracted from `+0x52` only |`0x018A1E`, `0x018AC8` |<<ev ROM>> |
+|`+0x10` |hit tag: compared with the defender's `+0x6C` slot for the attacker's `+0x70`; equal means no hit; written there on a hit |`0x0180B8`–`0x0180D0`, `0x01827C` |<<ev ROM>> |
+|`+0x11` |copied to `+0x59` of the hit-spark object the hit spawns — ''not'' the defender's `+0x59` |`0x018F42` |<<ev ROM>> |
+|`+0x0C` `+0x0D` `+0x0E` `+0x0F` `+0x12` `+0x13` `+0x14` `+0x16` `+0x17` `+0x18` `+0x19` `+0x1A` `+0x1B` `+0x1C` `+0x1D` `+0x1E` `+0x1F` |read in the hit routine (sites listed in the file's `fields` entry); `+0x0F`, `+0x17`, `+0x19`, `+0x1E` are copied to the defender's `+0x5A`, `+0x54`, `+0x56`, `+0x1A4` |`0x018282`–`0x01914E` |<<ev OPEN>> |
+
+<<ev SOURCE>> ''phobos and MBD call `+0x08` red damage and `+0x09` white damage'' ([[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]]). The ROM agrees with that split: `+0x09`'s damage only opens a gap between `+0x52` and `+0x50`, and `+0x08`'s lowers both. The database keeps the names `red` and `white` for that reason.
+
+<<callout note "The bytes are damage-table rows, not damage. The damage table at 0x0B8140 is 32 rows by 32 columns (0x018BA4). Columns 16 to 31 equal the row number on every row, and columns 0 to 15 are smaller, down to 27 for row 31 in column 0. So a byte reads as its own damage only while the column in force is 16 or more. phobos matched these bytes to the wiki's damage 'mostly exactly, occasionally off by 1'; this is why that worked. After the table, three more steps can scale it: 0x018BCE (by the attacking object's +0xB2 = 0, 2, 4, 6: x1, x1.25, x1/2, x1/4), 0x018BF8 (halved by its +0x19F) and 0x018A6C (halved by the defender's state). The result is held between 1 and 127.">>
+
+!! Cross-checks
+
+<<callout correction "2026-12-22: the export dropped the last frame of every looping or chaining animation (1,147 of 3,134). The record that carries the jump flag is shown for its full time before the jump: 0x027F70, and seen live with probes/nbneo/anim-pointer-trace.lua. Now 22,600 exported frames, 16,811 distinct records, 1,079 attack records. Two rows moved from agree to differ, so 393 agree and 9 are pinned: Lei-Lei's jump HP (neutral, back). The game leaves that animation one record before its end, and the missing frame had hidden it.">>
+
+<<evd MEASURED 2026-10-05>> ''Attack id against measured active frames'': for each of the 402 rows of `games/vsav/frame-data-measured.json` whose animation was exported, `python3 tools/move_boxes.py --check` walks the animation's frames and compares three things with the measurement. It checks the startup (ticks before the first frame with an attack id, plus 1), the active runs (consecutive frames with the same id merged), and the ids. ''395 agree on all three; 7 do not'', and the 7 are pinned by name, so a change in either direction fails:
+
+|!row |!measured |!from the exported animation |
+|Anakaris standing HP |runs 4,18 |4,7 |
+|Felicia far standing HK |3,14 |3,3 |
+|Bishamon crouching HP |15 |4 |
+|Bishamon neutral jump LP |ids 13,14,13,14 |13,14 |
+|Aulbath standing HP |startup 11, runs 3,14 |startup 10, runs 3,15 |
+|Lei-Lei far standing HP |8,8,8 |4,4,4 |
+|Lei-Lei crouching HP |25 |14 |
+
+<<ev OPEN>> These look like animations that loop or wait while a button is held, which a one-pass export cannot show, and one startup that differs by a tick. Not chased.
+
+<<ev MEASURED>> ''The decode reproduces phobos's worked example'': Demitri's near standing HP (`0x12D40A`) has attack ids `0 0 5 6 0 0 0` and hurt sets `1 1 8 9 9 9 1` per frame, as [[phobos: The VSAV animation pipeline, decoded]] published them. Attack box 5 is centred at (-34, 60) with radii 18 × 14, damage bytes `0x0E` / `0x07`. Both are known answers in `cps2/db/known.py`.
+
+<<ev ROM>> ''The decoded tables are the ones others published'': the char-id directory is `TABLE.BOX_HEADERS` (`tools/vsav_names.py`, checked by `move_boxes.py`); every character's attack table address equals the one in [[phobos: Character move data: what we have, for all sixteen]], and every attack id an exported frame uses is below that page's slot count for the character. Morrigan's standing push box (id 1) equals `tools/throw_reach.py`'s.
+
+<<evd WIKI 2026-10-05>> ''Damage against the community wiki'' (a one-off comparison, not a standing check — recompute before restating): for the normals whose seed `damage_total` is a single number, the level sum (`red_level + white_level`) of one of the move's attack records equals it for 239 of 240. The exception is Felicia CL.5LK: the wiki says 7, the record gives 6. The 48 multi-number seeds ('9+9', '19,21', ...) were spot-checked (about 30, one hit at a time) and agree; no check counts them.
+
+<<callout correction "2026-10-05: fixed at the source. tools/vsav_anim_export.py now resolves every player-table start the way the game does (signed), keeping phobos's address as phobos_addr. anims.json's Sasquatch attack entries 30 and 31 now start at 0x1ECE26 / 0x1ECF1A, and move_boxes.py pins no differing start. Counts moved with it: 16,006 frame records, 21,453 exported frames; Sasquatch's palette usage was recounted (its 10 body palettes). The paragraph below is the original finding.">>
+<<ev ROM>> ''Two anims.json animations do not start where the game would'': Sasquatch's attack-table entries 30 and 31 hold offsets above `0x7FFF`. The game adds them as signed words (`0x027EE0`: `move.w`, then `lea (0,d0.w)`), which lands on `0x1ECE26` and `0x1ECF1A`; the export added them unsigned (`0x1FCE26`, `0x1FCF1A`). `move_boxes.py --check` pinned the pair. <<ev OPEN>> whether the game ever plays those two entries.
+
+```
+SELECT ordinal, duration, hurt_set, hurt0, hurt1, hurt2, push, attack_id, x, y, rx, ry, red_level, white_level
+FROM move_box WHERE game = 'vsav' AND char_id = 1 AND anim_addr = 0x12D40A ORDER BY ordinal;
+SELECT kind, box_id, x, y, rx, ry FROM hurt_box WHERE game = 'vsav' AND char_id = 1 AND resolver = 'player'
+  AND ((kind = 'hurt0' AND box_id = 7) OR (kind != 'hurt0' AND box_id IN (1, 3)));
+```
+
+!! Counts
+
+<<evd ROM 2026-10-05>> `python3 tools/move_boxes.py --check`: ''16,006 distinct frame records'' (out of 21,453 exported frames — records are shared between animations), ''1,074 attack records'' and ''1,508 hurt and push boxes'' referenced, over the 15 characters and both resolvers; the damage table is 1,024 cells. The database's `frame_box` has one row per record and every exported stock frame joins one (a known answer).
+
+!! What is not here
+
+* <<ev OPEN>> ''Boxes the code chooses, not the frame'': throw boxes (the id is passed to the throw test by the move's code — see the throw page) and any attack box a special's handler sets directly. Only ids that some exported frame record names are decoded.
+* <<ev OPEN>> ''Which damage column is in force'' (`+0x3B3` of the object at `0xFFB43A`), so `red_level` is the damage only while that column is 16 or more. Measuring it means hooking `0x018BA4` in a match.
+* <<ev OPEN>> ''Projectile attacks'': the box tables are resolved for anim-projectile animations, but the routine that tests a projectile's attack box was not traced, so whether it reads the damage bytes the same way is not shown.
+* <<ev OPEN>> ''Ported characters'' (`games/vsav/anims-vsavjx-ports.json`) get no box rows: their records are in the donor ROM's layout and tables.
+
+!! Dead ends
+
+* ''Looking for the hurt ids in the frame record.'' fbneo-rr's `cps2-hitboxes.lua` reads VSAV's hurt ids from player `+0x94`–`+0x96` with no animation pointer, and the animation-pipeline page calls record `+0x09` a "vulnerability box id". Neither is the full story. `+0x09` is the low byte of the hurt-set word at `+0x08`, and the ids are the scheme row it picks (`0x027EF0`). Reading `+0x09` as a hurt id gives the wrong box whenever the row's bytes differ from its number (Demitri hurt set 9 → ids 7, 3, 3).
+* ''Reading attack `+0x11` as the pushback strength.'' It is copied to `+0x59` — the offset `frame-data.lua` reads as the defender's pushback strength — but at `0x018F42` the target is the hit-spark object just allocated (`jsr 0x016FBA`), not the defender.

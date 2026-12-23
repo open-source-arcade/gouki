@@ -1,0 +1,15 @@
+title: Palette Tree Model
+tags: VSAVwiki Format format structure VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>UNITS → COLLECTION → PALETTES</em></p>
+<p class="lead">PalMod renders each game as a three-level tree of <code>[[sDescTreeNode]]</code>.</p>
+    <pre><code><span class="hl">VSAV_A_UNITS[]</span>            <span class="cm">&#47;&#47; characters + Stages + Bonus</span>
+ └─ <span class="kw">BULLETA_COLLECTION[]</span>  <span class="cm">&#47;&#47; per-button move sets</span>
+     └─ <span class="hl">PALETTES_LP[]</span>     <span class="cm">&#47;&#47; sGame_PaletteDataset leaves</span>
+         └─ { "LP Bulleta", 0xC1AA, 0xC1CA, … }</code></pre>
+    <p>Each character splits into ten button slots (see [[Button Labels]]) plus <b>Status Effects</b> and <b>Shared</b>. Leaves are [[sGame_PaletteDataset]] rows. Example: [[Bulleta]].</p>

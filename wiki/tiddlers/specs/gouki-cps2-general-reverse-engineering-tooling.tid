@@ -1,0 +1,560 @@
+title: Gouki — CPS2-General Reverse-Engineering Tooling
+tags: CPS2 SFA3 VSAV spec
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'' (original).
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' design approved 2026-08-06. Not yet implemented.
+''First target:'' Street Fighter Alpha 3 (`sfa3`). ''Permanent control:'' Vampire Savior (`vsav`).
+
+---
+
+!! 1. Why this exists
+
+`phobos` reverse-engineers ''one'' CPS2 game (VSAV) and does it with unusual
+discipline — gates, controls, falsifiable checks, recorded dead ends. The
+discipline is the valuable part and it is not VSAV-specific. `gouki` ports the
+discipline and the //reading// layer to CPS2 generally, starting with SFA3.
+
+`phobos`, `fbneo-rr` and `vsav-knowledge` are ''reference only''. They are
+pinned as submodules under `reference/` and never written to. Nothing here
+rewires them.
+
+!!! The one-sentence thesis
+
+> Across CPS2 fighters the ''schema transfers and the constants do not''.
+
+This is not an assumption. It is measured — see §3.
+
+!!! Refinement `[ROM]` 2026-08-06 — it depends which LAYER
+
+Decoding SFA3's game loop against VSAV's showed the thesis is too coarse. The
+two layers behave differently:
+
+|!layer |!what transfers |!evidence |h
+|''engine kernel'' — scheduler, TCB array, frame counter, frameskip flags |''everything, including the constants'' |`MainGameLoop` is instruction-for-instruction identical and reads the //same// `A5` displacements `0x84` / `0x81` in both games |
+|''gameplay data'' — player struct, CHAR_ID, box tables, move records |schema only; ''every constant moved'' |CHAR_ID `+0x382 → +0x102`; box tables reordered, not rebased; `unthrowable` is a different algorithm |
+
+So "constants do not transfer" is true of the ''gameplay-data layer'' and false
+of the ''kernel''. A tool porting an annotation should ask which layer it is in
+before predicting whether the constant moves — assuming the gameplay rule for a
+kernel address would send you hunting for a relocation that never happened, and
+assuming the kernel rule for a gameplay address is how `+0x382` would have been
+read as a live SFA3 field.
+
+---
+
+!! 2. Sources, and what each is good for
+
+Four sources, each with a different failure mode. A claim is strong when
+independent sources agree, and the design makes that mechanical rather than a
+habit.
+
+|!source |!gives |!keyed to |!trust |h
+|''ROM'' (`sfa3.bin`) |authoritative bytes |hardware addresses |`[ROM]` — the ground truth |
+|''peon2 training-mode'' |player-struct offsets, box tables, code addresses |hardware addresses, ''no shift'' |verified — see §3 |
+|''PalMod'' |2,896 named palette entries, 28 characters |file offsets in `sz3.09c` |author's labels, unvalidated |
+|''wiki'' (in progress) |frame data, move lists, mechanics prose |move names |published, human-checked |
+
+''Why four and not one.'' phobos's single most repeated retraction is *"one
+character's arrangement, published as a property of the game"*, and
+`WORKFLOW.md` closes on it: *"Find the second source before generalising. In
+every one of those cases it already existed and cost nothing to check."* For
+A3 that second source barely existed until this session; now it does.
+
+The wiki's frame data is specifically an ''answer key'': anything we decode out
+of the ROM (startup/active/recovery) has a published number to be wrong
+against, before it gets published under our name. phobos validated its
+per-character attribution rule exactly this way, against thresholds the wiki
+had documented for years.
+
+''What no source gives us:'' animation frame tables, timing, or hitbox
+geometry as data. PalMod is palettes. Its sprite images live in an external
+`img2020.dat` that is not in the repo and not on this disk.
+
+!!! The PalMod reader must be CPS2-general, and PalMod fights back
+
+PalMod covers ''20 CPS2 titles, ~32,500 palette entries'' — including VSAV
+(4,194), VSAV2 (5,298), SFA2 (5,165), SSF2T (3,539). That breadth is why the
+reader is a general `cps2/palmod.py` and not an SFA3 script, and it is what
+makes §8's VSAV control possible.
+
+Six shapes break a naive parser, all found by measurement `[MEASURED]`:
+
+! ''Arithmetic offsets'' (`0x32a12 + 0x00`) — present in 14 of 20 titles;
+   2,544 of VSAV2's 5,298 entries. Must be evaluated, not regex-matched.
+! Dead `#ifdef` blocks holding ''duplicate-named stale arrays''.
+! ''Omitted trailing fields have non-zero defaults'' — field 4 omitted means
+   `0xffff` (INVALID, "no sprite"), //not// 0. 134 SFA3 entries rely on this.
+! ''One DEF header serving several ROM revisions'' with different unit trees
+   selected by filename (SFA2 ×7; also SSF2/SSF2T/HSF2/MSH/MSHVSF/VHUNT2).
+! Symbol collisions across classes in one header (`m_rgCRC32Data` twice).
+! A second per-unit `nROMShift` rebase on top of the CRC shift (0 for SFA3,
+   heavily used by SSF2 and SFZ3U).
+
+''This is exactly how my own first count was wrong.'' A literal-hex regex gave
+2,291 — reproducible, and wrong: it dropped 672 computed-offset entries while
+keeping 67 dead ones. The correct figure, matching PalMod's own
+`nKnownPaletteCount`, is ''2,896'' across ''302'' live arrays. Recorded here
+because the failure mode is the spec's whole thesis in miniature: a plausible
+number, no error raised.
+<!-- docs-check: cps2.claims.palmod_entry_count(game="sfa3") == 2896 -->
+
+''Do not propagate PalMod's `sz3.09a` CRC'' (`Game_SFA3_A.h:27`): it reads
+`0x2180892`, its own MAME note says `2180892c` — a dropped nibble, so that
+variant can never match. Ours is `sz3.09c`/`0xb29e5199`, unaffected.
+
+''Sprite ids are global across CPS2 in PalMod'' — `ImgDat` keys on
+`(section, imgIndex, offsetIndex)` with no per-game remap, so a sprite id means
+the same thing in SFA3 and VSAV. Useful for cross-game correlation. Note the
+sections do not align with hardware: SSF2/SSF2T/HSF2 are CPS2 hardware but use
+`IMGDAT_SECTION_SF2`, while several `IMGDAT_SECTION_CPS2` titles are not CPS2.
+
+---
+
+!! 3. The engine-sharing result `[MEASURED]` 2026-08-06
+
+VSAV and SFA3 share an engine. This was tested, not assumed, and the result is
+more useful than a yes/no.
+
+`reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua` carries game packs for
+both games in one schema — independently authored, and therefore a second
+source for this design's central claim.
+
+''Identical between the two games:''
+
+```
+player = 0xFF8400   projectile = 0xFF9400   screen_left = 0xFF8290
+object_space = 0x100   flip_x = 0x0B
+box_list: exactly 6 entries, same order, same types
+          (push, vulnerability ×3, throwable, attack),
+          same id_shift (0x3 ×5, then 0x5), anim_ptr = 0x1C on attack only
+```
+
+''Different:''
+
+|! |!vsav |!sfa3 |!delta |h
+|vulnerability tables |`0x80 0x84 0x88` |`0x90 0x94 0x98` |''+0x10'' |
+|push table |`0x90` |`0x9C` |''+0x0C'' |
+|attack table |`0x8C` |`0xA0` |''+0x14'' |
+|`id_ptr` (vuln) |`0x94 0x95 0x96 0x97` |`0xC8 0xC9 0xCA 0xCB` |''+0x34'', still consecutive |
+|`id_ptr` (attack) |`0x0A` |`0x09` |''−1'', and on a different struct |
+|players |2 |''4'' | |
+|projectiles |32 |24 | |
+|`friends` |`{0x08,0x10,0x11,0x37}` |`{0x17,0x22}` |''both games'', different values |
+|A3-only |— |`throw_box_list` (throw + tripwire), VC/air/ground branching | |
+
+> ''Correction 2026-08-07.'' An earlier draft listed `friends` as A3-only. It is
+> not: the vsav block declares it too (`cps2-hitboxes.lua:427`), and it appears
+> in ''five'' of the file's game blocks (`:58 :116 :185 :363 :427`). The error
+> came from reading the vsav block through line 425 and asserting absence — two
+> lines short of the field. ''Absence claimed from a truncated read'', which is
+> the same failure the repo's own grep rule exists to prevent, in a different
+> disguise. `friends` in fact //supports// the thesis: same field, different
+> values, exactly like every other row in this table.
+
+''The box tables are REORDERED, not rebased'' `[MEASURED]`. Three different
+deltas, because ''attack and push swap slots'' between the games: vsav lays out
+vuln → attack → push, sfa3 lays out vuln → push → attack. No single constant
+expresses this.
+
+> An earlier draft of this spec said "+0x10", generalised from the
+> vulnerability row alone. That is this project's signature failure —
+> //one row's arrangement, published as a property of the table// — committed
+> into the very document warning against it. Recorded rather than quietly
+> fixed.
+
+The attack `id_ptr` is worse than a moved constant: it lives on the
+''animation'' struct (`%a0 = *(fp+0x1C)`), not the player struct, so the two
+games' `0x0A`/`0x09` are not even offsets into the same object.
+
+So the //shape// is shared and the offsets moved non-uniformly. ''That is the
+game-pack contract, derived rather than invented'' — and it is why a config of
+constants is the right abstraction and a shared code path with
+`if game == ...` is not.
+
+!!! The code hypothesis FAILS `[MEASURED]`
+
+The data layout transfers. ''The code does not.'' Four findings contradict the
+stronger reading of "same engine":
+
+! Box tables are reordered, not rebased (above).
+! Attack `id_ptr` is on the animation struct, not the player struct.
+! ''`unthrowable` is a different algorithm'', not the same one with different
+   constants: vsav is a flat 5-term OR; sfa3 is a genuine 3-way dispatch
+   (branches at `0x2E372` / `0x2E406` / `0x2E64A`) over VC / ground / air.
+! `throw_box_list` is sfa3-only, and its `process_throw` applies a `+0x1E4`
+   x-shift vsav has no analogue for (confirmed at `0x050976`).
+
+''Net: the data-layout hypothesis holds; the code hypothesis does not.'' This
+is the single most important constraint on capability 3 — a structure-transfer
+tool may predict //where a table is//, and must not predict *what the code around
+it does*.
+
+!!! The verification that could have failed
+
+The sfa3 block cites A3 code addresses in comments (`02E37C`, `02E3FE`,
+`02E422`). Disassembling those addresses in our decrypted `sfa3.bin`:
+
+|!Lua |!disassembly |h
+|`rw(obj.base + 0x38)` |`2e37c: moveaw %fp@(56),%a1` — 56 = 0x38 |
+|`rb(... + 0x25D)` |`2e388: tstb %a1@(605)` |
+|`rd(... + 0x0C8)` |`2e390: movel %a1@(200),%d1` |
+|`rb(... + 0x23F)` |`2e426: tstb %a1@(575)` |
+|`status = rw(base+0x4)`, `~= 0x204` |`2e436: cmpiw #516,%a1@(4)` |
+|`id_ptr = 0x32F` |`2e3fe: moveb %d0,%fp@(815)` |
+|`status ~= 0x200` |`2e40a: cmpiw #512,%fp@(4)` |
+|`--ground: 02E3FE` → `02E422` |`2e406: beqw 0x2e422` |
+
+Eight distinct constants, in the cited order, with the cited branch target. A
+wrong decryption, wrong base, or wrong address convention produces none of
+this.
+
+''Consequences:''
+
+* peon2's A3 addresses are ''hardware addresses with zero shift''. Interleaving
+  issue #2 (§4) does not currently exist for A3, because there is no Ghidra
+  image for it to be shifted against. If one is ever made, the shift map is
+  measured //then//, not assumed.
+* ''`A5 = 0xFF8000`'' `[ROM]` (`lea 0xff8000,%a5` at `0x000168` and elsewhere) —
+  the system base, distinct from the player base.
+* ''Register roles are MIRRORED against the Lua's naming'' `[MEASURED]`. In
+  these routines `%a1` holds what the Lua calls `obj` and `%fp` holds what it
+  calls `opp` — the reverse of the naive reading, because the routine is
+  entered with one side in `%fp` and fetches the other through `+0x38`. The
+  constants and addresses in the table above are right; an early reading of
+  //which side each belonged to// was not. ''Getting this backwards makes every
+  offset look misattributed'', so a reader must resolve the register roles
+  before assigning an offset to a struct.
+* A3 has a verified annotation seed today: ''61 CONFIRMED, 14 PARTIAL,
+  3 UNCONFIRMED'' of 78 extracted entries.
+
+  > ''CORRECTION 2026-08-07.'' That count is stale. `number.projectiles`,
+  > `box_list[3] vuln: id_ptr` and `box_list[4] vuln: id_ptr` were
+  > downgraded from false-positive CONFIRMED during adjudication
+  > (`4c21afa`, following the register/kind-aware evidence-matching fix in
+  > `ad865fc`). The committed seed
+  > (`games/sfa3/sources/peon2-sfa3.json`) is ''58 CONFIRMED, 14 PARTIAL,
+  > 6 UNCONFIRMED'' of the same 78 entries. Found while building
+  > `tools/docs_check.py` (''docs/superpowers/specs/2026-08-07-process-and-
+  > documentation-strategy.md'' §4): this is exactly the class of drift that
+  > tool exists to catch -- a correct commit landed and this prose was
+  > never updated to match it.
+  >
+  > ''CORRECTION 2026-08-06 (later).'' Stale again, same way. Capability 1
+  > read only two files under `fbneo-training-mode/games/sfa3/`
+  > (`sfa3.lua` and `cps2-hitboxes.lua`); the directory also holds
+  > `memory_addresses.lua` and `constants.lua`, missed because the
+  > original survey globbed for `*sfa3*` in filenames rather than reading
+  > the directory. `tools/peon2_import.py` now reads both, plus a
+  > user-supplied air-recovery ("flip") predicate and a `+0x54`
+  > reel/knockdown enumeration verified against the ROM. The committed
+  > seed is now ''99 CONFIRMED, 22 PARTIAL, 9 UNCONFIRMED'' of ''130''
+  > entries -- the same 85 entries the importer already produced (60/16/9,
+  > diffed with zero verdict changes) plus 45 new ones, none UNCONFIRMED
+  > (an earlier pass admitted the +0x54 enumeration through the generic
+  > clustering pipeline and got 8 false CONFIRMED from coincidental
+  > proximity; a dedicated single-instruction resolver replaced it -- see
+  > ''docs/sfa3/state-model.md'').
+  <!-- docs-check: cps2.claims.peon2_entry_count(game="sfa3") == 130 -->
+
+```docs-check
+cps2.claims.peon2_verdict_count(game="sfa3", verdict="CONFIRMED") == 99
+cps2.claims.peon2_verdict_count(game="sfa3", verdict="PARTIAL") == 22
+cps2.claims.peon2_verdict_count(game="sfa3", verdict="UNCONFIRMED") == 9
+```
+
+''Three entries are NOT admitted, and are recorded rather than dropped:''
+
+* `0x82` (tripwire `id_ptr`) — ''UNCONFIRMED''. 1,260 sweep references, none
+  co-located with a `0xA0` table load or the throw routine.
+* `active()`'s `0x40000` / `0x60000` — ''UNCONFIRMED''. The addresses are a
+  real game-mode longword pair (`0x3FAC`/`0x3FB0`), but neither literal is ever
+  stored there; the only `0x60000`s in code are 16.16 velocity constants.
+* `p1meter = 0xFF851F` — ''PARTIAL, and structurally wrong''. Displacement
+  `0x11F` has six references and all six are `%a5@(287)` — the //global//
+  `0xFF811F`, zero player-relative. The real field is a ''word at player
+  +0x11E'' (229 references, 199 via `%fp`), clamped to 144 at `0x2EFE4` and
+  `0x2F090`. The Lua reads its low byte, so it works by accident.
+
+''Bonus'' `[ROM]`: the Lua's `invulnerable` cites no address, but the ROM's own
+predicate at ''`0x024D3C`'' ORs all four offsets in the Lua's exact order
+(`0x067`, `0x25D`, `0x0D6`, `0x2CE`) — and applies two further conditions
+(anim `+0x8`, `+0xD8`) the Lua omits.
+
+!!! What is NOT established
+
+The user's read is that animations, attacks and collisions work the same, with
+A3 adding more air states, a counter state, and three play styles per
+character. ''Nothing above tests any of that.'' The box-table schema matching
+is evidence for the //object/box// layer only. Treat the rest as `[OPEN]`.
+
+---
+
+!! 4. The three interleaving issues, and how the design answers each
+
+All three are the same shape — *one number, several meanings, and no error on
+the wrong choice*. Every one is a per-game constant, so every one is a
+game-pack field.
+
+''#1 — Two images interleaved over one address range.'' Below the encryption
+bound, the code view and data view are different bytes entirely (vsav
+1,044,428 / 1,048,576; sfa3 ''1,044,473 / 1,048,576'' `[MEASURED]`). Above it
+they are identical (sfa3: exactly 2 differing bytes, both at `0x100000`). The
+''addressing mode picks the stream, not the address'' — a PC-relative read sees
+the decrypted image even below the bound.
+→ `[encryption] lower/upper`, and every read API takes an explicit view.
+
+''#2 — Ghidra's image shifted against hardware.'' vsav: `+0x00` below
+`0x15C000`, `+0x1C` to `0x1CBE00`, `+0xF4` beyond. Silent when wrong —
+`anim_table_for()` handed the wrong convention returns ''0 entries, no error''.
+→ `[ghidra] shift`, ''absent'' for sfa3.
+
+''#3 — Phase-multiplexed addresses.'' One address, several claimants: `+0x26`
+is `CHARSELECT_TIMER` //and// `DOWN_TIMER`; `char_id 0x0B` is Zabel mid-match and
+Random Select on the select screen.
+→ `[multiplexed]`, listing ''every'' claimant, never picking one.
+
+!!! The load-bearing rule
+
+> ''An unmeasured field is _absent_, not zero — and a tool that needs an absent
+> field refuses instead of defaulting.''
+
+A zero default reproduces issue #2's silent-wrong-answer mode for every future
+game. An absent field turns it into a refusal at the call site.
+
+---
+
+!! 5. Repository layout
+
+```
+gouki/
+  CLAUDE.md                 the discipline — CPS2-general port of phobos's gates
+  README.md
+  reference/                submodules, READ-ONLY, never written
+    phobos/  fbneo-rr/  vsav-knowledge/
+  cps2/                     the game-agnostic core (Python, stdlib-only)
+    image.py                decrypted/raw image pair, region map, code+data views
+    spaces.py               address-space model and shift maps
+    palmod.py               PalMod .h reader -> anchors
+    dispatch.py              jump-table scanner
+    m68k.py                  disassembly + English gloss
+  games/
+    sfa3/game.toml           the game pack
+    sfa3/sources/            palmod.json, peon2.json, wiki.json
+    vsav/game.toml            the CONTROL
+  tools/                     CLI entry points; each ships --check and --selftest
+  docs/
+    strategies/              the ported discipline, one doc per strategy
+    sfa3/                    findings, tagged [ROM]/[MEASURED]/[OBSERVED]/[OPEN]
+  tests/
+```
+
+''stdlib-only for `cps2/` and `tools/`'', matching phobos's property that any
+tool runs on a bare clone with no venv. Enforced by a `deps`-style audit.
+
+---
+
+!! 6. The game-pack contract
+
+```toml
+[rom]
+set          = "sfa3"        # keys into mbdcps2 roms.json for region map + load order
+program_size = 0x400000
+
+[encryption]                 # issue #1 — where the two views diverge
+lower = 0x000000
+upper = 0x100000
+
+[parts]                      # file -> base offset in the concatenated image
+"sz3e.03c" = 0x000000
+"sz3.09c"  = 0x300000        # PalMod keys its offsets to this file
+
+[ghidra]                     # issue #2 — piecewise. ABSENT for sfa3.
+# vsav: shift = [[0,0], [0x15C000,0x1C], [0x1CBE00,0xF4]]
+
+[multiplexed]                # issue #3 — every claimant, never one picked
+# vsav: "+0x26" = ["CHARSELECT_TIMER", "DOWN_TIMER"]
+
+[player]                     # from peon2, verified against the ROM
+base = 0xFF8400
+stride = 0x400
+object_space = 0x100
+```
+
+Fields divide into four concerns — ''ROM layout'', ''address spaces'',
+''sources/annotations'', ''game semantics''. The first three are flat config.
+The fourth (roster, record sizes, table bases) is a per-game ''module'', not
+config, because it carries meaning and not just numbers.
+
+---
+
+!! 7. VSAV is the permanent control
+
+Every CPS2-general tool ships the vsav game-pack and a test reproducing
+phobos's published numbers from the vsav ROM.
+
+If the abstracted scanner does not return those on vsav, the abstraction is
+broken — ''and we learn it on the game where the answer is known, instead of on
+sfa3 where it is not.'' Without it, "it ran and produced numbers on sfa3" is
+indistinguishable from "it produced garbage", which is precisely
+`WORKFLOW.md`'s warning that *a scan that finds little is indistinguishable
+from a scan that looks wrong*.
+
+Control values (from phobos docs; ''these are claims to be reproduced, not
+inputs''):
+
+* code/data diff below the bound: ''1,044,428 / 1,048,576''; above: ''2 bytes''
+* absolute `jsr`/`jmp`: ''11,075'' below `0x100000`, ''11'' at or above
+* dispatches: ''1,721'' pattern-1 (1,413 `jmp` + 308 `jsr`), ''20'' pattern-2,
+  ''11,651'' distinct targets, ''6,499'' with no annotation
+* `jump_tables --selftest`: base `0x02245A`, 11 entries, odd terminator
+  `0x0225A1`, and a 16-bit misread must produce a //different// answer
+
+''Two of these have no committed regenerating command in phobos'' — the
+1,044,428 diff and the 11,075/11 scan are quoted as prose. In gouki they are
+`--check` flags.
+
+''Three phobos internal disagreements to resolve before copying any number
+forward:'' annotations ''16,453 vs 16,489''; Demitri anim blocks ''110 vs
+111''; breakpoints ''584 vs 585''. Pick a side, cite the measurement, say so.
+
+---
+
+!! 8. Capabilities, in order
+
+''1 and 2 run in parallel (orthogonal). 3 follows both.''
+
+!!! Capability 1 — annotation seed from peon2 `[first]`
+
+Turn the sfa3 hitbox game pack and its cited code addresses into a
+machine-readable annotation set. ''Every entry verified against `sfa3.bin` by
+disassembly'' the way §3 verified the three throw addresses — an unverified
+entry is not admitted.
+
+Output: `games/sfa3/sources/peon2-sfa3.json`, hardware-keyed. This gives A3 the
+annotation base it lacks, built only from sources already proven correct.
+
+//Pass condition:// every admitted entry cites the disassembled instruction that
+confirms its offset. //Non-vacuity:// the verifier must reject a deliberately
+corrupted offset.
+
+!!! Capability 2 — palette-anchored structure discovery `[first, parallel]`
+
+''Hypothesis, not a finding.'' CPS2 sprites do not reference palettes by ROM
+address — palette data is DMA'd to palette RAM and object records carry a
+palette //index//. So:
+
+! PalMod offset → palette index = `(offset − table_base) / 0x20`
+! PalMod names give each character an index ''range''
+! Scan `0x100000–0x3FFFFF` (where `WORKFLOW.md` §0b places animation records
+   and sprite lists) for tables whose values fall inside one character's range
+! Those are candidate sprite/object records for that character
+
+''The alignment phase, measured on TWO games'' `[MEASURED]` 2026-08-06:
+
+|! |!SFA3 (2,896) |!VSAV (4,194) |h
+|residue mod `0x20` |`0x12` only |''four'': `0x02 0x0A 0x12 0x1A` |
+|residue mod `8` |''2'' |''2'' |
+
+```docs-check
+cps2.claims.palmod_entry_count(game="sfa3") == 2896
+cps2.claims.palmod_entry_count(game="vsav") == 4194
+cps2.claims.palette_offset_residues(game="sfa3", modulus=32) == 1
+cps2.claims.palette_offset_residues(game="vsav", modulus=32) == 4
+cps2.claims.palette_offset_residues(game="sfa3", modulus=8) == 1
+cps2.claims.palette_offset_residues(game="vsav", modulus=8) == 1
+```
+
+''The CPS2-general invariant is `offset ≡ 2 (mod 8)`'' — all 7,090 entries
+across both games, zero exceptions. SFA3's uniform `0x12 (mod 0x20)` is a
+//tighter, SFA3-specific// property, not a rule of the platform: VSAV's palette
+blocks sit on an 8-byte lattice, so ~85% of its entries are off the 32-byte one.
+
+> An earlier draft of this spec defined
+> `palette_index = (file_offset - 0x12) / 0x20` and called it "well-defined
+> game-wide" on SFA3 evidence alone. Applied to VSAV that raises for ''3,929 of
+> 4,194'' entries — the VSAV control would have crashed before producing a
+> result. Same failure as the `+0x10` box-table error, one level out: ''one
+> game's arrangement taken as a property of the platform.'' Caught by running
+> the second game, which is the entire argument for keeping one.
+
+So phase and stride are ''per-game game-pack fields'', subject to
+absent-not-zero like everything else:
+
+```
+palette_index = (file_offset - palette.phase) // palette.stride
+```
+
+with the CPS2-general pair `(2, 8)` as the validated default, and a game free to
+declare a tighter measured lattice. Whichever pair a game declares, ''every one
+of its entries must satisfy it or the reader refuses'' — a residue that does not
+divide is a measurement error, not a row to skip.
+
+`[OPEN]` — what remains open is ''not'' the alignment but whether that index is
+the number object records actually store. The absolute base is still unknown,
+so the index is correct only up to a constant. A constant offset does not
+affect step 3's //grouping// (a character's range shifts wholesale), which is why
+step 3 is still worth running before this is closed.
+
+//Non-vacuity (required):// run for two characters and require the hits to
+''separate''. If Ryu's and Sagat's candidate tables overlap, the mechanism is
+wrong and the chain is discarded. 0 hits passes every downstream check by
+saying nothing — that is what this guards.
+
+//Control — run it on VSAV first.// ''PalMod covers VSAV with 4,194 entries'', and
+phobos has already decoded VSAV's animation and sprite structures. So the
+discovery mechanism can be pointed at VSAV, where the right answer is known,
+before it is trusted on A3. If palette-anchored discovery does not rediscover
+structures phobos already documented, the mechanism is wrong — and this is a
+far stronger control than character separation alone. ''Build the VSAV run
+first; A3 is the second run, not the first.''
+
+//Cross-check:// PalMod's names are one author's labels. Validate the census
+against the wiki's move lists; disagreements are informative both ways.
+
+!!! Capability 3 — structure transfer `[after 1 and 2]`
+
+Take a known VSAV structure, predict its A3 counterpart, verify. The box_list
+match is the ''training case with a known answer'' (`0x80→0x90`,
+`0x94→0xC8`), so the tool can be validated before being trusted on anything
+new.
+
+''The risk, stated plainly:'' transferring VSAV's layout to A3 is phobos's
+recurring failure one level up — *one game's arrangement, assumed as a property
+of the engine*. Each transfer is therefore a falsifiable prediction with a
+stated pass condition, never a starting assumption.
+
+---
+
+!! 9. Documentation discipline
+
+Non-negotiable, per the user: *"It is extremely important to document
+everything."*
+
+* Every claim tagged `[ROM]` `[MEASURED]` `[OBSERVED]` `[OPEN]`, with the
+  command that produced it.
+* A `doc_links` equivalent from day one — no doc may name a path that does not
+  exist.
+* Every tool carries its own run command ''in the file'', plus a pass condition
+  specific enough that a wrong result is recognisable as one.
+* Every tool ships `--selftest`; every check must be made to fail once.
+* ''Negative results and dead ends recorded.'' An unrecorded dead end is
+  rediscovered at full price.
+* Where a finding came from a source rather than the ROM, name the source.
+
+---
+
+!! 10. Out of scope
+
+* Rewiring `phobos` to consume this. Reference only, this cycle.
+* A Ghidra project for A3. Not needed for capabilities 1–3, and Ghidra's CPS2
+  dispatch blindness (`WORKFLOW.md` §4b) makes its auto-analysis weak anyway.
+* Anything requiring `img2020.dat` (absent).
+* Lua / live-emulator probes. This cycle is static/ROM-side only.
+* Games beyond `sfa3` and `vsav`. The contract is designed to admit them; no
+  third game gets a pack this cycle.

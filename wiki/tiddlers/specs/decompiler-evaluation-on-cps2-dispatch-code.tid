@@ -1,0 +1,583 @@
+title: Decompiler Evaluation on CPS2 Dispatch Code
+tags: CPS2 VSAV spec OPEN
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-decompiler-evaluation.md'' (original).
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' evaluation report, probes run and recorded, 2026-08-06/07. Every
+claim is tagged `[MEASURED]` (run on this machine, command included),
+`[ROM]` (read directly from a decrypted image), or `[OPEN]` (not settled
+here). Nothing below is stated flatly without one of those tags.
+
+''The question, from the user:'' Ghidra's automated decompiler generally does
+a poor job on CPS2, though the AST is roughly accurate; CPS2's jump-table
+idioms may be confusing it specifically; can we do better — mod Ghidra, use
+radare2, or a different tool?
+
+''Primary target: VSAV'', per the coordinator's correction. VSAV has a large,
+independently-curated Ghidra project (`vsavj.gpr`, `/home/nbee/dev/vsav_knowledge`)
+that pre-dates this evaluation, so results here can be checked against a real
+research history rather than one hand-decoded routine. SFA3 is carried as a
+secondary section because it has ''no'' Ghidra project at all — building one
+from nothing, live, is itself informative about what a CPS2 researcher
+starting cold actually faces.
+
+''Machine used for every probe below:''
+
+* Ghidra `12.1_DEV`, headless analyzer at
+  `/home/nbee/dev/ghidra/build/dist/ghidra_12.1_DEV/support/analyzeHeadless`.
+* The curated VSAV project: `/home/nbee/dev/vsav_knowledge/vsavj.gpr`
+  (language `68000:BE:32:default` — real 68000, confirmed, not Coldfire).
+  Read with `-readOnly` for inspection; write experiments ran against a
+  private `cp -r` copy, never the original.
+* `radare2 6.1.9` at `~/.local/bin/r2`.
+* `m68k-linux-gnu-objcopy`/`ld` (binutils 2.42) for the SFA3 ELF, following
+  the pipeline already proven in
+  ''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md''.
+* `reference/phobos/tools/jump_tables.py`, self-tested before trusting it
+  (`--selftest` passes: Status 1 table at `0x02245A`, 11 entries, terminates
+  on odd `0x0225A1`).
+* All Ghidra postScripts and the SFA3 ELF are throwaway, kept under a scratch
+  directory outside this repo, not committed — per this task's brief, this is
+  a probe report, not production tooling.
+
+---
+
+!! 0. First recomputation: the brief's own headline numbers do not fully reproduce
+
+Before trusting anything downstream, the dispatch's cited jump-table figures
+were re-run against `reference/phobos/tools/jump_tables.py --emit` on this
+machine, live:
+
+|!figure |!cited in the brief |!`[MEASURED]` here, same tool |h
+|pattern-1 dispatches |1,721 (1,413 `jmp` + 308 `jsr`) |''1,709'' |
+|pattern-2 sites |20 |''20'' (matches) |
+|distinct targets |11,651 |''6,645'' |
+|targets with no annotation |6,499 |''2,171'' (exact-key) / ''2,234'' (no `label` field) |
+|VSAV annotations, labelled |16,453, 12,582 |''16,595'', ''12,816'' |
+
+Commands: `python3 tools/jump_tables.py --scan` (1,709, all printed as `jmp`
+— see §0.1), `--pattern2` (20), `--emit` (6,645 distinct targets), then a
+direct diff of the emitted dispatch index's `xrefs` keys against the
+external annotations set (`annotations_dir()`'s `vsavj-hw.json`, resolved
+by content outside this repo, not a gouki path) for the no-annotation count.
+
+Two of these gaps have a found cause; two are recorded as open rather than
+explained away:
+
+* ''The pattern-2 and pattern-1 dispatch counts are close (20 exact, 1,709 vs
+  1,721 — within 1%).'' `--emit`'s `find_dispatches()` genuinely scans both
+  `jmp (d8,PC,Xn)` (`0x4EFB`) and `jsr (d8,PC,Xn)` (`0x4EBB`) — confirmed by
+  reading the source, not assumed. The residual 12-dispatch gap is `[OPEN]`;
+  plausible causes not distinguished here: annotation-driven table-bound
+  changes since the cited figure was written, or a handful of tables whose
+  first entry is now judged odd/out-of-image under the current (already-once-
+  revised, per the tool's own comments) entry-bound logic.
+* ''The distinct-target count (6,645 vs 11,651) has a found, structural
+  cause.'' `resolve_table()`'s bound logic changed after the cited figure was
+  written — its own docstring records replacing a hardcoded cap of 64 (which
+  the tool's author found wrong in //both// directions: undercounting an
+  80-entry table, overcounting another by including a false 29th alias) with
+  a structural bound (stop at the next known forward target). A smaller,
+  more-correct bound after a bugfix legitimately produces a smaller table-size
+  total. This is not evidence the current tool is wrong; if anything the
+  earlier hardcoded cap risked being wrong in exactly the way its own
+  docstring describes.
+* ''The annotation-set sizes have grown'' (16,453→16,595, +142; 12,582→12,816,
+  +234) since the brief's figures were recorded — expected in a live project,
+  not a discrepancy to explain.
+
+''This section exists on purpose, first, before any interpretation below.''
+CLAUDE.md's own history records the most expensive class of error in this
+project as a summary sentence restating a stale or miscounted figure under a
+`[MEASURED]` tag. The headline "6,499 targets have no annotation" ''does not
+reproduce today''; ''2,171-2,234 does'', on the same live annotation set,
+with the same tool, run twice for determinism. The qualitative finding this
+number supports — a large, non-trivial fraction of jump-table targets are
+code Ghidra's own analysis does not otherwise know about — holds either way.
+''The specific headline number does not, and every figure below uses the
+recomputed one.''
+
+!!! 0.1 A cosmetic bug in the tool itself, found in passing
+
+`jump_tables.py --scan`'s printer labels every dispatch `jmp`, even the ones
+its own `find_dispatches()` correctly identified as `jsr` — confirmed
+directly: byte-checking one printed "jmp" line (`0x00ABC8`) against the raw
+image shows opcode `4EBB`, which is `jsr (d8,PC,Xn)`, not `jmp`. `--emit`'s
+JSON gets the form right (`"form": "jsr"`); only the human-readable `--scan`
+listing is cosmetically wrong. Recorded because it directly caused a
+misreading during this evaluation (§3.1) before the raw bytes were checked.
+
+---
+
+!! 1. The baseline: is the AST roughly accurate on non-dispatch code?
+
+''Yes, on both games tested, including one with zero curation.'' This is the
+part of the user's framing that holds up best under measurement.
+
+!!! 1.1 VSAV, curated project — `MainGameLoop`, `FrameSkip_Confirmation`, `Set_Player_Roll_Data`
+
+Decompiled via a throwaway Jython postScript (`DecompInterface`,
+`decompileFunction`) run `-readOnly` against the real `vsavj.gpr`, compared
+against `reference/phobos/docs/dasm/main-loop.asm` and
+`reference/phobos/docs/dasm/roll.asm`, both hand-verified byte-column
+listings independent of this evaluation. `[MEASURED]`
+
+`MainGameLoop` (`0x008E0C`, documented as nine instructions, "the whole
+spine"):
+
+```c
+void MainGameLoop(void)
+{
+  int unaff_A5;
+  *(undefined1 *)(unaff_A5 + 0x84) = 0xff;
+  *(char *)(unaff_A5 + 0x81) = *(char *)(unaff_A5 + 0x81) + '\x01';
+  FrameSkip_Confirmation();
+  BufferInput();
+  FUN_00091564();
+  FUN_00008f3c();
+  FUN_000014b2();
+  DrawFrame_Rendering();
+  MainGameLoop();
+  return;
+}
+```
+
+Every call matches the asm 1:1 in order and target, including which three of
+the six calls are named versus bare addresses (`main-loop.asm` documents
+`0x0014B2` as "the unnamed step 7" — the decompiler leaves it as
+`FUN_000014b2`, correctly reflecting that nobody has named it yet, not a
+decompiler failure). The trailing unconditional branch back to the function's
+own start (`bra.b 0x008E0C`) is rendered as a self-call `MainGameLoop();` — a
+faithful, if stylistically unusual, representation of the same control flow.
+The one real gap: `unaff_A5` — the decompiler has no way to know `%a5` is a
+boot-time-fixed global base register (`lea 0xff8000,%a5` runs once, at
+`0x000168`, nowhere near this function), so every `%a5`-relative access
+prints as an offset from an "unaffected" (i.e., unknown-origin) register
+rather than as a named global. This is a real, recurring limitation — it
+recurs identically in every function below — not a bug specific to this one.
+
+`Set_Player_Roll_Data` (`0x02986A`, the routine WORKFLOW.md §1 uses to
+demonstrate the code/data view split) decompiles into a fully-structured,
+correctly-nested if/else tree matching the asm's branches exactly, with
+Ghidra's own prior annotation supplying a `PlayerData*` parameter type and
+field names (`player->jump_roll_direction`, `player->is_cpu`,
+`player->handicap`) — i.e. once a struct layout has been supplied (by a
+human, previously, in this project), the decompiler's C reads as genuinely
+idiomatic, not merely "technically correct."
+
+!!! 1.2 SFA3, zero curation — `unthrowable_check`, cold-imported
+
+SFA3 has no Ghidra project. To test the baseline honestly on a game Ghidra
+has never seen, the decrypted SFA3 code image was built
+(`python3 -c "from cps2 import image; from cps2.gamepack import load_pack;
+image.build(load_pack('sfa3'))"` → `.cache/sfa3/program-code.bin`), wrapped in
+an ELF32-m68k with exactly ''one'' function symbol
+(`unthrowable_check@0x02E37C`) using the proven `objcopy`/`ld` pipeline from
+''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md'' §2,
+imported with `-processor 68000:BE:32:default -noanalysis` (no auto-analysis
+run at all — the function body Ghidra had on record for this symbol was a
+degenerate one-byte range), and decompiled directly. `[MEASURED]`
+
+Compared against ''docs/sfa3/disassembly-notes.md'' §1.1 — a hand-verified,
+byte-column listing produced independently, before this evaluation, with no
+Ghidra involved in producing it:
+
+```c
+undefined4 unthrowable_check(void)
+{
+  ...
+  iVar2 = (int)*(short *)(unaff_A6 + 0x38);
+  if ((((-1 < *(short *)(iVar2 + 0x50)) && (*(char *)(iVar2 + 0x25d) == '\0')) &&
+      ((*(uint *)(iVar2 + 200) & 0xffffff00) != 0)) &&
+     ((*(char *)(iVar2 + 0x31) == '\0' && (*(char *)(iVar2 + 0x67) == '\0')))) {
+    iVar1 = *(int *)(unaff_A6 + 0xa0);
+    if (*(char *)(iVar2 + 0xcb) != '\0') {
+      ...
+      func_0x00024936();
+```
+
+Every one of the five gating conditions the hand-verified doc lists —
+`+0x50` (health, sign test), `+0x25D`, `+0xC8` (masked, non-zero), `+0x31`,
+`+0x67` — appears at the right offset, off the right base (`+0x38`, the
+opponent pointer), with the right polarity (the decompiler's `-1 <
+//(short//)(...+0x50)` is the same test as the doc's "health < 0 (KO'd) →
+unthrowable", inverted correctly for the `if`-to-continue framing). The
+attack-box table read (`+0xA0`), the throwable-box id (`+0xCB`), and the call
+to the box-overlap routine — `func_0x00024936()` — all land exactly where
+`disassembly-notes.md` independently placed them (`"calls a box overlap test
+at 0x24936"`). This reproduces cold, with ''zero'' prior annotation beyond
+the one function name supplied for readability.
+
+''Conclusion for the baseline: `[MEASURED]` the user's premise is correct.''
+Struct offsets, branch polarity, and call targets are legible and accurate on
+non-dispatch code, on two different games, including a completely
+un-curated import. The `unaff_A5`/`unaff_A6` naming gap (no knowledge of
+fixed base registers or calling convention) is real but cosmetic — it costs
+readability, not correctness.
+
+---
+
+!! 2. The damage: what happens at a dispatch site
+
+''A pattern-1 dispatch does not corrupt or hide the surrounding code — it
+collapses to a single opaque, unnamed, un-cased indirect call, with zero
+indication that six (or twenty, or more) real, resolvable targets exist.''
+That is more precise, and less dramatic, than "fabricates false control
+flow" — an earlier reading of the same output, corrected below (§2.1) after
+cross-checking with radare2's linear disassembler, exactly the "recompute
+before you summarize" discipline this project's CLAUDE.md asks for.
+
+!!! 2.1 A real, unfixed pattern-1 site: `FUN_0000abc0` / `0x00ABC8`
+
+Picked because it carries ''no'' existing annotation label (`label_for()`
+returns empty in the `--scan` listing) — i.e., not one of the sites a human
+has already hand-fixed in the curated project (§2.2 shows what those look
+like). Ground truth from `jump_tables.py --at 00ABC8`:
+
+```
+dispatch 0x00ABC8 -> table 0x00ABD8
+  [0x00] 0x00ABE4   [0x02] 0x00AC58   [0x04] 0x00AC6A
+  [0x06] 0x00AC80   [0x08] 0x00AC96   [0x0a] 0x00ACA6
+```
+
+Decompiled, `-readOnly`, no changes:
+
+```c
+void FUN_0000abc0(void)
+{
+  int unaff_A5;
+  (*(code *)((int)&WORD_0000abd8 +
+            (int)*(short *)((int)&WORD_0000abd8 + (int)*(short *)(unaff_A5 + 8))))();
+  UpdateGraphicsBankGraphics_();
+  LATEST::BuildSpriteList();
+  return;
+}
+```
+
+Cross-checked against radare2's own linear disassembly at the same address
+(`r2 -a m68k -qc 's 0xabc0; af; pdr' program-image.bin`): the opcode at
+`0x00ABC8` is `4EBB` — ''`jsr`, not `jmp`'' (a live example of the §0.1
+labelling bug catching out a first read of this evaluation's own results).
+Because it is a //calling// dispatch, the two statements after the opaque call
+are real, correct code — `jsr 0x5E52A` then a tail `jmp 0x1ABC8` — not
+fabricated fallthrough. r2's own raw bytes confirm this: `4eb90005e52a
+4ef90001abc8` sit immediately after the dispatch instruction, genuinely, not
+as a decompiler artifact.
+
+''So the actual, narrower, verified damage is this:'' the six real,
+resolvable subroutine targets collapse into one bare
+`(*(code *)(...))()` — no case list, no names, no indication there are
+six possibilities rather than one arbitrary pointer. A reader sees "a call
+through a computed pointer" and has no way, from the decompiler output alone,
+to know this is a six-way dispatch at all, let alone which six functions.
+`jump_tables.py --at` answers that question in one command; the decompiler
+does not answer it at all.
+
+!!! 2.2 Sites a human already fixed, found by accident
+
+Two of the first dispatch sites tried for this evaluation (`0x02D3A2`, a
+pattern-1 camera/attack-dispatch false positive documented in
+`reference/phobos/docs/dasm/attack-dispatch.asm` block 5, and `0x009978`, a
+pattern-2 CHAR_ID table) turned out to ''already'' decompile as clean,
+correctly-cased `switch` statements — `JumporDashState_Unknown`'s decompile
+carries the literal comment `/* WARNING: Switch is manually overridden */`,
+and `DarkForce-Deactivate_K.O.` produces `switch((ushort)unaff_A6->
+character_id << 2) { case 0: ... case 0x38: ... }` across all sixteen
+character IDs. `[MEASURED]` Someone in this project's research history
+already did, by hand, exactly the kind of injection this evaluation set out
+to test (§3) — independent evidence the mechanism is usable in principle,
+found before this evaluation built its own test case, not after.
+
+!!! 2.3 A larger, already-partly-fixed function that still degrades
+
+`TestMenu_CursorDispatch` (`0x005EA6`) has a 13-fragment body already spanning
+multiple dispatch tables' worth of reachable code, yet still decompiles with
+only ''one'' opaque indirect call up front, followed by a flat, unconditional
+sequence of six named calls (`FUN_00008482(); FUN_00084738();
+UpdateGraphicsBankGraphics_(); ...`) with no branching shown at all.
+`[MEASURED]`, but ''whether that flat sequence is itself an accurate
+representation of the real (branchy, cursor-state-dependent) control flow was
+not independently cross-checked against r2 in the time available'' —
+recorded as `[OPEN]` rather than asserted, unlike §2.1 which was checked.
+
+---
+
+!! 3. Can Ghidra be fed the resolved tables? — the core experiment
+
+''Yes, structurally — the API exists and does what it says. But on this
+machine, this Ghidra build, and this specific dispatch, the decompiler
+backend crashes on the result. Reproducible, isolated to a minimal case, not
+explained further within this evaluation's scope.''
+
+!!! 3.1 Dead end — `ReferenceManager.addMemoryReference(..., RefType.COMPUTED_JUMP, ...)` alone does nothing
+
+The first, most obvious reading of the brief's own hint. A throwaway
+postScript added one `COMPUTED_JUMP` reference per resolved target
+(`refMgr.addMemoryReference(jmp_addr, target, RefType.COMPUTED_JUMP,
+SourceType.USER_DEFINED, 0)`) for all six targets of `0x00ABC8`. Before and
+after decompiles were ''byte-for-byte identical'' — the function body did not
+grow, the decompiled C did not change at all. `[MEASURED]`. Reference objects
+of this type are visible in the listing/xref window but are not consulted by
+the decompiler's own switch-recovery pass, which works from a separate,
+explicit `JumpTable` model, not from `Reference` objects.
+
+!!! 3.2 The real mechanism, found in Ghidra's own bundled scripts
+
+`SwitchOverride.java`, bundled inside the Ghidra install under
+`Ghidra/Features/Decompiler/ghidra_scripts/` (not a gouki path — this is the
+Ghidra distribution at `/home/nbee/dev/ghidra`), read
+directly rather than guessed, is Ghidra's own answer to "the decompiler can't
+figure out an indirect jump, tell it by hand." Its actual sequence:
+
+```java
+instr.addOperandReference(0, address, RefType.COMPUTED_JUMP, SourceType.USER_DEFINED);
+JumpTable jumpTab = new JumpTable(branchind, destlist, true);
+jumpTab.writeOverride(function);
+CreateFunctionCmd.fixupFunctionBody(currentProgram, function, monitor);
+```
+
+Reproduced in a throwaway Jython postScript against a ''private copy'' of
+`vsavj.gpr` (never the original — see machine note above), targeting the same
+unfixed `0x00ABC8` site:
+
+* ''The structural part works exactly as documented.'' `[MEASURED]` The
+  function body correctly grew from a single fragment
+  (`[0000abc0, 0000abd7]`) to include the resolved targets
+  (`[0000abc0, 0000abd7] [0000abe4, 0000ace5]`) — `fixupFunctionBody` walked
+  real, reachable code from the injected destinations and absorbed it, an
+  exact match to `jump_tables.py`'s own resolution.
+* ''The decompiler then crashes.'' `[MEASURED]`, reproduced three times:
+  full six-target injection, isolation with `fixupFunctionBody` ''skipped''
+  (still crashes — the crash is in the `JumpTable`/`writeOverride` step
+  itself, not the body-extension step), and a minimal ''two-target''
+  injection (still crashes, ruling out table size as the cause). Every run
+  produces the identical message: `Exception while decompiling 0000abc0:
+  Decompiler process died` — the native decompile subprocess terminates, no
+  further stack trace surfaces at this log level. Confirmed the project is
+  the real 68000 language (`68000:BE:32:default`, not Coldfire — §5.2 of the
+  interchange-design spec's dead end does not apply here). ''Why it crashes
+  specifically is `[OPEN]`'' — diagnosing the native decompiler's own failure
+  is out of scope for a probe-level evaluation; it would need building
+  against Ghidra's decompiler source, which is production-tooling-scale work
+  this task explicitly excludes.
+* ''A same-mechanism variant (`isSwitch=False`) fails immediately and
+  informatively'', not silently: `InvalidInputException: Jumptable is not an
+  override` — confirming `true` (override) is required, not a red herring.
+
+''Net answer to "can Ghidra be fed the resolved tables": partially.'' The
+static analysis layer (function body, reachability) accepts and correctly
+uses injected jump-table data — this is real, working, and matches exactly
+what §2.2 shows humans already doing by hand in this project's own curated
+history. The decompiler layer, on this dispatch, does not survive it. Both
+facts are load-bearing for the recommendation in §7.
+
+---
+
+!! 4. Can radare2 be fed the same thing?
+
+''The task's premise about which commands do this was wrong, and the
+commands that do exist do not work correctly for CPS2's table encoding.''
+Recorded as a real negative result, not a lack of trying.
+
+!!! 4.1 Dead end — `aht`/`ahi` are not jump-table commands in r2 6.1.9
+
+The brief named `aht`/`ahi` as r2's jump-table hint commands. Checked
+directly (`r2 -qc 'aht?'`, `r2 -qc 'ahi?'`): `aht` marks an immediate operand
+as a struct-member offset type; `ahi` sets the numeric display base
+(hex/decimal/octal) for an operand. Neither has anything to do with jump
+tables. `[MEASURED]`. The actual commands, found by searching r2's own help
+tree for `jmp`/`table`: ''`afbt <tableaddr> <elem_sz> <count> <seg>`''
+("analyze function jumptable") and ''`afbe <bbfrom> <bbto>`'' ("add
+basic-block edge for switch-cases").
+
+!!! 4.2 `afbt` runs, but assumes the wrong table encoding for CPS2
+
+```
+$ r2 -a m68k -qc 's 0xabc8; af; afbt 0xabd8 2 6 0; pdr' program-image.bin
+```
+
+Applied to the same `0x00ABC8` site (table at `0x00ABD8`, six PC-relative
+''signed 16-bit offset'' entries, per `jump_tables.py`'s already-validated
+resolution: `0x00ABE4, 0x00AC58, 0x00AC6A, 0x00AC80, 0x00AC96, 0x00ACA6`).
+`afbt` did create case labels (`;-- case 0:` etc.) — but at wrong addresses
+(`0x00000c00`, preceded by an `invalid` byte at `0x0000000a`) that do not
+match any of the six real targets. `[MEASURED]`. `afbt`'s `seg` parameter
+("adding seg to each elem") reads as designed for ''absolute or
+segment:offset'' pointer tables — the m68k/x86-style tables r2's own
+documentation examples target — not CPS2's self-relative signed-offset
+encoding, where an entry must be //sign-extended and added to the table base//,
+not treated as a raw or segment-shifted address. No flag or argument
+combination in `afbt`'s own help text expresses "signed offset from table
+base," so this was not a matter of picking the wrong arguments; the command's
+model does not fit the encoding.
+
+!!! 4.3 Dead end — manually adding `axj` (jmp reference) xrefs does not feed `af`/`pdr` at all
+
+As a fallback, the six real, correct targets were added directly as jump
+xrefs (`axj 0xabe4; axj 0xac58; ...`) at the dispatch instruction, then the
+function was re-analyzed. `[MEASURED]`: the disassembly graph (`pdr`) was
+''byte-for-byte identical'' before and after — r2's own recursive-descent
+function analyzer does not consult manually-added `Reference`-equivalent
+xrefs when building a function's basic-block graph, mirroring Ghidra's own
+§3.1 dead end (references alone are cosmetic, not structural, in both
+tools).
+
+''Net answer for radare2:'' no working injection path was found within this
+evaluation's time budget. This is reported as a genuine negative result per
+this project's method rules, not an assumption of failure — the built-in
+convenience command (`afbt`) exists and runs, but its addressing model does
+not match CPS2's table encoding, and the lower-level xref primitive that
+//should// be the fallback does not feed the analyzer. A correct fix in r2
+would need pre-transforming `jump_tables.py`'s signed-offset resolution into
+whatever raw form satisfies `afbt`'s internal arithmetic (not attempted here
+— guessing at an undocumented internal format without source-reading it is
+exactly the kind of unverified claim this evaluation is trying not to make),
+or manual basic-block splitting via `afb+`/`afbe`, which is a materially
+larger, more manual undertaking per site than Ghidra's one-call
+`JumpTable.writeOverride()` — before accounting for the fact that Ghidra's
+version crashes and r2's was never gotten to produce a correct result at all.
+
+---
+
+!! 5. Is a different tool better here?
+
+Costed briefly, per the brief's own instruction not to recommend a
+commercial tool without saying so plainly.
+
+|!tool |!m68k support |!cost |!fit for this job |h
+|''Binary Ninja'' |community plugin (`galenbwill`/`alexforencich`'s `binaryninja-m68k`), ''not an official Vector 35 architecture'' — third-party, unofficial |''Commercial'' `[MEASURED, WebFetch of binary.ninja/purchase, 2026-08-06]`: Personal/Non-Commercial ''$299'', Commercial ''$1,499'', Ultimate ''$2,999'' (introductory), Free tier exists but its architecture/plugin support is the most restricted tier |Strong IL (HLIL) is a real draw, but the m68k lifter itself is community-maintained, unverified against CPS2's specific dispatch idioms here — untested, no license available on this machine, `[OPEN]` |
+|''retdec'' |`[MEASURED, WebSearch 2026-08-06]` supported architectures are x86/x86-64, ARM/AArch64, MIPS, PIC32, PowerPC — ''m68k is not in the list''. In "limited maintenance mode" (basic upkeep only, per the project's own current status), not archived |free, open source |''Not viable'' — no m68k frontend exists to test |
+|''angr'' |`[MEASURED, WebSearch 2026-08-06]` m68k support arrived via `pypcode`, which embeds ''Ghidra's own SLEIGH processor specs'' — i.e. the same `68000:BE:32:default` language this evaluation used directly, not an independent lifter |free, open source |Primarily a symbolic-execution/binary-analysis framework, not a bulk static decompiler UI; its structuring pass (`Clinic`) exists but building a workflow around it for whole-ROM RE would not obviously do better than Ghidra, since the underlying instruction semantics are literally the same SLEIGH spec — `[OPEN]`, not tested directly |
+|''"write our own," using what already exists'' |`reference/phobos/tools/m68k_english.py` already resolves symbols, merges annotations, infers base registers, and prints plain-English glosses of disassembly — this is not a hypothetical, it is a working tool in this project's own reference material today |free (already built) |Not a decompiler (no C/IL output, no structuring), but for the specific CPS2 pain point — dispatch idioms with zero xrefs — combining it with `jump_tables.py`'s resolution already answers "who reaches X" and "what does X do," which is most of what a researcher actually needs from a jump-table site, without touching a decompiler at all |
+
+''No commercial tool is recommended here without saying so plainly, per the
+brief: Binary Ninja is the only paid option surveyed, its m68k support is
+unofficial/community, and it was not run on this machine — cost and
+uncertainty both real, weighed in §7.''
+
+---
+
+!! 6. Modding vs. feeding: an Analyzer extension, or a post-script?
+
+Reasoned from §2–§5's measurements, not a new probe — no Analyzer extension
+was built (that would be the production tooling this task explicitly
+excludes; a throwaway postScript already exercised the exact same underlying
+API in §3).
+
+''What an Analyzer (Java, `ghidra.app.services.Analyzer`) would add over a
+post-script:''
+
+* Runs automatically during import/auto-analysis, for every CPS2 game, not
+  just the one a researcher happens to be looking at today.
+* Could recognise ''all three'' dispatch forms structurally (`jmp`/`jsr
+  (d8,PC,Xn)`, and the pattern-2 `movea.l #imm32,An / movea.l (An,Dn),An /
+  jmp (An)` shape) at analysis time, rather than requiring a researcher to
+  already know an address is a dispatch site before asking about it.
+* Is the only one of the two paths with a plausible upstream contribution:
+  MBD's 2023 report (cited in `reference/phobos/docs/dasm/WORKFLOW.md` §4b)
+  is evidence Ghidra's own community already recognises this class of
+  problem on CPS2/68000 code generally, not just in this project. The
+  PC-relative-offset form (pattern-1) is a reasonably generic 68000 idiom,
+  not CPS2-specific, and a fix would plausibly help other 68000 targets. The
+  pattern-2 CHAR_ID-indexed absolute-pointer form is much more
+  Capcom/CPS2-specific and would generalise less.
+
+''What §3 changes about that calculation, concretely:'' an Analyzer, at the
+point it decides to act, still has to call the same
+`JumpTable.writeOverride()` API this evaluation exercised directly and
+watched crash the decompiler. Building the Analyzer would not sidestep §3.2's
+finding — it would very likely inherit it, since both paths converge on the
+same Ghidra internals. ''Whether the crash is specific to the manual,
+out-of-pipeline way this evaluation invoked the API (versus a proper
+Analyzer running inside Ghidra's normal auto-analysis sequencing) is
+`[OPEN]`'' and was not distinguishable without building the Analyzer, which
+this task's scope excludes.
+
+''Cost, concretely:'' an Analyzer extension needs a Java/Eclipse Ghidra
+development environment, packaging as a distributable extension, and
+integration into Ghidra's analyzer-priority pipeline (deciding when relative
+to disassembly/reference-analysis it should run) — a materially larger
+build than a Python post-script consuming `jump_tables.py`'s existing JSON
+output, which is what this project's own `annotated-dasm-interchange-design`
+spec already independently converged on as the "generate, never store"
+direction (§9 of that spec) before this evaluation started.
+
+''Recommendation on this axis:'' feed, don't mod, for now. The post-script
+path is cheap, already has working infrastructure in this repo
+(`jump_tables.py`'s `--emit`, and the ELF-symbol pipeline from the
+interchange-design spec), and — critically — its failure mode (§3.2's
+decompiler crash) is the //same// failure mode an Analyzer would hit, so
+building the more expensive artifact first would not avoid the open problem;
+it would just make it more expensive to have found. Once (if) the decompiler
+crash is root-caused or reported upstream and fixed, revisit the Analyzer for
+its real advantages (automatic, standing, upstreamable) — that is a
+follow-on question this evaluation deliberately leaves open rather than
+guesses at.
+
+---
+
+!! 7. Recommendation, with cost
+
+''Feed precomputed jump tables into Ghidra via post-script, not GUI curation
+and not a from-scratch Analyzer — but budget for the decompiler-crash dead
+end before promising a working "before/after" C diff to anyone.''
+
+Concretely, in order:
+
+! ''Keep using `jump_tables.py` directly for "who reaches X" / "what does X
+   dispatch to."'' It already answers the exact question Ghidra structurally
+   cannot (§0, §2) — zero xrefs on jump-table targets, MBD's 2023 finding,
+   reproduced independently on this machine — and does not require touching
+   a decompiler at all. This is close to zero marginal cost; it already
+   exists.
+! ''For sites where a human wants the disassembly listing/graph to show the
+   real six-way (or twenty-way) structure, `JumpTable.writeOverride()` +
+   `fixupFunctionBody()` genuinely works at the listing/body level'' (§3.2) —
+   use it there, and expect that the ''decompiler's C view of that specific
+   function may not be available'' until the crash is understood. This is a
+   real, immediate, low-cost win for the non-decompiler views (disassembly,
+   xrefs, function boundaries) even before the decompiler question is
+   resolved.
+! ''Do not invest in an Analyzer extension yet'' (§6) — it would very likely
+   inherit §3.2's crash rather than avoid it, and the cheaper path already
+   demonstrates the same ceiling.
+! ''Do not invest in radare2 for this specific problem'' (§4) — no working
+   injection path was found, and the built-in convenience command's
+   addressing model does not fit CPS2's encoding.
+! ''Do not license Binary Ninja for this'' without first testing its
+   community m68k plugin against a real CPS2 dispatch site — cost is real
+   ($299 minimum, non-commercial) and its fit is currently `[OPEN]`, not
+   `[MEASURED]`.
+
+---
+
+!! 8. What could not be tested
+
+* ''Why the decompiler crashes on the injected jump table'' (§3.2) — needs
+  Ghidra decompiler source-level debugging, out of scope for a probe-level
+  evaluation.
+* ''Whether a real `Analyzer` extension (running inside normal auto-analysis
+  sequencing, not a standalone postScript) hits the same crash'' (§6) — not
+  built, per this task's explicit "no production tooling" scope.
+* ''Binary Ninja'', at all — no license on this machine; its community m68k
+  plugin's fit for CPS2's specific dispatch idioms is `[OPEN]`.
+* ''radare2's lower-level manual path'' (`afb+`/`afbe` basic-block surgery,
+  bypassing `afbt`'s wrong-encoding assumption entirely) — reasoned about in
+  §4.3 as materially more manual than Ghidra's one-call API, not actually
+  built and run.
+* ''Whether §2.3's flattened, unbranched decompile of the larger
+  `TestMenu_CursorDispatch` function is itself accurate'' — flagged `[OPEN]`
+  rather than asserted, unlike §2.1 which was independently cross-checked
+  with r2's linear disassembler.
+* ''The root cause of the residual 12-dispatch gap'' between this
+  evaluation's recomputed pattern-1 count (1,709) and the brief's cited
+  figure (1,721) — two plausible causes named in §0, neither confirmed.
+* ''Interactive/GUI Ghidra'' — every Ghidra result here is via
+  `analyzeHeadless`, consistent with
+  ''docs/superpowers/specs/2026-08-07-annotated-dasm-interchange-design.md'''s
+  own scope note that GUI-driven verification is `[OPEN]` there too.

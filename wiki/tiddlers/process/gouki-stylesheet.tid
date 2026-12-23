@@ -1,0 +1,68 @@
+title: $:/gouki/style
+tags: $:/tags/Stylesheet
+type: text/css
+
+/* Gouki wiki component stylesheet.
+   ONE definition per named style, reused via the macros in $:/gouki/macros
+   and the @@.class blocks documented in
+   [[Wiki Style Vocabulary — One Meaning Per Style]].
+   Do NOT restyle by hand in a tiddler body; add or change a class here so
+   every use of that style moves together.
+   type is text/css on purpose: a text/vnd.tiddlywiki stylesheet is wikified
+   first, and // /* */ '' etc. in CSS then render as wikitext. */
+
+/* --- evidence badges: the confidence tag at a claim -------------------- */
+/* Rendered by <<ev LEVEL>> / <<evd LEVEL date>>. A badge means "this is a
+   meta-annotation about how the sentence was established" -- deliberately
+   NOT the code-span look, so a code span can keep meaning "a literal". */
+.gk-ev {
+  display: inline;
+  font-family: inherit;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.05em 0.4em;
+  border-radius: 0.5em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+/* ROM: read directly from the decrypted image -- hardest fact */
+.gk-ev-ROM        { color:#1746a2; background:#e8f0fe; border-color:#c3d5f7; }
+/* MEASURED / VERIFIED: reproducible; a command is quoted */
+.gk-ev-MEASURED   { color:#1b6b32; background:#e7f6ec; border-color:#bfe6cb; }
+.gk-ev-VERIFIED   { color:#1b6b32; background:#e7f6ec; border-color:#bfe6cb; }
+/* OBSERVED: a human judgement */
+.gk-ev-OBSERVED   { color:#8a5a00; background:#fdf3e0; border-color:#f2ddb0; }
+/* OPEN: a real, stated, unanswered question -- not a result */
+.gk-ev-OPEN       { color:#a11340; background:#fdeaf1; border-color:#f4c2d5; }
+/* ANNOTATION / SOURCE / WIKI: from the tree / annotation DB / external wiki,
+   not a fresh live run */
+.gk-ev-ANNOTATION { color:#475569; background:#eef1f5; border-color:#d3dae3; }
+.gk-ev-SOURCE     { color:#475569; background:#eef1f5; border-color:#d3dae3; }
+.gk-ev-WIKI       { color:#475569; background:#eef1f5; border-color:#d3dae3; }
+
+/* --- callouts: a set-apart block --------------------------------------- */
+/* Use with TiddlyWiki block-class syntax:
+     @@.gk-callout.gk-callout-open
+     ... body ...
+     @@
+   or the single-line <<callout kind "text">> macro. */
+.gk-callout {
+  margin: 0.8em 0;
+  padding: 0.5em 0.9em;
+  border-left: 3px solid #94a3b8;
+  background: #f6f7f9;
+  border-radius: 0 0.3em 0.3em 0;
+}
+.gk-callout > :first-child { margin-top: 0; }
+.gk-callout > :last-child  { margin-bottom: 0; }
+.gk-callout-open        { border-left-color:#a11340; background:#fdeaf1; }
+.gk-callout-warn        { border-left-color:#8a5a00; background:#fdf3e0; }
+.gk-callout-correction  { border-left-color:#1b6b32; background:#e7f6ec; }
+.gk-callout-note        { border-left-color:#1746a2; background:#eef4ff; }
+/* a small kind label at the head of a callout, set by <<callout>> */
+.gk-callout-label {
+  font-size:0.78em; font-weight:700; letter-spacing:0.04em;
+  text-transform:uppercase; opacity:0.85; margin-right:0.4em;
+}

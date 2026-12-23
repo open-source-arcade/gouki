@@ -1,0 +1,426 @@
+title: SFA3 — Which Animation Column Is Which
+tags: SFA3 finding ROM MEASURED OBSERVED OPEN correction animation-records char-id tooling
+
+Companion to [[SFA3 — Where Are the Special Moves]], which established that
+every CHAR_ID has ''four'' animation tables reached through the header-block
+table at `0x0DD412`, and left the identity of the four columns explicitly
+`[OPEN]`: //"the claim 'column 2 holds the specials and supers' is `[OBSERVED]`
+shape evidence only and could be wrong about which of columns 2 and 3 is
+which, or about both."//
+
+This tiddler closes that. The four columns are ''not'' four undifferentiated
+attack banks. Each is reached by its own call stub, from its own part of the
+program, and three of the four carry a structural signature that pins them
+without appeal to sprite appearance.
+
+''Reading the listings below.'' They are `m68k-linux-gnu-objdump` output via
+`cps2.dasm`, ''abridged'' — wherever the address column skips, instructions
+that do not bear on the point have been cut. Nothing is paraphrased; every
+line is the disassembler's. Re-run any of them with the commands in §8.
+
+|!column |!cached at |!stub |!what it is |!basis |
+|0 |`player+0x2B0` |`0x02A708` |''movement / neutral'' |1.2% attack density; the set `SLOT_TABLES` already held |
+|1 |`player+0x2B8` |`0x02A75E` |''hit / throw reactions'' |48 entries for 30 of 32 CHAR_IDs; ''0'' attack frames in 5415; driven from the shared reel state machine and read off the //opponent's// struct |
+|2 |`player+0x2B4` |`0x02A758` |''specials and command moves'' |1220 of 1223 call sites inside per-CHAR_ID code; size varies 39–120 with the character; the projectile spawn sits here |
+|3 |`player+0x2BC` |`0x02A710` / `0x02A74E` |''normals'' |the only column with per-animation ''cancel'' attributes, one attribute entry per animation |
+
+!! 1. The binding is not in column order — verify it, do not assume it
+
+`[ROM]` The loader at `0x02FC4A` writes the header block's four longwords into
+the player struct ''out of order''. Reading it as "first long to the lowest
+offset" gets columns 1 and 2 backwards, and every conclusion below with them:
+
+```
+0002FC72: 2d58 02b0       movel  %a0@+,%fp@(688)   ; 1st long (column 0) -> player+0x2B0
+0002FC76: 2d58 02b8       movel  %a0@+,%fp@(696)   ; 2nd long (column 1) -> player+0x2B8
+0002FC7A: 2d58 02b4       movel  %a0@+,%fp@(692)   ; 3rd long (column 2) -> player+0x2B4
+0002FC7E: 2d50 02bc       movel  %a0@,%fp@(700)    ; 4th long (column 3) -> player+0x2BC
+```
+
+`%a0@+` post-increments, so the source order is the header's column order and
+the destination order is `+0x2B0, +0x2B8, +0x2B4, +0x2BC`. The stub that loads
+`+0x2B4` is therefore column ''2'', and the stub that loads `+0x2B8` is column
+''1'' — the opposite of what their addresses suggest.
+
+''DASM ADMISSION.'' `cps2.dasm.verify_offsets(pack, 0x2FC4A,
+[258,306,688,696,692,700], count=20, view="code")` → ''CONFIRMED'', all six
+found, each in the instruction quoted above. The same call with a seventh,
+absent value (`4095`) appended returns ''PARTIAL'' — the check can fail
+(`CLAUDE.md` rule 4).
+
+!! 2. The call-site census
+
+`[MEASURED]` Every `jmp`/`jsr`/`bra`/`bsr` in the first 1 MB of the code view
+whose target is one of the five stubs, attributed to a per-CHAR_ID code region
+via the region table at `0x0DCB92`:
+
+|!column |!call sites |!inside a per-CHAR_ID code region |!reads the button byte `player+0x82` within 16 insns |
+|0 |383 |311 |4 (1%) |
+|1 |''43'' |''5'' |0 (0%) |
+|2 |''1223'' |''1220'' |452 (37%) |
+|3 |189 |188 |158 (84%) |
+
+Two rows carry almost all of the identification. Column 1 is the only column
+that is essentially ''never'' called from character code: 38 of its 43 sites
+are outside every per-CHAR_ID region, spanning `0x028C84`–`0x02B51C` — the
+shared hit/knockdown code, well below the per-CHAR_ID regions, which begin at
+`0x034394`. The 5 that are character-local belong to CHAR_ID 11 (one) and
+CHAR_ID 13 (four). Column 3, by contrast, is the only column whose calls are
+''both'' universally character-local ''and'' overwhelmingly button-indexed.
+
+!! 3. Column 1 is the hit/throw reaction bank
+
+Four independent lines, none of which is "it looks like one".
+
+''(a) Fixed size.'' 48 entries for 30 of 32 CHAR_IDs. The two exceptions
+(CHAR_ID 17 and 19, 10 entries each) are the pair that
+[[SFA3 — Where Are the Special Moves]] §4 already flags as sharing one
+degenerate block. No other column is constant across the roster.
+
+''(b) Zero attacks, and not by a small sample.'' Across all 32 CHAR_IDs,
+column 1 totals 1460 entries and ''5415 frames, of which 0 carry a non-zero
+attack id''. Reported as a number rather than as silence: 0 of 5415.
+
+''(c) It is driven by the reel/knockdown enumeration this wiki already has.''
+The shared state machine that writes `player+0x54` (documented in
+[[SFA3 Reel/Knockdown Enumeration (+0x54) and Open Questions]]) is exactly
+where column 1's call sites live. The index comes through a translation table:
+
+```
+00028C6E: 7000            moveq  #0,%d0
+00028C70: 102e 0055       moveb  %fp@(85),%d0            ; player+0x55, the reel/hit class
+00028C74: 41fa 493c       lea    %pc@(0x2d5b2),%a0
+00028C78: 1030 0000       moveb  %a0@(0,%d0:w),%d0       ; -> column-1 animation index
+00028C7C: 4a2e 026c       tstb   %fp@(620)
+00028C80: 6702            beqs   0x28c84
+00028C82: 5200            addqb  #1,%d0
+00028C84: 6100 1ad8       bsrw   0x2a75e                 ; play it out of column 1
+```
+
+''Which view `0x02D5B2` is read through, and how the ROM settles it.''
+`CLAUDE.md` rule 2 says the addressing mode decides. The `lea %pc@` only
+computes an address; the byte is fetched by the ''following'' instruction,
+`moveb %a0@(0,%d0:w)`, which is address-register indirect — a data read. So
+the ''data'' view. The ROM then confirms it, because the wrong view is not
+merely different, it is impossible:
+
+|!view |!first 34 bytes |!largest value |!can index a 48-entry table? |
+|data |`[1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 24, 19, 23, 19, 3, 6, 34, 3, 6, 19, 3, 6, 19, 19, 33, 35, 29, 32, 46, 33, 27, 47]` |''47'' |yes — 47 is the last valid index |
+|code |`[47, 227, 133, 248, 62, 39, 117, 241, ...]` |''253'' |''no'' |
+
+`[MEASURED]` 34 is not an arbitrary window: `player+0x55` is written with a
+byte immediate at 29 sites, and the non-negative values run 0..33, so exactly
+34 entries of this table are reachable. Over that range the data view's
+maximum is 47 — the last valid index of a 48-entry table, and one short of
+overflowing it. ''The translation table is bounded exactly by column 1's fixed
+size.''
+
+''(d) It is read off the OTHER player's struct.'' `[ROM]` `0x02FBF8`:
+
+```
+0002FBF8: 386e 0038       moveaw %fp@(56),%a4            ; a4 = the other player object
+0002FBFC: 4a2e 0067       tstb   %fp@(103)
+0002FC04: 7000            moveq  #0,%d0
+0002FC06: 206e 001c       moveal %fp@(28),%a0            ; current frame record
+0002FC0A: 1028 0010       moveb  %a0@(16),%d0            ; record+0x10 selects within the pair entry
+0002FC0E: e748            lslw   #3,%d0
+0002FC12: 122e 0102       moveb  %fp@(258),%d1           ; MY CHAR_ID
+0002FC18: 207c 000d d212  moveal #0x000DD212,%a0         ; a CHAR_ID x CHAR_ID pair table
+0002FC1E: 2070 1000       moveal %a0@(0,%d1:w),%a0
+0002FC24: 122c 0102       moveb  %a4@(258),%d1           ; THE OTHER PLAYER'S CHAR_ID
+0002FC2A: d070 1000       addw   %a0@(0,%d1:w),%d0
+0002FC32: 3028 0008       movew  %a0@(8),%d0
+0002FC36: 206c 02b8       moveal %a4@(696),%a0           ; the OTHER PLAYER'S column 1
+0002FC44: 4ef9 0002 a856  jmp    0x2a856
+```
+
+An animation played out of the opponent's bank, selected by a table keyed on
+''both'' CHAR_IDs and on a byte of the attacker's current frame record, is a
+victim animation — the shape a throw needs, where the thrown character's
+animation must match the thrower's. No other column is ever loaded from `%a4`
+in this program.
+
+`verify_offsets(pack, 0x2FBF8, [56,103,28,16,258,696], count=22, view="code")`
+→ ''CONFIRMED''.
+
+''What this does not say.'' Which of the 48 is which reaction is
+`[OPEN]`; only the //bank's// role is established. The word `throw` above is
+inference from the pair-keying, tagged `[OBSERVED]`, not `[MEASURED]`.
+
+!! 4. Column 3 is the normals grid — the ROM says "CANCEL"
+
+''(a) One attribute entry per animation.'' `[ROM]` A second per-CHAR_ID
+pointer table sits at `0x0DCB12`, 0x300 bytes before the header-block table.
+Each entry points at a block of word offsets indexed by `(ISM + 1)`, each
+giving a sub-table of ''2-byte'' entries indexed by the animation index. The
+stub at `0x02A710` reads it and then plays out of column 3:
+
+```
+0002A710: 4a2e 00eb       tstb   %fp@(235)               ; suppressed? -> skip the attributes
+0002A714: 6600 0038       bnew   0x2a74e
+0002A71A: 122e 0102       moveb  %fp@(258),%d1           ; CHAR_ID
+0002A722: 207c 000d cb12  moveal #0x000DCB12,%a0
+0002A728: 2070 1000       moveal %a0@(0,%d1:w),%a0
+0002A72C: 122e 0132       moveb  %fp@(306),%d1           ; ISM selector
+0002A730: 5201            addqb  #1,%d1                  ;   +1, so row (ISM+1)
+0002A732: d241            addw   %d1,%d1                 ;   *2, a WORD index
+0002A734: 3230 1000       movew  %a0@(0,%d1:w),%d1       ; -> this ISM's sub-table
+0002A738: 41f0 1000       lea    %a0@(0,%d1:w),%a0
+0002A73E: 1200            moveb  %d0,%d1                 ; d0 = the animation index
+0002A740: d241            addw   %d1,%d1                 ;      * 2
+0002A742: 1d70 1000 023e  moveb  %a0@(0,%d1:w),%fp@(574) ; player+0x23E
+0002A748: 1d70 1001 0293  moveb  %a0@(1,%d1:w),%fp@(659) ; player+0x293
+0002A74E: 206e 02bc       moveal %fp@(700),%a0           ; column 3
+```
+
+`verify_offsets(pack, 0x2A710, [235,258,306,574,659,700], count=22,
+view="code")` → ''CONFIRMED''.
+
+`[MEASURED]` The sub-table's length, taken as the gap to the next ISM row's
+offset, versus that CHAR_ID's column-3 entry count:
+
+|!agreement |!CHAR_IDs |
+|exactly equal |''28'' of 32 |
+|within 1 |31 of 32 |
+|within 2 |32 of 32 |
+
+The four that are not exact are CHAR_ID 4 (33 against 35), 16 (33 / 34), 24
+(33 / 32) and 26 (34 / 35). Two caveats, stated rather than rounded away: the
+sub-table length is a //gap// to the next ISM row's offset, so the last row's
+length is not directly readable and an off-by-one is expected; and CHAR_ID 4
+is the one character in the ROM with a variant-specific sprite set (see
+[[SFA3 — Where Are the Special Moves]] §4), which is the obvious place for a
+row-length discrepancy to come from — but that is a hypothesis, not a
+measurement, and its 2-entry gap is `[OPEN]`.
+
+Nothing about columns 0, 1 or 2 matches this table's shape. Column 3 is the
+column this attribute table indexes.
+
+''(b) The two bytes are the game's own "CANCEL" readout.'' `[ROM]` The
+program contains a developer text overlay at `0x01C6FE`–`0x01CA60` that writes
+ASCII field labels as immediates — `PSHL`, `ESHL`, `SIGN`, `SET `, `SOBJ`,
+`EFCT`, `VRAM`, `LAND`, `JUMP`, `PIYO`, `TIME`, `MUTEKI`. One of them is:
+
+```
+0001C992: 203c 4341 4e43  movel  #0x43414E43,%d0         ; 'CANC'
+0001C99C: 303c 454c       movew  #0x454C,%d0             ; 'EL'
+...
+0001C9C6: 122e 023e       moveb  %fp@(574),%d1           ; player+0x23E
+0001C9CA: 6100 03d8       bsrw   0x1cda4                 ; prints 'OK' if non-zero, else 'NG'
+0001C9D0: 122e 0293       moveb  %fp@(659),%d1           ; player+0x293
+0001C9D4: 6100 03ce       bsrw   0x1cda4
+```
+
+`0x01CDA4` is a two-line routine: load `'NG'`, `tstb %d1`, and replace it with
+`'OK'` when non-zero. So the two bytes the column-3 stub loads are the two
+values Capcom's own debug display prints under the label ''CANCEL''.
+
+Both are decremented once per tick in the per-frame block at `0x0287B0`
+(`verify_offsets(pack, 0x287B0, [654,659,574,258], count=14, view="code")` →
+''CONFIRMED''), i.e. they are ''windows'', not flags.
+
+''(c) The consumer shape.'' 188 of 189 column-3 call sites are inside a
+per-CHAR_ID code region and 158 of them read the button byte `player+0x82`
+within the preceding 16 instructions — the highest ratio of any column.
+Column-3 entry counts are 30–36 for ''29 of 32'' CHAR_IDs; the three outliers
+are CHAR_ID 10 (60), 15 (58) and 27 (47).
+
+''The identification.'' A per-character animation bank of ~32 entries, indexed
+by the button byte, whose every animation carries a pair of cancel windows, is
+the normals grid: in this family of games the cancelable moves are the
+normals, and what they cancel into are the specials. `[MEASURED]` for the
+structure and the ASCII label; `[OBSERVED]` for the word "normals" itself,
+which is a genre inference, not a string in the ROM.
+
+!! 5. Column 2 is the specials/command bank
+
+Column 2 is what is left, and it is left with the right properties.
+
+* `[MEASURED]` ''1223 call sites, 1220 of them inside a per-CHAR_ID code
+  region'' — three times column 0's and six times column 3's, and essentially
+  none of it shared code. Per-character scripted behaviour is what lives here.
+* `[MEASURED]` ''Its size tracks the character, not the engine'': 39 entries
+  (CHAR_ID 5) to 120 (CHAR_ID 30 and 31), against column 1's flat 48 and
+  column 3's 30–36. A bank whose size is a per-character design decision is a
+  moveset, not a grid.
+* `[MEASURED]` ''16.9% of its 15752 frames carry an attack id'' and it holds
+  the multi-hit and multi-strength signatures already catalogued in
+  [[SFA3 — Where Are the Special Moves]] §5 — identical-length triplets with
+  stepped attack ids, and attack ids alternating with zero inside one
+  animation.
+* `[ROM]` ''The projectile is thrown out of it'' — §6.
+
+!! 6. The projectile spawn, and the one animation entry tied to it
+
+This is the link that converts the column story from shape to mechanism.
+
+`[ROM]` CHAR_ID 0's code region (`0x034394`–`0x035CF8`, from the region table
+at `0x0DCB92`) contains a two-substate handler. The first substate plays a
+column-2 animation; the second allocates an object:
+
+```
+00034D24: 7011            moveq  #17,%d0
+00034D26: 0c2e 0014 00aa  cmpib  #20,%fp@(170)           ; player+0xAA, the move class
+00034D2C: 6702            beqs   0x34d30
+00034D2E: 7010            moveq  #16,%d0                 ; else animation 16
+00034D32: 122e 0082       moveb  %fp@(130),%d1           ; button byte
+00034D36: e209            lsrb   #1,%d1                  ;   -> 0..2, the three strengths
+00034D38: d001            addb   %d1,%d0
+00034D3A: 4ef9 0002 a758  jmp    0x2a758                 ; play column 2, entry 16|17 + strength
+
+00034D40: 4eb9 0002 a7ea  jsr    0x2a7ea                 ; tick the animation
+00034D46: 4a2e 0035       tstb   %fp@(53)                ; until the animation signals
+00034D4A: 6700 0120       beqw   0x34e6c
+00034D58: 4eb9 0001 c1c8  jsr    0x1c1c8                 ; ALLOCATE AN OBJECT -> %a4
+00034D5E: 6700 010c       beqw   0x34e6c                 ;   none free: give up
+00034D62: 5214            addqb  #1,%a4@
+00034D64: 397c 0000 0002  movew  #0,%a4@(2)              ; object CLASS = 0
+00034D76: 196e 0082 0072  moveb  %fp@(130),%a4@(114)     ; carry the button strength across
+00034DA6: 396e 0010 0010  movew  %fp@(16),%a4@(16)       ; x
+00034DAC: 396e 0014 0014  movew  %fp@(20),%a4@(20)       ; y
+00034D94: 196e 000b 000b  moveb  %fp@(11),%a4@(11)       ; facing
+00034DB8: 394e 0036       movew  %fp,%a4@(54)            ; back-pointer to the thrower
+00034DC0: 0c2e 0014 00aa  cmpib  #20,%fp@(170)
+00034DC8: 062c 0016 0072  addib  #22,%a4@(114)           ;   move class 20 -> +22 on the type
+00034DD2: 522e 0238       addqb  #1,%fp@(568)            ; count this player's live projectiles
+00034DEA: 4eb9 0001 c1c8  jsr    0x1c1c8                 ; conditionally a SECOND object
+```
+
+`verify_offsets(pack, 0x34D58, [114,90,89,62,54,170], count=24, view="code")`
+→ ''CONFIRMED''.
+
+`0x01C1C8` is the object allocator: it pops a free slot off one of two lists
+(picked by `player+0x59`, the side byte), returns it in `%a4`, and sets the
+new object's `+0x71` to 0 or 2 so the object remembers whose it is. It returns
+with Z set when the pool is empty — which is why the handler branches away
+rather than spawning.
+
+''Where the spawned object's animation comes from.'' `[ROM]` Objects on the
+`a5+0x2000` list dispatch on their class byte `+0x02` through the handler
+table at `0x032F46`; class 0 is `0x072BA0`. Their animation is set by
+`0x0331D0`, which indexes a ''per-class animation-table pointer table'' at
+`0x03327A`:
+
+```
+000331D0: 122e 0002       moveb  %fp@(2),%d1             ; the object's CLASS
+000331D6: e549            lslw   #2,%d1
+000331D8: 41fa 00a0       lea    %pc@(0x3327a),%a0
+000331DC: 2070 1000       moveal %a0@(0,%d1:w),%a0       ; -> this class's animation table
+000331E0: 0240 00ff       andiw  #255,%d0
+000331E6: 3030 0000       movew  %a0@(0,%d0:w),%d0       ; the same self-relative word table
+000331EE: 2d48 001c       movel  %a0,%fp@(28)
+```
+
+`verify_offsets(pack, 0x331D0, [2,255,28,50,8,136,140,200], count=20,
+view="code")` → ''CONFIRMED''.
+
+`[MEASURED]` `0x03327A` entry 0 is `0x14AEC0`, a 34-entry table, and
+`0x14AEC0` lies inside CHAR_ID 0's graphics block (`0x146218` ≤ `0x14AEC0` <
+`0x152DD4`, CHAR_ID 1's block). Entry 1 is `0x157994` inside CHAR_ID 1's
+block, entry 2 is `0x161A32` inside CHAR_ID 2's, and so on for 20 more.
+
+''The chain, end to end:''
+
+> CHAR_ID 0's own code → column-2 animation `16 + strength` (or `17 + strength`
+> when `player+0xAA == 20`) → on an animation signal, allocate an object of
+> class 0 → class 0's animation table is `0x14AEC0`, which lives inside
+> CHAR_ID 0's own graphics block, and the object carries the strength byte
+> across.
+
+CHAR_ID 0 is Ryu in the committed `char-id` human answers. A per-strength
+character-owned projectile entity thrown by a column-2 animation is a
+fireball. `[MEASURED]` for every arrow in that chain; `[OBSERVED]` for the
+word "fireball", and `[OPEN]` for the move //name// — nothing here has been
+rendered, and `player+0xAA == 20` versus otherwise distinguishes two variants
+that have not been told apart.
+
+!! 7. Refuted, and dead ends
+
+* ''"Normals index six buttons, specials index three strengths" does not
+  separate columns 2 and 3.'' The obvious discriminator — whether the button
+  byte `player+0x82` is halved before it is added to the animation index —
+  splits ''both'' columns roughly in half: column 2 is 237 raw / 215 halved,
+  column 3 is 80 raw / 78 halved, over the sites that read the byte at all.
+  `[MEASURED]`, and it refutes the discriminator, not either identification.
+  Do not re-run it. (`player+0x82` is written only with the immediates 0, 2
+  and 4, so it is not a plain 0–5 button index either.)
+* ''"Column 3's base indices are multiples of six" is not true.'' Of the 21
+  distinct base constants feeding column 3 across the roster, 61% are
+  multiples of 3 and the rest are not (CHAR_ID 0's are 6, 12, 24, 30, 31, 33).
+  There is a grid, but its stride is not uniform and reading one off these
+  numbers would be invention.
+* ''`player+0xAA` is not yet a move id.'' 436 sites write it as a byte
+  immediate, with 20 distinct values, ''all even'', spanning 0..42. Even-only
+  is the signature of a word-stride jump-table index. It gates the projectile
+  variant at `0x34D26`, so it is a per-move discriminator of //some// kind,
+  but calling it "move id" would be a guess. `[OPEN]`.
+* ''Attributing a call site to a CHAR_ID by address range is approximate.''
+  The per-CHAR_ID code regions come from the pointer table at `0x0DCB92`,
+  bounded by the next region's start. CHAR_IDs 0, 18, 20 and 23 share one
+  region and 17/19 share another, so a site in a shared region is attributed
+  to the lowest CHAR_ID. Every per-CHAR_ID count above inherits that.
+
+!! 8. Reproduce
+
+```
+python3 -c "
+import sys; sys.path.insert(0,'.')
+from cps2 import dasm
+from cps2.gamepack import load_pack
+p = load_pack('sfa3')
+for label, addr, exp, n in [
+    ('anim-set loader',        0x2FC4A, [258,306,688,696,692,700], 20),
+    ('column-3 cancel attrs',  0x2A710, [235,258,306,574,659,700], 22),
+    ('cancel-window tick',     0x287B0, [654,659,574,258],         14),
+    ('CHAR_ID 0 spawn',        0x34D58, [114,90,89,62,54,170],     24),
+    ('object play-animation',  0x331D0, [2,255,28,50,8,136,140,200], 20),
+    ('opponent column-1 read', 0x2FBF8, [56,103,28,16,258,696],    22),
+    ('CONTROL, must not pass', 0x2FC4A, [258,306,688,696,692,700,4095], 20),
+]:
+    v = dasm.verify_offsets(p, addr, exp, count=n, view='code')
+    print('%-24s %-11s missing=%s' % (label, v.verdict, v.missing))
+"
+```
+
+Expected: six `CONFIRMED`, then `PARTIAL missing=[4095]`.
+
+```
+python3 -c "
+import sys; sys.path.insert(0,'.')
+from tools import anim_from_rom as A
+bd = A._buf('sfa3','data')
+for cid in range(32):
+    h = A.u32(bd, 0x0DD412 + 4*cid)
+    cols = [A.u32(bd, h + 4*c) for c in range(4)]
+    print('CHAR_ID %2d' % cid, [len(A.table_entries(bd, c)) for c in cols])
+"
+```
+
+Column 1 prints 48 for every CHAR_ID except 17 and 19.
+
+```
+python3 tools/anim_from_rom.py --decode 0x1462B0 16    # CHAR_ID 0 column 2, the throw entry
+python3 tools/anim_from_rom.py --decode 0x14AEC0 0     # the class-0 projectile it spawns
+```
+
+!! Recomputed claims
+
+Every number this tiddler asserts is recomputed from the ROM by
+`cps2/claims.py` on each `tools/check_all.py` run. If the ROM, the pack or
+the decode moves, these fail rather than going quietly stale.
+
+<!-- docs-check: cps2.claims.anim_column_cached_offset(game="sfa3", column=0) == 688 -->
+<!-- docs-check: cps2.claims.anim_column_cached_offset(game="sfa3", column=1) == 696 -->
+<!-- docs-check: cps2.claims.anim_column_cached_offset(game="sfa3", column=2) == 692 -->
+<!-- docs-check: cps2.claims.anim_column_cached_offset(game="sfa3", column=3) == 700 -->
+<!-- docs-check: cps2.claims.anim_column_char_ids_with_size(game="sfa3", column=1, size=48) == 30 -->
+<!-- docs-check: cps2.claims.anim_column_frames(game="sfa3", column=1) == 5415 -->
+<!-- docs-check: cps2.claims.anim_column_attack_frames(game="sfa3", column=1) == 0 -->
+<!-- docs-check: cps2.claims.anim_cancel_attr_length_matches(game="sfa3", tolerance=0) == 28 -->
+<!-- docs-check: cps2.claims.anim_cancel_attr_length_matches(game="sfa3", tolerance=1) == 31 -->
+<!-- docs-check: cps2.claims.anim_cancel_attr_length_matches(game="sfa3", tolerance=2) == 32 -->
+<!-- docs-check: cps2.claims.anim_column_attack_frames(game="sfa3", column=2) == 2667 -->
+<!-- docs-check: cps2.claims.anim_column_frames(game="sfa3", column=2) == 15752 -->
+<!-- docs-check: cps2.claims.anim_column_entry_count(game="sfa3", char_id=0, column=2) == 49 -->
+<!-- docs-check: cps2.claims.anim_entity_class_table(game="sfa3", entity_class=0) == "0x14AEC0" -->
+<!-- docs-check: cps2.claims.anim_entity_class_owner_char_id(game="sfa3", entity_class=0) == 0 -->

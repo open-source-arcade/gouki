@@ -1,0 +1,1153 @@
+gl| run bulleta kd_air t=0-9 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=10-10 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=11-43 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=44-50 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=51-61 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=62-68 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=69-69 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=70-78 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=79-96 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=97-101 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=102-102 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=103-103 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta kd_air t=104-123 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bulleta kd_air downtime t=61 ht=3 timer=7 rd=0 f1a8=0
+gl| ev bulleta kd_air handoff t=68
+gl| end bulleta kd_air ticks=123 steps=123 char=0x00
+gl| run bulleta kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=6-14 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=15-32 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=33-37 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=38-38 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=39-39 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta kd_down t=40-59 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bulleta kd_down handoff t=4
+gl| end bulleta kd_down ticks=59 steps=59 char=0x00
+gl| run bulleta kd_getup t=0-7 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_getup t=8-25 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_getup t=26-30 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_getup t=31-31 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta kd_getup t=32-32 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta kd_getup t=33-52 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end bulleta kd_getup ticks=52 steps=52 char=0x00
+gl| run bulleta drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=113-121 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=122-139 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=140-144 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=145-145 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=146-146 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_sweep t=147-166 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bulleta drive_sweep hit t=41 ht=3 kt=0
+gl| ev bulleta drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev bulleta drive_sweep handoff t=111
+gl| end bulleta drive_sweep ticks=166 steps=166 char=0x00
+gl| run bulleta drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=141-149 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=150-167 st=02020204 ms=0A air=FF ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=168-172 st=02020206 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=173-173 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=174-174 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_throw t=175-194 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bulleta drive_throw hit t=94 ht=17 kt=0
+gl| ev bulleta drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev bulleta drive_throw handoff t=139
+gl| end bulleta drive_throw ticks=194 steps=194 char=0x00
+gl| run bulleta drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=129-137 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=138-155 st=02020204 ms=0A air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=156-160 st=02020206 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=161-161 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=162-162 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bulleta drive_blade t=163-182 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bulleta drive_blade hit t=48 ht=5 kt=0
+gl| ev bulleta drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev bulleta drive_blade handoff t=127
+gl| end bulleta drive_blade ticks=182 steps=182 char=0x00
+gl| run demitri kd_air t=0-7 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=8-8 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=9-41 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=42-48 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=49-59 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=60-66 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=67-67 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=68-76 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=77-94 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=95-95 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=96-96 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri kd_air t=97-116 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev demitri kd_air downtime t=59 ht=3 timer=7 rd=0 f1a8=0
+gl| ev demitri kd_air handoff t=66
+gl| end demitri kd_air ticks=116 steps=116 char=0x01
+gl| run demitri kd_down t=0-3 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=4-4 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=5-13 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=14-31 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=32-32 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=33-33 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri kd_down t=34-53 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev demitri kd_down handoff t=3
+gl| end demitri kd_down ticks=53 steps=53 char=0x01
+gl| run demitri kd_getup t=0-6 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_getup t=7-24 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_getup t=25-25 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri kd_getup t=26-26 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri kd_getup t=27-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end demitri kd_getup ticks=46 steps=46 char=0x01
+gl| run demitri drive_sweep t=0-39 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=40-40 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=41-51 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=52-52 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=53-85 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=86-92 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=93-103 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=104-110 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=111-111 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=112-120 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=121-138 st=02020204 ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=139-139 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=140-140 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_sweep t=141-160 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev demitri drive_sweep hit t=40 ht=3 kt=0
+gl| ev demitri drive_sweep downtime t=103 ht=3 timer=7 rd=0 f1a8=0
+gl| ev demitri drive_sweep handoff t=110
+gl| end demitri drive_sweep ticks=160 steps=160 char=0x01
+gl| run demitri drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=141-149 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=150-167 st=02020204 ms=0A air=FF ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=168-168 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=169-169 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_throw t=170-189 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev demitri drive_throw hit t=94 ht=17 kt=0
+gl| ev demitri drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev demitri drive_throw handoff t=139
+gl| end demitri drive_throw ticks=189 steps=189 char=0x01
+gl| run demitri drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=129-137 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=138-155 st=02020204 ms=0A air=FF ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=156-156 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=157-157 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run demitri drive_blade t=158-177 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev demitri drive_blade hit t=48 ht=5 kt=0
+gl| ev demitri drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev demitri drive_blade handoff t=127
+gl| end demitri drive_blade ticks=177 steps=177 char=0x01
+gl| run gallon kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=69-96 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=97-97 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=98-98 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon kd_air t=99-118 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev gallon kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev gallon kd_air handoff t=67
+gl| end gallon kd_air ticks=118 steps=118 char=0x02
+gl| run gallon kd_down t=0-3 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_down t=4-4 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_down t=5-32 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_down t=33-33 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_down t=34-34 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon kd_down t=35-54 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev gallon kd_down handoff t=3
+gl| end gallon kd_down ticks=54 steps=54 char=0x02
+gl| run gallon kd_getup t=0-25 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_getup t=26-26 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon kd_getup t=27-27 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon kd_getup t=28-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end gallon kd_getup ticks=47 steps=47 char=0x02
+gl| run gallon drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=113-140 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=141-141 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=142-142 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_sweep t=143-162 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev gallon drive_sweep hit t=41 ht=3 kt=0
+gl| ev gallon drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev gallon drive_sweep handoff t=111
+gl| end gallon drive_sweep ticks=162 steps=162 char=0x02
+gl| run gallon drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=141-168 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=169-169 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=170-170 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_throw t=171-190 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev gallon drive_throw hit t=94 ht=17 kt=0
+gl| ev gallon drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev gallon drive_throw handoff t=139
+gl| end gallon drive_throw ticks=190 steps=190 char=0x02
+gl| run gallon drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=130-157 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=158-158 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=159-159 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run gallon drive_blade t=160-179 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev gallon drive_blade hit t=49 ht=5 kt=0
+gl| ev gallon drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev gallon drive_blade handoff t=128
+gl| end gallon drive_blade ticks=179 steps=179 char=0x02
+gl| run victor kd_air t=0-9 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=10-10 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=11-43 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=44-50 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=51-61 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=62-68 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=69-69 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=70-98 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=99-99 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_air t=100-100 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor kd_air t=101-120 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev victor kd_air downtime t=61 ht=3 timer=7 rd=0 f1a8=0
+gl| ev victor kd_air handoff t=68
+gl| end victor kd_air ticks=120 steps=120 char=0x03
+gl| run victor kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_down t=6-34 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_down t=35-35 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_down t=36-36 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor kd_down t=37-56 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev victor kd_down handoff t=4
+gl| end victor kd_down ticks=56 steps=56 char=0x03
+gl| run victor kd_getup t=0-25 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_getup t=26-26 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor kd_getup t=27-27 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor kd_getup t=28-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end victor kd_getup ticks=47 steps=47 char=0x03
+gl| run victor drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=113-141 st=02020206 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=142-142 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=143-143 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_sweep t=144-163 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev victor drive_sweep hit t=41 ht=3 kt=0
+gl| ev victor drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev victor drive_sweep handoff t=111
+gl| end victor drive_sweep ticks=163 steps=163 char=0x03
+gl| run victor drive_throw t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=48-96 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=97-97 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=98-98 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=99-131 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=132-141 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=142-142 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=143-171 st=02020206 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=172-172 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=173-173 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_throw t=174-193 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev victor drive_throw hit t=96 ht=17 kt=0
+gl| ev victor drive_throw downtime t=131 ht=17 timer=10 rd=0 f1a8=0
+gl| ev victor drive_throw handoff t=141
+gl| end victor drive_throw ticks=193 steps=193 char=0x03
+gl| run victor drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=129-157 st=02020206 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=158-158 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=159-159 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run victor drive_blade t=160-179 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev victor drive_blade hit t=48 ht=5 kt=0
+gl| ev victor drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev victor drive_blade handoff t=127
+gl| end victor drive_blade ticks=179 steps=179 char=0x03
+gl| run zabel kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=69-89 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=90-90 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=91-91 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel kd_air t=92-111 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev zabel kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev zabel kd_air handoff t=67
+gl| end zabel kd_air ticks=111 steps=111 char=0x04
+gl| run zabel kd_down t=0-3 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_down t=4-4 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_down t=5-25 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_down t=26-26 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_down t=27-27 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel kd_down t=28-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev zabel kd_down handoff t=3
+gl| end zabel kd_down ticks=47 steps=47 char=0x04
+gl| run zabel kd_getup t=0-19 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_getup t=20-20 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel kd_getup t=21-21 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel kd_getup t=22-41 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end zabel kd_getup ticks=41 steps=41 char=0x04
+gl| run zabel drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=113-133 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=134-134 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=135-135 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_sweep t=136-155 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev zabel drive_sweep hit t=41 ht=3 kt=0
+gl| ev zabel drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev zabel drive_sweep handoff t=111
+gl| end zabel drive_sweep ticks=155 steps=155 char=0x04
+gl| run zabel drive_throw t=0-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=47-95 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=96-96 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=97-97 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=98-130 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=131-140 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=141-141 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=142-162 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=163-163 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=164-164 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_throw t=165-184 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev zabel drive_throw hit t=95 ht=17 kt=0
+gl| ev zabel drive_throw downtime t=130 ht=17 timer=10 rd=0 f1a8=0
+gl| ev zabel drive_throw handoff t=140
+gl| end zabel drive_throw ticks=184 steps=184 char=0x04
+gl| run zabel drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=129-149 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=150-150 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=151-151 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run zabel drive_blade t=152-171 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev zabel drive_blade hit t=48 ht=5 kt=0
+gl| ev zabel drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev zabel drive_blade handoff t=127
+gl| end zabel drive_blade ticks=171 steps=171 char=0x04
+gl| run morrigan kd_air t=0-9 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=10-10 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=11-43 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=44-50 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=51-61 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=62-68 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=69-69 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=70-95 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=96-96 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=97-97 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan kd_air t=98-117 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev morrigan kd_air downtime t=61 ht=3 timer=7 rd=0 f1a8=0
+gl| ev morrigan kd_air handoff t=68
+gl| end morrigan kd_air ticks=117 steps=117 char=0x05
+gl| run morrigan kd_down t=0-5 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_down t=6-6 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_down t=7-32 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_down t=33-33 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_down t=34-34 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan kd_down t=35-54 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev morrigan kd_down handoff t=5
+gl| end morrigan kd_down ticks=54 steps=54 char=0x05
+gl| run morrigan kd_getup t=0-24 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_getup t=25-25 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan kd_getup t=26-26 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan kd_getup t=27-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end morrigan kd_getup ticks=46 steps=46 char=0x05
+gl| run morrigan drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=113-138 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=139-139 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=140-140 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_sweep t=141-160 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev morrigan drive_sweep hit t=41 ht=3 kt=0
+gl| ev morrigan drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev morrigan drive_sweep handoff t=111
+gl| end morrigan drive_sweep ticks=160 steps=160 char=0x05
+gl| run morrigan drive_throw t=0-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=47-95 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=96-96 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=97-97 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=98-130 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=131-140 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=141-141 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=142-167 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=168-168 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=169-169 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_throw t=170-189 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev morrigan drive_throw hit t=95 ht=17 kt=0
+gl| ev morrigan drive_throw downtime t=130 ht=17 timer=10 rd=0 f1a8=0
+gl| ev morrigan drive_throw handoff t=140
+gl| end morrigan drive_throw ticks=189 steps=189 char=0x05
+gl| run morrigan drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=130-155 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=156-156 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=157-157 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run morrigan drive_blade t=158-177 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev morrigan drive_blade hit t=49 ht=5 kt=0
+gl| ev morrigan drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev morrigan drive_blade handoff t=128
+gl| end morrigan drive_blade ticks=177 steps=177 char=0x05
+gl| run anakaris kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=69-94 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=95-95 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=96-96 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris kd_air t=97-116 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev anakaris kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev anakaris kd_air handoff t=67
+gl| end anakaris kd_air ticks=116 steps=116 char=0x06
+gl| run anakaris kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_down t=6-31 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_down t=32-32 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_down t=33-33 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris kd_down t=34-53 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev anakaris kd_down handoff t=4
+gl| end anakaris kd_down ticks=53 steps=53 char=0x06
+gl| run anakaris kd_getup t=0-24 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_getup t=25-25 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris kd_getup t=26-26 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris kd_getup t=27-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end anakaris kd_getup ticks=46 steps=46 char=0x06
+gl| run anakaris drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=113-138 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=139-139 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=140-140 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_sweep t=141-160 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev anakaris drive_sweep hit t=41 ht=3 kt=0
+gl| ev anakaris drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev anakaris drive_sweep handoff t=111
+gl| end anakaris drive_sweep ticks=160 steps=160 char=0x06
+gl| run anakaris drive_throw t=0-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=47-95 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=96-96 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=97-97 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=98-130 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=131-140 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=141-141 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=142-167 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=168-168 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=169-169 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_throw t=170-189 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev anakaris drive_throw hit t=95 ht=17 kt=0
+gl| ev anakaris drive_throw downtime t=130 ht=17 timer=10 rd=0 f1a8=0
+gl| ev anakaris drive_throw handoff t=140
+gl| end anakaris drive_throw ticks=189 steps=189 char=0x06
+gl| run anakaris drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=129-154 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=155-155 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=156-156 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run anakaris drive_blade t=157-176 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev anakaris drive_blade hit t=48 ht=5 kt=0
+gl| ev anakaris drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev anakaris drive_blade handoff t=127
+gl| end anakaris drive_blade ticks=176 steps=176 char=0x06
+gl| run felicia kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=69-78 st=0202020A ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=79-96 st=0202020C ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=97-97 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=98-98 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia kd_air t=99-118 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev felicia kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev felicia kd_air handoff t=67
+gl| end felicia kd_air ticks=118 steps=118 char=0x07
+gl| run felicia kd_down t=0-3 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=4-4 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=5-14 st=0202020A ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=15-32 st=0202020C ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=33-33 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=34-34 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia kd_down t=35-54 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev felicia kd_down handoff t=3
+gl| end felicia kd_down ticks=54 steps=54 char=0x07
+gl| run felicia kd_getup t=0-8 st=0202020A ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_getup t=9-26 st=0202020C ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_getup t=27-27 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia kd_getup t=28-28 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia kd_getup t=29-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end felicia kd_getup ticks=48 steps=48 char=0x07
+gl| run felicia drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=113-122 st=0202020A ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=123-140 st=0202020C ms=0A air=FF ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=141-141 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=142-142 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_sweep t=143-162 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev felicia drive_sweep hit t=41 ht=3 kt=0
+gl| ev felicia drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev felicia drive_sweep handoff t=111
+gl| end felicia drive_sweep ticks=162 steps=162 char=0x07
+gl| run felicia drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=141-150 st=0202020A ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=151-168 st=0202020C ms=0A air=FF ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=169-169 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=170-170 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_throw t=171-190 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev felicia drive_throw hit t=94 ht=17 kt=0
+gl| ev felicia drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev felicia drive_throw handoff t=139
+gl| end felicia drive_throw ticks=190 steps=190 char=0x07
+gl| run felicia drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=129-138 st=0202020A ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=139-156 st=0202020C ms=0A air=FF ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=157-157 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=158-158 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run felicia drive_blade t=159-178 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev felicia drive_blade hit t=48 ht=5 kt=0
+gl| ev felicia drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev felicia drive_blade handoff t=127
+gl| end felicia drive_blade ticks=178 steps=178 char=0x07
+gl| run bishamon kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=69-90 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=91-91 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=92-92 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon kd_air t=93-112 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bishamon kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev bishamon kd_air handoff t=67
+gl| end bishamon kd_air ticks=112 steps=112 char=0x08
+gl| run bishamon kd_down t=0-3 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_down t=4-4 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_down t=5-26 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_down t=27-27 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_down t=28-28 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon kd_down t=29-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bishamon kd_down handoff t=3
+gl| end bishamon kd_down ticks=48 steps=48 char=0x08
+gl| run bishamon kd_getup t=0-19 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_getup t=20-20 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon kd_getup t=21-21 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon kd_getup t=22-41 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end bishamon kd_getup ticks=41 steps=41 char=0x08
+gl| run bishamon drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=113-134 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=135-135 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=136-136 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_sweep t=137-156 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bishamon drive_sweep hit t=41 ht=3 kt=0
+gl| ev bishamon drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev bishamon drive_sweep handoff t=111
+gl| end bishamon drive_sweep ticks=156 steps=156 char=0x08
+gl| run bishamon drive_throw t=0-49 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=50-98 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=99-99 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=100-100 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=101-133 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=134-143 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=144-144 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=145-166 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=167-167 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=168-168 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_throw t=169-188 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bishamon drive_throw hit t=98 ht=17 kt=0
+gl| ev bishamon drive_throw downtime t=133 ht=17 timer=10 rd=0 f1a8=0
+gl| ev bishamon drive_throw handoff t=143
+gl| end bishamon drive_throw ticks=188 steps=188 char=0x08
+gl| run bishamon drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=130-151 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=152-152 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=153-153 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run bishamon drive_blade t=154-173 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev bishamon drive_blade hit t=49 ht=5 kt=0
+gl| ev bishamon drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev bishamon drive_blade handoff t=128
+gl| end bishamon drive_blade ticks=173 steps=173 char=0x08
+gl| run aulbath kd_air t=0-7 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=8-8 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=9-41 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=42-48 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=49-59 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=60-66 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=67-67 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=68-94 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=95-95 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=96-96 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath kd_air t=97-116 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev aulbath kd_air downtime t=59 ht=3 timer=7 rd=0 f1a8=0
+gl| ev aulbath kd_air handoff t=66
+gl| end aulbath kd_air ticks=116 steps=116 char=0x09
+gl| run aulbath kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_down t=6-32 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_down t=33-33 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_down t=34-34 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath kd_down t=35-54 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev aulbath kd_down handoff t=4
+gl| end aulbath kd_down ticks=54 steps=54 char=0x09
+gl| run aulbath kd_getup t=0-24 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_getup t=25-25 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath kd_getup t=26-26 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath kd_getup t=27-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end aulbath kd_getup ticks=46 steps=46 char=0x09
+gl| run aulbath drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=113-139 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=140-140 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=141-141 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_sweep t=142-161 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev aulbath drive_sweep hit t=41 ht=3 kt=0
+gl| ev aulbath drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev aulbath drive_sweep handoff t=111
+gl| end aulbath drive_sweep ticks=161 steps=161 char=0x09
+gl| run aulbath drive_throw t=0-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=47-95 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=96-96 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=97-97 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=98-130 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=131-140 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=141-141 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=142-168 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=169-169 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=170-170 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_throw t=171-190 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev aulbath drive_throw hit t=95 ht=17 kt=0
+gl| ev aulbath drive_throw downtime t=130 ht=17 timer=10 rd=0 f1a8=0
+gl| ev aulbath drive_throw handoff t=140
+gl| end aulbath drive_throw ticks=190 steps=190 char=0x09
+gl| run aulbath drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=130-156 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=157-157 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=158-158 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run aulbath drive_blade t=159-178 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev aulbath drive_blade hit t=49 ht=5 kt=0
+gl| ev aulbath drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev aulbath drive_blade handoff t=128
+gl| end aulbath drive_blade ticks=178 steps=178 char=0x09
+gl| run sasquatch kd_air t=0-9 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=10-10 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=11-43 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=44-50 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=51-61 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=62-68 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=69-69 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=70-91 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=92-92 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=93-93 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch kd_air t=94-113 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev sasquatch kd_air downtime t=61 ht=3 timer=7 rd=0 f1a8=0
+gl| ev sasquatch kd_air handoff t=68
+gl| end sasquatch kd_air ticks=113 steps=113 char=0x0A
+gl| run sasquatch kd_down t=0-5 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_down t=6-6 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_down t=7-28 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_down t=29-29 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_down t=30-30 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch kd_down t=31-50 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev sasquatch kd_down handoff t=5
+gl| end sasquatch kd_down ticks=50 steps=50 char=0x0A
+gl| run sasquatch kd_getup t=0-18 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_getup t=19-19 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch kd_getup t=20-20 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch kd_getup t=21-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end sasquatch kd_getup ticks=40 steps=40 char=0x0A
+gl| run sasquatch drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=113-134 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=135-135 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=136-136 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_sweep t=137-156 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev sasquatch drive_sweep hit t=41 ht=3 kt=0
+gl| ev sasquatch drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev sasquatch drive_sweep handoff t=111
+gl| end sasquatch drive_sweep ticks=156 steps=156 char=0x0A
+gl| run sasquatch drive_throw t=0-242 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=243-291 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=292-292 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=293-293 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=294-326 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=327-336 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=337-337 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=338-359 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=360-360 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=361-361 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_throw t=362-381 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev sasquatch drive_throw hit t=291 ht=17 kt=0
+gl| ev sasquatch drive_throw downtime t=326 ht=17 timer=10 rd=0 f1a8=0
+gl| ev sasquatch drive_throw handoff t=336
+gl| end sasquatch drive_throw ticks=381 steps=381 char=0x0A
+gl| run sasquatch drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=130-151 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=152-152 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=153-153 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run sasquatch drive_blade t=154-173 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev sasquatch drive_blade hit t=49 ht=5 kt=0
+gl| ev sasquatch drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev sasquatch drive_blade handoff t=128
+gl| end sasquatch drive_blade ticks=173 steps=173 char=0x0A
+gl| run qbee kd_air t=0-9 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=10-10 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=11-43 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=44-50 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=51-61 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=62-68 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=69-69 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=70-84 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_air t=85-105 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev qbee kd_air downtime t=61 ht=3 timer=7 rd=0 f1a8=0
+gl| ev qbee kd_air handoff t=68
+gl| end qbee kd_air ticks=105 steps=105 char=0x0C
+gl| run qbee kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_down t=6-20 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_down t=21-41 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev qbee kd_down handoff t=4
+gl| end qbee kd_down ticks=41 steps=41 char=0x0C
+gl| run qbee kd_getup t=0-13 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee kd_getup t=14-34 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end qbee kd_getup ticks=34 steps=34 char=0x0C
+gl| run qbee drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=113-127 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run qbee drive_sweep t=128-148 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev qbee drive_sweep hit t=41 ht=3 kt=0
+gl| ev qbee drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev qbee drive_sweep handoff t=111
+gl| end qbee drive_sweep ticks=148 steps=148 char=0x0C
+gl| run qbee drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=141-155 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run qbee drive_throw t=156-176 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev qbee drive_throw hit t=94 ht=17 kt=0
+gl| ev qbee drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev qbee drive_throw handoff t=139
+gl| end qbee drive_throw ticks=176 steps=176 char=0x0C
+gl| run qbee drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=129-143 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run qbee drive_blade t=144-164 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev qbee drive_blade hit t=48 ht=5 kt=0
+gl| ev qbee drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev qbee drive_blade handoff t=127
+gl| end qbee drive_blade ticks=164 steps=164 char=0x0C
+gl| run leilei kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=69-97 st=02020204 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=98-98 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=99-99 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei kd_air t=100-119 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev leilei kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev leilei kd_air handoff t=67
+gl| end leilei kd_air ticks=119 steps=119 char=0x0D
+gl| run leilei kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_down t=6-34 st=02020204 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_down t=35-35 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_down t=36-36 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei kd_down t=37-56 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev leilei kd_down handoff t=4
+gl| end leilei kd_down ticks=56 steps=56 char=0x0D
+gl| run leilei kd_getup t=0-27 st=02020204 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_getup t=28-28 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei kd_getup t=29-29 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei kd_getup t=30-49 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end leilei kd_getup ticks=49 steps=49 char=0x0D
+gl| run leilei drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=113-141 st=02020204 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=142-142 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=143-143 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_sweep t=144-163 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev leilei drive_sweep hit t=41 ht=3 kt=0
+gl| ev leilei drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev leilei drive_sweep handoff t=111
+gl| end leilei drive_sweep ticks=163 steps=163 char=0x0D
+gl| run leilei drive_throw t=0-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=47-95 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=96-96 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=97-97 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=98-130 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=131-140 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=141-141 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=142-170 st=02020204 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=171-171 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=172-172 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_throw t=173-192 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev leilei drive_throw hit t=95 ht=17 kt=0
+gl| ev leilei drive_throw downtime t=130 ht=17 timer=10 rd=0 f1a8=0
+gl| ev leilei drive_throw handoff t=140
+gl| end leilei drive_throw ticks=192 steps=192 char=0x0D
+gl| run leilei drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=130-158 st=02020204 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=159-159 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=160-160 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run leilei drive_blade t=161-180 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev leilei drive_blade hit t=49 ht=5 kt=0
+gl| ev leilei drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev leilei drive_blade handoff t=128
+gl| end leilei drive_blade ticks=180 steps=180 char=0x0D
+gl| run lilith kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=69-94 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=95-95 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=96-96 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith kd_air t=97-116 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev lilith kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev lilith kd_air handoff t=67
+gl| end lilith kd_air ticks=116 steps=116 char=0x0E
+gl| run lilith kd_down t=0-5 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_down t=6-6 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_down t=7-32 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_down t=33-33 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_down t=34-34 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith kd_down t=35-54 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev lilith kd_down handoff t=5
+gl| end lilith kd_down ticks=54 steps=54 char=0x0E
+gl| run lilith kd_getup t=0-24 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_getup t=25-25 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith kd_getup t=26-26 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith kd_getup t=27-46 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end lilith kd_getup ticks=46 steps=46 char=0x0E
+gl| run lilith drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=113-138 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=139-139 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=140-140 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_sweep t=141-160 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev lilith drive_sweep hit t=41 ht=3 kt=0
+gl| ev lilith drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev lilith drive_sweep handoff t=111
+gl| end lilith drive_sweep ticks=160 steps=160 char=0x0E
+gl| run lilith drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=141-166 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=167-167 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=168-168 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_throw t=169-188 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev lilith drive_throw hit t=94 ht=17 kt=0
+gl| ev lilith drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev lilith drive_throw handoff t=139
+gl| end lilith drive_throw ticks=188 steps=188 char=0x0E
+gl| run lilith drive_blade t=0-48 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=49-49 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=50-60 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=61-61 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=62-94 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=95-107 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=108-118 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=119-128 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=129-129 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=130-155 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=156-156 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=157-157 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run lilith drive_blade t=158-177 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev lilith drive_blade hit t=49 ht=5 kt=0
+gl| ev lilith drive_blade downtime t=118 ht=5 timer=10 rd=0 f1a8=0
+gl| ev lilith drive_blade handoff t=128
+gl| end lilith drive_blade ticks=177 steps=177 char=0x0E
+gl| run jedah kd_air t=0-8 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=9-9 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=10-42 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=43-49 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=50-60 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=61-67 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=68-68 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=69-91 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=92-92 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=93-93 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah kd_air t=94-113 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev jedah kd_air downtime t=60 ht=3 timer=7 rd=0 f1a8=0
+gl| ev jedah kd_air handoff t=67
+gl| end jedah kd_air ticks=113 steps=113 char=0x0F
+gl| run jedah kd_down t=0-4 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_down t=5-5 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_down t=6-28 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_down t=29-29 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_down t=30-30 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah kd_down t=31-50 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev jedah kd_down handoff t=4
+gl| end jedah kd_down ticks=50 steps=50 char=0x0F
+gl| run jedah kd_getup t=0-21 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_getup t=22-22 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah kd_getup t=23-23 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah kd_getup t=24-43 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| end jedah kd_getup ticks=43 steps=43 char=0x0F
+gl| run jedah drive_sweep t=0-40 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=41-41 st=02020000 ms=00 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=42-52 st=02020002 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=53-53 st=02020200 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=54-86 st=02020202 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=87-93 st=02020204 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=94-104 st=02020206 ms=04 air=FF ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=105-111 st=02020208 ms=04 air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=112-112 st=02020200 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=113-135 st=02020202 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=136-136 st=02020400 ms=0A air=00 ht=03 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=137-137 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_sweep t=138-157 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev jedah drive_sweep hit t=41 ht=3 kt=0
+gl| ev jedah drive_sweep downtime t=104 ht=3 timer=7 rd=0 f1a8=0
+gl| ev jedah drive_sweep handoff t=111
+gl| end jedah drive_sweep ticks=157 steps=157 char=0x0F
+gl| run jedah drive_throw t=0-45 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=46-94 st=02060200 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=95-95 st=02020002 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=96-96 st=02020200 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=97-129 st=02020202 ms=0E air=FF ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=130-139 st=02020204 ms=0E air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=140-140 st=02020200 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=141-163 st=02020202 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=164-164 st=02020400 ms=0A air=00 ht=11 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=165-165 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_throw t=166-185 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev jedah drive_throw hit t=94 ht=17 kt=0
+gl| ev jedah drive_throw downtime t=129 ht=17 timer=10 rd=0 f1a8=0
+gl| ev jedah drive_throw handoff t=139
+gl| end jedah drive_throw ticks=185 steps=185 char=0x0F
+gl| run jedah drive_blade t=0-47 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=48-48 st=02020000 ms=00 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=49-59 st=0202000C ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=60-60 st=02020200 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=61-93 st=02020202 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=94-106 st=02020204 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=107-117 st=02020206 ms=04 air=FF ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=118-127 st=02020208 ms=04 air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=128-128 st=02020200 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=129-151 st=02020202 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=152-152 st=02020400 ms=0A air=00 ht=05 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=153-153 st=02000000 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| run jedah drive_blade t=154-173 st=02000002 ms=00 air=00 ht=00 kt=00 rd=00 rf=00
+gl| ev jedah drive_blade hit t=48 ht=5 kt=0
+gl| ev jedah drive_blade downtime t=117 ht=5 timer=10 rd=0 f1a8=0
+gl| ev jedah drive_blade handoff t=127
+gl| end jedah drive_blade ticks=173 steps=173 char=0x0F
+gl| done

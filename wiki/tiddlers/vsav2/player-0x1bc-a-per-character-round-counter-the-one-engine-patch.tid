@@ -1,0 +1,52 @@
+title: player+0x1BC — a Per-Character Round Counter Anakaris Has in VSAV and Huitzil Gains in VSAV2: the One Engine Patch
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED memory-map roster
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' The field the engine gate special-cases Huitzil on
+([[Huitzil's Thunk Map — All 69 Engine Calls Classified; 55 Have a vsavj Routine, 14 Do Not]]),
+read at every access site in both games with nbneo's `nb.dbg.disasm`
+(2026-09-19). Not in phobos's memory map.
+
+!! 1. Every site `[ROM]`
+
+|!game |!site |!instruction |!where |h
+|vsavj |`0x026EAC` |`move.b d0,(0x1bc,a6)` with d0 = 0 |the character-init block that zeroes `+0x140, +0x1A9, +0x22D, +0x23A, +0x1BC, +0x150 …` — match start |
+|vsavj |`0x027918` |`cmpi.b #6,(0x382,a6) ; bne ; addq.b #1,(0x1bc,a6)` |the round-start handler (`move.b #6,(7,a6)` state; then `+0x39, +0x12E, +0x119, +0x121` zeroed, `+0x105` = 1) — ''only for CHAR_ID 6, Anakaris'' |
+|vsav2 |`0x026030` |same init zero |same block, relocated |
+|vsav2 |`0x026B5E` / `0x026B6A` |`cmpi.b #6 … addq.b ; cmpi.b #0x10 … addq.b` |same handler — ''for Anakaris AND Huitzil'' |
+|vsav2 |`0x025CC8` |`clr.b (0x1bc,a6)` before `bsr 26c86 ; moveq #0xE ; bra` |a state handler resetting it |
+|vsav2 |`0x0FC336` |data, not code |(the scan matched bytes in a table) |
+
+So `+0x1BC` ''counts rounds started'' for the characters listed, is zeroed
+at match start, and the gate (`0x02CB50` in vsav2, `0x02D374` in vsavj)
+reads it as a threshold: Anakaris needs `>= 3`, Huitzil needs `!= 0`. In
+VSAV lore that is a once-per-match resource unlocked by rounds played —
+the shape of Anakaris's cursed-round mechanic; Huitzil's analogue is
+whatever `0x02CB50`'s jump table on `+0x245` dispatches for him `[OPEN]`.
+
+!! 2. `+0x1C2` is VSAV2-only `[ROM]`
+
+Three sites, none in vsavj: `0x025950` `clr.b (0x1c2,a6)` with
+`move.w #0x78,(0x1c0,a6)` (a 120-frame timer, 60 if `+0x3C2` is set) at a
+state entry; `0x026112` zeroed in an init run (`+0x1BB, +0x1BD, +0x1C0,
++0x1C2`); `0x0269F6` the `btst d1,(0x1c2,a6)` in the thunk-map's
+"VSAV2-ONLY-FIELD" routine. A VSAV2 mechanic with a timer and a bit-field;
+Huitzil's block calls the reader once. The port stubs that call to "not
+set"; what is lost is `[OPEN]` until the mechanic is named.
+
+!! 3. The engine patch, exactly
+
+Two insertions in vsavj, both mirroring what vsav2 added:
+
+# at `0x02790A`'s round-start handler, after the Anakaris compare: `cmpi.b
+  #0x18,(0x382,a6) ; bne +4 ; addq.b #1,(0x1bc,a6)` — 14 bytes, which do
+  not fit in place; a thunk (the blog's shape) or a `jsr` out to arena
+  space.
+# in `0x02D374` (vsavj's copy of the gate), the Huitzil branch: `cmpi.b
+  #0x18,(0x382,a6) ; bne ; tst.b (0x1bc,a6) ; bne <deny>` — read the vsavj
+  routine first to place it `[OPEN]`.
+
+That is the whole of Huitzil's behaviour that lives in the engine rather
+than in his block. Everything else is a row, a copy, or a thunk.

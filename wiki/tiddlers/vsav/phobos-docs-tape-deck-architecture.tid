@@ -1,0 +1,364 @@
+title: phobos: The tape deck, and the services under it
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260808103212000
+modified: 20260808103212000
+
+> ''Copied 2026-09-18 from phobos docs/tape-deck-architecture.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+What the deck is, what it stands on, and which of those things are load-bearing.
+Written 2026-08-08, after the deck, the scrub seam and the machine-jump policy
+all landed in one night. Every claim here is cited; where something is not yet
+measured it says so.
+
+''Read this before changing anything in `reference/phobos/scripts/ui/transport.lua`.'' Most of the
+deck's constraints are not visible in its own file — they come from what the
+emulator exposes and from two stores that answer different questions.
+
+---
+
+!! 1. The one-paragraph version
+
+The deck is a small floating ImGui plate that drives a //rewind ring// (machine
+states, one per frame) and a //macro store// (inputs, one row per frame), joined on
+the frame number. Everything it can do is a primitive the emulator already
+exposed; the deck's own job is deciding ''what is safe to offer'' and ''saying
+what actually happened''. The hard parts are not the buttons — they are that the
+two stores use different clocks, that a rewind is a different kind of event from
+a savestate load, and that nothing may write the pad.
+
+---
+
+!! 2. The layers
+
+The discipline throughout: ''a pure model decides, a thin adapter binds it to the
+emulator, a surface draws it.'' That split is why a rule can be checked offline —
+`reference/phobos/docs/measurement.md`'s whole argument — and it is the reason the suite can catch
+a width bug before a pixel exists.
+
+```
+  surfaces        transport.lua (the deck)   scrub-click.lua   the band
+                          |                        |             |
+  adapters        puppet.lua        scrub-live.lua      machine-jump.lua
+                          |                        |             |
+  pure models     macro-take.lua    scrub.lua    margin-layout.lua  phase-model.lua
+                          |                        |             |
+  services        macro.*    rewind.*    emu.*    imgui.*    margin.*    config.emulation
+                                   (C++ Lua bindings, fbneo-rr)
+```
+
+Sizes, so the shape is honest — this is a small system, not a framework:
+
+|module |lines |role |h
+|`reference/phobos/scripts/ui/transport.lua` |2249 |the deck: keys, lamps, layout, all its own decisions |
+|`reference/phobos/scripts/core/machine-jump.lua` |410 |what a machine jump COSTS |
+|`reference/phobos/scripts/state/macro-take.lua` |370 |the take model and the frame join — game-agnostic |
+|`reference/phobos/scripts/hooks/machine-jump-policy.lua` |229 |which consumer learns about which jump |
+|`reference/phobos/scripts/state/scrub-live.lua` |231 |scrub bound to the real ring |
+|`reference/phobos/scripts/dev/puppet.lua` |202 |the record driver |
+|`reference/phobos/scripts/state/scrub.lua` |198 |landable / near / gone / unknown — pure |
+
+---
+
+!! 3. The services it stands on
+
+All of these are C++ Lua bindings in `fbneo-rr`. The deck consumes them; it owns
+none of them.
+
+!!! `rewind.*` — the STATE store
+
+Whole machine snapshots, ''one per frame'', roughly 900 of them ≈ 15 seconds,
+RAM-resident, FIFO. It was armed in every build and phobos called it zero times
+until this work.
+
+`configureseconds` · `count` · `depth` · `current` · `oldest` · `newest` ·
+`has(frame)` · `seek(frame)` · `seeknearest(frame)` · `step(delta)` ·
+`secondsheld` · `secondscapacity` · `statesize` · `bytesused` · `bytescapacity`
+
+''There is no replay in this surface.'' Every binding is state. `seek` restores a
+snapshot and the game runs ''live'' from that instant — which is why the deck's
+rewind key is named REVIEW rather than REPLAY (§7).
+
+!!! `macro.*` — the INPUT store
+
+38 bindings. One row per frame, keyed to `base_frame()`.
+
+`get_row(i)` · `set_row(i, t)` · `row_count` · `duplicate_row` · `delete_row` ·
+`record` · `record_frames(n)` · `record_limit` · `record_remaining` · `stop` ·
+`play(loop)` · `play_from(row)` · `seek(row)` · `save(path)` · `load(path)` ·
+`new` · `clear` · `drives(p)` · `set_drives(p, on)` · `playhead` ·
+`trim_beginning` · `trim_end` · `capture_last_frames(n)` · `is_recording` ·
+`is_playing` · `base_frame` · `frame` · `anchor_diff` · `timing_key` ·
+`live_timing_key` · `timing_mismatch` · `set_open(from, to, player, on)` · …
+
+Two of these exist specifically to catch a take being wrong about the machine it
+is loaded onto, and both are worth using rather than trusting a row count:
+
+* ''`anchor_diff()`'' — compares the stored anchor's bytes against a snapshot of the live machine.
+* ''`timing_mismatch()`'' — the take was recorded under a different timing regime than the machine is in now.
+
+!!! `emu.*`, `config.emulation`
+
+`emu.framestep()` (added 2026-08-08), `emu.frameadvance()`, `emu.frame_confirmed()`.
+
+`config.emulation.paused` and `.pausereasons` — ''the pause arbiter's own six
+reason bits'' (`fbneo-rr/src/burner/win32/burner_win32.h:279-284`). The deck's
+`HELD` lamp reads them so it can say //who// paused, not merely //that// something
+did. A paused emulator with nothing on screen explaining it reads as a hang.
+
+!!! `margin.*` — geometry, and the read-back principle
+
+`margin.layout()` returns ''what the shell actually drew'', not what Lua asked
+for: per region `want` / `reason` / `clamped`, and for the tape `track_x`,
+`track_w`, `centre_x`, `tape_y`, plus the origin.
+
+This is how the deck positions itself against the tape without a widget, and how
+probes check drawn-against-intended instead of recomputing and agreeing with
+themselves forever.
+
+> ''The coordinate trap, paid for once.'' `track_x` / `track_w` / `centre_x` are
+> ''absolute''; `tape_y` is ''relative to `origin_y`''. Read as absolute, every
+> hit-test lands above the band — indistinguishable from "the click is not being
+> read". `reference/phobos/scripts/ui/scrub-click.lua`'s header carries the full note.
+
+!!! `imgui.*` — and its hard ceiling
+
+`register` · `Begin` / `End` · `Text` · `TextColored` · `Button` · `Checkbox` ·
+`Selectable` · `SliderFloat` / `SliderInt` · `InputText` · `SameLine` ·
+`Separator` · `Spacing` · `SetNextWindowPos` / `SetNextWindowSize` · `Image` ·
+`GetMousePos` · `IsMouseClicked` / `IsMouseDown` / `IsMouseReleased`
+
+''22 functions, and not one is an `ImDrawList` primitive.'' There is no
+`PushStyleColor`, and `imgui_Begin` takes no window-flags argument. So from Lua
+the deck can draw text and buttons and nothing else — which is why its key faces
+are ASCII and why it is a titled, draggable window rather than chrome.
+
+`GetMousePos`/`IsMouseClicked` are gated by `imgui_require_in_render`, so the
+only place a pointer can be read is inside an `imgui.register` callback — the
+same ImGui frame and context the margin panels draw in. That shared origin is
+what makes hit-testing against the published track rect valid at all.
+
+> `GetMousePos`'s own luadoc says "same coordinate space as `gui.hires*`". That
+> is ''right about scale and wrong about origin'' — every `gui.hires*` draw adds
+> the game image's rect origin. `[OPEN]`, recorded against `lua_imgui.cpp`.
+
+---
+
+!! 4. The two stores answer different questions
+
+This is the single most important thing to understand before extending the deck.
+
+| |rewind ring |macro store |timeline recording |h
+|holds |whole machine states |inputs |25 bytes/side of observed state |
+|cadence |one per ''frame'' |one row per ''frame'' |one per ''game tick'' |
+|depth |~900 ≈ 15 s |a take |18,000 ≈ 5 min |
+|can move the machine |''yes'', `seek` |''yes'', via its ANCHOR |''no'' |
+|portable to another game |yes |yes |''no'' — see §8 |
+
+//"Can the machine go here"// is the ring's question and only the ring's. //"What was
+pressed"// is the macro's. //"What was true here"// is the recording's, 20× further
+back. The recording can move nothing, which is why ''a playhead addresses the
+ring and nothing else'' (`phobos 0e89d94`).
+
+> ''The macro row on that line said `no` until 2026-08-08 and it was wrong.'' A
+> take's //rows// cannot move anything — but a take carries an ''anchor'', and
+> `play`, `play_from`, `seek`, `load` and `trim_beginning` all run
+> `SpecLoadFrom(anchor, SPEC_PURPOSE_FULL)`. That is a full machine-state
+> restore, and it went unannounced to the training stack for as long as this
+> table said it could not happen. §7 is where it now gets announced. The two
+> stores still move the machine to ''different kinds of place'' — the ring to a
+> frame this session played through, the macro to the frame its take was
+> anchored on — which is why they are two reasons in `machine-jump.lua` and not
+> one.
+
+!!! Frames are not ticks
+
+One frame is ''one to two logic ticks'' above `game_speed` 0. This is the source
+of more defects in this area than anything else:
+
+* It is why `scrub.lua` has a ''`near`'' state at all — the ring is frame-granular while the tape is tick-granular, so at `game_speed` 8 about one cell in four has no state behind it, and at 14/15 about one in two.
+* It is why ''"macro row `r` is ring index `base + r`" is FALSE.'' That was true until `fbneo-rr 5b72e0994` ("sample the game's tick, not the emulated frame", 2026-08-02) and is false above speed 0, where the ring gains one to two samples per frame while a macro gains one row. ''It tested clean everywhere because every harness pins `game_speed` 0'' — the one setting where the two agree.
+
+''Join on the frame NUMBER, never an index.'' `macro-take.lua` implements it:
+
+```
+base_cframe = emu.frame_confirmed() - (macro.frame() - macro.base_frame())
+row r       = every sample whose frame == base_cframe + r
+```
+
+Not the edge frame itself: which row the edge lands on depends where in the frame
+you stand, and `macro.base_frame()`'s own doc says so.
+
+Also `[MEASURED]`: ''macro arming is deferred with 2–4 frames of non-constant
+latency'', because `MacroRequestRecordBounded` takes an anchor savestate that must
+happen between frames.
+
+---
+
+!! 5. `scrub.lua` — the model that says no
+
+Four states per tick, decided ''before'' any click:
+
+|state |meaning |h
+|`landable` |the ring holds this exact tick; you land where you pointed |
+|`near` |the ring holds the frame but this is a later tick in it — you land early, ''by a known amount'' |
+|`gone` |aged out of the ring; nothing to seek to |
+|`unknown` |no frame stamp; we cannot say |
+
+`unknown` and `gone` are deliberately distinct. Collapsing them turns "I don't
+know" into a claim, which is the failure the module exists to prevent — and it is
+why `Margin.SCRUB_CODE` reserves `0 = unknown`, the value an unwritten byte
+already holds.
+
+`rewind.seeknearest` used bare ''always succeeds and never tells you it moved
+you''. `Scrub.plan` exists so a caller can say //"landed 2 ticks early"// instead.
+
+A related invariant, `[MEASURED 2026-08-08]`: ''the tick you are on is not
+rewindable.'' `RewindCapture` runs at the top of `RunFrame`, before `SpecStep`, so
+while a frame is being drawn the ring does not yet hold it and the newest cell
+classifies `gone` — correctly. A coverage count taken //after// the loop sees it
+captured and says `landable`. Both are right about their own instant; three specs
+pin this so the permanent `gone` pixel at the playhead is not "fixed" into a lie.
+
+---
+
+!! 6. The machine-jump seam
+
+`rewind.seek` originally fired ''no callback at all'', while a savestate load ran
+`SavestateHooks.registerLoad` and reset ''thirteen'' things. A scrub does the same
+violence to the timeline and told none of them.
+
+Firing `registerload` on a seek was not the fix — it also closes the menu,
+re-enables both players and reloads config. A seek is //"the timeline broke"//; a
+load is //"a foreign state arrived"//. Same invalidation, different consequences.
+
+So a jump carries ''three facts about what survived it''
+(`reference/phobos/scripts/core/machine-jump.lua:112`):
+
+| |`history_survives` |`anchors_survive` |`session_survives` |h
+|savestate load |no |no |no |
+|''rewind seek'' |''yes'' |no |''yes'' |
+
+''A reason must declare all three before it can be announced; an undeclared reason
+raises.'' That is deliberate: a reason //string// plus a switch in ten files means an
+eleventh reason silently skips whoever did not learn about it, with nothing going
+red.
+
+`reference/phobos/scripts/hooks/machine-jump-policy.lua` is the whole policy on one screen —
+twelve-odd consumers, each subscribing to the fact it depends on. Registration
+order is dispatch order.
+
+> `rewind.registerseek(fn)` is deliberately ''not'' hung on `RewindSeek()`:
+> `RewindInspect`/`RewindScan` call that up to `count` times and restore, so a
+> callback there would announce hundreds of jumps across a window that ends where
+> it began. It fires from the five seek bindings, only when the machine moved.
+
+---
+
+!! 7. What the deck replays, what it refuses to, and why
+
+''This section said "it does not replay inputs" until 2026-08-08. That was right
+about one path and wrong about the other, and the wrong half was quoted into
+fbneo-rr/TODO.md's `input arbitration` thread as a blocker.'' Both halves are
+below, because the correction is only useful if you can see which claim moved.
+
+!!! Still true: the LUA path is blocked
+
+`reference/phobos/scripts/hooks/register-before.lua:132` is an `if`/`else` on
+`globals.ui.macroLua.playing` — ''legacy MacroLua'' (`reference/phobos/scripts/vendor/macro.lua`),
+a //Lua-side// writer that copies a key table into `globals.state._input` before
+the single `joypad.set` at line 162. There is one such table and one such call,
+so a third //Lua// writer genuinely cannot be expressed there without an arbiter.
+Nothing has changed about that.
+
+!!! Never true of `macro.play()` — it is a different layer
+
+`macro.play(loop)` is the ''C++ macro engine'': `MacroRequestPlay` → `MacroUpdate`
+→ `injectRow`. fbneo-rr/src/burner/win32/run.cpp:381 places `MacroUpdate`
+//after// the Lua hooks deliberately, so the control block it packs already carries
+whatever Lua wrote. `joypad.set` is not competing with it.
+
+''And the arbitration this was waiting on already exists'', at two granularities,
+in fbneo-rr/src/burner/macro_data.cpp:142:
+
+|granularity |code |what it means |h
+|per ''player'' |`if (!s_drives[p]) continue;` |//"a player this macro does not claim is left exactly as the live block had them, so another writer — a script driving the dummy, the second player on the cabinet — is not silently overwritten with neutral"// |
+|per ''row'' |`if (row.open[p]) continue;` |//"the macro declines to answer here, so whatever is live flows through"// — `macro.set_open(from, to, player, on)` is the Lua handle |
+
+`s_drives` defaults to `{true, true}` (`MacroClear`) and is ''derived from the
+recording'' at `MacroRecordStop`: a player who never touched anything was not
+being recorded. `macro.drives(p)` reads it; `macro.set_drives(p, on)` overrides.
+
+`[MEASURED 2026-08-08]`, twice with byte-identical output, by
+`reference/phobos/scripts/probes/macro/verify_deck_playback.lua` — ''16 passed, 0 failed'':
+
+```
+# drives: P1=true P2=false
+# phase B  p1 moved 13 | p2 moved 17 | p2 frames driven 25 | rows 25
+# phase B control (no macro) p2 moved 12 over 25 frames
+```
+
+A P1-only take replayed while `joypad.set` drove P2 on all 25 frames: ''P1 moved
+under the macro and P2 moved under the script, on the same frames.'' The control
+rules out P2 having moved anyway. So a running dummy and a playing macro coexist
+correctly, ''and the dummy is not told to stand down'' — a Lua-side "the macro
+owns P1 now" flag would be a //second// arbiter disagreeing with the one in C++.
+
+!!! What the deck's two new keys do
+
+* ''`(>)` PLAY'' — `macro.play(false)`, replays the whole take. Never looping: a looping replay has no ending to report.
+* ''`>->` PLAY FROM'' — `macro.play_from(row)`, replays from the row the row list is already pointing at (`TransportRows.cursor`, so there is no second selection). ''This needed a new binding.'' `macro.seek(row)` leaves the machine in the right state but stays `MODE_IDLE`, so nothing is injected; `macro.play()` then reloads the anchor and resets the base frame. `[MEASURED]` the composition reports success and plays the wrong thing: `# seek(12) -> playhead 12, then play() -> playhead 0`. `MacroPlayStartAt` (fbneo-rr/src/burner/macro_data.cpp) is the seek plus the one line the seek deliberately omits.
+
+''Both end by HOLDING.'' The engine stops itself (`MacroUpdate` calls
+`MacroPlayStop` on the frame after the last row); the deck then asks the pause
+arbiter, so a playback ends in the state pause-on-scrub already made normal.
+
+''Two refusals, and only one of the two guard bindings can carry one:''
+
+* `macro.timing_mismatch()` — ''refuses.'' Both keys must be non-zero, so it is false for an old file and true only when the regimes really differ.
+* `macro.anchor_diff()` — ''refuses only on `nil`.'' Its own luadoc says to read it on the frame where `macro.frame() == macro.base_frame()`; at press time the machine has simply moved on since the anchor was taken, so a large byte count is the //ordinary// case and refusing on it would make `(>)` a key that never works. `nil` is the usable signal: no anchor, or a size that no longer matches the driver. `[MEASURED]` on the base frame the two sides agree exactly — `record side 2104/357647 (first 49286) | replay side 2104/357647 (first 49286)`.
+
+''A playback is a machine jump, and nothing used to say so.'' Both calls run
+`SpecLoadFrom(anchor, SPEC_PURPOSE_FULL)`. `Transport.announce_play` routes it
+through `reference/phobos/scripts/core/machine-jump.lua` under a `macro_play` reason declared
+`history_survives = false, anchors_survive = false, session_survives = true` —
+see `reference/phobos/scripts/ui/transport.lua`'s `JUMP_REASON` for the argument for each, and §6
+for what those consumers then do. It fires on the //observed// arming transition,
+not at press time, because the request is deferred.
+
+!!! REVIEW is still REVIEW
+
+`<<` remains the bounded rewind-and-watch pass: it seeks on the ''ring'', which
+holds machine states and no inputs, so there is nothing to feed back over a
+stretch nobody recorded a take across. Its permanent caption still reads
+//"plays back LIVE and HOLDS where you left — you drive; inputs are NOT
+replayed"//, and a spec case still rejects any un-negated "replay" in it.
+
+''There are now two permanent captions, and that was forced.'' One unqualified
+line saying "inputs are NOT replayed" on a plate carrying a key that really does
+replay them would be the same lie, pointed the other way. `Transport.CAPTIONS`
+is the list both `plate_px` and `draw` read, so a caption cannot be drawn without
+being measured.
+
+''Pause-on-scrub is unchanged.'' `ScrubLive.pause_after_seek` through
+`GameLoop.requestPause()` still satisfies "the player shouldn't be able to input
+new inputs at first" by construction, and needs no arbiter.
+
+---
+
+!! 8. Known gaps
+
+* ''The observed-state recorder is not portable.'' `vsav_timeline_record.cpp:102` gates on a hardcoded allowlist of seven VSAV romset names, and its sample is 25 bytes a side of VSAV RAM. The macro half and the frame join //are// general (`macro-take.lua` is in the agnostic baseline). ''So Puppet cannot yet be the general utility it is meant to be'' — a Puppet on `vsav.record*` would claim general and only work for VSAV, discovered by whoever tries the second game. The order is recorded in fbneo-rr/TODO.md: extract a driver-neutral `TakeRecorder` (ring, frame+tick stamping, dedupe, save/load guard — none of it VSAV-specific), then a per-game sample descriptor and tick source, then the coordinator, then the surface.
+* ''The deck cannot draw chrome'' (§3). "Cute retro" ultimately wants a C++ deck drawn like `margin_panels.cpp`'s `DrawBand`.
+* ''`[OPEN]` nothing on screen says why the machine paused after a scrub'' beyond the `HELD` lamp's reason bits.
+* ''`[OPEN]` "replays inputs incorrectly"'', reported live and not yet explained. Two unmeasured candidates: `emu.framecount()` does not go back on a seek, and MacroLua is not told a jump happened — and cannot be, because `stop_macro_playback` is reachable only through the table `registerBefore()` returns.
+
+---
+
+!! 9. If you are extending it
+
+# ''Put the decision in a pure module'' and let the deck call it. Anything that can only be checked by running the emulator will not be checked.
+# ''Ask which store your question belongs to'' (§4). If the answer is "both", join on the frame number.
+# ''Make absence distinguishable from a claim.'' `unknown` ≠ `gone`; an empty take ≠ a missing binding; a check that passes on an empty table checks nothing.
+# ''Say what you did.'' The band prints `narrowed` when clamped and names the sides when dropped; the deck's `HELD` lamp names who paused; `Scrub.plan` returns how many ticks early it will land. Silence is the defect this whole subsystem keeps being fixed for.
+# ''Perturb every check once.'' A check that cannot fail reads exactly like a passing one.

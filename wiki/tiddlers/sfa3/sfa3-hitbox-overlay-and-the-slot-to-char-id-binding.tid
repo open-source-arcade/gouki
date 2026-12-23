@@ -1,0 +1,482 @@
+title: SFA3 Hitbox Overlay and the Slot-to-CHAR_ID Binding
+tags: SFA3 finding ROM MEASURED OPEN correction dead-end box-tables char-id animation-records roster tooling
+type: text/vnd.tiddlywiki
+created: 20260808000000000
+modified: 20260808000000000
+
+`docs/sfa3/sfa3-sprites.html` now draws hitbox ''rectangles'' over the sprite,
+not just per-frame id numbers. Everything that had to be established to get
+there is below: the binding that was missing, the coordinate convention and
+where it was taken from, what was confirmed against what, and what is still
+open.
+
+Reproduce the whole thing:
+
+```
+python3 tools/anim_from_rom.py --check
+python3 tools/sprite_viewer.py
+```
+
+!! 0. Headline numbers
+
+|!question |!answer |h
+|slots that now draw boxes |''24 of 27'' (21 unique CHAR_ID, 2 via an ISM row, 1 alias tie-break) |
+|slots that draw nothing |''3'' — 12, 14, 19 — each stating why on the page |
+|CHAR_ID rows independently confirmed |''31 of 32'' by palette; the 32nd by block position only |
+|slots where a human answer and the ROM binding both exist |''22'' |
+|of those, disagreements |''0'' |
+|frames carrying rectangles |6,513 of 7,143, from 206 distinct box sets |
+|animations with at least one rectangle |1,543 of 1,944 |
+
+!! 1. The blocker: slot is not CHAR_ID
+
+The viewer indexes animations by ''animation-table slot'' (27 addresses found
+by a heuristic scan — [[SFA3 Animation Record Chain and Method]]). Box tables
+are indexed by ''CHAR_ID'' ([[SFA3 Hitbox and Box-Table Disassembly]] §5.7).
+Nothing joined the two, so the page reported `boxGeomResolvedAnims: 0` and
+drew nothing. The slot ordering and the CHAR_ID ordering genuinely differ —
+they agree up to slot 4 and then diverge, and two characters hold two slots
+each — so "probably the same index" was never available.
+
+!!! 1.1 The join: the animation-set header table at `0x0DD412` `[ROM]`
+
+A 32-entry longword pointer table in the ''DATA'' view. Each entry points at
+a ''0x30-byte per-character header block'', laid out as ''3 ISM rows of 4
+longword columns'':
+
+|!row |!ISM |!box variant the same byte selects |h
+|`+0x00` |A |0 |
+|`+0x10` |X |4 |
+|`+0x20` |V |8 |
+
+''Column 0 of a row is the animation table the sprite viewer renders.'' It is
+the only column that ever holds one: checked over all 32 × 3 × 4 = 384
+longwords, every hit on a roster table is in column 0, so binding on "appears
+anywhere in the header" would over-match. Columns 1–3 are real pointers to
+other animation tables, just not to any of the 27.
+
+```
+python3 -c "
+from tools import anim_from_rom as A
+b=A._buf('sfa3','data')
+h=A.u32(b,0xDD412)                      # CHAR_ID 0
+print('header 0x%06X'%h)
+for ism,row,var in A.ISM_ROWS:
+    print(' ',ism,'variant',var,['0x%06X'%A.u32(b,h+row+4*c) for c in range(4)])
+"
+```
+
+prints header `0x1461E8`, and A-ism column 0 = `0x146218` — roster slot 0,
+the worked example this repo has decoded since the first animation session.
+
+!!! 1.2 The ISM row explains the duplicate roster slots `[ROM]`
+
+The row is chosen by player `+0x132`, the ISM byte (`-1 = X`, `0 = A`,
+`+1 = V` — [[SFA3 Stage, HUD and Character Select — First Pass]] §6). That is
+the ''same byte'' the box-variant dispatch at `0x02AD52` reads, in the ''same''
+A/X/V order.
+
+Two CHAR_IDs have an X-ism-specific column 0, and they are exactly the two
+characters a human, looking only at sprites, answered ''twice'':
+
+|!slot |!CHAR_ID |!ISM row |!human answer |h
+|4 |4 |A, V |Chun-Li |
+|5 |4 |''X'' |Chun-Li |
+|7 |6 |A, V |Sodom |
+|8 |6 |''X'' |Sodom |
+
+An independent prediction falls out of this and holds: CHAR_ID 4 is the
+''only'' CHAR_ID in the ROM whose box anchor is variant-specific
+(`0x10846E` for X against `0x108464` for A and V), and the difference is
+confined to the ''attack'' table (`0x109BD0` against `0x108810`) — X-Ism has a
+different move set. So slot 5 is drawn with box variant 4. Two structures
+that were never built to match each other single out the same character.
+
+```
+python3 -c "
+from tools import anim_from_rom as A
+b=A._buf('sfa3','data')
+print([i for i in range(32)
+       if len({A.box_char_base(b,i,v) for v in A.BOX_VARIANT_OFFSETS})>1])
+"
+```
+
+prints `[4]`.
+
+!! 2. Verifying the CHAR_ID → character map — 31 of 32
+
+[[SFA3 Stage, HUD and Character Select — First Pass]] §3 claimed a ROM-derived
+CHAR_ID → character map for all 32 slots, from master table slot 3 at
+`0x32C094`. It was produced by an automated pass and was ''unverified''. It
+was checked here, independently, and it holds.
+
+''The check.'' `0x32C094` is a 32-entry table of ''self-relative word
+offsets''; the resulting pointer is PalMod's palette-line start ''+ 2'' (the
+loader copies 16 words starting one word in — same tiddler, §0). Separately,
+`games/sfa3/sources/capcomcolors-sfa3.json` carries per-character palette
+''block bases'' that were located by matching an ''external'' colour reference
+against ROM bytes — a source that never saw the master table. If CHAR_ID //n//'s
+body-palette pointer equals some block's `base + 2`, two independent sources
+agree on that row.
+
+''Result: 31 of 32 rows land exactly on a block base + 2.''
+
+```
+python3 -c "
+from cps2 import anim as AN
+from tools import anim_from_rom as A
+b=A._buf('sfa3','data')
+names=AN.char_id_names(b)
+print(sum(1 for n in names if n),'of 32 confirmed')
+print('unconfirmed:',[i for i,n in enumerate(names) if not n])
+"
+```
+
+''The 32nd row.'' CHAR_ID 28 resolves to `0x331AD4`, i.e. block base
+`0x331AD2`. That address is exactly one `block_stride` (`0x3C0`) after Cody's
+block and one before Karin's, so it is unambiguously the block in that
+position — but `capcomcolors-sfa3.json` lists ''Vega'' among its
+`unplaced_characters`, meaning the colour reference never matched it. So
+CHAR_ID 28 = Vega is confirmed ''by position in the block table only'', not by
+colour. Recorded as 31 + 1, never as 32.
+
+> ''TRAP, and it was nearly walked into.'' The capcomcolors block ''index'' is
+> not the CHAR_ID. They coincide up to 17 and then diverge, because the
+> unplaced blocks and the alias CHAR_IDs shift them apart:
+>
+> |!CHAR_ID |!block index |!character |h
+> |17 |17 |Gen |
+> |21 |18 |Balrog |
+> |22 |19 |cammy |
+> |24 |20 |Edmond Honda |
+> |25 |21 |Blanka |
+>
+> Indexing `blocks` by CHAR_ID produces a table that looks right for the first
+> eighteen rows and is wrong after that — the exact shape this repo's failure
+> catalogue keeps naming. The lookup must go through the ''address'':
+> `0x32C094` → word offset → `+2` → find the block whose `base + 2` equals it.
+> `cps2.anim.char_id_names()` does it that way and nothing else may index
+> `blocks` positionally.
+
+!!! 2.1 Cross-check against the committed human answers
+
+`games/sfa3/sources/human-char-id.json` answers slot → character for 22 of 27
+slots, independently of all of the above. Every one of those 22 slots now also
+has a ROM binding, and the ROM body-palette name agrees with the human answer
+in ''22 of 22'' cases, with ''zero'' disagreements. Two look like
+disagreements and are only naming: "Akuma" against "Gouki (Akuma)", and
+"Edmond Honda" against "E. Honda" — both already covered by
+`cps2.anim._NAME_ALIASES` and the parenthesised-alias rule.
+
+!!! 2.2 Third leg: the tile-page table
+
+`bank_table` (`0x02FC94`, declared per-CHAR_ID in `games/sfa3/game.toml`)
+gives a graphics page per CHAR_ID. `cps2.anim.PAGE_PICK` gives a page per
+''slot'', picked ''by eye'' in an earlier session by rendering all four
+candidate pages and choosing the coherent one. Read through the new binding,
+the two agree for ''22 of the 24'' bound slots.
+
+The two that differ are slots ''13'' and ''26'' — precisely the two slots
+nobody was ever able to identify visually, and whose ROM body-palette names
+are ''M. Bison'' and ''Blanka''. A visual sweep and a ROM table agreeing 22
+times out of 24, and disagreeing only where the sweep itself was weakest, is
+corroboration in both directions.
+
+!! 3. The coordinate convention, and where it came from
+
+Taken from `reference/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua`
+— a ''working'' SFA3 hitbox renderer — not assumed. The sfa3 profile declares
+no `box` overrides, so the post-process block at the end of the profile list
+gives it the defaults, and `define_box["hitbox ptr"]` gives the arithmetic:
+
+|!what |!value |!where in the lua |h
+|word layout |`val_x` `+0`, `val_y` `+2`, `rad_x` `+4`, `rad_y` `+6` |`g.box.val_x` … defaults |
+|read as |signed ''words'' (`rws`), `radscale = 1` |`g.box.radius_read or rw` |
+|shape |''centre + radius'', so the box is `val ± rad` and `2*rad` wide |`left = val_x - rad_x`, etc. |
+|Y |''negated'': `box.val_y = obj.pos_y - box.val_y` |`define_box` |
+|flip |`box.val_x = obj.pos_x + box.val_x * obj.flip_x`, `flip_x = -1` |`define_box` / `update_object` |
+
+''What that means in the sprite viewer's space.'' The viewer's world has its
+origin at the character's own origin with ''Y growing down''; the game's Y
+grows ''up'' from the feet (the lua's `get_y()` is what flips it for the
+screen). So the adopted rule is:
+
+```
+centre_x = flip ? -val_x : val_x
+centre_y = -val_y
+left = centre_x - rad_x     right  = centre_x + rad_x
+top  = centre_y - rad_y     bottom = centre_y + rad_y
+```
+
+Flip is a ''reflection of the centre about x = 0'' with the radii untouched —
+which is the same reflection the page's own `screenX(x, w, flip) = -(x+w*16)`
+already applies to a sprite piece spanning `[x, x+w*16]`. Boxes and sprite
+therefore live in one space, and flip is applied in JS at draw time rather
+than baked into the emitted data.
+
+Note that `tools/anim_from_rom.py`'s `box_entry()` names its four returns
+`(x, y, w, h)`. They are ''not'' a corner and a size. They are `(val_x, val_y,
+rad_x, rad_y)`. The names are left alone because published numbers quote them,
+but nothing should read `w` as a width: CHAR_ID 0's pushbox `(0, 38, 20, 38)`
+is 40 px wide and 76 px tall.
+
+!!! 3.1 The convention is checked, and the check fails when it should
+
+A push box is the character's own body, so it must sit inside the pixels the
+frame actually draws. Over every frame carrying one, the box's vertical span
+is tested against the span of that frame's own sprite pieces (± 12 px),
+''under the adopted Y sign and under the opposite one'':
+
+|!Y sign |!push boxes inside the sprite |h
+|adopted (`-val_y`) |''6,059 of 6,163'' |
+|opposite (`+val_y`) |65 of 6,163 |
+
+`tools/sprite_viewer.py` refuses to write the page if the adopted sign does
+not win, so this is not decoration. It was ''made to fail once'' (`CLAUDE.md`
+#4) by monkey-patching the sign in `cps2.anim.frame_boxes`: the two columns
+swap exactly — `agree` falls to 65 and `flipped` rises to 6,059 — and the
+build gate goes false.
+
+The 104 frames that fail under the adopted sign are not a defect in the
+convention: they are frames whose sprite is smaller than the character's
+physical pushbox (a tucked-in roll, a frame drawn mid-blink). The test is a
+falsifiable ''consequence'' of the convention, not a proof of it.
+
+!!! 3.2 Worked numbers, CHAR_ID 0, standing
+
+Sprite pieces span Y `[-94, +2]` in viewer world coordinates. Under the
+convention:
+
+|!box |!ROM `(val_x, val_y, rad_x, rad_y)` |!viewer Y span |!reads as |h
+|vuln1 |`(-6, 83, 9, 8)` |`-91 .. -75` |head |
+|vuln2 |`(1, 56, 22, 24)` |`-80 .. -32` |torso |
+|vuln3 |`(3, 16, 24, 16)` |`-32 .. 0` |legs |
+|push |`(0, 38, 20, 38)` |`-76 .. 0` |body, standing on the origin |
+
+Crouching (group 2) gives vuln1 `-63 .. -47` and push `-50 .. 0` against a
+sprite of `[-78, +2]`. The boxes shrink with the pose.
+
+!! 4. `[ROM]` CORRECTION — frame record `+0x08` is not a box id
+
+This is a correction to this repo's own published reading, and it is the
+reason the vulnerability and push boxes can be drawn at all.
+
+`+0x08` has been described here twice: first as a
+"vulnerability-suppression flag", then — correcting that — as a
+"vulnerability box id". The second reading was right that the byte is an ''id''
+and its measurements were right. It was wrong about ''what is indexed''.
+
+```
+0331ee  movel  %a0,%fp@(28)     ; a0 = the current 20-byte FRAME RECORD
+0331f2  movel  %a0@,%fp@(50)
+0331f8  moveb  %a0@(8),%d0      ; frame +0x08
+0331fc  lslw   #2,%d0           ; x4 -- a 4-byte entry, NOT an 8-byte box
+0331fe  moveal %fp@(136),%a0    ; player+0x88 = this character's group table
+033202  lea    %a0@(0,%d0:w),%a0
+033206  movel  %a0,%fp@(140)    ; player+0x8C
+03320a  movel  %a0@,%fp@(200)   ; player+0xC8 = (vuln1, vuln2, vuln3, push)
+```
+
+(`0x02A778`–`0x02A78C` is the identical sequence in the other animation-advance
+routine.) So ''one frame byte selects four box ids at once'' — which is exactly
+why [[SFA3 Hitbox and Box-Table Disassembly]] §5.1 finds `player+0xC8` read as
+a ''longword'' and consumed a byte at a time. That longword had no explained
+origin until now.
+
+A group is ''not'' one id broadcast four ways:
+
+|!group |!(vuln1, vuln2, vuln3, push) for CHAR_ID 0 |h
+|0 |`(0, 0, 0, 0)` — everything disabled |
+|1 |`(1, 1, 1, 1)` |
+|2 |`(2, 2, 2, 2)` |
+|3 |`(3, 0, 0, 3)` — vuln2 and vuln3 ''off'' |
+
+`player+0x88` comes from a 32-entry per-CHAR_ID pointer table at ''`0xDD092`'',
+loaded at `0x02AD34` by the same routine that loads `BOX_TABLE_C` at
+`0x02AD46`, register-indirect and therefore a DATA-view read
+(`CLAUDE.md` #2).
+
+''The decoded value is unchanged, so every count published over it still
+stands'' — `frames_with_vuln_id`, `vuln_id_distinct_nonzero` and the rest are
+all still correct numbers. Only what the number ''means'' changed. The
+`docs-check` directives in [[SFA3 Sprite-List Jump Table and Piece Descriptor]]
+were left at their measured values for exactly that reason.
+
+''The shape of the error, so the class is recognisable.'' Both wrong readings
+came from observing how the byte ''varies'' and inferring what it ''addresses''.
+The variability was real and was measured correctly, twice. What was never
+looked at, until geometry actually had to be drawn, was the shift in the
+instruction that consumes it — `lslw #2` and not `lslw #3`. A field's
+distribution constrains what it could be; only its consumer says what it is.
+
+!! 5. What the page does now
+
+* Rectangles are outlined ''after'' the sprite blit, never filled, in
+  `cps2-hitboxes.lua`'s own colours: vulnerability `#8888ff`, push/throwable
+  `#55dd55`, attack `#ff5555`. Each carries a small cross at its centre,
+  because the ROM stores a centre and two radii and the rectangle alone would
+  hide which of the four words moved.
+* `VIZ.showBoxes` toggles them. The button is now ''Hitboxes'', not
+  ''Hitbox IDs''.
+* Geometry is resolved in ''Python'', at build time, where it can be checked
+  against the ROM; the page receives `[role, cx, cy, rx, ry]` tuples and a
+  per-frame index into a shared table of 206 distinct box sets. Nothing in the
+  browser turns a box id into a rectangle.
+* Box extents join the per-animation world bounds whether or not boxes are
+  currently shown — an attack box routinely reaches past the arm that throws
+  it, and a window that resized on toggle would rescale the sprite under the
+  reader mid-comparison.
+* A slot with no binding draws ''nothing'' and says so on its own line under
+  the transport, naming the reason. The 155 zero-frame entries and the
+  decode-error guards are untouched.
+* Each animation states its CHAR_ID, its ISM row, its box variant, and the
+  ROM body-palette name — labelled as ROM-derived, and never substituted for
+  the human roster answer.
+
+!! 6. Two viewer bugs fixed, and one feature
+
+Reported separately and folded into the same pass.
+
+!!! 6.1 Clicking a portrait did nothing, and applied the wrong palette
+
+''One omission, two symptoms.'' `openGroup()` rebuilt the animation chip list
+and set `VIZ.pal` to the newly selected character's palette, but never called
+`setAnim()` or `draw()`. So a portrait click left the ''previous'' character's
+animation on the canvas and then repainted it, on the next playback tick, in
+the ''new'' character's colours.
+
+It also set `unfurl.dataset.g` only later, inside `syncRoster()` — and
+`renderPalettes()` reads that attribute to decide whose swatches to draw, so
+the palette strip showed the old group's colours beside the new group's chips.
+
+Fixed by giving `openGroup(gi, select)` a parameter. It must be a parameter
+and not unconditional: `setAnim()` calls `syncRoster()`, which calls
+`openGroup()` when the group changed, so an always-selecting `openGroup` would
+recurse. Portrait clicks and the boot path pass `true`; `syncRoster` and the
+sort buttons pass `false`, so re-sorting a list does not jump the reader to a
+different animation. The palette reset stays ''in'' `openGroup` rather than
+moving to `setAnim`, which preserves the property that a hand-picked palette
+survives stepping between animations of the same character.
+
+''Verified by running the generated page.'' The page's script was executed
+under a small DOM shim and the click path asserted end to end. Against the
+pre-fix code the harness reproduces both reported symptoms exactly — the
+animation index does not move while `VIZ.pal` does — and passes after.
+
+!!! 6.2 Configurable playback speed
+
+`VIZ.speed` multiplier, default ''1×'', labelled ''1× game speed'' in the
+selector, with 0.25×, 0.5×, 2× and 4× beside it. 1× is each frame's `+0x00`
+duration in ticks at `TICK_HZ` — unchanged, and it is the default, because
+this page's whole value is that its timings are read rather than invented.
+
+The old `Math.max(16, …)` floor was a silent liar: a 1-tick frame is 16.8 ms,
+so anything past ~1× stopped getting faster while the control still claimed
+it had. The floor is now 4 ms, which is below a 1-tick frame even at 4×, so no
+option offered can overstate its rate. Changing the selector re-arms the
+pending timeout immediately — at 0.25× the old one is seconds long and the
+control would read as dead.
+
+!! 7. Dead ends and near-misses — record these, not just the answer
+
+* ''`0x0AA644` — a second CHAR_ID → animation-table table that is right 30
+  times out of 32.'' The binding was built on this first. It is genuinely
+  CHAR_ID-indexed: its index byte (object `+0x7F`) is handed unscaled to
+  `0x02FC88` at `0x0A75B4`, and `0x02FC88` is the body of the per-CHAR_ID
+  tile-bank lookup whose own prologue at `0x02FC84` reads player `+0x102`.
+  It agrees with the header table's A-ism column 0 for 30 of 32 CHAR_IDs.
+  It is wrong for CHAR_ID 19 and CHAR_ID 21, sending both to CHAR_ID 0's
+  table — which ''silently loses roster slot 23'' (Balrog, which the human
+  answers name) and mis-assigns Gen's alternate. Kept in
+  `tools/anim_from_rom.py --check` with the disagreement ''pinned'', because a
+  table that is right 30 times out of 32 is exactly the kind a spot check
+  blesses. Using it alone would have shipped 21 bound slots instead of 24 and
+  called that the answer.
+* ''Binding an unbound slot by NAME.'' Before the header table was found, six
+  slots were unbound, three of which had human answers whose names each
+  resolve to exactly one CHAR_ID. Binding on that would have been wrong: the
+  CHAR_ID's animation table was a different address. The header table later
+  showed why — slots 5 and 8 are ''ISM rows'', not name matches, and slot 23
+  belongs to CHAR_ID 21, not to any CHAR_ID whose palette name is unique.
+  Name matching would have got slot 5 and 8 right for the wrong reason and
+  slot 23's variant wrong.
+* ''Reading `0x0AA644` through the DATA view.'' It is reached by
+  `moveal %pc@(0xaa644,%d1:w)` — PC-relative, so the CODE view
+  (`CLAUDE.md` #2). The DATA view at that offset is unrelated bytes and
+  decodes to nothing table-shaped. `--check` asserts the two views disagree
+  there, so the rule is enforced and not merely stated.
+* ''Assuming the box VARIANT is always 0.'' `box_char_base()`'s default is
+  variant 0 and every previously published SFA3 box number uses it. That is
+  correct for A-ism and V-ism and wrong for the X-ism slots. It happens to
+  matter for exactly one character in this ROM, which is precisely the
+  condition under which a wrong default survives testing.
+* ''Treating the capcomcolors block index as the CHAR_ID.'' See §2's trap box.
+  Right for eighteen rows, then wrong.
+
+!! 8. What could NOT be established
+
+`[OPEN]` ''Slots 12 (`0x1C0874`), 14 (`0x1CF38A`) and 19 (`0x2044B8`).''
+Column 0 of no CHAR_ID's header, in any ISM row, is one of these three. They
+have no committed human answer either, and they are the three tables whose
+frame chains most often run off the end of the ROM. Their addresses came from
+a heuristic scan, not from any CHAR_ID-indexed structure, so it is entirely
+possible they are not character animation tables. They draw no boxes and are
+given no name.
+
+`[OPEN]` ''Columns 1–3 of the animation-set header.'' Three further animation
+tables per character per ISM, decoded by nothing here. They are not in the
+viewer's 27 and were not investigated.
+
+`[OPEN]` ''The attack table's remaining 24 bytes per entry.'' Only the leading
+four words are box geometry; the rest is unread — unchanged from
+[[SFA3 Hitbox and Box-Table Disassembly]] §5.7.
+
+`[OPEN]` ''Per-piece `ctrl` flip override.'' Still not applied to rendering,
+and therefore still not applied to boxes either.
+
+`[OPEN]` ''Matching a ROM animation to a named published move.'' The
+''character'' half of that join is now closed. Nothing maps an animation-table
+''index'' to a move name, so 0 of 1,924 published moves are matched, and that
+0 is reported as a number.
+
+`[OPEN]` ''Box variants 4 and 8 beyond CHAR_ID 4.'' Every other CHAR_ID's
+three variant pointers are identical in this ROM revision, so the mechanism is
+exercised exactly once and generalises on structure alone.
+
+!! 9. Proposals — NOT written to the game pack or the answer files
+
+Per the brief, `games/sfa3/game.toml` and `games/sfa3/sources/human-char-id.json`
+were not modified. These are proposals with the site that produced each.
+
+''`games/sfa3/game.toml`'':
+
+```
+[boxes]
+id_group_table_c = 0xDD092   # 0x02AD34 -- CHAR_ID -> box-id GROUP table
+
+[anim]
+header_table_c   = 0xDD412   # 32 x 4-byte -> 0x30-byte animation-set header
+header_row_stride = 0x10     # A / X / V, matching the box variants 0 / 4 / 8
+header_columns    = 4        # column 0 is the table the viewer renders
+```
+
+''`games/sfa3/sources/human-char-id.json`'' — two slots the ROM now answers
+that no human could. Offered for a human to confirm or reject, ''not'' as an
+answer, because that file's authority is human judgement and a ROM table is a
+different kind of evidence:
+
+|!slot |!table |!CHAR_ID |!ROM body-palette name |h
+|13 |`0x1CA20E` |10 |M. Bison |
+|26 |`0x254B6C` |25 |Blanka |
+
+Both are corroborated by §2.2 only weakly — they are the two slots where the
+visual page sweep and `bank_table[CHAR_ID]` disagree — so a human look is
+worth more here than anywhere else on the roster.
+
+<<callout correction "2026-12-22: fixed. Both slots now take the ROM table's page (M. Bison 0x00000, Blanka 0x30000), both characters draw whole, and tests/test_viewer.py keeps every known character equal to the table.">>
+
+''`cps2.anim.PAGE_PICK`'' — slot 13's page is recorded as `0x20000`
+(`AMBIGUOUS` tier) and slot 26's as `0x20000` (`SWEEP`), while
+`bank_table[CHAR_ID]` says `0x00000` and `0x30000`. Not changed here: the
+recorded values are `[OBSERVED]` from actual renders and changing them changes
+what the page draws. Worth one render each to settle.

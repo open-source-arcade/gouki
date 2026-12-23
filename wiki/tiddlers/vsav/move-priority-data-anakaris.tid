@@ -1,0 +1,132 @@
+title: $:/gouki/move-priority/data/anakaris
+type: application/json
+gouki-game: VSAV
+slug: anakaris
+char-id: 0x06
+char-name: Anakaris
+page: Move Priority — Anakaris
+inputs: 4123+KK [[HK MP 2 MK HP]] [[HK MP LK 2 LP MK HP]] [[MK LP 2 LK MP]] 623+K 214+K 236+K 623+P 236+P 46+P 22+P/K Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "4123+KK",
+   "keys": "4123+KK",
+   "move": "Pit to Underworld — needs a meter stock",
+   "handler": "0x03BA30",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "HK MP 2 MK HP",
+   "keys": "HKMP2MKHP",
+   "move": "Pharaoh Salvation — needs 2 meter stocks",
+   "handler": "0x03BA9A",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "HK MP LK 2 LP MK HP",
+   "keys": "HKMPLK2LPMKHP",
+   "move": "Pharoah Decoration — needs 3 meter stocks",
+   "handler": "0x03BAD6",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "MK LP 2 LK MP",
+   "keys": "MKLP2LKMP",
+   "move": "Pharoah Magic — needs a meter stock",
+   "handler": "0x03BA60",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "623+K",
+   "keys": "623+K",
+   "move": "Pit of Blame",
+   "handler": "0x03BB4E",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "214+K",
+   "keys": "214+K",
+   "move": "Spell of Turn - IN",
+   "handler": "0x03B95A",
+   "refused": "skips to #13 (#7–#12 not checked this frame) (see the note on the character's page)",
+   "resume": "13"
+  },
+  {
+   "n": 7,
+   "input": "236+K",
+   "keys": "236+K",
+   "move": "Spell of Turn - OUT (ES: two buttons + a stock)",
+   "handler": "0x03B978",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Guard Cancel (ES: two buttons + a stock) — needs a meter stock",
+   "handler": "0x03BBA2",
+   "refused": "try #9",
+   "resume": "9"
+  },
+  {
+   "n": 9,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Curse (ES: two buttons + a stock)",
+   "handler": "0x03B9A4",
+   "refused": "try #10",
+   "resume": "10"
+  },
+  {
+   "n": 10,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Hands (ES: two buttons + a stock)",
+   "handler": "0x03BA00",
+   "refused": "try #11",
+   "resume": "11"
+  },
+  {
+   "n": 11,
+   "input": "46+P",
+   "keys": "46+P",
+   "move": "Cobra Blow (ES: two buttons + a stock)",
+   "handler": "0x03B9DC",
+   "refused": "try #12",
+   "resume": "12"
+  },
+  {
+   "n": 12,
+   "input": "22+P/K",
+   "keys": "22+P/K 22+P 22+K",
+   "move": "Coffin (ES: two buttons + a stock)",
+   "handler": "0x03B910",
+   "refused": "try #13",
+   "resume": "13"
+  },
+  {
+   "n": 13,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x03BB74",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

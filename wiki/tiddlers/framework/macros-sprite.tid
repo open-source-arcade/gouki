@@ -1,0 +1,34 @@
+title: $:/gouki/macros/sprite
+type: text/vnd.tiddlywiki
+tags: $:/tags/Macro
+
+\procedure sprite(game:"sfa3" table:"0" entry:"0" frame:"0" palette:"" scale:"3" label:"")
+<div class="gouki-sprite-wrap">
+<$goukisprite game=<<game>> table=<<table>> entry=<<entry>> frame=<<frame>>
+  palette=<<palette>> scale=<<scale>>/>
+<$list filter="[<label>!match[]]" variable="ignore">
+<div class="gouki-sprite-label"><$text text=<<label>>/></div>
+</$list>
+</div>
+\end
+
+\procedure spriterow(game:"sfa3" table:"0" entry:"0" frames:"0 1 2 3" palette:"" scale:"2")
+<div class="gouki-sprite-row">
+<$list filter="[<frames>enlist-input[]]" variable="f">
+<$macrocall $name="sprite" game=<<game>> table=<<table>> entry=<<entry>>
+  frame=<<f>> palette=<<palette>> scale=<<scale>> label=<<f>>/>
+</$list>
+</div>
+\end
+
+\procedure ismrow(game:"sfa3" table:"0" entry:"0" frame:"0" character:"Ryu" scale:"2")
+<!-- One character's six ISM/button palettes side by side. This is the shape
+     the default_palette identification tasks ask about, so the tiddler that
+     asks the question can now show the six candidates inline. -->
+<div class="gouki-sprite-row">
+<$list filter="[[X-Ism Punch]] [[X-Ism Kick]] [[A-Ism Punch]] [[A-Ism Kick]] [[V-Ism Punch]] [[V-Ism Kick]]" variable="grp">
+<$macrocall $name="sprite" game=<<game>> table=<<table>> entry=<<entry>> frame=<<frame>>
+  palette={{{ [<character>addsuffix[ - ]addsuffix<grp>] }}} scale=<<scale>> label=<<grp>>/>
+</$list>
+</div>
+\end

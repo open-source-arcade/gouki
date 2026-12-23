@@ -1,0 +1,78 @@
+title: The Donovan CSS Portrait Drew Two Pieces Off-Screen — a Stale Reloc List, Then a Wrong Palette Donor
+tags: VSAV CPS2 finding ROM MEASURED CSS port donovan sprite-walker palette
+type: text/vnd.tiddlywiki
+created: 20261002130000000
+modified: 20261004140000000
+
+!! STATUS: RESOLVED 2026-10-03 (commits `8787b3c`, `40bb5d6`)
+
+''Donovan's big VS portrait on the vsavjx character-select screen rendered as a small orange blob in the
+top-left; it had two independent causes, both now fixed and deployed.'' Pyron's and Huitzil's ported
+portraits and every stock portrait were unaffected. Measured on the deployed `vsavjx` build through
+nbneo-rr's offscreen harness unless a line says otherwise.
+
+<<callout correction "This tiddler was first written 2026-10-02 as OPEN, blaming a sprite-walker X computation ('width − offset' going negative for Donovan's narrow block) and calling the palette faithful. Both were wrong. The walker's arithmetic is fine — it was fed the wrong coordinate list — and the palette was a byte-for-byte copy of the WRONG vs2 table. The investigation steps that led there are kept below because each exclusion still holds; only those two conclusions are superseded.">>
+
+!! Cause 1 — layout: a stale reloc list (fixed `8787b3c`)
+
+<<ev MEASURED>> ''The CSS sprite walker at `0x01B29E` reads tiles from `a0` and coordinates from `a1`, and
+`a1` pointed into vsavj's own coordinate table instead of vs2's.'' A write-watch on the obj-RAM X word
+(`nb.dbg.on_watch` + `nb.dbg.regs`) caught the off-screen write at `ppc = 0x01B2BE`; the walker computes
+`d0 = (coord_x + 0x90) & 0x3FF | 0x6000`. The caller loads `a1` with `moveal a0@+,a1` — the coordinate-list
+pointer is embedded in the portrait block (header `0x0002`, pointer at `+6`). For Donovan it held
+`0x003036F8` / `0x00303734` (stored at mirror `0xCA63F6` / `0xCA6584`, vs2 `0x2A63F6` / `0x2A6584`):
+un-relocated, so it resolved into vsavj's image. vsavj's coordinates put tiles `ADC1` and `AE51` at raw X
+`0x3FB` / `0x3EB` (≈ −5 / −21, off the left edge); vs2's list at `0xD036F8` places all seven on-screen.
+
+<<ev MEASURED>> ''Root cause: the committed `hacks/vsavjx/data/donovan-data-relocs.json` predated the
+`char_tables` walk in `hacks/vsavjx/tools/anim-relocs.py` that reaches the portrait block.'' Re-running the tool added
+exactly the missing entries (7581 → 7587, `+6 missing, -0 extra`); Pyron's and Huitzil's lists regenerated
+unchanged, which is why only Donovan broke. Verified twice: by live-patching the two pointers
+(`0x30` → `0xD0` high byte) before the rebuild, and in the rebuilt ROM with no patch (all seven pieces at
+sx 40..184).
+
+<<ev MEASURED>> ''Guard, added 2026-10-04: `hacks/vsavjx/tools/build-port.py` now runs
+`hacks/vsavjx/tools/anim-relocs.py --port <config> --check` for every port and refuses to build if any committed list
+is stale.'' Made to fail once by restoring the pre-`8787b3c` Donovan list: `--check` exits 1 reporting
+`committed 7581, regenerated 7587 (+6 missing)` and the build exits 1 with no zip written; with the
+lists fresh, the composed build reproduces the deployed zip (`sha256 36289c5b…`).
+
+!! Cause 2 — colour: the palette donor came from the wrong vs2 table (fixed `40bb5d6`)
+
+<<ev ROM>> ''vs2's portrait-palette table is `0x3C117C` (loader `0x06B1A6`), and that loader special-cases
+the returning characters: Donovan `0x13` → `addiw #198` → row `0x3C2A3C`; Pyron `0x11` → `+188`;
+Huitzil `0x10` → index 11.'' The port's `palette_copies` donor had been `0x3BB19C` = the CSS
+obj-palette page `0x3BAF3C + 0x13·0x20`, whose row is a fire ramp — hence the orange. The vsavj target row
+`0x3AC260` (table `0x3AC000`, loader `0x05F136`, no special case for `0x13`) is unchanged; only the donor
+moved to `0x3C2A3C`. <<ev OBSERVED>> Headless screenshot after the fix: his own skin and clothing colours.
+Pyron's old donor `0x3BB15C` happens to hold the same bytes as his correct row `0x3C28FC`, which is why the
+wrong table went unnoticed for him.
+
+!! What the investigation ruled out (each still holds)
+
+# ''GFX page is correct'' — page `0x3` (vs2 gfx through the `0xA00000` mirror), same as working Pyron.
+# ''The big portrait is not the char's main anim.'' `family[0][id]` (`0xBCE7A + 4*id`) is the standing
+sprite (page `0x7`, tiles `0x97xx`). The VS portrait block comes from table `0x26742A` (loader `0x05F328`,
+reached from the bank-`0x1B` palette loader `0x05F136`), which the port already repoints.
+# ''The block's own bytes are faithful'' — byte-identical to vs2, seven pieces
+(`AE50 AE07 ADC1 AD42 9F55 AD43 AE51`). Every byte difference between the deployed mirror and vs2 is a
+correct relocation (`+0xA00000`; the apparent `+0xA0` is that relocation's high byte, identical in Pyron).
+# ''GFX data exists for all seven tiles,'' and all seven are emitted — none were dropped.
+# ''Not a transitional frame'' — the on-screen pieces were unchanged across 120 frames.
+
+!! Dead ends — do not re-chase
+
+* "An unrelocated pointer in the block" and "a `+0xA0` corruption": both were correct relocations misread
+  (read the `frame+4` pointer as a full 32-bit value).
+* "The walker's X maths for flipped pieces": the maths is right; its input list was wrong (cause 1).
+* "Palette is faithful because it matches vs2 byte-for-byte": it matched the wrong vs2 table (cause 2).
+  Matching a donor proves the copy, not the choice of donor.
+
+!! Cross-references
+
+* [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]]
+  — the VS portrait's two palette banks (`0x15` and `0x1B`).
+* [[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]]
+  — the standing `family[0][id]` sprite versus the separate big portrait block.
+* [[The CSS Cursor-Ring Position — Read Path, Views, and Why 0x05FAE2 Looked Dead]]
+  — the CSS screen read path and view conventions used while tracing this.

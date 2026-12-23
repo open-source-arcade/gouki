@@ -1,0 +1,96 @@
+title: The Port Build Is Reproducible and Verifiable — What build-port Patches, Why the Base Program Too, and the Expected-ROMs Manifest
+tags: VSAV2 VSAV CPS2 method reference MEASURED tooling
+type: text/vnd.tiddlywiki
+created: 20260925000000000
+modified: 20261005200000000
+
+Until now nothing in the repo described what a correct port build ''is''. `hacks/vsavjx/tools/build-port.py` wrote a patched `vsavjx.zip` and printed a one-line self-report, but there was no committed statement of which ROMs a good build should contain, no way to tell a correct patched build from a corrupted or half-patched one, and the output zip was not even byte-stable between two runs of the identical inputs. This tiddler is that description: what the patch changes, why the target's own program is patched and not only the mirror, the determinism property and the one-line bug that broke it, and the expected-ROMs manifest and `--verify` mode that let a consumer answer //is this the build the measurements were taken against.//
+
+Everything here is `[MEASURED 2026-09-25]` against the Huitzil port (`hacks/vsavjx/ports/huitzil.json`, vsav2 'Phobos' CHAR_ID 0x10 into vsavj slot 0x18). The build self-reports: ''bank word 0x0000->0x7000; rows patched: 138; palettes copied: 60; mirror call sites rewritten: 840; data pointers relocated: 7093.''
+
+<<callout correction "2026-10-05: COUNTS HAVE MOVED. 7093 was Huitzil's relocation count on 2026-09-25. After the stride fix it is 7101 (python3 hacks/vsavjx/tools/anim-relocs.py --port hacks/vsavjx/ports/huitzil.json --check). All four manifests were regenerated in 1d48b67. A build that carries the ports also changes vsavj's instruction stream at 17 sites. nbneo-rr's whole-machine state-hash gate sees that from frame 1. Whether stock gameplay changes is pending the per-tick gameplay check (probes/nbneo/vsavjx-gameplay-ticks.lua). See [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+!! Which ROMs a build patches
+
+The output zip carries ''26 files'' (the vsavj clone set `vm3j.*`, the vsav2 donor program `vs2j.*` and graphics `vs2.*m`, plus `vsav2.key` and `vsavj.key`). Of those, exactly ''8 differ from the stock input zips'':
+
+|!file |!group |!role |h
+|`vm3j.03d` |target program (code, part 0) |the wire-in: detours and hooks in vsavj's own code, patched in the decrypted image and re-encrypted |
+|`vm3j.04d` |target program (code + data, part 1) |more wire-in code, plus the per-character DATA rows (family/box/palette-table pointers, HUD, char-structs) in this part's address range |
+|`vm3j.07b` |target program (data, part 4) |a CHAR_ID-indexed record that lives high in the data view |
+|`vm3j.10b` |target program (data, part 7) |the palette ROM: the slot's palettes copied by formula, and the palette-table row |
+|`vs2j.03` |donor program (the mirror) |the character body at `0xA00000+`: rewritten call sites, draw trampolines |
+|`vs2j.04` |donor program (the mirror) |mirror body continued |
+|`vs2j.07` |donor program (the mirror) |mirror DATA: animation-record pointers rebased `+0xA00000`, mirror-data blobs |
+|`vs2j.08` |donor program (the mirror) |mirror DATA continued |
+
+The other 18 entries — the shared graphics ROMs `vs2.*m`, four untouched `vm3j.*` program parts, four untouched `vs2j.*`, and both `.key` files — are byte-for-byte the stock inputs. The build ''asserts the exact set of changed bytes'' per re-encrypted part (`build-port.py` compares the mbdcps2 output against the sites it patched and fails if any other byte moved), so a stray change cannot pass unnoticed.
+
+!! The patch kinds, from the config
+
+A port config is a catalogue of patch kinds, each derived or hand-measured and each named in `hacks/vsavjx/ports/huitzil.json` and the character-independent `hacks/vsavjx/ports/_engine-vsavj.json`:
+
+* ''DATA rows'' — every per-character family-table row (`family`), the box rows (`box_rows`), the palette-table row (`palette_table`), CHAR_ID-indexed records (`char_structs`), block-pointer tables (`char_tables`), HUD piece tables (`hud_tables`), and hand data patches (`target_data_patches`). Each row is redirected to the donor's row `+0xA00000` (the mirror) or copied verbatim. 138 rows for Huitzil.
+* ''Palettes by formula'' (`palette_copies`) — the engine sets some palette addresses arithmetically, with no table to redirect, so the donor's colours are copied over the slot's in the target palette ROM. 60 palettes for Huitzil. See [[Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games]].
+* ''The graphics-bank word'' (`bank_table`) — the slot's bank word gets the donor bank with bit 12 set (`0x0000 -> 0x7000`), patched in the decrypted image and re-encrypted.
+* ''Object-pool dispatcher detours'' (`_engine-vsavj.json` `pools`, config `claimed_types` / `mirror_if_owner`) — the three pools whose vsav2 tables are longer than vsavj's (projectiles `0x1400`, effects `0x3800`, pool `0x5400`) get their dispatcher detoured to a trampoline in the mirror serving a combined table, so the character's extra object types have a handler.
+* ''Draw detours'' (`draw`) — the three draw dispatchers detoured so a mirror object (bank word bit 12) with a header-4 block draws from the donor's page instead of vsavj's.
+* ''Engine hooks'' (`hooks`, `engine_arms`) — see the next section.
+* ''Hand code patches'' (`target_patches`) — PC-relative tables and immediates in the target's opcode view (e.g. the CSS cursor ring position for the slot's cell).
+* ''The mirror body'' — the thunk patch (`hacks/vsavjx/data/huitzil-thunk-patch.json`) rewrites 840 call sites so donor code runs against the target engine; the data relocs (`hacks/vsavjx/data/huitzil-data-relocs.json`) rebase 7093 animation-data pointers into the mirror.
+
+!! Why the target's OWN program is patched, not only the mirror
+
+It is tempting to think a port is entirely a mirror: drop the donor's program image (with the ported character's code, animation and tables) at `0xA00000` and be done. That is half of it. The mirror ''carries'' the character, but vsavj's own dispatch never looks there — it has no idea slot 0x18 is now someone new. The base-program patches are what ''wire the mirror in.'' Every one of them is a change to vsavj's code or tables that makes the running engine reach the mirror:
+
+* ''CSS entry'' — vsavj's character-select has a secret path only for Dark Gallon. The hook adds Bishamon-highlighted-plus-Start to select slot 0x18, and sets the donor's per-character mode bit `+0x3C2` that vsavj never touches.
+* ''Object-pool dispatcher detours'' — without them, the character's extra effect/projectile types index off the end of vsavj's shorter tables into garbage `[MEASURED 2026-09-20]`.
+* ''The bank word'' — points the slot at the donor's graphics bank (bit 12 selects the mirror page).
+* ''Name / face / portrait loaders'' — four name loaders, a face-icon loader (and the `char_tables` block-pointer tables): these hard-code page `0x2000`, so a block that now lives in the mirror needs bank bit 12 forced on the block at record+4.
+* ''Engine-arm hooks'' — the target's per-character switch sites (e.g. hold-up = hover, a jump-state machine) also send the slot to the donor's arm in the mirror. See [[The Hover Is an Engine Arm, and the Jump Was Two Pixels High — CHAR_ID Tables Outside the Family]].
+* ''Round-counter / gate hooks'' — the one genuinely engine-side behaviour: `player+0x1BC`, a per-character resource vsavj increments only for Anakaris and the port needs for the slot. See [[player+0x1BC — a Per-Character Round Counter Anakaris Has in VSAV and Huitzil Gains in VSAV2: the One Engine Patch]].
+
+So the split is: ''the mirror is the character; the target-program patches are the wiring that makes vsavj dispatch into it.'' Both program images are re-encrypted with the game's own key after patching — this is why four `vm3j.*` ''and'' four `vs2j.*` parts change. See [[CPS2 Encryption — The Code View and the Data View]] and [[CPS2 Thesis: What Transfers Across Games]].
+
+!! The mirror map — what lives at 0xA00000+
+
+The mirror is the ''donor's entire decrypted program image'', re-encrypted with vsavj's key and read at a `+0xA00000` offset by the wired-in detours and rows. Concretely:
+
+* ''`0xA00000` + donor address'' — the ported character's code (his move handlers, object handlers), animation records and per-character tables, sitting exactly where they were in vsav2, reached by adding `0xA00000` to every row pointer and every internal data pointer (the 7093 relocs).
+* ''The draw trampolines and pool trampolines'' — small assembled blobs written over the donor's now-dead dispatcher copies (and, when a trampoline is too large, into an engine ''scratch'' run the mirror never executes, `0x020000..0x021000`).
+* ''Mirror-data blobs'' (`mirror_data`) — plain (never-encrypted) records, blocks and tables placed in the donor data ROM's free `0xFF` run above `0x3FB100`, read through the data bus at `0xA00000+addr`.
+
+Because the mirror region is encrypted, a trampoline that must read the mirror's own tables reads them ''PC-relative'' (opcode view) — a data-bus read there would see the encrypted bytes. That is a recurring gotcha the draw and pool trampolines are built around.
+
+!! Determinism: byte-reproducible output
+
+''The per-ROM data was already deterministic.'' Two rebuilds of the identical config produce byte-identical file contents inside the zip — the config patches are fixed, mbdcps2 encryption is a per-address bijection, and the build asserts the exact byte diffs. A fresh rebuild reproduces the shipped `vsavjx.zip`'s per-ROM CRC32s exactly.
+
+''The whole-archive was not.'' The packer used the system `zip -0`, which embeds each file's on-disk mtime (and a Unix extended-timestamp / uid-gid extra field). So two builds of the identical bytes produced two different zip sha256s: the patched parts carried a build-time mtime, the untouched ones their 1980/1996 mtimes. The archive was reproducible in the only sense that matters to the emulator (the ROM bytes) but not as a file.
+
+''The fix'' `[MEASURED 2026-09-25]`: the output is now packed by Python's `zipfile` (`write_deterministic_zip` in `hacks/vsavjx/tools/build-port.py`) with STORED compression (like `zip -0`), a ''fixed'' timestamp (1980-01-01), fixed mode (`0o644`) and fixed name order. Python's `zipfile` also omits the extended-timestamp extra field the system `zip` adds. Result: only the file ''bytes'' can vary the output, so two rebuilds now produce an identical zip sha256, and — verified against the shipped build — the per-ROM CRC32s are unchanged (the fix moved metadata only, never a ROM byte).
+
+!! How to verify a build
+
+Every non-stock build now also writes an authoritative manifest, `hacks/vsavjx/ports/huitzil.expected-roms.json` (committed, unlike the zip, which is written outside the repo). It records every ROM filename → expected CRC32, the list of patched files, and the deterministic-build zip sha256. This is the committed statement of what a correct build is.
+
+`build-port.py --verify` checks a built or shipped zip against it:
+
+```
+python3 hacks/vsavjx/tools/build-port.py --port hacks/vsavjx/ports/huitzil.json --verify ~/ROMs/vsavjx.zip
+```
+
+* exit ''0'' — every listed ROM's CRC32 matches (the zip sha256 is reported too, as information).
+* exit ''1'' — names each mismatched or missing ROM.
+
+The pass/fail gate is the ''per-ROM CRC32'', not the whole-archive sha256, on purpose: a zip repacked by the system `zip`, or one built before the determinism fix, has the correct ROM bytes but a different sha256. So `--verify` passes on the shipped `vsavjx.zip` (its ROMs match) while reporting that its sha differs from a fresh deterministic rebuild; a corrupted copy fails and names the bad ROM. The zip sha256 in the manifest is the stronger, byte-identity check for a fresh rebuild.
+
+This is the handle the emulator side lacked. The driver still carries the ''stock'' vsavj CRCs, so a correct patched build trips its 'will emulate incorrectly' warnings on every launch — the manifest is the authoritative expected-CRC set that says which of those changed files are the port (the 8 above) and which would be real corruption.
+
+!! See also
+
+* [[gouki Tooling — A Per-Tool Reference Index]] — `build-port.py` and `--verify` in the flat tool table.
+* [[Porting a Character — The Recipe After Huitzil]] — the config and the four derive tools that feed the build.
+* [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]] — the port's real acceptance gate (vsav2 itself running the character), of which `--verify` is the packaging-integrity complement.
+
+<<callout correction "2026-10-05: THE PORTS MOVED IDS. Donovan 0x13 to 0x1A, Pyron 0x15 to 0x1E, Huitzil 0x18 to 0x1D, after every id AE 1.5 uses. The loader C/D char_tables rows and the 0x208234 byte-stride row were bugs that overwrote stock data, and are fixed. Every manifest was regenerated: the three single-port ones, the composed donovan-huitzil-pyron one, and the new vsavjxae15-core and vsavjxae15 sets. check-compose.sh now compares against the manifests as they stood when it started, so it also works before a commit, and step 4 verifies the merged set. See [[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]].">>

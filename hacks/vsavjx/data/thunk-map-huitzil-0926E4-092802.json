@@ -1,0 +1,22 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x0926E4-0x092802",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "delta-family",
+   "note": "effect-object loader family at +0x190C: 40/40 bytes identical (0x013778->0x015084 is the signature anchor; 0x01374E->0x01505A the same)"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  }
+ ]
+}

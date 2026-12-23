@@ -1,0 +1,145 @@
+title: $:/gouki/modules/sprite-widget.js
+type: application/javascript
+module-type: widget
+
+/*\
+&lt;$goukisprite&gt; -- a live CPS2 sprite, embeddable in any tiddler.
+
+    &lt;$goukisprite game="sfa3" table="7" entry="3" frame="0"
+      palette="Ryu - X-Ism Punch" scale="3" flip="no"/&gt;
+
+No `animate` attribute: this widget draws ONE frame. Playback lives in the
+sprite viewer, which has the transport controls for it. Advertising an
+attribute the code does not read is how a doc starts lying.
+
+THE POINT OF THIS WIDGET. Before it, showing a sprite meant running a
+generator that emitted a whole standalone HTML page with its own copy of the
+canvas code. A finding could describe a sprite, or link to a page containing
+it, but could not CONTAIN it. Now the tiddler that argues "slot 13 is M.
+Bison" can show slot 13 rendered with Bison's palette, from the same data the
+argument cites.
+
+ATTRIBUTES CARRY SELECTION, NEVER PAYLOAD. `table`/`entry`/`frame` are
+indices into the game's JSON data tiddlers, looked up through
+getTiddlerDataCached. Pixel data never passes through an attribute, so a
+tiddler stays diffable text and the atlas stays shared between every sprite
+on the page.
+\*/
+"use strict";
+
+var Widget = require("$:/core/modules/widgets/widget.js").widget;
+var CPS2 = require("$:/gouki/lib/cps2.js");
+var ATLAS = require("$:/gouki/lib/atlas.js");
+
+var READY = "$:/state/gouki/atlas-ready";
+
+var GoukiSprite = function (parseTreeNode, options) {
+  this.initialise(parseTreeNode, options);
+};
+GoukiSprite.prototype = new Widget();
+
+GoukiSprite.prototype.render = function (parent, nextSibling) {
+  this.parentDomNode = parent;
+  this.computeAttributes();
+  this.execute();
+  var container = this.document.createElement("div");
+  container.className = "gouki-sprite";
+  parent.insertBefore(container, nextSibling);
+  this.domNodes.push(container);
+  this.container = container;
+  this.draw();
+};
+
+GoukiSprite.prototype.execute = function () {
+  this.game = this.getAttribute("game", "sfa3");
+  this.tableIndex = parseInt(this.getAttribute("table", "0"), 10);
+  this.entryIndex = parseInt(this.getAttribute("entry", "0"), 10);
+  this.frameIndex = parseInt(this.getAttribute("frame", "0"), 10);
+  this.paletteName = this.getAttribute("palette", "");
+  this.scale = Math.max(1, parseInt(this.getAttribute("scale", "3"), 10));
+  this.flip = this.getAttribute("flip", "no") === "yes";
+  this.silhouette = this.getAttribute("silhouette", "no") === "yes";
+};
+
+GoukiSprite.prototype._note = function (message) {
+  var el = this.document.createElement("div");
+  el.className = "gouki-sprite-note";
+  el.textContent = message;
+  this.container.appendChild(el);
+};
+
+GoukiSprite.prototype.draw = function () {
+  var self = this;
+  this.container.innerHTML = "";
+
+  if (this.wiki.getTiddlerText(READY) !== "yes") {
+    this._note("decoding sprites…");
+    return;
+  }
+  var atlas = ($tw.gouki && $tw.gouki.atlases) ? $tw.gouki.atlases[this.game] : null;
+  if (!atlas) { this._note("no sprite atlas for game " + this.game); return; }
+
+  var tables = this.wiki.getTiddlerDataCached("$:/gouki/" + this.game + "/anim-tables", null);
+  if (!tables) { this._note("no animation data for game " + this.game); return; }
+  var table = tables.tables[this.tableIndex];
+  if (!table) { this._note("no table " + this.tableIndex); return; }
+  var entry = table.entries[this.entryIndex];
+  if (!entry) { this._note("table " + this.tableIndex + " has no entry " + this.entryIndex); return; }
+  var frame = entry.frames[this.frameIndex];
+  if (!frame) { this._note("entry has no frame " + this.frameIndex); return; }
+
+  var pal = null;
+  if (!this.silhouette) {
+    var palettes = this.wiki.getTiddlerDataCached("$:/gouki/" + this.game + "/palettes", null);
+    var row = palettes && palettes.find(function (p) { return p[0] === self.paletteName; });
+    // A named palette that does not exist is an ERROR, not a silent
+    // fallback: rendering someone else's colours under the requested name is
+    // exactly how a wrong palette gets believed.
+    if (this.paletteName && !row) {
+      this._note("no palette named “" + this.paletteName + "”");
+      return;
+    }
+    pal = row ? CPS2.palRGB(row[2]) : null;
+  }
+
+  var box = CPS2.computeBBox(frame, this.flip);
+  var fw = Math.max(1, Math.round(box[2] - box[0]));
+  var fh = Math.max(1, Math.round(box[3] - box[1]));
+
+  var off = this.document.createElement("canvas");
+  off.width = fw; off.height = fh;
+  var offCtx = off.getContext("2d");
+  var img = offCtx.createImageData(fw, fh);
+  var counts = CPS2.compositeFrame(img, frame, {
+    palette: pal, page: table.page, flip: this.flip,
+    x0: box[0], y0: box[1], width: fw, height: fh,
+    sample: function (abs, x, y) { return ATLAS.tilePixel(atlas, abs, x, y); }
+  });
+  offCtx.putImageData(img, 0, 0);
+
+  var canvas = this.document.createElement("canvas");
+  canvas.width = fw * this.scale;
+  canvas.height = fh * this.scale;
+  canvas.className = "gouki-sprite-canvas";
+  var ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+  this.container.appendChild(canvas);
+
+  // Say when art is missing rather than drawing a hole and looking fine.
+  if (counts.total && counts.hit < counts.total) {
+    this._note((counts.total - counts.hit) + " of " + counts.total +
+               " sub-tiles are not in the atlas");
+  }
+};
+
+GoukiSprite.prototype.refresh = function (changedTiddlers) {
+  var changed = this.computeAttributes();
+  if (Object.keys(changed).length || changedTiddlers[READY]) {
+    this.refreshSelf();
+    return true;
+  }
+  return false;
+};
+
+exports.goukisprite = GoukiSprite;

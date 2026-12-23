@@ -1,0 +1,168 @@
+title: Tiddler Stores — Inventory and Consolidation
+tags: reference index CPS2 VSAV SFA3 MVSC MASTER process
+type: text/vnd.tiddlywiki
+created: 20260918000000000
+modified: 20260918000000000
+
+''Purpose.'' Make `wiki/tiddlers/` the one tree every CPS2 / VSAV / SFA3 / MvC
+tiddler lives in, so that one `tools/wiki_build.py` run produces each
+per-game wiki from the same source. This tiddler is the inventory that
+consolidation was done against, taken 2026-09-18, and the record of what
+was copied, what was not, and why.
+
+''Copies, not moves.'' gouki holds ''copies'' of the imported tiddlers. Nothing
+in any source store was removed, edited, or marked deprecated, and ''the
+sources remain authoritative for now'': a palette fact is still published by
+`twctl.py import` into the VSAV PalMod TiddlyWiki in vsav-knowledge (see
+its vsav-rewiki README), and engine RE is still published through phobos's
+memory-map.lua. Until that changes by decision, a difference between a
+gouki copy and its source is resolved in the source's favour, and the copy
+is re-imported.
+
+!! 1. Every tiddler store on this machine
+
+`[MEASURED]` 2026-09-18. Commands per row are given in §4.
+
+|!store |!path (outside this tree unless backticked) |!engine |!content tiddlers |!duplicates vs gouki |h
+|gouki (this tree, before import) |`wiki/tiddlers/` |one `.tid` per file, built by `tools/wiki_build.py` |106 (config 1, cps2 13, framework 6, master 32, mvsc 2, process 4, sfa3 41, specs 7) |— |
+|VSAV PalMod TiddlyWiki, canonical |~/dev/anita/vsav-knowledge/vsavwiki_tiddlywiki.html |TiddlyWiki 5 single-file, read via vsav-rewiki twctl.py |64 content + 10 system (`$:/…`) = 74 |0 |
+|VSAV PalMod TiddlyWiki, nested copy in fbneo-rr |~/dev/anita/fbneo-rr/vsav-knowledge/vsavwiki_tiddlywiki.html (a git submodule of vsav-knowledge) |same file, byte-identical (md5 b98c1af4…) |74 |0 (same file) |
+|VSAV PalMod TiddlyWiki, gouki's pinned reference |`reference/vsav-knowledge/vsavwiki_tiddlywiki.html` |same file, byte-identical |74 |0 (same file) |
+|vsav-rewiki authoring tree |~/dev/anita/vsav-rewiki/tiddlers/ |`.tid` drop folder for twctl.py import |0 (holds one README.md only) |0 |
+|vsav-knowledge custom-engine wiki |~/dev/anita/vsav-knowledge/vsavwiki.html |''not TiddlyWiki'' (0 tiddler-store blocks; a hand-written 387 KB page) |n/a — noted only, not a tiddler store |n/a |
+|phobos, nbneo-rr, vsav-knowledge (other) |~/dev/anita/phobos, ~/dev/anita/nbneo-rr, ~/dev/anita/vsav-knowledge |— |0 `.tid` files in each |— |
+
+Duplicate titles between the TiddlyWiki's 64 content tiddlers and gouki's
+106: ''0''. The one near-miss is the PalMod tiddler titled ''Phobos'' (the
+character, Huitzil) — no gouki tiddler carries that title, so it imports
+without collision, but readers should not confuse it with the phobos repo.
+
+!! 2. What was imported
+
+`[MEASURED]` All ''64'' content tiddlers of the VSAV PalMod TiddlyWiki were
+copied into `wiki/tiddlers/vsav/`, one `.tid` per tiddler, filename the
+kebab slug of the title. Each copy keeps the source ''title'', ''tags'',
+''type'', ''created'' and ''modified'' verbatim, adds the tags `VSAV`
+`attribution-external` `palmod`, and prefixes the body with one line:
+
+```
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+```
+
+followed by a blank line and the source body, untouched. Verified by
+re-parsing every new file with `tools/wiki_build.py`'s own `parse_tid`,
+stripping that one line, and comparing to the `twctl.py show` text:
+''64 identical, 0 mismatched''.
+
+Skipped: the 10 `$:/` system tiddlers (engine, themes, site title, story
+list — the built wiki supplies its own). Skipped as duplicates: ''0''.
+
+Syntax fixes required: ''0''. The scan for the hazards `tools/wiki_build.py`
+and `tools/doc_links.py` refuse or misread found none: 0 code fences (so
+0 indented ones), 0 backticked repo-relative paths, 0 `docs-check`
+directives, 0 literal `</script` sequences.
+
+`[OBSERVED]` Ten of the source tiddlers carry TiddlyWiki bracketed tags
+(`[[Start here]]`, `[[Data structures]]`, `[[Builds & ROMs]]`). gouki's
+own convention ([[Gouki Wiki — Tiddler Conventions]]) never needs brackets,
+but these are the source's tags and are preserved verbatim; the builder
+passes the `tags` field through to the store unparsed, so they render as
+the source intended. `select_for_game` splits on whitespace and sees the
+fragments `[[Data`, `structures]]` etc., none of which is a game tag, so the
+partition is unaffected.
+
+`[OBSERVED]` The source bodies are HTML inside wikitext (`<details>`,
+`<table>`), the way the PalMod exporter wrote them. TiddlyWiki renders
+inline HTML, so nothing was converted — converting would have been a
+rewrite, and this is an archive.
+
+!! 3. MvC as a game pack — landed 2026-09-18, after this section was written
+
+''Superseded the same day.'' The paragraph below is kept because it records
+the refusal that decided the order of work. What it asked for was then
+measured: `mbdcps2 -d -z ~/ROMs/mvsc.zip -n mvsc` decodes the key and prints
+`Lower limit = 0x000000 / Upper limit = 0x100000`; the two views differ in
+1,044,408 of 1,048,576 bytes below the bound and exactly 2 above (last
+differing byte `0x100001`) — the same shape as VSAV and SFA3;
+`python3 tools/control.py --game mvsc` reproduces those and measured 17,317
+absolute branch targets below the bound and 3 above, now pinned as
+`[control]` in `games/mvsc/game.toml`. `MVSC` is in `GAME_TAGS`;
+`wiki/mvsc-wiki.html` builds with 27 tiddlers (the CPS2-general set plus the
+MvC ones). No gameplay-layer field is declared: absent, not zero.
+
+!!! 3a. As first written — not landed
+
+`[MEASURED]` A minimal pack (`[game]`, `[rom] set="mvsc" zip="mvsc.zip"
+program_size=0x400000`, `[wiki] tag="MVSC"`) was written to
+games/mvsc/game.toml and `python3 tools/control.py --game mvsc --check` was
+run. It fails: `MissingField: "mvsc: 'encryption.upper' is not declared"` —
+`control.view_diff` needs the encryption bound to compare the code and data
+views, and `tools/control.py --check` with no `--game` walks every
+`games/*/` directory, so the same failure would break `tools/check_all.py`.
+The pack was removed; nothing under games/mvsc exists.
+
+What it needs before it can land, in order:
+
+# `[encryption] lower/upper` for mvsc, measured the way SFA3's was (mbdcps2 key decode, see the SFA3 pack's comment) — the only field `control.py` hard-requires. The `[control]` numbers themselves are optional (`control.py` prints "no control declared").
+# `python3 tools/control.py --game mvsc` run once to confirm both views build from ~/ROMs/mvsc.zip at the declared size.
+# only then `"MVSC"` in `GAME_TAGS` in `tools/wiki_build.py`. Adding it earlier would make the three MVSC-tagged tiddlers ([[MvC Debug Master Block at ROM $C0 — Reproduced, and the Idiom That Hides It]], [[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]], and [[Gouki External References — the Repos and Resources This Archive Draws On]]) game-specific with no wiki to land in; today `MVSC` is not a game tag, so they appear in every wiki, which is the useful state until an MvC wiki exists.
+
+The two facts that ''were'' measured for it, so they need not be
+re-measured: ~/ROMs/mvsc.zip exists (22,699,761 bytes), and mbdcps2's
+roms.json gives maincpu.size = 4194304 = 0x400000 for set `mvsc`.
+
+!! 4. Commands
+
+```
+# gouki counts
+find wiki/tiddlers -name '*.tid' | wc -l                         # 106
+for d in wiki/tiddlers/*/; do echo "$d $(find $d -name '*.tid' | wc -l)"; done
+
+# the TiddlyWiki, read only through twctl.py (never hand-parsed)
+cd ~/dev/anita/vsav-rewiki
+./twctl.py --wiki ~/dev/anita/vsav-knowledge/vsavwiki_tiddlywiki.html list --system   # 74 (10 system, 64 content)
+./twctl.py --wiki ~/dev/anita/vsav-knowledge/vsavwiki_tiddlywiki.html show "<title>"  # per tiddler, header block then body
+
+# copies are the same file
+md5sum ~/dev/anita/vsav-knowledge/vsavwiki_tiddlywiki.html \
+       ~/dev/anita/fbneo-rr/vsav-knowledge/vsavwiki_tiddlywiki.html \
+       reference/vsav-knowledge/vsavwiki_tiddlywiki.html            # all b98c1af430a550f870317c57a6ad5700
+
+# duplicates: titles in both stores
+comm -12 <(grep -h '^title:' wiki/tiddlers/*/*.tid | sed 's/^title: //' | sort -u) <(twctl list titles | sort)   # empty
+
+# not TiddlyWiki
+grep -c tiddlywiki-tiddler-store ~/dev/anita/vsav-knowledge/vsavwiki.html   # 0
+
+# other .tid stores
+find ~/dev/anita/vsav-rewiki/tiddlers ~/dev/anita/phobos ~/dev/anita/vsav-knowledge -name '*.tid' | wc -l   # 0
+
+# hazard scan over the exported bodies
+grep -l '```' export/*.txt; grep -l 'docs-check' export/*.txt; grep -l '</script' export/*.txt   # all empty
+
+# mvsc pack measurement
+python3 -c "import json;print(json.load(open('/home/nbee/dev/anita/mbdcps2/cps2rom/roms.json'))['mvsc']['maincpu']['size'])"   # 4194304
+python3 tools/control.py --game mvsc --check   # MissingField encryption.upper (pack since removed)
+```
+
+The import itself was a short stdlib script: for each title from `list`,
+run `show`, split at the first blank line into header and body, append the
+three tags, write header + blank + note line + blank + body. Re-running it
+against the same source produces byte-identical files, so a re-import after
+a source change is a `git diff`, which is the point of one-tiddler-per-file.
+
+''Decided 2026-09-18: gouki's copy is the authoring source going forward'',
+because it is the store with the gates (`tools/doc_links.py`,
+`tools/docs_check.py`, `tools/wiki_build.py --check`) and one-file-per-tiddler
+diffs. ''Not yet enacted'' — the user's instruction is copy, not move: nothing
+is written back into the TiddlyWiki until a deliberate `twctl.py import` run,
+and until that run the TiddlyWiki is still what readers of vsav-knowledge see.
+In the meantime the two copies must not drift silently:
+`python3 tools/palmod_kb_drift.py --check` re-reads all 64 from the source
+through twctl.py and compares byte-for-byte (title, tags-as-imported, type,
+timestamps, body minus gouki's one "Imported" line); it is in
+`tools/check_all.py`, SKIPs with the reason when the source is not on the
+machine, and `--sabotage` makes it fail once (`[MEASURED 2026-09-18]` 64
+identical; sabotage: "Abaraya: body differs (6090 vs 6089 chars)", exit 1).
+`[OPEN]` the write-back step itself, and what happens to the `VSAVwiki` tag
+axis when gouki's tags become the source's.

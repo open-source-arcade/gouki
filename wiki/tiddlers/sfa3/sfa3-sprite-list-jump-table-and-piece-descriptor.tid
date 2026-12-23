@@ -1,0 +1,252 @@
+title: SFA3 Sprite-List Jump Table and Piece Descriptor
+tags: SFA3 VSAV finding ROM MEASURED animation-records box-tables
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/animation-records.md'' §4-§7 (original).
+
+Continues [[SFA3 Animation Record Chain and Method]]: the sprite-list block
+the frame record's `+0x04` points to, and the piece descriptors inside it.
+
+!! 4. The sprite-list header is a jump table, not just a validator
+
+VSAV's own doc calls the header word "the reliable validator" and records
+two observed values, `0x0002` and `0x000A`. Disassembling the SFA3 dispatch
+site (`0x020F72`–`0x020F80`) shows why only two values were ever needed to
+look "valid": the header word is fed directly into a ''PC-relative jump
+table'', used as a raw byte offset (no `×2` scaling):
+
+```
+0x020F72  moveal  %fp@(28),%a0         ; anim_ptr
+0x020F76  moveal  %a0@(4),%a0          ; a0 = sprite-list block
+0x020F7A  movew   %a0@+,%d0            ; d0 = header word
+0x020F7C  movew   %pc@(0x20F84,%d0:w),%d0
+0x020F80  jmp     %pc@(0x20F84,%d0:w)  ; dispatch on the header value directly
+```
+
+Decoding the table at `0x020F84` (11 word slots, `0x00`–`0x14`, every one
+resolving to a plausible nearby code address; slot `0x16` onward decodes to
+implausible far-away targets — the table ends at 11 entries):
+
+|!header |!target |!traced this session? |h
+|`0x00` |`0x020F9A` |no |
+|`0x02` |`0x021012` |''yes'' — arrangement-table form (§6) |
+|`0x04` |`0x0210A0` |no |
+|`0x06` |`0x02113A` |''yes'' — shared-offset-table form (§6), the only form seen in real data this session |
+|`0x08` |`0x0211F0` |no |
+|`0x0A` |`0x021280` |no |
+|`0x0C` |`0x021314` |no |
+|`0x0E` |`0x0213A2` |no |
+|`0x10` |`0x02145A` |no |
+|`0x12` |`0x02150C` |no |
+|`0x14` |`0x02150E` |no |
+
+''This generalises to VSAV, checked after the fact.'' VSAV has the same
+dispatch shape at `0x01AFA0`ish (`0x01AFAA`: `movew %a0@+,%d0` /
+`movew %pc@(0x1AFBA,%d0:w),%d0` / `jmp ...`, plus two more sites at
+`0x01B7DA`/`0x01B7F4`). Its table at `0x01AFBA` decodes cleanly for 6 slots
+(`0x00`, `0x02`, `0x04`, `0x06`, `0x08`, `0x0A`), then goes wild. ''VSAV's
+published `VALID_HEADERS = {0x0002, 0x000A}`
+(`reference/phobos/tools/anim_names_from_rom.py`) was an empirical
+observation of the two values a live capture happened to hit — the ROM
+supports (at least) 4 more (`0x00`, `0x04`, `0x06`, `0x08`) that were never
+exercised live.'' Not a correction to phobos's number (both values it
+reports are real), but a broadened structural picture: `VALID_HEADERS` is a
+//sample//, not the //complete// set, in both games.
+
+!! 5. Sprite-list block — two forms, byte columns
+
+!!! header `0x0002` — arrangement-table form (matches VSAV)
+
+```
++0x00  word    header = 0x0002
++0x02  word    piece count (capacity/budget check against a global counter)
++0x04  word    piece count - 1 (dbf loop seed)
++0x06  long    -> arrangement table: 4 bytes/piece, s16 x, s16 y
++0x0A  ...     N x 4-byte piece descriptors: [tile#(word)][size(byte)][ctrl(byte)]
+```
+
+Traced at `0x021012`–`0x02109E`. Structurally identical to VSAV's shape
+(`+0x06` arrangement pointer, 4-byte-per-piece descriptors), with the piece
+COUNT split into two redundant fields (a capacity check plus a `dbf` seed)
+where VSAV uses one byte at `+0x05`. ''Not observed in real ROM data this
+session'' — the one 75-entry, 254-frame table fully decoded (§8) uses
+header `0x0006` for every sprite-list block. `[OPEN]` whether `0x0002`
+occurs anywhere in SFA3's actual character data, or whether it is a
+vestigial/shared-engine case SFA3 stopped using.
+
+!!! header `0x0006` — shared-offset-table form (the form actually seen)
+
+```
++0x00  word    header = 0x0006
++0x02  word    piece count (capacity/budget check)
++0x04  word    piece count - 1 (dbf loop seed)
++0x06  word    anchor x (signed, added to every piece; negated under flip)
++0x08  word    anchor y (signed, added to every piece; negated under flip)
++0x0A  ...     N x 6-byte pieces:
+                 word   index into the SHARED offset table (§5.1)
+                 word   tile# )
+                 byte   size  ) same 4-byte descriptor shape as the 0x0002 form
+                 byte   ctrl  )
+```
+
+Traced at `0x02113A`–`0x0211EE`. Per piece, the final on-screen offset is
+''`OFFSET_TABLE[index] + anchor`'', not a per-animation arrangement table —
+each animation supplies only a single (x, y) anchor plus, per piece, a
+2-byte index into a table shared across the //entire ROM//.
+
+!!!! The shared offset table, `0x0229AE` `[MEASURED]`
+
+Every `table_xy` value read out of it in the one fully-decoded table (76
+distinct index values across 254 sprite-list blocks) is an exact multiple of
+16 in both axes: `x ∈ {0,16,32,48,64,...}`, `y ∈ {0,16,32,48,64,80,96,...}`.
+This is a precomputed ''16-pixel-grid lookup'', not per-character and not
+per-animation data — a compact way to say "this piece sits at grid cell
+(col, row)" without repeating that arithmetic per animation. `[OPEN]` the
+exact indexing formula (`idx` is a raw byte offset into the table, not
+scaled) and the table's own extent/owner were not further derived this
+session.
+
+!! 6. Piece descriptor and the `ctrl` byte — one real difference from VSAV
+
+`[tile#(word)][size(byte)][ctrl(byte)]` — same 4-byte shape phobos documents
+for VSAV, same size-byte formula, cross-checked over the 2,606-piece sample
+(§8): every observed size byte decodes cleanly under
+`w = (size & 0x0F) + 1, h = ((size >> 4) & 0x0F) + 1` (values seen: 1x1
+through 6x3 blocks, all plausible sprite-piece dimensions).
+
+<<callout correction "2026-12-22: VSAV's byte is not always zero either, and in both games its low five bits are a palette line. The two games follow one rule. See [[The Fourth Byte of a Sprite Piece — Flips and a Palette Line]].">>
+
+''VSAV's finding: "byte `+0x03` was `0x00` in all 51,008 samples examined"
+(`unused`). SFA3's is NOT always zero'' `[MEASURED]`: 62 of 2,606 sampled
+pieces (2.4%) carry `ctrl ∈ {0x20, 0x40, 0x60}` — always exactly one or both
+of bits 5/6 set, never any other bit. That is not noise; it lines up with
+code seen in the same drawing routine:
+
+```
+0x021174  moveb   %fp@(11),%d3     ; player+0x0B, the flip_x byte (games/sfa3/game.toml)
+0x021178  lslb    #5,%d3           ; shift the flip bit(s) up into bits 5/6
+...
+0x0211C2  movel   %a0@+,%d2        ; the piece descriptor longword
+0x0211C4  eorb    %d3,%d2          ; XOR the descriptor's own low byte (ctrl) against it
+```
+
+''Reading, structural not live-confirmed:'' the piece's own `ctrl` byte
+supplies a //per-piece// flip override in bits 5/6, XORed against the
+player's //global// flip state (`+0x0B`) before being folded into the final
+attribute word. That would let individual sub-pieces render un-mirrored (or
+double-mirrored) even while the rest of the sprite flips with the
+character — useful for symmetric parts. `[OPEN]`: this is read off the
+disassembly and the bit positions it manipulates, not confirmed against
+live capture or against VSAV's own (undocumented) handling of the analogous
+byte.
+
+!! 7. Attack box id and vulnerability box id — both CONFIRMED in the frame record
+
+> ''CORRECTION 2026-08-06.'' This section previously called `+0x08` "a byte
+> OR'd into the invulnerability predicate's four-flag test" and left it at
+> that (cross-referenced from `disassembly-notes.md` §2, not independently
+> checked for variability here). It is that (see below), but describing it
+> only that way understates it: dumped across this page's 1,557 decoded
+> frames, `+0x08` takes ''23 distinct nonzero values'' (`0x01`..`0x58`, full
+> list in §3), varying //within// a single animation the same way `+0x09`
+> does. That is a ''vulnerability box id'', matching VSAV's frame-record
+> `+0x09` (`animation-pipeline-decoded.md`'s "Hitboxes are in the frame
+> record" — `[MEASURED]` there via live capture; `[MEASURED]` here via a
+> static dump over real decoded data, `python3 tools/sprite_viewer.py`'s
+> `frames_with_vuln_id` line). Not a boolean, not a flag.
+
+> ''CORRECTION 2026-08-08 — `+0x08` is not a box id either.'' The correction
+> above was right that `+0x08` is an ''id'' and not a flag, and every count it
+> reports is still exactly right. It was wrong about ''what is indexed''. The
+> byte is shifted left by ''2'', not 3, and indexes a table of ''4-byte
+> groups'':
+>
+> ```
+> 0331f8  moveb  %a0@(8),%d0    ; a0 = the frame record; +0x08
+> 0331fc  lslw   #2,%d0         ; x4 -- a 4-byte entry, not an 8-byte box
+> 0331fe  moveal %fp@(136),%a0  ; player+0x88, this character's group table
+> 033202  lea    %a0@(0,%d0:w),%a0
+> 03320a  movel  %a0@,%fp@(200) ; player+0xC8 = (vuln1, vuln2, vuln3, push)
+> ```
+>
+> So one frame byte selects ''four'' box ids at once — which is why §5.1 of
+> [[SFA3 Hitbox and Box-Table Disassembly]] finds `+0xC8` read as a
+> ''longword'' and consumed a byte at a time. A group is not one id broadcast
+> four ways: CHAR_ID 0's group 3 is `(3, 0, 0, 3)`, so vuln2 and vuln3 are off
+> while vuln1 and push are on. `player+0x88` comes from a 32-entry
+> per-CHAR_ID pointer table at `0xDD092`, loaded at `0x02AD34` by the same
+> routine that loads `BOX_TABLE_C`. `[ROM]`, reproduced by
+> `python3 tools/anim_from_rom.py --check`.
+>
+> ''Why this shape of error recurs here.'' Both wrong readings came from
+> looking at what the byte VARIES like and inferring what it addresses. The
+> variability was real evidence and it was correctly measured twice; what was
+> never checked, until the geometry actually had to be drawn, was the shift
+> in the instruction that consumes it. See
+> [[SFA3 Hitbox Overlay and the Slot-to-CHAR_ID Binding]].
+
+Recomputed from `tools/sprite_viewer.py`'s own `build_tables()` (the exact
+function that builds `sfa3-sprites.html`, not a separate re-derivation):
+
+```docs-check
+cps2.claims.sprite_viewer_frame_count(game="sfa3") == 1557
+cps2.claims.sprite_viewer_vuln_id_distinct_nonzero(game="sfa3") == 23
+cps2.claims.sprite_viewer_frames_with_atk_id(game="sfa3") == 17
+cps2.claims.sprite_viewer_frames_with_vuln_id(game="sfa3") == 1460
+cps2.claims.sprite_viewer_anims_with_atk_frame(game="sfa3") == 9
+cps2.claims.sprite_viewer_anim_count(game="sfa3") == 415
+cps2.claims.sprite_viewer_box_geometry_resolved(game="sfa3") == 387
+cps2.claims.sprite_viewer_wiki_matched(game="sfa3") == 0
+```
+
+`sprite_viewer_box_geometry_resolved` was `== 0` until 2026-08-08, and the
+claim function returned a hard-coded `0` — it could not have reported
+anything else. It now computes; 387 of these 415 animations carry rectangles.
+
+Both ids, `[ROM]` disassembly-verified in ''docs/sfa3/disassembly-notes.md''
+§2 and §5.3:
+
+* `+0x08` — read at `0x024D54` (`tstb %a0@(8)`, `a0` = `player+0x1C`'s
+  target) as one term of the invulnerability predicate's four-flag test —
+  that use is real, but it is not the field's only nor its defining use:
+  §5.1 of `disassembly-notes.md` shows the SAME id, sourced from
+  `player+0xC8` (not the frame record directly — see below), indexing the
+  vuln1 box table (`player+0x90`, id_shift 3).
+* `+0x09` — the attack box id (`0x024FD4`: `moveb %a0@(9),%d0`, immediately
+  used with `lslw #5` and `player+0xA0` — the attack box address table).
+
+VSAV's equivalent fields sit at //frame-record// `+0x09` (vuln) / `+0x0A`
+(attack) (per `animation-pipeline-decoded.md`'s hitbox table), a uniform
+`-0x01` delta from SFA3's `+0x08`/`+0x09` — already documented in
+`disassembly-notes.md` §5.6 alongside the box table reordering.
+
+''Where the id in the frame record meets the id on the player struct.''
+`disassembly-notes.md` §5.1's box-lookup disassembly reads the vuln1 id from
+`player+0xC8` (packed into a longword with vuln2/vuln3 at `+0xC9`/`+0xCA`),
+not from the frame record directly — the same shape phobos found for VSAV
+("the record is evidently copied into the struct each frame",
+`animation-pipeline-decoded.md` §"Hitboxes are in the frame record"). This
+document does not re-trace that copy for SFA3; it is inferred by analogy to
+VSAV's confirmed mechanism, not independently disassembled here. `[OPEN]`
+whether frame-record `+0x08` maps to vuln1 (`+0xC8`) specifically or is
+broadcast to all three of `+0xC8`/`+0xC9`/`+0xCA` — a single frame-record
+byte and three player-struct id bytes are not a 1:1 shape without more
+tracing.
+
+''Box table addresses — CONFIRMED [ROM], general over CHAR_ID, not yet tied
+to a specific table on this page.'' `disassembly-notes.md` §5.7 (new)
+traces where `player+0x90/0x94/0x98/0x9C/0xA0` (the five box-table pointer
+fields §5.1–§5.4 read) are populated FROM: a per-CHAR_ID pointer table at
+`0xDD012`, through a costume/variant selector, to 5 self-relative word
+offsets. This resolves "the ROM browser can say WHICH box a frame uses but
+not yet where it is" (`animation-pipeline-decoded.md` §"Resolving an id to
+a rectangle") for SFA3 specifically — but only once a table's CHAR_ID is
+known, and character identity of every table on this page is still `[OPEN]`
+(§8/§12). `sfa3-sprites.html` therefore renders both ids for every frame
+(CONFIRMED) but no rectangle (the id→table step needs an identity this
+session does not have).
+
+`[OPEN]` The remaining offsets `0x0A`–`0x13` are read at 20+ static sites
+(§2's histogram) but were not individually decoded this session — see §9.

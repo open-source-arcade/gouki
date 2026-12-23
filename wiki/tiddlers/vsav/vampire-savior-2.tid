@@ -1,0 +1,21 @@
+title: Vampire Savior 2
+tags: VSAVwiki Games game sibling VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>CPS2 · Japan only · 970913</em></p>
+<p class="lead">A roster-shuffled re-cut of [[Vampire Savior]] for the Japanese arcade. Adds back Pyron and Donovan; several VSAV characters become leftover data.</p>
+    <div class="kvcard"><dl>
+      <dt>Friendly name</dt><dd>Vampire Savior 2 (CPS2)</dd>
+      <dt>Arcade ROM</dt><dd>vs2j.10 · 0x80000</dd>
+      <dt>CRC (Japan 970913)</dt><dd>0xeb490213 · shift 0</dd>
+      <dt>Steam ROM</dt><dd>vsav2.21D3D8A7 · 0x3050040</dd>
+      <dt>CRC (Steam)</dt><dd>0x82a9f513 · shift 0x396cda - 0x16c9a</dd>
+      <dt>Declared palettes</dt><dd>5258</dd>
+      <dt>Lowest location</dt><dd>0x16c9a</dd>
+      <dt>Data file</dt><dd>Game/VSAV2_A_DEF.h (760 KB)</dd>
+    </dl></div>
+    <p>Reuses [[Button Labels|DEF_BUTTONLABEL_VSAV]] and the same [[CPS2 Sprite Index Table]]. Its stage layout flips normal/EX vs. VSAV — see [[Developer Notes]].</p>

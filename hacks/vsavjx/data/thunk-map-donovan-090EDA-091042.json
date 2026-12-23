@@ -1,0 +1,28 @@
+{
+ "game": "vsav2",
+ "character": "donovan",
+ "char_id": "0x13",
+ "block": "0x090EDA-0x091042",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "015702",
+   "vsavj": "016FBA",
+   "method": "allocator-pool-2",
+   "note": "engine object allocator, pool 0x3800; delta +0x18B8, RAM offset 7A44->79C0 [VERIFIED]; must thunk"
+  }
+ ]
+}

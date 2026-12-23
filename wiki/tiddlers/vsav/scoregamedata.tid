@@ -1,0 +1,29 @@
+title: sCoreGameData
+tags: VSAVwiki [[Data structures]] struct source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>One game's whole configuration</em></p>
+<p>Nested in <code>CGameClassByDir</code> (<code>palmod/Game/GameClassByDir.h</code>). Every Vampire build is one instance of this.</p>
+    <pre><code><span class="kw">struct</span> sCoreGameData {
+    std::wstring strGameFriendlyName;
+    SupportedGamesList nGameID;
+    eIMGDat_Sections eImgDatSectionID;
+    std::vector&lt;uint16_t&gt; rgGameImageSet;
+    sCreatePalOptions createPalOptions;
+    eImageOutputSpriteDisplay displayStyle;
+    std::vector&lt;LPCWSTR&gt; rgszButtonLabelSet;   <span class="cm">&#47;&#47; [[Button Labels]]</span>
+    AlphaMode eAlphaMode;
+    ColMode eColMode;                          <span class="cm">&#47;&#47; [[ColMode formats]]</span>
+    sDirectoryLoadingData sLoadingData;        <span class="cm">&#47;&#47; [[sDirectoryLoadingData]]</span>
+    std::vector&lt;sCRC32ValueSet&gt; rgCRC32Data;    <span class="cm">&#47;&#47; [[sCRC32ValueSet]]</span>
+    const sDescTreeNode* psUnitData;           <span class="cm">&#47;&#47; [[sDescTreeNode]]</span>
+    size_t nUnitCount;
+    std::wstring strExtraName;
+    uint32_t nKnownPaletteCount;
+    int32_t nLowestKnownPaletteLocation;
+};</code></pre>
+    <p>Filled examples: [[VSAV Arcade ROM]], [[VSAV Steam ROM]].</p>

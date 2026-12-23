@@ -1,0 +1,28 @@
+title: Expanding this wiki
+tags: VSAVwiki palmod-overview meta VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>How to add tiddlers</em></p>
+<p class="lead">This is a single self-contained HTML file. All content lives in one JavaScript array, <code>TIDDLERS</code>, near the top of the <code>&lt;script&gt;</code>.</p>
+    <h2>Add a tiddler</h2>
+    <p>Push one object:</p>
+    <pre><code>{
+  title:"New Character",
+  cat:"Characters",          <span class="cm">&#47;&#47; sidebar group</span>
+  tags:["character"],
+  sig:"#ec2a8f",             <span class="cm">&#47;&#47; accent dot</span>
+  subtitle:"one-liner",
+  text:`&lt;p&gt;HTML with &#91;&#91;wikilinks&#93;&#93;&lt;/p&gt;`
+}</code></pre>
+    <h2>Conventions</h2>
+    <ul>
+      <li><code>&#91;&#91;Title&#93;&#93;</code> or <code>&#91;&#91;Label|Title&#93;&#93;</code> makes a link. Missing targets render struck-through — a to-do marker.</li>
+      <li><code><p><em>(The interactive RGB444 decoder lives in the styled HTML build, vsavwiki.html.)</em></p></code> embeds the interactive decoder (see [[Color System · RGB444BE]]).</li>
+      <li>Sidebar groups, search, and <b>backlinks</b> all rebuild automatically.</li>
+      <li>The URL hash tracks open tiddlers — copy it to share a view.</li>
+    </ul>
+    <blockquote>Obvious expansion slots: per-button offset tables for the compact character tiddlers, per-stage detail like [[Abaraya]], and the [[Bonus Palettes]] sub-arrays.</blockquote>

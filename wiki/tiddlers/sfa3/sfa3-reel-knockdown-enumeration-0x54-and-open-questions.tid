@@ -1,0 +1,83 @@
+title: SFA3 Reel/Knockdown Enumeration (+0x54) and Open Questions
+tags: SFA3 finding correction MEASURED ROM open state-cluster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/state-model.md'' §6-§7 (original).
+
+!! 6. The +0x54 reel/knockdown enumeration
+
+User-supplied table: `0x0` ground reel, `0x2` block, `0x4` air block,
+`0x6` reset (non-CH anti-air normal), `0x8` sweep/normal knockdown, `0xA`
+forced roll, `0xC` dizzy, `0xE` extended liedown; flip ineligible above
+`0x8`. `+0x54` itself and `0x54 vs 0xC` (dizzy) were already CONFIRMED in
+the seed (`unthrowable 0x54 vs 0xC`) -- this reconciles the other seven and
+the whole enumeration's //native// write sites.
+
+All ''eight'' values were found as a direct `moveb #N,{fp,a1}@(84)` --
+i.e. every claimed reel/knockdown class really is written as this specific
+byte, native code, not inferred:
+
+|!value |!evidence |h
+|`0x0` ground_reel |`0x028C56: moveb #0,%fp@(84)` |
+|`0x2` block |`0x028EC2: moveb #2,%fp@(84)` |
+|`0x4` air_block |`0x028F02: moveb #4,%fp@(84)` |
+|`0x6` reset_non_ch_antiair |`0x028C98: moveb #6,%fp@(84)` |
+|`0x8` sweep_normal_knockdown |`0x028CD2: moveb #8,%fp@(84)` |
+|`0xA` forced_roll |`0x028E2E: moveb #10,%fp@(84)` |
+|`0xC` dizzy |`0x0297E2: moveb #12,%fp@(84)` |
+|`0xE` extended_liedown |`0x02911A: moveb #14,%fp@(84)` |
+
+Only two of the eight also have direct //compare// evidence
+(`cmpib #2,%fp@(84)` at `0x02B684`; `cmpib #12,{fp,a1}@(84)` at `0x02E458`/
+`0x02E566`, the existing `0x54 vs 0xC` entry) -- the rest are only ever
+//written// to this offset in what was scanned, then presumably read via a
+different idiom (a jump-table dispatch on the byte, most likely, matching
+the `state`/`substate` pattern elsewhere in this same struct). Not a gap in
+the claim -- every value genuinely gets set here -- just a note that "no
+compare found" and "value doesn't exist" are different things.
+
+!!! A tool bug this reconciliation caught and fixed
+
+The first version of this enumeration ran `+0x54` + each value through the
+generic 2-member clustering pipeline (the same one `active()`'s address/
+value pairs use) instead of a dedicated resolver. It CONFIRMED all eight --
+and half the "evidence" was wrong, confirmed by coincidental proximity, not
+by the claimed write:
+
+* `reel054.offset[ground_reel]` cited `0x000CA6: movew %d0,%a5@(84)` -- an
+  ''a5-relative'' (system RAM, `0xFF8054`) word move, not the player-struct
+  `+0x54` byte at all. `struct_offset` search has no register restriction
+  (by design, for the existing seed's own entries), so it matched the wrong
+  address entirely.
+* `reel054.offset[block]`/`[reset_non_ch_antiair]`/`[dizzy]` all cited
+  `0x01373C: movel %a0,%fp@(84)` -- a ''register''-to-memory long move (no
+  immediate at all), overlapping `+0x54..+0x57`, not a scalar reel-state
+  write.
+* `reel054.value[dizzy]` cited `0x013794: andib #12,%fp@(80)` -- displacement
+  ''80'' (`0x50`), not 84. A coincidental immediate a few instructions away
+  from the (wrong) offset citation above.
+
+Exactly CLAUDE.md failure #6's shape: "confirmed by proximity, not by the
+claimed value actually appearing where cited." Fixed by replacing the
+generic pipeline with `_scan_byte_immediate_writes`/`_reel054_seed_entries`
+-- a scan for the ONE instruction (`moveb #N,{fp,a1}@(84)`) that asserts
+offset and value together, the same discipline the `+0x04..+0x07` packed-
+write resolver already used. Recorded here per CLAUDE.md's "record dead
+ends" rule rather than silently replaced.
+
+!! 7. Open questions
+
+* `+0x04`'s own enumeration (it varies: `0x02`/`0x04`/`0x06` in the packed
+  writes) beyond "the throw dispatch only tests the `0x02` case" -- <<ev OPEN>>.
+* `+0xC7` (`counter_hit_related`)'s native writer -- not located in this
+  pass; only native reads/tests were found -- <<ev OPEN>>.
+* Whether `+0x26A`/`+0x26B` are one 16-bit quantity or two parallel
+  flags -- <<ev OPEN>>.
+* Which top-level event invokes the two blocks (`0x02965C`, `0x0296FE`)
+  that clear `+0x26A`/`+0x26B` -- the actual answer to "when does a combo
+  become fake" -- <<ev OPEN>>, needs backward call-graph tracing not done here.
+* The `{3,5,6,7}` low-bit-mask semantic in the flip predicate's input gate
+  (buttons vs. directions) -- <<ev OPEN>>.
+* The `48`/`32`/`16` window-length selector's units -- <<ev OPEN>>.

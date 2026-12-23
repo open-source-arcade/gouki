@@ -1,0 +1,3014 @@
+{
+ "_generator": "tools/capcomcolors_import.py",
+ "_source": {
+  "site": "capcomcolors.neocities.org",
+  "page": "sfa3.html",
+  "nature": "external human-made reference, matched against ROM bytes; a second source, never an oracle"
+ },
+ "layout": {
+  "line_stride": "0x20",
+  "group_stride": "0xA0",
+  "block_stride": "0x3C0",
+  "group_order": [
+   "X-Ism Punch",
+   "X-Ism Kick",
+   "A-Ism Punch",
+   "A-Ism Kick",
+   "V-Ism Punch",
+   "V-Ism Kick"
+  ],
+  "colours_per_line": 15,
+  "word0": "sequential line counter, NOT a colour; occupies CPS2 index 0, which is the transparent index and is never sampled"
+ },
+ "coverage": {
+  "cells": 195,
+  "comparable": 159,
+  "not_nibble_exact": 36,
+  "exact_match": 100,
+  "tolerated_match": 36,
+  "unmatched": 23
+ },
+ "blocks": {
+  "Ryu": {
+   "index": 0,
+   "base": "0x32C0D2",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x32C0D2",
+    "X-Ism Kick": "0x32C172",
+    "A-Ism Punch": "0x32C212",
+    "A-Ism Kick": "0x32C2B2",
+    "V-Ism Punch": "0x32C352",
+    "V-Ism Kick": "0x32C3F2"
+   }
+  },
+  "Ken Masters": {
+   "index": 1,
+   "base": "0x32C492",
+   "agreeing_cells": 6,
+   "matched_cells": 12,
+   "groups": {
+    "X-Ism Punch": "0x32C492",
+    "X-Ism Kick": "0x32C532",
+    "A-Ism Punch": "0x32C5D2",
+    "A-Ism Kick": "0x32C672",
+    "V-Ism Punch": "0x32C712",
+    "V-Ism Kick": "0x32C7B2"
+   }
+  },
+  "Akuma": {
+   "index": 2,
+   "base": "0x32C852",
+   "agreeing_cells": 6,
+   "matched_cells": 17,
+   "groups": {
+    "X-Ism Punch": "0x32C852",
+    "X-Ism Kick": "0x32C8F2",
+    "A-Ism Punch": "0x32C992",
+    "A-Ism Kick": "0x32CA32",
+    "V-Ism Punch": "0x32CAD2",
+    "V-Ism Kick": "0x32CB72"
+   }
+  },
+  "Charlie Nash": {
+   "index": 3,
+   "base": "0x32CC12",
+   "agreeing_cells": 5,
+   "matched_cells": 10,
+   "groups": {
+    "X-Ism Punch": "0x32CC12",
+    "X-Ism Kick": "0x32CCB2",
+    "A-Ism Punch": "0x32CD52",
+    "A-Ism Kick": "0x32CDF2",
+    "V-Ism Punch": "0x32CE92",
+    "V-Ism Kick": "0x32CF32"
+   }
+  },
+  "Chun-Li": {
+   "index": 4,
+   "base": "0x32CFD2",
+   "agreeing_cells": 5,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x32CFD2",
+    "X-Ism Kick": "0x32D072",
+    "A-Ism Punch": "0x32D112",
+    "A-Ism Kick": "0x32D1B2",
+    "V-Ism Punch": "0x32D252",
+    "V-Ism Kick": "0x32D2F2"
+   }
+  },
+  "Adon": {
+   "index": 5,
+   "base": "0x32D392",
+   "agreeing_cells": 5,
+   "matched_cells": 5,
+   "groups": {
+    "X-Ism Punch": "0x32D392",
+    "X-Ism Kick": "0x32D432",
+    "A-Ism Punch": "0x32D4D2",
+    "A-Ism Kick": "0x32D572",
+    "V-Ism Punch": "0x32D612",
+    "V-Ism Kick": "0x32D6B2"
+   }
+  },
+  "Sodom": {
+   "index": 6,
+   "base": "0x32D752",
+   "agreeing_cells": 3,
+   "matched_cells": 3,
+   "groups": {
+    "X-Ism Punch": "0x32D752",
+    "X-Ism Kick": "0x32D7F2",
+    "A-Ism Punch": "0x32D892",
+    "A-Ism Kick": "0x32D932",
+    "V-Ism Punch": "0x32D9D2",
+    "V-Ism Kick": "0x32DA72"
+   }
+  },
+  "Guy": {
+   "index": 7,
+   "base": "0x32DB12",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x32DB12",
+    "X-Ism Kick": "0x32DBB2",
+    "A-Ism Punch": "0x32DC52",
+    "A-Ism Kick": "0x32DCF2",
+    "V-Ism Punch": "0x32DD92",
+    "V-Ism Kick": "0x32DE32"
+   }
+  },
+  "Birdie": {
+   "index": 8,
+   "base": "0x32DED2",
+   "agreeing_cells": 5,
+   "matched_cells": 7,
+   "groups": {
+    "X-Ism Punch": "0x32DED2",
+    "X-Ism Kick": "0x32DF72",
+    "A-Ism Punch": "0x32E012",
+    "A-Ism Kick": "0x32E0B2",
+    "V-Ism Punch": "0x32E152",
+    "V-Ism Kick": "0x32E1F2"
+   }
+  },
+  "Rose": {
+   "index": 9,
+   "base": "0x32E292",
+   "agreeing_cells": 4,
+   "matched_cells": 8,
+   "groups": {
+    "X-Ism Punch": "0x32E292",
+    "X-Ism Kick": "0x32E332",
+    "A-Ism Punch": "0x32E3D2",
+    "A-Ism Kick": "0x32E472",
+    "V-Ism Punch": "0x32E512",
+    "V-Ism Kick": "0x32E5B2"
+   }
+  },
+  "M. Bison": {
+   "index": 10,
+   "base": "0x32E652",
+   "agreeing_cells": 5,
+   "matched_cells": 7,
+   "groups": {
+    "X-Ism Punch": "0x32E652",
+    "X-Ism Kick": "0x32E6F2",
+    "A-Ism Punch": "0x32E792",
+    "A-Ism Kick": "0x32E832",
+    "V-Ism Punch": "0x32E8D2",
+    "V-Ism Kick": "0x32E972"
+   }
+  },
+  "Sagat": {
+   "index": 11,
+   "base": "0x32EA12",
+   "agreeing_cells": 3,
+   "matched_cells": 3,
+   "groups": {
+    "X-Ism Punch": "0x32EA12",
+    "X-Ism Kick": "0x32EAB2",
+    "A-Ism Punch": "0x32EB52",
+    "A-Ism Kick": "0x32EBF2",
+    "V-Ism Punch": "0x32EC92",
+    "V-Ism Kick": "0x32ED32"
+   }
+  },
+  "Dan Hibiki": {
+   "index": 12,
+   "base": "0x32EDD2",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x32EDD2",
+    "X-Ism Kick": "0x32EE72",
+    "A-Ism Punch": "0x32EF12",
+    "A-Ism Kick": "0x32EFB2",
+    "V-Ism Punch": "0x32F052",
+    "V-Ism Kick": "0x32F0F2"
+   }
+  },
+  "Sakura Kasugano": {
+   "index": 13,
+   "base": "0x32F192",
+   "agreeing_cells": 5,
+   "matched_cells": 5,
+   "groups": {
+    "X-Ism Punch": "0x32F192",
+    "X-Ism Kick": "0x32F232",
+    "A-Ism Punch": "0x32F2D2",
+    "A-Ism Kick": "0x32F372",
+    "V-Ism Punch": "0x32F412",
+    "V-Ism Kick": "0x32F4B2"
+   }
+  },
+  "Rolento F. Schugerg": {
+   "index": 14,
+   "base": "0x32F552",
+   "agreeing_cells": 4,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x32F552",
+    "X-Ism Kick": "0x32F5F2",
+    "A-Ism Punch": "0x32F692",
+    "A-Ism Kick": "0x32F732",
+    "V-Ism Punch": "0x32F7D2",
+    "V-Ism Kick": "0x32F872"
+   }
+  },
+  "Dhalsim": {
+   "index": 15,
+   "base": "0x32F912",
+   "agreeing_cells": 4,
+   "matched_cells": 4,
+   "groups": {
+    "X-Ism Punch": "0x32F912",
+    "X-Ism Kick": "0x32F9B2",
+    "A-Ism Punch": "0x32FA52",
+    "A-Ism Kick": "0x32FAF2",
+    "V-Ism Punch": "0x32FB92",
+    "V-Ism Kick": "0x32FC32"
+   }
+  },
+  "Zangief": {
+   "index": 16,
+   "base": "0x32FCD2",
+   "agreeing_cells": 3,
+   "matched_cells": 3,
+   "groups": {
+    "X-Ism Punch": "0x32FCD2",
+    "X-Ism Kick": "0x32FD72",
+    "A-Ism Punch": "0x32FE12",
+    "A-Ism Kick": "0x32FEB2",
+    "V-Ism Punch": "0x32FF52",
+    "V-Ism Kick": "0x32FFF2"
+   }
+  },
+  "Gen": {
+   "index": 17,
+   "base": "0x330092",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x330092",
+    "X-Ism Kick": "0x330132",
+    "A-Ism Punch": "0x3301D2",
+    "A-Ism Kick": "0x330272",
+    "V-Ism Punch": "0x330312",
+    "V-Ism Kick": "0x3303B2"
+   }
+  },
+  "Balrog": {
+   "index": 18,
+   "base": "0x330452",
+   "agreeing_cells": 4,
+   "matched_cells": 4,
+   "groups": {
+    "X-Ism Punch": "0x330452",
+    "X-Ism Kick": "0x3304F2",
+    "A-Ism Punch": "0x330592",
+    "A-Ism Kick": "0x330632",
+    "V-Ism Punch": "0x3306D2",
+    "V-Ism Kick": "0x330772"
+   }
+  },
+  "cammy": {
+   "index": 19,
+   "base": "0x330812",
+   "agreeing_cells": 1,
+   "matched_cells": 2,
+   "groups": {
+    "X-Ism Punch": "0x330812",
+    "X-Ism Kick": "0x3308B2",
+    "A-Ism Punch": "0x330952",
+    "A-Ism Kick": "0x3309F2",
+    "V-Ism Punch": "0x330A92",
+    "V-Ism Kick": "0x330B32"
+   }
+  },
+  "Edmond Honda": {
+   "index": 20,
+   "base": "0x330BD2",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x330BD2",
+    "X-Ism Kick": "0x330C72",
+    "A-Ism Punch": "0x330D12",
+    "A-Ism Kick": "0x330DB2",
+    "V-Ism Punch": "0x330E52",
+    "V-Ism Kick": "0x330EF2"
+   }
+  },
+  "Blanka": {
+   "index": 21,
+   "base": "0x330F92",
+   "agreeing_cells": 6,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x330F92",
+    "X-Ism Kick": "0x331032",
+    "A-Ism Punch": "0x3310D2",
+    "A-Ism Kick": "0x331172",
+    "V-Ism Punch": "0x331212",
+    "V-Ism Kick": "0x3312B2"
+   }
+  },
+  "Rainbow Mika": {
+   "index": 22,
+   "base": "0x331352",
+   "agreeing_cells": 6,
+   "matched_cells": 11,
+   "groups": {
+    "X-Ism Punch": "0x331352",
+    "X-Ism Kick": "0x3313F2",
+    "A-Ism Punch": "0x331492",
+    "A-Ism Kick": "0x331532",
+    "V-Ism Punch": "0x3315D2",
+    "V-Ism Kick": "0x331672"
+   }
+  },
+  "Cody Travers": {
+   "index": 23,
+   "base": "0x331712",
+   "agreeing_cells": 5,
+   "matched_cells": 6,
+   "groups": {
+    "X-Ism Punch": "0x331712",
+    "X-Ism Kick": "0x3317B2",
+    "A-Ism Punch": "0x331852",
+    "A-Ism Kick": "0x3318F2",
+    "V-Ism Punch": "0x331992",
+    "V-Ism Kick": "0x331A32"
+   }
+  },
+  "Karin Kanzuki": {
+   "index": 25,
+   "base": "0x331E92",
+   "agreeing_cells": 6,
+   "matched_cells": 7,
+   "groups": {
+    "X-Ism Punch": "0x331E92",
+    "X-Ism Kick": "0x331F32",
+    "A-Ism Punch": "0x331FD2",
+    "A-Ism Kick": "0x332072",
+    "V-Ism Punch": "0x332112",
+    "V-Ism Kick": "0x3321B2"
+   }
+  },
+  "Juli": {
+   "index": 26,
+   "base": "0x332252",
+   "agreeing_cells": 6,
+   "matched_cells": 14,
+   "groups": {
+    "X-Ism Punch": "0x332252",
+    "X-Ism Kick": "0x3322F2",
+    "A-Ism Punch": "0x332392",
+    "A-Ism Kick": "0x332432",
+    "V-Ism Punch": "0x3324D2",
+    "V-Ism Kick": "0x332572"
+   }
+  },
+  "Juni": {
+   "index": 27,
+   "base": "0x332612",
+   "agreeing_cells": 6,
+   "matched_cells": 12,
+   "groups": {
+    "X-Ism Punch": "0x332612",
+    "X-Ism Kick": "0x3326B2",
+    "A-Ism Punch": "0x332752",
+    "A-Ism Kick": "0x3327F2",
+    "V-Ism Punch": "0x332892",
+    "V-Ism Kick": "0x332932"
+   }
+  }
+ },
+ "unplaced_characters": [
+  "Dee Jay",
+  "Fei Long",
+  "Guile",
+  "Satsui No Hadou (Evil) Ryu",
+  "T. Hawk",
+  "Vega"
+ ],
+ "index_collisions": {},
+ "cells": [
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-bison10.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E652"
+   ]
+  },
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-bison.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E792"
+   ]
+  },
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-bison12.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E8D2"
+   ]
+  },
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-bison11.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E6F2"
+   ]
+  },
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-bison9.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x334BE2",
+    "0x334BEA"
+   ]
+  },
+  {
+   "anchor": "bison",
+   "character": "M. Bison",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-bison13.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E972"
+   ]
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-guile3.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-guile.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 1
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-guile5.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 12
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-guile4.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 11
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-guile2.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 9
+  },
+  {
+   "anchor": "guile",
+   "character": "Guile",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-guile6.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 12
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-charlie11.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32CC12",
+    "0x333412"
+   ]
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-charlie.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-charlie9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CE92",
+    "0x333492"
+   ]
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-charlie8.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CCB2",
+    "0x333432"
+   ]
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-charlie7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32CDF2",
+    "0x333472"
+   ]
+  },
+  {
+   "anchor": "charlie",
+   "character": "Charlie Nash",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-charlie10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CF32",
+    "0x3334B2"
+   ]
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha2-chun9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CFD2",
+    "0x34DA72"
+   ]
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-chun.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-chun10.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D252"
+   ]
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha2-chun10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x32D072"
+   ]
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-chun9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32D1B2"
+   ]
+  },
+  {
+   "anchor": "chun",
+   "character": "Chun-Li",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-chun2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D2F2"
+   ]
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-sagat2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-sagat.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32EB52"
+   ]
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-sagat11.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 3
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-sagat10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32EAB2"
+   ]
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-sagat9.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32EBF2"
+   ]
+  },
+  {
+   "anchor": "sagat",
+   "character": "Sagat",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-sagat12.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 2
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-fei3.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 15
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-fei.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 12
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-fei5.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 15
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-fei4.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 15
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-fei2.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "feilong",
+   "character": "Fei Long",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-fei6.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 15
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-dj3.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 6
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-dj.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-dj5.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-dj4.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 12
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-dj2.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "deejay",
+   "character": "Dee Jay",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-dj6.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha2-dan8.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32EDD2"
+   ]
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha2-dan.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32EF12"
+   ]
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha2-dan10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F052"
+   ]
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha2-dan9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32EE72"
+   ]
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha2-dan7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32EFB2"
+   ]
+  },
+  {
+   "anchor": "dan",
+   "character": "Dan Hibiki",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha2-dan11.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32F0F2"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-guy8.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DB12"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-guy.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DC52"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-guy10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32DD92"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-guy9.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DBB2"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-guy7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DCF2"
+   ]
+  },
+  {
+   "anchor": "guy",
+   "character": "Guy",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-guy11.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DE32"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-mika3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331352"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-mika.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331492",
+    "0x336FD2"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-mika5.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3315D2",
+    "0x337012"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-mika4.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x3313F2",
+    "0x336FB2"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-mika2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x331532",
+    "0x336FF2"
+   ]
+  },
+  {
+   "anchor": "rmika",
+   "character": "Rainbow Mika",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-mika6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331672",
+    "0x337032"
+   ]
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-birdie7.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DED2"
+   ]
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-birdie.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E012",
+    "0x3345D2"
+   ]
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-birdie2.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-birdie8.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32DF72"
+   ]
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-birdie3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32E0B2",
+    "0x3345F2"
+   ]
+  },
+  {
+   "anchor": "birdie",
+   "character": "Birdie",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-birdie9.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E1F2"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-akuma7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C852",
+    "0x34A7F2"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-akuma.gif",
+   "table_size": 16,
+   "colours": 11,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C98A",
+    "0x32C992",
+    "0x33314A",
+    "0x333152",
+    "0x34A92A",
+    "0x34A932"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-akuma9.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CAD2",
+    "0x34AA72"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-akuma8.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C8F2",
+    "0x34A892"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-akuma3.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CA32",
+    "0x333172",
+    "0x34A9D2"
+   ]
+  },
+  {
+   "anchor": "akuma",
+   "character": "Akuma",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-akuma10.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32CB72",
+    "0x34AB12"
+   ]
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-evilryu3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-evilryu.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-evilryu2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-evilryu5.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-evilryu4.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "evilryu",
+   "character": "Satsui No Hadou (Evil) Ryu",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-evilryu7.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-ryu10.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C0D2"
+   ]
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-ryu.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C212"
+   ]
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-ryu12.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C352"
+   ]
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-ryu11.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C172"
+   ]
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-ryu9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C2B2"
+   ]
+  },
+  {
+   "anchor": "ryu",
+   "character": "Ryu",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-ryu13.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C3F2"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-honda3.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330BD2"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-honda.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330D12"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-honda5.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330E52"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-honda4.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330C72"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-honda2.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330DB2"
+   ]
+  },
+  {
+   "anchor": "honda",
+   "character": "Edmond Honda",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-honda6.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330EF2"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-cody3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331712"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-cody.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x3318F2"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-cody5.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331992"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-cody4.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3317B2"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-cody2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3318F2"
+   ]
+  },
+  {
+   "anchor": "cody",
+   "character": "Cody Travers",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-cody6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331A32"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-karin3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331E92"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-karin.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331FD2"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-karin5.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332112"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-karin4.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x331F32"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-karin2.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332072",
+    "0x337A92"
+   ]
+  },
+  {
+   "anchor": "karin",
+   "character": "Karin Kanzuki",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-karin6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x3321B2"
+   ]
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-claw3.gif",
+   "table_size": 32,
+   "colours": 20,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-claw.gif",
+   "table_size": 32,
+   "colours": 19,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-claw5.gif",
+   "table_size": 32,
+   "colours": 18,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-claw4.gif",
+   "table_size": 32,
+   "colours": 20,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-claw2.gif",
+   "table_size": 32,
+   "colours": 20,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "vega",
+   "character": "Vega",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-claw6.gif",
+   "table_size": 32,
+   "colours": 18,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-blanka3.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330F92"
+   ]
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-blanka.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3310D2"
+   ]
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-blanka5.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331212"
+   ]
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-blanka4.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x331032"
+   ]
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-blanka2.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x331172"
+   ]
+  },
+  {
+   "anchor": "blanka",
+   "character": "Blanka",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-blanka6.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x3312B2"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-ken10.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C492",
+    "0x332E12",
+    "0x332E22"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-ken.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C5D2"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-ken12.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C712",
+    "0x332E92",
+    "0x332EA2"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-ken11.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C532",
+    "0x332E32"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-ken9.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32C672"
+   ]
+  },
+  {
+   "anchor": "ken",
+   "character": "Ken Masters",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-ken13.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32C7B2",
+    "0x332EB2"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-juli3.gif",
+   "table_size": 16,
+   "colours": 12,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332252",
+    "0x34B832"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-juli.gif",
+   "table_size": 16,
+   "colours": 11,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332392",
+    "0x34B9B2",
+    "0x34C3CA"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-juli5.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3324D2",
+    "0x34BB32"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-juli4.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3322F2",
+    "0x34B8F2"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-juli2.gif",
+   "table_size": 16,
+   "colours": 12,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332432",
+    "0x34BA72",
+    "0x34C42A"
+   ]
+  },
+  {
+   "anchor": "juli",
+   "character": "Juli",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-juli6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332572",
+    "0x34BBF2"
+   ]
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-dhalsim17.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 13
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-dhalsim.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32FA52"
+   ]
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-dhalsim2.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32FB92"
+   ]
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-dhalsim13.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F9B2"
+   ]
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-dhalsim15.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32FAF2"
+   ]
+  },
+  {
+   "anchor": "dhalsim",
+   "character": "Dhalsim",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-dhalsim14.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 1
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-sodom8.gif",
+   "table_size": 32,
+   "colours": 23,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-sodom.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32D892"
+   ]
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-sodom10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D9D2"
+   ]
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-sodom9.gif",
+   "table_size": 32,
+   "colours": 20,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-sodom7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32D932"
+   ]
+  },
+  {
+   "anchor": "sodom",
+   "character": "Sodom",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-sodom6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "cammy",
+   "character": "cammy",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-cammy4.gif",
+   "table_size": 32,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 1
+  },
+  {
+   "anchor": "cammy",
+   "character": "cammy",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-cammy2.gif",
+   "table_size": 32,
+   "colours": 17,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x3309F2"
+   ]
+  },
+  {
+   "anchor": "cammy",
+   "character": "cammy",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-cammy6.gif",
+   "table_size": 32,
+   "colours": 17,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x330AD2"
+   ]
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-adon8.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D392"
+   ]
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-adon.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D4D2"
+   ]
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-adon3.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-adon9.gif",
+   "table_size": 16,
+   "colours": 12,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D432"
+   ]
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-adon7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32D572"
+   ]
+  },
+  {
+   "anchor": "adon",
+   "character": "Adon",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-adon10.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32D6B2"
+   ]
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-zangief14.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 3
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-zangief.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32FE12"
+   ]
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-zangief16.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32FF52"
+   ]
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-zangief15.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 3
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-zangief13.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 7
+  },
+  {
+   "anchor": "zangief",
+   "character": "Zangief",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-zangief17.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32FFF2"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-juni3.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332612",
+    "0x34BD92"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-juni.gif",
+   "table_size": 16,
+   "colours": 12,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332752",
+    "0x34BF12"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-juni5.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332892",
+    "0x34C092"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-juni4.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3326B2",
+    "0x34BE52"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-juni2.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3327F2",
+    "0x34BFD2"
+   ]
+  },
+  {
+   "anchor": "juni",
+   "character": "Juni",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-juni6.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x332932",
+    "0x34C152"
+   ]
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-thawk3.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-thawk.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-thawk5.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-thawk4.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-thawk2.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "thawk",
+   "character": "T. Hawk",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-thawk6.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 14
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-rolento3.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32F552",
+    "0x335792"
+   ]
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-rolento.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-rolento10.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F7D2"
+   ]
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-rolento9.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F5F2"
+   ]
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-rolento8.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 3
+  },
+  {
+   "anchor": "rolento",
+   "character": "Rolento F. Schugerg",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-rolento7.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 2,
+   "hits": [
+    "0x32F872",
+    "0x34FAD2"
+   ]
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-sakura14.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F192"
+   ]
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-sakura.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-sakura16.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32F412"
+   ]
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-sakura15.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F232"
+   ]
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-sakura13.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32F372"
+   ]
+  },
+  {
+   "anchor": "sakura",
+   "character": "Sakura Kasugano",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-sakura17.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32F4B2"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-gen8.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330092"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-gen.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3301D2"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-gen10.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330312"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-gen9.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330132"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-gen7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330272"
+   ]
+  },
+  {
+   "anchor": "gen",
+   "character": "Gen",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-gen11.gif",
+   "table_size": 16,
+   "colours": 15,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3303B2"
+   ]
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-boxer3.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330452"
+   ]
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-boxer.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330592"
+   ]
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-boxer5.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x3306D2"
+   ]
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-boxer4.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 11
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-boxer2.gif",
+   "table_size": 16,
+   "status": "not-nibble-exact",
+   "off_grid_entries": 1
+  },
+  {
+   "anchor": "balrog",
+   "character": "Balrog",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-boxer6.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x330772"
+   ]
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "X",
+   "button": "Any Punch",
+   "gif": "alpha-rose7.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E292",
+    "0x334892"
+   ]
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "A",
+   "button": "Any Punch",
+   "gif": "alpha-rose.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "V",
+   "button": "Any Punch",
+   "gif": "alpha-rose9.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32E512",
+    "0x334912"
+   ]
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "X",
+   "button": "Any Kick",
+   "gif": "alpha-rose8.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": 0,
+   "hits": [
+    "0x32E332",
+    "0x3348B2"
+   ]
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "A",
+   "button": "Any Kick",
+   "gif": "alpha-rose2.gif",
+   "table_size": 16,
+   "colours": 14,
+   "status": "ok",
+   "missing_colours": null,
+   "hits": []
+  },
+  {
+   "anchor": "rose",
+   "character": "Rose",
+   "ism": "V",
+   "button": "Any Kick",
+   "gif": "alpha-rose10.gif",
+   "table_size": 16,
+   "colours": 13,
+   "status": "ok",
+   "missing_colours": 1,
+   "hits": [
+    "0x32E5B2",
+    "0x334932"
+   ]
+  }
+ ]
+}

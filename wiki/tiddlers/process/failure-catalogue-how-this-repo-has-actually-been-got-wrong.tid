@@ -1,0 +1,81 @@
+title: Failure Catalogue — How This Repo Has Actually Been Got Wrong
+tags: CPS2 reference correction process
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''CLAUDE.md'' (original).
+
+Every entry below happened here, during the foundation cycle. They are not hypotheticals and they are not other people's mistakes — most are the controller's. Each is stated as the shape to recognise, because the shape recurs and the instance never does.
+
+!!! 1. One instance published as a property of the class
+
+The single most repeated failure, at four different scales in one session:
+
+|!generalised from |!published as |!what it was |h
+|one row of a table |a property of the table |box-table delta `+0x10`; the tables are REORDERED, deltas `+0x10/+0x0C/+0x14` |
+|one game |a property of CPS2 |palette lattice `0x12 mod 0x20`; would have raised on 3,929 of VSAV's 4,194 entries |
+|one excerpt |a property of the routine |"instruction-for-instruction identical" — true of 5 instructions, false of the routine |
+|one read that stopped early |absence |`friends` called A3-only from a read that stopped two lines short of the field |
+
+''Rule: before writing "X is a property of Y", name the second instance you checked.'' If you cannot, write "measured on <instance>" instead. phobos's retractions are all this shape too; it is the oldest failure in the lineage.
+
+!!! 2. The measurement is right and the sentence about it is wrong
+
+The final review's central finding. ''150 of 151'' disassembly listing lines passed a mechanical ROM check, while the prose summarising them carried errors under `[ROM]` and `[MEASURED]` tags — the strongest tags this repo has.
+
+The flagship case: ''docs/sfa3/char-id.md'' claimed the CHAR_ID table had ''28'' distinct values and called that "the load-bearing corroboration". It has ''26''. The 28 came from reading ''34 words instead of 32'' — counting the `4EB9` terminator as a value, in a document that had just correctly identified `4EB9` as the terminator two lines above. Worse: after the prose was corrected, the document's own //reproduce script// still read `n=34`, so the command backing the claim contradicted the claim.
+
+''Rule: a summarising sentence must cite the computation, and the computation must be re-run in the same session you write the sentence.'' Deriving a number once and restating it later is how every one of these happened.
+→ `tools/docs_check.py` (specified in the process-and-documentation-strategy spec, built 2026-08-07) makes this mechanical: an inline HTML-comment directive (open `<!--`, the word `docs-check:`, the check expression, close `-->`) or a fenced ` ```docs-check ` block recomputes the claim next to it from committed data via `cps2/claims.py`'s whitelist registry, and fails loudly on drift or on an unregistered callable. Attach a directive to a numeric claim before trusting it in prose, the same way `tools/control.py` already gates VSAV's published numbers.
+
+!!! 3. A check pointed at the wrong artifact
+
+`tests/test_peon2.py` loaded the ''committed JSON'' and asserted against it, never running the tool. All 9 tests passed regardless of what the tool produced — including `test_at_least_one_entry_is_recorded_unconfirmed`, which passed because the //file// had 3 while the //tool// produced 0. That test exists precisely to catch "everything came back CONFIRMED, suspect the verifier", and it was aimed where it could not fire.
+
+''Rule: name what a test gates — the generator or the artifact — and keep both, in separately named classes.'' `TestPeon2Importer` runs `build_seed()`; `TestPeon2CommittedSeed` reads the file. Both are worth having; conflating them is worth nothing.
+
+!!! 4. A check that cannot fail, and a tool that hides its own failure
+
+* `test_vsav_part_offsets_also_agree` iterated a dict and asserted per item, never asserting non-empty — it passes on an empty dict.
+* `palette_anchors.scan_for_index_tables` built its result with `if found:`, so a character with ''zero'' candidates was silently dropped. `main()` then tested only whether the whole dict was truthy, and the doc asserted `[MEASURED]` "non-empty for all 21 characters" three lines below output listing ''20''.
+
+A control that suppresses its own negative result is worse than no control.
+
+''Rule: zero is a result. Report it explicitly, never by omission.''
+
+!!! 5. A scan that finds nothing on the control is broken, not a finding
+
+Hunting SFA3's CHAR_ID, two scans in a row returned nothing on VSAV — where the answer is known — and were correctly discarded rather than believed about SFA3. The first assumed `lsl.w #2` scaling (it is `add.w Dn,Dn`); the second walked a data table as a jump table. Only the third reproduced VSAV's `+0x382` with 196 sites, and only then was its SFA3 answer worth anything.
+
+''Rule: validate every scan on VSAV before trusting its SFA3 result. Report the scans that failed'' — they are the reason the surviving one means something.
+
+!!! 6. One-sided reasoning about which of two artifacts to trust
+
+The committed peon2 seed was ruled "more trustworthy" than the tool because its three UNCONFIRMED verdicts were each individually root-caused. Its ''CONFIRMED'' verdicts had never been audited the same way — and three of them cited evidence that did not contain the claimed value, confirmed by //proximity// (right routine, wrong instruction). The stricter tool was right.
+
+''Rule: when ruling between two sources, audit the same property on both sides.'' Auditing one artifact's negatives and the other's positives is not a comparison.
+
+!!! 7. Trusting a cached artifact whose provenance was never checked
+
+`.cache/vsav/` held genuine images that produced every published figure — and could not be rebuilt, because `vsavj.zip` is maincpu-only and mbdcps2 refused it. The control read as reproducible for an entire session while it was not. Nothing checked whether a cached image could be regenerated, so a build that silently produced nothing was indistinguishable from one that succeeded.
+
+''Rule: a cached artifact is not evidence until you have rebuilt it from committed inputs at least once.'' (Fixed at the source: mbdcps2 validation is now region-aware. The general lesson stands.)
+
+!!! 8. A citation gained specificity each time it was restated
+
+phobos records, in two internal comments, that a Ghidra CPS2 dispatch bug "was reported by MBD in 2023" (`WORKFLOW.md:245`, `jump_tables.py:7`). That became, in this session's prose and in a dispatch, ''"reported upstream by MBD in 2023 and still unfixed"'' — adding a venue (//upstream//) and a status (//unfixed//) the source never claimed, then nearly grounding a public issue on the strength of it. A search of Ghidra's tracker found ''zero'' issues by that author and ''zero'' mentioning CPS2. `[MEASURED]`
+
+The claim may well be true — a private channel or unindexed forum would not show up. The error is not that it is false; it is that it was ''restated with more confidence than its source carries'', three times, unchallenged.
+
+''Rule: a citation may lose detail as it travels, never gain it.'' Before restating someone else's claim, re-read the sentence you are citing and check you have not added a where, a when, or a still. If the source says "reported", do not write "reported upstream".
+
+!!! 9. `git add -A` swept other agents' in-flight work
+
+Three times in one session, including once immediately after being caught. The peon2 seed correction is still attributed to a commit about a reproduce script because of it.
+
+''Rule: `git add` the paths you changed. Run `git status` first and read it.''
+
+!! The one-line version
+
+''Measurements here are reliable; the sentences summarising them are not.'' Recompute before you restate, name the second instance before you generalise, and report zero as a number rather than as silence.

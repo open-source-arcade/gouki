@@ -1,0 +1,11 @@
+# tools/crash_report.py --check pins these readings of capture.json (made by probes/nbneo/crash-capture.lua,
+# PROBE_INJECT=illegal PROBE_INJECT_AT=90 on fixtures/vsavjx/vsavjx_huitzil_roundstart.nbs, 2026-10-05).
+# The injector put PC on 0x017C52, a 0x4AFC word: the stacked PC and the `illegal` there follow from the injection.
+# The chain ends at 0x008E26, the return into the main loop (bsr.w at 0x008E22, under the loop head 0x8E0C).
+# Classes are read with the fact DB OFF: on vsavjx, without the port tables, a vsavj-region address is `stock?`
+# (hack-patched or not: absent), never plain `stock`.
+pc=0x017C52
+pc_class=stock?
+insn=illegal
+chain=0x02A7DA,0x0220AE,0x00941E,0x008E26
+chain_classes=stock?,stock?,stock?,stock?

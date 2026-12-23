@@ -1,0 +1,70 @@
+{
+ "game": "vsav2",
+ "character": "donovan",
+ "char_id": "0x13",
+ "block": "0x088512-0x0897CC",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "005052",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x173: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "01357E",
+   "vsavj": "014E8A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "01374E",
+   "vsavj": "01505A",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C3A",
+   "vsavj": "015546",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C92",
+   "vsavj": "01559E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "0157C2",
+   "vsavj": "01707A",
+   "method": "signature-24-exact",
+   "note": "3 copies in the window; 24/24 bytes agree vs 23"
+  },
+  {
+   "vsav2": "027524",
+   "vsavj": "0282C8",
+   "method": "signature-16-bounded",
+   "note": ""
+  }
+ ]
+}

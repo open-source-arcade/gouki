@@ -1,0 +1,178 @@
+title: MBD's VSAV Reversing Notes — Cross-Checked Against Our RE
+tags: VSAV CPS2 reference attribution-external open
+type: text/vnd.tiddlywiki
+created: 20260929000000000
+modified: 20260929000000000
+
+''What this is.'' A claim-by-claim cross-check of ''MBD''’s //Vsav Reversing//
+notes (65 KB of external RE; mirror under
+~/dev/anita/vsav-knowledge/mbd-cps2, //Vsav Reversing.md//) against ''our''
+oracle — phobos's ROM-decoded docs, the live objtap correlation, and gouki's
+game packs. MBD is a third-party CPS2 reverse-engineer (author of `mbdcps2`);
+this follows the same discipline as the morphus56k cross-reference
+([[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]]):
+''MBD is never adopted as fact because MBD says it'' — a claim earns
+<<ev MEASURED>>/<<ev ROM>> only where our source confirms it; otherwise it is
+`per MBD` / <<ev WIKI>>, and a genuine open question is <<ev OPEN>>.
+
+<<callout warn "Addressing note. MBD's addresses are for the `vsav` (Euro/parent) set; our live runtime is `vsavj` and the port oracle is `vsav2`. Whole-ROM addresses therefore differ between MBD and our runtime, but the *within-record field offsets* and the *shared engine structure* are what cross-check — the family shares mechanisms with per-game addresses ([[VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj]]).">>
+
+!! 1. The high-value result: MBD labels the move-record fields phobos could not disambiguate
+
+<<ev ROM>> ''The 32-byte attack/move record is confirmed ours at `+0x08` /
+`+0x09`, and MBD independently agrees.'' phobos `move-record-notes.md`
+established `+0x08` = permanent (red) damage and `+0x09` = white (chip) damage,
+each cross-checked against the community wiki. MBD's //Attack Box/Data// struct
+independently labels `+0x08 red_damage`, `+0x09 white_damage` — a clean external
+corroboration of a fact already ours (identity, not a new finding). MBD's note
+that attack ids are ''left-shifted by 5 for lookup because entries are 2^5
+bytes'' also confirms the 32-byte record size.
+
+<<callout note "The reason to read MBD here: the fields phobos flagged as *unresolved* get candidate names. phobos measured `+0x0C`, `+0x0D`, `+0x11`, `+0x12`, `+0x14`, `+0x19` as collinear `0/1/2`-style tiers across LP/MP/HP and could NOT tell them apart from three moves (`move-record-notes.md`: 'still elusive', 'can't be individually identified'). MBD proposes distinct meanings for exactly these offsets. These are hypotheses from an external source — NOT measured — and are the most useful thing to test next.">>
+
+|!offset |!MBD's label (`per MBD`) |!our state |!verdict |h
+|`+0x08` |`red_damage` |phobos: permanent (red) damage, `[ROM]` + wiki |''SUPPORTED'' <<ev ROM>> |
+|`+0x09` |`white_damage` |phobos: white (chip) damage, `[ROM]` + wiki |''SUPPORTED'' <<ev ROM>> |
+|`+0x0C` |`hitstun_pushback` |phobos: collinear `0/1/2`, meaning unresolved |''per MBD'' <<ev WIKI>> — test |
+|`+0x0D` |`blockstun_pushback` |phobos: collinear `0/1/2`, meaning unresolved |''per MBD'' <<ev WIKI>> — test |
+|`+0x11` |`attack_strength` |phobos: collinear `1/2/3`, suspected strength tier |''SUPPORTED (weakly)'' <<ev WIKI>> |
+|`+0x12` |`hitspark` |phobos: pairs with `+0x11` (`1/2/3`), not separated |''per MBD'' <<ev WIKI>> — test |
+|`+0x13` |`hitstop` |not separately decoded by us |''per MBD'' <<ev WIKI>> — test |
+|`+0x14` |`hit_by_meter_granted` |phobos: `6/12/18` = 6× `+0x11`, meaning unresolved |''per MBD'' <<ev WIKI>> — test |
+|`+0x17` |`hit_type` |phobos: `00` for sampled normals; runtime hit type lives at `0xFF8017` |''plausible'' <<ev OPEN>> |
+|`+0x1F` |`deathblow_type` (enum 0..6) |phobos: `00` for sampled normals |''per MBD'' <<ev WIKI>> — test |
+
+<<ev WIKI>> MBD's //Deathblow Notification// enum for `+0x1F`: `0` normal, `1`
+special, `2` ES special, `3` EX super, `4` time-over, `5` guard-cancel, `6` dark
+force. Untested against our data (all sampled normals read `0`).
+
+!! 2. The box tables — SUPPORTED, address-for-address
+
+<<ev ROM>> ''All four of MBD's box-directory tables match phobos's decoded
+`vsav` addresses exactly.'' This is confirmation of identity across two
+independent efforts, not a new finding:
+
+|!MBD address |!MBD label |!our source |h
+|`0xBD97A` |Box offsets |phobos: `CharDirectories`, `dir = u32(0x0BD97A + CHAR_ID*4)`, `loadPlayerBoxes 0x028DD4` |
+|`0xBD9FA` |Box schemes |phobos `move-record-notes.md`: `MOVEA.L #$000BD9FA,A0 … Box_Schemes` |
+|`0xBDA7A` |Projectile box offsets |phobos: `CharDirectories.PROJECTILE_BOXES (0x0BDA7A)` |
+|`0xBDAFA` |Projectile box schemes |phobos: same directory family |
+
+<<ev ROM>> ''The box structs match too.'' MBD's //Box Scheme// (4 bytes:
+`head_box_id`, `body_box_id`, `foot_box_id`, `push_box_id`) and //Character Box//
+(8 bytes: `int16 x_offset`, `int16 y_offset`, `uint16 x_radius`,
+`uint16 y_radius`) are the same shapes phobos reads for collision
+(`06-collision.c` uses head/body/foot boxes as offset+radius
+rectangles). Identity.
+
+!! 3. Animation record — one SUPPORTED field, two structural deltas to measure
+
+<<ev MEASURED>> ''The live animation cursor and 24-byte stride are ours and MBD
+agrees.'' MBD's watchpoint walks `0xFF841C` through animation data in `0x18`
+(24-byte) steps; the objtap correlation measured `0xFF841C` as the animation
+cursor with a 24-byte stride (memory //objtap-anim-re//; sprite-engine tiddler
+§1c). Identity.
+
+|!offset |!MBD's label |!our state |!verdict |h
+|`+0x04` |`SpriteData *` |phobos: pointer to the sprite-list block |''SUPPORTED'' <<ev ROM>> |
+|`+0x0A` |`attack_box_id` |phobos: attack box id (same offset `cps2-hitboxes.lua` reads) |''SUPPORTED'' <<ev ROM>> |
+|`+0x08` |`box_scheme_id` (word) |phobos reads box ids at `+0x09`/`+0x0A`, not a scheme word at `+0x08` |''CHALLENGED / structural delta'' <<ev OPEN>> |
+|`+0x17` |`trig_proxy_blk` (`0xFF` = does NOT trigger proximity block) |phobos saw `0xFF` at `+0x17` and read it as a possible frame terminator |''CHALLENGED'' <<ev OPEN>> |
+|`+0x12` |`anim_id?` (MBD marks uncertain) |not separately decoded by us |''per MBD'' <<ev WIKI>> |
+|`+0x13` |`ignore_hitstop?` (MBD marks uncertain) |not separately decoded by us |''per MBD'' <<ev WIKI>> |
+
+<<callout correction "Two anim-record deltas worth resolving. (a) MBD models `+0x08` as a *box-scheme index* (a word that resolves to four box ids via the scheme table), while phobos reads `+0x09`/`+0x0A` as *direct* box ids — these may be the same bytes read at different granularity, or a real disagreement; a live read of both offsets on one frame settles it. (b) phobos's `+0x17`-as-terminator reading and MBD's `+0x17` = proximity-block trigger cannot both be the whole story — phobos already noted a frame where `+0x17` is `00` not an `FF` terminator (`animation-pipeline-decoded.md`), which fits MBD's 'not-a-terminator' reading. Do NOT overwrite phobos's decode; measure `+0x17` against proximity-block behaviour.">>
+
+!! 4. Hit type → animation ID — NOVEL, a different mapping than ours
+
+<<ev WIKI>> ''MBD has a hit-type → hurt-animation-ID table we do not.'' MBD maps
+the attack's hit type to a hurt animation via a function at `0x23BD2`, loaded by
+`0x27EC0`, with a secondary table at `0x28D00`, and gives an 80-row
+hit-type→anim-id table (e.g. hit type `0x33` = Slap Chop non-deathblow → anim id
+`0x1F`). Our phobos work maps hit type → ''sub-state'' (`panel-cannibalisation.md`
+groups the 80 hit types by `MOVE_SUBSTATE`), a ''different'' mapping — MBD's is
+hit-type→hurt-anim, phobos's is hit-type→sub-state. Complementary, not
+conflicting; MBD's specific addresses and the anim-id column are unconfirmed
+here.
+
+<<ev WIKI>> ''Per-character deathblow (Slap Chop) handler table at `0x0BF49A`,''
+16 entries keyed by CHAR_ID (chars > 15 use their mirror's function). Not
+independently confirmed; consistent with the family's CHAR_ID-indexed handler
+tables (e.g. `Special_Attempt_Handlers 0x0BD57A`).
+
+!! 5. RNG, inputs, EEPROM — SUPPORTED (identity) / low-value hardware detail
+
+<<ev ROM>> ''RNG: MBD's function address is ours.'' MBD gives RNG functions at
+`0x14E8A` / `0x14EA2` and a seed at `0xFF80D4`; phobos names `Get_Next_RNG` at
+`0x00014E8A` (`input-shape-measurement-plan.md`). Function address SUPPORTED; the
+`0xFF80D4` seed address is `per MBD`, easy to confirm live.
+
+<<ev MEASURED>> ''Inputs: same hardware, already ours.'' MBD's CPS2 IN mapping
+(`0x804000` punches/directions, `0x804010`/`0x804011` kicks via the JAMMA kick
+harness, `0x804020` coins/starts/P2-HK, all ACTIVE-LOW) is the input hardware
+phobos decoded in `input-system-decoded.md` and `cps2-hardware-registers.md`
+(the `0x804001`/`0x804011`/`0x804020`/`0x804021` pad ports; the `0x804000`
+mirror). Identity. MBD's ''JAMMA kick-harness pinout'' is real hardware detail we
+lack but it is board-wiring, of little use to the software RE.
+
+<<ev WIKI>> ''EEPROM / RAM settings map'' (`per MBD`): EEPROM `+0x12` CPU
+difficulty, `+0x13` damage level, `+0x14` timer speed, `+0x15` game speed,
+`+0x16` lives; RAM from `0xFF8096` (`+0x00` monitor flip, `+0x04` demo sound,
+`+0x05` sound mode, `+0x06` chute type). Overlaps phobos's settings inventory;
+not re-verified here.
+
+!! 6. Jump-table idioms and the "unused" ROM
+
+<<ev WIKI>> ''MBD's two jump-table patterns are the dispatch idioms our tooling
+already treats specially.'' Pattern 1 is the PC-relative computed jump
+(`move.w (disp,PC,Dn),Dn` then `jmp/jsr (disp,PC,Dn)`); pattern 2 is the
+pointer-table jump (`movea.l (disp,PC,Dn),An` then `jmp (An)`). These are the
+idioms Ghidra cannot follow and that phobos's `jump_tables.py` and
+`~/dev/anita/cps2-dispatch` exist to fix — see
+[[Failure Catalogue — How This Repo Has Actually Been Got Wrong]]. Identity of
+the problem statement, from the same MBD lineage the dispatch repo already
+credits.
+
+<<ev OPEN>> ''MBD flags `0x0BF69A`–`0x0FFFFF` as apparently-unused executable
+ROM.'' This sits just above the deathblow-handler table (`0x0BF49A`) and inside
+the `0x100000` encryption window. Worth measuring: is any of it reached? A port
+that needs low-window free space (the vsavjx relocation work) would care — but
+note the vsavjx build instead uses the ''mirror above the ROM window''
+(`CpsRomMirror`), so this range's freeness is unconfirmed and unused by us.
+
+!! To measure (promote these from external to ours)
+
+# ''Move-record labels'' `+0x0C hitstun_pushback` / `+0x0D blockstun_pushback` /
+  `+0x12 hitspark` / `+0x13 hitstop` / `+0x14 hit_by_meter_granted` /
+  `+0x1F deathblow_type` — phobos's collinear fields; test each against the
+  behaviour it names across moves that vary it (§1).
+# ''Anim record `+0x08`'' — box-scheme word (MBD) vs direct box ids at
+  `+0x09`/`+0x0A` (phobos): read both on one frame (§3).
+# ''Anim record `+0x17`'' — proximity-block trigger (MBD) vs terminator
+  (phobos): correlate with proximity-block behaviour (§3).
+# ''Hit-type → anim-id table `0x28D00`'' and fns `0x23BD2` / `0x27EC0` — confirm
+  on vsavj via exec hook (§4).
+# ''RNG seed `0xFF80D4`'' — confirm live (§5).
+# ''Unused range `0x0BF69A`–`0x0FFFFF`'' — check for any reference (§6).
+
+!! See also
+
+* [[CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode]] — the graphics half of MBD's CPS2 notes.
+* [[CPS2 Sprite-Engine Pattern Library]] — the 24-byte anim record and 32-byte move record in their engine context.
+* [[phobos: The VSAV animation pipeline, decoded]] — the ROM-level anim-record decode this cross-checks.
+* [[Character Lab Spike — Cross-Reference of morphus56k's CPS-2 Lab Against VSAV]] — the same external-cross-check discipline.
+* [[Gouki External References — the Repos and Resources This Archive Draws On]] — where MBD's mirror is listed.
+
+!! Key paths
+
+```
+MBD external notes (mirror):
+  ~/dev/anita/vsav-knowledge/mbd-cps2/Vsav Reversing.md
+our oracle:
+  ~/dev/anita/phobos/docs/move-record-notes.md      (+0x08/+0x09 damage confirmed)
+  ~/dev/anita/phobos/docs/character-move-data.md     (box directories)
+  ~/dev/anita/phobos/docs/animation-pipeline-decoded.md (24-byte record)
+  ~/dev/anita/phobos/docs/panel-cannibalisation.md   (hit type -> sub-state)
+  ~/dev/anita/phobos/docs/input-shape-measurement-plan.md (Get_Next_RNG 0x14E8A)
+  ~/dev/anita/phobos/docs/input-system-decoded.md    (input hardware)
+```

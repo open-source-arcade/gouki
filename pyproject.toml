@@ -1,0 +1,26 @@
+[project]
+name = "gouki"
+version = "0.1.0"
+description = "CPS2-general reverse-engineering tooling"
+requires-python = ">=3.11"
+dependencies = []          # cps2/ and tools/ are STDLIB-ONLY. Keep this empty.
+
+[tool.gouki.binaries.mbdcps2]
+required = true
+breaks   = "CPS2 decryption. Without it no code view can be built, so every ROM read is impossible."
+install  = "git clone https://github.com/MBDesu/mbdcps2 && cd mbdcps2 && go build -ldflags='-w -s' -gcflags=all=-l -o mbdcps2 . && cp mbdcps2 ~/.local/bin/"
+
+[tool.gouki.binaries."m68k-linux-gnu-objdump"]
+required = true
+breaks   = "Disassembly. Capability 1 cannot verify a single peon2 offset without it."
+install  = "sudo apt install binutils-m68k-linux-gnu"
+
+[tool.gouki.binaries.r2]
+required = false
+breaks   = "Nothing required. An alternative disassembler for cross-checking objdump."
+install  = "https://github.com/radareorg/radare2"
+
+[tool.gouki.binaries.tiddlywiki]
+required = false
+breaks   = "Nothing required for tools/wiki_build.py -- it splices wiki/tiddlers/*.tid into a vendored empty-wiki template (wiki/vendor/tiddlywiki-empty.html) with stdlib-only re/json, no CLI involved. Without this binary you lose: live-edit/preview of the wiki (`tiddlywiki --listen`), and the ability to regenerate wiki/vendor/tiddlywiki-empty.html yourself if it's ever missing and this machine also has no network access."
+install  = "npm i -g tiddlywiki"

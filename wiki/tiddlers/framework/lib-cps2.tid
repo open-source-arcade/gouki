@@ -1,0 +1,120 @@
+title: $:/gouki/lib/cps2.js
+type: application/javascript
+module-type: library
+
+/*\
+CPS2 sprite geometry. The primitives that were byte-identical copies in
+tools/sprite_viewer.py, tools/roster_contact_sheet.py and
+tools/identify_page.py, written once.
+
+They are pure functions of their arguments -- no canvas, no DOM, no atlas --
+so they can be reasoned about and, unlike their three former copies, changed
+in one place.
+\*/
+"use strict";
+
+/* Sub-tile stepping. A piece's tiles do NOT run consecutively: they wrap
+   within a 16-tile ROM row. Confirmed for VSAV by phobos and reused here as
+   an engine-level convention, not an SFA3-specific one. */
+exports.tileAt = function (n, dx, dy) {
+  return (n & ~0x0F) + (dy << 4) + ((n + dx) & 0x0F);
+};
+
+/* Width/height in TILES, packed one nibble each into the size byte. */
+exports.pieceWH = function (size) {
+  return [(size & 0x0F) + 1, (size >> 4) + 1];
+};
+
+/* Mirroring an X coordinate has to account for the piece's own width, or a
+   flipped sprite drifts by its own size. */
+exports.screenX = function (x, w, flip) {
+  return flip ? -(x + w * 16) : x;
+};
+
+/* 16 colours from the 48-char hex string (3 hex digits per colour, RGB444).
+   Each nibble scales by 17, not 16: 0xF must reach 255, not 240 -- the same
+   reason cps2/png.py's atlas palette uses 17.
+
+   INDEX 0 IS INCLUDED AND MUST BE. Its ROM word is a palette-line counter,
+   not a colour (see the wiki tiddler "SFA3 Palette Blocks Located Against An
+   External Colour Reference"), and index 0 is the transparent index so it is
+   never sampled. Dropping it would shift every later colour down one and
+   silently corrupt every sprite. */
+exports.palRGB = function (hexstr) {
+  if (hexstr === null || hexstr === undefined) return null;   /* silhouette mode */
+  var out = new Array(16);
+  for (var i = 0; i < 16; i++) {
+    out[i] = [
+      parseInt(hexstr[i * 3], 16) * 17,
+      parseInt(hexstr[i * 3 + 1], 16) * 17,
+      parseInt(hexstr[i * 3 + 2], 16) * 17
+    ];
+  }
+  return out;
+};
+
+/* The bounding box of one frame's pieces, in sprite-space pixels, padded by
+   8 on every side. Returns the same [x0,y0,x1,y1] the three former copies
+   computed, including the empty-frame fallback -- an animation frame with no
+   pieces is legal (a blink, a gap) and must still produce a stable canvas
+   rather than collapsing to zero. */
+exports.computeBBox = function (frame, flip) {
+  var pieces = frame.pieces || [];
+  if (!pieces.length) return [-80, -160, 80, 20];
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (var i = 0; i < pieces.length; i++) {
+    var p = pieces[i];
+    var wh = exports.pieceWH(p[1]);
+    var sx = exports.screenX(p[2], wh[0], flip);
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx + wh[0] * 16);
+    y0 = Math.min(y0, p[3]); y1 = Math.max(y1, p[3] + wh[1] * 16);
+  }
+  return [x0 - 8, y0 - 8, x1 + 8, y1 + 8];
+};
+
+/* Composite one frame into an ImageData at 1:1. `sample(absTile, x, y)`
+   returns a palette index 0-15, or -1 when that tile is not in the atlas.
+
+   Returns {hit, total} sub-tile counts so a caller can SAY when art is
+   missing instead of silently drawing a hole -- the roster sheet's
+   "N of M sub-tiles not bundled" warning depends on this being reported, not
+   swallowed. */
+exports.compositeFrame = function (img, frame, opts) {
+  var pal = opts.palette, page = opts.page, flip = !!opts.flip,
+      x0 = opts.x0, y0 = opts.y0, fw = opts.width, fh = opts.height,
+      sample = opts.sample, silhouette = opts.silhouette || [154, 148, 168];
+  var pieces = frame.pieces || [];
+  var hit = 0, total = 0;
+  for (var i = 0; i < pieces.length; i++) {
+    var tile = pieces[i][0], size = pieces[i][1], px = pieces[i][2], py = pieces[i][3];
+    var wh = exports.pieceWH(size), w = wh[0], h = wh[1];
+    var sx = exports.screenX(px, w, flip);
+    for (var dy = 0; dy < h; dy++) {
+      for (var dx = 0; dx < w; dx++) {
+        total++;
+        var abs = page | exports.tileAt(tile, dx, dy);
+        var cellDX = flip ? (w - 1 - dx) : dx;
+        var baseX = Math.round(sx + cellDX * 16 - x0);
+        var baseY = Math.round(py + dy * 16 - y0);
+        var any = false;
+        for (var qy = 0; qy < 16; qy++) {
+          for (var qx = 0; qx < 16; qx++) {
+            var srcX = flip ? (15 - qx) : qx;
+            var v = sample(abs, srcX, qy);
+            if (v < 0) { qy = 16; break; }        /* tile absent from atlas */
+            any = true;
+            if (v === 0) continue;                 /* transparent index */
+            var dxp = baseX + qx, dyp = baseY + qy;
+            if (dxp < 0 || dyp < 0 || dxp >= fw || dyp >= fh) continue;
+            var c = pal ? pal[v] : silhouette;
+            var o = (dyp * fw + dxp) * 4;
+            img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2];
+            img.data[o + 3] = 255;
+          }
+        }
+        if (any) hit++;
+      }
+    }
+  }
+  return { hit: hit, total: total };
+};

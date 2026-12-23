@@ -1,0 +1,164 @@
+title: Building RE / DASM / Decomp Documentation — The Process
+tags: CPS2 method process index
+type: text/vnd.tiddlywiki
+created: 20260929000000000
+modified: 20260929000000000
+
+The end-to-end, component-based workflow for turning a piece of
+reverse-engineering, disassembly, or decompilation into a tiddler this wiki
+will trust. It ''ties the existing convention tiddlers together into one
+sequence''; it does not restate them. Read those first and keep them open:
+[[How to Read a Claim in This Wiki]] (the claim/evidence vocabulary and the
+three provenance streams), [[Gouki Wiki — Tiddler Conventions]] (tags and the
+`.tid` file format), [[Wiki Style Vocabulary — One Meaning Per Style]] (what
+each mark means), and [[Failure Catalogue — How This Repo Has Actually Been
+Got Wrong]] (the nine ways this exact process has failed before).
+
+<<callout note "This is workflow, not vocabulary. Every rule about *what* a badge, a backtick, a callout or a tag means lives in the tiddlers linked above. This tiddler is only the *order of operations* — do the work, tag it honestly, write it with the components, gate it on the build, and record corrections instead of overwriting them.">>
+
+!! The one-paragraph version
+
+''A documented fact carries how it was established, and is revisable.'' Every
+claim gets an evidence badge naming its provenance; every literal is a
+backtick and nothing else is; every correction is kept, not erased; and the
+tiddler does not ship until `python3 tools/wiki_build.py --check` passes. The
+rest of this tiddler is that sentence expanded into seven steps.
+
+!! Step A — Do the RE, and confirm it live where you can
+
+<<ev ROM>> ''A disassembly gives an address a meaning; only the running machine
+confirms it.'' Static decode (`cps2/dasm.py`, an annotation, a table dump) is a
+''proposal'' — it earns a stronger badge only when a live probe agrees. This is
+the whole subject of [[Static Decode and Dynamic Confirmation]]: dasm proposes,
+the running machine disposes. Where a live confirmation is possible — an exec
+hook at the address (nbneo `nb.dbg.on_exec`), a RAM correlation, a differential
+run against the donor game — do it, and do it with a negative control so the
+check can fail.
+
+<<calloutl warn "VIEW" "Pick the ROM view by ADDRESSING MODE, not by address. Below the CPS2 encryption bound the code view and the data view are different bytes and neither errors on the wrong pick: a PC-relative read sees the *opcode* image, an address-register read sees the *data* image. A dump from the wrong view is plausible garbage. See [[CPS2 Encryption — The Code View and the Data View]]; pass the required `view` keyword on every gouki ROM read.">>
+
+<<calloutl warn "RUNTIME" "Disassemble the engine the code actually runs on. A ported handler thunks its internal `jsr abs.l` targets to the runtime engine (vsavj), so to explain what a build *does* you dasm vsavj and resolve the jsr through the thunk patch first — not the donor (vsav2). vsav / vsav2 / vhunt2 / sfa3 are one family; a shared mechanism is documented once with per-game addresses, never siloed in one game's docs.">>
+
+!! Step B — Choose the evidence level honestly
+
+<<ev ROM>> ''The badge names how the sentence was established, not how sure you
+feel.'' The gouki-native levels are `[ROM]` (read from the decrypted image),
+`[MEASURED]` (a reproducible scan or count, with the command quoted),
+`[OBSERVED]` (a human judgement), and `[OPEN]` (a real unanswered question);
+the phobos-docs stream adds `[VERIFIED]`, `[ANNOTATION]` and `[SOURCE]`. Their
+exact meanings and the decision table are in
+[[How to Read a Claim in This Wiki]] — do not paraphrase them here, cite it.
+
+<<callout warn "There is no GUESS level. Uncertainty is `[OPEN]` or plain prose, never a fabricated tag. An estimate, an LOE figure, or a coverage percentage is not `[MEASURED]` — see [[Recomp LOE — CPS2 to C++/JS]] for how an estimate is captured as an estimate.">>
+
+<<ev MEASURED>> ''A number is only as good as its execution gate.'' A hook that
+fires under run-ahead double-counts (phobos measured this at exactly `2.000×`
+and retracted three doubled durations before the gate was added); a recogniser
+in a straight-line attempt block fires every actionable tick whether or not the
+move came out. Gate the count (nbneo's `frame == nb.dbg.FRAME_PLAYER`), and
+report the negative control, before you write the number down.
+
+!! Step C — Write the tiddler using the components
+
+<<ev ROM>> ''Every claim wears the `<<ev>>` badge for its provenance; a tag is
+never a backtick.'' Write `The handler is at 0x055328 <<ev ROM>>`, not
+`` `[ROM]` ``. The macros are defined once in `$:/gouki/macros`
+([[$:/gouki/macros]]) and documented in
+[[Wiki Style Vocabulary — One Meaning Per Style]]:
+
+* `<<ev LEVEL>>` — an evidence badge at the specific claim (`ROM`, `MEASURED`,
+  `OBSERVED`, `VERIFIED`, `ANNOTATION`, `SOURCE`, `WIKI`, `OPEN`).
+* `<<evd LEVEL date>>` — the same, dated, for a claim tied to one measurement day.
+* `<<callout kind text>>` / `<<calloutl kind label text>>` — a set-apart block
+  for a `note`, `warn`, `open` question, or documented `correction`.
+* `<<sprite …>>` / `<<spriterow …>>` — render an actual ROM sprite via the
+  `$goukisprite` widget, where showing the pixels helps (see
+  [[$:/gouki/macros/sprite]]).
+
+<<ev ROM>> ''One backtick meaning, one bold claim.'' Backticks are for a literal
+you could grep or type — an address `0x008E0C`, an offset `+0x8C`, a symbol
+`MainGameLoop`, a path `cps2/dasm.py`, a command
+`python3 tools/wiki_build.py --check` — and for nothing else; ordinary English
+in a `code` box is the noise the style vocabulary exists to remove. At most one
+`''bold''` span per paragraph — the single claim a skimmer must not miss.
+`//italic//` marks a quoted phrase or a term being defined.
+
+<<calloutl note "SHOW IT" "For an animation, a palette, or a CSS face, a rendered sprite is worth a paragraph of prose. `<<sprite game:\"vsav\" table:\"…\" entry:\"…\" frame:\"…\">>` draws the real ROM pixels; a `<<spriterow>>` walks several frames. Use it where the pixels *are* the evidence.">>
+
+!! Step D — Cite the address and the source
+
+<<ev ROM>> ''A claim names where it came from: the ROM address, and the source
+file or routine.'' A game-side finding cites the hardware address
+(`build_sprite_list` at `0x01ABC8`) and, where relevant, the phobos doc,
+`tools/…` output, or gouki source that produced it. A `[MEASURED]` claim quotes
+the command so it can be re-run. A cross-game mechanism carries the per-game
+addresses side by side (vsavj `0x02923A` == vsav2 `0x28534`, signature-matched),
+not one game's number alone.
+
+<<callout warn "Ghidra annotations are Ghidra-keyed and drift above `0x15C000`. Consume the hardware-keyed `~/dev/anita/fbneo-rr/annotations/vsavj-hw.json`, not `vsavj.json`. A `[ANNOTATION]` badge means read from that database, not confirmed by a live run.">>
+
+!! Step E — Tag it, link it, place it
+
+<<ev ROM>> ''A tiddler is placed by four flat tag axes and cross-linked into the
+hubs.'' The axes — game (`SFA3` `VSAV` `CPS2` …), kind (`finding` `method`
+`spec` `reference` `open` `dead-end`), confidence (the strongest level in the
+body), and meta (`correction` `attribution-external` `index`) — are defined in
+[[Gouki Wiki — Tiddler Conventions]]. The `.tid` file is a lowercase
+kebab-case slug of the title under the matching subdir
+(`wiki/tiddlers/{cps2,vsav,vsav2,sfa3,mvsc,master,process,framework,specs,config}/`);
+`tools/wiki_build.py` recurses the whole tree, so the subdir is for human
+navigation only.
+
+<<ev ROM>> ''An unlinked tiddler is invisible.'' Add it to the relevant
+subsystem hub in the [[Gouki]] index (the //By CPS2 subsystem// section) and to
+any sibling tiddler's //See also//, and give it a `See also` block of its own.
+`<<toc>>` finds it by tag, but a reader arrives by link.
+
+!! Step F — Gate on the build, before you commit
+
+<<ev MEASURED>> ''The wiki is not done until it assembles.'' Run
+`python3 tools/wiki_build.py --check` — it builds to a temp file, verifies the
+round-trip, and discards it. A pass prints `wiki build ok` and the tiddler
+count; fix any error it names before committing. `wiki/tiddlers/*.tid` is the
+source of truth and `wiki/<game>-wiki.html` is a built artifact — never
+hand-edit the HTML (a malformed hand-splice corrupts the store //silently//;
+that is why this build path exists at all). Commit the `.tid` files with
+pathspecs.
+
+<<callout note "If a numeric claim can be recomputed from committed data, attach a `docs-check` directive so `python3 tools/docs_check.py` re-derives it in place — the mechanical guard against Failure #2, a right measurement summarised by a wrong sentence. See [[Gouki Wiki — Tiddler Conventions]] for the directive syntax.">>
+
+!! Step G — Record corrections, never overwrite
+
+<<ev ROM>> ''A retraction is content, not cleanup.'' When a claim is found wrong,
+do not silently edit it to the new value: keep the old claim and mark the fix
+with `<<callout correction …>>` (or the `@@.gk-callout.gk-callout-correction`
+block for a multi-paragraph body), and tag the tiddler `correction`. The
+recurring failure in this repo is a summary sentence outliving the measurement
+it summarised; a documented mistake-and-fix is the single most valuable content
+here because the //class// of error recurs even when the instance does not.
+
+@@.gk-callout.gk-callout-correction
+!!! Worked shape of a correction
+//Earlier claim:// "sub-state `0x10` is an air-hit reaction." //Correction
+<<evd MEASURED 2026-08-05>>:// `0x10` is the DOWNED/getup state where the tech
+roll runs. The old label is kept above so anyone who read it can find the fix,
+and the tiddler carries the `correction` tag so `<<toc 'correction'>>` lists it.
+@@
+
+!! The first worked example of this process
+
+<<ev ROM>> ''The [[CPS2 Sprite-Engine Pattern Library]] tiddler was authored
+against this workflow'' — a design/feasibility doc that inventories the
+game-side sprite-emission patterns with per-address `<<ev>>` cites, marks the
+family-generalizability claims `<<ev OPEN>>` where they are asserted but not
+mapped, and recommends a translation methodology rather than a decompilation.
+Read it as the reference example of Steps A–G applied.
+
+!! See also
+
+* [[How to Read a Claim in This Wiki]] — the claim/evidence vocabulary and the three streams.
+* [[Gouki Wiki — Tiddler Conventions]] — the tag taxonomy and the `.tid` format.
+* [[Wiki Style Vocabulary — One Meaning Per Style]] — one meaning per mark, and the components.
+* [[Static Decode and Dynamic Confirmation]] — why dasm proposes and the running machine disposes.
+* [[Failure Catalogue — How This Repo Has Actually Been Got Wrong]] — the nine failures this process guards against.
+* [[CPS2 Sprite-Engine Pattern Library]] — the first tiddler authored to this process.

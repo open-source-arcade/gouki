@@ -1,0 +1,96 @@
+title: The CSS Honeycomb Mini-Face Is a Flat Batch — Grow It by One (the 6th CSS Piece)
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED roster method CSS port huitzil
+type: text/vnd.tiddlywiki
+created: 20260927120000000
+modified: 20260927120000000
+
+''The small face token in each honeycomb hexagon is not a per-`CHAR_ID` lookup — it is a FLAT BATCH of 18
+sprites with no character slot. A ported character has no entry, so his cell gets the hexagon background but a
+blank face. The fix is to grow the batch by one; `build-port.py`'s `css_miniface` knob does exactly that.'' This
+closes the "still open" lattice-face question from [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] — the //mechanism// is measured live; only Huitzil's real face //tile// is still `[OPEN]`.
+
+Decoded live on `vsavj` (game pack `vsav`) 2026-09-27 <<evd MEASURED 2026-09-27>> via a dynamic walker-watch +
+object-list dump; every address below re-read from the image (`.cache/vsav/program-data.bin`) <<ev ROM>>.
+
+!! The batch, not a table
+
+The honeycomb faces are built by the sprite-copy walker at `0x01B29E` (reached `0x01AFB0` → `jmp $A199CE`
+mirror → object type `0x0002` → `0x1B234`) <<ev ROM>>. It reads two parallel lists and a count — there is no
+`CHAR_ID` index anywhere in the loop:
+
+|!role |!register |!where |!shape |h
+|tile stream |A0 |block `0x272A68` + `0xA` = `0x272A72` |18 × `[tile,attr]`, 4 bytes each |
+|coord list |A1 |`0x32A50A` (the block's A1 long points here) |18 × `[X,Y]`, signed offsets from centre `(0xD8,0xA8)` |
+|count |D5 |word `@0x272A6C` = `0x11` |`dbra` ⇒ 18 iterations |
+|dest | |obj RAM `0x708000+` |faces land at `0x7080D8+`, 8 bytes/sprite `(X,Y,tile,attr)` |
+
+The block at `0x272A68` is a short header followed by the tile stream <<ev ROM 2026-09-27>>:
+
+```
+0x272A68  0002        ; block type word
+0x272A6A  0055        ; +0x2  budget word (= 85)      [role OPEN, see below]
+0x272A6C  0011        ; +0x4  count word  (dbra -> 18)
+0x272A6E  0032A50A    ; +0x6  A1 long -> the coord list
+0x272A72  B513 1211   ; +0xA  tile stream: 18 x [tile,attr]
+          ...
+```
+
+The block itself is reached through a pointer table at `0x2689FE` (stride 4; entry 0 → `0x272A68`) <<ev ROM>>.
+Both the tile stream and the coord list are ''full and immediately followed by other data'', so you cannot
+append in place — you must relocate.
+
+!! The fix — relocate both lists, append, bump the count
+
+`css_miniface` (in `hacks/vsavjx/tools/build-port.py`, compiled around `:260`) does five things:
+
+# copy the coord list (18 `[X,Y]`) into the mirror free run, then append the new `[X,Y]`;
+# copy the block (header + 18 `[tile,attr]`) into the mirror free run, then append the new `[tile,attr]`;
+# in the relocated header, bump the count word `+0x4` by 1 and set the A1 long `+0x6` to the relocated coord list;
+# repoint the block pointer `@0x2689FE` (a `target_data_patches` entry) to the relocated block;
+# bump the budget word `+0x2` by 1 (see the `[OPEN]` below).
+
+The relocated bytes go into `mirror_data` — plain big-endian words written into the donor image's free run
+`0x3FB100..0x3FFFF0` and read back through the data bus at `0xA00000+addr` (this is program ROM read as 68k
+words, so the CpsRom `^1` gfx-swizzle does not apply — the stored `tile` is just an index).
+
+Live result <<evd MEASURED 2026-09-27>>: face batch 18 → 19; a 19th sprite is emitted at Huitzil's coord
+(`css_cell` `0x18`, ring `(0x80,0x60)`, left of the "?"). His face offset is `(X=0xFFA8, Y=0xFFB8)` — derived
+from the "?" face offset `(-0x18,-0x48)` about centre `(0xD8,0xA8)` — and the dumped object landed at `X=0xE0A8`
+as predicted.
+
+The config (`hacks/vsavjx/ports/huitzil.json` → `css_miniface`) supplies the block/pointer/coord addresses,
+the header offsets, `n`, and an `add: {tile,attr,x,y}`.
+
+!! `[OPEN]` #1 — the real face tile
+
+The shipped `add.tile` is a ''placeholder'': `0xB513`, which is the batch's own index-0 face — it proves the
+grow renders //a// sprite at Huitzil's coord, but it is not his portrait. `vsavj` has no Huitzil honeycomb
+tile (he is not on its roster); his mini-face must come from his mirrored vsav2 gfx. vsav2 has 20+ near-duplicate
+honeycomb blocks (`0x22F73A`, `0x22FB98`, `0x230320`, `0x23053E`, …) so the exact entry is ''ambiguous
+statically'' — resolve it empirically (build a candidate, screenshot, iterate) or by identifying vsav2's primary
+P1 grid block and Huitzil's roster index `0x0B` within it. ''Do not ship with `0xB513`.'' `[OPEN]` <<ev OPEN>>
+
+!! `[OPEN]` #2 — is the `+0x2` budget word a gate?
+
+`build-port.py` bumps the `+0x2` word (`0x55` = 85) by 1 alongside the count, on the hypothesis that it is a
+per-scene sprite budget that would otherwise drop the extra face. The bump is harmless (no word overflow) and
+the face rendered, but ''whether `+0x2` actually gates the batch — versus being an unrelated header field the
+bump merely does not break — is unconfirmed.'' `[OPEN]` <<ev OPEN>>
+
+!! Design notes for the next character
+
+* ''This knob is single-consumer.'' It relocates the one block `0x272A68` and repoints the one pointer
+  `0x2689FE` to //its own// mirror copy. Two `css_miniface` consumers in one ROM would each overwrite the
+  other's pointer — the second wins, the first's face is lost, and the batch never reaches 20. A roster of
+  several ported faces needs ''one'' relocation that appends N entries, not N independent grow-by-one builds.
+  (Today `build-port.py` builds one port per ROM, so this is a latent design limit, not a live bug.)
+* ''The addresses are engine facts, not per-character.'' `block`, `block_ptr`, `coord_list`, the header offsets
+  and `n` are the same for every character on `vsavj`; only `add` is per-character (and its `x`/`y` coords are
+  derivable from the cell's ring `xy`). They arguably belong in the engine map `_engine-vsavj.json`, leaving the
+  port config to supply just the face.
+
+!! See also
+
+* [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] — the cell/ring tables; this tiddler closes its open lattice-face section.
+* [[Adding a Character to the CSS — the Slot, the Cell, the Way In, the Face, the Portrait]] — the end-to-end tutorial.
+* [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] — why the blank badge was never a palette bug.

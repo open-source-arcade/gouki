@@ -1,0 +1,706 @@
+title: Human Identification Tasks — A Reusable Interface for What Static Analysis Cannot Answer
+tags: CPS2 SFA3 spec open human-id-tasks
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-human-identification-tasks-design.md'' (original).
+
+This spec is the not-yet-built interface ''docs/MASTER.md'' §6.1 names for
+the CHAR_ID→character binding problem, and it is closely related to the
+actual roster-identification work already done by hand and recorded in
+''docs/sfa3/char-id.md'', converted separately into tiddlers under
+`wiki/tiddlers/sfa3/` (see, among others, ''SFA3 CHAR_ID Offset'', ''SFA3
+CHAR_ID Binding — Ruled-Out Approaches'', and ''SFA3 Roster Identification —
+User-Supplied''): this document specifies the reusable, generalised
+interface for exactly the kind of human judgment call those tiddlers
+record as one-off prose and JSON-free narrative.
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' spec. Not implementation. No tool is built and no file under
+`games/` is created by this document. It specifies the task primitive, the
+record schema, the generator contract, the persistence mechanism and the
+staleness/provenance rules a future implementation must satisfy, in the same
+contract-not-code register as
+''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+(§4, `tools/docs_check.py`) and
+''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md''.
+
+''Companion to:'' `CLAUDE.md` (rule 1, absent-not-zero; rule 4, every check
+must be made to fail once; rule 5, tag every claim and record dead ends; the
+numbered failure list, items 1 and 4 especially), and
+''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+(the `docs/<id>/` / `games/<id>/sources/*.json` split this document extends
+rather than reinvents).
+
+---
+
+!! 0. Why this exists — named against what actually happened
+
+This project hit the same wall twice, in the same week, on two different
+games, and a human eyeballing a rendered artifact is the only thing that got
+past it either time.
+
+''1. CHAR_ID → character name (''docs/sfa3/char-id.md'').'' SFA3's CHAR_ID
+index-to-character binding was attempted three ways, purely structurally,
+and all three failed — ''docs/sfa3/char-id.md'''s "Ruled out" section, quoted
+in full because each failure mode is a constraint on the design below:
+
+* ''Silhouette-from-arbitrary-palette.'' Six animation tables were rendered
+  and visually distinguishable, "but naming them is not defensible: the
+  palette applied to each render is arbitrary (no palette↔table binding
+  exists ...), so colour carries no information." Independently, a subagent
+  reached the same conclusion. ''docs/sfa3/source-reconciliation.md'' records
+  the same dead end a second time (its own `[DEAD END]` entry, §6):
+  "a single 88–104px frame at an arbitrary pose is not enough ... an
+  eyeballed name, once written down under a `[MEASURED]` or `[OBSERVED]` tag,
+  reads as stronger evidence than it is."
+* ''Tile-range separation.'' Character tables' tile ranges overlap on 10 of
+  15 pairs; only one table separates cleanly, and only by accident of tile
+  page.
+* ''Portrait-pointer search.'' PalMod's named portrait offsets, searched as
+  both raw file offsets and ROM addresses: 0 of 10 found, both forms.
+
+What actually worked, weeks later, is recorded in
+''docs/sfa3/animation-records.md'''s closing section: ''"Table `0x146218` is
+Ryu `[OBSERVED]` 2026-08-06. User-identified from a rendered sprite."'' One
+glance, tagged `[OBSERVED]`, is the only anchor SFA3's CHAR_ID table has ever
+had. `char-id.md` itself names the payoff: //"the box-table mechanism
+`CHAR_ID → 0xDD012 → variant → 5 tables` is confirmed over all CHAR_IDs ...
+only a single anchor is needed to name the whole roster."// Against a
+28-character roster (''docs/sfa3/source-reconciliation.md'' §1, PalMod ∩ wiki),
+''one answered task propagates to 27 others.'' That ratio is this document's
+scoping argument in §8, not a rhetorical flourish.
+
+VSAV never had this problem, and the reason is the same mechanism, done by
+hand, off the books: ''its 15 CHAR_ID-indexed tables are labelled because a
+human labelled them in Ghidra.'' No VSAV document derives the binding either
+— `reference/phobos`'s own annotations are the human answer, just never
+captured as data separate from the Ghidra project that happens to hold it.
+
+<<callout correction "2026-12-22: the item below is overturned: the per-piece palette line is in the animation data in both games. See [[The Fourth Byte of a Sprite Piece — Flips and a Palette Line]].">>
+
+''2. Per-piece palette (''docs/sfa3/animation-records.md'', "RESOLVED — it is a
+RUNTIME value, not animation data").'' `[ROM]`, established this session: the
+per-piece palette index is the low 5 bits of the third CPS2 sprite-object
+word (`w3 & 0x1F`), written at runtime, ''absent from the animation data in
+both games'' — confirmed independently for SFA3 (`ctrl & 0x0F == 0` for all
+14,260 sampled pieces) and cited from phobos's own VSAV finding (`unused`
+byte, 0 in all 51,008 samples). phobos's viewer states its own conclusion in
+words this document adopts as a requirement, not a suggestion: //"The runtime
+palette bank ... is not in this dataset and cannot be derived from it — the
+default is a choice, labelled as one."// Confirmed for SFA3 from the human
+side of the same finding: table `0x146218`, rendered with Ryu's own
+byte-verified palette, still produced a wrong result (a brown gi where index
+7 should be white) — ''NONE of the palettes tried was correct'', and that
+negative result is itself the finding, not a placeholder for one still
+missing.
+
+''3. Alias/stance detection.'' ''docs/sfa3/animation-records.md'''s closing
+section: CHAR_ID index 19 duplicates index 17's parameter value (`0x0525`),
+and index 17 is Gen — whose two stances (忌流/喪流) are independently
+confirmed in ''docs/sfa3/source-reconciliation.md'' §4 ("Gen's 19 are a stance
+name-collision ... CONFIRMED"), from an entirely separate source (the wiki
+scrape's fc2/wiki move-name mismatch), not from the CHAR_ID table at all.
+Two slots sharing one parameter value is exactly the shape a two-stance
+character produces — but the same document immediately records that the
+analogous pattern does ''not'' hold at index 20 ("the mismatch at 20 is
+unexplained"), so //structural coincidence proposes candidates, it does not
+resolve them.//
+
+''4. Not every table is a character.'' ''docs/sfa3/animation-records.md'' §8:
+a structural scan for per-character-shaped tables (`tools/anim_from_rom.py
+--scan`) found ''157 candidate runs'', clustering into ''roughly 30–50
+groups of 2–5 tables each'', main tables of ''45–90 entries'' next to
+secondary ones — matching this document's brief's own description of
+16–27-entry leaders beside 60–75-entry ones. The document is explicit that
+this count "is NOT claimed to be the character roster," against a
+28-character roster independently established. Some clusters are not
+characters at all — VSAV's own aliased pair (Dark Gallon holding Gallon's
+address, Oboro holding a thunk into Bishamon's) is the precedent for
+"looks like a character-shaped table but isn't a distinct one," cited
+directly in `char-id.md`.
+
+Every one of these four is the same shape: ''static analysis produced a
+structurally valid, ROM-derived candidate set, and only a human eye closed
+the gap to a name, a match, or an exclusion.'' This document specifies the
+interface for that closing step, generalised across games, so the next
+title does not re-derive "look at the sprite and ask a person" from scratch.
+
+---
+
+!! 1. The task primitive — one schema, four generator kinds
+
+!!! 1.1 LABEL, and why it is one primitive, not four
+
+Every task named in §0 reduces to the same operation: ''show a human one or
+more rendered artifacts, and one closed set of candidate answers that
+includes NONE and UNSURE, and record which one they pick.''
+
+* //"Which slot is character N?"// — 1 stimulus (a rendered animation), domain
+  = the roster's names ∪ {NONE, UNSURE}.
+* //"What is this character's default palette?"// — K stimuli (the same frame
+  rendered under each candidate palette), domain = the palette labels shown
+  ∪ {NONE, UNSURE}. NONE here is not a placeholder — it is the answer this
+  repo already measured as TRUE for SFA3 (§0.2).
+* //"Are these two the same character?"// — 2 stimuli, domain = {SAME,
+  DIFFERENT, UNSURE} — a fixed, universal domain rather than a per-game one,
+  but structurally the identical operation: closed-set choice over rendered
+  artifacts.
+* //"Is this a character at all?"// — 1 stimulus, domain = {CHARACTER, EFFECT,
+  PROJECTILE, STAGE_ELEMENT, UNSURE}.
+
+One answer schema (§2), one renderer contract, one persistence path, one
+`--check` mode, covers all four. This mirrors a pattern already chosen
+deliberately elsewhere in this repo: `tools/docs_check.py` did not grow four
+different directive syntaxes for numeric-claim, cardinality-claim, and
+membership-claim checks — it generalised to one directive shape
+(`<callable>(<kwargs>) <op> <literal>`) precisely because the four incidents
+in ''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+§0 were the same failure at different call sites. The same argument applies
+here: keeping four bespoke schemas would mean four renderers, four storage
+formats, four `--check` implementations, for a difference that lives
+entirely in //how the task is generated//, not in //how it is answered//.
+
+What is ''not'' collapsed: the //generator//. §3 keeps four distinct generator
+functions (`char_id_binding`, `default_palette`, `alias_stance`,
+`entity_class`) because each reads a different structural signal off the
+ROM (a candidate-table scan, a palette group, a shared parameter value, a
+cluster-size histogram) and each needs different framing text so the human
+knows what they are being asked and why an arbitrary-looking render might be
+mid-investigation, not a bug. A task's `task_kind` field records which
+generator produced it; nothing about the answer schema depends on it.
+
+!!! 1.2 Considered and rejected: a RANK primitive
+
+A "compare, rank, or label" framing was offered in the brief as worth
+weighing against four bespoke types. Two of those three (compare, label)
+collapse into LABEL as shown above. ''RANK — order N≥3 items along some
+axis — is not added'', because nothing in §0 needed it. Every actual
+blocker was either a single-item classification or a pairwise judgment;
+ordering three or more candidate identities never arose. Per this repo's
+own rule ("before writing 'X is a property of Y,' name the second instance
+you checked" — `CLAUDE.md` #1), a primitive with no incident behind it is
+speculative generality, and this document does not add it. If a future game
+needs "which of these five renders is closest to canonical," that is new
+evidence and should motivate a new primitive then, justified against that
+incident — not pre-built here against none.
+
+!!! 1.3 The answer schema
+
+```
+Task = {
+  id: str                    # "<game>-<task_kind>-<NNNN>", stable across regen
+  game: str
+  task_kind: "char_id_binding" | "default_palette" | "alias_stance" | "entity_class"
+  prompt: str                # human-readable question, generator-supplied
+  stimulus: [Artifact, ...]  # 1 item (char_id_binding, default_palette*, entity_class)
+                              # or 2 items (alias_stance)
+  candidates: [str, ...]     # closed set; ALWAYS includes "NONE" and "UNSURE"
+  priority: int              # generator-assigned; higher = more downstream leverage (see §8)
+  evidence_hash: str         # sha256 over the exact bytes/parameters that produced `stimulus`
+  generated_by: str          # exact command, e.g. "tools/human_tasks.py --gen char-id --game sfa3"
+  generated_at: str          # ISO8601
+  status: "unanswered" | "answered" | "stale" | "undecodable"
+  answer: Answer | null      # null iff status == "unanswered" or "undecodable"
+}
+
+Artifact = {
+  kind: "sprite_render" | "sprite_render_pair"
+  # enough parameters to regenerate byte-for-byte from committed ROM data:
+  table_base: str, entry: int, frame: int, palette_ref: str | null, ...
+  image_b64: str | null      # embedded PNG/bitmap, null if undecodable
+  decode_error: str | null   # populated iff image_b64 is null (see §7)
+}
+
+Answer = {
+  value: str                 # one member of `candidates`, verbatim — including "NONE"/"UNSURE"
+  confidence: "certain" | "probable" | "hedged"
+  answered_by: str           # email or handle
+  answered_at: str           # ISO8601
+  shown_hash: str            # copy of evidence_hash AT ANSWER TIME (see §5)
+  note: str                  # optional free text
+}
+```
+
+Two things are load-bearing in this shape, both direct responses to the
+brief's constraints:
+
+* ''`status` distinguishes four states, not two.'' `null` `answer` with
+  `status: "unanswered"` is silence — nobody has looked. `answer.value ==
+  "NONE"` with `status: "answered"` is a //measured negative// — somebody
+  looked and determined no candidate is correct. These must never render or
+  serialize identically, for the same reason `games/sfa3/game.toml`'s own
+  header states "a field that has not been measured is ABSENT, never zero"
+  (`CLAUDE.md` rule 1): collapsing "nobody checked" into "checked and it's
+  nothing" is the exact bug named in `CLAUDE.md` #4
+  (`palette_anchors.scan_for_index_tables`'s `if found:` silently dropping
+  zero-candidate characters, and a doc then asserting a pass over the
+  survivors). ''docs/palette-anchored-discovery.md'' is the concrete incident
+  this rule is copied from.
+* ''`confidence` is a field on the answer, not inferred from the value.''
+  The brief's own example — Ryu identified as //certain//, versus a
+  hypothetical hedged Ken — is real: ''docs/sfa3/animation-records.md''
+  records the Ryu identification with no hedge language at all ("the sprite
+  ... was identified by the user as Ryu"), which this schema encodes as
+  `confidence: "certain"`. A future `alias_stance` answer resolved with "I
+  think so, the poses look similar" must be storable as `confidence:
+  "hedged"` and must not silently acquire the same weight as a certain one
+  when a derived claim (§6) cites it.
+
+---
+
+!! 2. Where answers live, and how they are stored
+
+Per the brief's instruction and this repo's own convention
+(`games/sfa3/sources/palmod-sfa3.json`, `games/sfa3/sources/peon2-sfa3.json`
+— both committed, diffable, produced by a named `_generator`/`generator`
+field, and re-importable): human answers are a ''source'', one file per
+`(game, topic)` pair —
+
+```
+games/<id>/sources/human-char-id.json
+games/<id>/sources/human-default-palette.json
+games/<id>/sources/human-alias-stance.json
+games/<id>/sources/human-entity-class.json
+```
+
+— `topic` names the `task_kind` in the filename (matching
+`palmod-<id>.json`'s "one source, one file" convention, not
+`peon2-<id>.json`'s "one file, many kinds of entry" convention, because
+unlike peon2's entries — which are all struct-offset/routine facts of one
+provenance — these four topics have materially different candidate domains
+and review cadences: a game's roster rarely changes after onboarding, but
+`default_palette` tasks are cheap to re-ask as new characters get an
+anchored identity, so keeping them in separate files means re-running one
+topic's generator never touches another topic's diff).
+
+Each file's top level:
+
+```json
+{
+  "_generator": "tools/human_tasks.py",
+  "_topic": "char-id",
+  "_game": "sfa3",
+  "tasks": [ /* Task records, §1.3 */ ]
+}
+```
+
+matching the `_generator`/`_source` provenance header already established
+in `games/sfa3/sources/palmod-sfa3.json`.
+
+!!! 2.1 Worked example — the Ryu identification, retroactively encoded
+
+This is not a hypothetical shape. ''docs/sfa3/animation-records.md'''s closing
+section already describes exactly this event in prose; here it is in the
+schema §1.3 defines, to show the schema fits data this repo already
+produced rather than data invented for the spec:
+
+```json
+{
+  "id": "sfa3-char_id_binding-0001",
+  "game": "sfa3",
+  "task_kind": "char_id_binding",
+  "prompt": "Which SFA3 roster character does animation table 0x146218 belong to?",
+  "stimulus": [
+    {
+      "kind": "sprite_render",
+      "table_base": "0x146218",
+      "entry": 0,
+      "frame": 0,
+      "palette_ref": null,
+      "image_b64": "<silhouette PNG, see §3.1 -- no palette applied>",
+      "decode_error": null
+    }
+  ],
+  "candidates": ["Ryu", "Ken", "Akuma", "...", "NONE", "UNSURE"],
+  "priority": 100,
+  "evidence_hash": "sha256:<hash of table_base+entry+frame+decoder version>",
+  "generated_by": "tools/human_tasks.py --gen char-id --game sfa3",
+  "generated_at": "2026-08-06T00:00:00Z",
+  "status": "answered",
+  "answer": {
+    "value": "Ryu",
+    "confidence": "certain",
+    "answered_by": "NBeing",
+    "answered_at": "2026-08-06T00:00:00Z",
+    "shown_hash": "sha256:<same hash as evidence_hash above>",
+    "note": ""
+  }
+}
+```
+
+And the negative finding from the same session, §0.2's NONE example:
+
+```json
+{
+  "id": "sfa3-default_palette-0001",
+  "game": "sfa3",
+  "task_kind": "default_palette",
+  "prompt": "Which palette is table 0x146218's (Ryu's) default? Renders shown use Ryu's own PalMod-labelled palettes.",
+  "stimulus": [
+    {"kind": "sprite_render", "table_base": "0x146218", "entry": 0, "frame": 0,
+     "palette_ref": "sfa3:ryu:X-Ism Punch:0", "image_b64": "<render>", "decode_error": null}
+  ],
+  "candidates": ["ryu:X-Ism Punch:0", "ryu:...", "NONE", "UNSURE"],
+  "priority": 40,
+  "evidence_hash": "sha256:...",
+  "generated_by": "tools/human_tasks.py --gen default-palette --game sfa3",
+  "generated_at": "2026-08-06T00:00:00Z",
+  "status": "answered",
+  "answer": {
+    "value": "NONE",
+    "confidence": "certain",
+    "answered_by": "NBeing",
+    "answered_at": "2026-08-06T00:00:00Z",
+    "shown_hash": "sha256:...",
+    "note": "Ryu's own byte-verified palette still renders a brown gi with index 7 white -- no candidate shown is correct. See docs/sfa3/animation-records.md, 'Palette selection is NOT in the piece descriptor'."
+  }
+}
+```
+
+`NONE` here is a recorded, dated, attributed fact — not a blank cell. A
+reader diffing this file sees a positive assertion ("someone checked every
+candidate and confirmed none fit"), which is exactly what happened, and
+exactly the distinction §1.3 requires.
+
+---
+
+!! 3. The generator contract
+
+''Tasks are generated, never hand-authored'', per the brief. Concretely:
+`tools/human_tasks.py --gen <topic> --game <id>` is a pure function of
+//(committed ROM/game-pack data, the topic's structural signal, the current
+decoder version)// → a task list with deterministic `id`s and
+`evidence_hash`es. Two runs against unchanged inputs must produce byte-
+identical `stimulus` and `evidence_hash` fields. This is the same
+determinism `tools/control.py` and `cps2/claims.py` already require of every
+other derived number in this repo (`_char_id_table_values`'s scan-for-
+terminator, never a stored count) — a task generator that could produce two
+different renders for the same table on two runs would make `evidence_hash`
+meaningless.
+
+''Regeneration merges, never overwrites.'' Re-running `--gen` for a topic
+that already has answers must:
+
+! Match existing tasks by `id`.
+! For a task whose `evidence_hash` is unchanged: leave it and its `answer`
+   untouched.
+! For a task whose `evidence_hash` changed (the underlying scan/decoder
+   moved — see §5): ''keep the existing `answer` but flip `status` to
+   `"stale"`.'' Never silently discard a human's prior answer, and never
+   silently keep asserting it as current either.
+! For a genuinely new candidate (new table found by a wider scan, e.g.): a
+   new task, `status: "unanswered"`.
+
+This merge behaviour is not a new invention — it is the same shape
+`tools/peon2_import.py` already has to have (''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+§0's third finding: the committed peon2 seed and the tool's fresh output
+must be reconcilable, not one blindly replacing the other) applied to a
+second kind of committed, human-touched JSON.
+
+!!! 3.1 The four generators, and what triggers each
+
+|!`task_kind` |!generator input |!what it emits |!design rule forced by §0 |h
+|`char_id_binding` |one candidate per structurally-distinct table cluster from `tools/anim_from_rom.py --scan` (per ''docs/sfa3/animation-records.md'' §8: 157 candidates, ~30–50 clusters) |one task per cluster, stimulus = the cluster's entry-0 animation rendered ''without a palette applied'' (silhouette/outline only) |§0.1's ruled-out approach #1 is arbitrary //colour// misleading the eye — the generator must never apply a color the render pipeline cannot justify. `default_palette`'s own render pipeline (`tools/sprite_viewer.py`'s `palSel`/`build_palettes`) exists and is reused for //shape//, not colour, here. |
+|`default_palette` |for a table that already has an answered `char_id_binding` task (an anchored identity — see §8) — its character's palette rows from `games/<id>/sources/palmod-<id>.json` |one task per anchored table, stimulus = that entry rendered once per candidate palette |Asking about a palette before identity is known produces an unanswerable question ("whose default?"); the generator gates on §8's priority ordering. |
+|`alias_stance` |every pair of `char_id_binding` candidates whose underlying per-character parameter word is identical (''docs/sfa3/char-id.md'''s duplicated-value table: `0x0525` at 17,19; `0x05C5` at 22,30,31) ''or'' whose tile ranges overlap heavily (the ruled-out tile-separation approach's own byproduct — 10 of 15 pairs) |one task per pair, stimulus = both tables' entry-0 renders side by side, candidates {SAME, DIFFERENT, UNSURE} |This is exactly how Gen's 17/19 pair would have been surfaced automatically rather than found by narrative accident via the wiki scrape (''docs/sfa3/source-reconciliation.md'' §4). The overlap-based trigger is lower-confidence than the shared-value trigger and the generator must say which triggered it (`stimulus`-adjacent metadata, not scored into `priority` silently). |
+|`entity_class` |one task per `char_id_binding`-eligible cluster ''before'' it is asked to bind to a name — i.e. this runs first in the pipeline |stimulus = entry-0 render, candidates {CHARACTER, EFFECT, PROJECTILE, STAGE_ELEMENT, UNSURE} |Prevents forcing all 157 raw candidates (or even all ~30–50 clusters) into "characters" — directly answers `animation-records.md` §8's explicit refusal to claim the cluster count is the roster. A cluster answered EFFECT/PROJECTILE/STAGE_ELEMENT is excluded from `char_id_binding` generation on the next run. |
+
+`entity_class` gates `char_id_binding`, which gates `default_palette` — a
+pipeline order, not four independent surveys. This is the concrete answer
+to "not a labelling sweatshop" (§8): the total task count a human ever sees
+for one game is bounded by cluster count (~30–50), not by the product of
+clusters × palettes × candidate names.
+
+---
+
+!! 4. Staleness — a hash of the presented evidence, checked by `--check`
+
+Per the brief: if the underlying scan shifts (a table's address moves, a
+decoder fix changes which frame is entry 0, `tools/anim_from_rom.py`'s
+`--scan` widens), an existing answer may no longer describe what it once
+described. `evidence_hash` is `sha256` over the exact inputs that produced
+`stimulus` (table address, entry index, frame index, palette reference,
+decoder-version string) — not over the rendered image bytes, so a
+purely-cosmetic re-render (a colour-scheme change to the HTML) does not
+spuriously invalidate answers, but any change to //what ROM data the
+question is about// does.
+
+`tools/human_tasks.py --check [--game <id>] [--topic <topic>]`, in the style
+of `tools/control.py --check` and `tools/docs_check.py`:
+
+! Re-run each topic's generator function against current committed data.
+! For every task with `status: "answered"`: recompute `evidence_hash` fresh
+   and compare to the stored value. Mismatch → ''hard failure'', printed as
+   `<file>: task <id>: evidence changed since answer (was <hash>, now
+   <hash>) — status must be "stale", not "answered"` — i.e. `--check`
+   enforces that §3's merge step actually ran and was committed, the same
+   way `tools/docs_check.py` enforces that a doc's reproduce script was
+   re-run rather than hand-edited once and left to drift
+   (''docs/sfa3/char-id.md'''s own reproduce script reading 34 instead of 32
+   after the prose was corrected — process-and-documentation-strategy.md
+   §0 — is the exact incident this check exists to make structurally
+   impossible for this data).
+! Report counts, not just pass/fail, per `CLAUDE.md` #4 ("zero is a result,
+   report it explicitly"): `N answered, M unanswered, K stale, J
+   undecodable`. ''A red `K > 0` is not itself a failure'' — staleness is
+   expected the moment a scan legitimately widens — but an `answered` task
+   whose hash doesn't match its stored `shown_hash` while `status` still
+   reads `"answered"` is exactly the drift case, and that always fails,
+   because it means the JSON was hand-edited or the merge step was skipped.
+! Wired into `python3 tools/check_all.py` as a new line, matching
+   `palmod_import`/`peon2_import`/`anim_from_rom`'s existing entries.
+
+---
+
+!! 5. `[OBSERVED]` propagation — a human answer cannot become `[ROM]`
+
+This is the sharpest constraint in the brief and the one most likely to be
+violated by accident, because the CHAR_ID anchor's whole //value// is that it
+propagates to 27 other slots through a structure that ''is'' `[ROM]` (the
+box-table mechanism, `CHAR_ID → 0xDD012 → variant → 5 tables`, "confirmed
+over all CHAR_IDs" per `char-id.md`). The temptation is to let the
+downstream 27 read as `[ROM]` too, since the //mechanism// connecting them is.
+They must not — the mechanism is `[ROM]`, but the anchor the mechanism is
+anchored //to// is `[OBSERVED]`, and per `CLAUDE.md`'s own rule 1 ("one
+instance published as a property of the class"), a chain is only as strong
+as its weakest link's tag, not its strongest.
+
+''The mechanical rule, extending `cps2/claims.py`'s existing whitelist
+registry (not replacing it):''
+
+* A claims-registry function that reads a `games/<id>/sources/human-*.json`
+  file directly — e.g. a proposed `char_id_name(game, index)` that looks up
+  `answer.value` for a `char_id_binding` task — is named with a `human_`
+  prefix: `human_char_id_name(...)`. This mirrors `cps2/claims.py`'s
+  existing pattern of never letting two tools reimplement the same fact
+  (`control.py`'s `view_diff`/`abs_branch_scan` are //imported and wrapped//
+  by `claims.py`, "so the two tools cannot drift apart" — the same
+  discipline, applied to naming instead of import structure, makes
+  provenance grep-able instead of merely documented).
+* ''Any claims function whose implementation transitively calls a `human_`-
+  prefixed function must itself carry the `human_` prefix.'' A proposed
+  `char_id_name_via_box_table(game, index)` — which would derive the other
+  26 SFA3 slots' names from the one anchor plus the `[ROM]`-confirmed
+  box-table ordering — calls `human_char_id_name` for its one seed value,
+  so it is itself named `human_char_id_name_via_box_table`. This is
+  enforceable exactly the way this repo already relies on greppable
+  conventions rather than trusted discipline (`CLAUDE.md`'s own "Grep
+  warning" section, and `tools/doc_links.py`'s regex-based path scan): a
+  lint step, `tools/human_tasks.py --check-tags`, greps `cps2/claims.py`
+  for every function definition, builds the call graph, and fails if any
+  function calling a `human_`-prefixed one lacks the prefix itself.
+* ''In prose, a `docs-check` directive resolving through a `human_`-
+  prefixed callable must sit next to an `[OBSERVED]` tag, never a bare
+  `[ROM]`.'' The same `--check-tags` mode scans ''docs/**/*.md'' for a
+  `docs-check` directive naming a `human_*` callable and checks the nearest
+  preceding confidence tag in the same paragraph; a `[ROM]` tag on such a
+  line is a hard failure, printed the same shape `tools/docs_check.py`
+  already uses (`<file>:<line>: human_-sourced claim tagged [ROM], must be
+  [OBSERVED]`). This directly targets the failure mode the brief names —
+  "the CHAR_ID→name binding would let 27 downstream facts inherit one
+  person's glance at a sprite" and, unwatched, inherit the //wrong tag// while
+  doing it.
+
+`animation-records.md`'s own closing section already writes the correct
+shape by hand — ''Table 0x146218 is Ryu `[OBSERVED]` 2026-08-06'' — this
+section specifies the tool that keeps that correct-by-hand instance from
+becoming an unenforced convention the moment a second contributor forgets.
+
+---
+
+!! 6. Persistence for a self-contained, no-network page
+
+''docs/sfa3/sfa3-sprites.html'' is the existing precedent this must match:
+`[MEASURED]`, `grep -n "fetch(\|XMLHttpRequest\|http://\|https://\|<script
+src="` returns zero hits in its 539 lines, and its render data is a literal
+JS object (`const DATA = {...}`) inlined at generation time, tile pixels as
+one base64 blob — no runtime fetch, no CDN, no external script, ever.
+
+A human-identification page must keep that property (the brief's own
+constraint) while doing something `sfa3-sprites.html` never had to: ''write
+data back out'', since answering a task produces a fact that must leave the
+browser. Three options, weighed against what this repo already does
+elsewhere for exactly this shape of problem (a tool produces a committed
+JSON, a `--check` mode verifies it, per `palmod_import.py`/
+`peon2_import.py`):
+
+* ''Clipboard.'' Rejected. Works for one answer at a time; a session
+  answering a dozen tasks has no natural batch encoding, and clipboard
+  contents are not diffable or mergeable — the human would have to paste
+  once per task into some other tool, which is worse than the CLI step
+  below without avoiding it.
+* ''Local write via a CLI companion alone'' (the human runs a terminal tool
+  that itself prompts for each answer). Rejected as the //sole// mechanism:
+  the entire point of a rendered web page is that the human is looking at
+  the sprite while deciding — routing the actual answer through a separate
+  terminal prompt severs the "click next to what you're looking at"
+  interaction that motivated building a web interface in the first place.
+* ''Download a JSON the user commits — chosen, paired with a CLI merge
+  step.'' The page collects answers as in-memory/`localStorage` session
+  state (a //working buffer//, explicitly not the source of record — see
+  below), and a button constructs a `Blob` and triggers `<a download>`,
+  entirely client-side, no network involved. This is then merged into the
+  committed `games/<id>/sources/human-<topic>.json` by
+  `tools/human_tasks.py --merge <downloaded.json> --game <id> --topic
+  <topic>`, which performs exactly §3's id-matched, hash-checked merge (new
+  answers land, pre-existing ones are never silently clobbered, an answer
+  submitted against evidence that has since gone stale is flagged, not
+  accepted at face value).
+
+''Why the two-step split, not a single artifact:'' the browser is where
+rendering and human judgment happen; git is where the record of record
+lives. Collapsing them — e.g. treating `localStorage` as the source of
+truth — would mean an answer exists only on one machine, unaudited,
+undiffable, and silently lost on a cache clear; that is a strictly worse
+version of the exact failure §1.3 designs against (an answer indistinguishable
+from having never been asked). The download-then-merge shape is not a new
+mechanism invented for this document — it is `palmod_import.py`'s and
+`peon2_import.py`'s existing "external artifact in, `--check` verifies,
+commit the result" shape, with "external artifact" being a browser session
+export instead of a scraped file.
+
+---
+
+!! 7. Degradation — an undecodable stimulus is reported, never dropped
+
+''docs/palette-anchored-discovery.md'' records the precedent this rule exists
+to prevent from recurring: `palette_anchors.scan_for_index_tables` built its
+result with `if found:`, so a character with ''zero'' candidates was
+silently absent from the output dict, and the document then asserted
+`[MEASURED]` "non-empty for all 21 characters" three lines below output that
+in fact listed 20 (`CLAUDE.md` #4). The identical shape can happen here: a
+table whose entry-0 frame fails to decode (a bad header, an unresolved
+sprite-list pointer, one of `animation-records.md` §4's untraced sprite-list
+header slots) must not simply be skipped when the task list is built.
+
+''The rule:'' a stimulus that fails to render still produces a Task record,
+with `status: "undecodable"`, `stimulus[].image_b64: null`, and
+`stimulus[].decode_error` carrying the actual exception/reason. The
+generator's own summary output (and the rendered page) must show a count —
+`N tasks generated, M undecodable` — as a first-class line, not a quiet
+reduction in the visible total. `--check` (§4) fails if the undecodable
+count is not printed anywhere the summary is emitted; it does not fail
+merely because undecodable tasks exist (a decode gap is a fact to report, not
+an error to hide behind a red exit code, the same distinction §4 draws for
+`stale`).
+
+---
+
+!! 8. Scope — high-leverage anchors, not a labelling sweatshop
+
+The brief is explicit this is not meant to label thousands of items, and
+§0's own numbers make the leverage argument concrete rather than aspirational:
+''one confirmed `char_id_binding` answer unlocks 27 further slots'' through
+the `[ROM]`-confirmed box-table mechanism (28-character roster minus the one
+anchor), //provided// the ordering question `char-id.md` itself leaves `[OPEN]`
+("this does not yet prove animation-table order equals portrait order") gets
+resolved by further structural work — this document does not claim that
+ordering is solved, only that a schema exists to record the anchor once it
+lands and to record dead ends when portrait-order hypotheses (like the
+already-tested 18/19-vs-18/20/23 slot mismatch) are tried and fail.
+
+Two concrete scoping mechanisms, both already implicit in §3's pipeline
+ordering:
+
+* ''`priority`'' (§1.3) lets the generator (and the rendered page's default
+  sort order) put the highest-leverage unanswered task first — for
+  `char_id_binding`, that means clusters whose resolution would break the
+  most outstanding ties in the box-table ordering, not clusters in address
+  order. A human working through the queue top-down answers the anchor
+  before the sweatshop-shaped long tail, by construction.
+* ''The pipeline gate'' (§3.1: `entity_class` → `char_id_binding` →
+  `default_palette`) means a cluster answered EFFECT never generates a
+  `char_id_binding` task at all, and a table with no `char_id_binding`
+  answer never generates a `default_palette` task. The total task surface
+  for one game is bounded by its cluster count (~30–50 for SFA3), not by
+  clusters × palette-candidates × roster-size.
+
+What this explicitly does ''not'' do: generate one task per PalMod palette
+row (2,896 for SFA3), one per wiki move (1,924), or one per decoded sprite
+piece (14,260). Those are exactly the volumes the brief warns against, and
+none of §0's four incidents needed per-row human review — each was resolved
+or negatively resolved by a small number of well-chosen glances.
+
+---
+
+!! 9. Tooling summary
+
+```
+tools/human_tasks.py --gen <topic> --game <id>
+      generate/refresh a topic's tasks; merges per §3, never overwrites answers
+
+tools/human_tasks.py --render --game <id> --topic <topic>
+      emit a self-contained HTML page (docs/<id>/human-tasks-<topic>.html,
+      proposed path) embedding rendered stimuli the same way
+      tools/sprite_viewer.py embeds DATA/tileBlob today -- no fetch, no CDN
+
+tools/human_tasks.py --merge <downloaded.json> --game <id> --topic <topic>
+      import a browser session's answers into the committed source, §3/§6
+
+tools/human_tasks.py --check [--game <id>] [--topic <topic>]
+      recompute evidence hashes, report answered/unanswered/stale/undecodable
+      counts, hard-fail on unflagged drift (§4)
+
+tools/human_tasks.py --check-tags
+      grep-based lint: every claims-registry function reachable from a
+      human_*-prefixed one is itself human_*-prefixed; every docs-check
+      directive naming a human_* callable sits under [OBSERVED], not [ROM] (§5)
+```
+
+`cps2/` and `tools/` are stdlib-only (`CLAUDE.md` rule 6, `python3
+tools/deps.py --check`) — _tools/human_tasks.py_ (proposed) reuses
+`tools/sprite_viewer.py`'s existing render pipeline (`build_tables`,
+`build_palettes`, `tile_pixels` from `cps2/gfx.py`) rather than
+reimplementing decode, the same way `cps2/claims.py` imports
+`tools/control.py`'s functions rather than reimplementing them "so the two
+tools cannot drift apart" (§5). `--check` joins `python3 tools/check_all.py`
+as a new line, in the position `palmod_import`/`peon2_import`/
+`anim_from_rom` already occupy.
+
+---
+
+!! 10. What this does not do
+
+* It does not derive anything. Every task exists because static analysis
+  hit a wall (§0); this interface records the human's answer, it does not
+  replace the ROM-derivation work that produces the candidates being judged.
+* It does not adjudicate disagreements between two humans who answer the
+  same task differently. `answered_by`/`answered_at` records who and when;
+  a later contradictory answer is a new `--merge` event and a fact worth a
+  correction block in whatever doc cites it (''docs/superpowers/specs/2026-08-07-process-and-documentation-strategy.md''
+  §6.2's convention), not something this schema resolves automatically.
+* It does not label thousands of items (§8). It is scoped to anchors and
+  the small comparison/classification sets that unlock or bound them.
+* It does not run over a network, embed a backend, or require anything
+  beyond a browser and a committed git checkout (§6).
+
+!! 11. Open
+
+* `[OPEN]` The exact render used for the historical Ryu identification
+  (§2.1) — whether it was a bare silhouette, a full palette carousel, or
+  something else — is not recorded anywhere this session located; §3.1's
+  "silhouette only for `char_id_binding`" rule is this document's design
+  choice, justified against the //ruled-out// arbitrary-colour approach, not
+  a reconstruction of exactly what was shown when Ryu was actually
+  identified.
+* `[OPEN]` The box-table ordering question (`char-id.md`: "this does not
+  yet prove animation-table order equals portrait order") is a prerequisite
+  for §8's 27-slot propagation claim to cash out as actual derived answers,
+  not just as a priority heuristic. This document does not resolve it.
+* `[OPEN]` Whether `priority` (§1.3) should be a static generator-time score
+  or should re-rank as answers land (answering one alias_stance pair could
+  change which char_id_binding cluster is now highest-leverage) is
+  unspecified; a static score is simpler and is what is proposed here, but
+  a future implementation may find re-ranking necessary once real data
+  volume is observed.
+* `[OPEN]` `--check-tags`' call-graph analysis (§5) is specified at the
+  level of "grep `cps2/claims.py`'s function definitions and their bodies
+  for calls to `human_`-prefixed names" — a full Python call graph (through
+  indirection, decorators, etc.) is not designed here; the registry's
+  existing style (flat functions, no dynamic dispatch, per `cps2/claims.py`'s
+  own docstring: "a whitelist, never `eval`'d") makes a textual scan
+  plausible, but this is not verified against every shape the registry
+  could grow into.

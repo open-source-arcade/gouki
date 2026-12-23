@@ -1,0 +1,21 @@
+title: SFA3 What Has Not Been Looked At
+tags: SFA3 open MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.10 (original). Restated in full rather than pointer-summarised, because knowing the boundary of what's decoded is itself load-bearing.
+
+* ''CHAR_ID index → character name binding'' — the single highest-leverage open item (see ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem'', ''SFA3 Open: CHAR_ID → Character Binding (Highest Priority)'').
+* ''Six of the sixteen in-match tick-body calls'' unidentified (see ''SFA3 Game Loop vs VSAV'').
+* ''Which three tick-body steps are SFA3-only'', and whether they relate to ISMs, air states, or the counter state — not traced.
+* ''The AABB overlap primitive'' — VSAV's `0x019172` counterpart in SFA3 not traced; plausible candidates named (`0x022FEE`, `0x024A80`, `0x024FCE`, `0x02E3B4`, all independently documented) but the call graph linking collision entry to them was not confirmed.
+* ''Frame record offsets `0x0A`–`0x13`'' — referenced at 20+ static sites, none individually decoded.
+* ''Sprite-list headers `0x00`, `0x04`, `0x08`, `0x0A`, `0x0C`, `0x0E`, `0x10`, `0x12`, `0x14`'' — structurally valid jump-table slots, none traced to a decoder.
+* ''The shared offset table's exact indexing formula'' (`0x0229AE`) — every observed value is a clean 16px-grid coordinate; the byte-offset-to-coordinate mapping itself was not derived.
+* ''`counter_hit_related`'s native writer'' (see ''SFA3 State Cluster (+0x04..+0x07)'') — not located.
+* ''Whether `+0x26A`/`+0x26B` are one 16-bit quantity or two parallel flags'' — `[OPEN]`.
+* ''Player slots 3/4'' — never exercised in any routine examined; whether SFA3 uses more than two live player slots is unverified from disassembly alone.
+* ''The broader claim that animation, attack, and collision "work the same" with SFA3 adding more air states, a counter state, and three play styles per character'' — nothing in this repo tests that claim as a whole. The box-table schema match is evidence for the object/collision layer *specifically*. Treat the rest as entirely open.
+
+//Further source: ''docs/sfa3/disassembly-notes.md'' §8; ''docs/sfa3/game-loop.md'' §16; ''docs/sfa3/animation-records.md'' §12.//

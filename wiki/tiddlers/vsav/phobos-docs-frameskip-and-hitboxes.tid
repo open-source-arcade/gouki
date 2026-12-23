@@ -1,0 +1,195 @@
+title: phobos: Frameskip, hitboxes, and what the display actually shows
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260801235625000
+modified: 20260801235625000
+
+> ''Copied 2026-09-18 from phobos docs/frameskip-and-hitboxes.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+A writeup of what was established about VSAV's internal frameskip, how it
+interacts with the hitbox display, and what that means for the trainer.
+Every number here is either read out of the ROM or measured with a tool
+in this repo; the tools are named so any claim can be re-run.
+
+''Status of each claim is marked.'' `[ROM]` is decoded from the program
+image and is not in doubt. `[MEASURED]` was observed live and is
+reproducible. `[OBSERVED]` was seen in one situation and has not been
+generalised. `[OPEN]` is a question, not an answer.
+
+---
+
+!! 1. Frameskip is a bit-pattern table in ROM `[ROM]`
+
+VSAV decides per logic tick whether to draw. The rule, hand-decoded from
+the instructions at `0x008E4C` (the Ghidra annotation's prose describes
+it, but see the correction below):
+
+```
+8E4C  MOVE.B (A5+$0116),D0     D0 = game_speed
+8E50  ANDI.W #$000F,D0         masked to 0-15   -> 16 table entries
+8E54  LSL.W  #2,D0             x4               -> longword table
+8E56  MOVE.L (PC,D0.W,$14),D0  base 0x8E58+0x14 =  0x8E6C
+8E5A  MOVE.B (A5+$0081),D1     D1 = frame counter (0xFF8081)
+8E5E  ANDI.W #$001F,D1         masked to 0-31   -> MOD 32
+8E62  BTST   D1,D0
+8E64  BEQ    +4
+8E66  ST     (A5+$0118)        0xFF8118 = 0xFF  -> skip this frame
+```
+
+So: `skip = bit (frame_counter % 32) of PATTERNS[game_speed % 16]`.
+
+The table is 16 longwords at ROM `0x8E6C`, a ramp from `0x00000000`
+(never skip) to `0x55555555` (skip every other tick). Extract or audit it
+with `reference/phobos/tools/frameskip_from_rom.py`; the decoded copy lives in
+`reference/phobos/scripts/state/frameskip.lua` and is verified against ROM 16/16.
+
+''Correction to vsav-knowledge.'' The annotation at `0x008E5E` reads
+`D1 = D1 % (frameskip_pattern.length() - 1) (limits to 0-31)`. The
+instruction is `ANDI.W #$001F` — mod ''32'', not 31. This matters: with
+mod 32 a pattern like `0x22222222` tiles the cycle exactly (every 4th
+tick); mod 31 would make it drift. Assuming 31 produced `8/31 = 0.258`
+for a rate that is really `8/32 = 0.250`, and cost an afternoon.
+
+!!! The two rates that are easy to confuse `[ROM]`
+
+At `game_speed` byte 8 (`0x22222222`, "turbo 3", run-3-skip-1):
+
+|quantity |value |meaning |h
+|per-tick skip rate |0.250 |1 tick in 4 is not drawn |
+|per-drawn-frame rate |0.333 |1 drawn frame in 3 follows a skip |
+
+They have different denominators. A probe sampling once per //drawn//
+frame observes 0.333. Comparing such a measurement against the per-tick
+rate is what sent an earlier analysis hunting a decoding bug that did not
+exist. `tools/frameskip_from_rom.py --speed N` prints both.
+
+''Note:'' `training_settings.game_speed` is ''not'' the byte the routine
+reads. Config `3` ("turbo 3") corresponds to byte `8` at `0xFF8116`.
+Always read the byte.
+
+---
+
+!! 2. The hitbox display lag `[MEASURED]`
+
+`cps2-hitboxes.lua` delays its display by `DRAW_DELAY` slots
+(`1`, `+1` under FBNeo, so ''2''), shifted once per emulator frame.
+
+Measured with `reference/phobos/scripts/hitbox_sync_run.lua` (600 samples): the drawn
+boxes are ''2 or 3 logic ticks'' old, split 33.2% / 66.8%, perfectly
+correlated with the frameskip flag.
+
+''That is not an inconsistent buffer.'' The delay is constant at 2
+//emulator frames//. What varies is the ruler: the logic counter advances
+by 1 on two-thirds of frames and 2 on the rest, so a fixed frame delay
+reads as two different tick values. An earlier verdict string in this
+repo said "no single DRAW_DELAY fits all" — that was wrong and has been
+reworded.
+
+The sharper consequence: ''a skipped tick's state is never given a frame
+of its own.'' At turbo 3, ticks 1, 5, 9, 13, 17, 21, 25, 29 of every 32
+are computed and never displayed. A hitbox that exists only during one of
+those ticks is never drawn. For a training tool that is the real finding.
+
+---
+
+!! 3. The overlay draws in-frame `[MEASURED]`
+
+Sampling `emu.framecount()` plus the game's animation and logic counters
+at `registerbefore`, `registerafter`, and the gui draw callback gives a
+draw-vs-end-of-frame offset of ''0 on all three clocks, consistently''
+(600 samples, `reference/phobos/scripts/dev/pipeline-probe.lua`).
+
+So a RAM value ''can'' be drawn on the frame it was read, and there is no
+architectural floor under the sync question — it is addressable in Lua.
+
+''Limit of this claim `[OPEN]`:'' the probe compares two //RAM// readings.
+It establishes that the gui callback sees end-of-frame RAM. It does
+''not'' establish that the composited //picture// matches that RAM. On a
+skipped tick no new picture is produced at all, so the image is
+necessarily older than RAM by some amount this instrument cannot see.
+Closing that needs either a picture-age proxy from `LAST_FRAME_SKIPPED`
+(`0xFF8134`, "previous animation frame was skipped") or a C++ stamp taken
+when the frame is uploaded to the texture.
+
+---
+
+!! 4. Animation pointers, box tables and dimensions `[OBSERVED]`
+
+The pointer chain, read from the navigation `cps2-hitboxes.lua` already
+performs:
+
+```
+player + 0x1C   animation pointer  (attack boxes carry one)
+player + 0x8C   attack box address table      id @ +0x0A, shifted << 5
+player + 0x80 / 0x84 / 0x88   vulnerability tables   ids @ +0x94/95/96, << 3
+player + 0x90   pushbox table                 id @ +0x97, << 3
+
+box address = table_base + (id << shift)
+box record  = { val_x @0x0, val_y @0x2, rad_x @0x4, rad_y @0x6 }
+```
+
+Boxes are ''centre plus radii'' — the drawn box is //twice// the radius in
+each direction. All four fields are signed words.
+
+Measured over 900 ticks (Morrigan mid-jump, `reference/phobos/scripts/probes/hitbox/investigate_anim_hitbox.lua`),
+123 distinct states:
+
+* ''25 distinct animation pointers, each mapping to exactly one attack box id.'' No pointer ever took two ids — consistent with the id being a function of the animation, which is what a frame-data table needs.
+* ''Exactly one attack table, one vulnerability table, one pushbox table.'' Fixed per character; only the ids move.
+* ''Zero animation pointers whose box dimensions varied.''
+
+`[OPEN]` One character, one situation. The same run across the 15
+baseline savestates would tell you whether the 1:1 mapping is general.
+Sprite↔hitbox is untouched; `?_DE_animation_sprite_offsets` (`0x133354`)
+and `sprite_data?_pointer_table` (`0x267536`) look like the way in, and
+being per-character fits the pattern above.
+
+---
+
+!! 5. Capturing the skipped ticks
+
+An idea worth doing: load a savestate at the start of a move, advance
+''one tick at a time'', and record the full box set at each — giving a
+complete per-tick trace including the ticks that are never drawn.
+
+Two ways, and the difference matters:
+
+* ''Observe'' — `reference/phobos/scripts/dev/investigate.lua` at `cadence = "tick"` already sees every tick, because it subscribes to `frameskip-service`'s exec hook at `0x8E6A` (the frameskip routine's return), which fires per //logic tick// rather than per displayed frame. Cheap, and works today.
+* ''Replay'' — savestate, step N ticks, record, reload, step N+1. Slower, but each tick is captured in isolation with no possibility of the observation itself perturbing timing, and it is deterministic and re-runnable. This is the right shape for building a per-move frame-data table.
+
+The observation path is already built; the replay path is the natural
+next tool and would produce exactly the artefact a frame-data feature
+needs.
+
+---
+
+!! 6. Tooling, and how efforts are tracked
+
+The intended loop is ''read the RE → extract from ROM → measure live →
+commit the artefact'', with each stage having a home:
+
+|stage |tool |notes |h
+|search existing RE |`reference/phobos/tools/re_search.py` |annotations, wiki, memory-map, breakpoints, with provenance |
+|read ROM |`reference/phobos/tools/ghidra_rom.py` |resolves Ghidra by content, caches dumps (5.7s → 0.03s) |
+|decode a table |`reference/phobos/tools/frameskip_from_rom.py`, `reference/phobos/tools/css_grid_from_rom.py` |decode / audit / `--write` the Lua copy |
+|observe live |`reference/phobos/scripts/dev/investigate.lua` |declarative watches, tick cadence, CPU hooks |
+|measure a specific question |`reference/phobos/scripts/dev/sync-probe.lua`, `pipeline-probe.lua` |pure logic, unit-tested |
+|watch it live |`reference/phobos/scripts/playground_hitbox_sync.lua` |ImGui panel, not a pass/fail run |
+|correlate offline |`reference/phobos/tools/correlate.py` |joins NDJSON streams |
+
+''Three rules that keep this honest'', each learned expensively:
+
+# ''Read the RE first.'' The frameskip rule was fully documented; a day of sampling distributions would have been one ROM read. This is the repo's own first rule and was skipped twice in one session.
+# ''A tool that cannot fail proves nothing.'' Probes assert that their own inputs varied — `investigate.lua` fails a run with only one distinct state, and the hitbox fingerprint fails when a one-frame shift would be undetectable. Both have already caught real setup bugs.
+# ''Run the control.'' Two runs of identical code disagreeing is the cheapest possible check, and it caught a "regression" that was pure frameskip phase noise.
+
+''Durability.'' Findings live in three places by design: extracted tables
+as committed Lua (`frameskip.lua`, `css-grid-map.lua`) with a tool that
+re-derives and audits them; measurement logic as unit-tested modules; and
+prose here. Raw NDJSON streams are gitignored — regenerable, and not
+evidence anyone should be reading by hand.
+
+`[OPEN]` What is ''not'' yet tracked well: there is no index of open
+questions. This document's `[OPEN]` markers are the closest thing. If
+these investigations continue, a running list — question, status, the
+tool that would answer it — is probably the missing piece.

@@ -1,0 +1,183 @@
+title: peon2-sfa3-verified — Cited Code Address Verification
+tags: SFA3 finding reference ROM MEASURED attribution-external peon2 throw-legality invulnerability meter
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/peon2-sfa3-verified.md'' (original), §1-§2.
+
+See [[peon2-sfa3-verified — Method and Verdict Totals]] for §0's two foundational facts (A5 base, throw-routine role mirroring) that this section's addressing depends on.
+
+!! 1. Cited code addresses — Task 2
+
+Every code address appearing in a comment anywhere in the sfa3 block was extracted (`grep -nE '\-\-.*[0-9A-F]{5,6}'`). There are exactly five: `02E37C`, `02E3FE`, `02E422`, `02E636`, `02E66E`. All five verified.
+
+|Cited addr |Lua line |Role |Claimed constants |Found |Verdict |h
+|02E37C |229 |VC branch |8 |8 |''CONFIRMED'' |
+|02E3FE |231 |ground entry |4 |4 |''CONFIRMED'' |
+|02E422 |232 |ground body |13 |13 |''CONFIRMED'' |
+|02E636 |237 |air entry |7 |7 |''CONFIRMED'' |
+|02E66E |238 |air body |10 |10 |''CONFIRMED'' |
+
+!!! 02E37C — VC branch (given as the worked example; re-verified independently)
+
+```
+   2e37c:	326e 0038      	moveaw %fp@(56),%a1        ; opp ptr   +0x38
+   2e380:	4a69 0050      	tstw %a1@(80)              ; health    +0x50 (sign = KO)
+   2e384:	6b00 01a4      	bmiw 0x2e52a
+   2e388:	4a29 025d      	tstb %a1@(605)             ; +0x25D
+   2e38c:	6600 019c      	bnew 0x2e52a
+   2e390:	2229 00c8      	movel %a1@(200),%d1        ; +0x0C8 longword
+   2e394:	0281 ffff ff00 	andil #-256,%d1            ; & 0xFFFFFF00  <- exact Lua expr
+   2e39a:	6700 018e      	beqw 0x2e52a
+   2e39e:	4a29 0031      	tstb %a1@(49)              ; +0x031
+   2e3a2:	6600 0186      	bnew 0x2e52a
+   2e3a6:	4a29 0067      	tstb %a1@(103)             ; +0x067
+   2e3aa:	6600 017e      	bnew 0x2e52a
+   2e3ae:	0240 00ff      	andiw #255,%d0
+   2e3b2:	eb48           	lslw #5,%d0                ; id_shift 0x5
+   2e3b4:	266e 00a0      	moveal %fp@(160),%a3       ; addr_table_ptr 0xA0
+   2e3b8:	47f3 0000      	lea %a3@(0,%d0:w),%a3
+   2e3bc:	2469 009c      	moveal %a1@(156),%a2       ; addr_table_ptr 0x9C
+   2e3c0:	1429 00cb      	moveb %a1@(203),%d2        ; id_ptr 0xCB
+   2e3c4:	6700 0164      	beqw 0x2e52a
+   2e3c8:	0242 00ff      	andiw #255,%d2
+   2e3cc:	e74a           	lslw #3,%d2                ; id_shift 0x3
+   2e3ce:	45f2 2000      	lea %a2@(0,%d2:w),%a2
+   2e3d2:	4eb9 0002 4936 	jsr 0x24936                ; box overlap test
+```
+
+This single window confirms not just the unthrowable prefix but ''four box_list fields at once'': table 0xA0 with shift 5 (attack/throw box on the thrower) and table 0x9C + id 0xCB with shift 3 (throwable box on the victim — the Lua's "identical to pushbox").
+
+!!! 02E3FE / 02E422 — ground path
+
+```
+   2e3fe:	1d40 032f      	moveb %d0,%fp@(815)        ; throw id_ptr 0x32F
+   2e402:	4a2e 003e      	tstb %fp@(62)              ; VC latch +0x3E
+   2e406:	6700 001a      	beqw 0x2e422               ; <- the branch the Lua cites
+   2e40a:	0c6e 0200 0004 	cmpiw #512,%fp@(4)         ; status +0x4 vs 0x200
+   ...
+   2e422:	326e 0038      	moveaw %fp@(56),%a1        ; +0x38
+   2e426:	4a29 023f      	tstb %a1@(575)             ; +0x23F
+   2e42a:	6600 00fe      	bnew 0x2e52a
+   2e42e:	4a29 025d      	tstb %a1@(605)             ; +0x25D
+   2e432:	6600 00f6      	bnew 0x2e52a
+   2e436:	0c69 0204 0004 	cmpiw #516,%a1@(4)         ; status != 0x204
+   2e43c:	6724           	beqs 0x2e462
+   2e43e:	0c69 0200 0004 	cmpiw #512,%a1@(4)         ; status != 0x200
+   2e444:	671c           	beqs 0x2e462
+   2e446:	4a29 024e      	tstb %a1@(590)             ; +0x24E == 0
+   2e44a:	6600 0016      	bnew 0x2e462
+   2e44e:	0c69 0202 0004 	cmpiw #514,%a1@(4)         ; status != 0x202
+   2e454:	6600 00d4      	bnew 0x2e52a
+   2e458:	0c29 000c 0054 	cmpib #12,%a1@(84)         ; +0x54 != 0xC   <- offset AND literal
+   2e45e:	6600 00ca      	bnew 0x2e52a
+   2e462:	4a2d 010e      	tstb %a5@(270)             ; global 0xFF810E (NOT in the Lua)
+   2e466:	6600 00c2      	bnew 0x2e52a
+   2e46a:	4a29 0031      	tstb %a1@(49)              ; +0x031
+```
+
+Line 234 of the Lua — `(status ~= 0x202 or rb(obj.base + 0x54) ~= 0xC)` — is reproduced instruction-for-instruction at `2e44e`/`2e458`, including the literal `0xC`.
+
+!!! 02E636 / 02E66E — air path
+
+```
+   2e636:	1d40 032f      	moveb %d0,%fp@(815)        ; 0x32F
+   2e63a:	326e 0038      	moveaw %fp@(56),%a1        ; +0x38
+   2e63e:	4a29 0031      	tstb %a1@(49)              ; +0x031
+   2e642:	6700 fee6      	beqw 0x2e52a               ; ==0 -> unthrowable  (Lua line 239)
+   2e646:	4a2e 003e      	tstb %fp@(62)              ; VC latch +0x3E
+   2e64a:	6700 0022      	beqw 0x2e66e               ; <- the cited branch
+   2e64e:	4a29 024e      	tstb %a1@(590)             ; +0x24E
+   ...
+   2e66e:	4a29 025d      	tstb %a1@(605)             ; +0x25D
+   2e672:	6600 feb6      	bnew 0x2e52a
+   2e676:	4a29 00d6      	tstb %a1@(214)             ; +0x0D6   (Lua line 240)
+   2e67a:	6600 feae      	bnew 0x2e52a
+   2e67e:	4a29 023f      	tstb %a1@(575)             ; +0x23F
+   2e686:	4a29 02ce      	tstb %a1@(718)             ; +0x2CE
+   2e68e:	0c69 0204 0004 	cmpiw #516,%a1@(4)         ; 0x204
+   2e696:	0c69 0202 0004 	cmpiw #514,%a1@(4)         ; 0x202
+   2e69e:	0c69 0200 0004 	cmpiw #512,%a1@(4)         ; 0x200   (Lua line 241, all three)
+   2e6a8:	2229 00c8      	movel %a1@(200),%d1        ; +0x0C8
+   2e6b6:	4a29 0067      	tstb %a1@(103)             ; +0x067
+```
+
+!!! One thing the Lua asserts that is NOT at a cited address
+
+`opp.VC = rb(opp.base + 0xB9)` (line 227). Neither 02E37C nor any other cited window contains `0xB9`. It sits ''four instructions above'' the cited address:
+
+```
+   2e366:	4a2e 003e      	tstb %fp@(62)              ; VC latch
+   2e36a:	6700 01be      	beqw 0x2e52a
+   2e36e:	4a2e 00b9      	tstb %fp@(185)             ; <- opp.VC, +0xB9
+   2e372:	6608           	bnes 0x2e37c               ; falls into the cited address
+```
+
+and the latch is written from it at `2e4f8: 4a2e 00b9  tstb %fp@(185)` / `2e4fe: 1d7c 0001 003e  moveb #1,%fp@(62)`. So `0xB9` is ''CONFIRMED'', but the Lua's citation is off by 0x16 bytes, and the tests the code actually performs at the cited addresses are on the derived latch `+0x3E`, a field the Lua never mentions.
+
+---
+
+!! 2. Struct offsets with NO cited code address — Task 3
+
+Method: two independent linear-sweep disassemblies of `0x000000-0x100000` (phase 0 and phase 2), then a scan for `d16(An)` operands with the target displacement. A hit is counted "consensus" only if ''both'' sweeps decoded the identical instruction at the identical address — i.e. the two sweeps converged there, which rules out most mid-instruction artefacts. Tooling: `refscan.py`.
+
+|Offset |Lua role |Consensus refs |Inside a confirmed routine? |Verdict |h
+|0x067 |invulnerable / unpushable |62 |yes — 0x024D3C, 0x024A94, 12 sites in 0x2E3xx |CONFIRMED |
+|0x25D |invulnerable / unthrowable |196 |yes — 0x024D40, 8 sites in 0x2E3xx-0x2E6xx |CONFIRMED |
+|0x0D6 |invulnerable / unthrowable-air |35 |yes — 0x024D44, 0x02E676 |CONFIRMED |
+|0x2CE |invulnerable / unthrowable |36 |yes — 0x024D48, 0x02E686 |CONFIRMED |
+|0x23F |unthrowable |155 |yes — 0x02E426, 0x02E67E |CONFIRMED |
+|0x24E |unthrowable |19 |yes — 0x02E446, 0x02E64E |CONFIRMED |
+|0x0C8 |vuln id longword |18 |yes — 0x022FEE, 0x02E390 |CONFIRMED |
+|0x32F |throw box id |''9 — all writes, all inside 0x2E3E0-0x2E714'' |yes |CONFIRMED |
+|0x1E4 |process_throw x-shift |22 |yes — 0x050976 |CONFIRMED |
+|0x90/0x94/0x98 |vuln box tables |167 / 24 / 23 |yes — 0x023004/0x023056/0x0230A8 |CONFIRMED |
+|0x9C / 0xA0 |push / attack tables |32 / 37 |yes — 0x024AB4 / 0x024FDC |CONFIRMED |
+|0xCB / 0x09 / 0x1C |push id / attack id / anim |32 / — / 319 |yes — 0x024A82 / 0x024FD4 / 0x024FD0 |CONFIRMED |
+|0x0B |flip_x |2042 |flag byte, `btst #0`/`btst #1` @0x0212D4 |PARTIAL |
+|0x5E |combo counter |55 (≈48 player-relative) |no confirmed routine |PARTIAL |
+|''0x82'' |''tripwire id_ptr'' |''1260, none co-located with the 0xA0 table'' |''no'' |''UNCONFIRMED'' |
+|''0x11F'' |''super meter'' |''6 — and ALL six are `%a5@(287)`, i.e. the global 0xFF811F, ZERO player-relative'' |''no'' |''PARTIAL (see below)'' |
+
+!!! The `invulnerable` jackpot — a routine the Lua never cited
+
+The Lua's `invulnerable` (lines 206-211) lists four offsets and gives no address. The game's own invulnerability predicate ORs ''exactly those four, in exactly that order'', at `0x024D3C`:
+
+```
+   24d34:	0c11 0001      	cmpib #1,%a1@
+   24d38:	6600 002e      	bnew 0x24d68
+   24d3c:	1029 0067      	moveb %a1@(103),%d0        ; 0x067
+   24d40:	8029 025d      	orb %a1@(605),%d0          ; 0x25D
+   24d44:	8029 00d6      	orb %a1@(214),%d0          ; 0x0D6
+   24d48:	8029 02ce      	orb %a1@(718),%d0          ; 0x2CE
+   24d4c:	6600 001a      	bnew 0x24d68               ; any set -> not hittable
+   24d50:	2069 001c      	moveal %a1@(28),%a0        ; anim_ptr 0x1C
+   24d54:	4a28 0008      	tstb %a0@(8)
+   24d5c:	4aa9 00d8      	tstl %a1@(216)             ; +0xD8 — NOT in the Lua
+   24d64:	7001           	moveq #1,%d0
+```
+
+''Recommended annotation: `0x024D3C = sfa3_object_is_vulnerable`.'' Note the ROM applies two further conditions (`anim+0x8`, `+0xD8`) that the Lua's `invulnerable` omits — a completeness gap in the Lua, not an error in it.
+
+!!! The super-meter red flag, and its resolution
+
+`sfa3.lua:52` asserts `p1meter = 0xFF851F` = player_base + 0x11F. Scanning the whole code region for displacement 0x11F on ''any'' address register returns ''six hits, all of them `%a5@(287)`'' — the global 0xFF811F — and ''not one'' player-relative access. A byte-level search for the literals `ff851f` / `ff891f` in `0x0-0x100000` returns zero. On the face of it this offset is unsupported.
+
+Searching instead for the declared cap `p1maxmeter = 0x90` (144) against a displacement resolves it immediately:
+
+```
+   2efdc:	0c6e 0090 011e 	cmpiw #144,%fp@(286)       ; meter vs max
+   2efe4:	3d7c 0090 011e 	movew #144,%fp@(286)       ; clamp to max
+   2f090:	317c 0090 011e 	movew #144,%a0@(286)
+```
+
+The super meter is a ''16-bit word at player_base + 0x11E'' (0xFF851E / 0xFF891E), with 229 consensus references, 199 of them via `%fp`. The Lua reads a //byte// at +0x11F, which is the ''low half of that word''. Because the value never exceeds 144 the read returns the right number, so the training mode works — but the annotation as written is structurally wrong and would mislead anyone building on it. Verdict ''PARTIAL'', with the correction recorded.
+
+`0x82` (tripwire id_ptr) is the one entry I could not rescue: 1260 sweep references, but none of them sits near a `0xA0` table load or inside the throw routine, so I cannot separate the claimed field from the noise. Reported ''UNCONFIRMED'', not admitted.
+
+> ''Traced forward.'' ''docs/MASTER.md'' §4.8 ("The meter field — a cautionary case, preserved deliberately") carries this exact finding forward as its clearest example of "the source was right about the //value//, wrong about the //structure//" — peon2's `+0x11F` byte claim happening to read the right number only because it is the low-order byte of the true `+0x11E` word, clamped to a value that never sets the high bit. That MASTER.md correction traces back to this super-meter finding.
+
+---
+
+See also: [[peon2-sfa3-verified — Method and Verdict Totals]] (Verdict totals, §0, §3), [[peon2-sfa3-verified — VSAV/SFA3 Delta Table and Residual Gaps]] (§4-§5), and [[peon2-sfa3-verified — Raw Disassembly Appendix]] (§A-§G).

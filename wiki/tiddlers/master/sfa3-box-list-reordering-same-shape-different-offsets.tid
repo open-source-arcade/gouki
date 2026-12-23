@@ -1,0 +1,34 @@
+title: SFA3 Box-List Reordering — Same Shape, Different Offsets
+tags: SFA3 VSAV finding ROM MEASURED OPEN correction box-tables MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.5.4 + §4.5.5 (original).
+
+!! The six-slot box list
+
+The box_list shape (6 entries: push, three vulnerability, throwable, attack, plus SFA3's own throw/tripwire pair) is byte-identical between SFA3 and VSAV — same six roles, same order, same `id_shift` vector (3,3,3,3,3,5), attack alone carrying an `anim_ptr`. ''The offsets inside that shape are not a uniform rebasing:''
+
+|!slot |!vsav |!sfa3 |!delta |h
+|vuln 1/2/3 table |`0x80`/`0x84`/`0x88` |`0x90`/`0x94`/`0x98` |''+0x10'' |
+|push table |`0x90` |`0x9C` |''+0x0C'' |
+|attack table |`0x8C` |`0xA0` |''+0x14'' |
+|vuln id bytes |`0x94`-`0x97` |`0xC8`-`0xCB` |''+0x34'', still 4 consecutive bytes |
+|attack id |`0x0A` |`0x09` |''−0x01'', and on a different struct entirely |
+
+Three different deltas because ''attack and push swap slots'': VSAV's array runs `[vuln1, vuln2, vuln3, attack, push]`; SFA3's runs `[vuln1, vuln2, vuln3, push, attack]`. No single additive constant expresses this — a structure-transfer tool can predict //where a table's shape will be// and must not assume the offsets inside it move by one constant.
+
+''CORRECTION, preserved because it is this project's signature failure caught in its own document.'' An earlier draft of this project's own design spec said "+0x10" for the whole box table, generalised from the vulnerability row alone — recorded rather than quietly fixed, because it is the exact shape §7.2's item 1 ("one instance published as a property of the class") describes, committed into the very document warning against it. See ''Failure Catalogue — How This Repo Has Actually Been Got Wrong''.
+
+''The attack `id_ptr` is worse than a moved constant'': it lives on the ''animation struct'' (`%a0 = *(fp+0x1C)`, then `%a0@(9)`), not the player struct, so VSAV's `0x0A` and SFA3's `0x09` are not even offsets into the same object. Every other box's table pointer //and// id live on the player struct directly; attack is the sole exception, and it's the shift-5 exception too (32-byte entries vs 8 for everything else).
+
+''The three vulnerability box ids are read as a single longword'' at `+0xC8` (SFA3) — this is why the throw-legality prefix (see ''SFA3 Throw-Legality Dispatch (unthrowable)'') can test "are all three vulnerability boxes disabled" with one mask-and-compare rather than three separate byte tests.
+
+''The throwable box is confirmed identical to the push box'' — same table (`+0x9C`) and id (`+0xCB`), just read from the opponent side of a throw pair. This confirms peon2's own comment ("identical to pushbox") is not merely conceptually similar — it is literally the same table.
+
+!! The one box-list slot that could not be confirmed
+
+peon2 names a `throw_box_list[2]` "tripwire" box with claimed id `+0x82`. A structural sweep found ''1,260'' references to that displacement, but none co-located with a `0xA0` table load or inside the throw routine — `+0x82` is a heavily reused generic offset elsewhere in the engine, and disassembly alone cannot separate a tripwire-specific use from the noise. ''Verdict: UNCONFIRMED, and left in the seed as such rather than dropped silently.'' Re-checking `cps2-hitboxes.lua` directly (not through the imported JSON) shows the same claim in the same shape — the same author's claim, not a second source, so this does not move the verdict.
+
+//Further source: ''docs/sfa3/disassembly-notes.md'' §5.1–§5.6.//

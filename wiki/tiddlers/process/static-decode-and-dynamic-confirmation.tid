@@ -1,0 +1,82 @@
+title: Static Decode and Dynamic Confirmation
+tags: CPS2 method process
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260926000000000
+
+This wiki's static disassembly (`cps2/dasm.py`, the annotation corpus, every
+<<ev ROM>> claim) and the emulator's live probes (the nbneo/phobos Lua layer, the
+`*-check.lua` rigs) are ''not two toolchains chasing the same facts''. They are
+the two halves of one method: ''dasm proposes, the running machine disposes.''
+This tiddler names that seam, because most confusion about "why Lua AND Python"
+dissolves once it is stated plainly, and because the seam has a measurable gap.
+
+!! The two directions across the seam
+
+<<ev ROM>> ''Confirmation (static → dynamic).'' A disassembly gives an address a
+meaning — "the 421+P handler is at `0x055328`". That is a ''proposal''. It earns
+<<ev MEASURED>> only when the running machine agrees: an exec hook placed at that
+address ''fires during the leg that drives 421+P and in no other leg, idle
+included''. The static address is the hypothesis; the hook plus a negative
+control is the test. This is exactly what [[How to Read a Claim in This Wiki]]'s
+<<ev ROM>> vs <<ev MEASURED>> tags encode — one stream is what the bytes say, the
+other is what the silicon does, and a claim is strongest when both agree.
+
+<<ev ROM>> ''Discovery (dynamic → static).'' The other direction is the harder one.
+A disassembler cannot tell you which of its decoded addresses the game ''ever
+executes'' — reachability of CPS2 code is undecidable from the bytes (TRAP
+kernel dispatch, PC-relative jump tables, per-object handlers). The running
+machine can: an ''execution trace'' — the set of PCs actually retired over a
+window — partitions the disassembly into live and dead, and hands the static
+picture a coverage map. This is the dynamic-backend half of the Artemis idea
+(the emulator as a live oracle for the Ghidra/dasm project), and it is how you
+find the handler you did not already know to look for.
+
+!! Two disciplines the seam forces
+
+<<ev MEASURED>> ''The recogniser fires constantly; the event is the handler.'' A
+character's `<XX>_<Move>_Attempt` recogniser is one entry in a straight-line
+attempt block walked on ''every actionable tick'', so it executes whether or not
+the move comes out. Arming it as if it were the event is the mistake the
+move-breakpoint library was built on. The initiation event is the ''branch
+target'' — the handler — and the recogniser is useful only as a liveness
+witness (it should fire ~100+ times in an idle leg; below that, nothing else
+means anything). See nbneo-rr's `move-breakpoints-check.lua`.
+
+<<ev MEASURED>> ''Count only confirmed execution.'' A hook that fires under
+run-ahead counts the emulator's own re-stepping. phobos measured this at
+''2.000×'' and retracted three blockstun durations (20/30/38 → 8/13/16) that
+were exactly doubled before the gate was added
+(`reference/fbneo-rr/docs/rollout-hook-visibility.md`). nbneo's
+`frame == nb.dbg.FRAME_PLAYER` guard
+is the same discipline: a dynamic number is only as good as its execution gate.
+
+!! The gap — and why it is an nbneo binding, not a gouki one
+
+<<ev MEASURED>> nbneo's `nb.dbg` surface today is `on_exec` / `off_exec` / `hits` /
+`symbol` — ''point'' verification: you must already know the address to watch it.
+There is ''no trace-ring verb'' — no way to ask "what ran in this window?" So
+the confirmation direction is well served and the discovery direction is not:
+to find an unknown handler you must hook candidates one at a time, which needs
+the answer first. <<ev ROM>> `reference/fbneo-rr` has the missing shape —
+`cpu.trace(on)` fills a drainable executed-PC ring and `cpu.tracedrain([max])`
+empties it with an overflow count — cheap enough to leave on, because it records
+in C++ and hands Lua a batch rather than a callback per instruction.
+
+<<ev OPEN>> So the concrete enabler for the discovery half is an nbneo C++ binding
+(`nb.dbg.trace` / `tracedrain`), not any gouki change — a proposal for the
+nbneo owner. Until it lands, code discovery on this stack is done by hooking
+known candidates, and the static picture's dead-vs-live partition stays
+<<ev OPEN>>. The confirmation half needs nothing new; it already works.
+
+!! Where each language belongs (the corollary)
+
+<<ev ROM>> The split of Python (gouki, `dasm`, decode, the textbook) and Lua
+(nbneo/phobos, the live probes) is this seam, not a preference. The Lua half
+must run ''in-process'' in the emulator to hook an instruction and read RAM at
+that instant with low per-hook overhead; the Python half must run ''offline'' on
+a static image with rich libraries and no per-tick budget. Swapping either
+fights physics — IPC latency one way, no live state the other. The seam is
+better bridged by a small export/oracle (the trace verb above) than by moving
+either half across it. Related: [[Decompiler Evaluation on CPS2 Dispatch Code]],
+[[Recomp LOE — CPS2 to C++/JS]].

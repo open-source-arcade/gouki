@@ -1,0 +1,33 @@
+title: SFA3 Flip Predicate and the +0x54 Reel Enumeration
+tags: SFA3 finding ROM MEASURED attribution-external correction MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.9 (original).
+
+''Attribution, stated plainly per this project's non-negotiable rule: the air-recovery ("flip") predicate and the `+0x54` reel/knockdown enumeration were supplied by the user'' — sourced from a combo/dizzy-script author working from jchensor's SFA3 guide — ''and independently byte-verified against the decrypted image by gouki's own disassembly.'' Neither is gouki's own discovery; both are carried forward only because every operand, address, and branch was checked and matched.
+
+''The flip predicate'', `0x02B37E` onward (A6/`%fp` = victim base, A5 = `0xFF8000`): flip requires ''six'' conditions all zero — three global bytes (`0xFF810E`, `0xFF810D`, `0xFF808A`) OR'd with three player-relative bytes (`+0x2CE`, `+0x26A`, `+0x26B`). All six operands, addresses, and the branch verified byte-for-byte `[MEASURED]`, admitted to the seed as six CONFIRMED entries, source attributed as external throughout.
+
+''Beyond the user's own listing, gouki's own reading (re-verified fresh, matching the earlier session exactly), with one correction that matters operationally:'' the routine continues past the user's cited `bne` into an input-gate check (`(0x378|0x37A)&7 in {3,5,6,7}`) and a window-length comparison. ''`+0x270` is not a seventh required-zero OR term — it's a joint guard with `+0x32D`, failing only when //both// are nonzero.'' Reading it as "all these must be zero" would report unflippable in cases the game actually permits a flip. `[OPEN]` whether `{3,5,6,7}` selects buttons or directions, and the units of the `48`/`32`/`16` window-length selector.
+
+''`+0x26A`/`+0x26B` are the fields that make a juggle escapable — the highest-value single question in this subsystem, and now correctly characterised.'' The user's operational description ("must not reach zero, behaving like a countdown") is behaviourally correct — nonzero blocks the flip — but ''mechanically this is set/accumulated then cleared at specific events, not ticked down frame by frame'' `[ROM]`, re-verified: scanning for decrement forms (`subq.b`/`subi.b`/`sub.b Dn,(d16,An)`) over the relevant region returns ''zero''; the identical scan retargeted at `add.b Dn,(d16,An)` returns exactly the three accumulate sites the disassembly shows. A tool polling this field as a decreasing value would mis-model //when// the flip window opens — the transition to zero happens at a specific instruction on a specific event, not gradually. Two specific blocks (`0x02965C`, `0x0296FE`) clear these bytes; `0x02965C` also grants a brief invulnerability window (`+0xD6=1`, `+0x23F=2`) and clears prior juggle accumulation in the same block, consistent with "entering a knockdown/recovery state." ''Which top-level player action reaches each block was not traced backward'' — `[OPEN]`, and it is the actual answer to "when does a combo become fake."
+
+''The `+0x54` reel/knockdown enumeration'', all eight values found as a direct `moveb #N,{fp,a1}@(84)` — i.e. every claimed class really is written as this specific byte, native code, not inferred:
+
+|!value |!class |h
+|`0x0` |ground reel |
+|`0x2` |block |
+|`0x4` |air block |
+|`0x6` |reset (non-CH anti-air normal) |
+|`0x8` |sweep/normal knockdown |
+|`0xA` |forced roll |
+|`0xC` |dizzy |
+|`0xE` |extended liedown |
+
+Flip is ineligible above `0x8` (per the user's table, folded into `unthrowable`'s ground arm as the `+0x54 == 0xC` requirement at `0x202`, see ''SFA3 Throw-Legality Dispatch (unthrowable)''). Only two of the eight also have direct //compare// evidence in the scanned region — the rest are only ever written, presumably read via a different idiom (a jump-table dispatch, matching the `state`/`substate` pattern elsewhere in this struct) — not a gap in the claim, just a note that "no compare found" and "value doesn't exist" are different things.
+
+''A tool bug this reconciliation caught and fixed, preserved because it is exactly the failure catalogue's item 6 in miniature'' (see ''Failure Catalogue — How This Repo Has Actually Been Got Wrong''): the first version of this enumeration ran `+0x54` and each value through a generic 2-member clustering pipeline shared with an unrelated field (`active()`'s address/value pairs) instead of a dedicated single-instruction resolver. ''It CONFIRMED all eight, and half the "evidence" was wrong'' — one entry cited an `a5`-relative (global, `0xFF8054`) word move that had nothing to do with the player-struct byte; three entries cited one unrelated register-to-memory long move that merely overlapped `+0x54..+0x57`; one entry cited a displacement of `80` (`0x50`), not `84`, a coincidental immediate a few instructions away from the wrong offset citation. Fixed by replacing the generic pipeline with a dedicated single-instruction resolver that asserts offset and value together — the same discipline the `+0x04..+0x07` packed-write resolver (see ''SFA3 State Cluster (+0x04..+0x07)'') already used.
+
+//Further source: ''docs/sfa3/state-model.md'' §5–§6 in full.//

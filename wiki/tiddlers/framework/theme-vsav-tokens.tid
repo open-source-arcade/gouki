@@ -1,0 +1,61 @@
+title: $:/gouki/theme/vsav-tokens
+tags: $:/tags/Stylesheet
+type: text/css
+
+/* vsav-sprites.html's design tokens, extracted verbatim.
+
+   WHAT THIS IS. The :root custom-property palette from phobos's
+   reference/phobos/docs/vsav-sprites.html (and the byte-identical copy in
+   docs/vsav/vsav-sprites.html): the Darkstalkers surfaces, borders,
+   typography and accent ramp, with the page's own light/dark fallbacks.
+
+   WHY IT IS INERT TODAY. Nothing in this wiki consumes these variables yet.
+   $:/gouki/style uses hardcoded hex, and the page chrome is TiddlyWiki's own
+   $:/palette (currently Nord). Defining these names therefore changes NOT ONE
+   rendered pixel -- it only makes the tokens AVAILABLE so the full rollout can
+   be done by rewiring consumers to var(--...), reviewed as one change.
+
+   THE ROLLOUT IS FLAGGED, NOT DONE. Switching the wiki onto this palette means
+   (a) pointing $:/palette at a dark custom palette and (b) rewriting
+   $:/gouki/style's badge/callout colours to var(--...). That restyles all ~118
+   tiddlers at once and needs sign-off. See the spec tiddler
+   "Adopting the vsav-sprites Styling Wiki-Wide" for the before/after and plan.
+
+   type is text/css on purpose, same as $:/gouki/style: a
+   text/vnd.tiddlywiki stylesheet is wikified first and // /* */ '' render as
+   wikitext. */
+
+:root{
+  --bg:#0c0910; --panel:#120c1a; --surface:#160f20; --surface-2:#1c1428; --raised:#221830;
+  --border:#2a2138; --border-strong:#3a2f4b;
+  --text:#ece7f2; --muted:#a99fb8; --faint:#7d7290;
+  --accent:#ec2a8f; --accent-2:#a17bff; --blood:#e5476a; --teal:#35c9c9; --gold:#e8b04b; --lime:#8fd14f;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 44px -18px rgba(0,0,0,.75);
+  --grid:#241b33;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#efe9f4; --panel:#e7dff0; --surface:#ffffff; --surface-2:#faf6fd; --raised:#fff;
+    --border:#e2d7ee; --border-strong:#cdbde0;
+    --text:#1b1424; --muted:#5f5372; --faint:#8b7d9d;
+    --accent:#c4147c; --accent-2:#6d3fe0; --blood:#b1122b; --teal:#0d8a8a; --gold:#a9760f; --lime:#3f8f2f;
+    --shadow:0 1px 2px rgba(40,15,50,.06),0 10px 30px -14px rgba(60,20,80,.25);
+    --grid:#e6dcf0;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#efe9f4; --panel:#e7dff0; --surface:#ffffff; --surface-2:#faf6fd; --raised:#fff;
+  --border:#e2d7ee; --border-strong:#cdbde0; --text:#1b1424; --muted:#5f5372; --faint:#8b7d9d;
+  --accent:#c4147c; --accent-2:#6d3fe0; --blood:#b1122b; --teal:#0d8a8a; --gold:#a9760f; --lime:#3f8f2f;
+  --shadow:0 1px 2px rgba(40,15,50,.06),0 10px 30px -14px rgba(60,20,80,.25);
+  --grid:#e6dcf0;
+}
+:root[data-theme="dark"]{
+  --bg:#0c0910; --panel:#120c1a; --surface:#160f20; --surface-2:#1c1428; --raised:#221830;
+  --border:#2a2138; --border-strong:#3a2f4b; --text:#ece7f2; --muted:#a99fb8; --faint:#7d7290;
+  --accent:#ec2a8f; --accent-2:#a17bff; --blood:#e5476a; --teal:#35c9c9; --gold:#e8b04b; --lime:#8fd14f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 44px -18px rgba(0,0,0,.75);
+  --grid:#241b33;
+}

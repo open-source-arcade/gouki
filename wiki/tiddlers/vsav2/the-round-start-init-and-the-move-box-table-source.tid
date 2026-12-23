@@ -1,0 +1,79 @@
+title: The Round-Start Init Routine — the Move/Box Table Source, Three More Per-Id Tables, and Oboro's Own Boxes
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED char-id box-tables roster
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' The one per-character row the port had not located —
+where `player+0x8C` (the move-record table, `MemoryMap.Player.MOVE_DATA_TABLE`)
+is set from — and with it the box-table pointers `+0x80/84/88/90`, the
+`+0x64` and `+0x132` fields, all three tables in both games, and the fact
+that ''Oboro has his own box/move data'', which corrects the recipe. Output
+of `probes/static/round-start-init-and-move-tables.py` (2026-09-19).
+
+!! 1. The routine `[ROM]`
+
+```
+vsavj init routine 028DD4: word table 0BE17A -> player+0x132; long table 0BD9FA -> +0x64; base table 0BD97A -> the setter (+0x60, +0x80/84/88/90/8C from five self-relative word offsets)
+vsav2 init routine 0280B4: word table 0D8318 -> player+0x132; long table 0D7B98 -> +0x64; base table 0D7B18 -> the setter (+0x60, +0x80/84/88/90/8C from five self-relative word offsets)
+vsavj setter at ['028E00']
+vsav2 setter at ['0280E0']
+```
+
+vsavj `0x028DD4` (vsav2 `0x0280B4`): `move.b (0x382,a6),d0 ; ext.w ; add.w
+d0,d0 ; movea.l #W,a0 ; move.w (a0,d0.w),(0x132,a6) ; add.w d0,d0 ; movea.l
+#L,a0 ; move.l (a0,d0.w),(0x64,a6) ; movea.l #B,a0 ; movea.l (a0,d0.w),a0`,
+falling into the ''setter'' at `0x028E00` (`0x0280E0`): `move.l a0,(0x60,a6)`
+then `+0x80, +0x84, +0x88, +0x90, +0x8C` from five self-relative word offsets
+at the base — the same five-slot shape gouki decoded for SFA3
+([[SFA3 Box-Table Pointer Provenance (CONFIRMED)]], `CHAR_ID → 0xDD012 → 5
+tables`), here without SFA3's ISM variant. The same nine other writers of
+`+0x8C` in each game are per-character transform handlers (Demitri's bat,
+etc.) that re-run the setter on a different base.
+
+!! 2. The three tables, and the corrected recipe `[ROM]`
+
+```
+   +0x132: 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018
+   +0x64 : 091E58 093AAA 095A14 09755E 09A740 09EEEA 0A10D0 0A2426 0A6318 0A7E02 0A946C 0AB582 0AC0AE 0AD46E 0AE8D4 0B0C2E 091E58 093AAA 095A14 09755E 09A740 09EEEA 0A10D0 0A2426 0B3350 0A7E02 0A946C 0AB582 0AC0AE 0AD46E 0AE8D4 0B0C2E
+   base  : 091F98 093B6A 095B54 09769E 09A8A8 09EFE6 0A1254 0A25A6 0A6418 0A7EFA 0A9518 0AB60A 0ABD74 0AD582 0AE9D4 0B0D2E 091F98 093B6A 095B54 09769E 09A8A8 09EFE6 0A1254 0A25A6 0B3450 0A7EFA 0A9518 0AB60A 0ABD74 0AD582 0AE9D4 0B0D2E
+   row 0x18: +0x64=0B3350 base=0B3450 | row 8 (Bishamon): 0A6318 0A6418 | own rows: True
+   +0x132: 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018 0018
+   +0x64 : 0A0F98 0A2E96 0A5148 0A709A 0AA864 0ADBCE 0B015C 0B1602 0B5D44 0B7A0A 0B9254 0BB76A 0BC296 0BD83E 0BEDE0 0C1426 0C4250 0C7502 0A5148 0C8BB8 0AA864 0ADBCE 0B015C 0B1602 0CB17A 0CCF38 0B9254 0BB76A 0BC296 0BD83E 0BEDE0 0C1426
+   base  : 0A10EC 0A2F5E 0A5288 0A71DA 0AA9D4 0ADCE2 0B02E0 0B1782 0B5E50 0B7B12 0B9308 0BB7F2 0BBF5C 0BD966 0BEEE4 0C1526 0C4370 0C75FE 0A5288 0C8DF8 0AA9D4 0ADCE2 0B02E0 0B1782 0CB286 0CD044 0B9308 0BB7F2 0BBF5C 0BD966 0BEEE4 0C1526
+   row 0x10: +0x64=0C4250 base=0C4370 | row 8 (Bishamon): 0B5D44 0B5E50 | own rows: True
+```
+
+* `+0x132` is `0x18` for every id in both games — a constant that lives in
+  a table; nothing to port.
+* `+0x64` and the box base are per-id data pointers into `0x09xxxx–0x0Bxxxx`
+  (vsavj) / `0x0Axxxx–0x0Cxxxx` (vsav2) — a region the animation census did
+  not cover; this is where the 1,315 move records live.
+* ''Oboro's rows are his own'' (`0x0B3350`/`0x0B3450` vs Bishamon's
+  `0x0A6318`/`0x0A6418`). So Capcom's add-a-character recipe is: alias the
+  slot, then give it ''its own Attacks animations, its own box/move data, and
+  its own code rows''; share movement, hurt, throw and projectile animations.
+  [[VSAV2 Huitzil's Animation Rows, Found by the Code That Loads Them — and What Oboro Shares]]
+  §4 said "one Attacks table and one handler block"; it is that plus a
+  move-record set.
+* Huitzil's: `+0x64 = 0x0C4250`, base `0x0C4370` (Pyron's `0x0C7502`
+  follows; his move data is ~12.5 KB). Two more longword writes for the
+  swap, `+0xA00000` under the mirror — ''29 rows'' now, not 27.
+
+!! 3. The gate's fields `[MEASURED]`
+
+```
+player+0x1BC access sites: vsavj 2, vsav2 6
+player+0x1C2 access sites: vsavj 0, vsav2 3
+player+0x243 access sites: vsavj 3, vsav2 3
+player+0x245 access sites: vsavj 20, vsav2 20
+player+0x208 access sites: vsavj 15, vsav2 15
+player+0x1B2 access sites: vsavj 4, vsav2 6
+```
+
+For the engine gate that names Huitzil
+([[Huitzil's Thunk Map — All 69 Engine Calls Classified; 55 Have a vsavj Routine, 14 Do Not]]):
+`+0x245`, `+0x208`, `+0x243` are read in both games at the same count —
+the gate exists in VSAV 1, with fewer character cases. `+0x1BC` has 2 sites
+in vsavj and 6 in vsav2; `+0x1C2` is ''vsav2-only'' (0 vs 3). `[OPEN]` what
+`+0x1BC` is: the two vsavj sites are the disassembly that names it.

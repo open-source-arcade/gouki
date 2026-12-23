@@ -1,0 +1,794 @@
+title: phobos: The machines: what every executable and every doc belongs to
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808102244000
+modified: 20260808102244000
+
+> ''Copied 2026-09-18 from phobos docs/the-machines.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''Audited 2026-08-08, source-only.'' No emulator was launched and no `lemalta`
+command other than `status` was issued, so every claim here is read from the
+tree. Claims are marked `[SOURCE]` (read from a file), `[MEASURED]` (produced by
+a command that is quoted so you can re-run it), or `[OPEN]` (could not be
+established — which is not the same as "dead").
+
+This is a ''map, not a move.'' Nothing was relocated. §7 proposes a layout and
+prices each move against the checker it would break; the migration is a separate,
+approved change.
+
+!! Why the map exists
+
+The prompt that produced it:
+
+> //"we need to wrangle all of these paths. theres a few machines here: DASM
+> scripts, Training Scripts, Spikes, Client Facing Scripts, Dev facing scripts,
+> its all a mess"//
+
+That is five machines. The tree does not cut into those five, and §2 argues the
+real cut from what is in it. Two of the five are the same machine seen from
+opposite ends, one of them is not a machine at all, and the machine that
+explains most of the mess is not on the list.
+
+---
+
+!! 1. Coverage, honestly
+
+|repo |inventoried |how deeply |h
+|`phobos` |all 554 `.lua`, all 35 `tools/*.py`, all 45 `docs/**.md` |mechanically classified; every count below is a quoted command |
+|`fbneo-rr` |the project-authored C++, all 28 `src/burner/lua/*` , all 14 ImGui panels, `tools/` (3), `dev-env/` (10), root + `docs/` markdown |by delegated audit; upstream FBNeo (8,494 commits back to 2011) is ''not'' inventoried and is out of scope |
+|`lemalta` |all 26 subcommands, all 8 source modules, all 4 test modules, all markdown |by delegated audit |
+|`vsav-knowledge` |all 5 "wiki" artifacts, all 6 `tools/*.py`, the CI workflows |by delegated audit; the scraped third-party asset trees were not opened |
+
+''Not covered, and it matters:'' upstream FBNeo's ~8,000 files under
+`fbneo-rr/src/` are excluded by design — the map is of //our// machines. The
+`.planning/` Cadence artifacts in `lemalta` and `fbneo-rr` are listed but not
+read. Five scripts under `vsav-knowledge/ghidra/` and
+`vsav-knowledge/wiki-artifacts/` are named but not read `[OPEN]`.
+
+''Six counts in `reference/phobos/CLAUDE.md` are stale as of today.'' They are corrected
+in place below and collected in §8; a stale count read as current is the exact
+failure the checkers exist to prevent, so they should be fixed in the same pass
+that acts on this document.
+
+---
+
+!! 2. The cut: seven machines, and where the five-machine hypothesis bends
+
+A machine here means: ''one audience, one entry point, one thing that breaks
+when it breaks.'' By that test the tree holds seven, not five.
+
+!!! 2.1 "Client Facing Scripts" and "Training Scripts" are ONE machine
+
+There is exactly one player-facing entry point and it has a single require
+closure. `[MEASURED]`
+
+```
+phobos/run_vsav_training.bat  (and .sh)
+  -> phobos/scripts/vsav_training_master_script.lua   (7 lines; it only starts the loop)
+    -> phobos/scripts/app.lua                          (146 lines; the actual wiring)
+      -> 163 modules
+```
+
+```bash
+cd ~/dev/anita/phobos && python3 tools/game_coupling.py --json   # then walk `requires` from scripts.app
+```
+
+163 modules, by directory: `state` 63, `ui` 34, `trainers` 16, `core` 13,
+`hooks` 9, `trackers` 8, `utilities` 7, `vendor` 5, root 4, `i18n` 2, `dev` 2.
+
+There is no second entry point, no separate "client" bundle, and no build step
+that selects a player subset. ''The user's instinct that there are two things
+here is right, but the split is not two sets of files — it is one set of files
+with two incompatible delivery targets'', which is §3.1 and is the most
+actionable finding in this document.
+
+!!! 2.2 "Spikes" is a lifecycle stage, not a machine
+
+Spikes exist, and they are numerous, but they do not form a subtree — they are
+scattered //inside// two other machines, distinguished only by a filename prefix.
+`[MEASURED]`
+
+|the spike population | n|where it lives |h
+|`investigate_*` probes | 61|inside `phobos/scripts/probes/**` beside 68 `verify_*` |
+|`playground_*` | 5|pinned at `phobos/scripts/` root beside the training stack |
+|`phobos/scripts/examples/` | 3|its own directory |
+|`phobos/scripts/archive/` | 6|its own directory |
+|`phobos/scripts/legacy/` | 1|its own directory |
+
+`reference/phobos/CLAUDE.md` already states the prefix contract — `investigate_` = an open
+question whose answer may be wrong, `verify_` = asserts a known answer,
+`record_` = produces an artifact, `playground_` = interactive, not a check.
+''That contract is the classification.'' Treating "spikes" as a place to move
+files to would split every probe subject in half and break the one property that
+makes the probe tree navigable, which is that
+`phobos/scripts/probes/wakeup/` holds everything known about wakeup.
+
+The mess the word "spikes" is pointing at is real, but it is ''staleness, not
+location'' — see §5.
+
+!!! 2.3 The machine that was not named, and explains the most
+
+''The RE bench.'' `phobos/tools/*.py` reads the ROM and the Ghidra annotations
+and //writes Lua into `phobos/scripts/`//. Fourteen committed `.lua` files are
+generated artifacts, not source. `[MEASURED]`
+
+```bash
+cd ~/dev/anita/phobos && grep -rliE "do not edit|generated by|auto-generated" scripts --include='*.lua' \
+  | xargs grep -lE 'tools/[a-z_]+\.py'
+```
+
+|generated file |generator |h
+|`reference/phobos/scripts/state/anim-attacks.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/anim-candidates.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/anim-index.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/anim-projectile.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/anim-throw.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/gfx-banks.lua` |`reference/phobos/tools/anim_names_from_rom.py` |
+|`reference/phobos/scripts/state/breakpoint-catalog.lua` |`reference/phobos/tools/gen_breakpoints.py` |
+|`reference/phobos/scripts/core/breakpoints.lua` |`reference/phobos/tools/gen_breakpoints.py` |
+|`reference/phobos/scripts/state/chain-rom.lua` |`reference/phobos/tools/chain_tables_from_rom.py` |
+|`reference/phobos/scripts/state/input-checks.lua` |`reference/phobos/tools/input_checks_from_rom.py` |
+|`reference/phobos/scripts/state/move-data.lua` |`reference/phobos/tools/box_tables_from_rom.py` |
+|`reference/phobos/scripts/state/move-index.lua` |`reference/phobos/tools/move_index.py` |
+|`reference/phobos/scripts/state/wakeup-rom.lua` |`reference/phobos/tools/wakeup_tables_from_rom.py` |
+|`reference/phobos/scripts/probes/moves/verify_move_motion.lua` |`reference/phobos/tools/input_checks_from_rom.py` |
+
+''This is a build output sitting in a source tree with nothing marking it as
+one.'' It is why `phobos/scripts/state/` feels like a mess: that directory is
+not one thing, it is three, and only a file's header tells you which.
+
+```
+phobos/scripts/state/   62 files
+  ├── 12  ROM-generated tables      never hand-edit; fix the generator
+  └── 50  hand-written              of which: live services, a game model, and per-character data
+```
+
+!!! 2.4 The seven machines
+
+|# |machine |audience |entry point |what breaks when it breaks |h
+|M1 |''The Trainer'' |a VSAV player on Fightcade |`reference/phobos/run_vsav_training.bat` |the product |
+|M2 |''The RE bench'' |someone decoding the game |each `phobos/tools/*.py` on its own |published claims about VSAV |
+|M3 |''The probe rig'' |a developer verifying a live claim |`lemalta test --alongside --lua <probe>` |you stop being able to check anything |
+|M4 |''The spec suite'' |a developer changing Lua |`lua scripts/tests/run.lua` |refactors become unsafe |
+|M5 |''The shell'' |a developer (and, through it, M1) |`lemalta launch` / `Alt+L` |the bindings M1 and M3 both call |
+|M6 |''The launcher'' |a developer |`lemalta <subcommand>` |every live run, everywhere |
+|M7 |''The publication'' |the public |vsav-knowledge/index.html |nothing reaches anyone |
+
+Crossing all of them, and belonging to none: ''M0, the record'' — the docs, the
+backlogs, and the checkers that keep them honest.
+
+Mapping back to the five named in the prompt: //Training Scripts// + //Client
+Facing Scripts// = ''M1''. //DASM scripts// = the ROM-reading half of ''M2''.
+//Dev facing scripts// splits across ''M3, M4 and M6'' — three machines with three
+different entry points, which is why it feels like one undifferentiated pile.
+//Spikes// is §2.2.
+
+---
+
+!! 3. Where the seams are wrong
+
+These are the cases where the boundary between two machines is in the wrong
+place, ordered by what they cost.
+
+!!! 3.1 M1 has silently outgrown the emulator it ships to
+
+`reference/phobos/README.md` tells a player to copy `scripts/` and
+`run_vsav_training.bat` into their Fightcade install and run it under
+''`fcadefbneo.exe`'' — stock Fightcade FBNeo, not our fork. `[SOURCE]`
+
+The training stack now calls Lua globals that ''only our fork registers''.
+fbneo-rr/src/burner/lua/lua_vsav.cpp, `lua_margin.cpp` and `lua_rewind.cpp`
+create `vsav`, `margin` and `rewind`; none exists in the FCEUX/FBA-rr binding
+set that Fightcade ships. `[SOURCE]`
+
+''22 real call sites across 8 files in the runtime stack, with no
+namespace-level guard.'' `[MEASURED]`
+
+|file | `vsav.`| `margin.`| `rewind.`|h
+|`reference/phobos/scripts/state/phase-feed.lua` | 2| | |
+|`reference/phobos/scripts/ui/phase-strip.lua` | 1| | |
+|`reference/phobos/scripts/state/wakeup-coach.lua` | 1| | |
+|`reference/phobos/scripts/ui/margin.lua` | | 4| |
+|`reference/phobos/scripts/ui/transport.lua` | | | 6|
+|`reference/phobos/scripts/state/scrub-live.lua` | | | 6|
+|`reference/phobos/scripts/ui/transport-rows.lua` | | | 1|
+|`reference/phobos/scripts/core/machine-jump.lua` | | | 1|
+
+Counting matters here and the naive count is wrong by 5x: a plain
+`grep -c 'rewind\.'` returns 47 for the same tree, because these namespaces are
+discussed at length in header comments. The 22 above excludes comments and block
+comments.
+
+Some sites guard at the //member// level — `margin.layout and margin.layout()`,
+`rewind.count and rewind.count()` — but ''member-level guards do not help'':
+indexing `rewind` when the global is `nil` raises before the `and` is evaluated.
+`reference/phobos/scripts/core/capabilities.lua` is the right place for a namespace guard
+and currently detects one thing only (`has_savestate_hooks`).
+
+`[OPEN]` — ''whether M1 actually fails on stock Fightcade FBNeo was not run.''
+Live runs were forbidden for this audit. The source argument is strong but the
+observation is owed. The check is one launch on a Fightcade install; until it is
+made, "the shipped product is broken for players" is a hypothesis, not a fact.
+
+This is the seam the five-machine hypothesis was reaching for. M1 and M5 have
+become coupled without anything recording the dependency, and the artifact that
+still describes M1's delivery — `reference/phobos/README.md` — was not updated.
+
+!!! 3.2 One VSAV allowlist, four copies, plus a fifth gate that disagrees
+
+The observed-state recorder is gated on a hardcoded list of seven romsets at
+fbneo-rr/src/burner/vsav_timeline_record.cpp:103 `[SOURCE]`:
+
+```cpp
+static const char* kSupported[] = {
+    "vsav", "vsava", "vsavh", "vsavj", "vsavu", "vsavd", "vsavae"
+};
+```
+
+''The same seven-name array is copied byte-for-byte into three more files'',
+with no shared helper:
+
+|file |function |what returns false |h
+|fbneo-rr/src/burner/vsav_timeline_record.cpp:103 |`IsSupportedVsavDriver()` |capture, buffer, readout |
+|fbneo-rr/src/burner/guard_stun_detector.cpp:37 |`IsSupportedVsavDriver()` |the detector no-ops |
+|fbneo-rr/src/burner/margin_publish.cpp:49 |`IsSupportedVsavDriver()` |`MARGIN_BAND_NODRIVER` |
+|fbneo-rr/src/intf/video/win32/vsav_wakeup_panel.cpp:58 |`WakeupDriverSupported()` |the panel draws nothing |
+
+And a fifth gate ''admits a different set of games'':
+fbneo-rr/src/burner/vsav_clock.cpp:99 uses `strncmp(n,"vsav",4)` //plus//
+`vhunt2` and `vsav2` — two titles the other four reject. Its own comment says it
+duplicates rather than shares "because the one in `vsav_timeline_record.cpp` is
+file-local".
+
+Adding a romset means editing four files; making any of this general means
+editing five. ''Nothing checks that they agree.'' The one gate in the fork that
+generalises correctly is fbneo-rr/src/burn/tile_gfx_source.cpp, which tests
+`BurnDrvGetHardwareCode() & HARDWARE_CAPCOM_CPS2` — a //capability//, not a name.
+
+This is why a general utility cannot be built on the recorder: the machine
+boundary was drawn around a game instead of around a hardware family, in four
+places independently.
+
+!!! 3.3 Two cross-repo path resolvers that disagree on their own env vars
+
+The rule everywhere is "never hardcode paths between repos; resolve by content".
+Two implementations do that, independently. `[SOURCE]`
+
+|repo |`lemalta` marker / env |vsav-knowledge/tools/repos.py anchor / env |h
+|phobos |`reference/phobos/scripts/state/memory-map.lua` / `PHOBOS_REPO` |`reference/phobos/scripts/state/memory-map.lua` / `PHOBOS_REPO` |
+|fbneo-rr |`build.py`+`makefile.mingw`+`src/burner` / `FBNEO_REPO` |src/burn/drv/capcom/cps_obj_tap.h / ''`FBNEO_RR_REPO`'' |
+|vsav-knowledge |`vsav-wiki-clean` / `VSAV_KNOWLEDGE` |`index.html` (self) / ''`VSAV_KNOWLEDGE_REPO`'' |
+
+Only `PHOBOS_REPO` agrees. Setting `FBNEO_REPO` moves lemalta and not
+vsav-knowledge's generators; setting `FBNEO_RR_REPO` does the reverse.
+
+Worse, lemalta/CLAUDE.md:39 claims its manifest
+(`~/.config/fbneo-lemalta.toml`) is the single answer "for lemalta ''and for the
+sibling repos that read it''". `[MEASURED]` — a grep for `fbneo-lemalta` across
+phobos, fbneo-rr and vsav-knowledge returned ''zero hits''. Nothing outside
+lemalta read it.
+
+''Half fixed, 2026-08-08, and it is worth saying which half.'' `[MEASURED]`
+`reference/phobos/tools/ghidra_rom.py` now reads that manifest — `_manifest()`, stdlib
+`tomllib`, no dependency — for all three of the things it used to walk the
+filesystem for: `fbneo_rr`, `ghidra_home` and `ghidra_projloc`. It accepts
+''both'' `$FBNEO_RR_REPO` and `$FBNEO_REPO`, the first winning when both are
+set. Precedence is env > manifest > content scan, and the manifest supplies a
+//candidate// that is still checked for the content expected there, so a stale
+entry degrades to the scan rather than producing a confident wrong path. Proved
+both directions: a manifest pointing `ghidra_projloc` at `/tmp/mfx/proj`
+resolves there (no scan reaches it), and a bogus `fbneo_rr` falls through to the
+scan.
+
+`ghidra_projloc` is the entry that was actually costing something: the Ghidra
+projects live at `~/dev/vsav_knowledge`, outside every `SEARCH_ROOTS` entry, so
+the glob was three passes finding nothing.
+
+''Still open: vsav-knowledge/tools/repos.py'', which is the other resolver in
+the table above and is in a repo this change did not touch. It still reads
+`$FBNEO_RR_REPO`/`$VSAV_KNOWLEDGE_REPO` and still ignores the manifest. The same
+`_manifest()` function ports across unchanged; until it does, lemalta's claim is
+true of one sibling rather than of "the sibling repos".
+
+Both resolvers independently implement the same anti-symlink rule, and they need
+it: `fbneo-rr/scripts` is a symlink to `phobos/scripts`, so fbneo-rr answers to
+phobos's marker unless the marker is required to resolve back //inside// the
+candidate.
+
+!!! 3.4 The naming convention `reference/phobos/CLAUDE.md` mandates is the one nothing checks
+
+`reference/phobos/CLAUDE.md` requires every doc reference to carry its repo prefix —
+`reference/phobos/docs/measurement.md`, not `reference/phobos/docs/measurement.md`. `reference/phobos/tools/doc_links.py`
+is named as what keeps those pointers honest.
+
+It cannot. `sibling_repo_path()` in `reference/phobos/tools/doc_links.py` ''skips any
+match preceded by `fbneo-rr/`, `lemalta/`, `vsav-knowledge/`, `vsav-rewiki/` or
+`phobos/`''. The prefix was added so a correctly-qualified //sibling// path is not
+reported broken against the phobos root — which is right — but `phobos/` is in
+the same list, so a phobos path written in the mandated form is skipped too.
+
+''A document that follows the convention perfectly is a document `doc_links.py`
+checks zero paths in.'' This one is such a document, so its own verification is
+in §9 and does not rest on `doc_links.py` alone.
+
+!!! 3.5 `phobos/scripts/` root is a genuine constraint, not disorder
+
+Five `playground_*`, two `hitbox_*` and `alloc_profile_run.lua` sit at
+`phobos/scripts/` root and look misplaced. They are not. They load the training
+stack, which reads `images/` relative to the working directory, and FBNeo
+`chdir()`s to the script's own directory — so a script one level deeper resolves
+`images/` to a directory that does not exist. `reference/phobos/CLAUDE.md` records this.
+''These files must stay put'', and §7 prices the alternative.
+
+---
+
+!! 4. The machines in detail
+
+!!! M1 — The Trainer
+
+''Audience:'' a VSAV player on Fightcade. ''Entry:''
+`reference/phobos/run_vsav_training.bat` (Windows) / `reference/phobos/run_vsav_training.sh` (Linux)
+→ `reference/phobos/scripts/vsav_training_master_script.lua` → `reference/phobos/scripts/app.lua`.
+163 modules. `[MEASURED]`
+
+|part |path | n|note |h
+|entry + wiring |`reference/phobos/scripts/app.lua`, `config.lua`, `globals.lua`, `utilities.lua` | 4|`app.lua` //returns//; the master script only calls `.run()` |
+|hooks |`phobos/scripts/hooks/` | 9|the emulator callbacks: `register-before/after/start/exit`, `gui-register`, `hotkeys`, `pre-match`, `savestate`, `machine-jump-policy` |
+|core |`phobos/scripts/core/` | 16|game-agnostic runtime: `ringbuffer`, `reactive`, `safe`, `systems`, `controller`, `hotkey-events` |
+|state |`phobos/scripts/state/` | 62 (+15 char-moves, +4 video)|the game model — see §2.3 |
+|ui |`phobos/scripts/ui/` | 13 (+12 hud, +4 menu, +8 widgets)|the menu, the margins, the HUD trainers |
+|trainers |`phobos/scripts/trainers/` | 16|the actual training features |
+|trackers |`phobos/scripts/trackers/` | 8|per-event observers; ''87.5% game-agnostic'', the most portable subtree outside `vendor/` |
+|i18n |`phobos/scripts/i18n/` | 8|EN + ES/JA/PT mirrors |
+|vendor |`phobos/scripts/vendor/` | 73|batteries, cpml, hump, knife, ser, macro-modules — 97.3% agnostic |
+
+''User-facing documentation is `reference/phobos/README.md` and the 62 menu description
+strings in `reference/phobos/scripts/i18n/strings_en.lua`.'' fbneo-rr/TODO.md's "script
+tree port" thread already flags those strings as the only user documentation
+that exists, and that the ES/JA/PT mirrors die silently with them.
+
+`reference/phobos/scripts/todo.txt` (59 lines) is the original author's user-facing wish
+list, and fbneo-rr/TODO.md names it as an authority. It is the only artifact
+in the tree written in the player's voice.
+
+!!! M2 — The RE bench
+
+''Audience:'' someone decoding VSAV. ''Entry:'' each tool independently; they
+load no Lua and no emulator. ''35 Python files in `phobos/tools/`, stdlib-only.''
+`[MEASURED]` — `python3 tools/deps.py --check` → `deps ok`, 35 files scanned.
+That property is why any of them runs on a bare clone with no venv.
+
+Nineteen carry a `--check` mode, which is the shape that keeps paying off here:
+read the authoritative source, audit the committed copy against it, report what
+disagrees.
+
+|sub-machine |tools |reads |writes |h
+|''ROM readers'' ("DASM scripts") |`ghidra_rom.py`, `m68k_english.py`, `m68k_symbols.py`, `jump_tables.py`, `dispatch_map.py`, `verify_dasm.py` |the program ROM via Ghidra |`phobos/docs/dasm/*.asm` |
+|''table extractors'' |`box_tables_from_rom.py`, `wakeup_tables_from_rom.py`, `anim_names_from_rom.py`, `input_checks_from_rom.py`, `chain_tables_from_rom.py`, `attempt_tables_from_rom.py`, `roll_handlers_from_rom.py`, `frameskip_from_rom.py`, `qbee_float_from_rom.py`, `css_grid_from_rom.py`, `move_index.py`, `gen_breakpoints.py` |ROM + annotations |the 14 generated `.lua` in §2.3 |
+|''annotation plumbing'' |`re_search.py`, `annotations_xref.py`, `rewrite_annotations_hw.py`, `bp_verify_ingest.py`, `addr_lint.py` |`fbneo-rr/annotations/`, `reference/phobos/annotations-overlay.json` |`vsavj-hw.json` |
+|''stream reducers'' |`correlate.py`, `tape.py`, `timeline.py`, `substate_graph.py`, `css_grid_from_streams.py` |probe `.ndjson` |docs and HTML |
+|''renderers'' |`moves_page.py`, `font_metrics.py` |joined datasets |phobos/moves.html |
+|''the checkers (M0)'' |`doc_links.py`, `probe_headers.py`, `deps.py`, `game_coupling.py`, `selftest_check.py` |the tree |exit codes |
+
+`reference/phobos/tools/ghidra/DumpBytes.py` is a Ghidra-side Jython script, not a
+stdlib tool — it runs inside Ghidra, not on this machine.
+
+''The DASM half has committed output'', which is unusual and deliberate:
+`phobos/docs/dasm/` holds 7 checked listings (`roll.asm` is 24 KB) and
+`phobos/docs/game-loop/` holds 9 hand-written C/H files that are //pseudocode of
+the real thing//, not compiled. `phobos/tools/verify_dasm.py --check` audits the
+listings against the ROM and the pseudocode against the listings — so this is a
+third generated-artifact class, in `docs/` rather than `scripts/`.
+
+!!! M3 — The probe rig
+
+''Audience:'' a developer verifying a claim about the running game. ''Entry:''
+`lemalta test --alongside --lua <probe> --log <bare filename> --marker <M> --timeout <N>`.
+A probe pulls a handful of modules, not 163.
+
+''155 probes in 11 subject directories.'' `[MEASURED]`
+
+|subject | `.lua`| investigate| verify| record| other|h
+|`phobos/scripts/probes/engine/` | 57| 18| 31| 0| 5|
+|`phobos/scripts/probes/wakeup/` | 23| 12| 6| 3| 2|
+|`phobos/scripts/probes/moves/` | 14| 10| 4| 0| 0|
+|`phobos/scripts/probes/blockstun/` | 10| 9| 1| 0| 0|
+|`phobos/scripts/probes/css/` | 10| 0| 0| 0| 10|
+|`phobos/scripts/probes/macro/` | 10| 0| 10| 0| 0|
+|`phobos/scripts/probes/anim/` | 9| 4| 5| 0| 0|
+|`phobos/scripts/probes/video/` | 9| 3| 5| 0| 1|
+|`phobos/scripts/probes/physics/` | 8| 4| 4| 0| 0|
+|`phobos/scripts/probes/savestate/` | 4| 0| 2| 0| 2|
+|`phobos/scripts/probes/hitbox/` | 1| 1| 0| 0| 0|
+|''total'' | ''155''| ''61''| ''68''| ''3''| ''20''|
+
+`phobos/scripts/probes/css/` is the one subject where ''no file carries a
+prefix at all'' — 10 of 10 unclassified. That is a naming gap, not a finding
+about the probes.
+
+The rig's shared scaffolding is `phobos/scripts/dev/` (23 modules): `harness.lua`
+(`Dev.begin/check/hold/finish`), `recorder.lua`, `tape.lua`, `scenario.lua`,
+`situation.lua`, `investigate.lua`, `streams.lua`, `puppet.lua`, plus seven
+interactive panels (`moves-panel`, `pointer-panel`, `sync-panel`,
+`sprite-explorer`, `anim-tagger`, `sync-hud`, `timeline`).
+
+''`phobos/scripts/dev/` is where M3's scaffolding and M1's dev-only UI are
+mixed together'', and it is the second-worst-drawn boundary after §3.1. Eleven
+of its 23 modules are harness infrastructure; the panels are interactive tools
+that load the training stack. They have different audiences and different entry
+points and share a directory only by history.
+
+''Health:'' `python3 tools/probe_headers.py --check` → //149 harnesses checked,
+0 with a disagreeing header, 0 with no command//, exit 0. `[MEASURED 2026-08-08]`
+That backlog is closed and stayed closed (`reference/phobos/CLAUDE.md` records 138 on
+2026-08-07; it is 149 today).
+
+!!! M4 — The spec suite
+
+''Audience:'' a developer changing Lua. ''Entry:'' `lua scripts/tests/run.lua`
+from the phobos root. ''95 files in `phobos/scripts/tests/`'', plus one fixture.
+Specs are registered by hand in `reference/phobos/scripts/tests/run.lua`.
+
+`[MEASURED 2026-08-08]` ''1652 passed, 0 failed.''
+
+Worth recording, because it is a live example of the thing this repo keeps
+paying for: mid-audit the suite read ''1651 passed, 1 failed'', in
+`reference/phobos/scripts/tests/savestate_take_spec.lua` — which, together with
+`reference/phobos/scripts/state/savestate-take.lua`, was modified in the working tree by
+another agent. Forty minutes later the same command returned 1652/0. No Lua was
+touched by this audit. ''A spec count copied into a document is stale the moment
+another agent commits'', which is why every count here carries the command that
+produced it rather than standing on its own.
+
+!!! M5 — The shell (`fbneo-rr`)
+
+''Audience:'' a developer, and — through the bindings — M1 and M3. The repo is
+FBNeo with full upstream history (8,494 commits back to 2011); ''574 commits are
+this project's'', and of 432 `src/` files added by them, ''~330 are vendored
+third-party'' (LuaJIT, Dear ImGui, LuaBridge, LuaSocket, GekkoNet, fonts), each
+carrying a `VENDORED.md`.
+
+''The binding surface'' is `fbneo-rr/src/burner/lua/` — 28 files, 11,990 lines,
+up from 4,489 at the Fightcade baseline. The split that M1 depends on:
+
+* ''Inherited'' (FCEUX/FBA-rr lineage, present in stock builds): `emu`/`fba`, `memory`, `gui`, `joypad`, `savestate`, `movie`, `input`, `bit`.
+* ''Ours'' (present in no other build): `margin`, `vsav`, `imgui`, `cpu`, `macro`, `config`, `rewind`, `spec`, `socket`, `quark`, `sound`, `gekko`, `objtap`.
+
+Registration order is `FBA_LuaOpenAndRegisterLibraries()` at
+fbneo-rr/src/burner/lua/lua_core.cpp:693.
+
+''The panels'' are a single function-local static vector, `GetPanels()` in
+fbneo-rr/src/intf/video/win32/vid_secondwindow.cpp. ''14 registered; no
+runtime registration API and Lua cannot add one.'' Four are visible by default
+(`Game`, `Console`, `Macro Editor`, `Input Viewer`); ten are in `s_hiddenPanels`.
+Three more (`VSAV Lab`, `VSAV Flow`, `VSAV Timeline`) were retired 2026-08-07.
+
+The `ImGui::Begin` string is simultaneously the tab label, the `Shell > Tabs`
+menu row, the hidden-set key and the config/imgui-shell.ini section key —
+''so the name is the only stable identifier.'' Layout is user-draggable docking
+persisted to disk; a tab //position// is never a valid pointer. `Alt+L` opens the
+second window, `Alt+K` switches host, `Alt+D` opens the debugger's own breakout
+window (which is ''not'' a registry panel).
+
+`[SOURCE]` Several `*_panel.h` headers still describe themselves as "a dockable
+tab in the second window" and reference `BeginTabItem()`. There are ''zero live
+`BeginTabItem` calls in the tree''; the headers are stale. `GetPanels()` is the
+authority.
+
+`fbneo-rr/tools/` is three Python scripts — `gen-lua-api-docs.py` (has
+`--check`), `gen-lua-api-html.py` (no CLI at all), `todo-check.py` (is itself
+the check). `fbneo-rr/dev-env/` is ten files of tracked host integration: the i3
+fragment, a CRLF-guarding pre-commit hook, two Ghidra Jython scripts, and
+`annotations_sync.py`.
+
+!!! M6 — The launcher (`lemalta`)
+
+''Audience:'' a developer. ''Entry:'' `lemalta <subcommand>`. ''26 subcommands,
+28 names'' (`launch`↔`play` and `build`↔`build-windows` are aliases) —
+`reference/phobos/CLAUDE.md`'s "27" is wrong and lemalta/CLAUDE.md is right. `[MEASURED]`
+
+Grouped by purpose: run for a human (`launch`/`play`, `training`, `list`,
+`replay`, `replay-native`, `replay-duo`, `install-handler`) · run headlessly
+(`test`, `netcode`, `netcode-seam`) · build and provision (`setup`, `build`,
+`export`, `annotations`) · diagnose (`doctor`, `status`, `logs`, `screenshot`,
+`selftest`) · resolve paths (`paths`, `check-links`) · inspect config (`config`,
+`builds`, `targets`) · teardown (`nuke`, `kill-wine`).
+
+Source is still one 7,794-line file (lemalta/lemalta.py) plus 8 extracted
+modules under `lemalta/lemalta/` (`runtime`, `layout`, `procs`, `runlog`,
+`locks`, `ports`) and 4 test modules totalling ~4,000 lines.
+
+The property that makes it testable is a protected seam: `Host` is mechanism and
+may name an OS; everything above it is policy and must not — so the rig runs
+against a fake `Host` with no display, no Wine and no ROMs.
+
+''Teardown scoping is by git checkout'', which is the mechanism behind the rule
+`reference/phobos/CLAUDE.md` restates at length: `--target` and `--display` do not scope a
+bare `nuke` or a bare `launch`, because the scope is the checkout. Only
+`--on <display>`, `--all`, a pid, or `--alongside` (which implies `--no-nuke`)
+changes it.
+
+!!! M7 — The publication (`vsav-knowledge`)
+
+''Audience:'' the public. This is where picking the wrong artifact has published
+nothing twice, in opposite directions. All five artifacts named in
+`reference/phobos/docs/publishing.md` exist; ''the classification holds and three counts
+are wrong.'' `[MEASURED]`
+
+|artifact |what it is |verified |h
+|vsav-knowledge/index.html + `vsav-knowledge/data/*.json` |''the live site'' — hand-maintained shell that `fetch()`es generated JSON |''31 topics, not 30'' |
+|`vsav-knowledge/site/out/` |generated prototype via vsav-knowledge/tools/build_site.py |6 pages = ''4 migrated topics + 2 that were never on the site'', not "6 of 30" |
+|vsav-knowledge/vsavwiki_tiddlywiki.html |PalMod / palette data |holds; 74 tiddlers, 64 non-system; frozen since 2026-07-22 |
+|`vsav-knowledge/vsav-wiki-clean/` |scraped Mizuumi mirror |holds; 33 files, and it ''does'' contain original RE (`Vampire_Savior_Hitboxes_Explained.md`) |
+|`vsav-knowledge/wiki/*.json` |per-character framedata |16 files; actually the ''whole scraped character page'' — prose, images and framedata; frozen since 2026-07-22 |
+
+''Nothing generates the live `index.html`.'' It is hand-maintained HTML. What is
+generated is the data it fetches — and only 3 of the 5 `data/*.json` have a
+generator at all:
+
+```bash
+cd ~/dev/anita/vsav-knowledge
+python3 tools/gen_memory_map.py     # phobos scripts/state/memory-map.lua -> data/memory-map.json
+python3 tools/gen_lua_api.py        # fbneo-rr lua bindings              -> data/lua-api.json
+python3 tools/harvest_snippets.py   # phobos + fbneo-rr constructs       -> data/snippets.json
+python3 tools/check_all.py          # all six freshness checks
+```
+
+data/animation-pipeline.json and data/journey.json have ''no generator'' and
+are hand-maintained inputs that `build_site.py` reads as committed data — which
+contradicts `reference/phobos/docs/publishing.md`'s "no HTML and no Markdown is ever
+hand-edited" as a description of the live surface.
+
+Two corrections worth acting on:
+
+* `reference/phobos/docs/publishing.md` says vsav-knowledge/tools/check_all.py "must be 5/5". It runs ''six'' checks and prints `ALL CHECKS PASS (6/6)`; ''5/5 is the degraded result'' when phobos cannot be resolved. The same document later calls the audit "the 6th line", so it contradicts itself.
+* `reference/phobos/docs/publishing.md` says nothing links to `site/out/`. True of links — but vsav-knowledge/.github/workflows/pages.yml uploads `path: '.'`, the whole repo root, so `site/out/` ''is'' deployed to GitHub Pages. Unlinked is not unpublished.
+
+!!! M0 — The record
+
+''Audience:'' the next session. Not a machine you run, but it has entry points
+and checkers, and it is the one every other machine writes into.
+
+|artifact |role |h
+|fbneo-rr/TODO.md |the cross-repo running list — ''48 threads'' (44 when this audit began; it grew three times in one evening) |
+|`reference/phobos/CLAUDE.md` |the phobos operating manual |
+|lemalta/CLAUDE.md |authority on the launcher |
+|`phobos/docs/` |''45 markdown'', no index, no viewer |
+|`fbneo-rr/docs/` |21 markdown + 3 generated (`LUA_API.md`, `lua-api-reference.html`, `lua-api-data.json`) |
+|fbneo-rr/RETIRE_FBNEO_TODOS.md |522 lines; the native-menu classification |
+
+`phobos/docs/` splits into five kinds that are not distinguished by location:
+
+|kind | n|examples |h
+|''decoded findings'' (about VSAV — these publish to M7) | ~19|`reference/phobos/docs/wakeup-decoded.md` (1957), `reference/phobos/docs/game-loop.md` (1146), `reference/phobos/docs/input-system-decoded.md` |
+|''method'' (how we work) | 6|`reference/phobos/docs/measurement.md`, `reference/phobos/docs/harness.md`, `reference/phobos/docs/publishing.md`, `reference/phobos/docs/second-game.md`, `reference/phobos/docs/game-bindings.md`, `reference/phobos/docs/dasm/WORKFLOW.md` |
+|''inventories / audits'' | 5|`reference/phobos/docs/feature-inventory.md`, `reference/phobos/docs/probe-inventory.md`, `reference/phobos/docs/settings-inventory.md`, `reference/phobos/docs/panel-cannibalisation.md`, and this file |
+|''handoffs'' (session artifacts, decay fastest) | ~8|`reference/phobos/docs/session-handoff-2026-07-30.md`, `reference/phobos/docs/move-record-handoff.md` |
+|''design / plans'' | ~6|`reference/phobos/docs/predictive-rerecord-sdd.md` (1628), `reference/phobos/docs/margins.md` (1372), `reference/phobos/docs/tape-deck-architecture.md` |
+
+The checkers that hold M0 together:
+
+```bash
+cd ~/dev/anita/phobos
+python3 tools/doc_links.py              # 46 docs, 691 path references -- but see §3.4
+python3 tools/probe_headers.py --check  # 149 harnesses, 0 disagreeing
+python3 tools/probe_headers.py --stale-logs
+python3 tools/deps.py --check           # 35 files, stdlib-only
+python3 tools/game_coupling.py --check  # 189 baseline AGNOSTIC modules
+python3 tools/selftest_check.py --check
+lua scripts/tests/run.lua
+```
+
+```bash
+cd ~/dev/anita/fbneo-rr && python3 tools/todo-check.py   # 48 threads, 374 refs, exit 0
+```
+
+---
+
+!! 5. What is dead, what is only stale, and where the audits disagree
+
+Three prior audits exist and should be reused rather than re-derived. They do
+''not'' agree, and the disagreements are informative.
+
+|audit |where |found |h
+|features |`reference/phobos/docs/feature-inventory.md` (2026-08-05) |104 features; ~14 dead or orphaned; 8 kinds of duplication |
+|settings |`reference/phobos/docs/settings-inventory.md` (2026-08-07) |34 dead settings keys; ten configuration mechanisms |
+|probes |`reference/phobos/docs/probe-inventory.md` (2026-08-02) |92 probes: 53 regression, 29 historical, 9 no-harness, 1 superseded |
+|native menus |fbneo-rr/RETIRE_FBNEO_TODOS.md (2026-08-08) |350 leaf entries, ''224 traced (64%)'': 19 need porting, 15 superseded, 30 irrelevant, 160 nice-to-have, ''126 `[OPEN]`'' |
+
+''Where they disagree with the tree today:''
+
+* `reference/phobos/docs/probe-inventory.md` audits ''92'' probes. There are ''155'' today. `[MEASURED]` The inventory is 6 days old and 63 probes behind; its //method// is still the right one ("a probe is worth keeping if re-running it can fail") but its counts are not current.
+* `reference/phobos/CLAUDE.md` says `tools/` is "25 files". It is ''35''. `[MEASURED]`
+* `reference/phobos/CLAUDE.md` says the spec suite was 1249 on 2026-08-07. It is ''1651'' (1 failing, §4/M4). `[MEASURED]`
+* fbneo-rr/TODO.md's own index prose says "29 threads is too many"; there are ''48''. The checker deliberately does not validate the index.
+
+''A dead-export audit was reported to this session as "34 exported Lua functions
+with no caller anywhere and 164 more that only specs exercise". That audit is
+not committed anywhere I could find'' — no doc in `phobos/docs/` states those
+numbers. So it was re-derived here rather than cited. `[MEASURED 2026-08-08]`
+
+Method: collect `function M.name(` and `M.name = function` where `M` is a
+module-local table or the file's return value, over `phobos/scripts/` excluding
+`vendor/`, `archive/`, `legacy/`; then look for `.name(` / `:name(` / `["name"]`
+in every other file, partitioned into production, probes and specs.
+
+| | this audit| as reported|h
+|exported functions considered | 778| —|
+|no caller anywhere | ''52''| 34|
+|only specs call it | ''171''| 164|
+|called by production or a probe | 555| —|
+
+The no-caller set by directory: `phobos/scripts/dev/` 11,
+`phobos/scripts/ui/` 10, `phobos/scripts/state/` 9, `phobos/scripts/core/` 8,
+`phobos/scripts/trainers/` 6, `phobos/scripts/examples/` 5,
+`phobos/scripts/state/video/` 3.
+
+''Neither number should be trusted as a deletion list.'' The method is a name
+match, so it over-reports (a function called through a dispatch table or an
+`_G` lookup looks dead) and under-reports (two modules exporting the same name
+mask each other). The right reading is //"52 candidates worth looking at"//, and
+the `phobos/scripts/examples/` 5 are certainly false positives — an example is
+supposed to have no caller.
+
+''`only specs exercise it` is not dead.'' 171 functions is 22% of the exported
+surface, and it is the signature of a module built test-first and not yet wired,
+which is a different problem from dead code and has a different fix.
+
+''What is genuinely unreferenced:'' `reference/phobos/scripts/archive/MemoryReferenceInfo.lua`
+(1072 lines) is named by no other file in `scripts/` or `docs/`. `[MEASURED]`
+The other five files in `phobos/scripts/archive/` and
+`reference/phobos/scripts/legacy/vsavscriptv2.lua` (3329 lines) ''are'' referenced — 47
+files mention `framecount`, 22 mention `vsavscriptv2` — so they are cited
+history, not orphans, and deleting them would break prose pointers.
+
+''Stale evidence, not dead code:'' `python3 tools/probe_headers.py --stale-logs`
+lists logs no probe writes any more, currently including four
+`phobos/scripts/probes/wakeup/wakeup_*` pairs at 5–6 days. These are gitignored
+and land beside the script; they are not tracked and cost nothing, but a stale
+log at a polled path reads as a live failure — which is exactly the trap
+`reference/phobos/CLAUDE.md` documents.
+
+---
+
+!! 6. What is genuinely shared, measured rather than eyeballed
+
+`python3 tools/game_coupling.py` classifies every module `DIRECT` (names VSAV
+addresses or ids), `INDIRECT` (requires something that does) or `AGNOSTIC`.
+`[MEASURED 2026-08-08]` — 546 of the 554 `.lua` are classified; the 8 skipped are
+`archive/` (6), `legacy/` (1) and `tests/fixtures/` (1).
+
+|directory | files| DIRECT| INDIRECT| AGNOSTIC| agnostic share|h
+|`phobos/scripts/vendor/` | 73| 2| 0| 71| 97.3%|
+|`phobos/scripts/trackers/` | 8| 0| 1| 7| 87.5%|
+|`phobos/scripts/core/` | 16| 0| 4| 12| 75.0%|
+|`phobos/scripts/utilities/` | 7| 1| 2| 4| 57.1%|
+|`phobos/scripts/dev/` | 23| 4| 7| 12| 52.2%|
+|`phobos/scripts/state/` | 81| 30| 15| 36| 44.4%|
+|`phobos/scripts/tests/` | 95| 35| 19| 41| 43.2%|
+|`phobos/scripts/trainers/` | 16| 1| 10| 5| 31.2%|
+|`phobos/scripts/ui/` | 37| 7| 23| 7| 18.9%|
+|`phobos/scripts/i18n/` | 8| 6| 1| 1| 12.5%|
+|`phobos/scripts/hooks/` | 9| 0| 8| 1| 11.1%|
+|`phobos/scripts/probes/` | 155| 78| 77| 0| 0.0%|
+|''total'' | ''546''| ''168''| ''176''| ''202''| ''37.0%''|
+
+The two rows that matter for a second game:
+
+* ''`core/` at 75% and `trackers/` at 87.5% are the liftable machine.'' Zero `DIRECT` files in either. `reference/phobos/docs/second-game.md` is the existing "what to lift" guide and its headline holds: the interface is the easy half, and *"the thing worth cannibalising is not the addresses, it is the machinery that can refuse a wrong one"* — `reference/phobos/scripts/core/binding-contract.lua` plus `reference/phobos/game-bindings.json`.
+* ''`probes/` at 0.0% agnostic is correct and not a defect.'' A probe that is game-agnostic is not measuring this game.
+
+`INDIRECT` is the number to watch: ''176 modules are coupled only because
+something they require is coupled.'' That is the property
+`python3 tools/game_coupling.py --check` guards, and it is invisible in a diff —
+one `require` added to `reference/phobos/scripts/core/ringbuffer.lua` re-couples 7
+modules. The baseline is `reference/phobos/tools/game_coupling_baseline.json`; a file that
+legitimately becomes game-specific gets re-baselined with `--write-baseline`
+and said so in the commit, never deleted from the row.
+
+''Duplication that is real, not shared:'' the seven-romset allowlist in four
+copies (§3.2), and two cross-repo resolvers (§3.3).
+
+---
+
+!! 7. A proposed layout, and what each move costs
+
+''Nothing below has been done.'' Each row names the checker that would catch a
+bad move, so the migration can be sequenced by risk rather than by taste.
+
+!!! 7.1 What must not move, and why
+
+|stays |reason |what breaks if moved |h
+|`phobos/scripts/playground_*.lua`, `hitbox_*.lua`, `alloc_profile_run.lua` |they load the stack, which reads `images/` relative to cwd, and FBNeo `chdir()`s to the script's directory |the scripts silently find no images; no checker catches it |
+|`reference/phobos/scripts/vsav_training_master_script.lua` |named verbatim in `reference/phobos/run_vsav_training.bat`, `reference/phobos/run_vsav_training.sh`, `reference/phobos/README.md`, and `lemalta training` |the shipped product, and `lemalta training` |
+|`reference/phobos/scripts/state/memory-map.lua` |it is ''lemalta's content marker for the phobos checkout'', and vsav-knowledge/tools/gen_memory_map.py parses it |every cross-repo path resolution, and M7's publication pipeline |
+|`fbneo-rr/scripts` (symlink → `phobos/scripts`) |gitignored, so a move loses it silently |`lemalta training`; `lemalta check-links` is the only thing that notices |
+|the 14 generated `.lua` (§2.3) |the path is written by the generator |the generator writes to the old path and the audit passes against a stale copy |
+
+!!! 7.2 Moves worth making, cheapest first
+
+|# |move |cost |checker that catches a mistake |h
+|1 |''Mark the generated files'' — a `GENERATED.md` in `phobos/scripts/state/`, or a `-- @generated` first line |none; no file moves |none exists yet; this is the gap |
+|2 |''Prefix the 10 unclassified probes'' in `phobos/scripts/probes/css/` |renames only, no requires change (probes are not required) |`probe_headers.py --check` — a rename must update the header's own `--lua` path |
+|3 |''Split `phobos/scripts/dev/`'' into harness scaffolding and interactive panels (§4/M3) |11–12 files move; every `require 'scripts.dev.X'` in 155 probes and 95 specs changes |`lua scripts/tests/run.lua`; `game_coupling.py --check` (the baseline is keyed by module name, so ''every moved file needs re-baselining'') |
+|4 |''Namespace-guard the fork-only globals'' (§3.1) — extend `reference/phobos/scripts/core/capabilities.lua` |8 files edited, none moved |nothing today; a spec would have to be written, and it is the highest-value spec in this document |
+|5 |''Collapse the four romset allowlists'' into one helper (§3.2) |4 C++ files edited |''only `lemalta build` sees a C++ error'' — no Lua checker, no spec, no probe |
+|6 |''Index `phobos/docs/`'' by the five kinds in §4/M0 |a new index file; no moves |`doc_links.py` |
+|7 |''Move the handoff docs'' to `phobos/docs/handoffs/` |~8 files move |`doc_links.py` catches every prose pointer — and there are many, since handoffs cite each other |
+|8 |''Retire `reference/phobos/scripts/archive/MemoryReferenceInfo.lua`'' |1 file, 0 referrers |`doc_links.py`; verify with the §5 command first |
+
+!!! 7.3 The three rules any move must respect
+
+# ''Requires are dotted module names'' — `require 'scripts.state.memory-map'`, never a cwd-relative path. A move is a rename of a //module identifier//, and every string that names it changes, including in prose.
+# ''A probe's `--log` must be a bare filename.'' FBNeo `chdir()`s to the script's directory and lemalta resolves `--log` //beside the script//, so a moved probe whose header still carries a directory points the poller at a file nothing writes — and lemalta then reports a ''HANG on a run that succeeded'', which is the most expensive shape of wrong here. `python3 tools/probe_headers.py --check` is what catches it.
+# ''`game_coupling.py`'s baseline is keyed by module name.'' Moving an `AGNOSTIC` file makes it a //new// module the baseline has never seen, so `--check` passes while the old row silently stops being enforced. Re-baseline with `--write-baseline` ''in the same commit'', and say so in the message.
+
+!!! 7.4 The move NOT to make
+
+''Do not create a `spikes/` directory.'' §2.2. It would split all 11 probe
+subjects, break the property that a subject directory is complete, and encode a
+lifecycle stage as a location — where it will be wrong the moment an
+`investigate_` becomes a `verify_`. The prefix already carries that information
+and `probe_headers.py` already audits the files.
+
+---
+
+!! 8. Corrections owed to `reference/phobos/CLAUDE.md`
+
+Found while auditing; all `[MEASURED 2026-08-08]`. Listed here rather than
+edited, because `reference/phobos/CLAUDE.md` is contended and three other agents are live.
+
+|line says |actual |h
+|`lemalta` has 27 subcommands |''26'' (28 names; 2 are aliases). lemalta/CLAUDE.md is right |
+|`tools/` is 25 files |''35'' (`python3 tools/deps.py --check`) |
+|spec suite 1249 on 2026-08-07 |''1652'', 0 failing |
+|138 harnesses checked |''149'' |
+|16,453 annotations / 16,489 elsewhere in the same file |fbneo-rr/annotations/vsavj.json holds ''16,497''; `vsavj-hw.json` holds ''16,709'' |
+|`doc_links.py` keeps repo-qualified pointers honest |it ''skips'' them — §3.4 |
+
+And two owed to `reference/phobos/docs/publishing.md`: `check_all.py` is 6/6 not 5/5, and
+the live shell has 31 topics not 30 (§4/M7).
+
+---
+
+!! 9. How this document was verified
+
+```bash
+cd ~/dev/anita/phobos
+python3 tools/doc_links.py ; echo "EXIT=$?"
+lua scripts/tests/run.lua
+cd ~/dev/anita/fbneo-rr && python3 tools/todo-check.py ; echo "EXIT=$?"
+```
+
+''`doc_links.py` covers only a fraction of this document, and the fraction is
+the accident.'' Every phobos path here carries the `phobos/` prefix that
+`reference/phobos/CLAUDE.md` requires, and §3.4 shows `sibling_repo_path()` skips exactly
+that form. What it does check is the paths that happen to be written //without// a
+prefix — and on the first run it found one: `check_all.py` was named in §4/M7
+with a bare `tools/` prefix although it belongs to `vsav-knowledge`, so it
+resolved against the phobos root and was correctly reported broken.
+`[MEASURED 2026-08-08]`
+
+That is the check failing once, which is the point — but it also shows the
+shape of the coverage: ''the paths this document names correctly are invisible
+to the checker, and the one it caught was caught because it was named wrongly.''
+
+Every path named here was therefore checked directly, against the correct repo
+root for its prefix, across all 4 repos. ''The real fix is to make
+`doc_links.py` resolve a repo-qualified path against that repo instead of
+skipping it'', which is the `Next:` on the backlog thread.
+
+`[MEASURED 2026-08-08]` The spec suite is ''1652 passed, 0 failed'' (it read
+1651/1 mid-audit on another agent's in-flight edit — §4/M4).
+fbneo-rr/tools/todo-check.py is green (48 threads, 374 references) after
+adding this document's thread. No Lua, C++ or Python was modified by this audit;
+the only files written are this one and that thread.
+
+---
+
+!! 10. What a successor should do first
+
+# ''Settle §3.1 with one run.'' Launch the shipped stack on a stock Fightcade `fcadefbneo.exe` and see whether it raises on `vsav`/`margin`/`rewind`. It is the only `[OPEN]` in this document that changes what the product //is//, and until it is run, "M1 is broken for players" is a hypothesis.
+# ''Then guard it or document it'' — §7.2 row 4 — because either the trainer ships to our fork (and `reference/phobos/README.md` is wrong) or it must degrade gracefully (and `reference/phobos/scripts/core/capabilities.lua` grows three entries).
+# ''Fix `doc_links.py`'s repo-prefix skip'' (§3.4) before writing more repo-qualified prose, or the convention keeps producing unchecked pointers.
+# ''Re-run `reference/phobos/docs/probe-inventory.md`'s method'' over 155 probes instead of 92 (§5). The method is good; only the counts are stale.

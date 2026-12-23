@@ -1,0 +1,378 @@
+title: Pyron Port LOE — vsav2 0x11 into vsavj, Composably After Huitzil
+tags: VSAV2 VSAV CPS2 spec OPEN roster method port
+type: text/vnd.tiddlywiki
+created: 20260926000000000
+modified: 20260927000000000
+
+''Provenance.'' A read-only level-of-effort (LOE) scoping pass for adding
+''Pyron'' as a playable port into `vsavj`, by extending the config-driven port
+architecture that already ports Huitzil (`hacks/vsavjx/tools/build-port.py`,
+`hacks/vsavjx/ports/huitzil.json`, `_engine-vsavj.json`, the six tools of
+[[Porting a Character — The Recipe After Huitzil]]). Written to the format of
+[[Recomp LOE — CPS2 to C++/JS]]. Nothing here was built, no ROM was compiled,
+the emulator was not run.
+
+''Confidence, up front.'' An LOE is ''not'' `[MEASURED]`. Every effort figure,
+phasing and coverage claim below is an ''estimate'' and is tagged `[OPEN]`.
+ROM addresses cited as `[MEASURED]`/`[ROM]` are quoted from the tiddlers that
+measured them (each is linked); a value this pass could not settle without
+running the tools or the emulator is marked `[OPEN — needs live measurement]`
+rather than invented.
+
+<<callout correction "SUPERSEDED where this LOE was written (2026-09-26). Two later measurements change §2c/§5 below — read them against these:  (1) Pyron uses a PURE navigable cell at slot `0x15` with NO Morrigan+Start secret — the earlier hook at `0x020B9C` was deleted on 2026-09-27; walking the cursor onto cell `0x15` sets `+0x382 = 0x15` directly (the handler `0x020A58`–`0x020A80`) and confirm picks him. The `hooks` list in `pyron.json` is empty.  (2) The CSS/VS portrait palette is NOT a copy gap: it is table-addressed at `0x38C198` and `build-port.py:346` already repoints the slot's row, so `palette_copies` is needed ONLY for the effect-type-4 status palettes. See [[The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)]] and the two-mechanisms treatment in [[Adding a Character to the CSS — the Slot, the Cell, the Way In, the Face, the Portrait]].">>
+
+!! 1. Summary and total LOE shape
+
+Pyron is the ''cheapest possible second port'': he is vsav2 `CHAR_ID 0x11`,
+the character ''directly adjacent to and above'' Huitzil (`0x10`) in the same
+donor image, so the whole vsav2→vsavj toolchain, engine map, thunk resolver
+and oracle apply unchanged. The port is "a new config, not a new
+investigation" ([[Porting a Character — The Recipe After Huitzil]]).
+
+|!bucket |!what |!rough effort `[OPEN]` |h
+|''A day each — tool `--write` + fill the id'' |`char_structs` (`char-id-tables.py`), `blocks`/`claimed_types`/`anim_roots` (`port-closure.py`), the family/bank/palette/box/name/face/HUD ''row'' selections (all keyed by `donor_char_id`/`target_slot`), the CSS cell |''~3–5 days total'' — these are the reuse wins |
+|''About a week — per-character RE'' |the `hand` residue (thunk-map the blocks, resolve what the four passes cannot), `palette_copies` remap (measure the two effect-type-4 formulas for Pyron), the `engine_arms` scan (`cmpi.b #0x11` in the donor engine), the differential-oracle diff pass |''~1 week'' |
+|''The long pole `[OPEN]`'' |Pyron's ''boss-specific'' object pools / handler types beyond Huitzil's set; any engine code that special-cases Pyron by `CHAR_ID` (the analogue of Huitzil's `KNOWS-HUITZIL` gate + `+0x1BC` round counter); voices; the win-screen portrait/quote; the CSS/VS ''portrait palette'' if it does not coincide with slot `0x12`'s |''unbounded until measured — weeks if Pyron carries boss-only mechanics'' |
+
+''Bottom line:'' a ''functionally playable'' Pyron is realistically ''1.5–2.5
+weeks'' of one engineer's work `[OPEN]`, the bulk of it the `hand` residue and
+the oracle diff; the tail risk is entirely "does the engine, or Pyron's own
+code, do something Huitzil's port never exercised" — which only the donor image
+and the oracle can answer.
+
+!! 2. The donor decision
+
+!!! 2a. Donor game — vsav2 `[ROM]`
+
+Pyron is a boss restored in ''both'' `vsav2` and `vhunt2`; he is ''not'' in
+`vsavj` proper (the [[CPS2 Sprite Index Table]] lists `Vamp_Pyron (0x72)` as
+"console-only, excluded from VSAV"). ''Choose `vsav2''': the entire toolchain
+is the `vsav2 → vsavj` pair — the engine map `_engine-vsavj.json`, the
+allocator/pool census, the draw-detour handlers, `mirror_data_free`, the thunk
+resolver's delta families, and the oracle probes (`probes/nbneo/vsav2-boot.lua`)
+are all measured for that pair. `vhunt2` would require a fresh engine map and a
+re-measured family/pool census — a new investigation, the opposite of
+composability. `vsav2` is also confirmed "same kernel, relaid image, reordered
+roster" as vsavj ([[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]]).
+
+!!! 2b. Pyron's donor `CHAR_ID` — `0x11` `[ROM]`
+
+Two independent measurements, both quoted:
+
+* The vsav2 MESSAGE-TEST player-name table at `0x00F87C` reads
+  `… 10=Phobos 11=Pyron 12=Gallon 13=Donovan …`
+  ([[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] §4).
+* `hacks/vsavjx/tools/port-closure.py`, bounding Huitzil's code block, found it ends exactly
+  at ''Pyron's'' first row: //"Pyron's (`0x11`) table-6 row is at `0x0574CE`"//
+  ([[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]]).
+
+Pyron's graphics bank in vsav2 is `0x6000` (page `0x30000`), the shared page of
+all three restored fighters — vsav2 `SetPlayerGraphicsBank` table `0x027530`,
+index `0x11` = `0x6000` `[ROM]`. Under the `vsavjx` GFX append his tiles resolve
+unchanged with the mirror bank bit (see §6), exactly as Huitzil's did
+([[Huitzil's Closure — 2,334 Tiles in One Page, and a 69-Routine Thunk List Half-Mapped]]).
+
+A bonus of the adjacency: Huitzil's config already contains ''Pyron's'' data in
+three places it mis-swallowed and then retracted —
+[[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]]
+identifies Pyron's block as `0x0574CE..0x057C50` (+ tail stubs `0x057C58..0x057CD0`,
+`0x059400..0x0594A0`), his effect-`0x76` handler as `0x08ACF8..0x08B0DA`, and
+his ATTACKS animation row as `0x2695D0` (column `0x11` of table 1). These are a
+head start on Pyron's `blocks`/`claimed_types`/`anim_roots`, to be reproduced —
+not trusted — by `port-closure.py --port pyron.json`.
+
+!!! 2c. Target vsavj slot — `0x15` (Morrigan's EX-echo), FREE `[re-slotted 2026-09-26]`
+
+Huitzil took vsavj `0x18` (Oboro Bishamon) because it is //"the one alias slot
+with a distinct code pointer, so replacing it costs no other character its
+code"// ([[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] §5).
+The vsavj upper sixteen `0x10..0x1F` are otherwise ''EX-aliases'' that repeat
+`0x00..0x0F` and share their base character's code rows — overwriting one risks
+whatever selects the EX id.
+
+''Slot `0x15` (base `0x05` Morrigan) — the free-slot route, chosen over `0x12`.''
+`0x12` (Dark Gallon) is a //live, natively-selectable// variant, so writing Pyron
+there would evict a real character. `0x15` is instead a pure ''EX-echo'': a
+value-alias of Morrigan (`0x05`) in all 32 family tables (0 distinct), with NO
+native secret, ''not'' produced by the `0x020C88` cursor→CHAR_ID table, and no
+engine `cmpi.b #0x15` site — so writing Pyron into id `0x15` touches only that id;
+Morrigan reads separate memory and is untouched. This is Huitzil's `0x18` pattern
+done cleaner: `0x18`/Oboro was a real hidden char (21/32 distinct); `0x15`
+displaces nothing playable. Index `0x15` (21) is in-bounds (< the Huitzil-proven
+`0x18`; note `0x1F` would overrun the name-loader-C table `0x26772A`, so cap at
+≤`0x18`).
+
+* ''The secret'' (a free slot has none natively): Pyron adds ''Morrigan + Start →
+  Pyron'', a CSS-entry hook at `0x020B9C` that RE-EMITS the Dark Gallon check, so
+  Dark Gallon's own secret is preserved. No `+0x3C2` mode bit (Pyron never reads
+  it).
+* ''The cell:'' a declarative `css_cell` (rec #4) placed right of the `?` cell
+  `0x0B` (Huitzil took its left), so the two ports do not collide. Geometry
+  `[OPEN — needs live]`.
+* This ''reverses'' the earlier "Pyron needs no CSS cell/secret" note, which had
+  relied on Dark Gallon's native secret; on a free slot Pyron needs both.
+
+!! 3. Class-by-class — every `huitzil.json` field, classified for Pyron
+
+Classification key: ''(a)'' generic engine machinery, reusable as-is (ideally
+belongs in `_engine-vsavj.json`, not the per-character config); ''(b)''
+per-character data that just needs Pyron's values, produced by a tool from
+`donor_char_id`/`target_slot`; ''(c)'' Huitzil-specific — needs a new/extended
+class or a fresh decision for Pyron.
+
+|!field |!what it does |!class |!Pyron effort |h
+|`name`,`prefix`,`donor`,`target`,`mirror` |scalars |(b) |trivial (`pyron`,`PY`,`vsav2`,`vsavj`,`0xA00000`) |
+|`donor_char_id`,`target_slot` |select the donor row and target slot |(b) |`0x11` / `0x15` (§2) |
+|`family` |the two family-table bases + stride + table counts, both games |(a) addresses / (b) row |''bases identical for every character'' — reuse verbatim; only the id selects the row |
+|`bank_table` |`SetPlayerGraphicsBank` table base, both games |(a)/(b) |reuse base; Pyron's word `0x6000` is read from index `0x11` by the builder |
+|`palette_table` |per-character palette-table base, both games |(a)/(b) |reuse base; row by id |
+|`box_rows` (base,l64,proj_box_a/b) |hurt/push/projectile box-table bases by id |(a) bases / (b) row |reuse bases; rows by id. The `proj_box_a/b` "why" notes are Huitzil-specific commentary, harmless |
+|`blocks` |donor code ranges that are the character's |(b) |''derive'' with `port-closure.py --write`; Pyron's block starts `0x0574CE` (§2b) |
+|`claimed_types` |object types his code stamps |(b) |derive; note ''`0x76` is Pyron's own'' (the type Huitzil's list wrongly swallowed) |
+|`anim_roots` |animation rows his code enters |(b) |derive; ATTACKS = `0x2695D0` already known |
+|`fixed_stride_rows` |the five 24-byte player rows (`main`,`attacks`,`hurt`,`throw`,`projectile`) |(a) |reuse verbatim — engine-fixed |
+|`recogniser_new` |input-pattern stubs the target lacks |(b), small (c) |`thunk-map.py` reports `recogniser-NEW`; pick unused neighbour stubs. Pyron's motions differ → his own stub set; a matcher vsavj wholly lacks would be a small (c) |
+|`rows_override` |`--dummy-pose` Bishamon-main workaround |(c)/drop |a pre-relocation VS-screen hack; likely ''not needed'' now that main rows relocate — verify and drop |
+|`hand` |resolutions the four passes cannot make |(a) methods / (b) entries / (c) residue |''the per-character RE residue.'' The ''methods'' (allocator-pool, delta-family, signature-40, entry-point, mirror-leaf, copy-routine, voice-stub) are generic; Pyron gets his own ''entries''. The genuine (c) items are engine special-cases — see §7 |
+|`palette_copies` |the two effect-type-4 (ES/status) palette formula copies |(b) |''re-measure for Pyron'' with `probes/nbneo/palette-slot-sources.lua`: the formula is generic, the roster-remap `r` and source addresses are his ([[Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games]]) |
+|`voices` |`"mute"` |(a) default |leave muted for v1; QSound sample-id port is long-tail `[OPEN]` |
+|`rts` |engine `rts` sled address |(a) |already in `_engine-vsavj.json`; drop from the per-char config |
+|`mirror_if_owner` |shared types whose donor handler runs for mirror-owned objects |(c) decision |`port-closure.py` reports candidates; keeping/parking each is a per-character ''decision'', not derivable |
+|`word_rows` |16-bit per-char tables via the data bus |(a) |empty for Huitzil; populate only if a tool flags one |
+|`hooks` (round-counter, gate) |`+0x1BC` per-character round counter + the `KNOWS-HUITZIL` gate |(c) |''Huitzil-specific.'' Needed only if Pyron has an analogous per-match resource / engine gate — §7, `[OPEN]` |
+|`hooks` (CSS entry) |CSS confirm → the slot, + donor mode bit `+0x3C2` |(b) |per-slot values; regenerate for `0x12` (or replace with the CSS-cell route, §5) |
+|`hooks` (name/face loaders, HUD converter, engine-arm) |bank-bit-12 promotion for mirror blocks; HUD Y-bit |(a) auto |''synthesized by the builder'' from `char_tables`/`hud_tables`/`engine_arms` — no hand work |
+|`char_tables` |CSS name/face/portrait tables by `CHAR_ID` |(a) bases / (b) row |reuse the eight table bases; rows by id. The ''portrait asset class'' plugs in here (§5) |
+|`hud_tables` |HUD face-icon + name-plate tables by `CHAR_ID` |(a) bases / (b) row |reuse bases; rows by id; the converter hook is auto-synthesized |
+|`engine_arms` |donor engine code reached by a `CHAR_ID` test (Huitzil's hover) |(c)/(b) |''scan'' the donor engine for `cmpi.b #0x11`; Pyron's set is his own and `[OPEN]` |
+|`char_structs` |raw per-`CHAR_ID` records (physics, speeds, status palettes) |(b) |`char-id-tables.py --write`; Pyron's values copied verbatim |
+|`target_patches` |CSS ring `[x][y]` for the slot (opcode view) |(b) per-slot |slot `0x12`'s cell coordinate |
+|`target_data_patches` |CSS cursor neighbour graph edits |(b) per-slot |wire cell `0x12` into the graph |
+
+''Reading of the table:'' of ~26 fields, ''~7 are pure (a)'' (reuse verbatim,
+and should migrate into the engine map), ''~14 are (b)'' (a tool `--write` plus
+the id), and only ''~5 are (c)'' — and of those, three (`hooks` round-counter/
+gate, `engine_arms`, `mirror_if_owner`) are the ''per-character RE residue''
+that a boss like Pyron might expand.
+
+!! 4. Composability recommendations — make character N+1 cheaper
+
+# ''Hoist the character-independent addresses out of the per-character config.''
+  `family`, `bank_table`, `palette_table`, `box_rows`, `char_tables`,
+  `hud_tables` bases, `fixed_stride_rows`, `rts`, and the two palette-formula
+  constants are ''identical for every character'' — they are engine facts, yet
+  `huitzil.json` restates them. Move them to `_engine-vsavj.json` (a `tables:`
+  section) so a per-character config shrinks to `{donor_char_id, target_slot,
+  prefix}` + the ''derived'' fields + the per-character residue.
+  ''Verification:'' `build-port.py` reads the bases from the engine map;
+  `huitzil.json` with the bases removed rebuilds to the identical
+  `expected-roms` manifest.
+# ''One scaffolder, the six tools in order.'' The recipe already fixes the
+  sequence (`char-id-tables → port-closure → thunk-map per block →
+  gen-thunk-patch → anim-relocs → build-port`). Wrap it: `hacks/vsavjx/tools/new-port.py
+  --donor-id 0x11 --slot 0x12 --name pyron` emits a skeleton config, runs the
+  `--write` tools, and leaves the `hand` residue as an explicit ''unresolved''
+  list for a human. ''Verification:'' running it for Huitzil (`--donor-id 0x10
+  --slot 0x18`) reproduces the committed `huitzil.json` derived fields.
+# ''Split `hand` into `hand_methods` (generic) and `hand_manual` (residue).''
+  The resolver already applies the ''methods'' automatically; only
+  `VSAV2-ONLY-FIELD` / `KNOWS-HUITZIL`-class entries are real per-character RE.
+  Making the split explicit turns "69-entry thunk list" into "N automatic + a
+  handful manual", and measures the true residue per character.
+  ''Verification:'' `gen-thunk-patch.py` produces the identical patch from the
+  split config.
+# ''Declarative CSS cell.'' Replace the hand-computed `target_patches` /
+  `target_data_patches` bytes with `css_cell: {slot, xy:[x,y],
+  neighbours:{left,right,up,down,...}}` compiled by the builder into the
+  opcode/data patches. ''Verification:'' the compiled bytes equal Huitzil's
+  committed patches for his cell.
+# ''Portrait asset class'' (§5) — already being built into `build-port.py` +
+  `huitzil.json`; Pyron consumes it as an existing class.
+
+The invariant to state in the config schema doc: ''a per-character port config
+should contain only (donor_char_id, target_slot, prefix), the tool-derived
+fields, and the per-character residue — nothing that is the same for two
+characters.''
+
+!! 5. The CSS / VS portrait asset class (the gap) — consumed, not proposed
+
+''Status:'' the first-class, generalizable ''portrait asset class'' (face-icon
+tiles + their palette + the VS-screen portrait, so the relocated face-icon
+''record'' is no longer shipped without its ''art and palette'') is ''being
+built now'' directly in `build-port.py` + `huitzil.json` by the coordinating
+session. This plan ''consumes'' it for Pyron rather than proposing it, and flags
+what Pyron specifically needs from it.
+
+''Why Huitzil looked fine and Pyron will not, without the class.'' On the
+`vsavjx` driver the face-icon/VS-portrait ''tiles'' render because vsav2's GFX
+is appended and the mirror bank bit routes to it (see §6). Huitzil's CSS/VS
+''palette'' also happened to be correct — the palette RAM of both games was
+found ''identical'' at the portrait slots (`0x90C2A0`/`0x90C360`, the gold set:
+//"the art was wrong, not the colours"//,
+[[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] §2c).
+That coincidence will ''not'' hold for Pyron over slot `0x12`, and
+`huitzil.json`'s `palette_copies` cover ''only'' the effect-type-4 (ES/status)
+sets — there is no CSS/VS-portrait palette copy. So Pyron needs:
+
+* ''His CSS/VS portrait palette'', copied like the effect-type-4 sets.
+  ''`[OPEN — needs live measurement]`'': the ROM ''source'' of the CSS/VS
+  portrait palette (what fills palette RAM `0x90C2A0`/`0x90C360` at CSS/VS time)
+  is not recorded — measure it with the `palette-slot-sources` probe on vsav2
+  running Pyron, exactly as the effect palettes were mapped.
+* ''The honeycomb lattice face token.'' Distinct from the cursor face icon: the
+  15 faces in the CSS honeycomb are pieces of one lattice object (type `07/00`,
+  block `0x272A68`); a slot with no cell shows a ''blank'' token — "the cursor
+  outline shows but the sprite is blank"
+  ([[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]]).
+  Adding Pyron's face needs a real ''24-byte animation record'' (the parked
+  attempt used a malformed 8-byte record, retired after one frame) placed via
+  `mirror_data` into the donor data ROM free run `0x3FB100..0x3FFFF0`. The
+  portrait asset class should own this record shape generically.
+* The ''big CSS portrait'' is `main[0]` (the character's main animation row,
+  entry 0) — relocated automatically once the main row relocates, so it needs
+  ''nothing'' beyond the family-row relocation, ''provided'' Pyron does not
+  require Huitzil's `--dummy-pose` workaround (verify — see `rows_override`).
+
+''Note back to the coordinator — portrait tile addressing `[ROM]`.'' There are
+''two'' regimes, which the asset class must keep distinct:
+
+* ''Face-icon and CSS name blocks'' are header-`0002` sprite blocks; their
+  loaders ''hard-code page `0x2000''' (the shared UI page), and a mirror block
+  is promoted by a bank hook after `move.l a0,(0x1c,a6)`:
+  `cmpi.l #$A00000,(4,a0) ; bcs ; ori.w #$1000,(0x18,a6)` — keyed on the ''block
+  address'' (`≥ 0xA00000`), not on `CHAR_ID`. So a donor face block in the
+  mirror draws from page `0x2000 | 0x1000`. This is the loader hook at vsavj
+  `0x05F334` (face) and `0x05FC3C/…` (names) in `huitzil.json`.
+* ''Fixed-page (header-`0004`) draw'' is the ''other'' `0x3000` you are tracing:
+  the engine's header-4 handler forces page `0x2000`; the ''mirror trampoline''
+  substitutes `0x3000`, and carries the ''donor's'' tile-offset constant
+  (`h4_donor`: vsav2 adds `0x4200`, vsavj `0x3800` — the beam drew `0x44C0` vs
+  `0x4EC0` until fixed, [[Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games]] §3).
+* ''The big/VS portrait'' (`main[0]`) uses the ''character graphics bank''
+  (`0x0282D4` → Pyron `0x6000 | 0x1000`), not the UI page.
+
+So: face/name = page `0x2000|0x1000`, keyed on block address; fixed-page draw =
+`0x3000` in the mirror trampoline; portrait = char bank `0x6000|0x1000`. The
+palette, not the page, is the gap.
+
+!! 6. GFX / mirror substrate (context — the C++ side, not this plan's work)
+
+The port assumes the `vsavjx` set: vsavj + vsav2's program mirrored at
+`0xA00000` (both views) + vsav2's GFX appended (banks 4–7) with Y-bit-12 →
+tile-code bit 18 in `Cps2ObjDraw`
+([[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] §7).
+Pyron adds ''no'' GFX work: his `0x6000` bank shares page `0x30000` with all
+three restored fighters, already appended for Huitzil
+([[Huitzil's Closure — 2,334 Tiles in One Page, and a 69-Routine Thunk List Half-Mapped]] §1).
+The nbneo `vsavjx` driver //"appends ONE donor's GFX and mirrors ONE donor
+program; a second character from the same donor is the same mirror with more
+slots claimed"// ([[Porting a Character — The Recipe After Huitzil]] §4) — so
+Pyron needs no driver change.
+
+!! 7. Ordered task breakdown — each `[OPEN]`, each with a falsifiable check
+
+# ''`[OPEN]` T0 — Confirm donor id and slot.''
+  //Verify:// `char-id-tables.py` dump shows vsav2 name table `0x00F87C[0x11]`
+  = Pyron ''and'' vsavj family rows for slot `0x12` are a distinct code pointer,
+  ≠ slot `0x02` (Gallon). //Falsified if// `0x12` merely aliases `0x02` — then
+  fall back to §2c alternative.
+# ''`[OPEN]` T1 — Scaffold `hacks/vsavjx/ports/pyron.json`'' with
+  `donor_char_id 0x11`, `target_slot 0x12`, `prefix "PY"`, and the family/bank/
+  palette/box/char/hud table ''bases'' (reused). //Verify:// the file loads and
+  `build-port.py` parses it (it will fail later on missing derived fields — that
+  is expected at this step).
+# ''`[OPEN]` T2 — `char-id-tables.py --port pyron.json --write`.''
+  //Verify:// the tool emits `char_structs` for Pyron with ''no'' "shared but no
+  target twin" warnings; row values differ from Huitzil's (proves the id took).
+# ''`[OPEN]` T3 — `port-closure.py --port pyron.json --write`.''
+  //Verify:// the derived `blocks` include Pyron's `0x0574CE..0x057C50` + tail
+  stubs; `anim_roots` include ATTACKS `0x2695D0`; `claimed_types` include `0x76`
+  (his handler `0x08ACF8..0x08B0DA`) — the three items Huitzil's list retracted.
+# ''`[OPEN]` T4 — `thunk-map.py --port pyron.json --block LO-HI` per block'',
+  writing `games/vsav2/thunk-map-pyron-*.json`. //Verify:// every absolute call
+  in every block either resolves to a vsavj twin or lands in `hand`; the
+  unresolved count is finite and enumerated.
+# ''`[OPEN]` T5 — Resolve the `hand` residue.'' For each unresolved target,
+  classify (delta-family / entry-point / leaf / voice-stub) or record the
+  per-character finding. //Verify:// every `hand` entry carries the evidence
+  that settled it; `gen-thunk-patch.py` (T6) refuses on any remaining
+  unresolved call — so this task is done iff T6 passes.
+# ''`[OPEN]` T6 — `gen-thunk-patch.py --port pyron.json`'' →
+  `pyron-thunk-patch.json`. //Verify:// the tool completes with no
+  "unresolved call" error.
+# ''`[OPEN]` T7 — `anim-relocs.py --port pyron.json`'' →
+  `pyron-data-relocs.json`. //Verify:// all pointers inside Pyron's animation
+  data are relocated; the smoke soak (T13) runs without the sprite-walker stall
+  that a missed pointer causes.
+# ''`[OPEN]` T8 — `palette_copies` for Pyron.'' Run
+  `probes/nbneo/palette-slot-sources.lua` on vsav2-running-Pyron vs vsavjx; fill
+  the two effect-type-4 formula copies with Pyron's roster-remap and source
+  addresses. //Verify:// the source diff names ''zero'' missing fight-time
+  palettes.
+# ''`[OPEN]` T9 — `engine_arms` scan.'' Enumerate every `cmpi.b #0x11,(0x382,aN)`
+  in the vsav2 engine; for each, add an arm (donor block + target site).
+  //Verify:// each arm's block appears in Pyron's closure; ''`[OPEN]`'' if the
+  scan returns zero, Pyron has no engine arm and this field stays empty.
+# ''`[OPEN]` T10 — Engine special-case audit (the (c) risk).'' Search the vsav2
+  engine for `CHAR_ID 0x11` gates analogous to Huitzil's `KNOWS-HUITZIL`
+  (`0x02CB50`) and `+0x1BC` round counter (`0x026B56`). //Verify:// either no
+  `0x11` gate exists (drop the round-counter/gate hooks), or each is mapped to
+  its vsavj analogue with a hook. ''`[OPEN — needs live measurement]''' whether
+  Pyron's behaviour depends on one.
+# ''`[OPEN]` T11 — CSS entry + cell for slot `0x12`.'' Add the `css_cell`
+  (ring `[x][y]` + neighbour-graph edges) and the confirm hook. //Verify:// the
+  cursor reaches Pyron's cell by real direction presses and confirm selects
+  `CHAR_ID 0x12`.
+# ''`[OPEN]` T12 — Portrait/name/face id rows + the portrait asset class.'' Set
+  the `char_tables`/`hud_tables` rows by id and supply Pyron's CSS/VS portrait
+  palette (from the asset class, §5) and lattice-face record. //Verify:// the
+  CSS badge, big portrait, name plate, VS-screen portrait and in-fight HUD face
+  render ''Pyron'', pixel-checked against the oracle — not blank, not Gallon's.
+# ''`[OPEN]` T13 — `build-port.py --port pyron.json --out ~/ROMs/vsavjx.zip`'',
+  then `--verify`. //Verify:// the build completes, writes a deterministic zip +
+  `pyron.expected-roms.json`, and `--verify` exits 0; the set boots to the CSS.
+# ''`[OPEN]` T14 — Differential-oracle diff.'' `probes/nbneo/…-smoke.lua` (six
+  moves + seeded soak) on vsav2-running-Pyron vs vsavjx. //Verify:// each move
+  plays the ''same animation-pointer set'', the object-type census matches over
+  the seven pools, and the soak runs the Huitzil benchmark (2,857+ frames) with
+  no stall.
+# ''`[OPEN]` T15 — Long tail.'' Voices (QSound sample ids), win-screen
+  portrait/quote, any boss-only mechanic surfaced by T14. //Verify:// per item,
+  against the oracle; each may ship deferred.
+
+!! 8. Risks and unknowns
+
+* ''`[OPEN — needs live measurement]` Does the engine special-case Pyron by
+  `CHAR_ID`?'' Huitzil needed two engine hooks (`+0x1BC` round counter, the
+  `0x02CB50` gate) because the engine names him. Pyron is a ''final boss'';
+  if vsav2's engine gates him (boss AI, intro, special resource), Pyron needs
+  analogous hooks — the headline (c) risk (T10).
+* ''`[OPEN]` Boss-specific object pools / types.'' Pyron's moves (flight, fire
+  pillars, teleport) may stamp object types or use pools beyond Huitzil's
+  claimed set, meaning more `claimed_types`, more handler blocks to thunk-map,
+  and possibly `mirror_if_owner` decisions. This is the effort long pole; only
+  `port-closure.py` + the oracle bound it.
+* ''`[OPEN — needs live measurement]` CSS/VS portrait palette source'' (§5) —
+  worked for Huitzil only by coincidence; must be measured for Pyron.
+* ''`[OPEN]` `rows_override` / `--dummy-pose``'' — confirm Pyron's `main[0]`
+  relocates cleanly so the big/VS portrait needs no Bishamon-main workaround.
+* ''`[OPEN]` Slot `0x12` distinct-code-pointer'' (T0) and the ''Dark Gallon
+  displacement'' trade-off (§2c) — a product decision to surface to the user.
+* ''`[OPEN]` Boss AI extraction'' — if vsav2 runs Pyron only under CPU/boss
+  control, the ''playable'' path may exercise code the donor never runs as P1;
+  the oracle (vsav2 with the same `CHAR_ID` poke into a player slot) is the test.
+* ''Donor alternative not taken:'' `vhunt2` also has Pyron; rejected for
+  composability (§2a). Revisit only if a vsav2-specific defect makes Pyron
+  unportable there.
+
+!! See also
+
+* [[Porting a Character — The Recipe After Huitzil]] — the config, the six
+  tools in order, the oracle, and "what is still Huitzil-shaped".
+* [[Port Closure — Blocks, Types and Roots Derived from the CHAR_ID, and What the Hand List Had Wrong]] — where Pyron's block/types/roots were first seen (as Huitzil's retracted mis-claims).
+* [[VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster]] — the roster table naming `0x11 = Pyron` and the slot logic.
+* [[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] — the portrait/face tables and the palette-coincidence.
+* [[Palettes by Formula — the Effect-Type-4 Sets, and the Header-4 Tile Offset That Differs Between the Games]] — the palette copy mechanism and the page/tile-offset addressing.
+* [[A CSS Cell of His Own — the Cursor Graph, the Ring Position Table, and the Lattice Face (still open)]] — the CSS cell and the still-open lattice face token.
+* [[The Differential Oracle — vsav2 Itself Running Huitzil, and the Five Classes It Found]] — the standing test the port is validated against.
+* [[Recomp LOE — CPS2 to C++/JS]] — the sibling LOE this plan's format follows.

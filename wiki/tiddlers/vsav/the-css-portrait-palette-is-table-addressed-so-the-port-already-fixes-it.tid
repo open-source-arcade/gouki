@@ -1,0 +1,84 @@
+title: The CSS/VS Portrait Palette Is Table-Addressed — the Port Already Fixes It (Don't Add a palette_copies for It)
+tags: VSAV CPS2 finding ROM MEASURED palette CSS port huitzil pyron
+type: text/vnd.tiddlywiki
+created: 20260927000000000
+modified: 20261002120000000
+
+!! CORRECTION 2026-10-01 (MEASURED, headless css-iterate harness) — the title claim is WRONG
+
+''The port does NOT fully fix the portrait palette, and the portrait has NEVER rendered right for a
+ported char.'' The `0x38C198` repoint fills only ONE of the VS portrait's two palette banks — bank
+`0x15` (correct, Pyron's fire ramp). But the portrait OBJECT also reads bank `0x1B`, which for an echo
+slot still holds the BASE char's palette (Pyron 0x15 → Morrigan skin), so the fire portrait draws in
+skin colours = the garble. Bank `0x1B`'s source is NEITHER `0x38C198` NOR `0x3AC800` (both ruled out by
+zeroing the table with no effect); it reloads per-hover from an un-identified second table. The original
+"pixel-for-pixel vs2" line was measured AFTER CONFIRM, for HUITZIL only, and never covered the on-hover
+VS portrait for Pyron/Donovan. Fix direction (chosen): a ROM-injected per-frame ENFORCE that stamps the
+correct bank-`0x1B` palette for ported slots — vsavj stays the system, vs2 is only the data oracle. The
+deeper lesson: adding a char by reusing an echo slot inherits base data in every id-keyed table we miss;
+the enforce/port-runtime dissolves that whack-a-mole. See the css-iterate harness.
+
+!! RESOLVED 2026-10-01 (SHIPPED, commit 6ee5056) — the table IS `0x3AC000`, fixed by `palette_copies`
+
+''The "un-identified second table" above was found: it is the FLAT per-CHAR_ID portrait-palette table at
+`0x3AC000` (loader `0x05F136`), `row = 0x3AC000 + CHAR_ID·0x20`.'' The earlier pass ruled out `0x3AC800`
+(off by `0x800`) — the real base is `0x3AC000`. The portrait object loads bank `0x15` from the pointer table
+`0x38C198` (which the port's `palette_table` repoint already fills) AND bank `0x1B` from this flat `0x3AC000`
+table (which the repoint did NOT touch), so an echo slot's bank `0x1B` kept the base char's palette = the
+garble.
+
+The shipped fix is NOT the per-frame enforce the note above chose — it is ordinary `palette_copies` rows
+writing each ported char's vs2 CSS-obj palette into its OWN `0x3AC000` row, so RAM==ROM holds (the copier
+`0x1C3A4` only ORs the `F000` brightness nibble):
+
+|!port |!donor (vs2 CSS-obj palette) |!target row (`0x3AC000 + id·0x20`) |!base char row (untouched) |h
+|Pyron (slot `0x15`) |`0x3BB15C` (`0x3BAF3C + 0x11·0x20`) |`0x3AC2A0` |Morrigan `0x3AC0A0` |
+|Donovan (slot `0x13`) |`0x3BB19C` (`0x3BAF3C + 0x13·0x20`) |`0x3AC260` |Victor `0x3AC060` |
+
+`[MEASURED 2026-10-01: headless screenshot — Pyron's portrait draws its FIRE ramp, not Morrigan skin.]`
+Huitzil (slot `0x18`) uses the special-cased `176` portrait slot — a follow-up, not covered by these rows.
+This table was surfaced by `tools/id_table_audit.py`, and `build-port.py` now runs that audit as a build-end
+gate (see [[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]]).
+The whack-a-mole lesson stands; the fix for THIS table was the mundane copy, not the runtime enforce.
+
+''Traced 2026-09-27 in answer to "trace the palette!" — the premise that the blank CSS icon needs a
+`palette_copies` entry for the portrait is WRONG. The portrait/face/VS palette is addressed through a
+per-CHAR_ID pointer table the port already repoints; only the in-game EFFECT palettes are formula-addressed
+and need copying.''
+
+!! Two palette addressing modes, two different fixes
+
+CPS2 objects carry a palette INDEX, and the game fills palette RAM per CHAR_ID. VSAV does this two ways, and
+the port must treat them differently:
+
+* ''Table-addressed (portrait, face, VS art, sprite):'' the per-character palette POINTER table at vsavj
+  `0x38C198` (vsav2 `0x396B94`), `row = base + 4·CHAR_ID`, colour × `0x80` → `+0x40` (the loader at
+  `0x05F9EA`, [[Where a Character's Name and Face Come From|Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] §1). Each row points straight at that
+  character's palette block. ''build-port already patches this row'' (`hacks/vsavjx/tools/build-port.py:346`,
+  `palette_table['vsavj'] + 4·SLOT ← donor_row + mirror`), so the moment the slot's row is repointed the
+  portrait draws in the donor's colours. [MEASURED 2026-09-21: the CSS after confirm is pixel-for-pixel
+  vsav2's — badge, portrait, name; the VS art was wrong TILES, never wrong colours.]
+* ''Formula-addressed (effect type-4 / status: poisoned, zapped, burned, curse, bliss):'' no table row to
+  redirect — the engine computes the address from the slot by formula (`build-port.py:364` comment). These
+  are the ONLY palettes `palette_copies` exists for: it copies the donor's 32-byte palettes over the slot's
+  old ones in the target palette ROM. Huitzil's two entries (`huitzil.json`) are both `effect type 4`.
+
+!! The measured chain (both directions verified)
+
+|!char |!palette-table row |!points at |h
+|vsav2 Huitzil 0x10 |`0x396BD4` |`0x39BC9C` — his palette block (the Huitzil-signature run sits at `0x39BCA4 = +8`) |
+|vsav2 Pyron 0x11 |`0x396BD8` |`0x39C19C` |
+|vsavj slot 0x18 (was Oboro) |`0x38C1F8` |`0x3916A0` → port repoints to Huitzil's block + mirror |
+|vsavj slot 0x15 (was Morrigan-EX) |`0x38C1EC` |`0x38DBA0` → port repoints to Pyron's block + mirror |
+
+vsavj even ships the correct Phobos (Huitzil) portrait natively — "Phobos (Unplayable)" LP Select Portrait at
+palmod `0x2C06A` (68k `0x3AC15E`, roster index 11 = `0x0B`), colours `000A 0111 0740 0B50 0C60 0E80 0FA3 …`,
+sharing the run `0E80 0FA3 0FD5 0FF8 0700 0C30 0F50` with the effect donor — but the port never needs it,
+because the table row already routes slot `0x18` to the mirrored vsav2 block.
+
+!! So what IS the blank CSS grid icon?
+
+Not the palette. Per [[the name/face finding|Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]] §4, a self-standing grid CELL (what `css_cell` adds:
+ring `[x,y]` at `css_ring_base + 4·slot`, neighbour edges) still needs the grid badge SPRITE for that cell —
+a tiles/object question, not a colour one. Chasing it as a palette bug is the red herring this tiddler exists
+to stop.

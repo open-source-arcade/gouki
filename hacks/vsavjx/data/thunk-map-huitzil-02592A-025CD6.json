@@ -1,0 +1,46 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x02592A-0x025CD6",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "003972",
+   "vsavj": "00393C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02814E",
+   "vsavj": "028E6E",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02CB50",
+   "vsavj": null,
+   "method": "KNOWS-HUITZIL",
+   "note": "`tst.b (0x23a,a6); ... cmpi.b #6,(0x382,a6) -> cmpi.b #3,(0x1bc,a6) bcc; cmpi.b #0x10,(0x382,a6) -> tst.b (0x1bc,a6) bne; ... jump table on (0x245,a6)` -- a Dark-Force-style gate that special-cases Anakaris AND Huitzil by CHAR_ID. vsavj's analogue is 02D374 (the two `tst.b (0x23a,a6)` sites: 02D374/02D3F2 vs 02CB50/02CBDE) and cannot have the Huitzil branch. Thunk to 02D374 and expect his +0x1BC condition to be missing -- the one place his behaviour is engine-side"
+  },
+  {
+   "vsav2": "02CBDE",
+   "vsavj": "02D3F2",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02CE0A",
+   "vsavj": "02D5B2",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "02CE3E",
+   "vsavj": "02D5E6",
+   "method": "signature-32",
+   "note": ""
+  }
+ ]
+}

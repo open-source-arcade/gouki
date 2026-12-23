@@ -1,0 +1,54 @@
+title: PalMod sDescTreeNode — The UI Tree and What It Means
+tags: CPS2 SFA3 reference palmod attribution-external
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palmod-cps2-data-model.md'' (original), section "3. sDescTreeNode — the UI tree, and what meaning it carries".
+
+Research notes read out of `~/dev/PalMod` (read-only). Describes PalMod's own UI-tree data structure and labelling — third-party reference material, not a gouki ROM finding.
+
+Defined at `PalMod:palmod/Game/DescTree.h:21`.
+
+```cpp
+struct sDescTreeNode
+{
+    wchar_t      szDesc[MAX_DESCRIPTION_LENGTH] = L"uninit";
+    DescNodeType uChildType   = DESC_NODETYPE_TREE;   // TREE | NODE | NODE_REF
+    void*        ChildNodes   = nullptr;              // cast to child array
+    uint32_t     uChildAmt    = 0;                    // ARRAYSIZE(child array)
+    size_t       nROMShift    = 0;                    // CGameClassByDir only
+};
+```
+
+It is a hand-rolled, type-erased, exactly-three-level tree. For SFA3:
+
+```
+SFA3_A_UNITS[30]                       level 1 = UNIT
+ └─ { L"Ryu", TREE, SFA3_A_RYU_COLLECTION, 9 }
+     SFA3_A_RYU_COLLECTION[9]          level 2 = COLLECTION
+      └─ { L"X-Ism Punch", TREE, SFA3_A_RYU_XISMP, 5 }
+          SFA3_A_RYU_XISMP[5]          level 3 = the sGame_PaletteDataset array
+           └─ { L"X-Ism Punch", 0x2c0d2, 0x2c0f2, indexCPS2Sprites_Ryu, 0x00 }
+```
+
+`uChildType` distinguishes "my children are more `sDescTreeNode`" from "my children are `sGame_PaletteDataset`". In every `*_A_DEF.h` the authored value is always `DESC_NODETYPE_TREE`; `DESC_NODETYPE_NODE`/`NODE_REF` appear only in the runtime tree that `_InitDescTree` builds. So for parsing purposes: ''level 3 is identified by the array's declared C++ type, not by `uChildType`.''
+
+!! Does the hierarchy carry usable meaning? Yes — two useful axes, and one caveat.
+
+* ''Level 1 (unit) is the character.'' For SFA3 the 30 units are 28 playable characters plus two pseudo-characters, `"Bonus Palettes"` and `"Stages"`. Two unit names come from `#define`s (`k_sfa3NameKey_ChunLi`, `k_sfa3NameKey_Sodom`) because `Game_SFA3_A.cpp` string-compares against them at runtime for special-case pairing — a parser must resolve those defines.
+* ''Level 2 (collection) is the ISM/button grouping for characters'', and a free-form category for the pseudo-units. All 28 character units start with the same 6 nodes — `X-Ism Punch, X-Ism Kick, A-Ism Punch, A-Ism Kick, V-Ism Punch, V-Ism Kick` — followed by `Status Effects`, then optionally `Select Portraits, Win Portraits`. ''So yes, level 2 is directly usable as the ISM + button axis.'' 302 collection nodes total, 64 distinct labels. Exact shape (verified, not assumed):
+
+|!collections |!units |h
+|9 (the standard shape) |21 characters |
+|7 (no portraits) |Balrog, Juni, Juli |
+|10 |Rolento, Sagat (extra `Shared`), Gouki (extra `Shin Gouki Select Portraits (Unused)`) |
+|11 |Chun-Li (extra `Unused Select Portraits`, `Unused Win Portraits`) |
+|11 |`Bonus Palettes` — by screen: `Character Select`, `Character Group 1..5`, `HUD`, `Round Text`, `Shadaloo Dolls`, `Title Screen`, `Bonus Palettes` |
+|40 |`Stages` — by stage, e.g. `Ryu Stage` + `Ryu Stage Animations` |
+
+25 of the 28 characters have `Select Portraits`/`Win Portraits`.
+
+* ''Caveat: it is not a move-level taxonomy.'' Within a level-3 array the per-move meaning lives only in the free-text `szPaletteName` (`"X-Ism Punch Extra 1: Hadouken"`, `"Psycho Crusher Burned 2"`). If gouki wants move-level structure it has to parse those strings; PalMod does not model it.
+* ''Caveat: `Game_SFA3_A.cpp` re-derives semantics from strings at runtime.'' `CGame_SFA3_Core::UpdatePalImg` does `wcsstr(node->szDesc, L"Select Portraits")` and `_wcsicmp(pal->szPaletteName, L"X-Ism Punch")` to reconstruct the 6-ISM grouping for multi-sprite export, with hardcoded exceptions for Chun-Li (different X-Ism portrait) and Sodom (different X-Ism sprite). That is presentation logic; it tells you the ISM axis is real but that PalMod never put it in the data model.
+* `nROMShift` (field 5) is the per-unit rebase described in [[PalMod sGame_PaletteDataset — Struct Reference and the Offset-Shift Mechanism]]. SFA3: all zero.

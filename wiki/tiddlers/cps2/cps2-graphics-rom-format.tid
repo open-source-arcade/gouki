@@ -1,0 +1,143 @@
+title: CPS2 Graphics ROM Format — Interleave, Unshuffle, and the Bitplane Decode
+tags: CPS2 reference method ROM MEASURED tooling attribution-external
+type: text/vnd.tiddlywiki
+created: 20260929000000000
+modified: 20260929000000000
+
+How a CPS2 graphics ROM becomes tiles: the on-disk part layout, the
+''word-interleave'' every emulator applies at load, the recursive
+''unshuffle'' MAME runs on each 2 MB bank, and the ''bitplane'' pixel decode
+that turns bytes into 4-bit palette indices. The subject was never written up
+in this wiki even though gouki's `cps2/gfx.py` and nbneo-rr's `cps.cpp` both
+implement it — this chapter closes that gap. It is cross-checked against
+''MBD's'' external write-up (//CPS2 Graphics.md//, the //MAME CPS2 Graphics
+Format// note; mirror under ~/dev/anita/vsav-knowledge/mbd-cps2), which
+explains //why// the load pattern is shaped the way our code already relies on.
+
+Read [[How to Read a Claim in This Wiki]] for the badges. The companion for the
+//program// ROM (not the graphics ROM) is
+[[CPS2 Encryption — The Code View and the Data View]] — graphics ROMs are
+''not'' encrypted, so none of the view discipline applies here.
+
+<<callout note "Provenance. The interleave / unshuffle / bitplane description is MBD's external note, itself a reading of MAME's `cps2.cpp`. It earns `<<ev MEASURED>>` here only where OUR code confirms it: gouki's `cps2/gfx.py` is a port of MBD's `mbdcps2` that passes a bit-exact selfcheck against phobos's independently-rendered sprite atlas, and nbneo-rr's `cps.cpp` is a working decoder for the same ROMs. Where only MBD asserts something, it is cited as `per MBD` / <<ev WIKI>>.">>
+
+!! 1. The part layout and the word-interleave
+
+<<ev WIKI>> ''A CPS2 game's graphics live in several equal-size ROM parts that
+are interleaved a word at a time into one flat region.'' Per MBD, `vsav`'s gfx
+region is `0x2000000` (32 MB) built from eight 4 MB parts, and MAME loads them
+with `ROM_LOAD64_WORD`, which MBD reads out of MAME as
+`ROMX_LOAD(..., ROM_GROUPWORD | ROM_SKIP(6))` — ''write 2 bytes, skip 6'', with
+each part started at a byte offset `0,2,4,6` (first half) and again `0,2,4,6`
+(second half, at `+0x1000000`). The eight parts therefore interleave into
+8-byte (64-bit) groups — which is //why// the macro is named `LOAD64_WORD`.
+
+<<ev MEASURED>> ''gouki performs exactly this interleave and it is confirmed
+against ROM.'' `cps2/gfx.py`'s `interleave_graphics()` is a direct port of
+`mbdcps2`'s `InterleaveGraphics`: for each load op it writes `groupSize` bytes
+at stride `groupSize + skip` from `offset`, driven by the `operations` list in
+`roms.json` (`group: 2, skip: 6` per part). This is what the //why// buys us:
+the `ROM_LOAD64_WORD` shape our `roms.json` encodes is not arbitrary, it is the
+64-bit-wide part organisation of the physical B-board.
+
+<<callout note "nbneo-rr reaches the same tiles by a different route. FBNeo's romset stores the CPS2 gfx parts already arranged for a direct load, so `Cps2LoadTiles` (nbneo `cps.cpp:1694`) reads its parts and bitplane-decodes them straight into `CpsGfx` — there is no MAME-style interleave op list and no recursive `unshuffle` call anywhere in `cps.cpp`. Same logical tiles, different on-disk part convention: the interleave/unshuffle description below is MAME's (and gouki's) load path, not FBNeo's.">>
+
+!! 2. The recursive unshuffle (MAME's per-bank permutation)
+
+<<ev WIKI>> ''After interleaving, MAME permutes each 2 MB bank with a recursive
+`unshuffle` that regroups the 64-bit chunks into evens-then-odds.'' MBD quotes
+MAME's `cps2_gfx_decode()` (banksize `0x200000`, `unshuffle(buf, banksize/8)`)
+and its `unshuffle()`: split the buffer in half, recurse on each half, then swap
+the second quarter with the third. For a length-16 example the net effect is
+`[1..16] -> [1,3,5,7,9,11,13,15, 2,4,6,8,10,12,14,16]` — the odd-indexed and
+even-indexed 64-bit values each end up grouped. It is `Θ(n log n)`.
+
+<<callout open "gouki does not run a separate `unshuffle` pass, and the reconciliation is not fully written down. `cps2/gfx.py`'s `parse_pixel_nibbles()` (ported from `mbdcps2`'s `parsePixelNibbles`) carries an address permutation on the source byte index — `(b & 0xffe00007) | ((b & 0x1ffff0) >> 1) | ((b & 8) << 17)` — that appears to fold the bank de-shuffle into the pixel-address formula rather than materialising it as a buffer pass. The selfcheck below proves the *end result* is correct on the sampled tiles; that the closed-form address formula is exactly equivalent to MAME's recursive `unshuffle` for all offsets is asserted by the port, not independently re-derived here. `mbdcps2`'s own README lists 'Unshuffling graphics' as an unchecked TODO, consistent with it being folded into the decode rather than exposed as a step.">>
+
+!! 3. The bitplane pixel decode
+
+<<ev WIKI>> ''Each source byte contributes one bit to eight consecutive output
+pixels, at one of four bitplane positions.'' MBD's `parsePixelNibbles` (and
+gouki's port) unpack byte `b`'s eight bits MSB-first into eight consecutive
+output nibbles, all at the same bit position — one CPS2 bitplane. Four such
+passes fill the 4 bits of each palette index. A decoded tile is 256 pixels
+(16×16), row-major, at `pixel_nibbles[N*256 : N*256+256]`.
+
+<<ev MEASURED>> ''nbneo-rr does the identical bitplane spread as a table.''
+`cps.cpp`'s `Separate()` (`:28`) scatters a byte's 8 bits so each lands in a
+separate 4-bit-plane slot of a 32-bit word (8 pixels), and `Cps2Load100000`
+(`:1605`) reads two source bytes through `SepTable`, OR-ing them one bit apart
+(`SepTable[ps[0]] | SepTable[ps[1]] << 1`) and shifting by `nShift` — the four
+`Cps2LoadOne` calls in `Cps2LoadTiles` (`nStart..nStart+3`, shifts `0,2`, and
+`Tile` vs `Tile+4` for the two 8-pixel halves of a 16-wide row) assemble the
+full 4bpp tile. `SepTable[i] = Separate(255 - i)` bakes the palette-index
+inversion into the table.
+
+<<ev MEASURED>> ''Both decoders invert the raw nibble the same way, so
+`0 = transparent`.'' gouki applies `raw ^ 0xF` (`gfx.py` `build_pixel_nibbles`);
+nbneo bakes the same complement into `SepTable` via the `255 - i`. This is the
+convention phobos's sprite viewer documents, and it is why index 0 is
+transparent in both pipelines.
+
+!! 4. Why we trust the gouki path: the phobos bit-exact selfcheck
+
+<<ev MEASURED>> ''gouki's decode is validated tile-for-tile against phobos's
+independently-rendered atlas.'' `cps2/gfx.py`'s `pixel_nibbles_selfcheck()`
+decodes VSAV's gfx ROMs with this exact code and compares three real tiles
+(fields `14026, 14030, 14089`, from three different animation frames) against
+the `ROM_ATLAS` embedded in phobos's `vsav-sprites.html` — pixel data
+phobos's already-published viewer produced by a different code path:
+
+```
+python3 -c "from cps2 import gfx; print(gfx.pixel_nibbles_selfcheck())"
+```
+
+This is the graphics-decode instance of gouki's //validate-on-VSAV-first// rule
+(see [[Method: Validate on VSAV First]]): the format description is external
+(MBD/MAME), but the number that makes us trust it is our own — two independent
+decoders (gouki's port and phobos's viewer) agreeing bit-for-bit on real ROM
+tiles. The selfcheck samples only three tiles, so it is a spot-check, not an
+exhaustive proof over all `~262,144` tiles of the 32 MB region.
+
+!! 5. On-screen tile = page + tile
+
+<<ev MEASURED>> ''The tile index in an animation record is page-less; the bank
+page is OR'd in at draw.'' The graphics decode above produces the flat tile
+array; which tile a sprite shows is `page | tile`, where the page comes from
+the object-RAM record (`(w1 & 0x6000) << 3`, plus in the vsavjx build the 19th
+bank bit `(w1 & 0x1000) << 6`). This is the seam between the format here and the
+sprite engine — see [[CPS2 Sprite-Engine Pattern Library]] §1b and
+[[phobos: The VSAV animation pipeline, decoded]].
+
+!! To measure — items this chapter left external or partial
+
+* <<ev OPEN>> The closed-form address permutation in `parse_pixel_nibbles`
+  ''equals MAME's recursive `unshuffle` for every offset'' — asserted by the
+  port, provable by decoding one full 2 MB bank both ways (materialise
+  `unshuffle`, compare) and diffing.
+* <<ev OPEN>> The selfcheck covers ''three tiles''; a whole-atlas diff against
+  phobos's `ROM_ATLAS` (or against an nbneo `CpsGfx` dump) would upgrade the
+  gfx decode from spot-checked to exhaustively confirmed.
+
+!! See also
+
+* [[CPS2 Sprite-Engine Pattern Library]] — the game-side engine that selects which decoded tile to draw.
+* [[CPS2 Encryption — The Code View and the Data View]] — the //program// ROM; graphics ROMs are not encrypted.
+* [[Method: Validate on VSAV First]] — the discipline the §4 selfcheck applies.
+* [[Gouki External References — the Repos and Resources This Archive Draws On]] — where MBD's mirror is listed.
+* [[MBD's VSAV Reversing Notes — Cross-Checked Against Our RE]] — the VSAV-specific half of MBD's notes.
+
+!! Key paths
+
+```
+gouki decode (ported from mbdcps2, validated vs phobos):
+  ~/dev/gouki/cps2/gfx.py   (interleave_graphics, parse_pixel_nibbles,
+                             build_pixel_nibbles, pixel_nibbles_selfcheck)
+nbneo-rr decode (working, different part convention):
+  ~/dev/anita/nbneo-rr/core/src/burn/drv/capcom/cps.cpp
+    Separate :28, SepTable :39, Cps2Load100000 :1605, Cps2LoadOne :1622,
+    Cps2LoadTiles :1694
+MBD external note (mirror):
+  ~/dev/anita/vsav-knowledge/mbd-cps2/CPS2 Graphics.md
+    + _assets/img/cps2-gfx-interleaving.png.png, cps2-gfx-decoding-1..6.excalidraw.png
+```

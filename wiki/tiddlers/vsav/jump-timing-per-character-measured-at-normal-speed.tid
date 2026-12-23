@@ -1,0 +1,121 @@
+title: Jump Timing, Per Character — Measured at Normal Speed
+tags: VSAV CPS2 finding MEASURED ROM jump prejump landing Anakaris
+type: text/vnd.tiddlywiki
+created: 20261005120000000
+modified: 20261005120000000
+
+!! In one minute
+
+* <<evd MEASURED 2026-10-05>> ''Every jump of the 14 shared-machine characters takes 3 ticks from the game reading up to leaving the ground'', in all three directions. Anakaris's forward and back jumps take 4; his neutral up is not a jump (below).
+* <<evd MEASURED 2026-10-05>> ''Airtime is exactly what the ROM's kinematics predict'' on all 44 jumps: the take-off velocity and gravity at `0x0BDB7A`, integrated the way `Physics_IntegrateAndGroundTest` (`0x0273E2`) does, give the measured tick count with no exceptions.
+* <<evd MEASURED 2026-10-05>> ''A normal can start on the landing tick itself'' on every jump, so landing costs an attacker nothing. The landing animation (4 to 19 ticks; Felicia 19) only delays a new jump and walking: holding the stick jumps again 2 to 6 ticks after landing.
+* <<evd MEASURED 2026-10-05>> ''Anakaris's neutral up is a 142-tick hover 8 pixels off the ground'', entered one tick after the input with no prejump, landing straight into neutral. Holding up does not make it longer.
+* <<evd MEASURED 2026-10-05>> ''Bulleta, and only Bulleta, has an air jump'': up pressed again in the air starts a second take-off.
+
+Data: `games/vsav/jump-timing.json`, in the fact database as `jump_timing`, `jump_float_phase` and the MEASURED rows of `prejump` (view `jump_compare`). Context: [[phobos: Character move data: what we have, for all sixteen]] (the kinematics table), [[phobos: Q-Bee's Float, decoded]] (the jump state machine), [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]].
+
+!! How it was measured
+
+<<evd MEASURED 2026-10-05>> `probes/nbneo/jump-timing.lua` in nbneo-rr on vsavj, one fixture per character (`fixtures/vsavj/vsavj_p1_<name>.nbs`, P1 standing at x 552, P2 at 728). char_id is read through `vsav.field` (the xor-aware byte read); a raw byte read reports 0 (Bulleta) for everyone.
+
+```
+cd ~/dev/anita/nbneo-rr && timeout 1800 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs \
+  --config <scratch>/nbneo.conf --script ~/dev/gouki/probes/nbneo/jump-timing.lua 2>&1 | grep '^probe|'
+python3 tools/vsav_jump_timing.py --write --in <that output>     # -> games/vsav/jump-timing.json
+```
+
+* ''Normal game speed, forced'' after every state load (`probes/nbneo/normal-speed.lua`), and every leg ends in `NS.check`: one game tick per drawn frame or the run errors. (The config's `speed = 50` is emulator pacing only.)
+* ''Ticks, not frames.'' A hook on the main loop's top (`0x008E0C`) records P1 once per tick, because a game tick straddles the frame boundary (`probes/nbneo/tick-frame-straddle.lua`): a state sampled at the end of a frame can land one frame off. Every number below is a difference between two tick snapshots.
+* ''Input.'' The stick digit (8 / 9 / 7, mirrored by side) is held from frame 6 until AIR_STATE is seen, then released. Held keys survive a state load in nbneo, so the probe releases everything before each load — the first run did not, and its later legs started mid-jump.
+* ''Repeatable.'' Four full runs gave identical output (the fourth only added the air-jump legs). The census is `games/vsav/sources/jump-timing-census.txt`; `python3 tools/vsav_jump_timing.py --check` (in `check_all`) re-derives the JSON from it, and `--check --sabotage` exits 1.
+
+!!! The boundaries are the game's own bytes
+
+|!event |!byte and value |!ROM |
+|input read, jump starts |`+0x123` bit 3 (up held) appears, and on the ''same tick'' `+0x06` (sub-state) becomes 6 — the ground machine read up and wrote `0x02000600` |`0x0272D2` (the up test), `0x027314` |
+|take-off |`+0x38` (AIR_STATE) becomes non-zero: the prejump animation ended |`0x022A38`..`0x022A48`; Anakaris `0x0267CC` / `0x026A9C` |
+|landing |`+0x38` back to 0, `+0x07` (LANDED_STATE) 4: the ground test found the floor |`0x022A72`..`0x022A7C`, then `0x022AD2` |
+|neutral |`+0x06` leaves 6 (to 0): the landing animation ended |`0x022BE2` → `0x026D36` writes `0x02000000` |
+
+<<ev ROM>> AIR_STATE is the airborne flag the game itself asks: 94 of its 96 reads test it against zero (phobos `reference/phobos/scripts/state/airborne.lua`, ported unchanged to nbneo-rr). The input reaching `+0x123` and the jump state starting land on the same tick in all 45 rows, so "input read" and "jump state starts" are one boundary here.
+
+!! The table
+
+<<evd MEASURED 2026-10-05>> Ticks. N / F / B = neutral / forward / back. Landing animation and jump-again are the same in all three directions for every character. A normal (LP) read on the landing tick started a standing normal (sub-state `0x0A`) that same tick on all 44 jumps.
+
+|!char_id |!character |!prejump N / F / B |!airtime N / F / B |!landing animation |!jump again after landing |
+|`0x00` |Bulleta |3 / 3 / 3 |43 / 42 / 44 |5 |3 |
+|`0x01` |Demitri |3 / 3 / 3 |41 / 42 / 42 |4 |4 |
+|`0x02` |Gallon |3 / 3 / 3 |37 / 38 / 39 |6 |3 |
+|`0x03` |Victor |3 / 3 / 3 |45 / 42 / 45 |7 |3 |
+|`0x04` |Zabel |3 / 3 / 3 |38 / 38 / 39 |7 |3 |
+|`0x05` |Morrigan |3 / 3 / 3 |39 / 40 / 40 |7 |3 |
+|`0x06` |Anakaris |float / 4 / 4 |float / 89 / 89 |— / 10 / 10 |1 |
+|`0x07` |Felicia |3 / 3 / 3 |36 / 36 / 37 |19 |3 |
+|`0x08` |Bishamon |3 / 3 / 3 |42 / 42 / 42 |7 |3 |
+|`0x09` |Aulbath |3 / 3 / 3 |43 / 41 / 42 |7 |3 |
+|`0x0A` |Sasquatch |3 / 3 / 3 |38 / 38 / 39 |7 |6 |
+|`0x0C` |Q-Bee |3 / 3 / 3 |45 / 43 / 46 |6 |2 |
+|`0x0D` |Lei-Lei |3 / 3 / 3 |41 / 42 / 42 |10 |3 |
+|`0x0E` |Lilith |3 / 3 / 3 |39 / 40 / 40 |7 |3 |
+|`0x0F` |Jedah |3 / 3 / 3 |50 / 48 / 51 |4 |4 |
+
+* ''Prejump'' = take-off tick − input-read tick. ''Airtime'' = landing tick − take-off tick. ''Landing animation'' = neutral tick − landing tick (the ticks in LANDED_STATE 4). ''Jump again'' = landing tick to the first tick of a new jump, with the stick held again from the landing frame; it is shorter than the animation for most characters because the animation can be cancelled into a jump before it ends (`0x022BC2`, the animation flag's bit 0), and equal to it for Demitri and Jedah.
+* ''The landing tick is actionable for attacks.'' The landing arm runs the special, normal and block checks on the very tick it snaps Y to the floor (`0x022A96`..`0x022ACE`, and again in LANDED_STATE 4 from `0x022B84`), so "landing recovery" is not one number: 0 for an attack, the jump-again column for a jump, the animation column for walking. An LP read one tick ''before'' landing is an air normal (sub-state 6, LANDED_STATE 6) that carries into the landing.
+* ''Two forward jumps were moved.'' From the fixtures' spacing Jedah's and Anakaris's forward jumps cross P2; Jedah's then lands into a turn-around (sub-state `0x08`) instead of the landing animation. For those two legs only P1 is moved back (to x 440 requested, 472 read) before the jump; the column `moved_x` says so. Airtime was the same either way.
+
+!! The ROM predicts airtime exactly
+
+<<ev ROM>> `Physics_IntegrateAndGroundTest` (`0x0273E2`), called every airborne tick from `0x022A6C`:
+
+```
+0273E2  move.l $48(A6),D0 / add.l D0,$40(A6)   ; X_VEL += X_ACC
+        move.l $40(A6),D0 / add.l D0,$10(A6)   ; X += X_VEL
+0273F2  move.l $4C(A6),D0 / add.l D0,$44(A6)   ; Y_VEL += Y_ACC
+        move.l $44(A6),D0 / add.l D0,$14(A6)   ; Y += Y_VEL
+027402  tst.w  $44(A6) / bpl  -> not landed    ; only while falling
+027408  move.w $14(A6),D0 / cmp.w $3A(A6),D0   ; carry = Y below FLOOR_Y -> landed
+```
+
+So the landing tick K is the first k with v₀ + k·g < 0 and k·v₀ + g·k(k+1)/2 < 0 (in 1/65536 px, Y relative to the floor), where v₀ and g are the `jump_kinematics` y_vel and y_accel. The velocity is loaded at the jump state's first tick (`Jump_StartUp`, `0x027A34`) and not integrated during prejump: the live Y_VELOCITY at take-off equals the ROM entry on all 45 rows.
+
+<<evd MEASURED 2026-10-05>> ''Prediction = measurement on all 44 jumps'' (`jump_compare.airtime_predicted` = `airtime_ticks`; a known answer in `cps2/db/known.py`, which a sabotaged JSON row makes fail). The one disagreement is the float: Anakaris's neutral entry (176128, −3840) predicts 91 ticks, and he is airborne 142 — his float never calls the integrator.
+
+!! Anakaris: the float instead of a neutral jump
+
+<<ev ROM>> The airborne machine `0x022A0E` sends Anakaris to his own machine at `0x02678C`; a diagonal (`ROLL_DIRECTION` non-zero) goes on to `0x026A76`, an ordinary prejumped arc, and neutral up to the Float at `0x0267C4`, which sets AIR_STATE immediately, with no animation gate, and arms `+0x152` (Float-State Timer) to `0x77`.
+
+<<evd MEASURED 2026-10-05>> What it does, tick by tick from the input read (`jump_float_phase`):
+
+|!phase |!`+0x153` (action counter) |!ticks |!`+0x152` (timer) |!height |
+|entry |— |1 (input read to AIR_STATE) | |0 |
+|hold |0 |16 |119, not counting |8 px |
+|countdown |2 |120 |119 → 0 |8 px |
+|end |4 |5 |`0xFF` |8 px |
+|landing state |0 (LANDED_STATE 4) |1 |`0xFF` |8 px |
+|neutral |— |the landing tick | |0 |
+
+* ''Airborne 142 ticks'' (AIR_STATE non-zero), the whole of it at 8 pixels above the floor — a hover, not an arc.
+* ''No landing animation.'' On the landing tick he is already in the ground machine (sub-state 0, LANDED_STATE 0); an LP read on that tick is ignored and one read on the next tick starts a normal. With up held he floats again one tick after landing.
+* ''Holding up throughout changes nothing'': take-off and landing ticks are identical to the released run.
+* ''His diagonal jumps'' are ordinary arcs (4-tick prejump, 89 ticks airborne as the ROM predicts, a 10-tick landing animation he can jump out of after 1).
+
+!! Super jumps and air jumps
+
+* <<ev ROM>> ''No super or high jump in the jump start-up.'' `Jump_StartUp` (`0x027A34`) chooses one of three 16-byte entries (0 neutral, 16 forward, 32 back) from the stick bits of `+0x123`; there is no fourth entry and no other selector. When `+0x3B4` is non-zero the choice is taken from `+0x20B` instead — `+0x3B4` read 0 at the start of every timed leg, and what sets it is <<ev OPEN>>.
+* <<ev ROM>> The airborne ladder calls `0x0272F6`: up ''pressed'' (`+0x127` bit 3), `CHAR_ID` == 0, and `+0x197` == 0 → `0x02738A`.
+* <<evd MEASURED 2026-10-05>> ''Bulleta's air jump'': a neutral jump with up pressed again 15 frames after take-off re-arms Y_VELOCITY to 442368 (her neutral take-off), spends 8 ticks in LANDED_STATE `0x12`, and lands 75 ticks after the first take-off instead of 43. The same input does nothing for the other 14 (`jump_timing.air_jump`, neutral rows; forward and back were not tested, so those cells are NULL).
+
+!! Against the earlier numbers
+
+<<callout correction "2026-10-05: the imported phobos table says prejump is 4 ticks for 14 characters (neutral jump only). Measured from the tick the game reads the input, it is 3, in all three directions. The two differ by exactly one tick on all 14 rows -- phobos counts from its staged input, a tick before the game reads it (here a key held from frame n reaches +0x123 on tick n+1 for up, down, right and LP alike) -- so the per-character shape agrees; the denomination does not. Both are kept in the prejump table, labelled by their boundary column, and a known answer pins the constant.">>
+
+<<callout correction "2026-10-05: phobos's Anakaris row (3) is not a prejump, as phobos itself concluded: measured, his neutral up reaches AIR_STATE 1 tick after the input is read (float entry), and his diagonal jumps have a real 4-tick prejump. phobos's 3 matches neither under the offset that relates its other 14 rows to these (that would give 2). nbneo-rr's rollout, which reads 5 for the 14 and 3 for Anakaris, is these numbers plus 2 on every row -- one apparatus constant, which answers the OPEN in nbneo-rr lua/model/prejump.lua.">>
+
+<<calloutl warn "FIXTURES" "Every leg starts from the same standing position with P2 idle. Landing on or near P2 (forward jumps land at x 652..698 against P2 at 728) pushed P2 by a pixel without changing any count; a jump that crosses P2 does change the landing, which is why two forward legs were moved.">>
+
+!! Still open
+
+* <<ev OPEN>> Airtime of forward and back jumps with an air normal, an air jump or a Q-Bee float in them: only the plain jump was timed (Q-Bee's float needs up held at the apex; the probe releases up at take-off).
+* <<ev OPEN>> Whether the neutral ground machine's first tick (sub-state 0, LANDED_STATE 0, after the landing animation) accepts input on every character; after Anakaris's float it does not.
+* <<ev OPEN>> What `+0x3B4` is, and what Bulleta's air jump looks like from a forward or back jump.

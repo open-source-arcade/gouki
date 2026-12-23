@@ -1,0 +1,271 @@
+title: VSAV Frame Data — Measured at Normal Speed, Every Boundary a Game Byte
+tags: VSAV CPS2 finding MEASURED ROM frame-data combat advantage hitstun blockstun OPEN
+type: text/vnd.tiddlywiki
+created: 20261005150000000
+modified: 20261005150000000
+
+!! In one minute
+
+* <<evd MEASURED 2026-10-05>> ''Every normal of the 15 characters was measured on the game's own tick clock at normal speed'': 233 ground normals (startup, active, recovery, on-hit and on-block advantage, hitstun, blockstun, hitstop, guard height) and 174 air normals (startup and active). 301 of the wiki seed file's 335 moves map to a measured row; the other 34 are 33 throws and one air command normal (Aulbath J.2HK), which this probe does not perform.
+* <<evd MEASURED 2026-10-05>> ''The community wiki is right far more often than not'': startup agrees on 291 of 292 numeric comparisons, on-hit advantage on 181 of 183, on-block advantage on 202 of 211, recovery on 203 of 212, active on 264 of 268. The 25 disagreements are tabled below; none was "fixed".
+* <<evd MEASURED 2026-10-05>> ''The free tick is the first tick of neutral, but not the first tick a normal can start.'' A normal (or a jump) read on the free tick is lost; it starts one tick later on all 233 ground moves. That is why the wiki's recovery counts the free tick, and the defender's free tick follows the free−1 signature `0x02020400` in all 459 hit and guard legs that reached it.
+* <<evd MEASURED 2026-10-05>> ''Hit stun or block stun: `+0x54` = `0xFF` on the contact tick, then `+0x140` ∈ {`0x02`, `0x12`} for the rest of the stun'' (phobos's phase-strip rule) separates the two on all 434 stun ticks of ten scenarios; `+0x140` alone fails only on the 6 contact ticks, where it still holds its old value. `+0x144` (the defender's hit count) is the one single byte of the 1,024 that separates them on every tick. Section below.
+* <<evd MEASURED 2026-10-05>> ''In order, when an attack connects'': the collision on tick N registers the hit (`0x0182D8`) and writes both hitstops; the defender reacts on tick N+1 (`0x02383C` picks hit or guard); both players stop animating for the next 11 ticks while both keep reading input; the defender's pushback curve walks from the tick after its hitstop runs out. Timeline below, against the July FBNeo traces.
+
+Data: `games/vsav/frame-data-measured.json` (generated, tracked), in the fact database as `normal_measured` and `move_measured`; the view `move_compare` now prefers the measured value and shows the wiki seed and the measured value side by side. The seeds in `games/vsav/frames/*.json` are untouched. Context: [[VSAV Frame-Data DB — Seeded from the Wiki, Verified on the Tick Clock]], [[Upstream VSAV_Training's RE Notes — Cross-Referenced Against gouki]], [[Knockdown — What Each Player Can Do: the Attacker's Pursuit, the Defender's Roll and Reversal]], [[Jump Timing, Per Character — Measured at Normal Speed]], [[Gouki Fact Database — Every Tracked File in One SQLite Build Artifact]].
+
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="startup", verdict="agree") == 291 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="startup", verdict="disagree") == 1 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_hit_adv", verdict="agree") == 181 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_hit_adv", verdict="disagree") == 2 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_block_adv", verdict="agree") == 202 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="on_block_adv", verdict="disagree") == 9 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="agree") == 203 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="recovery", verdict="disagree") == 9 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="agree") == 264 -->
+<!-- docs-check: cps2.claims.frame_data_seed_verdict(cell="active", verdict="disagree") == 4 -->
+<!-- docs-check: cps2.claims.frame_data_meta(key="seed_moves_measured") == 301 -->
+<!-- docs-check: cps2.claims.frame_data_validation(key="again_read_on_F_plus_1_started_at", value="1") == 233 -->
+
+!! How it was measured
+
+<<evd MEASURED 2026-10-05>> `probes/nbneo/frame-data.lua` in nbneo-rr on vsavj, then `tools/vsav_frame_data.py`:
+
+```
+cd ~/dev/anita/nbneo-rr && timeout 3600 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs \
+  --config <scratch>/nbneo.conf --script ~/dev/gouki/probes/nbneo/frame-data.lua 2>&1 | grep '^fd|' > out.txt
+python3 tools/vsav_frame_data.py --write --in out.txt   # -> games/vsav/sources/frame-data-census.txt + the JSON
+python3 tools/vsav_frame_data.py --check                # in check_all; --check --sabotage exits 1
+```
+
+* ''Fixtures.'' `fixtures/vsavj/vsavj_p1_<name>.nbs`: P1 is the character at x 552 (Demitri 554), and P2 is ''Morrigan in every fixture'' (char_id `0x05`, read through the xor-aware `vsav.field`). So every hit and guard number here is "against Morrigan", not the mirror match the wiki seeds are keyed to (`defender_id` = the attacker). Startup, active and recovery do not involve the defender; advantage, hitstun and blockstun are timings of the defender's state machine, which the attack sets, but a defender-dependent difference is <<ev OPEN>> until another defender is measured.
+* ''Normal speed, forced and refereed.'' After every load the test-menu speed `0xFF80A3` and the live pattern byte `0xFF8116` are written 0, and `0xFF8116` is re-pinned inside the tick hook. Every leg raises unless it ran exactly one tick per drawn frame and `0xFF8116` read 0 at every snapshot.
+* ''Ticks, not frames.'' One snapshot per game tick from an exec hook on MainGameLoop's top (`0x008E0C`); snapshot k is the state tick k−1 left behind, and only differences are used.
+* ''Input.'' `nb.hold` / `nb.unhold` + `nb.input.commit` + `nb.step(1)`, one frame at a time; a button is held two frames. Nothing uses `nb.wait` or `nb.press` (wall-clock paced).
+* ''Repeatable.'' The full run was made twice, in parallel, and the two outputs (3,986 lines) are byte-identical (`cmp`). The census is `games/vsav/sources/frame-data-census.txt`.
+
+!!! The legs, per button and stance
+
+|!leg |!what it does |!what it yields |h
+|probe |press at d 176 and at point blank; read the animation the move starts with (`+0x1C`) |near / far: a button whose two animations differ has two variants; the scan then walks d down from 176 in 4 px steps to the closest distance that still plays the far one |
+|whiff |P2 at the leg's distance, ''teleported'' to P1.x + 176 inside the tick hook on the move's first tick (the variant is already chosen, so the animation is the one the hit leg plays) |startup, active, recovery, the free tick |
+|whiffj |as whiff, UP held from the tick after the move starts |the attacker's first jump tick (actionability check) |
+|again |the same button again, read on the free tick −1, the free tick, and +1 |which read starts a new move (actionability check) |
+|hit |P2 idle |contact, hitstop, both free ticks, the hit kind |
+|hitj |as hit, P2 holds UP from the tick after contact |the defender's first jump tick |
+|blocks / blockc |P2 holds back (standing) / down-back (crouching) from the press frame |guard height; the guarding leg's free ticks, pushback |
+|blockj |the guarding leg again, P2 switching to UP after contact |the defender's first jump tick |
+|air |jump (neutral `8` or back `7`), button 5 ticks after take-off (Anakaris 20: his first air attacks at 8 were refused, low height) |startup, active |
+
+Distances (`distance` column): close variants and every one-animation button at point blank (P2 poked to P1.x + 20, settled apart by the push boxes: 32 to 48 px); far variants at the closest distance that still plays the far animation.
+
+!! The boundaries are the game's own bytes
+
+|!boundary |!byte |!why this one |h
+|read |the first snapshot whose press word `+0x126` (the edge written at `0x0221B4`) has a button bit |the tick the game consumed the press. On the ground the normal's state (`+0x06` = `0x0A`) starts in the ''same'' snapshot on every leg, so read = start |
+|active |the attack-box id at `anim + 0x0A` (anim = `+0x1C`, a ROM pointer, read through the DATA view `prog_data`) is non-zero |it is the game's own gate: the collision routine returns at once when that byte is 0 (<<ev SOURCE>> phobos `reference/phobos/docs/game-loop/06-collision.c`, `attack_vs_hurt`). Read through an address register, so the data view; the code view returns plausible wrong bytes |
+|free |the first snapshot after the move's start with `+0x05` = 0 and `+0x06` = 0 |the state word an action's end writes: the probe hooked the writers, and the tick before the free tick ran `0x026D54` (standing, 143 legs) or `0x026D72` (crouching, 90 legs) for P1 on every ground leg — two of the three instructions upstream names as the only ones that return `+0x05` to 0 (K11) |
+|contact |the defender's `+0x05` becomes 2 |hurt-or-guard; guard vs hit is `+0x54` = `0xFF` (written at `0x0183FC` on the guarded branch) |
+|hitstop |the defender's `+0x5C` at the final contact |written for both players from the table at `0x0195A2` (upstream M11). 11 at the final contact on 219 of the 227 hit legs; the other 8 are multi-hit moves whose last hit freezes 1–8 ticks (Bulleta 5HP / 2HP 1, Q-Bee 5HK 2, Jedah 5HP / 2HP 3, Lei-Lei far 5HP 4, Gallon far 5HK and Lilith close 5HK 8) |
+|defender free |as free, for P2; its preceding tick is the free−1 signature `0x02020400` |459 of 459 legs that reached it |
+|blockstun end |the defender's pushback cursor `+0x164` runs to the end of its script, then the free−1 tick |`0x027DE4` steps `+0x164` through `0x0285DE[$59]` (upstream G3). The cursor reached 11 / 16 / 20 for `$59` = 0 / 1 / 2 on all 231 guarding legs (80 / 79 / 72) |
+|hit kind |the defender's `+0x140` over the stun |`0x00` hitstun, `0x02` ground guard, `0x04` air hit (launch), `0x0A` knockdown |
+
+!!! What the numbers mean
+
+* ''startup'' = first active tick − read tick + 1 (the read tick is tick 1). Taken from the WHIFF leg, so it ''contains no hitstop''. The hit leg's first active tick agrees on every row (the generator refuses otherwise).
+* ''active'' = ticks with a non-zero box id, on the whiff leg, so it ''excludes hitstop'' (on the hit leg the box stays up through each freeze: Morrigan's close LP shows it for 14 ticks, 3 + 11). `active_runs` splits it where the box id changes; `hits` counts separate contacts on the hit leg.
+* ''recovery'' = free tick − last active tick. The free tick is counted because nothing can start on it (next point), so startup + active + recovery − 1 = ticks from the read to the last tick on which nothing can start.
+* ''on-hit / on-block advantage'' = defender free tick − attacker free tick on the hit / guarding leg. Positive = the attacker acts first. Both sides use the same byte rule, and both can start a normal one tick after their free tick, so the difference is the same whichever of the two ticks one calls "actionable".
+* ''hitstun / blockstun'' = defender free tick − final contact − hitstop (the freeze excluded); `hitstun_total` / `blockstun_total` = defender free tick − first contact (freezes included).
+* ''guard'': mid = both guarding legs guarded, low = only crouching guarded (standing was hit), high = only standing guarded. A whiff on one leg (a crouching defender ducks many standing normals) leaves it ABSENT.
+
+!!! The game's own actionability, checked twice
+
+<<evd MEASURED 2026-10-05>> The free tick is where the neutral handler starts running; what can start there was asked of the game, not assumed:
+
+|!check |!result |h
+|the same button read on the free tick |never starts a move (0 of 233) |
+|the same button read on free + 1 |starts on that tick (233 of 233) |
+|the same button read on free − 1 |lost on 195; starts on the free tick on 38, all of them LP or LK — the light buttons' rapid-fire (renda) |
+|attacker holding UP, standing moves |jump state on free + 1 (143 of 143) |
+|attacker holding UP, crouching moves |jump state on free + 2 (90 of 90): from the crouch the neutral handler first passes through `+0x06` = 2 for one tick |
+|defender holding UP after the contact |jump state on its free + 1 (460 of 460 legs; 6 legs absent: no defender free tick) |
+
+This is the upstream rule (//VSAV_REFERENCE.md// §8.5, "only specials and guard on the free tick; normals, dashes and jumps from the next") re-measured on gouki's own clock <<ev MEASURED>>; the special half of it is not re-measured here.
+
+!! The ground table
+
+<<evd MEASURED 2026-10-05>> Ticks; advantage signed. "5" standing, "2" crouching; "close" / "far" where the button has two animations, nothing where it has one. "—" is ABSENT (the JSON's `absent` says why per cell): knockdowns and launches have no on-hit advantage or hitstun (the defender's free tick is then the end of a get-up); Bulleta 5HK and Q-Bee 5HP / 2HP show no attack box on the player's own animation at all <<ev OPEN>> (the hit, if any, likely comes from a separate object, which this probe does not read).
+
+GROUND
+
+!! The air table
+
+<<evd MEASURED 2026-10-05>> Startup and active only. Recovery is ABSENT for every air normal: the air attack's state (`+0x06`/`+0x07` = `0x0606`, IS_ATTACKING `+0x105`) holds until landing and the animation runs into a falling loop, so no game byte marks the attack's end in the air (Morrigan J.LP: active ticks 18–23, then cells of 4 and 3 ticks, then a 3-cell loop until landing). On-hit and on-block are not measured for air normals (they depend on the height of contact). "no attack box": the button was read and the air attack began, but no box appeared on the player's own animation before landing <<ev OPEN>>.
+
+AIR
+
+!! Against the wiki seeds
+
+<<evd MEASURED 2026-10-05>> Every seed notation in `games/vsav/frames/*.json` (335) was mapped to a measured row and compared cell by cell (`python3 tools/vsav_frame_data.py --write` prints the tally; the per-cell verdicts are `move_measured`). The mapping: `2X` → crouching; `CL.5X` → the close variant; `5X` → the far variant (or the one animation); `8J.X` / `J.X8` → neutral jump; `9J.X` → back jump; a plain `J.X` → back jump, unless the character also lists `9J.X` (then it is the vertical one). A wiki active of `3,3` is compared by its sum.
+
+|!cell |!agree |!disagree |!wiki has no number |!measured ABSENT |!not measured |h
+|startup |291 |1 |1 |8 |34 |
+|active |264 |4 |25 |8 |34 |
+|recovery |203 |9 |0 |89 |34 |
+|on-hit advantage |181 |2 |0 |118 |34 |
+|on-block advantage |202 |9 |1 |89 |34 |
+
+"not measured": 33 throws (`6MP or 6HP` …: no hitbox) and Aulbath's J.2HK (an air command normal). "measured ABSENT" for recovery and advantage is mostly the 84 air seeds (recovery and advantage are not measured in the air) plus knockdowns.
+
+!!! The 25 disagreements
+
+DIS
+
+Notable:
+
+* ''Jedah's crouching recovery is one tick shorter than the wiki on all five of his crouching normals that have a seed'' (2LP, 2MP, 2LK, 2MK, 2HK), while his standing ones agree: a systematic offset in one character's crouch, which suggests the wiki counted his crouch return differently. <<ev OPEN>> which.
+* ''Anakaris 5MP is +3 on hit and +2 on block here, the wiki says −2 / −3''; his 2MK and 2HK recover 7–8 ticks later than the wiki says. He has only one animation per standing button at every distance, so this is not a near/far mix-up. <<ev OPEN>>.
+* ''Multi-hit active lengths differ in kind, not just number'': Lei-Lei 5HP is three boxes of 8 ticks here (ids `06`,`07`,`06`; 3 hits on the hit leg), the wiki's `4,4,4`; Lei-Lei 2HP and Bishamon 2HP hold one box for 25 and 15 ticks against the wiki's 14 and 4. The measurement counts every tick the game's own collision gate is open.
+* ''Felicia has two seeds for her close LK'' (`CL.LK` and `CL.5LK`) that both map to the one close-LK animation; `CL.LK` agrees in every cell and `CL.5LK` disagrees in three, so the second is probably another move. <<ev OPEN>>.
+* ''Bishamon 5MK starts on tick 6, the wiki says 5'' — the single startup disagreement.
+
+!! Hit stun or block stun — which bytes tell them apart
+
+`STATUS_1` (`+0x05`) is 2 in both, so a consumer that wants "hit stun" must read another byte. Two answers, measured on the same ticks.
+
+```
+cd ~/dev/anita/nbneo-rr && timeout 300 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs \
+  --config <scratch>/nbneo.conf --script ~/dev/gouki/probes/nbneo/hitstun-field.lua 2>&1 | grep '^hs|'
+HS_SABOTAGE=1 ...      # every interval labelled hit: both rules below must then FAIL (they do: 221 exceptions)
+```
+
+''Ground truth, independent of every candidate byte.'' The guard initialiser `0x02393A` (upstream G1) is hooked with `a6` = the defender. A stun interval (a run of `+0x05` = 2 ticks, split at each new contact) is BLOCK when that routine ran on its first or second tick, otherwise HIT. Output: `games/vsav/sources/hitstun-field-census.txt` (two runs, byte-identical).
+
+''Scenarios'' (Morrigan vs Morrigan, normal speed, one snapshot per tick):
+
+|!scenario |!what |!stun ticks |h
+|ground_hit |close LP on P2 standing idle |26 hit |
+|air_hit_d |5HK on P2 in a neutral jump (`+0x140` = `0x04`) |54 hit |
+|air_block, air_block_c |5HK / 5LP on P2 jumping and holding back |54 / 53 ''hit'': a jumping P2 holding back did not guard these two ground normals |
+|air_block_d |air to air: both jump, P1 LP on the way up, P2 holding back |13 block (`+0x140` = `0x12`) |
+|block_stand / block_crouch |5LP guarded standing / 2LP (two hits) guarded crouching |25 / 39 block |
+|chip_block |Soul Fist (QCF+LP) guarded standing: a special, the kind that deals chip damage (the life drop itself was not read) |34 block |
+|multi_block |close HK, four hits, all guarded standing (P2 letting go of back after the first does not drop the guard) |76 block |
+|string_mixed |close LP hits P2 idle; P1's 5HP, read on its free + 1, is guarded: hit stun then block stun on one defender |26 hit, 34 block |
+|throw |6+HP at point blank |tabled, not scored (`+0x05` = 6 first) |
+|air_hit, air_hit_b, air_hit_c, air_block_b |early timings that whiffed |0 |
+
+<<evd MEASURED 2026-10-05>> ''The phobos rule'' (`reference/phobos/scripts/state/memory-map.lua`; its phase feed decides blocked vs hit at contact by `+0x54` = `0xFF`, and `0x02383C cmpi.b #$FF,+0x54 / beq 0x02393A` is the game's own branch): block stun ⇔ `+0x05` = 2 and `+0x140` ∈ {`0x02` ground guard, `0x12` air guard}; every other `+0x05` = 2 tick is hit stun.
+
+|!rule, per stun tick |!agree |!exceptions |h
+|`+0x140` ∈ {2, 0x12} on every tick |428 |''6, every one a contact tick'': `+0x140` still `0x00` there, `+0x54` already `0xFF` (upstream G8) |
+|`+0x54` = `0xFF` on the contact tick, `+0x140` ∈ {2, 0x12} after it |''434'' |0 |
+
+So the rule holds as phobos states it, with the contact tick read from `+0x54`. Why: the order below — `+0x54` is written by the collision on the tick before the defender's reaction routine runs, and `+0x140` is written by that routine (`0x02393A` writes `0x12`, then `0x02395A` writes `0x02` for a grounded guard; `0x0238FC` writes the hit reaction). ''`+0x54` was not rewritten during the stun in these legs'': written once at contact (`0x01868C` on a hit, `0x0183FC` = `0xFF` on a guard) and cleared at the defender's free tick (`0x02609A`) — <<ev OPEN>> whether a hurt-animation index replaces it for other hit types (it is read at `0x0243D4` to index the reaction table `0x028D00`, a read, not a write, here). The frame-data columns above use the same decision: a leg is a guard when `+0x54` = `0xFF` at contact, and the hit kind is `+0x140` over the stun.
+
+<<evd MEASURED 2026-10-05>> ''The single-byte answer, `+0x144`'': every byte `0x000`..`0x3FF` of the defender's struct tested against "non-zero on every hit tick, zero on every block tick", over 281 hit and 221 block ticks: exactly one survives.
+
+|!candidate |!hit-stun ticks where it is 0 |!block-stun ticks where it is not 0 |!verdict |h
+|`+0x05` STATUS_1 |0 |221 |fails: 2 in both |
+|`+0x140` reaction |55 |215 |fails as set / clear (`0x00` in a ground hit and at rest); separates by VALUE, as the rule above |
+|`+0x54` hit type received |52 |221 |fails as set / clear (`0x00` for some hits); separates by value on the contact tick |
+|`+0x59` strength received |105 |144 |fails |
+|`+0x158` guard-cancel window |213 |126 |fails: armed 14 on a ground guard only, never in the air, and it reaches 0 mid-blockstun — it is not blockstun |
+|`+0x164` pushback cursor (word, high byte) |213 |0 |fails |
+|`+0x165` pushback cursor (low byte) |187 |96 |fails: the cursor runs on a hit as well as a guard |
+|`+0x1AB` push-block window |213 |126 |fails |
+|`+0x10B` |0 |34 |''fails on the mixed string only'': the low byte of the word `+0x10A`, written 8 by `0x029AB0` (`move.w d0,$10A(a6)`) on a hit and on a throw, and never cleared, so the guard after a hit reads 8. The scan found it on the first run, before the mixed string existed; the mixed string is what killed it |
+|`+0x144` |0 |0 |''separates'' |
+
+<<ev ROM>> `+0x144` writers (`nb.dbg.on_watch` on `0xFF8944` live, then the listing): set only by `0x01841C addq.b #1,$144(a1)` — the not-guarded branch of the collision's hit path (`0x0183F2 bne 0x01840C`; the guarded branch falls through to `0x0183FC move.b #-1,$54(a1)`) — and cleared at the free tick by `0x026066` and `0x026E28` (further clears in the listing: `0x027CF8`, `0x027D0A`, `0x0250EA`). It is a COUNT (`addq`): test it non-zero, never `== 1`.
+
+Exceptions, measured and not: ''after a throw `+0x144` stays 0'' — the thrown player is `+0x05` = 6, then `+0x05` = 2 with `+0x140` = `0x0E` and then `0x0A` (a knockdown), and the throw's damage does not pass `0x01841C`; by the phobos rule that stun reads as "not block", correctly. <<ev OPEN>> a guard crush and a chip KO were not produced; neither was a guard against a projectile object other than Soul Fist.
+
+!! What happens, in order, when an attack connects
+
+<<evd MEASURED 2026-10-05>> `probes/nbneo/hit-order.lua`: Morrigan's close LP on Morrigan, once on a defender standing idle (HIT) and once on a defender holding back (BLOCK), plus an air-to-air guard; every write to the fields below on both players (`nb.dbg.on_watch`, the writer is the 68000's PPC inside the watch, i.e. the writing instruction itself), and exec hooks on the routines named, all in the order they ran. `t` counts MainGameLoop tops (`0x008E0C`) from the tick whose top-of-tick snapshot first shows the defender's `+0x05` = 2 (so t = −1 is the tick the collision registered the hit). Two runs, byte-identical; output `games/vsav/sources/hit-order-census.txt`.
+
+This builds on, and does not repeat: [[phobos: What actually runs each frame, measured]] (the order of routines within a frame), [[phobos: Hit interactions / game-loop investigation: where this stands]] (the 13-step tick at `0x0093DA`, registration at `0x0182D8`, collision as step 12, the pushback curve as the end of blockstun), [[phobos: Attack and hurt phases, live — and the frame duration byte, finally checked]] (the attack's phases, the duration byte).
+
+!!! Inside one tick
+
+<<evd MEASURED 2026-10-05>> Every tick in all three legs ran in this order (the two players' order is a coin flip per tick, `0x02209A jsr 0x014E8A`, so "P1 then P2" below can be swapped):
+
+```
+0x008E0C  MainGameLoop top
+0x02207E  players update (0xFF8137 gate) -- for each player:
+  0x022114  INPUT_LATCH: +0x394 -> +0x122            <- the input this tick acts on
+  0x0221B4  press edge -> +0x126
+  0x02244E  STATUS_1 dispatch -> the state's handler (a new normal: 0x0274CE writes 0x02000A00)
+            in hitstun / guard: 0x0237C6 HURT_DISPATCH -> 0x0243E4 (hitstop) / 0x027DE4 (pushback)
+  0x027F70  Animate_Frame                             <- skipped while that player's +0x5C is non-zero
+0x017F0C  collision (step 12): 0x019172 AABB, then on a hit 0x0182D8 ... (below)
+0x008EB2  frame gate (loop end)
+0x001528  Get_CPS2_Inputs, in the vblank ISR         <- the pad for the NEXT tick's INPUT_LATCH
+```
+
+So ''the pad is read between ticks'' and consumed at the top of the next tick's player update; a hit registered in a tick's collision is acted on by the defender in the next tick (t = −1 → t = 0). This is the frame-order tiddler's sequence seen from the tick instead of the drawn frame: cut at `0x008E0C`, the pad read comes last; cut at `DrawFrame_Rendering`, it comes first (that tiddler's "rotation" lesson).
+
+!!! HIT (close LP on an idle defender), tick by tick
+
+|!t |!attacker (P1) |!defender (P2) |h
+|−5 |INPUT_LATCH, press edge `+0x126` = `0x0100` (`0x0221B4`); same tick `0x0274CE` writes `0x02000A00` (the normal starts on its read tick); cancel windows `+0x167`/`+0x168` cleared (`0x0274EC`/`0x0274F0`) then set 10 / 12 (`0x027EA2`/`0x027EB2`) |idle |
+|−4..−2 |`+0x167`/`+0x168` count down (`0x0224DA`/`0x0224E4`); Animate_Frame reaches the frame with attack-box id 1 |idle |
+|−1 |collision: AABB ×3, then `+0x169` = 14 (`0x018262`) |`+0x59` = 0 (`0x01897A`); ''`0x0182D8` writes `+0x04` = `0x02020000`''; `0x01841C` `+0x144` = 1; `+0x54` = 0 (`0x01868C`); then ''hitstop: P1 `+0x5C` = 11 (`0x0188FE`), P2 `+0x5C` = 11 (`0x018902`)'' |
+|0 |`+0x169` and `+0x5C` count down in the STATUS_1 path (`0x022506`, `0x022558`); no Animate_Frame |HURT_DISPATCH `0x0237C6`; `+0x07` = 2 (`0x0237FE`); `+0x164`, `+0x158`, `+0x1AB` cleared (`0x026EDE`, `0x026EFA`, `0x026EFE`); ''reaction pick `0x02383C`'' → `+0x140` = 0 (`0x0238FC`) |
+|+1..+10 |`+0x5C` 9 … 0 (reaches 0 at t = +10) |`+0x5C` 10 … 1, at `0x024410` after the test at `0x0243E4` |
+|+11 |Animate_Frame resumes |`+0x5C` = 0; the same tick `0x024418`/`0x02441C` write `+0x06` = 2, `+0x07` = 0 — the gate the pushback walk waits for |
+|+12..+22 |recovery (Animate_Frame) |the pushback curve: `0x027DE4` steps `+0x164` 1 … 11 (`0x027E06`) |
+|+19 |''free write'' `0x026D54` → `0x02000000` (and `+0x144`, `+0x158`, `+0x1AB`, `+0x140`, `+0x164` cleared, `0x026E28`…`0x026EFE`) — its snapshot is t = +20 |pushback 8 |
+|+23 | |`+0x07` = 4 (`0x02487C`): the curve has run out |
+|+24 | |''free−1 signature'' `0x02020400`, written by `0x0248D4` |
+|+25 | |`+0x144`, `+0x5C`, `+0x140`, `+0x54` cleared (`0x026066`…`0x02609A`); ''free write'' `0x026D54` — snapshot t = +26 |
+
+On-hit advantage = 26 − 20 = ''+6'', the table's value for this move.
+
+''Hitstop freezes both players for ticks 0 to +10'' (11 ticks: neither runs Animate_Frame); the defender's own counter reaches 0 one tick later (+11), because its decrement starts on the tick after the attacker's. ''Both players read input on every tick of the freeze'' — INPUT_LATCH and the press edge ran for both at t = 0 … +10 — so the global gate `0xFF8137`, which skips the whole player update, is not what a hit's freeze uses; it is `+0x5C`, per player.
+
+!!! BLOCK (the same LP, defender holding back), where it differs
+
+|!t |!defender (P2) |h
+|−1 |the collision: the same `0x0182D8` write, then ''`0x0183FC` writes `+0x54` = `0xFF`'' (the guarded branch; no `+0x144`), then both `+0x5C` = 11 |
+|0 |HURT_DISPATCH; `+0x164`/`+0x158`/`+0x1AB` cleared; ''`0x02383C` branches to `0x02393A`'': `+0x140` = `0x12` (`0x02393A`), then grounded → `0x02395A`: `+0x140` = `0x02`, ''`+0x158` = 14 (`0x023960`), `+0x1AB` = 14 (`0x023966`)'', `+0x169` = `0xFF` (`0x023974`) |
+|+1..+14 |`+0x158` and `+0x1AB` count 13 … 0 at `0x022492` / `0x02249C` (one per tick) |
+|+11 |`+0x5C` = 0; `+0x06` = 2 (`0x024418`) |
+|+12..+22 |pushback `+0x164` 1 … 11 (`0x027E06`) |
+|+23 |curve done: `+0x07` = 4 (`0x024A40`), ''free−1'' `0x02020400` (`0x024ADA`) the same tick, `+0x1AB` cleared (`0x024AF6`) — one tick sooner than on the hit, which spends a tick in `+0x07` = 4 before its free−1 |
+|+24 |''free write'' `0x026D54` — snapshot t = +25: on-block advantage 25 − 20 = ''+5'' |
+
+''Air guard'' (air to air): the same collision writes (`0x0183FC` `+0x54` = `0xFF`, both hitstops 11), then at t = 0 only `0x02393A`: `+0x140` = `0x12`, and ''no `+0x158` or `+0x1AB` write'' (upstream G1: never armed in the air), no pushback cursor.
+
+!!! Against the July FBNeo traces
+
+July's `investigate_blockstun_full_trace` (`~/dev/anita/fbneo-rr/scripts/investigate_blockstun_full_trace.log`, Demitri on Morrigan, speed pinned 0) recorded, at its "rel 0": `block_stun=14 @0x022496, pushback=0 @0x026EE2, block_stun=0 @0x026EFE, block_stun=0 @0x023966`, then `block_stun` counting down at `0x022496`.
+
+* ''Its tick counter is the doubled stream.'' `rel` is `run.frame` from the probe harness, and every value in its log appears on two consecutive `rel` values (14, 14, 13, 13, …) — the ~1.94 firings per tick that phobos's move-record notes (Phase 23) retracted. On the tick clock here, `+0x158` falls one per tick, 14 → 0 over t = 0 … +14. Divide July's `rel` spans by about two.
+* ''Its PCs are one instruction late.'' FBNeo's write hook reported the PC after the writing instruction: its `0x022496` is the `subq.b #1,$158(a6)` at `0x022492`; `0x026EE2` is `0x026EDE`; its `0x023966` "block_stun" is the arming write at `0x023960` (`0x023966` is the next instruction, which arms `+0x1AB`). Its `0x026EFE` is `+0x158`'s clear at `0x026EFA`.
+* ''Its values are the value before the write.'' `block_stun=0 @0x023966` at rel 0 is the arming write of 14 seen before it lands (it reads 14 one line earlier only because the order of its hooks differs). nbneo's watch reports the new datum. Both are the lesson the hit-interactions handoff already states ("write-hook pc/value timing is not always what it looks like"); here it is measured instruction for instruction.
+* ''Where they agree:'' the writers (`0x022492` countdown, the `0x026EDE`/`0x026EFA` clears at the reaction tick, the `0x023960` arm), and that `+0x158` is not the blockstun clock: it is at 0 by t = +14 while the defender stays in guard to t = +23.
+
+!!! Corrections to the imported phobos docs
+
+The imported tiddlers are generated (`tools/phobos_docs_import.py`) and are not edited; the corrections live here.
+
+<<callout correction "2026-10-05, to phobos: Hit interactions / game-loop investigation (the 13-step tick, the hit-stop gate 0xFF8137 covering players and collision): a hit's freeze is not that gate. Measured on the tick clock, the player update and INPUT_LATCH ran for both players on every tick of an 11-tick hitstop; the freeze is each player's own +0x5C, written at contact by 0x0188FE / 0x018902 and counted down at 0x022558 (attacker) and 0x024410 (defender), and it stops Animate_Frame, not the update. This does not say when 0xFF8137 is set; only that a normal's hit does not set it.">>
+
+<<callout correction "2026-10-05, to the same tiddler (the pushback curve 'opened when HITFREEZE_TIMER reaches 0 at 0x0243E4'): confirmed and made exact. The tick the defender's +0x5C reaches 0, 0x024418 writes +0x06 = 2; the first pushback step (0x027DE4, +0x164 = 1 at 0x027E06) is the NEXT tick. The curve's last step is followed by +0x07 = 4 and the free-1 signature: in the same tick on a guard (0x024A40, 0x024ADA), one tick later on a hit (0x02487C, then 0x0248D4).">>
+
+<<callout correction "2026-10-05, to phobos: What actually runs each frame, measured: its order is cut at DrawFrame_Rendering and puts Get_CPS2_Inputs first. Cut at the logic tick (0x008E0C) the same pad read (0x001528, in the vblank ISR) comes LAST, after the frame gate 0x008EB2, and the input it reads is consumed by the next tick's INPUT_LATCH (0x022114). Same sequence, different cut: the tiddler's own rotation lesson, applied.">>
+
+<<callout correction "2026-10-05, to Upstream VSAV_Training's RE Notes (K6, the free-1 signature 0x02020400, and the routine list FREE_MINUS_1_WRITE 0x024F0A): 0x024F0A is the get-up's writer. After a hit the free-1 signature is written by 0x0248D4, after a guard by 0x024ADA (measured, one leg each).">>
+
+<<ev OPEN>> The cancel windows `+0x167`/`+0x168` (set 10 / 12 on the read tick, counting down) and `+0x169` (14 at contact on the attacker, `0xFF` on a guarding defender) are timed here but not named: what each one allows is not decoded.
+
+!! Open
+
+* <<ev OPEN>> Defenders other than Morrigan (every fixture's P2): hurt-box reach decides which moves connect at all, and a stun difference by defender would show here.
+* <<ev OPEN>> Specials, supers and ES versions (the to-measure list's item 3): the same legs, driven by the attempt-block motions and the meter costs in `games/vsav/meter-costs.json`. Not done in this pass.
+* <<ev OPEN>> Moves whose attack box is not on the player's own animation (Bulleta 5HK and J.HK, Q-Bee HP on the ground and in the air, Anakaris's air kicks): a reader for the attacker's other objects (`0xFF9400`, 32 slots) would measure them.
+* <<ev OPEN>> Air normals on hit and on block, which need a contact height.

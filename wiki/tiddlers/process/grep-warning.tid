@@ -1,0 +1,9 @@
+title: Grep Warning
+tags: CPS2 reference process
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: `CLAUDE.md` (original).
+
+<<callout warn "A source file with one stray non-UTF8 byte is classified as //binary//, and every match in it is silently suppressed. An empty grep result is not evidence of absence until re-run with `--binary-files=text`.">>

@@ -1,0 +1,37 @@
+title: Working in Gouki
+tags: CPS2 reference process
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''CLAUDE.md'' (original).
+
+CPS2-general reverse-engineering tooling. First target SFA3; VSAV is the permanent control.
+
+''Entry point:'' the wiki tiddler ''Gouki'' (`wiki/tiddlers/master/gouki.tid`, or open the built `wiki/sfa3-wiki.html` (and `wiki/vsav-wiki.html`, `wiki/mvsc-wiki.html`) and start there) — navigation into every finding this project has established, tagged by confidence, kind, and game. Read it first. The `wiki/tiddlers/` tree is now the evidence trail; the ''docs/**/*.md'' corpus this used to point at was converted into it and removed.
+
+''Design:'' the wiki tiddler ''Gouki — CPS2-General Reverse-Engineering Tooling'' (`wiki/tiddlers/specs/`)
+
+`reference/phobos`, `reference/fbneo-rr`, `reference/vsav-knowledge` are ''READ-ONLY''. Read them; never write into them.
+
+!! The rules that carry weight
+
+! ''An unmeasured field is ABSENT, not zero.'' `pack.get()` raises. A zero default reproduces phobos's silent-wrong-answer bug for every future game.
+! ''`view` is required on every ROM read.'' Below the encryption bound the code and data views are different bytes and neither errors on the wrong pick. The ADDRESSING MODE decides: PC-relative reads see the code view even below the bound.
+! ''VSAV is the control.'' A reader that cannot reproduce a published VSAV number must not be trusted on SFA3. `python3 tools/control.py --check`
+! ''Every check must be made to fail once.'' A check that cannot fail reads exactly like a passing one.
+! ''Tag every claim'' `[ROM]` `[MEASURED]` `[OBSERVED]` `[OPEN]`, with the command that produced it. Record dead ends — an unrecorded one is rediscovered at full price.
+! ''`cps2/` and `tools/` are stdlib-only.'' `python3 tools/deps.py --check`
+
+!! Checks
+
+```
+python3 tools/check_all.py                 # everything, in order, stops at the first failure
+python3 -m unittest discover -s tests -v   # all tests
+python3 tools/control.py --check           # published numbers still reproduce
+python3 tools/deps.py --check              # deps present, no undeclared imports
+python3 tools/doc_links.py                 # no doc names a path that is gone
+python3 tools/docs_check.py                # docs-check directives still reproduce
+```
+
+See ''Failure Catalogue — How This Repo Has Actually Been Got Wrong'' for the catalogue of nine ways this repo's own process has failed, and ''Grep Warning'' for a related caveat when re-running any of these checks by hand with `grep`.

@@ -1,0 +1,342 @@
+# probes/nbneo/jump-timing.lua, run 2026-10-05 on vsavj (nbneo-rr build/nbneo-gui; game speed forced NORMAL, every leg NS.check'd one tick per frame).
+#   cd ~/dev/anita/nbneo-rr && timeout 1800 xvfb-run -a ./build/nbneo-gui --set vsavj --rom-dir ~/ROMs --config <scratch>/nbneo.conf --script ~/dev/gouki/probes/nbneo/jump-timing.lua 2>&1 | grep '^probe|'
+# Read by tools/vsav_jump_timing.py -> games/vsav/jump-timing.json. Tick numbers are MainGameLoop-top snapshots (0x008E0C), not frames. Four runs gave identical output (the fourth added the airjump legs).
+probe| base bulleta char=0x00 dir=neutral inp=7 js=7 air=10 land=53 free=58 free_sub=0 land_landed=4 js_yv=442368 air_yv=442368 peak=69 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bulleta dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk bulleta neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-52 06/04/00@53-57 00/00/00@58-58 00/02/00@59-63
+probe| rejump bulleta dir=neutral land=53 inp_again=- rejump=56 free=-
+probe| attack bulleta dir=neutral frame=FL-1 land=53 lp=53 lp-land=0 free=53 free_sub=10  51:06/02/01 52:06/02/01 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A 56:0A/02/00A
+probe| attack bulleta dir=neutral frame=FL+0 land=53 lp=54 lp-land=1 free=54 free_sub=10  51:06/02/01 52:06/02/01 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A 56:0A/02/00A
+probe| attack bulleta dir=neutral frame=FL+1 land=53 lp=55 lp-land=2 free=55 free_sub=10  51:06/02/01 52:06/02/01 53:06/04/00 54:06/04/00 55:0A/02/00Ap 56:0A/02/00A
+probe| base bulleta char=0x00 dir=forward inp=7 js=7 air=10 land=52 free=57 free_sub=0 land_landed=4 js_yv=434176 air_yv=434176 peak=66 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bulleta dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=697 x2=729 facing=1 crossed=false
+probe| walk bulleta forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-56 00/00/00@57-57 00/02/00@58-62
+probe| rejump bulleta dir=forward land=52 inp_again=- rejump=55 free=100
+probe| attack bulleta dir=forward frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack bulleta dir=forward frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| attack bulleta dir=forward frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A
+probe| base bulleta char=0x00 dir=back inp=7 js=7 air=10 land=54 free=59 free_sub=0 land_landed=4 js_yv=450560 air_yv=450560 peak=72 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bulleta dir=back moved=- x1=552 x2=728 facing=1  at_land x1=417 x2=728 facing=1 crossed=false
+probe| walk bulleta back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-53 06/04/00@54-58 00/00/00@59-59 00/02/00@60-64
+probe| rejump bulleta dir=back land=54 inp_again=- rejump=57 free=-
+probe| attack bulleta dir=back frame=FL-1 land=54 lp=53 lp-land=-1 free=59 free_sub=0  52:06/02/01 53:06/06/01Ap 54:06/04/00A 55:06/04/00A 56:06/04/00A 57:06/04/00A
+probe| attack bulleta dir=back frame=FL+0 land=54 lp=54 lp-land=0 free=54 free_sub=10  52:06/02/01 53:06/02/01 54:0A/02/00Ap 55:0A/02/00A 56:0A/02/00A 57:0A/02/00A
+probe| attack bulleta dir=back frame=FL+1 land=54 lp=55 lp-land=1 free=55 free_sub=10  52:06/02/01 53:06/02/01 54:06/04/00 55:0A/02/00Ap 56:0A/02/00A 57:0A/02/00A
+probe| airjump bulleta air=10 land=85 rearm=26 rearm_yv=442368 l12=8
+probe| base demitri char=0x01 dir=neutral inp=7 js=7 air=10 land=51 free=55 free_sub=0 land_landed=4 js_yv=507904 air_yv=507904 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos demitri dir=neutral moved=- x1=554 x2=728 facing=1  at_land x1=554 x2=728 facing=1 crossed=false
+probe| walk demitri neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-50 06/04/00@51-54 00/00/00@55-55 00/02/00@56-60
+probe| rejump demitri dir=neutral land=51 inp_again=- rejump=55 free=-
+probe| attack demitri dir=neutral frame=FL-1 land=51 lp=50 lp-land=-1 free=55 free_sub=0  49:06/02/01 50:06/06/01Ap 51:06/04/00A 52:06/04/00A 53:06/04/00A 54:06/04/00A
+probe| attack demitri dir=neutral frame=FL+0 land=51 lp=51 lp-land=0 free=51 free_sub=10  49:06/02/01 50:06/02/01 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A 54:0A/02/00A
+probe| attack demitri dir=neutral frame=FL+1 land=51 lp=52 lp-land=1 free=52 free_sub=10  49:06/02/01 50:06/02/01 51:06/04/00 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A
+probe| base demitri char=0x01 dir=forward inp=7 js=7 air=10 land=52 free=56 free_sub=0 land_landed=4 js_yv=516096 air_yv=516096 peak=78 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos demitri dir=forward moved=- x1=554 x2=728 facing=1  at_land x1=697 x2=729 facing=1 crossed=false
+probe| walk demitri forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-55 00/00/00@56-56 00/02/00@57-61
+probe| rejump demitri dir=forward land=52 inp_again=- rejump=56 free=101
+probe| attack demitri dir=forward frame=FL-1 land=52 lp=51 lp-land=-1 free=56 free_sub=0  50:06/02/01 51:06/06/01Ap 52:06/04/00A 53:06/04/00A 54:06/04/00A 55:06/04/00A
+probe| attack demitri dir=forward frame=FL+0 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack demitri dir=forward frame=FL+1 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| base demitri char=0x01 dir=back inp=7 js=7 air=10 land=52 free=56 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=81 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos demitri dir=back moved=- x1=554 x2=728 facing=1  at_land x1=394 x2=728 facing=1 crossed=false
+probe| walk demitri back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-55 00/00/00@56-56 00/02/00@57-61
+probe| rejump demitri dir=back land=52 inp_again=- rejump=56 free=-
+probe| attack demitri dir=back frame=FL-1 land=52 lp=51 lp-land=-1 free=56 free_sub=0  50:06/02/01 51:06/06/01Ap 52:06/04/00A 53:06/04/00A 54:06/04/00A 55:06/04/00A
+probe| attack demitri dir=back frame=FL+0 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack demitri dir=back frame=FL+1 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| airjump demitri air=10 land=51 rearm=- rearm_yv=- l12=0
+probe| base gallon char=0x02 dir=neutral inp=7 js=7 air=10 land=47 free=53 free_sub=0 land_landed=4 js_yv=688128 air_yv=688128 peak=92 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos gallon dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk gallon neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-46 06/04/00@47-52 00/00/00@53-53 00/02/00@54-59
+probe| rejump gallon dir=neutral land=47 inp_again=- rejump=50 free=-
+probe| attack gallon dir=neutral frame=FL-1 land=47 lp=46 lp-land=-1 free=53 free_sub=0  45:06/02/01 46:06/06/01Ap 47:06/04/00A 48:06/04/00A 49:06/04/00A 50:06/04/00A
+probe| attack gallon dir=neutral frame=FL+0 land=47 lp=47 lp-land=0 free=47 free_sub=10  45:06/02/01 46:06/02/01 47:0A/02/00Ap 48:0A/02/00A 49:0A/02/00A 50:0A/02/00A
+probe| attack gallon dir=neutral frame=FL+1 land=47 lp=48 lp-land=1 free=48 free_sub=10  45:06/02/01 46:06/02/01 47:06/04/00 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A
+probe| base gallon char=0x02 dir=forward inp=7 js=7 air=10 land=48 free=54 free_sub=0 land_landed=4 js_yv=704512 air_yv=704512 peak=97 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos gallon dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=690 x2=730 facing=1 crossed=false
+probe| walk gallon forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-47 06/04/00@48-53 00/00/00@54-54 00/02/00@55-60
+probe| rejump gallon dir=forward land=48 inp_again=- rejump=51 free=92
+probe| attack gallon dir=forward frame=FL-1 land=48 lp=47 lp-land=-1 free=54 free_sub=0  46:06/02/01 47:06/06/01Ap 48:06/04/00A 49:06/04/00A 50:06/04/00A 51:06/04/00A
+probe| attack gallon dir=forward frame=FL+0 land=48 lp=48 lp-land=0 free=48 free_sub=10  46:06/02/01 47:06/02/01 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A 51:0A/02/00A
+probe| attack gallon dir=forward frame=FL+1 land=48 lp=49 lp-land=1 free=49 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A
+probe| base gallon char=0x02 dir=back inp=7 js=7 air=10 land=49 free=55 free_sub=0 land_landed=4 js_yv=720896 air_yv=720896 peak=102 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos gallon dir=back moved=- x1=552 x2=728 facing=1  at_land x1=392 x2=728 facing=1 crossed=false
+probe| walk gallon back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-48 06/04/00@49-54 00/00/00@55-55 00/02/00@56-61
+probe| rejump gallon dir=back land=49 inp_again=- rejump=52 free=-
+probe| attack gallon dir=back frame=FL-1 land=49 lp=48 lp-land=-1 free=55 free_sub=0  47:06/02/01 48:06/06/01Ap 49:06/04/00A 50:06/04/00A 51:06/04/00A 52:06/04/00A
+probe| attack gallon dir=back frame=FL+0 land=49 lp=49 lp-land=0 free=49 free_sub=10  47:06/02/01 48:06/02/01 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A 52:0A/02/00A
+probe| attack gallon dir=back frame=FL+1 land=49 lp=50 lp-land=1 free=50 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A
+probe| airjump gallon air=10 land=47 rearm=- rearm_yv=- l12=0
+probe| base victor char=0x03 dir=neutral inp=7 js=7 air=10 land=55 free=62 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=87 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos victor dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk victor neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-54 06/04/00@55-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump victor dir=neutral land=55 inp_again=- rejump=58 free=-
+probe| attack victor dir=neutral frame=FL-1 land=55 lp=55 lp-land=0 free=55 free_sub=10  53:06/02/01 54:06/02/01 55:0A/02/00Ap 56:0A/08/00A 57:0A/08/00A 58:0A/08/00A
+probe| attack victor dir=neutral frame=FL+0 land=55 lp=56 lp-land=1 free=56 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:0A/02/00Ap 57:0A/08/00A 58:0A/08/00A
+probe| attack victor dir=neutral frame=FL+1 land=55 lp=57 lp-land=2 free=57 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:06/04/00 57:0A/02/00Ap 58:0A/08/00A
+probe| base victor char=0x03 dir=forward inp=7 js=7 air=10 land=52 free=59 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=81 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos victor dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=681 x2=728 facing=1 crossed=false
+probe| walk victor forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-58 00/00/00@59-59 00/02/00@60-65
+probe| rejump victor dir=forward land=52 inp_again=- rejump=55 free=100
+probe| attack victor dir=forward frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/08/00A 54:0A/08/00A 55:0A/08/00A
+probe| attack victor dir=forward frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/08/00A 55:0A/08/00A
+probe| attack victor dir=forward frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/08/00A
+probe| base victor char=0x03 dir=back inp=7 js=7 air=10 land=55 free=62 free_sub=0 land_landed=4 js_yv=532480 air_yv=532480 peak=87 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos victor dir=back moved=- x1=552 x2=728 facing=1  at_land x1=409 x2=728 facing=1 crossed=false
+probe| walk victor back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-54 06/04/00@55-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump victor dir=back land=55 inp_again=- rejump=58 free=-
+probe| attack victor dir=back frame=FL-1 land=55 lp=55 lp-land=0 free=55 free_sub=10  53:06/02/01 54:06/02/01 55:0A/02/00Ap 56:0A/08/00A 57:0A/08/00A 58:0A/08/00A
+probe| attack victor dir=back frame=FL+0 land=55 lp=56 lp-land=1 free=56 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:0A/02/00Ap 57:0A/08/00A 58:0A/08/00A
+probe| attack victor dir=back frame=FL+1 land=55 lp=57 lp-land=2 free=57 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:06/04/00 57:0A/02/00Ap 58:0A/08/00A
+probe| airjump victor air=10 land=55 rearm=- rearm_yv=- l12=0
+probe| base zabel char=0x04 dir=neutral inp=7 js=7 air=10 land=48 free=55 free_sub=0 land_landed=4 js_yv=606208 air_yv=606208 peak=83 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos zabel dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk zabel neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-47 06/04/00@48-54 00/00/00@55-55 00/02/00@56-61
+probe| rejump zabel dir=neutral land=48 inp_again=- rejump=51 free=-
+probe| attack zabel dir=neutral frame=FL-1 land=48 lp=48 lp-land=0 free=48 free_sub=10  46:06/02/01 47:06/02/01 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A 51:0A/02/00A
+probe| attack zabel dir=neutral frame=FL+0 land=48 lp=49 lp-land=1 free=49 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A
+probe| attack zabel dir=neutral frame=FL+1 land=48 lp=50 lp-land=2 free=50 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A
+probe| base zabel char=0x04 dir=forward inp=7 js=7 air=10 land=48 free=55 free_sub=0 land_landed=4 js_yv=614400 air_yv=614400 peak=86 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos zabel dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=663 x2=728 facing=1 crossed=false
+probe| walk zabel forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-47 06/04/00@48-54 00/00/00@55-55 00/02/00@56-61
+probe| rejump zabel dir=forward land=48 inp_again=- rejump=51 free=92
+probe| attack zabel dir=forward frame=FL-1 land=48 lp=48 lp-land=0 free=48 free_sub=10  46:06/02/01 47:06/02/01 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A 51:0A/02/00A
+probe| attack zabel dir=forward frame=FL+0 land=48 lp=49 lp-land=1 free=49 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A
+probe| attack zabel dir=forward frame=FL+1 land=48 lp=50 lp-land=2 free=50 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A
+probe| base zabel char=0x04 dir=back inp=7 js=7 air=10 land=49 free=56 free_sub=0 land_landed=4 js_yv=622592 air_yv=622592 peak=88 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos zabel dir=back moved=- x1=552 x2=728 facing=1  at_land x1=433 x2=728 facing=1 crossed=false
+probe| walk zabel back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-48 06/04/00@49-55 00/00/00@56-56 00/02/00@57-62
+probe| rejump zabel dir=back land=49 inp_again=- rejump=52 free=-
+probe| attack zabel dir=back frame=FL-1 land=49 lp=49 lp-land=0 free=49 free_sub=10  47:06/02/01 48:06/02/01 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A 52:0A/02/00A
+probe| attack zabel dir=back frame=FL+0 land=49 lp=50 lp-land=1 free=50 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A
+probe| attack zabel dir=back frame=FL+1 land=49 lp=51 lp-land=2 free=51 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A
+probe| airjump zabel air=10 land=48 rearm=- rearm_yv=- l12=0
+probe| base morrigan char=0x05 dir=neutral inp=7 js=7 air=10 land=49 free=56 free_sub=0 land_landed=4 js_yv=516096 air_yv=516096 peak=73 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos morrigan dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk morrigan neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-48 06/04/00@49-55 00/00/00@56-56 00/02/00@57-62
+probe| rejump morrigan dir=neutral land=49 inp_again=- rejump=52 free=-
+probe| attack morrigan dir=neutral frame=FL-1 land=49 lp=49 lp-land=0 free=49 free_sub=10  47:06/02/01 48:06/02/01 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A 52:0A/02/00A
+probe| attack morrigan dir=neutral frame=FL+0 land=49 lp=50 lp-land=1 free=50 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A
+probe| attack morrigan dir=neutral frame=FL+1 land=49 lp=51 lp-land=2 free=51 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A
+probe| base morrigan char=0x05 dir=forward inp=7 js=7 air=10 land=50 free=57 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos morrigan dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=698 x2=729 facing=1 crossed=false
+probe| walk morrigan forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-49 06/04/00@50-56 00/00/00@57-57 00/02/00@58-63
+probe| rejump morrigan dir=forward land=50 inp_again=- rejump=53 free=96
+probe| attack morrigan dir=forward frame=FL-1 land=50 lp=49 lp-land=-1 free=57 free_sub=0  48:06/02/01 49:06/06/01Ap 50:06/04/00A 51:06/04/00A 52:06/04/00A 53:06/04/00A
+probe| attack morrigan dir=forward frame=FL+0 land=50 lp=50 lp-land=0 free=50 free_sub=10  48:06/02/01 49:06/02/01 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A 53:0A/02/00A
+probe| attack morrigan dir=forward frame=FL+1 land=50 lp=51 lp-land=1 free=51 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A
+probe| base morrigan char=0x05 dir=back inp=7 js=7 air=10 land=50 free=57 free_sub=0 land_landed=4 js_yv=532480 air_yv=532480 peak=78 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos morrigan dir=back moved=- x1=552 x2=728 facing=1  at_land x1=398 x2=728 facing=1 crossed=false
+probe| walk morrigan back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-49 06/04/00@50-56 00/00/00@57-57 00/02/00@58-63
+probe| rejump morrigan dir=back land=50 inp_again=- rejump=53 free=-
+probe| attack morrigan dir=back frame=FL-1 land=50 lp=49 lp-land=-1 free=57 free_sub=0  48:06/02/01 49:06/06/01Ap 50:06/04/00A 51:06/04/00A 52:06/04/00A 53:06/04/00A
+probe| attack morrigan dir=back frame=FL+0 land=50 lp=50 lp-land=0 free=50 free_sub=10  48:06/02/01 49:06/02/01 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A 53:0A/02/00A
+probe| attack morrigan dir=back frame=FL+1 land=50 lp=51 lp-land=1 free=51 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A
+probe| airjump morrigan air=10 land=49 rearm=- rearm_yv=- l12=0
+probe| base anakaris char=0x06 dir=neutral inp=7 js=7 air=8 land=150 free=150 free_sub=0 land_landed=0 js_yv=176128 air_yv=176128 peak=8 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos anakaris dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk anakaris neutral 00/02/00@1-6 06/00/00@7-7 06/02/01@8-148 06/04/01@149-149 00/00/00@150-150 00/02/00@151-155
+probe| ytrace anakaris neutral from=7 0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,0
+probe| floattimer anakaris neutral from=7 0:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:0,119:2,118:2,117:2,116:2,115:2,114:2,113:2,112:2,111:2,110:2,109:2,108:2,107:2,106:2,105:2,104:2,103:2,102:2,101:2,100:2,99:2,98:2,97:2,96:2,95:2,94:2,93:2,92:2,91:2,90:2,89:2,88:2,87:2,86:2,85:2,84:2,83:2,82:2,81:2,80:2,79:2,78:2,77:2,76:2,75:2,74:2,73:2,72:2,71:2,70:2,69:2,68:2,67:2,66:2,65:2,64:2,63:2,62:2,61:2,60:2,59:2,58:2,57:2,56:2,55:2,54:2,53:2,52:2,51:2,50:2,49:2,48:2,47:2,46:2,45:2,44:2,43:2,42:2,41:2,40:2,39:2,38:2,37:2,36:2,35:2,34:2,33:2,32:2,31:2,30:2,29:2,28:2,27:2,26:2,25:2,24:2,23:2,22:2,21:2,20:2,19:2,18:2,17:2,16:2,15:2,14:2,13:2,12:2,11:2,10:2,9:2,8:2,7:2,6:2,5:2,4:2,3:2,2:2,1:2,0:2,255:4,255:4,255:4,255:4,255:4,255:0,255:0
+probe| rejump anakaris dir=neutral land=150 inp_again=- rejump=151 free=150
+probe| attack anakaris dir=neutral frame=FL-1 land=150 lp=149 lp-land=-1 free=150 free_sub=0  148:06/02/01 149:06/04/01p 150:00/00/00 151:00/02/00 152:00/02/00 153:00/02/00
+probe| attack anakaris dir=neutral frame=FL+0 land=150 lp=150 lp-land=0 free=150 free_sub=0  148:06/02/01 149:06/04/01 150:00/00/00p 151:00/02/00 152:00/02/00 153:00/02/00
+probe| attack anakaris dir=neutral frame=FL+1 land=150 lp=151 lp-land=1 free=150 free_sub=0  148:06/02/01 149:06/04/01 150:00/00/00 151:0A/02/00Ap 152:0A/02/00A 153:0A/02/00A
+probe| base anakaris char=0x06 dir=forward inp=7 js=7 air=11 land=100 free=110 free_sub=0 land_landed=4 js_yv=229376 air_yv=229376 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos anakaris dir=forward moved=440 x1=472 x2=728 facing=1  at_land x1=686 x2=729 facing=1 crossed=false
+probe| walk anakaris forward 00/02/00@1-6 06/00/00@7-10 06/02/01@11-99 06/04/00@100-109 00/00/00@110-110 00/02/00@111-116
+probe| ytrace anakaris forward from=7 0,0,0,0,0,3,6,10,13,16,19,22,25,27,30,33,35,38,40,43,45,47,49,51,53,55,57,58,60,62,63,64,66,67,68,69,70,71,72,73,73,74,75,75,75,76,76,76,76,76,76,76,76,75,75,74,74,73,72,72,71,70,69,68,67,65,64,63,61,59,58,56,54,52,50,48,46,44,42,39,37,34,32,29,26,24,21,18,15,11,8,5,2,0,0,0,0,0,0,0,0,0,0,0
+probe| floattimer anakaris forward from=7 0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0
+probe| rejump anakaris dir=forward land=100 inp_again=- rejump=101 free=-
+probe| attack anakaris dir=forward frame=FL-1 land=100 lp=99 lp-land=-1 free=110 free_sub=0  98:06/02/01 99:06/02/01p 100:06/04/00 101:06/04/00 102:06/04/00 103:06/04/00
+probe| attack anakaris dir=forward frame=FL+0 land=100 lp=100 lp-land=0 free=100 free_sub=10  98:06/02/01 99:06/02/01 100:0A/02/00Ap 101:0A/02/00A 102:0A/02/00A 103:0A/02/00A
+probe| attack anakaris dir=forward frame=FL+1 land=100 lp=101 lp-land=1 free=101 free_sub=10  98:06/02/01 99:06/02/01 100:06/04/00 101:0A/02/00Ap 102:0A/02/00A 103:0A/02/00A
+probe| base anakaris char=0x06 dir=back inp=7 js=7 air=11 land=100 free=110 free_sub=0 land_landed=4 js_yv=229376 air_yv=229376 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos anakaris dir=back moved=- x1=552 x2=728 facing=1  at_land x1=392 x2=728 facing=1 crossed=false
+probe| walk anakaris back 00/02/00@1-6 06/00/00@7-10 06/02/01@11-99 06/04/00@100-109 00/00/00@110-110 00/02/00@111-115
+probe| ytrace anakaris back from=7 0,0,0,0,0,3,6,10,13,16,19,22,25,27,30,33,35,38,40,43,45,47,49,51,53,55,57,58,60,62,63,64,66,67,68,69,70,71,72,73,73,74,75,75,75,76,76,76,76,76,76,76,76,75,75,74,74,73,72,72,71,70,69,68,67,65,64,63,61,59,58,56,54,52,50,48,46,44,42,39,37,34,32,29,26,24,21,18,15,11,8,5,2,0,0,0,0,0,0,0,0,0,0,0
+probe| floattimer anakaris back from=7 0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0,0:0
+probe| rejump anakaris dir=back land=100 inp_again=- rejump=101 free=-
+probe| attack anakaris dir=back frame=FL-1 land=100 lp=99 lp-land=-1 free=110 free_sub=0  98:06/02/01 99:06/02/01p 100:06/04/00 101:06/04/00 102:06/04/00 103:06/04/00
+probe| attack anakaris dir=back frame=FL+0 land=100 lp=100 lp-land=0 free=100 free_sub=10  98:06/02/01 99:06/02/01 100:0A/02/00Ap 101:0A/02/00A 102:0A/02/00A 103:0A/02/00A
+probe| attack anakaris dir=back frame=FL+1 land=100 lp=101 lp-land=1 free=101 free_sub=10  98:06/02/01 99:06/02/01 100:06/04/00 101:0A/02/00Ap 102:0A/02/00A 103:0A/02/00A
+probe| airjump anakaris air=8 land=150 rearm=- rearm_yv=- l12=0
+probe| heldfloat anakaris js=7 air=8 land=150 free=150
+probe| walk anakaris neutral-held 00/02/00@1-6 06/00/00@7-7 06/02/01@8-148 06/04/01@149-149 00/00/00@150-150 06/00/00@151-151 06/02/01@152-155
+probe| base felicia char=0x07 dir=neutral inp=7 js=7 air=10 land=46 free=65 free_sub=0 land_landed=4 js_yv=851968 air_yv=851968 peak=111 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos felicia dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk felicia neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-45 06/04/00@46-64 00/00/00@65-65 00/02/00@66-70
+probe| rejump felicia dir=neutral land=46 inp_again=- rejump=49 free=-
+probe| attack felicia dir=neutral frame=FL-1 land=46 lp=46 lp-land=0 free=46 free_sub=10  44:06/02/01 45:06/02/01 46:0A/02/00Ap 47:0A/02/00A 48:0A/02/00A 49:0A/02/00A
+probe| attack felicia dir=neutral frame=FL+0 land=46 lp=47 lp-land=1 free=47 free_sub=10  44:06/02/01 45:06/02/01 46:06/04/00 47:0A/02/00Ap 48:0A/02/00A 49:0A/02/00A
+probe| attack felicia dir=neutral frame=FL+1 land=46 lp=48 lp-land=2 free=48 free_sub=10  44:06/02/01 45:06/02/01 46:06/04/00 47:06/04/00 48:0A/02/00Ap 49:0A/02/00A
+probe| base felicia char=0x07 dir=forward inp=7 js=7 air=10 land=46 free=65 free_sub=0 land_landed=4 js_yv=868352 air_yv=868352 peak=115 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos felicia dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=690 x2=730 facing=1 crossed=false
+probe| walk felicia forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-45 06/04/00@46-64 00/00/00@65-65 00/02/00@66-70
+probe| rejump felicia dir=forward land=46 inp_again=- rejump=49 free=88
+probe| attack felicia dir=forward frame=FL-1 land=46 lp=46 lp-land=0 free=46 free_sub=10  44:06/02/01 45:06/02/01 46:0A/02/00Ap 47:0A/02/00A 48:0A/02/00A 49:0A/02/00A
+probe| attack felicia dir=forward frame=FL+0 land=46 lp=47 lp-land=1 free=47 free_sub=10  44:06/02/01 45:06/02/01 46:06/04/00 47:0A/02/00Ap 48:0A/02/00A 49:0A/02/00A
+probe| attack felicia dir=forward frame=FL+1 land=46 lp=48 lp-land=2 free=48 free_sub=10  44:06/02/01 45:06/02/01 46:06/04/00 47:06/04/00 48:0A/02/00Ap 49:0A/02/00A
+probe| base felicia char=0x07 dir=back inp=7 js=7 air=10 land=47 free=66 free_sub=0 land_landed=4 js_yv=884736 air_yv=884736 peak=120 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos felicia dir=back moved=- x1=552 x2=728 facing=1  at_land x1=392 x2=728 facing=1 crossed=false
+probe| walk felicia back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-46 06/04/00@47-65 00/00/00@66-66 00/02/00@67-72
+probe| rejump felicia dir=back land=47 inp_again=- rejump=50 free=-
+probe| attack felicia dir=back frame=FL-1 land=47 lp=47 lp-land=0 free=47 free_sub=10  45:06/02/01 46:06/02/01 47:0A/02/00Ap 48:0A/02/00A 49:0A/02/00A 50:0A/02/00A
+probe| attack felicia dir=back frame=FL+0 land=47 lp=48 lp-land=1 free=48 free_sub=10  45:06/02/01 46:06/02/01 47:06/04/00 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A
+probe| attack felicia dir=back frame=FL+1 land=47 lp=49 lp-land=2 free=49 free_sub=10  45:06/02/01 46:06/02/01 47:06/04/00 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A
+probe| airjump felicia air=10 land=46 rearm=- rearm_yv=- l12=0
+probe| base bishamon char=0x08 dir=neutral inp=7 js=7 air=10 land=52 free=59 free_sub=0 land_landed=4 js_yv=540672 air_yv=540672 peak=83 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bishamon dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk bishamon neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-58 00/00/00@59-59 00/02/00@60-65
+probe| rejump bishamon dir=neutral land=52 inp_again=- rejump=55 free=-
+probe| attack bishamon dir=neutral frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=neutral frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=neutral frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A
+probe| base bishamon char=0x08 dir=forward inp=7 js=7 air=10 land=52 free=59 free_sub=0 land_landed=4 js_yv=544768 air_yv=544768 peak=84 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bishamon dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=652 x2=728 facing=1 crossed=false
+probe| walk bishamon forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-58 00/00/00@59-59 00/02/00@60-65
+probe| rejump bishamon dir=forward land=52 inp_again=- rejump=55 free=100
+probe| attack bishamon dir=forward frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=forward frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=forward frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A
+probe| base bishamon char=0x08 dir=back inp=7 js=7 air=10 land=52 free=59 free_sub=0 land_landed=4 js_yv=548864 air_yv=548864 peak=85 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos bishamon dir=back moved=- x1=552 x2=728 facing=1  at_land x1=427 x2=728 facing=1 crossed=false
+probe| walk bishamon back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-58 00/00/00@59-59 00/02/00@60-65
+probe| rejump bishamon dir=back land=52 inp_again=- rejump=55 free=-
+probe| attack bishamon dir=back frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=back frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| attack bishamon dir=back frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A
+probe| airjump bishamon air=10 land=52 rearm=- rearm_yv=- l12=0
+probe| base aulbath char=0x09 dir=neutral inp=7 js=7 air=10 land=53 free=60 free_sub=0 land_landed=4 js_yv=581632 air_yv=581632 peak=92 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos aulbath dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk aulbath neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-52 06/04/00@53-59 00/00/00@60-60 00/02/00@61-66
+probe| rejump aulbath dir=neutral land=53 inp_again=- rejump=56 free=-
+probe| attack aulbath dir=neutral frame=FL-1 land=53 lp=52 lp-land=-1 free=60 free_sub=0  51:06/02/01 52:06/06/01Ap 53:06/04/00A 54:06/04/00A 55:06/04/00A 56:06/04/00A
+probe| attack aulbath dir=neutral frame=FL+0 land=53 lp=53 lp-land=0 free=53 free_sub=10  51:06/02/01 52:06/02/01 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A 56:0A/02/00A
+probe| attack aulbath dir=neutral frame=FL+1 land=53 lp=54 lp-land=1 free=54 free_sub=10  51:06/02/01 52:06/02/01 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A 56:0A/02/00A
+probe| base aulbath char=0x09 dir=forward inp=7 js=7 air=10 land=51 free=58 free_sub=0 land_landed=4 js_yv=573440 air_yv=573440 peak=86 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos aulbath dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=687 x2=729 facing=1 crossed=false
+probe| walk aulbath forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-50 06/04/00@51-57 00/00/00@58-58 00/02/00@59-63
+probe| rejump aulbath dir=forward land=51 inp_again=- rejump=54 free=98
+probe| attack aulbath dir=forward frame=FL-1 land=51 lp=51 lp-land=0 free=51 free_sub=10  49:06/02/01 50:06/02/01 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A 54:0A/02/00A
+probe| attack aulbath dir=forward frame=FL+0 land=51 lp=52 lp-land=1 free=52 free_sub=10  49:06/02/01 50:06/02/01 51:06/04/00 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A
+probe| attack aulbath dir=forward frame=FL+1 land=51 lp=53 lp-land=2 free=53 free_sub=10  49:06/02/01 50:06/02/01 51:06/04/00 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A
+probe| base aulbath char=0x09 dir=back inp=7 js=7 air=10 land=52 free=59 free_sub=0 land_landed=4 js_yv=581632 air_yv=581632 peak=88 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos aulbath dir=back moved=- x1=552 x2=728 facing=1  at_land x1=392 x2=728 facing=1 crossed=false
+probe| walk aulbath back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-58 00/00/00@59-59 00/02/00@60-64
+probe| rejump aulbath dir=back land=52 inp_again=- rejump=55 free=-
+probe| attack aulbath dir=back frame=FL-1 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack aulbath dir=back frame=FL+0 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| attack aulbath dir=back frame=FL+1 land=52 lp=54 lp-land=2 free=54 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A
+probe| airjump aulbath air=10 land=53 rearm=- rearm_yv=- l12=0
+probe| base sasquatch char=0x0A dir=neutral inp=7 js=7 air=10 land=48 free=55 free_sub=0 land_landed=4 js_yv=614400 air_yv=614400 peak=85 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos sasquatch dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk sasquatch neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-47 06/04/00@48-54 00/00/00@55-55 00/02/00@56-61
+probe| rejump sasquatch dir=neutral land=48 inp_again=- rejump=54 free=-
+probe| attack sasquatch dir=neutral frame=FL-1 land=48 lp=47 lp-land=-1 free=55 free_sub=0  46:06/02/01 47:06/06/01Ap 48:06/04/00A 49:06/04/00A 50:06/04/00A 51:06/04/00A
+probe| attack sasquatch dir=neutral frame=FL+0 land=48 lp=48 lp-land=0 free=48 free_sub=10  46:06/02/01 47:06/02/01 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A 51:0A/02/00A
+probe| attack sasquatch dir=neutral frame=FL+1 land=48 lp=49 lp-land=1 free=49 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A
+probe| base sasquatch char=0x0A dir=forward inp=7 js=7 air=10 land=48 free=55 free_sub=0 land_landed=4 js_yv=622592 air_yv=622592 peak=87 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos sasquatch dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=682 x2=729 facing=1 crossed=false
+probe| walk sasquatch forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-47 06/04/00@48-54 00/00/00@55-55 00/02/00@56-60
+probe| rejump sasquatch dir=forward land=48 inp_again=- rejump=54 free=95
+probe| attack sasquatch dir=forward frame=FL-1 land=48 lp=48 lp-land=0 free=48 free_sub=10  46:06/02/01 47:06/02/01 48:0A/02/00Ap 49:0A/02/00A 50:0A/02/00A 51:0A/02/00A
+probe| attack sasquatch dir=forward frame=FL+0 land=48 lp=49 lp-land=1 free=49 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A
+probe| attack sasquatch dir=forward frame=FL+1 land=48 lp=50 lp-land=2 free=50 free_sub=10  46:06/02/01 47:06/02/01 48:06/04/00 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A
+probe| base sasquatch char=0x0A dir=back inp=7 js=7 air=10 land=49 free=56 free_sub=0 land_landed=4 js_yv=630784 air_yv=630784 peak=90 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos sasquatch dir=back moved=- x1=552 x2=728 facing=1  at_land x1=406 x2=728 facing=1 crossed=false
+probe| walk sasquatch back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-48 06/04/00@49-55 00/00/00@56-56 00/02/00@57-62
+probe| rejump sasquatch dir=back land=49 inp_again=- rejump=55 free=-
+probe| attack sasquatch dir=back frame=FL-1 land=49 lp=49 lp-land=0 free=49 free_sub=10  47:06/02/01 48:06/02/01 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A 52:0A/02/00A
+probe| attack sasquatch dir=back frame=FL+0 land=49 lp=50 lp-land=1 free=50 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A
+probe| attack sasquatch dir=back frame=FL+1 land=49 lp=51 lp-land=2 free=51 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A
+probe| airjump sasquatch air=10 land=48 rearm=- rearm_yv=- l12=0
+probe| base qbee char=0x0C dir=neutral inp=7 js=7 air=10 land=55 free=61 free_sub=0 land_landed=4 js_yv=557056 air_yv=557056 peak=92 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos qbee dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk qbee neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-54 06/04/00@55-60 00/00/00@61-61 00/02/00@62-67
+probe| rejump qbee dir=neutral land=55 inp_again=- rejump=57 free=-
+probe| attack qbee dir=neutral frame=FL-1 land=55 lp=55 lp-land=0 free=55 free_sub=10  53:06/02/01 54:06/02/01 55:0A/02/00Ap 56:0A/02/00A 57:0A/02/00A 58:0A/02/00A
+probe| attack qbee dir=neutral frame=FL+0 land=55 lp=56 lp-land=1 free=56 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:0A/02/00Ap 57:0A/02/00A 58:0A/02/00A
+probe| attack qbee dir=neutral frame=FL+1 land=55 lp=57 lp-land=2 free=57 free_sub=10  53:06/02/01 54:06/02/01 55:06/04/00 56:06/04/00 57:0A/02/00Ap 58:0A/02/00A
+probe| base qbee char=0x0C dir=forward inp=7 js=7 air=10 land=53 free=59 free_sub=0 land_landed=4 js_yv=532480 air_yv=532480 peak=84 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos qbee dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=698 x2=729 facing=1 crossed=false
+probe| walk qbee forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-52 06/04/00@53-58 00/00/00@59-59 00/02/00@60-64
+probe| rejump qbee dir=forward land=53 inp_again=- rejump=55 free=133
+probe| attack qbee dir=forward frame=FL-1 land=53 lp=53 lp-land=0 free=53 free_sub=10  51:06/02/01 52:06/02/01 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A 56:0A/02/00A
+probe| attack qbee dir=forward frame=FL+0 land=53 lp=54 lp-land=1 free=54 free_sub=10  51:06/02/01 52:06/02/01 53:06/04/00 54:0A/02/00Ap 55:0A/02/00A 56:0A/02/00A
+probe| attack qbee dir=forward frame=FL+1 land=53 lp=55 lp-land=2 free=55 free_sub=10  51:06/02/01 52:06/02/01 53:06/04/00 54:06/04/00 55:0A/02/00Ap 56:0A/02/00A
+probe| base qbee char=0x0C dir=back inp=7 js=7 air=10 land=56 free=62 free_sub=0 land_landed=4 js_yv=565248 air_yv=565248 peak=94 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos qbee dir=back moved=- x1=552 x2=728 facing=1  at_land x1=458 x2=728 facing=1 crossed=false
+probe| walk qbee back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-55 06/04/00@56-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump qbee dir=back land=56 inp_again=- rejump=58 free=-
+probe| attack qbee dir=back frame=FL-1 land=56 lp=55 lp-land=-1 free=62 free_sub=0  54:06/02/01 55:06/06/01Ap 56:06/04/00A 57:06/04/00A 58:06/04/00A 59:06/04/00A
+probe| attack qbee dir=back frame=FL+0 land=56 lp=56 lp-land=0 free=56 free_sub=10  54:06/02/01 55:06/02/01 56:0A/02/00Ap 57:0A/02/00A 58:0A/02/00A 59:0A/02/00A
+probe| attack qbee dir=back frame=FL+1 land=56 lp=57 lp-land=1 free=57 free_sub=10  54:06/02/01 55:06/02/01 56:06/04/00 57:0A/02/00Ap 58:0A/02/00A 59:0A/02/00A
+probe| airjump qbee air=10 land=55 rearm=- rearm_yv=- l12=0
+probe| base leilei char=0x0D dir=neutral inp=7 js=7 air=10 land=51 free=61 free_sub=0 land_landed=4 js_yv=507904 air_yv=507904 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos leilei dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk leilei neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-50 06/04/00@51-60 00/00/00@61-61 00/02/00@62-66
+probe| rejump leilei dir=neutral land=51 inp_again=- rejump=54 free=-
+probe| attack leilei dir=neutral frame=FL-1 land=51 lp=50 lp-land=-1 free=61 free_sub=0  49:06/02/01 50:06/06/01Ap 51:06/04/00A 52:06/04/00A 53:06/04/00A 54:06/04/00A
+probe| attack leilei dir=neutral frame=FL+0 land=51 lp=51 lp-land=0 free=51 free_sub=10  49:06/02/01 50:06/02/01 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A 54:0A/02/00A
+probe| attack leilei dir=neutral frame=FL+1 land=51 lp=52 lp-land=1 free=52 free_sub=10  49:06/02/01 50:06/02/01 51:06/04/00 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A
+probe| base leilei char=0x0D dir=forward inp=7 js=7 air=10 land=52 free=62 free_sub=0 land_landed=4 js_yv=516096 air_yv=516096 peak=78 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos leilei dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=691 x2=729 facing=1 crossed=false
+probe| walk leilei forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump leilei dir=forward land=52 inp_again=- rejump=55 free=100
+probe| attack leilei dir=forward frame=FL-1 land=52 lp=51 lp-land=-1 free=62 free_sub=0  50:06/02/01 51:06/06/01Ap 52:06/04/00A 53:06/04/00A 54:06/04/00A 55:06/04/00A
+probe| attack leilei dir=forward frame=FL+0 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack leilei dir=forward frame=FL+1 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| base leilei char=0x0D dir=back inp=7 js=7 air=10 land=52 free=62 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=81 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos leilei dir=back moved=- x1=552 x2=728 facing=1  at_land x1=393 x2=728 facing=1 crossed=false
+probe| walk leilei back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-51 06/04/00@52-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump leilei dir=back land=52 inp_again=- rejump=55 free=-
+probe| attack leilei dir=back frame=FL-1 land=52 lp=51 lp-land=-1 free=62 free_sub=0  50:06/02/01 51:06/06/01Ap 52:06/04/00A 53:06/04/00A 54:06/04/00A 55:06/04/00A
+probe| attack leilei dir=back frame=FL+0 land=52 lp=52 lp-land=0 free=52 free_sub=10  50:06/02/01 51:06/02/01 52:0A/02/00Ap 53:0A/02/00A 54:0A/02/00A 55:0A/02/00A
+probe| attack leilei dir=back frame=FL+1 land=52 lp=53 lp-land=1 free=53 free_sub=10  50:06/02/01 51:06/02/01 52:06/04/00 53:0A/02/00Ap 54:0A/02/00A 55:0A/02/00A
+probe| airjump leilei air=10 land=51 rearm=- rearm_yv=- l12=0
+probe| base lilith char=0x0E dir=neutral inp=7 js=7 air=10 land=49 free=56 free_sub=0 land_landed=4 js_yv=516096 air_yv=516096 peak=73 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos lilith dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk lilith neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-48 06/04/00@49-55 00/00/00@56-56 00/02/00@57-62
+probe| rejump lilith dir=neutral land=49 inp_again=- rejump=52 free=-
+probe| attack lilith dir=neutral frame=FL-1 land=49 lp=48 lp-land=-1 free=56 free_sub=0  47:06/02/01 48:06/06/01Ap 49:06/04/00A 50:06/04/00A 51:06/04/00A 52:06/04/00A
+probe| attack lilith dir=neutral frame=FL+0 land=49 lp=49 lp-land=0 free=49 free_sub=10  47:06/02/01 48:06/02/01 49:0A/02/00Ap 50:0A/02/00A 51:0A/02/00A 52:0A/02/00A
+probe| attack lilith dir=neutral frame=FL+1 land=49 lp=50 lp-land=1 free=50 free_sub=10  47:06/02/01 48:06/02/01 49:06/04/00 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A
+probe| base lilith char=0x0E dir=forward inp=7 js=7 air=10 land=50 free=57 free_sub=0 land_landed=4 js_yv=524288 air_yv=524288 peak=76 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos lilith dir=forward moved=- x1=552 x2=728 facing=1  at_land x1=698 x2=729 facing=1 crossed=false
+probe| walk lilith forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-49 06/04/00@50-56 00/00/00@57-57 00/02/00@58-62
+probe| rejump lilith dir=forward land=50 inp_again=- rejump=53 free=96
+probe| attack lilith dir=forward frame=FL-1 land=50 lp=50 lp-land=0 free=50 free_sub=10  48:06/02/01 49:06/02/01 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A 53:0A/02/00A
+probe| attack lilith dir=forward frame=FL+0 land=50 lp=51 lp-land=1 free=51 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A
+probe| attack lilith dir=forward frame=FL+1 land=50 lp=52 lp-land=2 free=52 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:06/04/00 52:0A/02/00Ap 53:0A/02/00A
+probe| base lilith char=0x0E dir=back inp=7 js=7 air=10 land=50 free=57 free_sub=0 land_landed=4 js_yv=532480 air_yv=532480 peak=78 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos lilith dir=back moved=- x1=552 x2=728 facing=1  at_land x1=398 x2=728 facing=1 crossed=false
+probe| walk lilith back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-49 06/04/00@50-56 00/00/00@57-57 00/02/00@58-62
+probe| rejump lilith dir=back land=50 inp_again=- rejump=53 free=-
+probe| attack lilith dir=back frame=FL-1 land=50 lp=50 lp-land=0 free=50 free_sub=10  48:06/02/01 49:06/02/01 50:0A/02/00Ap 51:0A/02/00A 52:0A/02/00A 53:0A/02/00A
+probe| attack lilith dir=back frame=FL+0 land=50 lp=51 lp-land=1 free=51 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:0A/02/00Ap 52:0A/02/00A 53:0A/02/00A
+probe| attack lilith dir=back frame=FL+1 land=50 lp=52 lp-land=2 free=52 free_sub=10  48:06/02/01 49:06/02/01 50:06/04/00 51:06/04/00 52:0A/02/00Ap 53:0A/02/00A
+probe| airjump lilith air=10 land=49 rearm=- rearm_yv=- l12=0
+probe| base jedah char=0x0F dir=neutral inp=7 js=7 air=10 land=60 free=64 free_sub=0 land_landed=4 js_yv=540672 air_yv=540672 peak=99 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos jedah dir=neutral moved=- x1=552 x2=728 facing=1  at_land x1=552 x2=728 facing=1 crossed=false
+probe| walk jedah neutral 00/02/00@1-6 06/00/00@7-9 06/02/01@10-59 06/04/00@60-63 00/00/00@64-64 00/02/00@65-69
+probe| rejump jedah dir=neutral land=60 inp_again=- rejump=64 free=-
+probe| attack jedah dir=neutral frame=FL-1 land=60 lp=59 lp-land=-1 free=64 free_sub=0  58:06/02/01 59:06/06/01Ap 60:06/04/00A 61:06/04/00A 62:06/04/00A 63:06/04/00A
+probe| attack jedah dir=neutral frame=FL+0 land=60 lp=60 lp-land=0 free=60 free_sub=10  58:06/02/01 59:06/02/01 60:0A/02/00Ap 61:0A/02/00A 62:0A/02/00A 63:0A/02/00A
+probe| attack jedah dir=neutral frame=FL+1 land=60 lp=61 lp-land=1 free=61 free_sub=10  58:06/02/01 59:06/02/01 60:06/04/00 61:0A/02/00Ap 62:0A/02/00A 63:0A/02/00A
+probe| base jedah char=0x0F dir=forward inp=7 js=7 air=10 land=58 free=62 free_sub=0 land_landed=4 js_yv=516096 air_yv=516096 peak=90 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos jedah dir=forward moved=440 x1=472 x2=728 facing=1  at_land x1=687 x2=729 facing=1 crossed=false
+probe| walk jedah forward 00/02/00@1-6 06/00/00@7-9 06/02/01@10-57 06/04/00@58-61 00/00/00@62-62 00/02/00@63-67
+probe| rejump jedah dir=forward land=58 inp_again=- rejump=62 free=113
+probe| attack jedah dir=forward frame=FL-1 land=58 lp=57 lp-land=-1 free=62 free_sub=0  56:06/02/01 57:06/06/01Ap 58:06/04/00A 59:06/04/00A 60:06/04/00A 61:06/04/00A
+probe| attack jedah dir=forward frame=FL+0 land=58 lp=58 lp-land=0 free=58 free_sub=10  56:06/02/01 57:06/02/01 58:0A/02/00Ap 59:0A/02/00A 60:0A/02/00A 61:0A/02/00A
+probe| attack jedah dir=forward frame=FL+1 land=58 lp=59 lp-land=1 free=59 free_sub=10  56:06/02/01 57:06/02/01 58:06/04/00 59:0A/02/00Ap 60:0A/02/00A 61:0A/02/00A
+probe| base jedah char=0x0F dir=back inp=7 js=7 air=10 land=61 free=65 free_sub=0 land_landed=4 js_yv=548864 air_yv=548864 peak=102 start_sub=0 start_air=0 b3b4=0 right=true
+probe| pos jedah dir=back moved=- x1=552 x2=728 facing=1  at_land x1=392 x2=728 facing=1 crossed=false
+probe| walk jedah back 00/02/00@1-6 06/00/00@7-9 06/02/01@10-60 06/04/00@61-64 00/00/00@65-65 00/02/00@66-70
+probe| rejump jedah dir=back land=61 inp_again=- rejump=65 free=-
+probe| attack jedah dir=back frame=FL-1 land=61 lp=60 lp-land=-1 free=65 free_sub=0  59:06/02/01 60:06/06/01Ap 61:06/04/00A 62:06/04/00A 63:06/04/00A 64:06/04/00A
+probe| attack jedah dir=back frame=FL+0 land=61 lp=61 lp-land=0 free=61 free_sub=10  59:06/02/01 60:06/02/01 61:0A/02/00Ap 62:0A/02/00A 63:0A/02/00A 64:0A/02/00A
+probe| attack jedah dir=back frame=FL+1 land=61 lp=62 lp-land=1 free=62 free_sub=10  59:06/02/01 60:06/02/01 61:06/04/00 62:0A/02/00Ap 63:0A/02/00A 64:0A/02/00A
+probe| airjump jedah air=10 land=60 rearm=- rearm_yv=- l12=0
+probe| done

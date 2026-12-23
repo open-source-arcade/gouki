@@ -1,0 +1,104 @@
+title: SFA3 Roster-Order Hypothesis
+tags: SFA3 open MEASURED OBSERVED char-id roster
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/char-id.md'' (original), "Roster-order hypothesis
+(unverified) — 2026-08-07".
+
+''Everything in this tiddler is a PREDICTION, not a finding.'' It restates
+a caution from [[SFA3 CHAR_ID Binding — Ruled-Out Approaches]] — "do not
+assume PalMod's array order matches the ROM's index order" — as the
+explicit thing now being tested, and records the predicted 27-slot mapping
+and the one test built to falsify it. See
+[[SFA3 Roster-Order Correction — Slot 19]] for a bug found in this
+prediction, and [[SFA3 Roster Identification — User-Supplied]] for the
+ground truth that supersedes it.
+
+!! The hypothesis
+
+Animation-table order (by ROM address, from `anim_from_rom.py --scan`)
+equals PalMod portrait order equals CHAR_ID order. One anchor is
+`[OBSERVED]`: table `0x146218` is Ryu — a ''user identification'', see
+''docs/sfa3/animation-records.md'', "Table 0x146218 is Ryu" — and PalMod's
+portrait table independently places Ryu first too — two lines agreeing at
+one point, not proof they keep agreeing.
+
+`[OPEN]` Clustering `anim_from_rom.py --scan --limit 200`'s candidate
+tables on address gaps `> 0x2000` and keeping cluster leaders with `>=60`
+entries predicts 27 slots. One exception was inserted by hand, not by that
+rule: slot 19 (`0x204474`) has only 29 entries and would not clear the
+60-entry bar on its own — it is included because its ''position'' in the
+address sequence is exactly where the hypothesis needs the portrait
+table's second empty slot to fall, not because it structurally resembles
+the other 26. That makes it the weakest link in the predicted list, and
+the discriminating test below treats it that way. (This entry turns out to
+be wrong for a different reason — see the correction tiddler.)
+
+```
+ 0 0x146218 Ryu(CONFIRMED)  7 0x18EFFC Guy      14 0x1CF38A Rolento  21 0x21BE14 E.Honda
+ 1 0x152DD4 Ken             8 0x193060 Birdie   15 0x1DE8AE Dhalsim  22 0x229478 Blanka
+ 2 0x15C5FC Akuma(Gouki)    9 0x1A5F1C Rose     16 0x1E94A2 Zangief  23 0x23881C R.Mika
+ 3 0x167CE0 Charlie        10 0x1AF816 M.Bison  17 0x1F1142 Gen      24 0x23FE30 Cody
+ 4 0x1713D8 Chun-Li        11 0x1BB422 Sagat    18 0x1FE392 ??       25 0x24BE3A Vega
+ 5 0x176A36 Adon           12 0x1C0874 Dan      19 0x204474 ??       26 0x254B6C Karin
+ 6 0x1856A6 Sodom          13 0x1CA20E Sakura   20 0x20D396 Cammy
+```
+
+!! The discriminating test
+
+`[OPEN]` PalMod lists 28 palette characters but only 25 have a `Select
+Portraits` group (''docs/palmod-cps2-data-model.md''); the three without one
+are Balrog, Juni, Juli. The portrait table's own empty slots are exactly
+`[18, 19]` (''docs/sfa3/animation-records.md''). So the hypothesis predicts
+slots 18 and 19 are two of those three — most plausibly Juni and Juli, the
+visually-similar, matching-uniform Dolls — without predicting which slot
+is which Doll. If a human looking at the rendered tables sees two similar
+military-uniform figures there, that is corroboration the ordering never
+had to produce; if not, the mapping is wrong at exactly the point it is
+most checkable.
+
+`[OBSERVED]` 2026-08-07, this session's own page-coherence pass: slot 18
+renders, at graphics page `0x20000`, as one coherent connected figure — a
+green-uniformed figure swinging a club/baton, which does not obviously
+read as either Doll. Slot 19 never assembles into a connected figure at
+any of the 4 candidate graphics pages; every entry in that table caps out
+at 1–3 disconnected pieces, a much sparser shape than every other
+predicted table (next-smallest is 64 entries with dozens of pieces per
+frame), consistent with the note above that slot 19 was included by
+position, not by structure. Neither observation is a character
+identification by itself — see the artifact for the actual renders and the
+palette-selection caveat that applies to all of them.
+
+!! The BANK_TABLE cross-check
+
+`[MEASURED]` 2026-08-07, worth separating from the identity question
+entirely: `BANK_TABLE` (`0x02FC94`, general over CHAR_ID 0..31,
+`anim_from_rom.bank_table()`) read at a predicted slot's index AS IF that
+index were CHAR_ID reproduces the graphics page `tools/sprite_viewer.py`
+already picked by independent visual inspection for ''all 6'' of the
+tables it covers (`cps2.claims.anim_bank_table_observed_match_count`).
+That is evidence for "table order tracks CHAR_ID order" specifically, on
+the 6 lowest slots — and this session's own page-coherence sweep over the
+other 21 found the same derivation does NOT reliably extend past that low
+end (see the artifact's "Graphics-bank derivation cross-check" card for
+the exact count). A mechanism being exactly right on a small, low-index
+sample and unreliable just past it is a pattern worth remembering before
+trusting it elsewhere in this table.
+
+```docs-check
+cps2.claims.anim_table_entry_count(game="sfa3", addr=0x1FE392) == 70
+cps2.claims.anim_table_entry_count(game="sfa3", addr=0x204474) == 29
+cps2.claims.anim_bank_table_observed_match_count(game="sfa3") == 6
+cps2.claims.anim_bank_table_observed_anchor_count(game="sfa3") == 6
+```
+
+''Verification artifact:'' ''docs/sfa3/roster-check.html'' — a contact
+sheet, one card per predicted slot, every name marked PREDICTED except
+slot 0 (CONFIRMED), a graphics-page selector and a palette selector
+(manual override, never derived — the palette problem is the same runtime
+one ''docs/sfa3/animation-records.md'' already resolved) on every card, and
+the discriminating slots 18/19 called out explicitly. Built by
+`tools/roster_contact_sheet.py`. This tiddler restates that artifact's
+numbers; the artifact is the thing to actually look at.

@@ -1,0 +1,23 @@
+title: Overview
+tags: VSAVwiki palmod-overview meta VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>What this wiki is</em></p>
+<p class="lead">A deep reference to how <b>Vampire Savior</b> (Darkstalkers 3) is represented inside <b>PalMod</b> — the palette editor. Every character, palette, ROM offset, CRC and struct, correlated back to the C++ source.</p>
+    <p>New here? Read [[Color System · RGB444BE]] (how a color is stored, with a live decoder), then [[Palette Tree Model]] (how palettes are organised), then a character like [[Bulleta]] for real offset data.</p>
+    <h2>The map</h2>
+    <ul>
+      <li><b>Games</b> — [[Vampire Savior]] · [[Vampire Savior 2]] · [[Vampire Hunter 2]] · [[Vampire Hunter / Night Warriors]] · [[Darkstalkers: Night Warriors]]</li>
+      <li><b>Builds &amp; ROMs</b> — [[VSAV Arcade ROM]] · [[VSAV Steam ROM]] · [[ROM Offset Rebasing]]</li>
+      <li><b>Format</b> — [[Color System · RGB444BE]] · [[ColMode formats]] · [[Palette Tree Model]] · [[Button Labels]] · [[Status Effects]] · [[The -0xf6 offset convention]] · [[Pair Pointers]]</li>
+      <li><b>Data structures</b> — [[sGame_PaletteDataset]] · [[sCoreGameData]] · [[sDirectoryLoadingData]] · [[sCRC32ValueSet]] · [[sDescTreeNode]]</li>
+      <li><b>Sprites</b> — [[img2020.dat]] · [[CPS2 Sprite Index Table]] · [[VSAV_A_IMGIDS_USED]]</li>
+      <li><b>Characters</b> — 19 units; deepest are [[Bulleta]], [[Morrigan]], [[Jedah]]</li>
+      <li><b>Stages</b> — [[Stages]] · [[Abaraya]] · [[Stage naming convention]]</li>
+      <li><b>Reference</b> — [[Bonus Palettes]] · [[Import / Export Formats]] · [[Developer Notes]] · [[Source Files]] · [[Glossary]]</li>
+    </ul>
+    <blockquote>A living wiki — see [[Expanding this wiki]]. Compact character tiddlers, [[Bonus Palettes]] sub-arrays, and per-stage detail are the obvious places to grow.</blockquote>

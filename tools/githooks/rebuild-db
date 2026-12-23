@@ -1,0 +1,36 @@
+#!/bin/sh
+# tools/githooks/rebuild-db -- keep the fact database (.cache/gouki.sqlite) current with HEAD, in the background.
+#
+# Called by post-commit, post-merge and post-checkout (this directory is the repo's hooks path:
+#   git config core.hooksPath tools/githooks
+# once per clone). Never blocks or fails the git command: the build runs detached, at low priority, logging to
+# .cache/db_build.log. One build at a time -- a commit that lands mid-build sets a flag and the running build goes
+# round once more, so the database always ends up matching the newest commit. tools/db_build.py --write renames
+# the finished file into place, so readers never see a half-built database.
+# Skip it for one command with GOUKI_NO_DB_HOOK=1.
+[ -n "$GOUKI_NO_DB_HOOK" ] && exit 0
+root=$(git rev-parse --show-toplevel) || exit 0
+cache="$root/.cache"
+mkdir -p "$cache"
+lock="$cache/db_build.lock"
+again="$cache/db_build.again"
+log="$cache/db_build.log"
+if ! mkdir "$lock" 2>/dev/null; then
+    # a build is running: ask it to go round again (a lock older than 10 minutes is a dead build -- take it over)
+    if [ -n "$(find "$lock" -maxdepth 0 -mmin +10 2>/dev/null)" ]; then
+        rmdir "$lock" 2>/dev/null; mkdir "$lock" 2>/dev/null || exit 0
+    else
+        touch "$again"; exit 0
+    fi
+fi
+(
+    trap 'rmdir "$lock" 2>/dev/null' EXIT
+    while :; do
+        rm -f "$again"
+        echo "== $(date '+%F %T') $(git -C "$root" rev-parse --short HEAD)" >> "$log"
+        cd "$root" && nice python3 tools/db_build.py --write --quiet >> "$log" 2>&1 \
+            || echo "db_build FAILED -- see above" >> "$log"
+        [ -e "$again" ] || break
+    done
+) > /dev/null 2>&1 &
+exit 0

@@ -1,0 +1,637 @@
+title: New-Game Onboarding — Coverage Survey and Seed Procedure
+tags: CPS2 spec onboarding
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/superpowers/specs/2026-08-07-new-game-onboarding-design.md'' (original).
+
+> ''See the [[Gouki]] tiddler for current findings; this document is preserved as the original design spec.''
+
+''Status:'' spec + measured survey. Not implementation. No third game gets a
+pack this cycle — this document exists so the //next// one can be onboarded
+against a checklist instead of a re-run of the SFA3 session's tacit knowledge.
+
+''Companion to:'' ''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md''
+(the design and the discipline this inherits) and `CLAUDE.md` (the six rules
+that bind all work here).
+
+Every claim below is tagged `[ROM]` `[MEASURED]` `[OBSERVED]` `[OPEN]`, per
+CLAUDE.md rule 5. Where a number came from a command, the command is given.
+All greps below use `--binary-files=text`, per the CLAUDE.md grep warning —
+several of the counts in Part A only exist because of that flag; a plain
+`grep -r` on `Game_SFA3_A.h` and on the PalMod headers did not misbehave in
+this survey, but the warning is repo-wide doctrine and is followed
+uniformly rather than only where it happened to matter.
+
+!! Part A — coverage survey
+
+!!! A.0 Method: locating the four sources by content, not by path
+
+Paths on this machine, confirmed by content match, not assumed from the
+dispatch that requested this survey:
+
+|!source |!path used |!matched by |h
+|mbdcps2 `roms.json` |`/home/nbee/dev/anita/mbdcps2/cps2rom/roms.json` |contains a `cps2rom` directory holding `roms.json`; identical copies also at `~/dev/mbdcps2` and `~/dev/mame/mbdcps2` |
+|PalMod |`/home/nbee/dev/PalMod/palmod/Game/ImgIdDef.h` present |as specified |
+|peon2 fbneo-training-mode |`/home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua` |as specified |
+|ROM directory |`/home/nbee/ROMs` |contains both `vsavj.zip` and `sfa3.zip` |
+
+''Dead end, recorded:'' the ROM-directory marker (`vsavj.zip` + `sfa3.zip`
+both present) is satisfied by //four// directories on this machine —
+`/home/nbee/ROMs`, `/home/nbee/dev/anita/fbneo-rr/roms`,
+`/home/nbee/dev/investneo/roms`, and (partially, fewer files)
+`/home/nbee/nobeing/ROMs`. This is the same non-uniqueness ''docs/backlog.md''
+§3 already recorded for `find_rom_repo()`. `/home/nbee/ROMs`,
+`~/dev/anita/fbneo-rr/roms` and `~/dev/investneo/roms` all list the same 39
+filenames `[MEASURED]` (`ls … | xargs -n1 basename | sort`, byte-for-byte
+same set on each); this survey used `/home/nbee/ROMs` as canonical because
+it is the shortest, least-ambiguous path. gouki's own `cps2/roms.py`
+resolves this the same way as `find_rom_repo()` in ''docs/backlog.md'' — by
+scanning fixed base directories for a `roms/` child holding both markers —
+and does not currently consider `/home/nbee/ROMs` a candidate at all (its
+`_candidate_dirs()` only looks under `<repo parent>`, `~/dev`, `~/dev/anita`
+for a `roms` //subdirectory//, and `/home/nbee/ROMs` is not named `roms` and
+is not nested under those roots as such). ''This is worth a follow-up issue''
+— today it is silently fine because `GOUKI_ROMS` isn't needed for sfa3/vsav
+(both ROMs live at `~/dev/anita/mbdcps2/*.bin`, already decrypted, outside
+this resolution path), but a third game onboarded via `cps2/roms.py` would
+need `GOUKI_ROMS=/home/nbee/ROMs` set explicitly or the resolver extended.
+
+!!! A.1 Source 1 — mbdcps2 `roms.json`
+
+`[MEASURED]`: `python3 -c "import json; print(len(json.load(open('roms.json'))))"`
+→ ''273'' ROM sets, confirming the dispatch's number.
+
+Schema per set (all 273 checked to share it): `maincpu`, `gfx`, `audiocpu`,
+`qsound`, `key` regions, each a list of `load`/`continue` operations with
+`filename`, `offset`, `length`, `groupSize`, `reverse`, `skip`. ''All 273
+sets carry a `key` region'' `[MEASURED]` (every set is CPS2-encrypted;
+`roms.json` covers arcade CPS2 boards only, never CPS1/CPS3/NAOMI ports).
+`maincpu.size` is `0x400000` (4 MB) for every set checked, including all 19
+onboarding candidates below.
+
+The 273 sets are ROM-set //revisions and regions//, not distinct games — e.g.
+`sfa3`/`sfa3u`/`sfa3b`/`sfa3h`/`sfa3hr1`/`sfa3ur1`/`sfa3us`/`sfz3a`/`sfz3ar1`/
+`sfz3j`/`sfz3jr1`/`sfz3jr2` are twelve sets for ''one'' game (Street Fighter
+Alpha 3 / Zero 3). `roms.json` carries no `parent` field, so grouping 273
+sets into distinct games requires outside knowledge; §A.5 states which
+groupings below are `[MEASURED]` (cross-checked against PalMod/peon2 naming,
+which independently confirm the grouping) versus `[OPEN]` (a handful of
+Japan-only titles — `choko`, `gmahou`, `jyangoku`, `qndream` — this survey
+could not confidently place and does not guess at).
+
+!!! A.2 Source 2 — PalMod
+
+Per instructions, ''docs/palmod-cps2-data-model.md'' was read rather than
+re-derived. Two of its numbers were spot-checked directly against the PalMod
+headers rather than trusted:
+
+* `Game_SFA3_A.h:92` → literal `2896` (positional field, comment "Count of
+  palettes listed in the header") `[MEASURED]`, confirming the doc's 2,896.
+  Note: this field has no name in the source — it is set positionally in an
+  aggregate initializer of `sCoreGameData`, so `grep nKnownPaletteCount
+  Game_SFA3_A.h` finds nothing; the identifier only exists in the struct
+  //definition// (`GameClassByDir.h`), not at each use site. Not a doc error —
+  a note for anyone trying to grep-verify PalMod claims the same way.
+* `Game_VSAV_A.h:40` → literal `4194`, same shape, confirming the doc's
+  4,194.
+
+Both hold. The doc's 20-title CPS2 survey table (§5.1) is taken as given per
+instructions.
+
+!!! A.3 Source 3 — peon2 `cps2-hitboxes.lua`
+
+`wc -l` → 1,161 lines. `grep -n games` → ''exactly 9'' `games = {…}` blocks,
+covering ''11'' game shortnames (three blocks group multiple ROM sets under
+one profile): `sfa`, `sfa2`+`sfz2al`, `sfa3`, `dstlk`, `nwarr`,
+`vsav`+`vhunt2`+`vsav2`, `ringdest`, `cybots`, `sgemf`.
+
+Per-block shape, all fields read from the file directly (lines 46–598):
+
+|!block (games) |!player base |!proj. base |!object_space |!box_list entries |!box types present |!`clones`? |!cited ROM addresses in comments |h
+|sfa |0xFF8400 |0xFF9000 |0x80 |6 |push, vuln×3, throwable, attack |yes, 13 sets |0 |
+|sfa2, sfz2al |0xFF8400 |0xFF9400 |0x80 |6 |same 6 |yes, 15 sets |0 |
+|''sfa3'' |0xFF8400 |0xFF9400 |0x100 |6 + throw_box_list(2) |push, vuln×3, throwable, attack, throw, tripwire |no |''5'' |
+|dstlk |0xFF8388 |0xFFAA2E |0xC0 |6 + throw_box_list(1) |push, vuln×3, negate, attack, throwable |yes, 7 sets |''2'' (1 in-block, 1 shared-fn) |
+|nwarr |0xFF8388 |0xFFA86E |0xC0 |6 + throw_box_list(2) |push, vuln×3, negate, attack, throwable, axis throw |yes, 7 sets |''1'' (shared-fn) |
+|vsav, vhunt2, vsav2 |0xFF8400 |0xFF9400 |0x100 |6, no throw_box_list |push, vuln×3, throwable, attack |yes, 10 sets |0 |
+|ringdest |0xFF8000 |0xFF9000 |0x100 |7, `id ptr` addressing (not `hitbox ptr`) |push, throwable, vuln×3, attack, throw |no |0 |
+|cybots |0xFF81A0 |0xFF92A0 |0xC0 |6, `throwable` via a `dimensions` method |push, vuln×3, throwable, attack |yes, 3 sets |0 |
+|sgemf |0xFF8400 |0xFF8C00 |0x100 |5 |push, vuln×2, throwable, attack |yes, 3 sets |0 |
+
+''Cited-address count is the highest-value column and it was hand-counted,
+not estimated'': `grep -noE -- '--.*' cps2-hitboxes.lua | grep -oE
+'0[0-9A-F]{5}\b'` → exactly 8 tokens across the whole file:
+`02E37C 02E3FE 02E422 02E636 02E66E` (all five inside the sfa3 block, lines
+229–238) and `033C5C` (dstlk block, line 281, Anakaris hardwidth), plus a
+shared `"range given"` helper function (used by both dstlk and nwarr's
+`throw_box_list`) whose comment explicitly tags `033BE0 [dstlk] & 029F50
+[nwarr]` (line 853). So dstlk carries 2 verifiable addresses, nwarr carries
+1, sfa3 carries 5, and the other six blocks (sfa, sfa2/sfz2al, vsav-group,
+ringdest, cybots, sgemf) carry ''zero'' — for those, the box_list shape is
+still transferable as a //structural// hypothesis, but there is no
+pre-verified code to disassemble-and-confirm the way ''docs/sfa3/peon2-sfa3-verified.md''
+did for sfa3 (61 CONFIRMED / 14 PARTIAL / 3 UNCONFIRMED of 78 entries, cross
+sections 1–2 of that doc).
+
+''Correction to the design dispatch, found here:'' §3 of
+`2026-08-06-gouki-cps2-re-tooling-design.md` lists `friends` as an "A3-only"
+field relative to vsav (in its vsav/sfa3 delta table: //"A3-only | —
+| friends, throw_box_list …"//). This is ''wrong'' `[MEASURED]`: line 427 of
+`cps2-hitboxes.lua` shows the vsav/vhunt2/vsav2 block also declares
+`friends = {0x08, 0x10, 0x11, 0x37}`. `friends` exists in 4 of the 9 blocks
+(sfa, nwarr, vsav-group, sfa3); only `throw_box_list` (and the VC/air/ground
+branch structure inside `unthrowable`) is actually sfa3-exclusive. The
+''docs/sfa3/peon2-sfa3-verified.md'' delta table (§4.2, "Fields present in only
+ONE block") gets this right — it lists `throw_box_list` alone as sfa3-only
+and `clones` alone as vsav-only, correctly omitting `friends` — so the error
+is confined to the top-level design-doc prose, not to the verified working
+document. Recorded per instructions rather than silently fixed.
+
+''`fbneo-training-mode/games/*/` enumeration'' (86 directories total,
+`find … -maxdepth 2 -type d`): cross-referenced against `roms.json` keys,
+''15'' match a CPS2 set name: `hsf2, msh, mshvsf, ringdest, sfa, sfa2, sfa3,
+sgemf, ssf2xjr1, vhunt2, vhuntjr2, vsav, vsav2, xmcota, xmvsf`. Their content
+is ''not'' box-table RE — it is training-mode UI plumbing (health/meter/HUD
+addresses, `translationtable`, `gamedefaultconfig`), read directly:
+peon2's games/vsav/vsav.lua (i.e.
+`/home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/games/vsav/vsav.lua`) gives
+`p1health=0xFF8450`, `p1meter=0xFF850A`, `p1stocks=0xFF8509`, HUD pixel
+coordinates, etc.; the sfa3 counterpart's `memory_addresses.lua` gives
+`state`, `air_state`, `is_attacking`, `counter_hit_related` bytes at
+player+0x06/+0x07/+0xA9/+0xC7. Useful as a ''second, independent'' RAM-offset
+source (cross-checkable against the hitboxes.lua block and against the ROM),
+but not hitbox/box-table data and not disassembly-verified in either file —
+treat as `[OBSERVED]`, not `[MEASURED]`, until checked against the ROM the
+way §1 of `peon2-sfa3-verified.md` checked the hitboxes block.
+
+''Dead end, recorded:'' a peon2 games/mvc/mvc.lua exists, but no `games=` block
+in the hitboxes file uses the shortname `mvc` — the `roms.json`/FBNeo
+shortname for Marvel vs. Capcom is `mvsc`. Whether `games/mvc/` is reachable
+at all under FBNeo's actual romname is `[OPEN]`; not resolved here.
+
+!!! A.4 Source 4 — ROM availability
+
+`/home/nbee/ROMs`: 39 zip files. Cross-referenced against `roms.json` keys —
+''14'' are recognized CPS2 sets: `mshvsf, mvsc, nwarr, sfa2, sfa2u, sfa3,
+sgemf, ssf2t, ssf2xjr1, vhunt2, vhuntjr2, vsav, vsavj, xmvsf` `[MEASURED]`.
+The other 25 zips (`garou, kof98, neogeo, pgm, sfiii3, …`) are Neo Geo /
+CPS3 / PGM titles outside `roms.json`'s scope — not a gap, a different
+platform. Two zips present locally have ''no'' matching `roms.json` key at
+all — `vsavae.zip`, `vsavj_old.zip` — almost certainly non-standard/legacy
+filenames for sets that exist under other keys (`vsav` region variants);
+`[OPEN]`, not resolved.
+
+!!! A.5 The coverage matrix
+
+Scoped to the union of PalMod's 20 titles, peon2's 11 shortnames, and the 14
+locally-available sets (grouped to distinct games; `roms.json`'s other ~250
+sets are clones/revisions of these plus ~15 titles this survey did not need
+to place, listed below the table). "peon2 addrs" is the cited-code-address
+count from §A.3.
+
+|!game |!roms.json |!PalMod entries |!peon2 block |!peon2 addrs |!ROM local |h
+|Vampire Savior (vsav) |✓ (7 sets) |4,194 |✓ (shared) |0 |✓ ''already the control'' |
+|Street Fighter Alpha 3 (sfa3) |✓ (12 sets) |2,896 |✓ (own) |''5'' |✓ ''already onboarded'' |
+|''Vampire Hunter 2 (vhunt2)'' |✓ (3 sets) |848 |✓ (shares vsav's block, `clones.vhunt2=0`) |0 |✓ |
+|''Night Warriors (nwarr)'' |✓ (5 sets) |560 |✓ (own) |''1'' |✓ |
+|Street Fighter Alpha 2 (sfa2/sfz2al) |✓ (15 sets) |5,165 |✓ (own) |0 |✓ (sfa2, sfa2u) |
+|''Super Gem Fighter (sgemf)'' |✓ (3 sets) |916 |✓ (own) |0 |✓ |
+|MSH vs. Street Fighter (mshvsf) |✓ (11 sets) |1,566 |✗ |— |✓ |
+|Marvel vs. Capcom (mvsc) |✓ (11 sets) |1,596 (as "MVC") |✗ |— |✓ |
+|X-Men vs. Street Fighter (xmvsf) |✓ (13 sets) |1,006 |✗ |— |✓ |
+|Super Street Fighter II Turbo (ssf2t) |✓ (12 sets) |3,539 (SF2 img section) |✗ |— |✓ |
+|SSF2 Turbo X JPN (ssf2xjr1) |✓ (1 set) |(see HSF2/SSF2 rows) |✗ |— |✓ |
+|Vampire Savior 2 (vsav2) |✓ (1 set) |5,298 |✓ (shared w/ vsav) |0 |✗ |
+|Darkstalkers (dstlk) |✓ (5 sets) |181 ("Vampire") |✓ (own) |''2'' |✗ |
+|Street Fighter Alpha (sfa) |✓ (14 sets) |245 ("SFA1") |✓ (own) |0 |✗ |
+|Ring of Destruction (ringdest) |✓ (4 sets, +smbomb?) |202 ("RODSM2") |✓ (own) |0 |✗ |
+|Cyberbots (cybots) |✓ (3 sets) |425 |✓ (own) |0 |✗ |
+|X-Men: Children of the Atom (xmcota) |✓ (13 sets) |932 ("COTA") |✗ |— |✗ |
+|Marvel Super Heroes (msh) |✓ (8 sets) |583 |✗ |— |✗ |
+|Super Puzzle Fighter II Turbo (spf2t) |✓ (5 sets) |304 |✗ |— |✗ |
+|Super Street Fighter II (ssf2) |✓ (10 sets) |661 (SF2 img section) |✗ |— |✗ |
+|Hyper Street Fighter II (hsf2) |✓ (4 sets) |1,348 (SF2 img section) |✗ |— |✗ |
+
+''Not covered by PalMod or peon2 at all'' (ROM-only tier, `roms.json` only):
+1944, 19xx, Armored Warriors/Powered Gear, Alien vs Predator, Battle
+Circuit, Capcom Sports Club, D&D Shadow over Mystara, D&D Tower of Doom,
+Dimahoo, Eco Fighters, Giga Wing, Mega Man 2: Power Fighters, Mars Matrix,
+Mighty! Pang, Progear, Puzz Loop 2 — roughly 16 more distinct games,
+representing most of `roms.json`'s remaining ~250 sets once clones are
+folded in. `[OPEN]`: four Japan-only titles (`choko`, `gmahou`, `jyangoku`,
+`qndream`) were not confidently placed into this list or excluded from it —
+this survey does not guess at unfamiliar titles.
+
+!!! A.6 Ranking by onboarding cost — the practical payoff
+
+Cost driver, cheapest to most expensive, in the order they actually bite:
+(1) is the ROM available locally at all — everything downstream is
+theoretical without it; (2) does peon2 give a pre-shaped `box_list`/address
+block to //transfer against// (§8 capability 3 of the design doc exists
+because a target with no known-good schema has nothing to falsify a
+prediction against); (3) does PalMod give a palette census cheaply
+parseable (a single-core, few-CRC-variant title costs less parser effort
+than a multi-revision one, cf. ''docs/backlog.md'' §3's admission that the
+PalMod reader is validated on only 2 of 20 titles and known to break on
+`#ifndef`/`#elif`); (4) are there pre-verified code addresses to
+disassemble-and-confirm, which is capability 1's entire value proposition.
+
+''#1 cheapest — Vampire Hunter 2 (`vhunt2`, MAME/roms.json set, local ROM
+present).'' peon2 does not give it its own block — it //is// vsav's block.
+`clones.vhunt2 = 0` in the lua (line 422): the box_list, player/projectile
+addresses, `object_space`, `flip_x`, `unthrowable`/`invulnerable` predicates
+are asserted ''identical to vsav's, zero rebase''. That is a stronger
+starting position than sfa3 had — sfa3 needed its own block reverse-engineered
+from scratch; vhunt2 in principle needs its claim (`0` offset) //verified//,
+not derived. PalMod covers it (848 entries, "VHUNT2", 2 cores — simpler than
+SFA2's 7). ''Cost:'' decrypt + measure the encryption bound (never assume
+it repeats vsav's `0x100000`), verify the `clones=0` claim by disassembling
+one address vsav and vhunt2 share, run `tools/palmod_import.py` against a
+new `VHUNT2_A_DEF.h` extractor. ''Yield:'' a near-zero-cost third data point
+for capability 3 (structure transfer) with an //a priori// known answer
+(delta ≈ 0), i.e. the best possible control before trusting the transfer
+tool on a genuinely unknown target.
+
+''#2 — Night Warriors (`nwarr`, local ROM present).'' Own peon2 block, one
+disassembly-verifiable cited address (`029F50`, shared with dstlk's throw
+range-check), richer box vocabulary than sfa3/vsav (`negate`, `axis throw`,
+`special_projectiles` whitelist, `breakables`) which is itself useful —
+it tests whether the design's "schema transfers, constants don't" thesis
+holds for box //types// sfa3/vsav don't have at all, not just offsets. PalMod
+covers it (560 entries, "VampireHunter"). ''Cost:'' full box-table
+verification from scratch (no `clones=0` shortcut), plus the extra box
+types have no sfa3/vsav precedent to compare against. ''Yield:'' the
+strongest available test of whether the box-list //shape// (not just the
+constants) generalizes to a game with a materially different mechanic set.
+
+''#3 — Super Gem Fighter (`sgemf`, local ROM present).'' Own peon2 block
+(0 cited addresses — costs a from-scratch verification pass same as nwarr),
+but PalMod's simplest CPS2 entry to parse: 1 `sCoreGameData` core, 1 CRC
+variant (`vars=1`), versus SFA2's 7 cores/20 vars or even VSAV's 2/2. This
+avoids the exact parser gap ''docs/backlog.md'' §3 already flags (multi-core
+`#ifdef`/`#elif` handling, unvalidated beyond sfa3+vsav). ''Cost:'' box-table
+verification from scratch, smallest palette census (916 entries, less
+cross-check leverage for capability 2's alignment-lattice measurement).
+''Yield:'' cheapest //parser// path to a fourth PalMod title, i.e. the
+cheapest way to test whether `cps2/palmod.py`'s "CPS2-general" claim
+survives a title beyond sfa3/vsav at all, before betting effort on a
+multi-core title like sfa2.
+
+''Runner-up, explicitly not top-3 and why:'' Street Fighter Alpha 2 has the
+single richest PalMod census available (5,165 entries, more than SFA3's own
+2,896) and its own peon2 block, and — being the middle entry in the Alpha
+trilogy — would be the natural third point for testing whether SFA3's
+box-table reordering (§3 of the design doc) is an SFA3 peculiarity or an
+Alpha-series property. It is ''not'' ranked top-3 here because its PalMod
+header is the //worst-case// shape documented in ''docs/palmod-cps2-data-model.md''
+§6 item 5 (7 `sCoreGameData` cores, 20 CRC variants, per-revision unit trees
+selected by filename) — exactly the shape ''docs/backlog.md'' §3 names as the
+PalMod reader's known, unfixed gap. sfa2 is high-yield and higher-cost than
+all three picked above; a reasonable second wave, not a first pick.
+
+---
+
+!! Part B — the codified seed procedure
+
+Ordered by dependency, grounded in what the SFA3 session actually did (per
+''docs/superpowers/specs/2026-08-06-gouki-cps2-re-tooling-design.md'',
+''docs/sfa3/peon2-sfa3-verified.md'', ''docs/palette-anchored-discovery.md'', and
+the committed tools under `cps2/` and `tools/`), not an idealized process.
+Each step names its falsifiable check and what a wrong result looks like,
+per CLAUDE.md rule 4 ("every check must be made to fail once").
+
+!!! Step 1 — confirm the set exists in `roms.json`; derive region map and part offsets
+
+```
+python3 -c "import json; d=json.load(open('roms.json')); print('<set>' in d)"
+```
+
+Read off `maincpu.operations` for the `[parts]` table (`filename` →
+`offset`), confirm `key.operations` exists (it does for all 273 — if it is
+ever absent for a real set, that set is unencrypted or a different board,
+and the rest of this procedure does not apply). Confirm `maincpu.size` —
+every set surveyed here is `0x400000`; a different value is itself a
+finding, not an error, and changes `program_size` in `game.toml`.
+
+''Falsifiable check:'' the part offsets, laid end-to-end, must exactly tile
+`[0, maincpu.size)` with no gaps or overlaps — `sum(length) == maincpu.size`
+and each `offset` equals the running total of prior lengths. ''Wrong result
+looks like:'' a gap (a chip MAME loads via a `continue`/`fill` operation this
+procedure didn't account for) or an overlap (two chips claiming the same
+range, usually a sign the set uses byte-interleaved loading rather than the
+word-interleaved `groupSize=2` shape sfa3/vsav both use — `reverse=True`
+matters here too, and is per-operation, not assumed).
+
+!!! Step 2 — decrypt with mbdcps2; MEASURE the encryption bound and the code/data diff
+
+```
+python3 -c "from cps2 import image, gamepack; image.build(gamepack.load_pack('<id>'))"
+```
+
+This calls `mbdcps2` (must be on `PATH`; `cps2/image.py`'s `_mbdcps2()`
+raises with the build command if it isn't). ''Do not assume the bound is
+`0x100000`'' just because it was for both sfa3 and vsav — that repetition is
+itself only two data points, and the design doc's own §4 issue #1 states the
+bound as a //measured//, not structural, property. Measure the code/data byte
+diff below and above the candidate bound directly (`tools/control.py`'s
+approach — XOR the code and data views and count non-zero bytes in each
+half) rather than trusting a round number.
+
+''Falsifiable check:'' below the bound, code view and data view must differ
+in the //overwhelming majority// of bytes (sfa3: 1,044,473/1,048,576 `[MEASURED]`
+below `0x100000`; vsav: 1,044,428/1,048,576 — both ≈99.6%, not a small
+percentage); above it they must be ''near-identical'', ideally off by a
+handful of bytes (sfa3: exactly 2, both at the boundary address itself).
+''Wrong result looks like:'' a "bound" where the two views already agree
+below it (means the encryption key/`mbdcps2` call was wrong, not that the
+game has no encryption — every set in `roms.json` has a `key` region) or a
+bound where they still disagree heavily above it (means the wrong boundary
+address was guessed, or the game's actual bound differs from the two
+so-far-observed cases).
+
+!!! Step 3 — verify the image is a real decryption, not plausible garbage
+
+Two independent, cheap checks, both already implemented for the control:
+
+! ''Reset vector sanity.'' Bytes `0x000000–0x000007` are the initial SSP
+   and initial PC. The PC must land inside `[0, program_size)` and, ideally,
+   inside a plausible code region (not deep in what will turn out to be
+   graphics-adjacent data). A garbage decryption produces a reset vector
+   that is either out-of-range or implausible on inspection.
+! ''Absolute branch validity as a positive/negative control pair''
+   (`tools/control.py`'s `abs_branch_below`/`abs_branch_above` numbers,
+   vsav: 11,075 below the bound, 11 at/above — reproduced from phobos,
+   not re-derived here). Scan the ''code view'' for `jsr`/`jmp` absolute
+   operands (`JSR_ABS_L = 0x4EB9` and friends) below the bound: a real
+   decryption produces ''thousands'', because compiled M68k code is full of
+   absolute calls. Then run the ''identical scan against the raw/data view''
+   over the same range as a ''negative control'': a real image should show
+   a low count there (the same instruction encoding does not commonly occur
+   in non-code bytes), and a wrong decryption collapses the below-bound
+   //code//-view count toward the same low level as its data-view companion.
+
+''Falsifiable check:'' code-view count ≫ data-view count over the same
+range, by roughly two-to-three orders of magnitude (vsav control: 11,075 vs.
+whatever the raw/data view scores over the same 0–0x100000 range — the
+design doc does not give that second number explicitly, which is itself
+worth measuring and adding when a third game's control is built, since
+right now the negative-control number for vsav's own data view has no
+committed value either). ''Wrong result looks like:'' the code-view count
+for the candidate game landing in the same order of magnitude as its own
+data-view count — that is indistinguishable from noise and means the
+decryption did not happen, or happened against the wrong key/game.
+
+!!! Step 4 — check PalMod coverage; import palette anchors; MEASURE the alignment lattice
+
+```
+python3 tools/palmod_import.py --game <id>
+python3 tools/palette_anchors.py --game <id>
+```
+
+Locate the game's `<CODE>_A_DEF.h`/`Game_<CODE>_A.h` pair in PalMod by
+content (title string, CRC table), not by filename guess — SFA2 alone has
+7 filename-selected unit trees over one header (§6 item 5 of
+''docs/palmod-cps2-data-model.md''), so "the file exists" is not "the
+structure is simple." ''Scars this step must carry, stated exactly because
+generalizing from one game already broke this project twice:''
+
+* ''The palette lattice is per-game.'' SFA3's 2,896 offsets sit on exactly
+  one residue mod `0x20` (`0x12`); VSAV's 4,194 sit on ''four''
+  (`0x02 0x0A 0x12 0x1A`). The only invariant that held across both,
+  zero exceptions over all 7,090 entries, was the loose `≡2 (mod 8)`. An
+  earlier draft of the //design doc itself// hardcoded SFA3's tight lattice as
+  if it were platform-general and it raised on 3,929 of VSAV's 4,194 entries
+  — `tools/palette_anchors.py` now defaults to the loose `(2, 8)` pair and
+  requires every one of a new game's entries to satisfy //some// declared
+  lattice or it refuses outright (`palette_index()` raises, per the
+  absent-not-zero rule) rather than silently dropping the entries that don't
+  fit.
+* ''Capability 2 (palette-anchored structure discovery) was RUN and
+  FALSIFIED'', not merely attempted — ''docs/palette-anchored-discovery.md''
+  records that the separation non-vacuity check (Ryu's and Sagat's candidate
+  tables must not coincide) failed on SFA3 after passing its VSAV control
+  run. This is the honest, load-bearing precedent for step 4 on a new game:
+  the palette anchor step ''may legitimately fail'', and a clean negative
+  result recorded in a doc is itself a correct outcome of this step, not a
+  blocker to work around.
+
+''Falsifiable check:'' every one of the game's PalMod offsets satisfies the
+declared `(phase, stride)` lattice with zero exceptions (`palette_index()`
+does not raise on any entry) — this is a real check because the tool refuses
+loudly on the first violation rather than skipping it. ''Wrong result looks
+like:'' picking a tighter lattice than the game actually has (as the design
+doc's earlier draft did) and getting a plausible-looking but wrong palette
+census that silently excludes most of the game's entries — "a plausible
+number, no error raised" is this project's own recorded failure mode
+(''docs/backlog.md'''s 2291-vs-2896 story), and it recurs at the lattice layer
+if this step is rushed.
+
+!!! Step 5 — check peon2 coverage; import RAM offsets and box tables; VERIFY each cited code address by disassembly BEFORE admitting it
+
+If a `games = {…}` block exists for the target (§A.3's table tells you
+which do, and how many pre-verifiable addresses each carries — zero for 6 of
+the 9 blocks), extract it into `games/<id>/sources/peon2.json` the way
+''docs/sfa3/peon2-sfa3-verified.md'' did for sfa3:
+
+! Grep the block's comments for cited addresses:
+   `grep -noE -- '--.*' cps2-hitboxes.lua | grep -oE '0[0-9A-F]{5}\b'`,
+   scoped to the block's line range.
+! Disassemble at each cited address in the ''decrypted code view''
+   (never the raw view — step 3 exists precisely so this distinction is
+   meaningful) and check that the Lua's claimed constants (offsets,
+   comparison literals, branch targets) appear in the disassembly, in the
+   cited order, at the cited address.
+! Score CONFIRMED (all claimed constants found in order) / PARTIAL (some
+   found, structurally off — e.g. sfa3's `p1meter`, claimed at `+0x11F`,
+   turned out to be the low byte of a ''word'' at `+0x11E`, confirmed by
+   searching for the declared cap `0x90` instead of the claimed address) /
+   UNCONFIRMED (not found, or found but not co-located with anything that
+   supports the claim — sfa3's `0x82` tripwire `id_ptr`: 1,260 sweep
+   references, none near a table load or the throw routine, admitted as
+   UNCONFIRMED rather than dropped silently).
+
+''Register roles are MIRRORED against the Lua's naming — resolve this
+BEFORE assigning any offset to a struct, not after.'' In sfa3's throw-legality
+routine, ROM `%a1` is the Lua's `obj` and ROM `%fp` is the Lua's `opp` —
+the reverse of the naive reading, because the routine executes with the
+//thrower// in `%fp` and reaches the //victim// through `+0x38`. Getting this
+backwards makes every single offset in the routine look misattributed to
+the wrong side, without producing an error — the constants are all still
+real ROM offsets, just paired with the wrong player.
+
+''Non-vacuity, required, not optional:'' deliberately corrupt one CONFIRMED
+entry two ways and confirm the verifier's score drops.
+''docs/sfa3/peon2-sfa3-verified.md'' §3 did this for `0x02E37C`: incrementing
+one claimed offset by 1 byte dropped the score from 8/8 to 7/8 (PARTIAL);
+moving the claimed address to an unrelated one dropped it to 2/8
+(UNCONFIRMED — not 0/8, because `+0x38` and the `0xA0` table pointer are
+common engine idioms that show up in nearly any object routine by chance,
+which is exactly why a verdict is only ever awarded on the conjunction of
+''all'' claimed constants together, never a single lucky match).
+
+''Dead end, recorded honestly:'' the tooling that did this verification for
+sfa3 (`verify.py`, `refscan.py`, named in ''docs/sfa3/peon2-sfa3-verified.md''
+as "Tooling") ''is not committed anywhere in the gouki repo'' — confirmed by
+`find . -iname verify.py -o -iname refscan.py` returning nothing. The
+//method// is fully documented and reproducible by hand; the //script// was a
+throwaway probe from the research session and would need to be rebuilt (or
+formalized as capability 1's tool) before the next game can run this step
+without redoing the plumbing. This is the same category of gap the design
+doc itself calls out for phobos in §7: //"Two of these have no committed
+regenerating command… quoted as prose."// Recorded here so it isn't
+rediscovered at full price on the next game.
+
+''Falsifiable check:'' every admitted entry cites the disassembled
+instruction that confirms it (capability 1's stated pass condition).
+''Wrong result looks like:'' an entry admitted on the strength of a cited
+address that, on disassembly, doesn't contain the claimed offset at all —
+this is exactly what would have happened had the `p1meter=0xFF851F` claim
+been admitted as CONFIRMED instead of investigated down to PARTIAL.
+
+!!! Step 6 — search the wikis for frame data / move lists / mechanics
+
+See Part C in full. In short: treat frame data as an answer key for
+ROM-derived timing, move lists as a cross-check for the PalMod name census,
+and mechanics prose as vocabulary — never as ROM ground truth.
+
+!!! Step 7 — write `game.toml` with MEASURED fields only
+
+Mechanical once steps 1–6 are done, but the rule is not mechanical and is
+worth restating exactly: ''an unmeasured field is ABSENT, never zero.''
+sfa3's `game.toml` has no `[ghidra]` section and no `[multiplexed]` section
+— not because those are zero/empty, but because no Ghidra image and no
+phase-multiplexed address are known for sfa3 yet, and the file says so in a
+comment rather than defaulting either section to empty. `[control]` (the
+published-numbers-to-reproduce block) only exists in `games/vsav/game.toml`,
+because vsav is the only pack with externally published numbers to
+reproduce — sfa3 has none, and does not fabricate a `[control]` block with
+self-referential values.
+
+''Falsifiable check:'' `python3 tools/doc_links.py` (every path any doc
+names must exist) and, for control fields specifically,
+`python3 tools/control.py --game <id> --check` reproduces every declared
+`[control]` value from the ROM. ''Wrong result looks like:'' a field present
+with a value nobody measured — the single failure mode this whole project
+exists to prevent, per ''docs/backlog.md'''s repeated framing of "a plausible
+number, no error raised."
+
+!!! Step 8 — run the controls
+
+```
+python3 -m unittest discover -s tests -v
+python3 tools/control.py --check
+python3 tools/deps.py --check
+python3 tools/doc_links.py
+```
+
+''Falsifiable check:'' all four exit 0. `deps.py --check` matters especially
+for a new game pack, since PalMod headers with unusual shapes (SFA2's
+`#ifndef`/`#elif` gap, named explicitly in ''docs/backlog.md'' §3) are exactly
+the kind of thing that tempts a quick non-stdlib workaround under deadline
+pressure — the check exists to catch that before it lands. ''Wrong result
+looks like:'' `control.py --check` passing on the //existing// packs (sfa3,
+vsav) while silently never running against the new one — confirm the new
+`game.toml` is actually discovered and included in the sweep, not just that
+the command exits 0.
+
+---
+
+!! Part C — the wiki search procedure
+
+!!! What to look for, and why each kind of content is a different tool
+
+* ''Frame data (startup/active/recovery, hit/block advantage) is an answer
+  key.'' Anything decoded out of the ROM about timing has a published
+  number to be wrong against //before// it is published under gouki's name —
+  this is the same discipline phobos used to validate its per-character
+  attribution rule against thresholds a wiki had documented for years
+  (design doc §2).
+* ''Move lists are a cross-check for the PalMod name census'', not a
+  replacement for it. PalMod's `szPaletteName` strings are one author's
+  labels (`"X-Ism Punch Extra 1: Hadouken"`) — a wiki's move list validates
+  that the palette-name vocabulary actually corresponds to real, player-known
+  moves, and surfaces names PalMod's author used inconsistently or not at
+  all.
+* ''Mechanics prose is vocabulary'', useful for naming things gouki's tools
+  discover structurally but cannot name on their own (a box-list `attack`
+  entry knows its offset, not that the community calls the associated system
+  "V-Ism" or "Dark Force").
+
+!!! Provenance
+
+Record, for every wiki-derived claim pulled into gouki: the page URL (or
+local mirror path), the section, and the date it was read. `vsav-knowledge`'s
+own `vsav-wiki-clean/*.md` pages are the model to follow — one file per
+subject, human-readable, with the source page's structure preserved well
+enough to re-locate a specific claim later.
+
+!!! The rule for a ROM/wiki disagreement — stated explicitly, per instructions
+
+> ''The ROM is authoritative for what the code does. The wiki is
+> authoritative for what players observe. A disagreement between them is a
+> finding to investigate, never an error to reconcile in either direction.''
+
+Concretely: if a wiki states a move's startup as 4 frames and the ROM's
+decoded animation table says 5, the correct action is neither "trust the
+ROM and mark the wiki wrong" nor "trust the wiki and adjust the decode until
+it matches" — it is to record both values, tagged `[ROM]` and `[OBSERVED]`
+(or whatever the wiki source is tagged), and investigate //why// they differ:
+display-frame vs. internal-frame counting conventions, a patch-version
+mismatch between the ROM revision decoded and the version the wiki
+documents, an input-buffering window the wiki's "startup" folds in that the
+raw animation table doesn't, or (legitimately) a wiki error. The
+''docs/sfa3/peon2-sfa3-verified.md'' precedent for this exact posture already
+exists one level down, inside a single source rather than across two: the
+`p1meter` entry was not "corrected to match" some external expectation —
+it was investigated until the actual field (`+0x11E`, a word, clamped to
+144) was found, and the original claim's near-miss (`+0x11F`, coincidentally
+readable as the right value because it's the low byte of the real field) was
+recorded rather than erased.
+
+!!! Local resource check — the honest answer
+
+`~/dev/anita/vsav-knowledge` is confirmed a VSAV wiki mirror:
+`vsav-knowledge/vsav-wiki-clean/` holds 33 Markdown pages (`Vampire_Savior_Anakaris.md`
+… `Vampire_Savior_Training.md`), one per character/subject, clearly scraped
+from a public wiki. ''No comparable resource exists locally for any other
+CPS2 game'' `[MEASURED]` — searched via
+`grep -rln --binary-files=text -i "sfa3\|street fighter alpha" ~/dev/anita/vsav-knowledge`
+(zero hits outside VSAV's own pages) and a broader
+`find ~/dev -iname "*wiki*" -o -iname "*knowledge*"` sweep, which turned up
+`~/dev/anita/vsav-rewiki` (a second, smaller VSAV-only research repo),
+`~/dev/nbwiki` (44 personal TiddlyWiki notes, unrelated to any fighting
+game — checked, not assumed), and `~/dev/homelab-deploy/wikis` (an empty
+npm scaffold, no content). ''For the next game onboarded — including all
+three top candidates in §A.6 — the wiki-scraping step starts from zero'',
+with no local mirror to lean on the way VSAV's did. This is worth budgeting
+for explicitly rather than discovering mid-onboarding.
+
+---
+
+!! Appendix — commands used in this survey, for re-running
+
+```bash
+# roms.json set count and schema
+python3 -c "import json; print(len(json.load(open('/home/nbee/dev/anita/mbdcps2/cps2rom/roms.json'))))"
+
+# PalMod spot checks
+grep -n --binary-files=text -A2 "Count of palettes" \
+  /home/nbee/dev/PalMod/palmod/Game/Game_SFA3_A.h \
+  /home/nbee/dev/PalMod/palmod/Game/Game_VSAV_A.h
+
+# peon2 game-block enumeration and cited-address count
+grep -n --binary-files=text "games" \
+  /home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua
+grep -noE -- '--.*' \
+  /home/nbee/dev/anita/fbneo-rr/fbneo-training-mode/hitboxes/cps2-hitboxes.lua \
+  | grep -oE '0[0-9A-F]{5}\b'
+
+# ROM availability cross-check against roms.json
+ls /home/nbee/ROMs/*.zip | xargs -n1 basename
+
+# wiki-mirror check for games other than VSAV
+grep -rln --binary-files=text -i "sfa3\|street fighter alpha" \
+  /home/nbee/dev/anita/vsav-knowledge
+```

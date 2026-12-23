@@ -1,0 +1,656 @@
+title: phobos: Per-character data tables in VSAV
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260806102240000
+modified: 20260806102240000
+
+> ''Copied 2026-09-18 from phobos docs/per-character-tables.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+A running record of per-character tables found in the ROM, how they were
+found, and how far each is actually verified.
+
+Claims are marked `[ROM]` (decoded from the program image), `[MEASURED]`
+(confirmed against live capture), `[HYPOTHESIS]` (the shape fits, the meaning
+does not yet).
+
+!! How these are found `[ROM]`
+
+Per-character data is reached through one recurring instruction shape: load
+`CHAR_ID`, double it for a word-sized index, read a table.
+
+```
+10 2E 03 82     MOVE.B (A6+$0382),D0     D0 = CHAR_ID  (player + 0x382)
+D0 40           ADD.W  D0,D0             x2 -- a WORD table
+3D 7B 00 12 ..  MOVE.W (PC,D0.W,disp),.. read it
+```
+
+Searching `0x000000-0x060000` for `10 2E 03 82` finds ''30 sites'' that load
+`CHAR_ID`; the ones followed by `D0 40` are word-table lookups. That is the
+method -- it generalises, and every table below came out of it.
+
+Two table forms appear: PC-relative (`MOVE.W (PC,D0.W,disp)`) and absolute
+(`MOVEA.L #addr` then index), so both are worth matching.
+
+!! The `anim_table` is an index, and the index is shared `[ROM]`
+
+Each character's `<XX>_anim_table` is a run of ''16-bit offsets from its own
+base'', not pointers. It is self-terminating -- the table ends where its own
+data begins -- so growing it while every offset still points past the end
+finds the boundary with no sentinel.
+
+```
+DE_anim_table 0x12C2FE
+  [0] +0x0064 -> 0x12C362  DE_idle
+  [2] +0x02AC -> 0x12C5AA  DE_walk_forward
+  [4] +0x03D0 -> 0x12C6CE  DE_walk_backward
+  [9] +0x0524 -> 0x12C822  DE_crouch
+```
+
+''THE INDEX IS STABLE ACROSS THE ROSTER `[MEASURED]`.'' Demitri's index 0 is
+`DE_idle`; Bishamon's index 0 is `BI_idle`. Index 2 is `walk_forward` for
+both. Two independent annotation efforts agreeing on the same indices is what
+makes a name learned on one character apply to the same index on all fifteen.
+
+That matters because only Demitri and Bishamon are meaningfully annotated --
+everyone else has a table and almost no labels, ''but the same indices''. All
+fifteen tables decode: 48-64 entries each.
+
+`reference/phobos/scripts/state/anim-index.lua` carries every character's addresses by index.
+`AGREED_NAMES` deliberately lists only indices where ''two or more'' characters
+carry a label: one character's label is that character's label, two agreeing is
+evidence about the id.
+
+''Bounding the table by the FIRST offset was wrong'' and gave nonsense for five
+characters (Aulbath 331 entries, Sasquatch 257) because entry 0 is not always
+the lowest. The running minimum fixes it.
+
+`[OPEN]` ''Not a complete animation list.'' Demitri has 111 named blocks
+against 49 table entries, so this covers states reached by index -- movement,
+stances -- and not attacks, which hang off a separate `Attacks` table. That
+table is the obvious next target.
+
+`[OPEN]` ''The idle animation has more sprite slots than the explorer shows.''
+Reported from play, not yet investigated.
+
+!! Player-struct fields that track motion `[MEASURED]`
+
+From `investigate_position_fields.lua`, which drives still/jump/walk and
+reports the RANGE of every word field. The still phase is what makes this
+meaningful: 3 fields move while standing and are excluded as timers.
+
+|offset |still |jump |walk |reading |h
+|`+0x010` |0 |0 |117 |`X_POS` -- confirmed, horizontal only |
+|`+0x014` |0 |76 |0 |`Y_POS` -- confirmed. ''Height above ground; up is LARGER'' |
+|`+0x006` |0 |4 |1540 |`ACTION_SUB_STATE` -- swings hugely on a walk |
+|`+0x016`, `+0x046` |0 |57344 |0 |range is exactly `0xE000`; flags or a straddled read, not a position |
+|`+0x094`, `+0x096` |0 |511 / 254 |0 |hitbox ids per the documented chain, which advance with the animation |
+|`+0x044` |0 |15 |0 |moves on a jump -- still unidentified `[OPEN]` |
+
+!! The tables
+
+|id |character |gfx bank |tile page |`+0x44` word |`0x0BE1FA` |h
+|0x00 |Bulleta |`0x6000` |`0x30000` |-8 |8 |
+|0x01 |Demitri |`0x6000` |`0x30000` |-8 |8 |
+|0x02 |Gallon |`0x0000` |`0x00000` |-5 |8 |
+|0x03 |Victor |`0x2000` |`0x10000` |-5 |8 |
+|0x04 |Zabel |`0x6000` |`0x30000` |-7 |8 |
+|0x05 |Morrigan |`0x0000` |`0x00000` |-6 |3 |
+|0x06 |Anakaris |`0x4000` |`0x20000` |-9 |0 |
+|0x07 |Felicia |`0x4000` |`0x20000` |-6 |8 |
+|0x08 |Bishamon |`0x0000` |`0x00000` |-9 |8 |
+|0x09 |Aulbath |`0x6000` |`0x30000` |-4 |8 |
+|0x0a |Sasquatch |`0x4000` |`0x20000` |-8 |4 |
+|0x0b |Q-Bee |`0x6000` |`0x30000` |0 |8 |
+|0x0c |Lei-Lei |`0x6000` |`0x30000` |-5 |8 |
+|0x0d |Lilith |`0x0000` |`0x00000` |-7 |8 |
+|0x0e |Jedah |`0x0000` |`0x00000` |-9 |8 |
+|0x0f |Dark Gallon |`0x4000` |`0x20000` |-7 |8 |
+|0x10 |Oboro Bishamon |`0x6000` |`0x30000` |-8 |8 |
+|0x11 |Anita |`0x6000` |`0x30000` |-8 |8 |
+|0x12 |Phobos |`0x0000` |`0x00000` |-5 |8 |
+|0x13 |(slot 19) |`0x2000` |`0x10000` |-5 |8 |
+
+!!! Graphics bank -> tile page `[MEASURED]` -- confirmed live
+
+`investigate_char_tables.lua` read `player+0x18` in a live match as `0x6000`
+for Demitri, exactly matching the table. Confirmed, not merely decoded.
+
+
+`SetPlayerGraphicsBank` (`0x0282B8`), table at ''`0x0282D4`'', stored to
+''`player + 0x18`''. The tile page is `(bank & 0x6000) << 3`, one of
+`0x00000/0x10000/0x20000/0x30000`. An on-screen tile is `page + tile#`, which
+is why the 16-bit tile numbers in a piece descriptor mean nothing alone.
+
+Confirmed at both ends against live capture: Demitri (1) renders in `0x30000`,
+Morrigan (5) in `0x00000`.
+
+''This corrects a recorded dead end.'' `memory-map.lua` and vsav-knowledge's
+`animation-pipeline.json` both said `+0x18` is //not// the graphics bank, because
+an earlier pass read `0x6000E000` there and judged it nonsense. It is a
+''word'', and the top half is the bank. The community label was right; the
+disproof was the bug.
+
+!!! `0x03D664` -> `player + 0x44` `[REOPENED]` -- the refutation was premature
+
+The store site `0x03D64A` is:
+
+```
+39 7B 00 12 00 44   MOVE.W (d8,PC,D0.W),(d16,A4)
+```
+
+I read the `00 44` displacement as `player + 0x44`. ''It is `A4 + 0x44`, and
+A4 is not the player base'' -- `A6` is, which is where `CHAR_ID` is read from
+two instructions earlier. The annotations around `0x03B27A` and `0x05214C`
+describe A4 as holding a //graphics RAM bank allocation//, so this table feeds
+some other structure entirely.
+
+''That comparison was made at the wrong moment.'' `player+0x44` reads `-1` at
+REST, which is not the table value -- but over a jump it ranges `-1..-8`, and
+''`-8` is exactly Demitri's entry''. The table is not the idle value; it
+appears when the character jumps. So the refutation, which compared a standing
+character against a table, was premature.
+
+Measured alongside it: ground Y `40`, peak Y `116`, jump height `76`, and Y
+reverses at the apex -- so the instrument is sound and the reading is real.
+
+''Still not proven.'' One character reaching its own value is weak: these are
+small numbers over a small range, and `-8` could be arrived at by accident.
+Several characters each reaching THEIR OWN different value could not be.
+`$CHAR_TABLES_CHAR` runs the same probe against any savestate, and ''Q-Bee
+decides it'' -- her entry is `0` while every other character's is negative.
+
+The A4-vs-A6 objection also stands unresolved: the store at `0x03D64A` writes
+to `A4 + 0x44`, and A4 is not obviously the player base. Both can be true --
+the value could reach the player struct by another path -- but that is a
+question to answer, not to wave through because the number matched.
+
+''The values are still real'' -- `-8 -8 -5 -5 -7 -6 -9 -6 -9 -4 -8 0 -5 -7 -9
+-7 -8 -8 -5 -5`, per character, all negative but Q-Bee. What they configure is
+open again. Finding out means identifying what A4 points at, at that call site.
+
+''The vertical-offset story was fitted to the numbers, not derived.'' All
+negative "must mean up", Q-Bee's zero "must mean hovering" -- both plausible,
+neither evidence. Worth remembering that the reading survived being written
+down and only died on contact with the machine.
+
+!!! `0x0BE1FA`, six call sites `[HYPOTHESIS]`
+
+Almost every character reads `8`; the exceptions are ''Morrigan `3`'',
+''Sasquatch `4`'', and ''Anakaris `0`''. A small per-character count with a few
+low outliers and one zero. Anakaris being the zero is the useful clue -- he is
+the character whose normals behave least like everyone else's.
+
+Referenced from six sites, which suggests something consulted often rather
+than a one-off.
+
+Not verified.
+
+!! What this unlocks
+
+The page table means ''every character's tile page is known without playing
+them''. Until now it had to be inferred per session from tiles that happened to
+be on screen, which required the character to be active and could be defeated
+by a single coincidental tile collision with another character -- observed
+live, drawing Morrigan's pixels at Demitri's coordinates.
+
+More broadly, the search pattern is a general method: anything the game varies
+per character is reachable this way, and the table contents alone often
+suggest the meaning before any code is read.
+
+!! Open
+
+* ''What does A4 point at'' at `0x03D64A`? That is what the `0x03D664` table actually configures. The annotations suggest a graphics RAM bank structure.
+* `0x0BE1FA` is still untested. It is ROM, so it cannot be poked; testing it needs a hook at one of its six call sites.
+* ~~A working Y measurement~~ ''RESOLVED, and the fault was mine.'' `player+0x014` works: `investigate_position_fields.lua` measured a range of ''76'' during a jump and ''0'' while standing. `+0x010` likewise moves ''117'' on a walk and ''0'' on a jump. Both documented offsets are correct.
+
+  The earlier "dead instrument" was a sign error: I assumed screen
+  coordinates and took the MINIMUM as the peak of a jump. ''`+0x014` is
+  height above ground -- up is LARGER'' -- so the minimum is the ground value,
+  returned every time. "The instrument is broken" and "I read it upside down"
+  look identical from the outside, and only one is about the game.
+
+* The scan covered `0x000000-0x060000` only. Higher code was not searched.
+* Absolute-form lookups (`MOVEA.L #addr`) were spotted but not enumerated; `0x0BE1FA` is the one that recurs.
+
+!!! Prejump length `[MEASURED 2026-08-01]` -- committed, not ROM-derived
+
+`reference/phobos/scripts/state/prejump.lua`, accessor `Prejump.ticks_for(char_id)`. Ticks from
+the jump input to `AIR_STATE` going non-zero: ''4 for fourteen characters, 3 for
+Anakaris'', who is the only exception and is //faster// despite having the
+slowest jump physics in the game.
+
+The rows, the refuted ROM route and the re-run commands are in
+`reference/phobos/docs/character-move-data.md`. Recorded here because this file is the running
+index for per-character tables, and because prejump is the one on this list
+that is ''not'' `[ROM]`: the natural derivation — prejump as an animation-block
+sum, since the jump state machine advances on the animation mark `+0x23` rather
+than a countdown — was tested across all 48 shared `AnimIndex.BY_CHAR` indices
+under three rules and refuted. Eleven of fifteen characters have //zero//
+main-table blocks totalling their own prejump value, so it is not a main-table
+block sum at all. The block pointer the prejump phase actually loads is the
+open lead.
+
+Measured by `reference/phobos/scripts/probes/physics/investigate_prejump_sweep.lua`; audited
+against the game by `reference/phobos/scripts/probes/physics/verify_prejump_table.lua`; checked
+off-emulator by `reference/phobos/scripts/tests/prejump_spec.lua`.
+
+!!! `[CORRECTED 2026-08-06]` The id column above is mislabelled from `0x0b` on
+
+''The bank and tile-page VALUES are right; the NAMES beside them are shifted by
+one past `0x0a`.'' The table omits the Random Select slot, so every name from
+`0x0b` down belongs to the id above it. Copying a row out of it into anything
+keyed by `char_id` arms the wrong character — the failure `CLAUDE.md` records
+for a hand-written char_id table that had Demitri and Morrigan inverted.
+
+`reference/phobos/scripts/state/gfx-banks.lua` is generated from ROM and is the authority;
+`reference/phobos/scripts/utilities/game_memory.lua` owns the id -> name map. Against those:
+
+|id |this table says |actually |h
+|`0x0b` |Q-Bee |Random Select |
+|`0x0c` |Lei-Lei |Q-Bee |
+|`0x0d` |Lilith |Lei-Lei |
+|`0x0e` |Jedah |Lilith |
+|`0x0f` |Dark Gallon |Jedah |
+|`0x12` |Phobos |Dark Gallon |
+|`0x18` |(absent) |Oboro |
+
+The bank/page columns are untouched by this: all 20 rows agree with
+`gfx-banks.lua` on `bank` and `page`, which is what makes "the names slipped a
+row" the reading rather than "the data is wrong". Shown by:
+
+```bash
+python3 - <<'PY'
+import re
+doc = open('docs/per-character-tables.md').read()
+rows = re.findall(r'^\| (0x[0-9a-f]{2}) \| ([^|]+?) \| (`0x[0-9A-F]{4}`)', doc, re.M)
+gfx = open('scripts/state/gfx-banks.lua').read()
+g = {int(m.group(1), 16): (m.group(2), m.group(3))
+     for m in re.finditer(r'\[(0x[0-9A-F]{2})\] = \{ bank = (0x[0-9A-F]{4}), '
+                          r'page = 0x[0-9A-F]{5}, name = "([^"]*)"', gfx)}
+for idh, name, bank in rows:
+    i = int(idh, 16)
+    if i in g:
+        print(f"{idh} {name.strip():16} bank {bank.strip('`')} "
+              f"{'ok' if bank.strip('`') == g[i][0] else 'BANK DIFFERS':13} "
+              f"| gfx-banks: {g[i][1]}")
+PY
+```
+
+Left as a correction note rather than an edit to the table above, because the
+table is cited from other documents by row position and a silent renumbering is
+how the next reader inherits this exact problem.
+
+!! `Special_Attempt_Handlers` — the input recognisers, per character `[ROM]`
+
+`0x0BD57A`, 32 longwords indexed by `CHAR_ID*4`. The third table in the family
+that holds `Roll_Handlers` (`0x0BD47A`) and `Pursuit_Handlers` (`0x0BD4FA`),
+and the same shape: entries 16..31 duplicate 0..15 ''except slot 24 (`0x18`)'',
+which is Oboro's own block rather than a copy of Bishamon's.
+
+''17 distinct blocks, 159 entries.'' Regenerate, never transcribe:
+
+```bash
+python3 tools/attempt_tables_from_rom.py            # the whole cast
+python3 tools/attempt_tables_from_rom.py --char DE  # one character
+python3 tools/attempt_tables_from_rom.py --check    # the gates; exit 1 on fail
+```
+
+A pass is `OK 17 blocks, 159 entries; 48/50 EX handlers reached; 6 entries not
+'_Attempt'-labelled, 3 stray '_Attempt' labels; char-moves: 142 agree, 1 known
+disagreements`. Any other numbers mean the decode moved.
+
+!!! The entry shape
+
+A block is straight-line code, one entry per move, and every entry falls
+through to the next on a miss:
+
+```
+49 EE 03 28        lea.l   0x328(a6), a4       this move's motion-tracker slot
+4E B9 00 02 9D FA  jsr     INPUT_263+PP_Check  the MOTION recogniser
+66 00 01 74        bne.w   DE_EX_MidnightBliss the move fires
+```
+
+So the index is ''the motion'', and the branch target is the move. The
+recognisers themselves are the shared run at `0x029DC2..0x029F49`, decoded
+below. Tracker slots are player-struct `+0x300` upward, 8 bytes
+apart, allocated per move; Bishamon and Oboro reach `+0x348`, Victor `+0x358`.
+
+!! The motion recognisers themselves `[ROM]`
+
+```bash
+python3 tools/input_checks_from_rom.py            # all 50, with callers
+python3 tools/input_checks_from_rom.py --write    # scripts/state/input-checks.lua
+python3 tools/input_checks_from_rom.py --check    # gates; audits the committed file
+```
+
+A pass is `OK  50 recognisers, 8 engines, 4 dead, 273 move rows` with all
+eleven gates `ok`. Any other numbers mean the decode moved.
+
+''Fifty, not forty-eight.'' 48 sit in one contiguous run
+`0x029DC2..0x029F49`; two more (`0x02A5F0`, `0x02A606`) are self-contained
+`rts` routines past the engines. `reference/phobos/scripts/state/input-checks.lua` used to say
+48 because it was generated from a `grep INPUT_` over the labels, and ''two of
+the run's recognisers carry no Ghidra label at all'' — `0x029F26` and
+`0x029F30`, now named `INPUT_88_Check` / `INPUT_22_Check` in
+`annotations-overlay.json`. Their absence read as byte "gaps" of 22 and 30 in
+the generated header, described there as entries sitting "well away from the
+main run". They are not: the run is contiguous, and the tool's first gate sums
+every recogniser's size against its span to say so.
+
+!!! A recogniser is a stub, not a routine
+
+```
+0x029DCA  47 FA 08 4A     lea.l  0x2A616(pc), a3    236P_input, the PATTERN
+0x029DCE  60 00 01 7A     bra.w  0x029F4A           CheckArcInput, the ENGINE
+```
+
+''Eight engines carry all fifty.'' `CheckArcInput` (`0x029F4A`, the quarter-
+and half-circles), `Check2SpecialInput` (`0x02A030`), `CheckCommandEXInput`
+(`0x02A0C8`, the button sequences), `Check41236StartInput` (`0x02A128`, newly
+named — one caller), `Check360720Input` (`0x02A1B4`), `Check4628Input`
+(`0x02A2EA`, the charge motions), `CheckMashInput` (`0x02A42E`) and
+`Check6644Input` (`0x02A4C8`, the dashes). Two recognisers have no engine at
+all and inline their own test.
+
+!!! The recognisers are GLOBAL `[ROM]`
+
+Verified by ''absence'', the same shape the chain-table decode used: zero
+occurrences of the `CHAR_ID` displacement `0x0382` anywhere in
+`0x029DC2..0x02A610`, which spans every stub and all eight engines. Everything
+per-character lives in `Special_Attempt_Handlers` instead. The claim rests on
+the whole cast, not on a sampled character, because the region is one shared
+body of code.
+
+!!! Four of the fifty are dead `[ROM]`
+
+Nothing in the 4MB decrypted image `jsr`s or `jmp`s `0x029EAA`
+(`INPUT_HK-LP-2-LK-HP_Check`), `0x029F26`, `0x029F30`, or `0x029F3A`
+(`INPUT_P-x5_Check` — while `INPUT_K-x5_Check` one entry down has a caller).
+Ghidra had already noticed one from the other end: it named that stub's
+pattern `HK-LP-2-LK-HP_input_unused`. ''A hook on a dead address is
+indistinguishable from a hook on a live one that is not being exercised'',
+which is why the count is carried in the generated module rather than dropped.
+
+Six further call sites are live but are ''not'' attempt-block entries: the two
+dashes from `AnimationPrep` (`0x0223EC`, `0x0223F8`), two from Victor's Dark
+Force region (`0x033E86`, `0x033EE0`), and one each at `0x03DD54` and
+`0x035632`. In-block sites total ''159'', which re-derives
+`attempt_tables_from_rom.py`'s entry count from a raw byte scan — two
+independent routes to one number.
+
+!!! `INPUT_2+KK_Check` tests three KICKS and no direction `[ROM]`
+
+`0x02A5F0` is `move.w 0x1AC(a6),d0 / andi.w #0x7000,d0 / cmpi.w #0x7000,d0` —
+all three kick bits, no down test, no direction test. Its three callers are
+Gallon's ''Quick Move'', Victor's ''Minimum Step'' and Bulleta's ''Tell Me
+Why''; `char-moves` annotates all three with the wiki's "player is holding
+towards", and none is a down input. `0x02A5DA` is the byte-identical punch-side
+twin (mask `0x0700`) and is dead. The motion is ''KKK''.
+
+The Ghidra label is left alone deliberately — `input-checks.lua` keys its
+motion token off it, so a rename reshuffles a generated file as a side effect.
+The correction lives in the overlay comment and in the module's `display`
+field. ''Renaming it `INPUT_KKK_Check` is the right next change'', and it is
+one line in `annotations-overlay.json` plus a regenerate.
+
+!!! The pattern tables decode `[ROM]`
+
+`0x02A610..0x02A780`, read from the ''data view'' (below `0x100000`, a table
+reached through `a3` is not an instruction fetch). Ghidra names most of them
+(`236P_input`, `4123K_input`, …); `0x02A610` is unnamed.
+
+One word per step, then a button word:
+
+|field |meaning |h
+|low nibble |direction bits, `INPUT_HELD` layout — 1 back, 2 forward, 4 down, 8 up |
+|`0x0080` |match ''any'' of the masked bits; clear means an ''exact'' nibble compare (`Check4628Input` case_1 does `btst #7,d6` then `and.w` vs `cmp.w`) |
+|`0x0010` |set on the ''last'' step of every pattern. `[OPEN]` — case_1 masks it off |
+|`0x0100/0200/0400` |LP / MP / HP |
+|`0x1000/2000/4000` |LK / MK / HK |
+
+Which reads straight off:
+
+```
+236+P   0004 0006 0012 0F00     2, 3, 6(final), any punch
+623+P   0002 0004 0016 0F00     6, 2, 3(final), any punch
+6324+P  0002 0006 0004 0011 0F00
+LP-MP-Towards-MK-MK
+        0100 0200 0002 2000 2010    LP, MP, 6, MK, MK(final)
+```
+
+— which independently confirms every command-sequence name in the run.
+
+''Charge is 60 ticks, uniformly `[ROM]`.'' On `Check4628Input` the pattern's
+''first'' word is a hold counter: case_0 does `move.w (a3),d0 / move.b d0,
+0x4(a4)` and case_1 `subq.b #1, 0x4(a4)` once per tick while the direction
+holds, advancing on zero. All four `Charge*` patterns declare `0x003C` = ''60'';
+the three non-charge motions on the same engine (`28+K`, `64+PP`, `46+P`)
+declare `0x0001`.
+
+`+0x1AC`, the button word the two standalone recognisers read, has one writer
+(`0x022212`) and no annotation. What the field IS is `[OPEN]`; its bit
+positions are not — every mask in the family falls on the `0x770F` layout
+`memory-map.lua` documents for `+0x122`.
+
+!!! Hooking a recogniser does not tell you what MATCHED
+
+The block `jsr`s every entry in turn until one branches away, so on an
+actionable tick most recognisers run, and they are ''shared'' — one firing does
+not even say which move was under test.
+`reference/phobos/scripts/playground_sprite_explorer.lua` armed all of them and reported "the
+motion the game recognised"; that was poll order, and it has been replaced.
+
+The match is the ''branch'', and the branch target is the move's handler —
+which the game publishes as the move id it writes to `+0x106`. So
+`input-checks.lua` emits `MOVE_MOTION[char_id][move_value]`, joined at
+generation time through the handler address each `char-moves` entry cites in
+its own `notes`. ''273 rows; 127 of the cast's 145 reversal moves resolve.'' No
+hook required. `reference/phobos/scripts/ui/menu/tree.lua` draws it as an `input <motion>` line
+under the selected reversal.
+
+!!! Four things a label survey gets wrong
+
+Each cost a wrong conclusion before the decoder existed. Checked against the
+characters named, not against Demitri alone.
+
+# ''The stride is not fixed at 14.'' A taunt entry has no `lea` — there is no motion to track — so it is ''10 bytes''. Demitri `0x02FFA6`, Victor `0x0344DC`, Aulbath `0x044B62`. Reading the block as a 14-byte array walks off the end of every character who has one.
+# ''The head label is not a dispatcher.'' `<XX>_Handle_Special_Attempt` names the //block// and sits on an ordinary recogniser whose move you can only get from its branch target. Demitri's head entry is ''Midnight Bliss'' (`0x0300C4`); Bulleta's is ''Beautiful Memory''; Zabel's is ''Hell Dunk''. All three are supers — the blocks tend to order supers first, so reading the head as a dispatcher loses a super per character. The real dispatcher is `Special_Attempt_Handlers`.
+# ''Entries are missing from the survey.'' Six carry a suffix other than `_Attempt` — `ZA_DeathVoltage_Check` (`0x0368B8`), `ZA_HellGate_Check` (`0x0368D4`), `FE_ToyTouch_Check`, `FE_Taunt_Check`, `OB_Bricks_Check` (`0x053514`) and `BU_TellMeWhyAttempt` (no underscore). ''Three of the six fire supers.'' Zabel reads as six moves instead of nine, and the `0x1C` gaps the missing entries leave read as a //stride// rather than as absent data.
+# ''Not every block ends in `rts`.'' Aulbath's ends `bra.w` at `0x044B6C` and Felicia's at `0x03F240`, with the `rts` past code the `bra` skips. Running to the first `rts` decodes handler bodies as recognisers.
+
+Three blocks open with a ''guard'' instead of a recogniser: Anakaris
+(`tst.b 0x110(a6)`), Bishamon and Oboro (both test the held attack button).
+That is why their head labels are the only legitimate `_Attempt` labels that
+are not entries.
+
+!!! Supers are systematically present, and `EX` is on the handler `[ROM]`
+
+Only ''six'' `_Attempt` labels in the whole annotation set carry an `EX`
+prefix, which reads as "most supers have no recogniser entry". They do. The
+`EX` naming lives on the ''branch target'': ''50'' `<XX>_EX_*` / `<XX>_CommaEX_*`
+handler labels against 113 `<XX>_SPCL_*`, and ''48 of the 50 are reached
+directly from a recogniser entry''. Every character's supers are present.
+
+| |supers |specials |entries |h
+|Bulleta |3 |9 |12 |
+|Demitri |3 |5 |8 |
+|Gallon |2 |8 |10 |
+|Victor |2 |8 |10 |
+|Zabel |4 |5 |9 |
+|Morrigan |4 |6 |10 |
+|Anakaris |4 |9 |13 |
+|Felicia |2 |4 |9 |
+|Bishamon |3 |5 |10 |
+|Aulbath |5 |5 |11 |
+|Sasquatch |3 |8 |11 |
+|Hyper-Zabel |0 |0 |1 |
+|Q-Bee |2 |5 |8 |
+|Lei-Lei |3 |4 |8 |
+|Lilith |3 |7 |10 |
+|Jedah |2 |6 |8 |
+|Oboro |3 |7 |11 |
+
+Rows do not always sum: taunts and a handful of handlers whose labels carry
+neither prefix are counted in neither column. ''Hyper-Zabel really is one
+entry'' (`0x0481F0`, guard cancel, then `rts`) — decoded, not truncated, and
+gated as such, because a one-entry block is exactly what a truncated decode
+looks like.
+
+''`EX` is the metered SUPER. `ES` is the two-button version of an ordinary
+special and also costs meter'', so meter does not discriminate between them.
+ES does ''not'' get its own entry: it shares its special's motion, so it shares
+the one recogniser. ES appears in this ROM at the move-data level instead —
+`SAS_ES-BigTower` (`0x0B65A0`) sits in Sasquatch's hitbox tables next to
+`SAS_EX-BigFreezer`, not in any recogniser block.
+
+!!! Air gets an entry only when it has its own handler `[ROM]`
+
+Morrigan's ground and air Soul Fist (`0x03981A`, `0x039828`) both call
+`INPUT_236+P_Check` and branch to ''different'' handlers, so both get entries.
+Demitri's air Chaos Flare does not: it shares `0x030026` with the ground
+version. Lilith matches Morrigan (`0x04DD3C` / `0x04DD4A`). This is not an
+"air is indexed" rule — it follows the handler.
+
+!!! Supers with two versions `[ROM]`
+
+Real, and there are ''two different mechanisms'':
+
+* ''Two entries, two motions.'' Aulbath's Aqua Spread: `0x044B1C` (`INPUT_632+K_Check`, slot `+0x320`) → `AU_EX_AquaSpread` `0x044CA4`, and `0x044B2A` (`INPUT_632+P_Check`, slot `+0x328`) → `AU_EX_AquaSpread#2` `0x044CD8`. The `#1`/`#2` labels are not an annotation artefact. ''This settles an open note in `reference/phobos/scripts/state/char-moves/aulbath.lua`'', which records "Wiki has TWO Aqua Spread entries (0x44CA4 Punch, 0x44CD8 Kicks) … not confident which is which". The ROM says the wiki has it ''backwards'': `0x044CA4` is Kicks, `0x044CD8` is Punch.
+* ''One entry, resolved inside the handler.'' Anakaris' Pharaoh Decoration L3: `AN_EX_P.Decoration-L3-Variant` (`0x03BB12`) is the only EX handler in the cast that ''no'' recogniser branches to — it is selected from within `0x03BAD6`.
+
+So "a super has exactly one recogniser" is false in both directions.
+
+!!! What the cross-reference found `[ROM]`
+
+`--check` joins the decode to `scripts/state/char-moves/*.lua` on the handler
+address written in each move's `notes` — an address join, not a name join.
+''142 moves agree.'' Four disagreed; three are fixed, one is open:
+
+* `bishamon.lua 0x0C Oni Kubi` and `zabel.lua 0x0C Hell Gate` were ''missing `isEX`''. Both are metered supers (`BI_EX_OniKubi-HandGrab`, `ZA_EX_HellGate`); flags added. `isEX` had ''zero consumers anywhere in `scripts/`'', so nothing in the running program could ever have noticed.
+* `BI_Bricks` (`0x04192A`) carried ''no `_EX_` prefix''. It is a super — `bishamon.lua` flags it, and Oboro's identical move is already `OB_EX_EnmaIshi-Bricks`. Renamed in `annotations-overlay.json`.
+* ''`[OPEN]` `SA_SPCL_BigSledge` (`0x046E32`).'' Its motion is `INPUT_720+K_Check`, used by exactly one other entry in the cast — Victor's `0x034462`, whose handler is `VI_EX_720`. Sasquatch's own 360 entry (`0x046CC0`) goes to `SA_SPCL_BigSwing`, so 360 = special throw and 720 = super throw. `sasquatch.lua 0x0E` also flags `isEX`. Two independent sources against one label — ''not renamed on that alone.''
+
+!!! Corrections made to the annotations
+
+`annotations-overlay.json`, 41 entries, all verified byte-for-byte:
+
+|address |was |now |h
+|`0x029E7A` |`INPUT_LP-LP-Towards-LK-HP_Attempt` |`…_Check` — a shared motion check; all ~40 siblings are `_Check`, and this one character is why a raw `_Attempt` count reads 161 |
+|`0x044B6C` |`Au_JumpOnStingRay_Attempt` |`AU_SpecialAttempt_Exit` — a bare `bra.w`, and no Sting Ray move is reached from it |
+|`0x03F32C` |`FE_SPC_HellCat` |`FE_SPCL_HellCat` — typo |
+|`0x04192A` |`BI_Bricks` |`BI_EX_EnmaIshi-Bricks` |
+
+The other 37 are comments: the dispatcher itself, all 17 block heads (entry
+count, super count, terminator, and that the head is a recogniser), the six
+entries a `_Attempt` survey misses, and the handlers whose labels carry
+neither convention prefix.
+
+!!! Still open
+
+* ''`SA_SPCL_BigSledge`'' above.
+* ''`anakaris.lua` uses move value `0x1C` twice'' (Pit of Blame, P. Salvation) and the name "Pharoah Magic" across `0x10`/`0x1E`. Both are documented in that file's own header and were ''not'' touched here. (Button strength was the third item here. It is answered — see below.)
+
+!!! Where button STRENGTH is resolved `[ROM]`
+
+One entry serves L/M/H, and the answer is the first of the two possibilities
+this section used to offer: ''the handler reads the button after the motion
+matches.'' It does so through one routine shared by the whole cast.
+
+''The recogniser cannot see strength.'' Every `INPUT_*_Check` is a two-
+instruction shim — `lea <descriptor>(pc), a3 / bra CheckArcInput` (`0x029F4A`)
+— and the descriptor is direction words, a ''button-group mask'', then `0x00`.
+The P and K descriptors of one motion differ in exactly that one byte:
+
+```bash
+python3 tools/ghidra_rom.py --data 0x02A616 0x02A690
+```
+
+| |descriptor |mask |h
+|`0x02A616` 236+P |`00 04 00 06 00 12` |`0F` |
+|`0x02A61E` 236+K |`00 04 00 06 00 12` |`F0` |
+|`0x02A626` 214+P |`00 04 00 05 00 11` |`0F` |
+|`0x02A62E` 214+K |`00 04 00 05 00 11` |`F0` |
+
+`0x0F` is all three punches, `0xF0` all three kicks. One descriptor serves LP,
+MP and HP. `263+PP` (`0x02A646`) also carries `0x0F`, so even the two-button
+motions do not check the button ''count'' at the recogniser.
+
+''Read these with `--data`, not `--code`.'' They are reached through `a3`, so
+they are a data-view read; the opcode view is a different image below
+`0x100000` and returns plausible-looking garbage (`81 D4 AA A8 …`). The
+PC-relative tables below are the opposite case and need `--code`. Getting it
+backwards yields bytes that look like data and are not.
+
+''The handler resolves it.'' `DE_SPCL_ChaosFlare` (`0x030026`), after its
+guards: `move.b #0x00, 0x106(a6)` (INCOMING_MOVE_VALUE — //which move//),
+`jsr 0x02904A` (//which strength//), `jmp 0x02984C` (`CHAR_ES-SPCL_ReduceMeter`).
+
+''`CHAR_SPCL_StrengthAllocation-P_Check` (`0x02904A`)'', and its `-K_Check`
+sibling (`0x029062`) which falls into the same tail, is where the button is
+read:
+
+```
+tst.b   0x3b4(a6)          INPUT_LOCK_2 -- bail unless human-driven
+move.b  0x126(a6), d0      INPUT_PRESSED
+or.b    0x128(a6), d0      OR INPUT_RELEASED
+andi.w  #0x07, d0          punch bits   (K path: andi #0x70 / lsr #3)
+beq     rts
+add.w   d0, d0
+move.b  0x2909e(pc,d0.w), d1     strength
+move.b  0x2909f(pc,d0.w), d2     ES pair-code
+bmi     store                    d2 < 0 -> single button, no ES
+tst.b   0x109(a6)                METER_STOCKS
+bne     store
+lsr.b   #1, d2 / andi #3, d2     no meter: downgrade
+move.b  0x290ae(pc,d2.w), d1
+moveq   #0xFE, d2
+store:
+move.b  d1, 0x102(a6)      INCOMING_MOVE_STRENGTH
+move.b  d2, 0x107(a6)      ES pair-code / 0xFF / 0xFE
+```
+
+The table is `python3 tools/ghidra_rom.py --code 0x02909E 0x0290B2` →
+`00 FF 00 FF 02 FF 06 00 04 FF 06 02 06 04 06 06` then `00 00 02 00`:
+
+|buttons |bits |`d0` |`+0x102` strength |`+0x107` |h
+|LP |`0x01` |2 |`0x00` |`0xFF` |
+|MP |`0x02` |4 |`0x02` |`0xFF` |
+|HP |`0x04` |8 |`0x04` |`0xFF` |
+|LP+MP |`0x03` |6 |`0x06` (ES) |`0x00` |
+|LP+HP |`0x05` |10 |`0x06` (ES) |`0x02` |
+|MP+HP |`0x06` |12 |`0x06` (ES) |`0x04` |
+|LP+MP+HP |`0x07` |14 |`0x06` (ES) |`0x06` |
+
+So ''L/M/H = 0/2/4 and ES = 6''. With `METER_STOCKS == 0` an ES request is
+downgraded through `00 00 02 00` to the ''weakest button pressed''
+(LP+MP→L, LP+HP→L, MP+HP→M, LP+MP+HP→L) and `+0x107` becomes `0xFE`. The kick
+path shares the table: `andi #0x70 / lsr #3` lands kicks on the same indices
+punches reach via `andi #0x07 / add.w`.
+
+Two details that are easy to get wrong:
+
+* ''`or.b 0x128(a6)` is not a typo.'' The RELEASED edge is folded in beside PRESSED, so a button let go on the tick the motion completes still counts toward the strength. Anything sampling only `INPUT_PRESSED` will disagree with the game on release frames.
+* ''`+0x107` is not "a K-check flag".'' That is the Ghidra comment, and the bytes contradict it — the P path writes it from the same table. It is the ES pair-code: `0xFF` single button, `0xFE` ES denied for lack of meter, else the pair that was pressed. Not added to `memory-map.lua` as a name on that evidence alone.
+
+''Supers do not use this.'' `DE_EX_MidnightBliss` (`0x0300C4`) and
+`DE_EX_DemonBillion` (`0x0300A8`) set `ACTION_STATE` and `INCOMING_MOVE_VALUE`
+directly and never call `0x02904A`. This is the ''special'' path, including the
+ES upgrade of a special — not "how VSAV picks attack strength" in general.
+
+''It is cast-wide, not Demitri's rule.'' 128 call sites reach the two
+resolvers — 78 `jsr`/`jmp` to `0x02904A`, 50 to `0x029062` — and every one of
+the 17 blocks holds at least one, Hyper-Zabel's single guard-cancel entry
+included: Bulleta 8, Demitri 6, Gallon 10, Victor 8, Zabel 7, Morrigan 9,
+Anakaris 9, Felicia 7, Bishamon 11, Aulbath 7, Sasquatch 8, Hyper-Zabel 1,
+Q-Bee 9, Lei-Lei 5, Lilith 7, Jedah 8, Oboro 8. `MO_SPCL_SoulFist`
+(`0x039920`) has the identical shape to Demitri's. Counted by scanning the
+decrypted image for `4EB9`/`4EF9` + the target address and binning by block.
+
+Live confirmation, both characters:
+`reference/phobos/scripts/probes/engine/verify_strength_allocation.lua` (`[OPEN]` until run).
+
+''Still to do:'' `0x02909E` and `0x0290AE` have no annotation names — they read
+as untyped bytes in the debugger. They want naming in
+`annotations-overlay.json` (e.g. `SPCL_StrengthTable_ByButtonBits` and
+`SPCL_StrengthTable_ESDowngrade`), which was out of scope for the change that
+decoded them.

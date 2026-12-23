@@ -1,0 +1,40 @@
+{
+ "game": "vsav2",
+ "character": "pyron",
+ "char_id": "0x11",
+ "block": "0x067A00-0x06800C",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "028F5C",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "Pyron-specific self-contained leaf 028F5C..028FA0 (68 bytes; preceded by rts; no inner abs calls; reads only a6-relative shared struct at +0x75E6/+0x70/+0xAE, writes obj fields +0xB/+0xF/+0x10). No target twin (0 signature hits at 32/24/16/12). Called from 067B28 (his projectile type-0x43 handler). Run from the mirror. [OPEN - confirm live (T14): run-from-mirror rests on the identical player/work struct]"
+  },
+  {
+   "vsav2": "05C750",
+   "vsavj": "054570",
+   "method": "signature-32-exact",
+   "note": "2 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "05C77A",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "projectile-row loader by the owner's char id, a leaf; its `lea $d7218.l` (vsav2 table 4) is rewritten to vsavj's table 4 0x0BD07A by the patch generator [shared leaf; Pyron calls it too]"
+  },
+  {
+   "vsav2": "05C79E",
+   "vsavj": null,
+   "method": "in-block",
+   "note": "inside a block of the port: runs from the mirror"
+  }
+ ]
+}

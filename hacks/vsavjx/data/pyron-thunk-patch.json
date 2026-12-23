@@ -1,0 +1,3554 @@
+[
+{
+"site": "057520",
+"old": "028778",
+"new": "02947E",
+"why": "signature-32"
+},
+{
+"site": "057540",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "057570",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "05757E",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057584",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "05758A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0575B6",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "0575D0",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0575DE",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "0575E4",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057612",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "057622",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "057630",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "057636",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057656",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "057666",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "057686",
+"old": "028122",
+"new": "028E42",
+"why": "signature-32"
+},
+{
+"site": "05768C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0576EA",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "0576F0",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057750",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057766",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "05776C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057772",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05777C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0577B2",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0577BC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0577E4",
+"old": "0287D2",
+"new": "0294D8",
+"why": "signature-32"
+},
+{
+"site": "0577EC",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "057846",
+"old": "0270DA",
+"new": "027E86",
+"why": "signature-32"
+},
+{
+"site": "057860",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "0578A0",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0578B6",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0578BC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0578C2",
+"old": "0286C0",
+"new": "0293BE",
+"why": "signature-32"
+},
+{
+"site": "0578D4",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "0578DA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0578E6",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "0578EC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0578FE",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "05791E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057924",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057936",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "05793C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05798A",
+"old": "028708",
+"new": "029406",
+"why": "signature-16-bounded"
+},
+{
+"site": "0579AA",
+"old": "028EE6",
+"new": "029BB4",
+"why": "signature-32"
+},
+{
+"site": "0579C8",
+"old": "02916C",
+"new": "029E42",
+"why": "recogniser-table-10"
+},
+{
+"site": "0579D6",
+"old": "02915C",
+"new": "029EBA",
+"why": "recogniser-table-10"
+},
+{
+"site": "0579E4",
+"old": "029164",
+"new": "029EBA",
+"why": "recogniser-table-10"
+},
+{
+"site": "0579F2",
+"old": "029134",
+"new": "029DFA",
+"why": "recogniser-table-24"
+},
+{
+"site": "057A00",
+"old": "029124",
+"new": "029DEA",
+"why": "recogniser-table-16"
+},
+{
+"site": "057A0E",
+"old": "02912C",
+"new": "029DF2",
+"why": "recogniser-table-8"
+},
+{
+"site": "057A1C",
+"old": "029184",
+"new": "A29184",
+"why": "NEW recogniser: mirror stub, bra.w redirected to jmp 029F4A"
+},
+{
+"site": "057A2A",
+"old": "02918C",
+"new": "A2918C",
+"why": "NEW recogniser: mirror stub, bra.w redirected to jmp 029F4A"
+},
+{
+"site": "057A38",
+"old": "029104",
+"new": "029DCA",
+"why": "recogniser-table-24"
+},
+{
+"site": "057A46",
+"old": "02911C",
+"new": "029DE2",
+"why": "recogniser-table-24"
+},
+{
+"site": "057A50",
+"old": "029950",
+"new": "02A606",
+"why": "signature-8-bounded"
+},
+{
+"site": "057A6A",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057A78",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057A7E",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057A92",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "057AA0",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057AA6",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057AC0",
+"old": "028FA0",
+"new": "029C6E",
+"why": "signature-32"
+},
+{
+"site": "057AC8",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057AD8",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057ADE",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057AFC",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "057B0C",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "057B12",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057B20",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057B38",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057B3E",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "057B56",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057B64",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057B7C",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "057B82",
+"old": "0283BE",
+"new": "0290C4",
+"why": "signature-32-exact"
+},
+{
+"site": "057B9A",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "057BBC",
+"old": "028708",
+"new": "029406",
+"why": "signature-16-bounded"
+},
+{
+"site": "057BC6",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057BD6",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057BDC",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057BEC",
+"old": "028534",
+"new": "02923A",
+"why": "signature-32"
+},
+{
+"site": "057C16",
+"old": "028534",
+"new": "02923A",
+"why": "signature-32"
+},
+{
+"site": "057C40",
+"old": "028534",
+"new": "02923A",
+"why": "signature-32"
+},
+{
+"site": "057C5C",
+"old": "028546",
+"new": "02924C",
+"why": "signature-32-exact"
+},
+{
+"site": "057C8C",
+"old": "02834A",
+"new": "029062",
+"why": "signature-32"
+},
+{
+"site": "057C92",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057C98",
+"old": "028332",
+"new": "02904A",
+"why": "signature-32"
+},
+{
+"site": "057C9E",
+"old": "028B7E",
+"new": "02984C",
+"why": "signature-32"
+},
+{
+"site": "057CAC",
+"old": "02839A",
+"new": "0290B2",
+"why": "entry-point"
+},
+{
+"site": "057CD4",
+"old": "028534",
+"new": "02923A",
+"why": "signature-32"
+},
+{
+"site": "057CEC",
+"old": "02622A",
+"new": "027008",
+"why": "signature-24-bounded"
+},
+{
+"site": "057D32",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "057D3A",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "057D4A",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "057D64",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "057D98",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057DA4",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "057DAA",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057DD4",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057DE0",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "057DE6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057E26",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "057E5E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "057E72",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "057E8C",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "057EB4",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057EBA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057EC0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057ED8",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "057EDE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057EEA",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "057EF0",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057F10",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "057F32",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "057F76",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057F88",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "057F96",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057FA2",
+"old": "00BD16",
+"new": "00D6CA",
+"why": "signature-32"
+},
+{
+"site": "057FA8",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "057FAE",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "057FB4",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "057FF8",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05801A",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058056",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05805C",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058074",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05807A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058086",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "05808C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0580F0",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "05810A",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058124",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058174",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0581D2",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0581D8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0581DE",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0581F0",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "0581F6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058218",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "058232",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058252",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05829C",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0582F0",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0582F6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0582FC",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05830E",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "058314",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058326",
+"old": "027282",
+"new": "02802E",
+"why": "signature-32-exact"
+},
+{
+"site": "058370",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058376",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05838A",
+"old": "028778",
+"new": "02947E",
+"why": "signature-32"
+},
+{
+"site": "058396",
+"old": "028684",
+"new": "02938A",
+"why": "signature-32"
+},
+{
+"site": "05839E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0583AC",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "0583B2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0583B8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0583BE",
+"old": "0286C0",
+"new": "0293BE",
+"why": "signature-32"
+},
+{
+"site": "0583EA",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0583F0",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058434",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05843A",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058464",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05846A",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058492",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "05849A",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "0584E8",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "0584EE",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0584F4",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058514",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "05851A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05855E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058568",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058592",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05859C",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0585AA",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "0585E6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0585F0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05861A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058624",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058632",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "05866E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058678",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0586A6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0586B0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0586D8",
+"old": "028A6A",
+"new": "02973C",
+"why": "manual-62/64"
+},
+{
+"site": "0586E0",
+"old": "0289BE",
+"new": "029690",
+"why": "manual-62/64"
+},
+{
+"site": "05872E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058734",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05873A",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05875A",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "058760",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0587CC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "05880E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058820",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058830",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058882",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "058888",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05891C",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "058968",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "058AA0",
+"old": "028D48",
+"new": "029A16",
+"why": "signature-32"
+},
+{
+"site": "058AC2",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058B08",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058B0E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058B42",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058B50",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058B56",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058B7A",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058B90",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058BAC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058BC8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058BE6",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058BEC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058BFC",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "058C02",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058C3C",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "058C4A",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058C68",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "058C9E",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058CB4",
+"old": "004F96",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "058CCC",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058CD2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058D06",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058D0C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058D12",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058D24",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058D3E",
+"old": "005038",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "058D44",
+"old": "0156D6",
+"new": "016F8E",
+"why": "allocator-pool-0"
+},
+{
+"site": "058D5E",
+"old": "05C7BE",
+"new": "A5C7BE",
+"why": "copy routine in the mirror; its inner call is a site"
+},
+{
+"site": "058D7A",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "058D8C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058DB2",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "058DC2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058E40",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058E46",
+"old": "0266A4",
+"new": "0274BA",
+"why": "signature-32"
+},
+{
+"site": "058E7E",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058EA2",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058EC4",
+"old": "026760",
+"new": "027576",
+"why": "signature-32"
+},
+{
+"site": "058F08",
+"old": "02710C",
+"new": "027EB8",
+"why": "signature-32"
+},
+{
+"site": "058F0E",
+"old": "028D34",
+"new": "029A02",
+"why": "signature-32"
+},
+{
+"site": "058FA2",
+"old": "027114",
+"new": "027EC0",
+"why": "signature-32"
+},
+{
+"site": "058FB8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "058FBE",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "058FD8",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059040",
+"old": "004FE4",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "059048",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "059070",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "059076",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05908E",
+"old": "004F96",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "059096",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05909C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0590AC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0590B4",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "059140",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05915C",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059166",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "05917E",
+"old": "005004",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "059184",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05918E",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0591A0",
+"old": "00501E",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "0591A6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0591B0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0591C8",
+"old": "06D9D4",
+"new": "A6D9D4",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "0591D0",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "0591D6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0591EC",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0591FE",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05923C",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "059278",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "059286",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "0592AA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0592EA",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "059316",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "05931C",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "059322",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059336",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05936E",
+"old": "003AC4",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "059374",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05938E",
+"old": "60000018",
+"new": "70000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "0593AC",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "0593D0",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "0593D6",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "0593EA",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "05940C",
+"old": "02711C",
+"new": "027EC8",
+"why": "signature-32"
+},
+{
+"site": "059420",
+"old": "0271C4",
+"new": "027F70",
+"why": "signature-32-bounded"
+},
+{
+"site": "059426",
+"old": "01572E",
+"new": "016FE6",
+"why": "allocator-pool-4"
+},
+{
+"site": "059446",
+"old": "01572E",
+"new": "016FE6",
+"why": "allocator-pool-4"
+},
+{
+"site": "059464",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "05948A",
+"old": "025EBA",
+"new": "026D36",
+"why": "signature-32"
+},
+{
+"site": "059490",
+"old": "025EE8",
+"new": "026D64",
+"why": "signature-32"
+},
+{
+"site": "06D9F2",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "06DA30",
+"old": "015702",
+"new": "016FBA",
+"why": "allocator-pool-2"
+},
+{
+"site": "07E51E",
+"old": "26D4BE",
+"new": "C6D4BE",
+"why": "data immediate -> mirror"
+},
+{
+"site": "07E524",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "07E52A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E55C",
+"old": "26D4BE",
+"new": "C6D4BE",
+"why": "data immediate -> mirror"
+},
+{
+"site": "07E562",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "07E568",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E58C",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "07E5A0",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "07E5B6",
+"old": "2B7EF4",
+"new": "CB7EF4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "07E5BC",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "07E5C2",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E630",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "07E636",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E656",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "07E65C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E690",
+"old": "2B7EF4",
+"new": "CB7EF4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "07E696",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "07E69C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E6A2",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "07E6A8",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E6B8",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "07E6BE",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "07E6C4",
+"old": "0157C2",
+"new": "01707A",
+"why": "signature-24-exact"
+},
+{
+"site": "067570",
+"old": "05C936",
+"new": "054756",
+"why": "signature-8-bounded"
+},
+{
+"site": "06759C",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "0675BA",
+"old": "013B8E",
+"new": "01549A",
+"why": "signature-32"
+},
+{
+"site": "0675C0",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06766A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "06767E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "06769A",
+"old": "05C91C",
+"new": "05473C",
+"why": "signature-32"
+},
+{
+"site": "0676B0",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "067702",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06772E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067742",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "06774A",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "067750",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "0677FE",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "06780A",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067810",
+"old": "004F96",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "067818",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067820",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "089874",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08987A",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089880",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0898B2",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "0898B8",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "0898BE",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0898F6",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "0898FC",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089902",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08993A",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089940",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089946",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089976",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08997C",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089982",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "0899B4",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "0899BA",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "0899C0",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089A1C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089A22",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089A28",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089A60",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089A66",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089A6C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089AA2",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089AA8",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089AAE",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089AD4",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "089AEE",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "089B02",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089B08",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089B0E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089B54",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "089B6E",
+"old": "01357E",
+"new": "014E8A",
+"why": "signature-32"
+},
+{
+"site": "089B82",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089B88",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089B8E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089BC4",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "089BEA",
+"old": "24A3CE",
+"new": "C4A3CE",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089BF0",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089C12",
+"old": "013DF2",
+"new": "0156EC",
+"why": "signature-32"
+},
+{
+"site": "089C44",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089C4A",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089C50",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089C76",
+"old": "013DF2",
+"new": "0156EC",
+"why": "signature-32"
+},
+{
+"site": "089CA8",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089CAE",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089CB4",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089CDA",
+"old": "013DF2",
+"new": "0156EC",
+"why": "signature-32"
+},
+{
+"site": "089D0C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089D12",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089D18",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089D28",
+"old": "60000018",
+"new": "70000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "089D36",
+"old": "2B7EF4",
+"new": "CB7EF4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089D3C",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089D42",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089D78",
+"old": "000018",
+"new": "10000018",
+"why": "bank immediate -> mirror GFX (19th bit)"
+},
+{
+"site": "089DB0",
+"old": "2B7EF4",
+"new": "CB7EF4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089DB6",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089DBC",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089E00",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089E06",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089E0C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089E2E",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089E34",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089E3A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089E5C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089E62",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089E68",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089EA6",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "089EAC",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "089EB2",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089F04",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089F0A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089F22",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089F28",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089F68",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089F6E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089F86",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089F8C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089FA4",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089FAA",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089FC2",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089FC8",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089FD8",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "089FDE",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "089FE4",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "089FFC",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A002",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A03E",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A044",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A05C",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A062",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A07A",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A080",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A0AA",
+"old": "01374E",
+"new": "01505A",
+"why": "signature-32-exact"
+},
+{
+"site": "08A0B0",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "08A0C8",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "08A0D2",
+"old": "013DF2",
+"new": "0156EC",
+"why": "signature-32"
+},
+{
+"site": "08A0D8",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A0DE",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A0F8",
+"old": "004F14",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "08A108",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A10E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A130",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "08A160",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A166",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A17E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A19C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A1AE",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A1B4",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A1E4",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08A1EA",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08A1F0",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A1F6",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A1FC",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A22C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08A232",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08A238",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A23E",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A244",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A250",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08A256",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08A25C",
+"old": "0157C2",
+"new": "01707A",
+"why": "signature-24-exact"
+},
+{
+"site": "067B2A",
+"old": "028F5C",
+"new": "A28F5C",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067B34",
+"old": "05C79E",
+"new": "A5C79E",
+"why": "inside a block of the port: runs from the mirror"
+},
+{
+"site": "067B84",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067BFE",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067C2E",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067C34",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067C78",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067C8A",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067C90",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067C9E",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067CB2",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067CC4",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067CDE",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067CE4",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067D04",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067D16",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067D46",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067D4C",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067D8A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067DAA",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067DC0",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067DF0",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067DF6",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067E2A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067E4A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067E60",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067E7A",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067E80",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067E92",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067EAC",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067EB2",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067EC4",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067EDE",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067EE4",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067EF6",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067F10",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067F16",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067F28",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067F42",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067F48",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067F5A",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067F74",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067F7A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067F9A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067FDE",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067FF6",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067FFC",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0672F0",
+"old": "05C936",
+"new": "054756",
+"why": "signature-8-bounded"
+},
+{
+"site": "067318",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "067336",
+"old": "013B8E",
+"new": "01549A",
+"why": "signature-32"
+},
+{
+"site": "06733C",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067396",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0673C0",
+"old": "05C91C",
+"new": "05473C",
+"why": "signature-32"
+},
+{
+"site": "0673D6",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "067428",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "06745A",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067462",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "067468",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "067516",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "067522",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "06752A",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "08AD80",
+"old": "013C92",
+"new": "01559E",
+"why": "signature-32"
+},
+{
+"site": "08ADA6",
+"old": "2695D0",
+"new": "C695D0",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08ADAC",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08ADE0",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08ADE6",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08ADEC",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AE1E",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AE24",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AE2A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AE5C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AE62",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AE68",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AE98",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AE9E",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AEA4",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AED6",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AEDC",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AEE2",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AF3E",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AF44",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AF4A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AF7C",
+"old": "24EDD4",
+"new": "C4EDD4",
+"why": "data immediate -> mirror"
+},
+{
+"site": "08AF82",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "08AF88",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08AFEA",
+"old": "01374E",
+"new": "01505A",
+"why": "signature-32-exact"
+},
+{
+"site": "08AFF0",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "08B008",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B00E",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B026",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B02C",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B044",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B04A",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B062",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B068",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B080",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B086",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B096",
+"old": "0265CC",
+"new": "0273E2",
+"why": "signature-32"
+},
+{
+"site": "08B09C",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B0A2",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B0BA",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "08B0C0",
+"old": "013C3A",
+"new": "015546",
+"why": "signature-32"
+},
+{
+"site": "08B0C8",
+"old": "0157C2",
+"new": "01707A",
+"why": "signature-24-exact"
+},
+{
+"site": "0937F4",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "09381A",
+"old": "013724",
+"new": "015030",
+"why": "signature-32-exact"
+},
+{
+"site": "09383E",
+"old": "01581A",
+"new": "0170D2",
+"why": "signature-24-exact"
+},
+{
+"site": "093882",
+"old": "26D476",
+"new": "C6D476",
+"why": "data immediate -> mirror"
+},
+{
+"site": "093888",
+"old": "013778",
+"new": "015084",
+"why": "signature-32-bounded"
+},
+{
+"site": "0939F4",
+"old": "013A6A",
+"new": "015376",
+"why": "signature-32-bounded"
+},
+{
+"site": "0939FA",
+"old": "013A40",
+"new": "01534C",
+"why": "signature-32-exact"
+},
+{
+"site": "093A00",
+"old": "015840",
+"new": "0170F8",
+"why": "signature-24-exact"
+},
+{
+"site": "067866",
+"old": "05C936",
+"new": "054756",
+"why": "signature-8-bounded"
+},
+{
+"site": "06788E",
+"old": "05C884",
+"new": "0546A4",
+"why": "signature-32"
+},
+{
+"site": "0678A8",
+"old": "013B8E",
+"new": "01549A",
+"why": "signature-32"
+},
+{
+"site": "0678BA",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "067918",
+"old": "004FB0",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "067932",
+"old": "004FCA",
+"new": "027F9E",
+"why": "voice stub: MUTED (rts) -- the donor's sample ids mean other sounds on the target's QSound"
+},
+{
+"site": "06793C",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067950",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "067956",
+"old": "05C91C",
+"new": "05473C",
+"why": "signature-32"
+},
+{
+"site": "06796C",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "0679B6",
+"old": "013C0E",
+"new": "01551A",
+"why": "signature-32"
+},
+{
+"site": "0679D6",
+"old": "05C750",
+"new": "054570",
+"why": "signature-32-exact"
+},
+{
+"site": "0679DE",
+"old": "05C968",
+"new": "054760",
+"why": "signature-16-bounded"
+},
+{
+"site": "0679E4",
+"old": "015770",
+"new": "017028",
+"why": "signature-24-exact"
+},
+{
+"site": "0679EC",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "0679F4",
+"old": "05C77A",
+"new": "A5C77A",
+"why": "leaf routine, run from the mirror"
+},
+{
+"site": "05C78C",
+"old": "0D7218",
+"new": "0BD07A",
+"why": "vsav2 family table -> vsavj family table (same index)"
+},
+{
+"site": "067AB0",
+"old": "0D7C98",
+"new": "0BDAFA",
+"why": "vsav2 per-character table -> target twin table (same index; the port re-rows it)"
+},
+{
+"site": "067ABC",
+"old": "0D7C18",
+"new": "0BDA7A",
+"why": "vsav2 per-character table -> target twin table (same index; the port re-rows it)"
+},
+{
+"site": "029188",
+"old": "6000011A",
+"new": "6000000A",
+"why": "bra.w -> spare stub 029194 (jmp 029F4A)"
+},
+{
+"site": "029190",
+"old": "60000112",
+"new": "60000002",
+"why": "bra.w -> spare stub 029194 (jmp 029F4A)"
+},
+{
+"site": "029194",
+"old": "47FA087C",
+"new": "4EF90002",
+"why": "spare stub overwritten: jmp common.l"
+},
+{
+"site": "029198",
+"old": "600001F0",
+"new": "9F4A4E71",
+"why": "...low half of the jmp + nop"
+}
+]

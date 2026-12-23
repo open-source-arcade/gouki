@@ -1,0 +1,35 @@
+title: Pair Pointers
+tags: VSAVwiki Format format source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Palettes that must be edited together</em></p>
+<p class="lead">Some [[sGame_PaletteDataset]] rows carry a 6th field — a <code>stPairedPaletteInfo*</code> — linking palettes that share colors and display/edit together. VSAV uses <b>11</b> distinct variants across <b>329</b> rows.</p>
+    <h2>The struct (GameDef.h)</h2>
+    <pre><code><span class="kw">struct</span> stPairedPaletteInfo {
+    int8_t  nNodeIncrementToPartner = 1;   <span class="cm">&#47;&#47; 1=next, -1=prev, 2=+2</span>
+    PalettePairOptions options;            <span class="cm">&#47;&#47; None / FlipDisplay / DisableMultiExport</span>
+    uint32_t nPalettesToJoin = 2;          <span class="cm">&#47;&#47; 0xffff = whole node</span>
+    ...
+};</code></pre>
+    <h2>Every variant VSAV uses</h2>
+    <div class="tbl"><table>
+      <thead><tr><th class="m">Pointer</th><th class="m">def</th><th class="m">joins</th><th class="m">uses</th></tr></thead>
+      <tbody>
+      <tr><td class="m">pairNext3Palettes</td><td class="m">{1,{},4}</td><td class="m">4</td><td class="m">117</td></tr>
+      <tr><td class="m">pairNext</td><td class="m">{1}</td><td class="m">2</td><td class="m">94</td></tr>
+      <tr><td class="m">pairFullyLinkedNode</td><td class="m">{0,{},0xffff}</td><td class="m">whole node</td><td class="m">24</td></tr>
+      <tr><td class="m">pairNextAndNext</td><td class="m">{1,{},3}</td><td class="m">3</td><td class="m">18</td></tr>
+      <tr><td class="m">pairNext4Palettes</td><td class="m">{1,{},5}</td><td class="m">5</td><td class="m">18</td></tr>
+      <tr><td class="m">pairNext6Palettes</td><td class="m">{1,{},7}</td><td class="m">7</td><td class="m">18</td></tr>
+      <tr><td class="m">pairPrevious</td><td class="m">{-1}</td><td class="m">2 (prev)</td><td class="m">15</td></tr>
+      <tr><td class="m">pairNext2</td><td class="m">{2}</td><td class="m">2 (+2)</td><td class="m">11</td></tr>
+      <tr><td class="m">pairNext11Palettes</td><td class="m">{1,{},12}</td><td class="m">12</td><td class="m">6</td></tr>
+      <tr><td class="m">pairNext5Palettes</td><td class="m">{1,{},6}</td><td class="m">6</td><td class="m">4</td></tr>
+      <tr><td class="m">pairNext7Palettes</td><td class="m">{1,{},8}</td><td class="m">8</td><td class="m">4</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>pairNext3Palettes</code> (join 4) dominates — it's the stage-animation quad. When PalMod edits a paired palette it propagates the change to its partners, preserving gradients across sprite parts and animation frames. Seen in [[Q-Bee]], [[Jedah]], [[Lilith]], [[Abaraya]].</p>

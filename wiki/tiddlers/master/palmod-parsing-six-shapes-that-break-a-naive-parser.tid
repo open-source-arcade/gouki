@@ -1,0 +1,20 @@
+title: PalMod Parsing — Six Shapes That Break a Naive Parser
+tags: CPS2 SFA3 VSAV finding MEASURED correction palmod MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §5.3 (original).
+
+PalMod covers 20 CPS2 titles, ~32,500 palette entries. SFA3's own count was first mis-measured at ''2,291'' — reproducible, and wrong: a literal-hex regex dropped ''672'' computed-offset entries (`0x32a12 + 0x00` style expressions — present in 14 of 20 titles) while keeping ''67'' dead entries inside an unused `#ifdef` block. The correct figure, matching PalMod's own internal count, is ''2,896'' across ''302'' live arrays.
+
+```docs-check
+cps2.claims.palmod_entry_count(game="sfa3") == 2896
+cps2.claims.palmod_entry_count(game="vsav") == 4194
+```
+
+Recorded because the failure mode is the whole project's thesis in miniature: a plausible number, no error raised. Five more hazards, ordered roughly by how likely they are to bite a naive parser: dead `#ifdef` blocks holding stale duplicate-named arrays; omitted trailing fields defaulting to `0xFFFF` (INVALID), never to zero — 134 SFA3 entries rely on this; one DEF header serving several ROM revisions with different unit trees selected by filename (SFA2 alone has 7); symbol-name collisions across classes in one header; a second per-unit `nROMShift` rebase on top of the CRC-table shift (0 for SFA3, heavily used by SSF2/SFZ3U). ''Do not propagate PalMod's own `sz3.09a` CRC typo'' (`0x2180892`, a dropped nibble — the real value is `0x2180892c`).
+
+''Sprite ids are global across CPS2 in PalMod'' — a sprite id means the same thing in SFA3 and VSAV, a usable cross-game join key, though the `IMGDAT_SECTION` partitioning does not align with hardware (SSF2/SSF2T/HSF2 are CPS2 hardware but use the SF2 section; several titles in the CPS2 section are not CPS2 hardware).
+
+//Further source: ''docs/palmod-cps2-data-model.md'' in full.//

@@ -1,0 +1,9 @@
+title: SFA3 Open: CHAR_ID → Character Binding (Highest Priority)
+tags: SFA3 open char-id roster MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §6.1 (original). See also the newer material in the `char-id` tag (''docs/sfa3/char-id.md'''s own roster-order hypothesis, its slot-19 correction, and the user-supplied identification of 22 of 27 slots) which advances this considerably past what this tiddler alone states.
+
+''One confirmed answer propagates to 27 others.'' The box-table provenance mechanism (`CHAR_ID → 0xDD012 → variant → 5 tables`, see ''SFA3 Box-Table Pointer Provenance (CONFIRMED)'') is confirmed over all 32 CHAR_IDs; the CHAR_ID → character-name mapping (see ''SFA3 CHAR_ID — Offset, Correction, and the Binding Problem'') currently has exactly one anchor (Ryu, `[OBSERVED]`, table `0x146218`). Resolving this unlocks: the wiki's frame-data answer key (currently 0 of 1,924 moves matched against ROM data because there is nothing to key the match on); a real per-character verification of the box-table mechanism beyond CHAR_ID 0; and the character identity of every one of the 157 structurally-valid candidate animation tables found by the scan (clustering into roughly 30–50 groups). A reusable interface for exactly this kind of human-in-the-loop task (closed-set choice over a rendered stimulus, recorded with provenance, never silently defaulting "unanswered" to "answered NONE") is specified but not built — see ''docs/superpowers/specs/2026-08-07-human-identification-tasks-design.md''. The ordering prerequisite ("this does not yet prove animation-table order equals portrait order") remains unresolved and is a prerequisite for the 27-slot propagation to cash out as actual answers, not just a priority heuristic.

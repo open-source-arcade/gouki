@@ -1,0 +1,177 @@
+title: VSAV Engine Mechanisms Found Through the Huitzil Port — Measured on vsavj
+tags: VSAV CPS2 finding MEASURED ROM engine objects animation palette
+type: text/vnd.tiddlywiki
+created: 20260920100000000
+modified: 20261002120000000
+
+''Everything the vsav2 port taught about the engine is a VSAV fact with a
+vsavj address.'' This tiddler files it as such: each item measured on
+''stock vsavj'' (`probes/nbneo/vsav-engine-census.lua`: Oboro vs Morrigan,
+161 frames with a QCF+HP and an LP, counting breakpoints), with what phobos
+already had and where it agrees or not. The vsav2 story that found each
+one is [[The Freeze Was the Sprite Walker: Pointers Inside the Animation Data Were Never Relocated]]
+and [[Huitzil's Specials and Projectiles — Two More Object Pools, Three Record Sizes, and Eleven Landmines]].
+All `[MEASURED 2026-09-20]` unless marked `[ROM]` (read from the image).
+
+!! 1. Object pools dispatch by a TYPE byte through PC-relative handler tables
+
+phobos's game-loop doc has the pools and their update calls
+(`0xFF9400` 32 × `0x100` → `0x054458`; `0xFFB800` 32 × `0x80` → `0x05E52A`).
+New: what those updaters do.
+
+|!pool |!objects |!dispatcher |!handler table (PC-relative) |!entries |!stock hits/161 frames |h
+|projectiles |`(0x1400,a5)` = `0xFF9400`, 32 × `0x100` |`0x054458` |`0x054484` |59 (`0x00..0x3A`) |201 |
+|effects |`(0x3800,a5)` = `0xFFB800`, 32 × `0x80` |`0x05E52A` |`0x05E556` |114 (`0x00..0x71`) |201 |
+
+Both dispatchers are the same eight instructions: `tst.b (a6) ; beq skip ;
+moveq #0,d0 ; move.b (2,a6),d0 ; add.w d0,d0 ; add.w d0,d0 ; movea.l
+(0x12,pc,d0.w),a0 ; moveq #0,d0 ; jsr (a0)`, over `0x20` slots, the
+count in `(0xb5,a5)`. The object's `+0x02` is its type, `+0x03` a sub-type
+the handler switches on, `+0x32` (word) its owner. A type past the table
+runs the bytes after it as an address. Stock census in that run: effect
+type `0x20` and projectile type `0x09` only. Objects come from the
+allocator family (`0x016F8E` pool 0, `0x016FBA` pool 2, `0x016FE6` pool 4
+— seven at `0x2C` stride; `0x017028`/`0x01707A` are the clear-object
+helpers of the same family). A third pool `(0x6800,a5)`, 6 × `0x200`, is
+drawn by `0x01BA22`.
+
+!! 2. Three animation steppers by record size, and the selector
+
+phobos's move-extent-decoded doc names `0x015030` `ReduceAnimationTimer`
+(8-byte records) and its "player copy" `0x01505A`, and asks whether the
+8-byte one is used. It is: ''3,168 hits'' in 161 stock frames, against
+''0'' for `0x01505A` and `0x01509C`. The three are one routine at three
+strides — `0x015030` steps `+8` (loop pointer at `+8`), `0x01505A` `+0x18`
+(`+0x18`), `0x01509C` `+0x10` (`+0x10`) — all sharing the tail
+`0x015092` and the loader `0x015084` (`LoadAnimationById`: row + word
+offset by index). The record head is the same for all: `+0` timer, `+1`
+flags (bit 7 loop, bit 6 end), `+4` sprite block. An effect object picks
+its stepper by its `+0x08` byte through the table at `0x015558`
+(`0x015546`: `move.b (8,a6),d0 ; movea.l (0xA,pc,d0.w),a3 ; jmp (a3)`).
+The player object never uses these: its stepper is `0x027F70` (396 hits)
+and its loader `0x027EC8` (6), both 24-byte.
+
+Consequence for any animation-data tooling: a row is not "24-byte
+records"; effect rows are mostly 8-byte with 16 and 24 mixed in (vsav2's
+shared effects row measured 155/23/60), and the only safe way to walk one
+is to validate the block pointer per candidate stride.
+
+!! 3. The draw side: three dispatchers, six block headers, one layout each
+
+phobos's animation-mapping-handoff doc names `0x01AF9E ?_LoadSpriteData`.
+It is the player-object draw entry, one of three, each reading the object's
+`+0x1C` cursor → record `+0x04` → sprite block and dispatching on the
+block's ''header word'':
+
+|!objects |!entry |!header table |!stock hits |h
+|player objects (draw-kind `0x01ADD4` first, 12 kinds at `0x01ADE6`) |`0x01AF9E` |`0x01AFBA` |978 |
+|effect objects |`0x01B7E8` |`0x01B802` |2,690 |
+|pool `0x6800` |`0x01BA6A` |`0x01BA88` (3 entries) |326 |
+
+|!header |!layout after the header word |h
+|`0000` |`+2` budget, `+4` attr word, `+6` long → xy table, then pieces |
+|`0002` |`+2` budget, `+4` count-1, `+6` long → arrangement table, `+0xA` 4-byte pieces `[tile.w][size][?]` (phobos's documented block) |
+|`0004` |`+2` budget, `+4` count, `+6`/`+A` longs are DATA (single-piece) |
+|`0006` |`+2` budget, `+4` count, `+6` attr word, `+8` long → table |
+|`0008` |`+2` budget, `+4` count, `+6` long → table |
+|`000A` |draws nothing (`rts`) |
+
+The piece loop `0x01B4A4` (header 2, `dbra d5`) is the one that spun for
+65,000 iterations when a block pointer was wrong — the tell for any bad
+animation pointer is the round clock `0xFF8109` freezing with the object
+loop dead.
+
+!! 4. The per-character palette table `0x38C198`
+
+phobos names `0x01BEB4 ?_SetPlayerSpritePalette` and vsav-knowledge carries
+PalMod's offsets; neither had the table. `0x38C198` is 32 longwords by
+CHAR_ID (`[ROM]`: `00:38C2A0 01:38C7A0 … 05:38DBA0 … 08:38EAA0 … 18:3916A0
+(Oboro) …`, the second sixteen repeating, `0x0B` = Zabel's), and a
+character's palette for button colour `c` is `table[CHAR_ID] + c * 0x80`
+(four 32-byte palettes per colour, PalMod's grid). Eleven readers; the two
+that matter: `0x01BEC0` at round start (P1 then P2: source into `+0x3A4`,
+palette-RAM destination into `+0x3A8` — measured live `P1 +0x3A4 =
+0x3916A0`, `+0x3A8 = 0x90C140`) and the pre-fight character object (effect
+type 7, handler `0x05F85A`, `+0x0A` = CHAR_ID, `+0x0F` = palette slot
+`0x15` → `0x90C2A0`). The copier is `0x01C3A2` (`moveq #0x1F,d7` = 16
+palettes) with a second entry `0x01C3A4` for callers that preset the
+count; it ORs `0xF000` into each word. PalMod's offsets map with a shift of
+''`0xF6`'' for this block on vsavj (`0x0DAAA + 0xF6 = 0x0DBA0` =
+Morrigan's entry), not the `0xF4` fbneo-rr's palette panel uses.
+`0x38C298` and `0x3D7E50` are two-entry STAGE selectors indexed by
+`(0x140,a5)`, not character tables.
+
+!! 5. Voices, exceptions, the graphics bank
+
+* ''Voice stubs'': 149 in vsavj from `0x0034F0`, each `jsr 0x330E ;
+  move.l #id,d1 ; moveq/… ; jmp 0x3306` — `0x330E`/`0x3306` are the
+  sound-request pair (`movem`-wrapped), byte-identical in vsav2. The
+  sample ids are the QSound program's.
+* ''Exceptions'': the vectors at `0x08..0x2C` (data view) point at
+  `0xC0/0xD0/0xDE/0xEC/0xFA/0x108/0x116/0x124/0x132/0x140`; each writes
+  its number (0 bus error … 9 line-F) to `0xFF0000`, saves the stack
+  pointer to `0xFF0054`, `movem`s the registers below it and jumps to
+  `0x608` → `0x926` (reset). The RAM test is `0xD1E`. The reset vector's
+  SP/PC (`0xFF8000`/`0x926`) live in the OPCODE view. A crash therefore
+  reads as `0xFF0000 ≠ 0` with the faulting frame at `[0xFF0054] − 6`
+  (or `− 14` for bus/address errors).
+* ''`SetPlayerGraphicsBank`'' (`0x0282B8`, table `0x0282D4`): phobos's
+  `gfx-banks.lua` has Oboro at bank `0x0000` (page 0, Bishamon's), which
+  the ROM word confirms; the table in its animation-pipeline-decoded doc §"The
+  tile page" lists Oboro under `0x30000`, which is the doc being wrong, not
+  the script. The word is read PC-relative — through the decrypted view.
+* ''The gfx-bank word has a per-object page selector: `owner+0x18` bit 12.''
+  `owner+0x18` is the selected character's graphics-bank word in work RAM, and
+  the draw-dispatcher trampoline tests its ''bit 12'' (= high-byte bit 4) with
+  `btst #4,(0x18,a1)` to route an object through the ''page-`0x3000`'' handler
+  rather than the vanilla ''page-`0x2000`'' one — a per-object switch between two
+  tile pages, read live from the object's own bank word, distinct from the
+  PC-relative `0x0282D4` lookup above. `[MEASURED 2026-10-01]` This is the exact
+  lever the `vsavjx` port drives to send a ported char's objects at vs2 gfx
+  (page `0x3000`, the mirror) while stock chars stay on vsavj gfx (page
+  `0x2000`). ''The port landmine:'' the injected bank-bit-12 loaders were
+  SET-ONLY — a stock block skipped the set and left bit 12 at whatever the last
+  char left, so hovering a ported char (bit set) then returning to a stock char
+  (bit untouched) made the stock char's whole portrait batch draw from vs2 gfx =
+  garbage. Fix (`_engine-vsavj.json` `bank_bit12_loaders`): prepend
+  `andi.w #0xEFFF,(0x18,a6)` so every load CLEARS bit 12 first; a mirror block
+  (`>= 0xA00000`) re-sets it, a stock block leaves it `0`. Measured by the
+  css-iterate DIFFSTATE method (Bishamon fresh vs after-Huitzil): before = 14
+  pal-`0x1B` records flipped rawY `0x20xx`→`0x30xx`; after = 0. The bit being a
+  ''set-only'' write that persists across selections is the mechanism; the `andi`
+  that makes it self-correcting is the fix.
+
+!! 6. The player object's state machine, the part phobos had not drawn
+
+phobos has the Status-1 switch (`0x02244C`, eleven states) and the Status-2
+sub-table of the hurt state (`0x0237D6`). The rest of the spine:
+
+* `0x0222AC` object main: switch on `+0x04` through `0x0222C0` — `0` init
+  (`0x0222C8`: clears `+0x80..`, calls `0x028D70/0x028DD4/0x029914`, loads
+  table 5 by CHAR_ID at `0x022348`), `2` live (`0x02239E`), `4`/`6`
+  (`0x02678A`).
+* live → Status 1 at `0x02244C`; Normal (`0x00`) is `0x022552`, whose
+  Status-2 switch is `0x0225C4`, table `0x0225EE`: `00 → 0x02260C`
+  (idle/walk, then a switch on `+0x07`), `02 → 0x02275A`, `04 →
+  0x02289E`, `06 → 0x022A0E`, `08 → 0x022EF4`, `0A → 0x022FC0`
+  (''attacking'': `move.b #1,(0x105,a6)` then table 6 by CHAR_ID — 59
+  hits across one QCF+HP and one LP), `0C → 0x022FDA`, `0E → 0x0231DC`.
+* Intro (`0x0E`) is the arm at `0x026244`, which runs table 19 by CHAR_ID;
+  its neighbours `0x0261EA/0x026220/0x026208` run tables 16/17/18. Zero
+  hits once the round is live.
+* The recogniser stubs (`lea (d16,pc),a3 ; bra.w common`): 42 in vsavj
+  from `0x029DC2`, common routine `0x029F4A` (2,212 hits in 161 frames —
+  it runs every frame per player per pattern).
+* The per-character table family continues past the 27 the census
+  stopped at: rows for slot `0x18` at `0xBF4FA`, `0xBF5FA`, `0xBF67A`
+  (tables 28, 30, 31) are real code rows (`0x06D66A`, `0x02676C`,
+  `0x0436A8`). `[OPEN]` the family's true length.
+
+!! 7. Open for VSAV
+
+* vsavj's own shared hit-effects row (vsav2's is `0x2B7EF4`, loaded by the
+  effect handlers): locate it by the same `movea.l #row ; jsr 0x015084`
+  idiom in the effect handlers.
+* The hit-reaction ids (`+0x54` `GET_HIT_TYPE` → `+0x140`): which values
+  select which of Morrigan's hurt animations, as a table, so a port can
+  translate them.

@@ -1,0 +1,189 @@
+title: VSAV2 vs VSAV — Same Kernel, Same Player Struct, Relaid Image, Reordered Roster
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED roster char-id game-loop
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''Why.'' Vampire Savior 2 (`vsav2`, Japan 970913) is the same 1997 engine with
+the cast VSAV 1 cut restored — Huitzil (the fighter PalMod's VSAV catalogue
+lists as ''Phobos (Unplayable)'', 40 palettes in 8 groups), Pyron and
+Donovan. If it is the same engine, it is the donor for
+[[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]]:
+Capcom already did the port, in the other direction. This tiddler measures
+"same engine" four ways, gouki's way (method validated on VSAV first, VSAV
+as the control). Everything below is `probes/static/vsav2-vs-vsav.py`'s
+output of 2026-09-19 on the images `tools/control.py` builds; the game pack
+is `games/vsav2/game.toml`.
+
+!! 1. The kernel transfers, relocated `[MEASURED]`
+
+The `MainGameLoop` opcode-pair signature (`st.b d16(a5)` / `addq.b #1,d16(a5)`,
+[[SFA3 Game Loop vs VSAV]]) hits exactly once in each image, with the same
+two displacements `0x84`/`0x81`:
+
+```
+MainGameLoop signature  vsavj: [('0x8e0c', '0084', '0081')]  vsav2: [('0x75da', '0084', '0081')]
+```
+
+`0x008E0C` → `0x0075DA`. Same as SFA3's result: the kernel is the same
+shape at a different address ([[CPS2 Thesis: What Transfers Across Games]]).
+`control.py`: code/data diff 1,044,319 / 2 (VSAV 1,044,428 / 2); absolute
+branch targets 12,314 / 7 (VSAV 11,075 / 11).
+
+!! 2. The image is relaid, not patched `[MEASURED]`
+
+At byte level the two share almost nothing in place: 4 of 1,024 4 KB blocks
+identical at the same offset. Content-addressed (64-byte chunks of vsav2
+found ''anywhere'' in vsavj's data view):
+
+```
+vsav2 64-byte data chunks present anywhere in vsavj: 1922 / 65536
+  part 0 0x000000:   34 / 8192
+  part 1 0x080000: 1484 / 8192
+  part 2 0x100000:    0 / 8192
+  part 3 0x180000:    0 / 8192
+  part 4 0x200000:    0 / 8192
+  part 5 0x280000:    0 / 8192
+  part 6 0x300000:   12 / 8192
+  part 7 0x380000:  392 / 8192
+```
+
+Parts 2–5 (`0x100000–0x27FFFF`, where VSAV keeps animation records, sprite
+lists and move data) share ''zero'' chunks. That is not "different content":
+every frame record carries an absolute pointer to its sprite-list block and
+every block one to its arrangement table
+(reference/phobos/docs/animation-pipeline-decoded.md), so relaying the data
+changes a byte in every chunk. ''Most of the game is data, and the
+characters are in a different order'' — so byte similarity is the wrong
+instrument; structure is the right one.
+
+!! 3. The player struct is the same struct `[MEASURED]`
+
+Histogram of every `move.b/w/l (d16,A6),Dn` source displacement in the
+first 1 MB (A6 = the player base in this engine):
+
+```
+A6-relative read displacements: vsavj 280, vsav2 319, shared 209; shared with counts within 20%: 191
+  +0x382  vsavj 107  vsav2 109
+  +0x106  vsavj  33  vsav2  39
+  +0x044  vsavj 210  vsav2 241
+  +0x026  vsavj  38  vsav2  43
+  +0x05C  vsavj  11  vsav2  11
+  +0x054  vsavj  93  vsav2  94
+  +0x01C  vsavj   3  vsav2   3
+  +0x018  vsavj   3  vsav2   3
+  vsav2-only, small displacements: ['0x2c', '0x60', '0xaf', '0xf1', '0x121', '0x1ca', '0x3bc']
+vsavj SetPlayerGraphicsBank 0x0282B8 table 0x0282D4: ['0x6000', '0x6000', '0x0', '0x2000', '0x6000', '0x0', '0x4000', '0x4000', '0x0', '0x6000', '0x4000', '0x6000', '0x6000', '0x0', '0x0', '0x4000', '0x6000', '0x6000', '0x0', '0x2000', '0x6000', '0x0', '0x4000', '0x4000', '0x0', '0x6000', '0x4000', '0x6000', '0x6000', '0x0', '0x0', '0x4000']
+```
+
+209 displacements shared, 191 of them read within 20% as often; `CHAR_ID`
+`+0x382` 107 vs 109, `MOVE_MOTION` `+0x106` 33 vs 39, `+0x44` 210 vs 241.
+''phobos's memory map (reference/phobos/scripts/state/memory-map.lua) applies
+to vsav2 nearly wholesale''; the handful of small vsav2-only displacements
+are candidate new fields `[OPEN]`.
+
+!! 4. The per-character tables are found by the same idiom, and the roster is reordered `[ROM]`
+
+`SetPlayerGraphicsBank`'s seven-word signature (reference/phobos/scripts/state/gfx-banks.lua)
+hits once in each, and the 32-entry bank table follows it:
+
+```
+vsav2 SetPlayerGraphicsBank 0x027514 table 0x027530: ['0x0', '0x4000', '0x0', '0x2000', '0x4000', '0x4000', '0x0', '0x4000', '0x6000', '0x0', '0x0', '0x4000', '0x0', '0x4000', '0x4000', '0x0', '0x6000', '0x6000', '0x0', '0x6000', '0x4000', '0x4000', '0x0', '0x4000', '0x6000', '0x6000', '0x0', '0x4000', '0x0', '0x4000', '0x4000', '0x0']
+vsavj player-name table 0x0111F8: 00=Akazukin 01=Demitri 02=Gallon 03=Victor 04=Zabel 05=Morrigan 06=Anakaris 07=Felicia 08=Bishamon 09=Aulbath 0A=Sasquatch 0B=Hyper Zabel 0C=Q Bee 0D=Lei Lei 0E=Lilith 0F=Jedah 10=Akazukin 11=Demitri 12=Gallon 13=Victor 14=Zabel 15=Morrigan 16=Anakaris 17=Felicia 18=Bishamon 19=Aulbath 1A=Sasquatch 1B=Hyper Zabel 1C=Q Bee 1D=Lei Lei 1E=Lilith 1F=Jedah
+```
+
+vsavj's second sixteen repeat the first (the EX-alias space); ''vsav2's do
+not'' — it has more than sixteen real ids. The MESSAGE TEST player-name
+table (dev-internal romaji, reference/phobos/docs/secret-test-menu-decoded.md
+§3) names them; the same offset-table shape at `0x0111F8` in vsavj sits at
+`0x00F87C` in vsav2:
+
+```
+vsav2 player-name table 0x00F87C: 00=Akazukin 01=Demitri 02=Gallon 03=Victor 04=Zabel 05=Morrigan 06=Anakaris 07=Felicia 08=Bishamon 09=Aulbath 0A=Sasquatch 0B=Hyper Zabel 0C=Q Bee 0D=Lei Lei 0E=Lilith 0F=Jedah 10=Phobos 11=Pyron 12=Gallon 13=Donovan 14=Zabel 15=Morrigan 16=Anakaris 17=Felicia 18=Bishamon 19=Bishamon 1A=Sasquatch 1B=Hyper Zabel 1C=Q Bee 1D=Lei Lei 1E=Lilith 1F=Jedah
+```
+
+|!id |!vsavj |!vsav2 |!bank (vsav2) |h
+|`0x00..0x0F` |the roster, `0x0B` = Hyper Zabel (Random Select on the CSS) |identical names |reordered pages |
+|`0x10` |Akazukin (EX alias of Bulleta, shares her bank) |''Phobos = Huitzil'' |`0x6000` → page `0x30000` |
+|`0x11` |Demitri (EX alias) |''Pyron'' |`0x6000` |
+|`0x12` |Gallon (Dark Gallon lives here) |Gallon |`0x0000` |
+|`0x13` |Victor (EX alias) |''Donovan'' |`0x6000` |
+|`0x18` |Bishamon (Oboro's own handler row) |Bishamon |`0x0000` |
+|`0x19` |Aulbath (alias) |''Bishamon'' — Oboro appears to have moved here `[OPEN]` |`0x6000` |
+
+So Capcom added three characters by ''occupying alias slots'' — the method
+[[Adding a Character to VSAV — What the Engine Needs, Per Table, and the Clone-a-Slot Experiment]]
+§1 infers from Oboro, at full scale, and all three new fighters' tiles share
+one page (`0x30000`).
+
+!! 5. What this settles for the Huitzil port, and what is next
+
+* ''Donor id:'' Huitzil is vsav2 `CHAR_ID 0x10`. ''Target slot:'' vsavj
+  `0x18` (Oboro), which already has its own handler row — the one alias slot
+  with a distinct code pointer, so replacing it costs no other character its
+  code.
+* ''The map transfers:'' the same idioms find the same tables; every address
+  is different; the struct offsets are the same. So the port is: find each
+  of Huitzil's rows in vsav2 by the phobos idioms, relocate the data with
+  pointer fix-up, and point vsavj's row `0x18` at it.
+* ''Next measurements'' `[OPEN]`: the five animation masters in vsav2
+  (32-longword tables of pointers to self-relative-offset runs; find by
+  structure as reference/phobos/tools/anim_names_from_rom.py does for
+  vsavj) and the size of Huitzil's rows; the three handler families and
+  Huitzil's handler block extent; where his tiles sit in vsav2's GFX ROMs and
+  where vsavj has `0x30000`-page room (Oboro shares Bishamon's tiles, so
+  replacing him frees none); whether VSAV 1's "Phobos (Unplayable)" palettes
+  are a full 10-slot set already in the right place.
+
+!! 6. How the blog did it, and what transfers `[attribution-external]`
+
+morphus56k's ports (mirror: ~/dev/anita/reference/morphus56k, posts
+`cps2-program-space-expansion`, `dark-sakura-native-port`,
+`shuma-gorath-native-port`, `magneto-xsf-to-mvc`) answer "where does a
+character go" by ''adding room in the emulator'' rather than finding it:
+
+* ''Program arena.'' MvC used 4.00 of 4.00 MB (41,608 bytes free, largest
+  run 5,076; one character needs ~63 KB: animation tree 26,338, specials code
+  28,672, character block 2,628). `$410000–$5FFFFF` is unmapped on CPS2, so a
+  custom FBNeo core flat-maps 1 MB at `$500000`, verified by reading
+  signatures back through the 68000. Relocated code and copied tables live
+  there; above the encryption bound, so no code/data-view trap. Offline only.
+* ''GFX 32 → 64 MB.'' Appended chips (stock 0–32 MB byte-identical), a
+  mapper, and an OBJ-draw hook carrying an unused sprite-attribute bit into
+  tile-code bit 18 — because 16-bit tile number + 2 page bits = `0x40000`
+  tiles = exactly 32 MB, which is also VSAV's whole GFX. One missing bank bit
+  rendered a character as "animated confetti".
+* ''Thunks.'' Stock dispatch for the new id → a few instructions of glue →
+  the arena → back; per-id thunks seated a character's own physics rows.
+* ''Donor first.'' The first playable build was the source character's
+  brain under the new art (a costume), then the real code block relocated
+  and re-entered through trampolines.
+* ''Dynamic things found live.'' The object allocator was found by tracing
+  a live fireball after static matching failed.
+* ''The census.'' "185 tables, one master defect" — every per-id table.
+* ''Their ciphertext trap'' is gouki's rule 2: relocated code read a
+  pointer through the data view and jumped into `$B5E9C085`.
+
+For VSAV the two free-space measurements therefore become ''a proposal to the
+nbneo shell's owner'': a `vsavjx` set = vsavj + a flat program window above
+`$400000` + an appended GFX bank with the extra tile-code bit in `Cps2ObjDraw`,
+gated by `clone-equiv` and the capture references. What stays in Lua/Python:
+data relocation with pointer fix-up, tile copy and rebase, the census, and
+the vsav2↔vsavj routine map the code relocation needs — the map
+[[SFA3 Game Loop vs VSAV]] already built once between two games further
+apart than these.
+
+!! 7. The room, proposed `[2026-09-19]`
+
+Dropped on nbneo-rr's scratch shelf (PROPOSALS/scratch/2026-09-19-vsavjx-room-for-a-ported-character.md,
+gitignored there; a copy of the argument is this section): a `vsavjx` set =
+vsavj + vsav2's program image mirrored at `0xA00000–0xDFFFFF` (both views;
+the 68k map's `0x930000–0xEFFFFF` gap is 5.8 MB unmapped, measured from
+cps_mem.cpp's SekMapMemory list) + vsav2's GFX appended to 64 MB with Y bit
+12 carried into tile-code bit 18 in `Cps2ObjDraw`. One uniform delta
+(`+0xA00000`) then makes every absolute pointer in Huitzil's data valid, and
+his tile numbers resolve unchanged with a new bank bit — no relocation walk,
+no free-space hunt. Testing plan: stock vsavj play hash-identical on
+vsavjx; `no-mirror`, `no-bit`, `stock-sets-bit-12` arms. C++ is the shell
+owner's; until it lands, the Lua/Python side measures Huitzil's closure in
+vsav2 and builds the census.

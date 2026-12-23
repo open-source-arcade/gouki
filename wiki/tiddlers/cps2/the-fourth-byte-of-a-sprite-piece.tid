@@ -1,0 +1,48 @@
+title: The Fourth Byte of a Sprite Piece — Flips and a Palette Line
+tags: CPS2 VSAV SFA3 finding ROM MEASURED palette animation-records
+type: text/vnd.tiddlywiki
+created: 20261222000000000
+modified: 20261222000000000
+
+!! In one minute
+
+* ''The fourth byte is not unused. It mirrors the piece and picks its colours'', in VSAV and in SFA3, by the same rule.
+* `0x20` mirrors the piece left to right, `0x40` top to bottom. The piece is mirrored inside its own block; its position does not move.
+* `0x1F` is a ''palette line'', normally counted from the character's own line. So the per-piece palette ''is'' in the animation data. What is decided at run time is only the line it is counted from.
+* The old claim, "byte `+0x03` is `0x00` in all 51,008 samples", came from phobos. It does not hold: 22,204 of 92,429 pieces in the VSAV export have it non-zero, across all 15 characters.
+
+!! The rule
+
+A piece is `[tile word][size byte][ctrl byte]`. The draw routine writes the last two bytes into the sprite's attribute word:
+
+```
+attribute = size << 8 | (ctrl & 0x60) ^ facing | line
+facing    = 0x20 if object+0x0B bit 0 is set, 0x40 if bit 1 is set
+```
+
+|!the object's mode byte |!line used |!seen on |
+|zero |the piece's line as it is |a few effects |
+|negative |the object's line + the piece's line |every player, most objects |
+|positive |the object's line; the piece's is ignored |rare |
+
+|!game |!draw routine |!mode |!object's line |!lines in a colour set |
+|VSAV |`0x01B234` |`+0x0E` |`+0x0F` |4 (`0x80` bytes) |
+|SFA3 |`0x02113A` |`+0x0C` |`+0x0D` |5 (`0xA0` bytes) |
+
+<<evd ROM 2026-12-22>> Both routines were read from the disassembly. In VSAV they are the 12 `movem.w d0-d3,(a2)` sites from `0x01B290` to `0x01B60C`; in SFA3 the exclusive-or is at `0x0211C4` and the three cases at `0x0211CA` to `0x0211DC`.
+
+<<evd MEASURED 2026-12-22>> ''VSAV, live: every sprite word matches.'' `python3 tools/piece_attr_check.py` drives random inputs on 15 character fixtures and compares each word about to be written with the rule. About 291,000 writes, 0 differ. `--sabotage` judges with the byte taken as zero, and is refuted on 15 of 15.
+
+<<evd MEASURED 2026-12-22>> ''VSAV palette lines are the ROM's.'' Line N of a colour set is the body palette's address + `0x20` * N. Palette RAM lines 10 to 13 equal those ROM lines, except one line each on Aulbath (2), Morrigan (3) and Q-Bee (1). Those three hold another ROM line, so the game animates them. Line 6 held `0x39A89E`, the hit-spark and fire colours, on all 15 fixtures; Bulleta's 12 lists that name line 6 use it.
+
+<<evd OBSERVED 2026-12-22>> ''SFA3 was checked by eye, not live.'' With the rule applied, Adon's electrocution is drawn in the blue skeleton colours, Blanka's flash in its X-ray colours and M. Bison's Psycho Power in purple.
+
+!! What this corrects
+
+* phobos/docs/animation-pipeline-decoded.md and phobos/docs/animation-mapping-handoff.md (corrected there on the same day; the copies in this wiki follow when the submodule moves).
+* "Palette selection is definitively not in the animation data, in either game". It was measured on SFA3's movement tables only: 14,260 pieces with no low bits. The other tables use lines 1, 2 and 4 in over 9,000 pieces.
+
+!! Not settled
+
+* <<ev OPEN>> Why VSAV's 51,008 live samples showed zero. They were matched on tile and size; how the last byte was read was not re-checked.
+* <<ev OPEN>> Lists with header `0x000A` (13) and `0x0000` (5) have another format and are not decoded.

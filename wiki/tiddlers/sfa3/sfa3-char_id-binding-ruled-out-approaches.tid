@@ -1,0 +1,53 @@
+title: SFA3 CHAR_ID Binding — Ruled-Out Approaches
+tags: SFA3 dead-end MEASURED char-id roster
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/char-id.md'' (original).
+
+`[MEASURED]` 2026-08-06. Three approaches to binding a CHAR_ID index to a
+named character were tried and failed. Recorded so they are not retried.
+
+! ''Silhouette identification from rendered sprites.'' One animation from
+   each of the 6 decoded tables was rendered and inspected visually. Six
+   ''visibly distinct'' characters appear — which confirms the tables are
+   per-character — but naming them is not defensible: the palette applied
+   to each render is arbitrary (no palette↔table binding exists, which is
+   the same open question), so colour carries no information and
+   silhouette alone is not evidence. A subagent independently reached the
+   same conclusion and rejected the approach.
+! ''Tile-range separation.'' If each character owned a disjoint block of
+   GFX tiles, the ranges would order the tables. They do not: the 6 tables
+   use 1,187–1,913 distinct tiles each and their ranges ''overlap on 10 of
+   15 pairs''. Only table `0x1856A6` separates cleanly, and only because
+   it sits on a different tile page (`0x20000`).
+! ''Portrait-pointer search.'' PalMod's `Game_SFA3_A.cpp` names 25
+   characters against portrait-palette offsets on a clean `0x300` stride
+   (`Ryu` `0x4ce14`, `Ken` `0x4d114`, …). If a CHAR_ID-indexed table stored
+   those as absolute longwords, the binding would fall straight out.
+   Searched both as raw file offsets and as ROM addresses (`+0x300000`):
+   ''0 of 10 found, both forms.'' This is consistent with `WORKFLOW.md`
+   §4b — CPS2 tables store ''offsets'', not addresses — so a
+   relative-offset search remains untried.
+
+''Still promising'': the box-table mechanism `CHAR_ID → 0xDD012 → variant →
+5 tables` is confirmed over all CHAR_IDs. If the animation tables are
+reachable from a similarly CHAR_ID-indexed structure, its order fixes the
+''relative'' positions and only a single anchor is needed to name the
+whole roster.
+
+`[OPEN]` ''Index-to-character mapping.'' The cardinality matches the
+roster; at the time of this scan no index had been tied to a named
+character. Do not assume PalMod's array order matches the ROM's index
+order — the palette-anchored discovery capability was falsified precisely
+because PalMod's ordering is editor convenience, not ROM structure. See
+''docs/palette-anchored-discovery.md''.
+
+`[OPEN]` ''Is 32 the real bound?'' The `4EB9` terminator is strong, but
+`phobos` warns that VSAV's pattern-2 tables are 32 longwords and that a
+16-row read "truncates exactly at the specials, which is where nearly
+every generalisation in this project has died."
+
+See [[SFA3 Roster-Order Hypothesis]] and [[SFA3 Roster Identification — User-Supplied]]
+for how the binding was eventually approached.

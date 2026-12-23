@@ -1,0 +1,339 @@
+title: phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260808011246000
+modified: 20260808011246000
+
+> ''Copied 2026-09-18 from phobos docs/panel-cannibalisation.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+Three tabs in the emulator's second window (`Alt+L`, then find the tab by NAME —
+the panels are ImGui docks the user can rearrange) were retired on 2026-08-07.
+This is what they were, what came out of them before they went, and what was
+already recorded elsewhere so that deleting them lost nothing.
+
+It is written the way [[second-game.md|phobos: Starting a second game, cannibalistically]] is: the operational half.
+The point of a cannibalisation doc is that ''the salvage must survive the
+deletion being reverted, and vice versa'' — so this landed as its own commit,
+before a line was removed.
+
+''The reason this doc is mostly "already recorded" is the finding.'' Every ROM
+address, every table and every entry count these three panels encoded already
+lived in `docs/` or in `annotations-overlay.json` — in most cases derived
+//first//, off-emulator, and then re-derived by the panel as a check. That is the
+system working. The genuinely panel-only material is in §4, and it is short.
+
+---
+
+!! 1. What each panel was
+
+|tab |source | lines|last touched |what it drew |h
+|''VSAV Lab'' |fbneo-rr/src/intf/video/win32/vsav_lab_panel.cpp | 232|2026-08-01 |pick a catalogued savestate, run an N-step `spec_rollout` horizon under held input, table the per-side fields that changed, dump NDJSON |
+|''VSAV Flow'' |fbneo-rr/src/intf/video/win32/vsav_flow_panel.cpp (+`.h`) | 684+15|2026-08-03 |the hurt/wakeup path as a diagram, lit by live state: a knockdown timeline, a decision readout, and the ROM dispatch topology |
+|''VSAV Timeline'' |fbneo-rr/src/intf/video/win32/vsav_timeline_panel.cpp (+`.h`) | 1430+16|2026-08-03 |the defender's stun windows as concurrent lanes on a shared tick axis, over a scrubbable recorded strip, with a "Puppet" recorder |
+
+All three were registered in fbneo-rr/src/intf/video/win32/vid_secondwindow.cpp
+and reachable from nowhere else. Two other VSAV tabs — ''VSAV Wakeup'' and
+''VSAV Readout'' — are unaffected and stay.
+
+!!! What was already dead inside them
+
+`[MEASURED 2026-08-07, by reading the sources]`
+
+* ''`vsav_timeline_panel.cpp:129` `ANCHOR_PATH = "logs/vsav-timeline-anchor.fs"`'' was declared and never used. The "Rewind to record start" button uses `RewindNewestFrame()` instead, and the file has never existed in the checkout. A savestate-per-run mechanism was designed, replaced by the rewind ring, and the constant left behind.
+* ''VSAV Flow's self-test was ungated.'' It writes fbneo-rr/vsav_flow_selftest.log on every launch — fresh, passing, and read by nobody. `reference/phobos/tools/selftest_check.py` only parses `[Tag] selftest N/N pass` lines out of `input_history_debug.log`, and the flow log's format is not that. So the panel had a per-launch regression check on three ROM anchors whose result reached exactly one screen and one ungated file. Same shape as the defect `selftest_check.py` was written to close, one file over.
+* ''VSAV Flow and VSAV Lab had no driver gate at all'' and read VSAV addresses unconditionally. That was fbneo-rr/TODO.md's own open item; the deletion closes it by removing the sites rather than by adding two more copies of a `kSupported[]` list.
+
+---
+
+!! 2. The RE audit — every address they encoded, and where it already lives
+
+This is the part that had to be checked before deleting, one address at a time.
+Nothing in this table needed rescuing.
+
+!!! VSAV Flow
+
+|what the panel held |already in phobos |h
+|`ASSIGNER_TABLE 0x02385C`, 80 entries, u16 self-relative |`reference/phobos/docs/wakeup-decoded.md` §19, `reference/phobos/scripts/state/memory-map.lua` |
+|`SUBSTATE_TABLE 0x0247FE`, 28 entries, u16 self-relative |`reference/phobos/docs/animation-pipeline-decoded.md`; annotation added by this change, see §5 |
+|`ROLL_HANDLERS 0x0BD47A`, 32 longwords, absolute |`reference/phobos/docs/dasm/roll.asm`, `reference/phobos/docs/per-character-tables.md`, annotation `Roll_Handlers` |
+|anchors `assigner[73]→0x0239A8`, `dispatch[4]→0x024B24`, `Roll_Handlers[5]→0x039112` |all three are the anchors of `reference/phobos/scripts/probes/engine/verify_rom_tables_live.lua`, which ''predates the panel'' |
+|down-time tables `0x028BE0` (no roll) / `0x028C40` (roll), indexed by GET_HIT_TYPE, chosen as `GroundRollCheck` (`0x027D1A`) chooses them |`reference/phobos/docs/dasm/roll.asm`; overlay `RollDownTime_Table_NoRoll` / `_RollA` |
+|roll mechanisms: `0x024EA4` animation-shared, `0x039112`/`0x04DB5A` timer (arms `+0x26`, fixed 24) |`reference/phobos/docs/dasm/roll.asm`; overlay entries for all three |
+|pursuit gate `0x027ACC` conditions on `+0x18A`, `+0x11F`, `+0x1A7` (cap 4), `+0x117` |`reference/phobos/docs/animation-pipeline-decoded.md`; overlay `Pursuit` |
+|`MOVE_SUBSTATE` write scan: `move.b #imm,(0x140,a6)` = `1D7C .. 0140`, `clr.b (0x140,a6)` = `422E 0140` |`tools/substate_graph.py:rom_writers()` does the identical scan |
+|"a jump table cannot extend past its own nearest forward target" |`reference/phobos/tools/jump_tables.py:128`, `reference/phobos/docs/measurement.md:176` |
+|CPS2 two-image rule (PC-relative → decrypted `CpsCode`; address-register → raw `CpsRom`; buffers byte-swapped per 16-bit word) |`reference/phobos/docs/dasm/WORKFLOW.md` §1, and demonstrated ''live'' by `reference/phobos/scripts/probes/engine/verify_rom_tables_live.lua` |
+
+!!! VSAV Lab
+
+Six field offsets and three bases, all already owned by
+`reference/phobos/scripts/state/memory-map.lua`: `+0x140` sub-state, `+0x005` status 1, `+0x006`
+status 2, `+0x038` air state, `+0x007` landed state, `+0x010` X;
+`0xFF8400`/`0xFF8800` player bases, `0xFF8081` tick counter.
+
+Its NDJSON dump wrote `{"f":…,"run":…,"t":…,"d":{…}}` — deliberately the shape
+`reference/phobos/scripts/dev/streams.lua` emits and `reference/phobos/tools/correlate.py` reads. Nothing new.
+
+!!! VSAV Timeline
+
+|what the panel held |already in phobos |h
+|fallback pushback-curve lengths `{11,16,20,24,24,48,64,20}` |`reference/phobos/scripts/state/move-data.lua:288` `pushback_curves` holds all eight curves in full, at exactly those lengths — including strength 4's all-zero 24-frame curve |
+|curve table at `0x0285DE`, and the rule "actionable exactly when the curve is exhausted; `curve_length − index` is frames remaining" |`reference/phobos/docs/wakeup-decoded.md`; overlay `Pushback_Tables`; the model itself is `reference/phobos/scripts/dev/moves-panel.lua`, which the panel was ported FROM |
+|the four model rules (concurrent windows · actionable at curve exhaustion · no figure before the walk starts · a curve alone is not evidence of stun) |`reference/phobos/scripts/dev/moves-panel.lua` — the panel's own header says it is a port |
+|sub-state 48 is unreachable (sole writer `0x0249BA`, gated on `+0x17A`, never written non-zero) |`reference/phobos/docs/wakeup-decoded.md` §18, `reference/phobos/scripts/probes/wakeup/investigate_wakeup_entry.lua` |
+|`ACTION_STATE` at `+0x004` is a dword spanning `[0x004][st1][st2][landed]`, ''not a field'' |`reference/phobos/scripts/state/memory-map.lua`'s ACTION_STATE note, `scripts/dev/moves-state.lua:37-49` |
+|tick-axis rule (space samples by elapsed ticks; a delta unrelated to the frame delta is a rewind seam, not frameskip) |lives in fbneo-rr/src/burner/vsav_timeline_model.h (`VsavBuildTickAxis`) — ''not deleted'', and specced there |
+
+---
+
+!! 3. Corroboration worth keeping: the assigner map, derived twice
+
+`[ROM]` 2026-08-07. `reference/phobos/docs/wakeup-decoded.md` §19 lists the assigner's map of
+hit type → sub-state, derived ''offline'' with `reference/phobos/tools/dispatch_map.py` /
+`reference/phobos/tools/jump_tables.py`. VSAV Flow re-derived the same map ''at runtime, from the
+emulator's decrypted image'', by a different method (scanning each case body for
+`MOVE_SUBSTATE` immediate writes and grouping the 80 hit types by the sub-state
+//set// their case can write).
+
+The two agree on every group. From fbneo-rr/vsav_flow_selftest.log:
+
+```
+flow: 25 assigner groups, 28 handlers, 11 distinct roll handlers
+  case 0x0239A8  23 hit types (incl 73)  -> MOVE_SUBSTATE 4
+  case 0x023AC8  11 hit types            -> MOVE_SUBSTATE 0
+  case 0x0238FC   9 hit types            -> MOVE_SUBSTATE 0 18 2
+  case 0x024002   9 hit types            -> MOVE_SUBSTATE 32
+  case 0x023E0E   3 hit types            -> MOVE_SUBSTATE 14 4
+  case 0x023B84   3 hit types            -> MOVE_SUBSTATE 6
+  … 19 more, each 1 or 2 hit types
+```
+
+23 / 11 / 9 / 9 / 3 / 3 are exactly §19's counts, and `11 distinct roll
+handlers` is exactly `reference/phobos/docs/dasm/roll.asm`'s "ELEVEN distinct handlers for
+sixteen base ids". ''Two independent derivations, one static and one through
+the running machine, off two different ROM images.''
+
+''Read the `case 0x…` column carefully.'' It is the address of the case reached
+by the //first// hit type in each group, not a complete list of case addresses:
+the 23 hit types that assign sub-state 4 have 23 different case bodies (they are
+`SetSubstate_04_1`..`_14` and friends in `annotations-overlay.json`), which all
+write only 4. §19's "52 distinct assigner cases for 80 hit types" and the
+panel's "25 groups" count different things and are both right. A matching total
+is not a confirmed decomposition — that trap is why this paragraph exists.
+
+---
+
+!! 4. Panel-only findings, now recorded here
+
+These existed nowhere else. Provenance is the panel's own source comment in each
+case; ''none of them was re-measured by this change'', which could not run the
+emulator.
+
+!!! 4.1 The Phase 28 `[OPEN]` on `hurt`/`waking` has an answer: discriminate on `+0x140`
+
+`[MEASURED]`, cited to `vsav_timeline_panel.cpp`'s `FromSample`. `scripts/dev/moves-state.lua:37-49`
+records the open question — the dword sentinels at `+0x004` are compound tests
+over four bytes, and //both// have been seen during ordinary blocked hits — and
+says explicitly that changing them needs the real byte combinations measured
+first. The panel measured them:
+
+> Measured across block/hit/knockdown, the dword sentinels fire in every
+> scenario and separate nothing: `0x02020400` ("currently hit") fires while
+> ''BLOCKING'' and never on a knockdown; `0x02020200` fires in all three.
+> `+0x140`'s values are disjoint — 0 hit, 2 block, 4 knockdown, 10 downed/get-up.
+
+So `MovesState.read_side`'s `hurt = stunned and dword == 0x02020400` and
+`waking = dword == 0x02020200` are both wrong in the direction that matters, and
+the replacement is `sub == 0` / `sub == 4 or sub == 10` gated on status 1 == 2.
+`MovesState.read_status_bytes` already reads the bytes needed to make the swap.
+
+`[OPEN]` ''This is not applied.'' Changing `moves-state.lua` changes
+`playground_moves.lua`, `reference/phobos/scripts/tests/moves_state_spec.lua` and
+`reference/phobos/scripts/probes/wakeup/verify_timeline_predicts_actionable.lua`, and the honest
+move is to re-measure it live first rather than transplant a claim from a file
+being deleted. It is a thread in fbneo-rr/TODO.md.
+
+!!! 4.2 Arming a macro is deferred, and the latency is not a constant
+
+`[MEASURED]`, `vsav_timeline_panel.cpp:1092-1104`. `MacroRequestRecordBounded`
+takes an anchor savestate, which must happen //between// frames, so the macro's
+row 0 lands some frames after the caller asked. ''Measured at 4 frames on one
+run and 2 on another.'' Anything correlating a macro row with a state recording
+must latch the base on the recording edge (`nowRec && !s_wasRecording`), never
+assume a fixed offset.
+
+''CORRECTION 2026-08-07 — "macro row `r` is ring index `base + r`" is wrong, and
+it was wrong in the panel too.'' That sentence stood here and in the panel's own
+comment, and it is only true while the recording ring stores one sample per
+emulated frame. It stopped being true on 2026-08-02, five days before the panel
+was deleted: `fbneo-rr 5b72e0994` put the recorder on the game's own tick clock
+(`VsavTimelineNoteTick`, `vsav_timeline_record.h:73-85`, deduping on `0xFF8081`),
+so ''above `game_speed` 0 the ring gains one to two samples per frame while the
+macro gains exactly one row.'' `s_takeRingBase` was written 2026-07-31
+(`4c69f83be`), before that change, and nobody revisited it — the drift is
+invisible at `game_speed` 0, which is the regime every harness pins, so the
+claim tested clean everywhere it was tested. `[ROM/source, read 2026-08-07]`
+
+The two counters are also ''not the same clock'', which no fixed offset can
+absorb either. `RewindCapture` and `VsavTimelineRecordUpdate` are both stamped
+`SpecConfirmedFrame()` (`src/burner/win32/run.cpp:253,266` and `:312,325`);
+`MacroUpdate` is stamped `nCurrentFrame` (`run.cpp:407`). `SpecConfirmedFrame`
+stands still through run-ahead speculation and rollback re-advances and
+`nCurrentFrame` does not, so they diverge under exactly the conditions a
+re-record feature creates.
+
+''The correlation that does hold:'' join on the FRAME NUMBER, not on an index.
+Latch `emu.frame_confirmed()` at the recording edge as `base_cframe`; macro row
+`r` is then every ring sample whose `frame == base_cframe + r` — one sample at
+`game_speed` 0, one or two above it, and that plurality is the truth of the
+matter rather than an inconvenience. `vsav.recordget(i).frame` exposes it. The
+join is then also robust to the ring wrapping, which an index-space base is not.
+The divergence is detectable and should be asserted rather than assumed:
+`macro.frame() - macro.base_frame()` against
+`emu.frame_confirmed() - base_cframe`.
+
+''BUILT 2026-08-08 — the rule now has an implementation and a check.''
+`reference/phobos/scripts/state/macro-take.lua` is the pure model (the take state machine, the
+frame join, the clock-drift witness list, the shared-document sentence),
+specced offline in `reference/phobos/scripts/tests/macro_take_spec.lua`;
+`reference/phobos/scripts/dev/puppet.lua` is the live driver — the record half only, no replay.
+Two things the implementation had to get right that this section did not say:
+
+* ''`base_cframe` is derived from the macro's OWN row, not from the edge frame'': `base_cframe = cframe - (macro.frame() - macro.base_frame())`. Which row the edge lands on depends on where in the frame the caller stands — a `frameadvance` loop resumes after the step and already has row 0 recorded, an `emu.registerbefore` hook does not — so "latch the frame you first saw `is_recording`" is correct from one standing point and silently off by one or two from the other. `macro.base_frame()`'s own doc comment says as much.
+* ''The negative control must be given the index rule's BEST possible base.'' Reproducing the panel's literal `s_takeRingBase = VsavTimelineRecordCount()` from Lua tests a standing point, not a rule, and any disagreement could be written off as an off-by-one. `MacroTake.index_join_disagrees` instead finds the index of row 0's actual sample and walks from there: if index arithmetic fails from row 0 itself, no re-latching saves it.
+
+`[ROM/source, read 2026-08-08]` The mechanism behind the plurality, which makes
+the rule predictable rather than merely observed: `VsavTimelineNoteTick` ends in
+`VsavTimelineRecordUpdate(SpecConfirmedFrame())`
+(`fbneo-rr/src/burner/vsav_timeline_record.cpp:556-557`), so ''two logic ticks
+inside one emulated frame stamp the SAME confirmed frame''. A row therefore owns
+one or two samples and never more, and `max_per_row == 2` at `game_speed` 8 is a
+prediction the probe can falsify rather than a range someone hedged.
+
+`[OPEN]` ''still not measured live.'' `reference/phobos/scripts/probes/macro/verify_macro_take.lua`
+runs the same take at `game_speed` 0 and at 8 — the second is the regime where
+the index rule breaks, the first is the demonstration of why nobody caught it —
+but it has never been run. Its header carries the command, the expected
+`SUMMARY: 35 passed, 0 failed`, and the gate that makes phase B mean anything:
+if the turbo regime does not engage, the index rule cannot be refuted and the
+run says nothing rather than passing.
+
+!!! 4.3 A published model must be matched to the sample, not merely be fresh
+
+`[OBSERVED]`, `vsav_timeline_panel.cpp:733-751`. A Lua-published projection
+describes the machine //now//. Drawing it whenever its timestamp is fresh put a
+statement about the present on a playhead sitting in the past, with nothing on
+screen saying so. The test is not "is the model fresh" but "is this sample the
+frame the machine is on" — `RewindCurrentFrame() == sample->frame`. That covers
+a followed replay and "scrub moves the game" without naming them, and correctly
+excludes a scrubbed readout and any loaded file.
+
+The staleness window that goes with it is ''8 logic ticks''
+(`PUBLISHED_MAX_AGE_TICKS`): a publisher runs once per tick, a panel draws once
+per frame, and a frame is one to two ticks, so a window of 1 blinks.
+
+!!! 4.4 Exchange segmentation, and its open edge
+
+`[OBSERVED]`, `vsav_timeline_panel.cpp:427-553`. An exchange is a span where
+either player is not in status 1 == 0, padded ''10 frames'' either side, with
+neutral gaps shorter than ''45 frames'' absorbed so a blockstring stays one
+episode instead of fragmenting per hit.
+
+`[OPEN]` "neutral" there is status 1 == 0, which the community decode names
+Normal. Good enough to segment, but throws, win poses and intros are their own
+status 1 values and read as non-neutral too. The segmentation is deliberately
+conservative — worst case an episode is larger than the exchange.
+
+!!! 4.5 Drawing rules for anything that renders a future
+
+`[OBSERVED]`, and the reason to keep them is that each replaced something
+measurably wrong. If the phase tape or the scrub ribbon ever draws a projection,
+these are the rules, not suggestions:
+
+* ''A future segment is a claim; a running one is a description.'' Drawn identically they read as the same kind of statement. Ghost the future (alpha drop when `start > 0`).
+* ''Give a future segment a leader line back to the playhead'', so "starts in 11" is visible as distance rather than only as a number.
+* ''Hatch a //pending// segment'' — length known, start not — so the model's hedge is visible in the bar and not only in a "?" in the header.
+* ''Never print a number when the answer is not yet knowable.'' Print "?". Before the pushback walk starts, the index sits pinned at the full curve length, and that value is not a poor estimate of the answer, it is not an estimate of the answer: measured pinned at 11 while the truth was 19.
+* ''The axis is shared, and it grows to hold the projection.'' Normalising each row to its own span made a 48-tick knockdown and a 20-tick block draw identically side by side under a header claiming a shared scale.
+* ''The strip and the lane rows must use the same track origin and width.'' They used different ones, so a tick on one was not a tick on the other.
+* ''Minimum 2px of bar.'' A 1-frame window is often the whole decision.
+* ''Scale the gridline step to the span'' (5 / 10 / 30 / 60): fixed at 5 it drew sixty lines across a 300-tick recording, which is a fill, not a grid.
+* ''Say what is being withheld.'' A filtered panel and an empty one look identical; "you hid it" and "the model stopped publishing" are different facts.
+* ''Show the raw bytes next to the conclusion.'' Two of the panel's labels were wrong because a compound test looked right, and a screenshot of the bytes beside the conclusion is what caught the phantom "pushback 11" on an idle player.
+
+`reference/phobos/scripts/ui/margin.lua` and `reference/phobos/scripts/ui/phase-strip.lua` already obey the last
+one's spirit and the "one filter, not two" rule. The rest are unclaimed.
+
+!!! 4.6 Known defect the deletion carries away with it
+
+`[OBSERVED]` `reference/phobos/docs/predictive-rerecord-sdd.md` §2.8 records it: the panel
+consulted the Lua-published model ''only in live mode'', so a scrubbed frame
+always fell back to the C++ block model — the one `reference/phobos/scripts/state/wakeup-model.lua`
+was written to replace, with no concept of a knockdown, a roll or a get-up. Any
+successor surface that scrubs must resolve the model per //sample//, not per mode.
+
+---
+
+!! 5. What went into the annotations
+
+One entry, because everything else was already named. `0x0247FE` carried
+Ghidra's auto-generated `jump_table_000247fe` — exactly the case the overlay
+exists for. It is now `MoveSubstate_JumpTable`, `"override": true`, with bytes
+verified against the decrypted image.
+
+`[ROM]` verified 2026-08-07 by dumping 58 bytes at `0x0247FE` in the code view
+and resolving every entry as a self-relative word:
+
+```
+[0]  0x0038 -> 0x024836      [2]  0x0326 -> 0x024B24   (raw +0x140 == 4, knockdown)
+[1]  0x0224 -> 0x024A22      [5]  0x065E -> 0x024E5C   (raw == 10, downed/get-up)
+                             [24] 0x154E -> 0x025D4C   (raw == 48, unreachable)
+```
+
+which reproduces the targets Ghidra's own comment on `0x0247FA` names. ''28
+entries, not 29:'' the bound is `(0x024836 − 0x0247FE) / 2 = 28`, and the 28
+even sub-state values 0..54 fill it exactly. The 29th word slot resolves to
+`0x02582C`, which is inside sub-state 36's handler body — that is the alias the
+wiki's "56 has no writer" note describes, not a table entry.
+
+---
+
+!! 6. What the deletion orphans — reported, not fixed
+
+* ''`VsavTimelineSaveLastRun()` / `VsavTimelineLoadLastRun()` / `VsavTimelineLoadedGet()` / `VsavTimelineLoadedCount()`'' in fbneo-rr/src/burner/vsav_timeline_record.cpp had exactly one caller each — the deleted panel's Save/Load buttons. The capture ring itself is untouched and still fed from `RunFrame`; `vsav.recordcount/recordget/recordreset/recordenabled` still reach it from Lua, and recording is ''on by default'' (`vsav_timeline_record.cpp:118`), so nothing needs a UI to arm it. What is gone is carrying a run ''across sessions'' as a file. Left in place rather than deleted, because it is a store API rather than an errant option, and because a Lua binding is the obvious next home for it.
+
+  ''RESOLVED 2026-08-07 — bound, not deleted.'' `vsav.recordsave()`,
+  `vsav.recordload()`, `vsav.loadedcount()` and `vsav.loadedget(i)` in
+  fbneo-rr/src/burner/lua/lua_vsav.cpp, beside the four that already reach the
+  live ring. `loadedget` returns the identical table shape `recordget` does, so
+  one reducer walks either buffer. Lua API docs regenerated: ''375 bindings'', up
+  4. The check is
+  `reference/phobos/scripts/probes/engine/verify_record_store_roundtrip.lua` — ''not yet run'',
+  and its header carries the command.
+
+  ''The trap the binding exposes, and it is silent.'' `LastRunPath()` is the
+  RELATIVE path logs/vsav-timeline-lastrun.bin
+  (`vsav_timeline_record.cpp:126`), resolved against the process working
+  directory — which during a Lua callback is the running SCRIPT's directory,
+  because FBNeo `chdir()`s there (src/burner/lua/lua_callback.cpp:113). So the
+  file lands beside whichever script called it, `logs/` must already exist or
+  `fopen` fails, and `logs/` is gitignored so it never survives a clone.
+  `vsav.recordsave()` returns a bare `false` for that and for an empty ring
+  alike; check `vsav.recordcount()` first to tell them apart. `[ROM/source, read
+  2026-08-07]`
+
+* ''The per-launch ROM-anchor check'' that VSAV Flow ran on every start. `reference/phobos/scripts/probes/engine/verify_rom_tables_live.lua` asserts the same three anchors and the same addressing rule, but it is a live probe someone must choose to run.
+* ''No settings were orphaned.'' None of the three panels read `reference/phobos/scripts/config.lua`, `reference/phobos/scripts/training_settings.json`, `globals.config.options` or an env var. Checked 2026-08-07 by grep over all three sources.
+
+---
+
+!! 7. If you are reverting the deletion
+
+```bash
+cd ~/dev/anita/fbneo-rr
+git log --oneline -- src/intf/video/win32/vsav_timeline_panel.cpp
+```
+
+still finds every commit. The deletion is one commit and this doc is the commit
+before it, so reverting the first leaves the second standing — which is the
+whole reason they are separate.

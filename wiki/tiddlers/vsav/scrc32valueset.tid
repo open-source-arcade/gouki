@@ -1,0 +1,22 @@
+title: sCRC32ValueSet
+tags: VSAVwiki [[Data structures]] struct source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>One supported ROM revision</em></p>
+<pre><code><span class="kw">struct</span> sCRC32ValueSet {
+    std::wstring strFriendlyName;
+    std::wstring strROMFileName;
+    uint32_t crcValueExpected = 0;
+    int32_t nROMSpecificOffset = 0;              <span class="cm">&#47;&#47; [[ROM Offset Rebasing]]</span>
+    std::vector&lt;ROMRevisionLookupData&gt; vValidationCheckBytes;
+};
+
+<span class="kw">struct</span> ROMRevisionLookupData {
+    uint16_t nRevisionID;
+    std::vector&lt;uint16_t&gt; nBytesToMatch;          <span class="cm">&#47;&#47; header fingerprint</span>
+};</code></pre>
+    <p><code>vValidationCheckBytes</code> is how the [[Darkstalkers: Night Warriors]] Boss Hack is caught: when two ROMs share a CRC, PalMod matches the leading bytes against <code>VHHackROMHeader_04/09</code>. Populated per-game in the header files; see [[VSAV Arcade ROM]].</p>

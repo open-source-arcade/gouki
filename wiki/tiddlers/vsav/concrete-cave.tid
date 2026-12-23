@@ -1,0 +1,10 @@
+title: Concrete Cave
+tags: VSAVwiki Stages stage VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Stage · 12 palettes</em></p>
+<p>Talbain / Bulleta / Lilith.</p><p>2 arrays · 12 palettes<br>naming [[Stage naming convention]] · frames linked via [[Pair Pointers]]</p><details open><summary>Concrete Cave (6)</summary><table><thead><tr><th>Palette</th><th>start</th><th>end</th><th>sub</th><th>img</th><th>pair</th></tr></thead><tbody><tr><td>8BG.0.0.0</td><td>0x35c92</td><td>0x35cb2</td><td>0x3d</td><td>VSAV1_Stages</td><td>pairFullyLinkedNode</td></tr><tr><td>32BG.0.0.1</td><td>0x58162</td><td>0x58302</td><td>0x3e</td><td>VSAV1_Stages</td><td></td></tr><tr><td>32BG.0.0.2</td><td>0x58362</td><td>0x58382</td><td>0x3f</td><td>VSAV1_Stages</td><td></td></tr><tr><td>16BG.0.0.1</td><td>0x45cfa</td><td>0x45efa</td><td>0x40</td><td>VSAV1_Stages</td><td></td></tr><tr><td>16BG.0.0.2</td><td>0x45efa</td><td>0x460fa</td><td>0x41</td><td>VSAV1_Stages</td><td></td></tr><tr><td>SS.0.0.0</td><td>0x1FE0A</td><td>0x1FF4A</td><td>0x42</td><td>VSAV1_Stages</td><td></td></tr></tbody></table></details><details><summary>EX Concrete Cave (6)</summary><table><thead><tr><th>Palette</th><th>start</th><th>end</th><th>sub</th><th>img</th><th>pair</th></tr></thead><tbody><tr><td>8BG.0.0.0</td><td>0x3B1B2</td><td>0x3B1D2</td><td>0x3d</td><td>VSAV1_Stages</td><td>pairFullyLinkedNode</td></tr><tr><td>32BG.0.0.1</td><td>0x5EFC2</td><td>0x5F162</td><td>0x3e</td><td>VSAV1_Stages</td><td></td></tr><tr><td>32BG.0.0.2</td><td>0x5F1C2</td><td>0x5F1E2</td><td>0x3f</td><td>VSAV1_Stages</td><td></td></tr><tr><td>16BG.0.0.1</td><td>0x4BAFA</td><td>0x4BCFA</td><td>0x40</td><td>VSAV1_Stages</td><td></td></tr><tr><td>16BG.0.0.2</td><td>0x4BCFA</td><td>0x4BEFA</td><td>0x41</td><td>VSAV1_Stages</td><td></td></tr><tr><td>SS.0.0.0</td><td>0x2192A</td><td>0x21A6A</td><td>0x42</td><td>VSAV1_Stages</td><td></td></tr></tbody></table></details>

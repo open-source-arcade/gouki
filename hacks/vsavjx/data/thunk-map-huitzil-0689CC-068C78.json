@@ -1,0 +1,70 @@
+{
+ "game": "vsav2",
+ "character": "huitzil",
+ "char_id": "0x10",
+ "block": "0x0689CC-0x068C78",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "004EFA",
+   "vsavj": null,
+   "method": "voice-stub",
+   "note": "sample id 0x748: donor QSound; no target equivalent -- silence or borrow"
+  },
+  {
+   "vsav2": "013B8E",
+   "vsavj": "01549A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "013C0E",
+   "vsavj": "01551A",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "015770",
+   "vsavj": "017028",
+   "method": "delta-family",
+   "note": "allocator family +0x18B8, 24/24 bytes"
+  },
+  {
+   "vsav2": "05C750",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "the projectile pool's own animation stepper (subq.b (0x20,a6) ...), a leaf: run the mirror copy"
+  },
+  {
+   "vsav2": "05C77A",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "projectile-row loader by the owner's char id, a leaf; its `lea $d7218.l` (vsav2 table 4) is rewritten to vsavj's table 4 0x0BD07A by the patch generator"
+  },
+  {
+   "vsav2": "05C884",
+   "vsavj": "0546A4",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "05C91C",
+   "vsavj": "05473C",
+   "method": "signature-32",
+   "note": ""
+  },
+  {
+   "vsav2": "05C954",
+   "vsavj": null,
+   "method": "mirror-leaf",
+   "note": "as 05C940 (+0x14c)"
+  },
+  {
+   "vsav2": "05C9AA",
+   "vsavj": "054760",
+   "method": "signature-8-bounded",
+   "note": ""
+  }
+ ]
+}

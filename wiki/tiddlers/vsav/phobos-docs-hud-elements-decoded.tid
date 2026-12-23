@@ -1,0 +1,354 @@
+title: phobos: The VSAV top HUD, element by element
+tags: VSAV attribution-external phobos-docs finding
+type: text/vnd.tiddlywiki
+created: 20260808010303000
+modified: 20260808010303000
+
+> ''Copied 2026-09-18 from phobos docs/hud-elements-decoded.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+What the life-bar strip is actually made of, decoded from the ROM, and which
+parts of it can be hidden ''separately'' from the others.
+
+This is the section `reference/phobos/docs/video-layers-decoded.md` §5 left `[OPEN]` — //"Per-element
+enables `[OPEN]` — and why nothing ships"//. It is no longer open. That document's
+other conclusion still stands and is the reason this one exists: ''the HUD is
+sprites, and no renderer-side mask cuts it any finer'' (`[MEASURED 2026-08-06,
+reproduced 2026-08-07]`, `investigate_sprite_bands.lua`). Every VSAV object is in
+sprite band 7, so `nSpriteEnable` offers nothing between "all objects" and
+"none". Per-element hiding therefore has to happen on the ''game side'', in the
+list the game itself builds — and that list turns out to have a fixed, byte-exact
+layout.
+
+Confidence tags per `CLAUDE.md`. ''Nothing here is `[MEASURED]`'' — no emulator
+was run for any of it. `reference/phobos/scripts/probes/video/verify_hud_elements.lua` is the
+probe that converts the load-bearing claims, and ''it has not been run.''
+
+---
+
+!! 1. The short answer
+
+|you want to hide |separable? |how |h
+|the two life gauges, each on its own |''yes'' |9 sprite entries each, at a fixed byte offset in the HUD list |
+|the character name plates, each on its own |''yes'' |1 entry each |
+|the ornament around the bars |''yes, in four groups'' |3+3+2+2 entries, split P1-side / P2-side by their X offsets |
+|the round timer |''not yet'' |it is appended after the fixed region by `0x089736`; its offset is not constant `[OPEN]` |
+|the whole top HUD at once |''yes'' |one byte — the object's draw-enable at `+0x01` |
+|the HUD but not the fighters, from the renderer |''no'' |`[MEASURED]`, see `video-layers-decoded.md` §8.1 |
+
+''The bar and the drawings around it ARE separate'', which was the thing in
+doubt: the gauge is 9 sprite entries emitted by one routine (`0x0893FA`) into a
+byte range nothing else writes, and the ornament is 10 entries block-copied
+verbatim from ROM into a different byte range.
+
+''What each ornament group DEPICTS is `[OPEN]`.'' The groups below are
+established from the ROM — their entry counts, tile ids, palette/flip words and
+X/Y offsets are byte-cited — but a tile number does not name a picture, and this
+has not been photographed. The probe sweeps one group at a time and photographs
+each; one run names them. Naming them from the geometry alone would be exactly
+the "confident wrong answer" this repo keeps paying for, so the toggles are
+labelled by position and the labels are expected to change once.
+
+---
+
+!! 2. The HUD is six objects, and the top strip is one of them
+
+`[ROM]` `0x088FE8` is the HUD task driver. It is six slots, stride `0x200`, from
+`0xFFE800`:
+
+```
+0x088FE8  lea.l   0x6800(a5), a6        ; a6 = 0xFFE800, slot 0
+0x088FEC  move.b  #6, 0xB5(a5)          ; SIX slots
+0x088FF2  tst.b   (a6)                  ; +0x00 -- LOGIC enable
+0x088FF4  beq.b   0x089008              ;   zero: this slot's handler never runs
+0x088FF8  move.b  0x2(a6), d0           ; +0x02 -- handler index
+0x089000  movea.l 0x089014(pc,d0.w), a0 ; 7-entry longword table
+0x089006  jsr     (a0)
+0x089008  lea.l   0x200(a6), a6
+0x08900C  subq.b  #1, 0xB5(a5)
+0x089010  bne.b   0x088FF2
+```
+
+Slots: `0xFFE800 0xFFEA00 0xFFEC00 0xFFEE00 0xFFF000 0xFFF200`. Two of them
+already carried annotations — `0xFFF000` //"Super Meters Indicator is set to
+enabled"// (`0x08B2B4`) and `0xFFF200` //"Life Bar HUD is set to enabled"//
+(`0x0892E6`). Those comments name the slot ''base''; the instruction at each
+writes the slot's `+0x01`, one byte higher, which is a different and more useful
+thing than the comment says (§3).
+
+The handler table at `0x089014` `[ROM]`, seven longwords, then code:
+
+|index |handler |what it is |h
+|0 |`0x089030` |`[OPEN]` |
+|1 |`0x089162` |''the top HUD'' — life bars, name plates, ornament, round timer |
+|2 |`0x08B1D6` |the super/ES meter subsystem (`0x08B2B4` sits inside it) |
+|3 |`0x08C0B2` |contains the FREE PLAY indicator (`0x08C134`) |
+|4 |`0x08C1CA` |`[OPEN]` |
+|5 |`0x08C3A2` |`[OPEN]` |
+|6 |`0x08C744` |`[OPEN]` |
+
+Which slot runs which handler is `[OPEN]` — `+0x02` is written by the allocator
+that pops the free list at `0xFF797E` (built by `0x016E94`), and that path was
+not chased. ''Nothing below depends on it'': the top-HUD object is located at
+runtime by its signature instead (§4), which is stronger than a slot number
+anyway.
+
+!!! Two draw passes, and a pure draw-enable byte
+
+`[ROM]` The slots are drawn by two loops that differ only in the polarity of one
+test:
+
+```
+0x01BA2A  lea.l  0x6800(a5), a6      0x01BA4E  lea.l  0x6800(a5), a6
+0x01BA2E  tst.b  0x1(a6)             0x01BA52  tst.b  0x1(a6)
+0x01BA32  beq.b  skip                0x01BA56  beq.b  skip
+0x01BA34  tst.b  0x9(a6)             0x01BA58  tst.b  0x9(a6)
+0x01BA38  bne.b  skip                0x01BA5C  beq.b  skip
+0x01BA3A  bsr.b  0x01BA6A            0x01BA5E  bsr.b  0x01BA6A
+```
+
+So:
+
+* ''`+0x00` is the LOGIC enable'' — read only by `0x088FF2`, decides whether the handler runs.
+* ''`+0x01` is the DRAW enable'' — read only by `0x01BA2E` / `0x01BA52`, decides whether the object emits any sprites. ''It is read by nothing else in the image.''
+* ''`+0x09` selects the pass'': zero draws in the first, non-zero in the second. The top-HUD object sets it to 2 at `0x0891D4`.
+
+That split is the useful part. ''Clearing `+0x01` suppresses drawing and touches
+no game logic at all'' — the handler keeps running, health keeps being read,
+nothing downstream of the HUD notices. That is a genuine draw-only switch that
+the game itself uses, rather than a value we invented.
+
+Both bytes are rewritten by the handler every frame (`0x0892E6` is
+`move.b #1, 0x1(a6)`), so holding one clear is a per-frame write, not a poke.
+
+---
+
+!! 3. The top HUD's sprite program is a RAM-built list
+
+`[ROM]` `0x0891E0`, in handler 1's setup:
+
+```
+0x0891D4  move.b  #2, 0x9(a6)          ; second draw pass
+0x0891DA  move.w  #0xE000, 0x1A(a6)    ; OR'd into the object word -> band 7
+0x0891E0  lea.l   -0x226E(a5), a1      ; a1 = 0xFF5D92
+0x0891E4  move.l  a1, 0x1C(a6)         ; the object's SPRITE PROGRAM pointer
+0x0891E8  move.w  #4,    (a1)+         ; 0xFF5D92 = program opcode
+0x0891EC  move.w  #0x48, (a1)+         ; 0xFF5D94 = capacity reservation
+0x0891F0  move.w  #0x0B, (a1)+         ; 0xFF5D96 = entry count MINUS ONE
+```
+
+`0x01BA6A` reads `+0x1C`, takes the first word and dispatches it through the
+word table at `0x01BA88` with the ''unscaled'' PC-relative idiom this game uses
+everywhere — so program opcode `4` selects arm ''2'', at `0x01BB0A`:
+
+```
+0x01BB0A  move.w (a0)+, d5     ; capacity reservation
+0x01BB0C  cmp.w  d5, d7        ; against the room left in the hardware list
+0x01BB0E  bcs.b  rts           ; not enough -> draw NOTHING
+0x01BB10  sub.w  d5, d7
+0x01BB12  move.w (a0)+, d5     ; entry count - 1
+0x01BB1E  move.l (a0)+, d1     ; entry words 0,1  -> tile, attr
+0x01BB20  move.l (a0)+, d0     ; entry words 2,3  -> X offset, Y offset
+          ... d0.high += 0x40 + objX, &0x3FF, |= 0x1A(a6)   (0xE000)
+          ... d0.low  += 0x100 - objY, &0x3FF, |= 0x2000
+0x01BB3A  add.l  d2, d1        ; d2 = 0x38000000 : tile += 0x3800
+0x01BB3C  movem.l d0-d1, (a2)  ; 8 bytes into the hardware object list
+0x01BB40  lea.l  0x8(a2), a2
+0x01BB44  dbra   d5, 0x01BB1E
+```
+
+So the HUD list is
+
+```
+0xFF5D92  word   program opcode, always 4
+0xFF5D94  word   capacity reservation
+0xFF5D96  word   ENTRY COUNT MINUS ONE   (a dbra counter)
+0xFF5D98  ...    the entries, 8 bytes each
+```
+
+and an entry is ''four words: `tile`, `attr`, `Xoff`, `Yoff`'', with
+
+```
+screen_x = (Xoff + 0x40  + objX) & 0x3FF
+screen_y = (Yoff + 0x100 - objY) & 0x3FF
+```
+
+!!! This also half-answers an `[OPEN]` in video-layers-decoded.md §8.1
+
+That document asks whether band 7 is genuinely every object's hardware priority
+or whether `sprite_mask` bit 7 acts as a master enable in this build. For ''this''
+object the answer is in the instructions: `0x0891DA` writes `0xE000` to `+0x1A`,
+`0x01BB34` ORs it into the word FBNeo reads the band from
+(`v = ps[0] >> 13`, `cps_obj.cpp:411`), and `0xE000 >> 13 == 7`. So the top HUD
+is in band 7 ''because the game puts it there'', not because of a renderer
+quirk. `[ROM]` — for one object; the general claim still needs the other
+objects, and nothing depends on it either way.
+
+---
+
+!! 4. The byte-exact layout of the list
+
+`[ROM]` Handler 1's steady state is `case_1` at `0x0892D2`, which every frame
+does:
+
+```
+0x0892E6  move.b #1, 0x1(a6)          ; draw-enable, re-asserted every frame
+0x0892EC  bsr.w  0x0897BA             ; palette/blend animation, writes no entries
+0x0892F0  bsr.w  0x0897D4             ; ditto
+0x0892F4  lea.l  -0x2268(a5), a1      ; a1 = 0xFF5D98, the first entry
+0x0892F8  lea.l  0x089884(pc), a0     ; per-character NAME TILE table
+0x0892FC  bsr.w  0x089370             ; name plates + the fixed block
+0x089300  lea.l  0x400(a5), a4        ; P1
+0x089304  bsr.w  0x0893FA             ; P1 life gauge
+0x089308  lea.l  0x800(a5), a4        ; P2
+0x08930C  bsr.w  0x0893FA             ; P2 life gauge
+0x089310  bra.w  0x089736             ; round timer and an appended block
+```
+
+`case_4` at `0x089288` builds the same list through the same three routines
+during the round-start sequence and exits at `0x0892AE` instead.
+
+!!! `0x089370` — name plates and the fixed block, 12 entries
+
+It sets the two counters (`0xFF5D94 := 0x48`, `0xFF5D96 := 0x0B` — that is
+''12 entries'', `dbra` counts `n-1`), then writes one entry per player from the
+per-character tile table, then block-copies ''twenty longwords = 80 bytes = 10
+entries'' from ROM `0x089834`. `0x0893CA`..`0x0893F0` are the twenty
+`move.l (a0)+,(a1)+`, and the block ends exactly where the tile table begins:
+`0x089834 + 80 = 0x089884`.
+
+''And it early-outs.'' `0x08937C` compares both players' `CHAR_ID` against
+mirrors at `0xFF6198` / `0xFF6199` and, when neither has changed, jumps to
+`0x0893F4` — whose bytes are `43 E9 00 60 4E 75`, i.e. `lea 0x60(a1),a1 ; rts`.
+`0x60` is 96 bytes is 12 entries. That is the layout confirming itself: the
+skip-forward is exactly the region the routine would have written.
+
+''Consequence that matters for hiding: these 12 entries are NOT rebuilt every
+frame.'' They are rewritten only when a character changes. The nine-entry
+gauges below //are// rebuilt every frame.
+
+!!! `0x0893FA` — one life gauge, 9 entries
+
+`[ROM]`, called twice with `A4` = the player struct:
+
+```
+0x0893FE  addi.w  #9, 0xFF5D94         ; and #9 to 0xFF5D96 -- nine more entries
+0x089406  lea.l   0x089D72(pc), a0     ; gauge tile table, frame A
+0x08940A  btst.b  #0, 0xB4(a5)         ; animation frame counter, bit 0
+0x089412  lea.l   0x08A7A4(pc), a0     ; gauge tile table, frame B
+0x089426  tst.b   0x381(a4)            ; which side this player is on
+   side A: d1 = 0x0020FFF7  d2 = 0x00100000  d3 = 0x20   ; X from  +0x20, step +0x10
+   side B: d1 = 0xFFD0FFF7  d2 = 0xFFF00000  d3 = 0x00   ; X from  -0x30, step -0x10
+0x08943A  move.w  0x52(a4), d4         ; RED_LIFE (+0x052)
+0x089442  move.w  #0x90, d0
+0x089446  sub.w   d4, d0               ; depletion, clamped at 0
+0x08944E  ... d0 * 0x12                ; 0x12 = 18 bytes = NINE WORDS per step
+0x089458  move.w (a0)+, (a1)+ ; move.w d3, (a1)+ ; move.l d1, (a1)+ ; add.l d2,d1
+          ... x9
+```
+
+So a gauge is ''nine 16-pixel pieces in a row at Y offset `-9`'', the tile of
+each read from a per-depletion row of nine words, the attribute word being the
+flip constant `d3`, and the X offsets stepping ±`0x10`. The two gauges mirror.
+The `bit 0 of 0xFF80B4` choice between `0x089D72` and `0x08A7A4` is the bar's
+two-frame animation.
+
+!!! The table
+
+`[ROM]`, byte offsets from `0xFF5D98`. The ROM block's own X/Y offsets are from
+`dump_data(0x089834)` — the ''data'' view, because the block is read through an
+address register, not PC-relative.
+
+|offset |entries |what |rebuilt |h
+|`+0x00` |1 |''P1 name plate'' — tile `0x089884[CHAR_ID]`, attr `0x112A`, X `-56`, Y `-8` |on char change |
+|`+0x08` |1 |''P2 name plate'' — attr `0x1110`, X `+24`, Y `-8` |on char change |
+|`+0x10` |3 |ornament, P1 side: tiles `0490/04A0/04B0`, X `-96/-64/-48`, Y `-16/0/+16` |on char change |
+|`+0x28` |3 |ornament, P2 side: same tiles mirrored (attr bit `0x20` clear), X `0/0/0`, Y `-16/0/+16` |on char change |
+|`+0x40` |2 |outer pair, P1 side: tiles `0610/0698`, X `-200/-200`, Y `-11/-27` |on char change |
+|`+0x50` |2 |outer pair, P2 side: same tiles mirrored, X `+24/+72`, Y `-11/-27` |on char change |
+|`+0x60` |9 |''P1 life gauge'' |EVERY FRAME |
+|`+0xA8` |9 |''P2 life gauge'' |EVERY FRAME |
+|`+0xF0` |— |round timer and a block reached through the object's `+0x40`, appended by `0x089736`; the count is added rather than assigned, so the offset is only constant while everything before it is `[OPEN]` |EVERY FRAME |
+
+`12 + 9 + 9 = 30` entries, and `0xFF5D96` reads `0x0B + 9 + 9 = 0x1D = 29`,
+which is `30 - 1`. The counter and the layout agree exactly, which is the
+check that the decomposition is real rather than a sum that happens to match.
+
+''The four ornament rows are named for their POSITION, not for what they draw''
+— see §1. Their entry counts, tiles, attributes and offsets are `[ROM]`; the
+depiction is `[OPEN]` until the probe photographs each group.
+
+---
+
+!! 5. How to hide one, without changing what the game does
+
+`[ROM]` The screen Y of an entry is `(Yoff + 0x100 - objY) & 0x3FF`. Writing
+
+```
+Yoff := (0x200 + objY) & 0xFFFF
+```
+
+gives `screen_y == 0x300` (768) for ''any'' object Y, on a 224-line screen, with
+no wrap back into view — `0x300 < 0x400`, so the mask cannot bring it back. That
+is the hide primitive: one word per entry, and it says nothing about the tile,
+the palette or the X, so putting the entry back is a single word too.
+
+Three things make this a ''draw-only'' change rather than a game change, and
+they are worth stating separately because the difference is the one
+`CLAUDE.md` insists on:
+
+# `0xFF5D92`..`0xFF5DFF` is written by three routines and read by ''one'' — the sprite-program interpreter at `0x01BB0A`. `lea -0x2268(a5),a1` occurs at exactly two addresses in the image, both writers inside handler 1. No game rule reads a HUD sprite entry.
+# The health, the meter, the clock and the win count are read from the player structs and `0xFF8109` ''by the emitters''; hiding an emitted sprite does not touch any of them.
+# The game rebuilds the gauge entries every frame regardless, so nothing accumulates.
+
+It is still emulated memory, so unlike `emu.setlayers` it is inside a savestate.
+The exposure is one frame wide, because the next frame's `0x0893FA` overwrites
+the gauge entries anyway — but a state saved on exactly the wrong frame with the
+plates hidden would restore with them hidden until a character changes. Say so
+rather than claiming parity with the renderer-side toggles.
+
+!!! The write has to land mid-frame
+
+`emu.registerbefore` runs before the frame's CPU work and `emu.registerafter`
+after it — the game builds the list //and// consumes it inside that frame, so
+''neither hook can suppress a per-frame-rebuilt element.'' This is the same
+race `video-layers-decoded.md` §4 warns about for object RAM at `0x708000`, and
+it is why the naive version of this feature silently does nothing.
+
+`memory.hookexec(address, size, fn)` is the way out — it fires when the 68000
+executes an address, and it is the //shared// variant, so it does not silently
+displace another system's hook on the same address. Hooking `0x089310` puts the
+write immediately after the last gauge emitter returns and before anything reads
+the list. `0x0892AE` is the same point on the `case_4` path.
+
+''`[OPEN]` and it is the one thing the probe most needs to settle:'' whether the
+draw pass for a given frame runs before or after handler 1 within that frame.
+Either answer works — the write is re-applied every frame, so the worst case is
+that a toggle takes effect one frame late — but which it is has not been
+established, and a //one-frame// claim should not be made without measuring it.
+
+---
+
+!! 6. What ships
+
+|file |what |h
+|`reference/phobos/scripts/state/hud-elements.lua` |the element table, the locate-by-signature, and the pure plan/restore arithmetic |
+|`reference/phobos/scripts/tests/hud_elements_spec.lua` |the offline checks, including the wrap case the `& 0x3FF` could hide |
+|`reference/phobos/scripts/probes/video/verify_hud_elements.lua` |the live check. ''Not run'' |
+
+`reference/phobos/docs/settings-inventory.md` §4.1 lists `hide_super_meter` as one of 34 keys with
+no reader anywhere. ''It is superseded, not revived.'' It predates any of the
+above, it names one element out of the eight that turn out to exist, and its
+value semantics are a plain boolean where every other Video row is the
+`Game Default | Hidden` two-choice list. Reviving the key would have made the
+super meter the one HUD row that behaves differently from its neighbours. It
+stays on the delete list in that document's Step 1.
+
+---
+
+!! 7. Open, in the order worth chasing
+
+# ''What the four ornament groups actually depict.'' One probe run with four photographs. Everything else about them is `[ROM]`; only the name is missing.
+# ''Where the round timer lands.'' `0x089736` //adds// to `0xFF5D96` rather than assigning, so the appended region starts wherever the fixed region ends. It is constant today because everything before it is; it should be located from the count, not from `+0xF0`.
+# ''Which slot runs which handler'' — the allocator that pops `0xFF797E` and writes `+0x02`. Not needed by anything here, but it would name handlers 0 and 4–6.
+# ''Handler 2, the super/ES meter'' (`0x08B1D6`). It has the same shape — a state machine with `0x08B2B4` writing a `+0x01` draw-enable — so the bottom meters are very likely the same story with a second list. Not decoded.
+# ''Whether the draw pass precedes or follows handler 1 in a frame'' (§5).

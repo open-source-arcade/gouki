@@ -1,0 +1,216 @@
+title: phobos: CPS2 video hardware registers, and what the CPS-1 SDK tells us about them
+tags: VSAV attribution-external phobos-docs reference
+type: text/vnd.tiddlywiki
+created: 20260731004749000
+modified: 20260731004749000
+
+> ''Copied 2026-09-18 from phobos docs/cps2-hardware-registers.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''Why this doc exists:'' `~/dev/anita/ccps` is a CPS-1 development kit
+(Fabien Sanglard's). It looked like a neighbouring-hardware curiosity. It is
+not — FBNeo implements CPS1 and CPS2 //in the same files, through the same
+functions//, with a handful of `if (Cps == 2)` branches. Everything `ccps`
+documents that sits ''outside'' those branches is CPS2 knowledge, written from
+the producer side (how a game programmer sets the hardware up) rather than the
+consumer side (how an emulator decodes it).
+
+Reading it that way found VSAV's video-init routine at `0x000B84`, which was
+not in the annotations, and with it a ''complete shadow copy of the video
+register file in work RAM'' — readable from Lua with no hooks at all.
+
+Confidence tags per phobos/CLAUDE.md: `[ROM]` decoded from instructions,
+`[VERIFIED]` cross-checked against a second independent source, `[OPEN]` not
+established. FBNeo citations are against `fbneo-rr` at `7a79947e9`.
+
+---
+
+!! 1. The register file is shared between CPS1 and CPS2
+
+The claim that decides everything else, from `cps.cpp:2128`:
+
+```c
+// Use this as default - all CPS-2 games use it
+SetCpsBId(CPS_B_21_DEF, 0);
+```
+
+`CPS_B_21_DEF` (`cps_config.cpp:1438`) sets `nCpsLcReg = 0x66` and
+`nCpsPalCtrlReg = 0x70`. ccps/gfx/cps/cpsb.h under `CPSB_VERSION == 21` says
+`CTRL = 0x26`, `PALETTE_CONTROL = 0x30`. The `+0x40` is only that `CpsReg` is
+indexed from `0x800100` while `ccps` indexes CPS-B from `0x800140`.
+''Byte-exact.'' VSAV runs the CPS-B-21 layout `ccps` documents. `[VERIFIED]`
+
+And VSAV itself writes exactly those two registers at boot — `0x804166` and
+`0x804170` in `reference/phobos/docs/dasm/video-init.asm`. Third independent source. `[ROM]`
+
+!!! What transfers verbatim
+
+|`ccps` artifact |CPS2 status |Evidence |h
+|m68k/cps1.lk memory map |`0x900000-0x92FFFF` gfx RAM, `0xFF0000-0xFFFFFF` work RAM, `0x800100` CPS-A, `0x800140` CPS-B — ''all four identical'' |`cps_mem.cpp:299-300` maps both unconditionally; `cps_rw.cpp:441` routes the `0x800000` window for both |
+|`cpsa.h` layer bases `0x02/0x04/0x06` |used verbatim |`cps_draw.cpp:69,100,177`, shared by `Cps1Layers`/`Cps2Layers` |
+|`cpsa.h` scroll X/Y `0x0C..0x16` |used verbatim |`cps_draw.cpp:75,106,183` |
+|`cpsa.h` `0x20` rowscroll, `0x22` videocontrol (bit 0 = rowscroll enable) |used verbatim |`cps_draw.cpp:110,133,138` |
+|`cpsb.h` v21 |//is// the CPS2 configuration |above |
+|Sprite `attributes` word, bits 0-6 and 8-15 |''identical bit layout'' |both `Cps1ObjDraw` and `Cps2ObjDraw`: `pal = a & 0x1F`, `nFlip = (a>>5)&3`, `bx = ((a>>8)&15)+1`, `by = ((a>>12)&15)+1` |
+|high tile bits from word1 |identical |both: <code>n &#124;= (y &amp; 0x6000) &lt;&lt; 3</code> (`cps_obj.cpp:476`) |
+|palette word `BRGB4444` (15-12 bright, 11-8 R, 7-4 G, 3-0 B) |identical |`cps_pal.cpp:52-62`, one shared function |
+|palette page model: 6 pages x 0x200, control bits 0-5 = obj/scr1/scr2/scr3/stars1/stars2 |identical |`cps_pal.cpp:48-51`; ccps/gfx/cps/cpsb.h documents the same bit assignment |
+|4bpp tiles, 4 planes, 128 bytes per 16x16 tile |identical |`CpsLoadTiles` / `Cps2LoadTiles` are the same function shape; `nCpstTile <<= 7` |
+|VBlank on ''IRQ2'' |identical |`ccps` `crt0.s` vector 26 = autovector IRQ2; `cps_run.cpp:21` `Cps1VBlankIRQLine = 2`, no `Cps` branch |
+
+That last row independently corroborates `reference/phobos/docs/game-loop/07-sprites.c`'s
+`// +0x95 -- ISR clears this at IRQ2`, from a source with no connection to this
+project. `[VERIFIED]`
+
+!!! What does NOT transfer — port these and you get plausible garbage
+
+* ''`GfxRomBankMapper`.'' `Cps1ObjDraw` remaps every tile ID through the CPS-B PAL bank mapper (`cps_obj.cpp:342`); `Cps2ObjDraw` ''does not''. `ccps`'s `GFXAreas` / `sf2.GFXAreas` concept is CPS1-only and would corrupt every CPS2 tile lookup.
+* ''Object RAM.'' CPS1: 256 sprites in gfx RAM at `CpsReg[0x00] << 8`. CPS2: 1024 sprites at `0x708000`, double-buffered by bank flip (`cps_obj.cpp:164,236`). VSAV still writes CPS-A `0x00` at init — it is vestigial, FBNeo reads it only in the CPS1 branch.
+* ''End-of-list marker.'' `ccps` writes `attributes = 0xFF00` (word3), the CPS1 convention. CPS2 terminates primarily on `word1 & 0x8000` (`cps_obj.cpp:258`). `07-sprites.c` already has this right.
+* ''X coordinate width.'' CPS1 is 9-bit with an asymmetric fixup (`if (x>=0x1c0) x-=0x200`); CPS2 is clean 10-bit signed (`cps_obj.cpp:450`).
+* ''Priority.'' CPS1 word0 has no priority field (draw order is list-reversed). CPS2 uses `word0 >> 13` — ''3 bits, 8 hardware levels'' (`cps_obj.cpp:412`). Which means VSAV's ''20 software priority buckets'' in `build_sprite_list` collapse into 8 hardware levels plus list order. Worth keeping in mind before reading anything into a bucket index.
+* ''Stars layers'' (CPS-A `0x18`-`0x1E`): CPS1 only; `bStars = 0` for all CPS2.
+* ''`ccps/oki`, `ccps/ym2151`, `ccps/mus`'': CPS1 sound hardware. CPS2 is QSound at `0x618000`. Nothing transfers.
+* ''The whole encryption problem.'' `ccps` emits plaintext ROMs, so it has nothing to say about the true/data image split that dominates `reference/phobos/docs/dasm/WORKFLOW.md`.
+
+---
+
+!! 2. The 0x804000 mirror — why searching for `0x800100` finds nothing
+
+VSAV ''never'' references the register file at its canonical address. A scan of
+all 4 MB for a longword in `0x800100-0x8001FF` returns 94 byte matches and
+''zero real ones''; every hit is an operand fragment (`move.b #0x80, 0x18a(a6)`
+encodes as `1d7c 0080 018a`, which contains the bytes `00 80 01 8a`).
+
+The discriminator, per `WORKFLOW.md` section 4 — require the ''preceding word''
+to be an opcode that actually uses absolute-long addressing. 0 of 94 survive.
+
+The registers are reached through the ''`0x804000` mirror''. FBNeo decodes the
+whole window with `(a & 0xFF8000) == 0x800000 -> CpsWritePort(a & 0x1FF, d)`
+(`cps_rw.cpp:441`), so:
+
+```
+port index  = address & 0x1FF
+CpsReg idx  = port index - 0x100        # CPS-A 0x00-0x3F, CPS-B 0x40-0x7F
+ccps offset = CpsReg idx - 0x40         # for CPS-B only; ccps bases it at 0x800140
+```
+
+Re-running the same discriminated scan over the full `0x800000-0x807FFF` window
+returns ''20 sites'', all real. `[ROM]`
+
+''This is also why the register file is absent from the annotations.'' A search
+of all 16,466 entries in fbneo-rr/annotations/vsavj-hw.json for these
+addresses returns 2 hits, neither about the register file. Genuine negative
+result — do not re-run it expecting to find prior art.
+
+---
+
+!! 3. The shadow register file at 0xFF8018 — the actionable part
+
+`0x000B84` programs the hardware and then writes a ''parallel copy of every
+value into work RAM'', with `A5 = 0xFF8000`. Full listing with byte columns:
+`reference/phobos/docs/dasm/video-init.asm`. The mapping:
+
+|work RAM |port |CpsReg |meaning |h
+|`0xFF8018` |`0x804102` |CPS-A `0x02` |SCROLL1 base (`0x9000` -> `0x900000`) |
+|`0xFF801A` |`0x804104` |CPS-A `0x04` |SCROLL2 base (`0x9080` -> `0x908000`) |
+|`0xFF801C` |`0x804106` |CPS-A `0x06` |SCROLL3 base (`0x9040` -> `0x904000`) |
+|`0xFF801E` |`0x804108` |CPS-A `0x08` |OTHER base (`0x90E0`) — holds the rowscroll table |
+|`0xFF8020` |`0x80410A` |CPS-A `0x0A` |PALETTE base (`0x90C0` -> `0x90C000`) |
+|`0xFF8022` |`0x80410C` |CPS-A `0x0C` |SCROLL1 X — inferred, see below |
+|`0xFF8024` |`0x80410E` |CPS-A `0x0E` |SCROLL1 Y — inferred |
+|`0xFF8026` |`0x804110` |CPS-A `0x10` |SCROLL2 X — inferred |
+|`0xFF8028` |`0x804112` |CPS-A `0x12` |SCROLL2 Y — inferred |
+|`0xFF802A` |`0x804114` |CPS-A `0x14` |SCROLL3 X — inferred |
+|`0xFF802C` |`0x804116` |CPS-A `0x16` |SCROLL3 Y — inferred |
+|`0xFF802E` |`0x804120` |CPS-A `0x20` |ROWSCROLL offset — inferred |
+|`0xFF8030` |`0x804122` |CPS-A `0x22` |VIDEOCONTROL (bit 0 = rowscroll enable) |
+|`0xFF8032` |`0x804166` |CPS-B `0x66` |LAYER CONTROL |
+|`0xFF8034` |`0x804170` |CPS-B `0x70` |PALETTE CONTROL |
+|`0xFF8036` |`0x400000` |— |OBJ RAM base (`0x7080` -> `0x708000`) |
+|`0xFF8038` |`0x400002` |— |`[OPEN]` |
+|`0xFF80D0` |— |— |palette RAM pointer, ''longword'' `0x0090C000` |
+|`0xFF80E4` |`0x80414E` |`0x4E` |raster-IRQ control |
+|`0xFF80E6` |`0x804150` |`0x50` |IRQ scanline A |
+|`0xFF80E8` |`0x804152` |`0x52` |IRQ scanline B |
+
+!!! How firmly each row is established — these are not all the same strength
+
+''Value-paired `[ROM]`.'' Nine rows write a //distinctive// immediate to both the
+hardware port and the shadow word, so the pairing is direct and unambiguous:
+the five bases (`0x9000` / `0x9080` / `0x9040` / `0x90E0` / `0x90C0`),
+`VIDEOCONTROL` (`0x000F`), `LAYER CONTROL` (`0x1B02`), `PALETTE CONTROL`
+(`0x003F`), and `OBJ RAM base` (`0x7080`), plus the three IRQ words
+(`0x0200` / `0x0106` / `0x0106`).
+
+''Order-inferred.'' The seven scroll X/Y and rowscroll rows are all written
+from `D0`, so they cannot be paired by value. They rest on a structural
+argument instead: the value-paired rows establish `shadow = CpsReg + 0x16` and
+hold that relation across five consecutive words (`0xFF8018..0xFF8020` ↔
+CPS-A `0x02..0x0A`). Continuing it lands `0xFF8022..0xFF802C` on CPS-A
+`0x0C..0x16` — exactly the six scroll X/Y words. The relation then ''breaks'':
+`0xFF802E` would be CPS-A `0x18` under it, but the next value-paired row
+(`0xFF8030` = `0x000F`) is unambiguously `VIDEOCONTROL` = CPS-A `0x22`. The
+consistent reading is that the shadow ''skips the four stars registers''
+(`0x18-0x1E`), which CPS2 does not have, and resumes at `0x20`. That is
+coherent and it fits every value-paired anchor on both sides of the gap, but
+it is an inference, not a decoded write.
+
+Note the init routine ''never writes hardware SCROLL1 X/Y'' (`0x0C`/`0x0E`) at
+all, while the shadow does appear to cover them — another reason to treat those
+two rows as the weakest in the table.
+
+''Freshness is `[OPEN]` for every row.'' The pairings above are established by
+the //init// routine. Whether the ''per-frame'' writer keeps the shadow in step
+with the hardware is not shown by this listing and has not been observed live.
+Confirm with a probe before trusting a shadow value mid-match. The addresses
+are right; their freshness is unproven.
+
+Two entries are written twice, to a second location as well —
+`0xFF8154` (alongside the scroll words) and `0xFF8156` (layer control). Which
+consumer reads the second copy is `[OPEN]`.
+
+---
+
+!! 4. The tile-ID grid — the highest-value single item
+
+FBNeo expands a multi-tile sprite with a formula that reads as magic, identical
+in `Cps1ObjDraw` (`cps_obj.cpp:377`) and `Cps2ObjDraw` (`cps_obj.cpp:524`):
+
+```c
+nCpstTile = (n & ~0x0F) + (dy << 4) + ((n + dx) & 0x0F);   // "pgear fix"
+```
+
+ccps/gfx/allocator.go:41 explains it in one line — `alloc.stride = 256 / tileDim`.
+The tile-ID space is a ''16-tile-wide (256 px) 2D grid'': Y steps by 16, X lives
+in the low nibble.
+
+The consequence for anything reconstructing a sprite from `(base_tile, bx, by)`
+— which is what the sprite-sheet correlation work will need — is that the tile
+sequence is ''not'' `n + dx + dy*bx`. ''X wraps within the aligned 16-column.''
+
+Note the SDK and the hardware disagree here: `ccps`'s allocator hands out
+`index + x + y*stride` linearly and does not model the wrap, so a `ccps` sprite
+crossing a 16-column boundary would not match what the hardware fetches. The
+FBNeo formula is the authority; `ccps` supplies the //why//.
+
+---
+
+!! 5. Global sprite offsets: 0x40 / 0x10
+
+`0x400008 = 0x40` and `0x40000A = 0x10` `[ROM]`. FBNeo reads them as
+`CpsSaveFrg[0][0x9]` / `[0xB]` and applies them as `pof->nShiftX` / `nShiftY`
+(`cps_obj.cpp:236-239`); the hardcoded CPS1 defaults in the same function are
+the same `-0x40` / `-0x10`, and `DrawScroll2Init` adds the identical `0x40` /
+`0x10` to scroll coordinates (`cps_draw.cpp:114,121`).
+
+Anything converting objtap sprite-list coordinates to screen coordinates needs
+this pair. `[VERIFIED]`
+
+---
+
+!! Leads not chased
+
+* The ''per-frame'' video register writer. This doc found the init path only. Finding it settles the `[OPEN]` above about shadow freshness, and it is where the in-match layer configuration actually lives (the `0x1B02` at init has only scroll1 enabled, so it is //not// the in-match value — do not quote it as "VSAV's layer order").
+* `0x400002 = 0x807D`, `0xFF8154`, `0xFF8156`, `0xFF80EA`.
+* D0's value at `0x000BBA`. Five scroll registers are set from it and nothing here bounds it. See note `[D]` in the listing.
+* VSAV ''uses rowscroll'' — FBNeo's mask comment at `cps_draw.cpp:141` is literally "Vampire - Row scroll effect in VS screen background". The table is at `CpsReg[0x08] << 8` = `0x90E000`, `0x800` bytes. Nobody has looked at it.

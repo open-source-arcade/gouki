@@ -1,0 +1,149 @@
+title: VSAV Crash-Dump Screen — Re-enabled, and What It Shows
+tags: VSAV CPS2 finding ROM MEASURED OBSERVED OPEN debug attribution-external
+type: text/vnd.tiddlywiki
+created: 20261005000000000
+modified: 20261005120000000
+
+!! In one minute
+
+* ''Vampire Savior still contains Capcom's crash screen, and one branch turns it off.'' When the CPU faults (an illegal instruction, a divide by zero, ...), the shipped game saves the registers and then ''reboots without showing anything''. Change one word and it shows a full-screen report instead: which fault, the program counter, every data and address register, the status register, both stack pointers, and a live hex view of work RAM you can scroll with the joystick.
+* ''The idea and the patch are VMP_MBD's'' (AE 1.5 notes, https://publish.obsidian.md/mbd/Projects/CPS2/AE+1.5/AE+1.5+Notes): change the branch displacement at `0x000166` from `0x04A2` to `0x0002`. Their bytes are for the Euro set. This tiddler gives the vsavj bytes, disassembles the screen program, and shows it working in nbneo.
+* ''What it adds for debugging:'' a crash stops being a silent reboot that erases its own evidence. The machine stops on the fault with the faulting PC, every register and the stacks on screen, and the game's last picture still in video RAM one button away.
+* ''It never goes back to the game.'' The only ways out are a reset or a power cycle.
+
+!! Turning it on
+
+<<ev ROM>> Code view at `0x000164`: `6000 04A2` = `bra.w 0x608`. With displacement `0x0002` the same instruction branches to `0x168`, the next instruction, so execution falls into the dump program.
+
+<<ev MEASURED>> ''The encrypted word for vsavj is `0x3E49`'' (it was `0x1791`), in program-ROM file `vm3j.03d` at byte offset `0x166`. The file stores each word byte-swapped, so the file bytes change from `91 17` to `49 3E`. As a MiSTer `.mra` line: `<patch offset="0x000001a6">49 3e</patch>`. (mbdcps2 says MRA offsets are file offset + `0x40`.) Two independent derivations agree:
+
+* gouki's own decrypter `mbdcps2`: decrypt, put `0002` at `0x166` in the code image, re-encrypt (`mbdcps2 -e`), then `mbdcps2 -c` / `-d` the new zip. Result: the data view changed at `0x166`–`0x167` only, and the code view re-decrypts to `0002`. `mbdcps2 -m` then gives the MRA line. vsavj.zip is a clone set, so the encrypt step needs it merged with the parent's shared files (`vsav.zip`) first. With the clone alone, `-e` refuses ("missing 12 files").
+* nbneo's cipher: `nb.rom.patch('prog_opcode', 0x166, 0x0002, 2)` + `nb.rom.invalidate()`, then read `prog_data` at `0x166`. The probe prints `P 0002 3E49`.
+
+<<ev MEASURED>> ''The control:'' the same mbdcps2 recipe on the Euro set (`vsav.zip`, `vm3e.03d`) gives `<patch offset="0x000001a6">6a 3f</patch>`. That is byte for byte the line the AE 1.5 notes publish, so the method reproduces the outside number before it is trusted on vsavj.
+
+<<ev ROM>> The AE ROM as this repo holds it does //not// have the patch. In the Aesthetic Edition pack being built alongside (uncommitted when this was written), the code view still reads `04A2` at `0x166`. Its diff against the AE 1.5 notes lists notes-1.5 `0x000166` as "listed, no change". The notes describe the change; the shipped hack does not apply it.
+
+!! What a crash does in the shipped game
+
+<<ev ROM>> The exception vectors are read through the ''data'' view. Data view: bus error `0xC0`, address error `0xD0`, illegal `0xDE`, zero divide `0xEC`, CHK `0xFA`, TRAPV `0x108`, privilege `0x116`, trace `0x124`, line-A `0x132`, line-F `0x140`. Every one of these points at a stub, while the code view's longwords there are noise (`0xB5E07700` ...). The reset pair is the other way round: SSP `0xFF8000` and PC `0x926` come out of the code view, and the data view gives noise (`0xFDFCF205`, `0x2CE87A67`). <<ev OBSERVED>> Live, an illegal instruction ran the stub at `0x0000DE` (the probe's `V illegal 0000DE` line), which is the data-view vector.
+
+<<ev ROM>> Each stub stores its own fault number as a word at `0xFF0000`: bus 0, address 1, illegal 2, zero divide 3, CHK 4, TRAPV 5, privilege 6, trace 7, line-A 8, line-F 9. The bus and address stubs drop the 8 extra bytes of a group-0 frame (`lea sp@(8)`). The others run `ori.w #0x2600,sr`. All of them then join `0x150`, which does:
+
+* `lea sp@(6)` — drops SR and PC. The saved SP is therefore the SP from before the exception, so the stacked SR is at saved SP − 6 and the stacked PC at saved SP − 4. For a bus or address error, the special status word is at saved SP − 14 and the access address at saved SP − 12.
+* `move.l sp,0xFF0054`.
+* `lea 0xFF0054,sp` and `movem.l d0-a6,-(sp)` — d0 lands at `0xFF0018` and a6 at `0xFF0050`.
+* At `0x164`, `bra.w 0x608`.
+
+`0x608` sets SR to `0x2700`, zeroes every register and does `jmp 0x926`, the reset entry.
+
+<<ev MEASURED>> Live (control, unpatched): on an illegal instruction the save block at `0xFF0000` matches the register file the probe read just before the fault, register for register. Then `0x608` and `0x926` each run once, and 600 frames later `0xFF0000` reads 0 and the screen is the QSound/Capcom boot screen. The evidence is saved and then thrown away by the reboot. That is why an earlier read of this block, taken 120 frames after the fault, saw only zeroes.
+
+!! The dump program, `0x168`–`0x607`
+
+<<ev ROM>> Everything below is from `python3 -c "from cps2 import gamepack, dasm; p=gamepack.load_pack('vsav'); [print(hex(i.addr), i.mnemonic, i.operands) for i in dasm.iter_disassembly(p, 0xC0, 0x630, view='code')]"`. a5 = `0xFF8000` throughout. ''Its displacements are signed:'' `a5@(-32766)` is `0xFF0002`, //not// `0xFF8002`. The program keeps all of its own state in `0xFF0000`–`0xFF005B`:
+
+|address |what |h
+|`0xFF0000` |fault number (word), set by the stub |
+|`0xFF0002` |screen state: 0 = dump shown, 2 = game picture shown |
+|`0xFF0004` |memory-view page preset index (0, 4, 8, 12) |
+|`0xFF0006`–`0xFF000E` |the game's video-register shadows, saved: `0xFF8018` (scroll1 base), `0xFF8020` (palette base), `0xFF8032` (layer control), `0xFF8022`/`0xFF8024` (scroll1 X/Y) |
+|`0xFF0010` |memory-view address (long), starts at `0xFF8000` |
+|`0xFF0014` |input-held frame counter (auto-repeat) |
+|`0xFF0018`–`0xFF0050` |d0–d7, a0–a6 as saved |
+|`0xFF0054` |SP at the fault (the SSP; the CPU is in supervisor mode by then) |
+|`0xFF0058` |USP (`move.l usp,a0` at `0x16E`) |
+
+<<ev ROM>> ''Setup'' (`0x168`–`0x1D6`):
+
+* Saves the five video shadows.
+* Sets its stack to `0xFF025C`.
+* Writes 8 colours to `0x92A400`, which is palette line 0 of the scroll1 group under the palette base `0x92A000` it switches to. The colours are `F88F` ×5 and `F000` ×3: pale blue text on black. The source is `lea pc@(0x916),a1` followed by `movem.l (a1),d0-d3`. The address is PC-relative but the //read// goes through a1, so the bytes come from the ''data'' view. The code view at `0x916` is noise.
+* Writes 0 to `0x92B7FE`, the last word of the palette block.
+* `bsr 0x508` fills `0x92C000`–`0x92FFFF` (64×64 scroll1 tile map) with tile `0x20`, a space.
+* `bsr 0x35C` draws the page.
+* `bsr 0x27A` points the video at it. That routine sets scroll1 base `0x92C0`, palette base `0x92A0`, layer control `0x12C2` and scroll1 X/Y `0`/`0x100`, and writes `0x8000` to `0x708002` in both object-RAM banks (a first sprite whose Y word is ≥ `0x8000` ends the sprite list, so no sprites).
+* Enables interrupts (`SR = 0x2000`).
+* Loops forever: wait for the vblank flag `0xFF0464` (`a5@(-31644)`, set by `st` at `0x1344` in the game's own vblank handler, which keeps running), then jump through the code-view word table at `0x1F2` on the state.
+
+<<ev ROM>> ''Text.'' `0x59A` draws message number `d0` from a word-offset table at `0x5E0`. The offsets are read PC-relative, from the code view. The message bytes are read through a0, from the ''data'' view. Each record is column, row × 4, attribute, then ASCII bytes. Byte 0 ends the message; a negative byte starts another record. A character's tile number is its ASCII code. `0x534`/`0x53A` print 8 or 4 hex digits. In the scroll1 map each column is 128 bytes, so the column is `offset >> 7` and the row is `(offset & 0x7F) / 4`. All 20 messages decode as English from the data view and as noise from the code view:
+
+|# |where |text |h
+|0 |rows 5–18 |`PROGRAM COUNTER:` / `ACCESS ADDRESS :` / `CYCLE          :` / `ACCESS         :` / `FUNCTION CODE  :` / `D0: D4: A0: A4:` … `D3: D7: A3: A7:` / `SR: SSP: USP:` / `+0 +2 +4 … +E` |
+|1–10 |row 3 |`---BUS ERROR---`, `---ADDRESS ERROR---`, `---ILLEGAL INSTRUCTION---`, `---ZERO DIVIDE---`, `---CHK INSTRUCTION---`, `---TRAPV INSTRUCTION---`, `---PRIVILEGE VIOLATION---`, `---TRACE---`, `---1010 EMULATOR---`, `---1111 EMULATOR---` (message = fault number + 1) |
+|11/12 |row 7 |`READ` / `WRITE` (special status word bit 4, R/W) |
+|13/14 |row 8 |`NOT INSTRUCTION` / `INSTRUCTION` (bit 3, I/N) |
+|15–19 |row 9 |`USER DATA`, `USER PROGRAM`, `SUPERVISOR DATA`, `SUPERVISOR PROGRAM`, `INTERRUPT ACKNOWLEDGE` (function code 1, 2, 5, 6, 7 via the byte table at `0x4CE`; 0, 3 and 4 print nothing) |
+
+<<ev ROM>> ''The page'' (`0x35C`), on the 8×8 grid:
+
+|row |content |h
+|3 |the fault name |
+|5 |PC: the stacked PC (saved SP − 4), column 17 |
+|6–9 |bus/address error only (`cmpi.w #2,0xFF0000` / `bcc` at `0x488`): access address (saved SP − 12), then READ/WRITE, INSTRUCTION/NOT INSTRUCTION, function code, all decoded from the special status word at saved SP − 14 |
+|12–15 |d0–d7 and a0–a6 from the save block. A7 = the saved SP |
+|16 |SR (the stacked SR, saved SP − 6), SSP (the saved SP again), USP |
+|18 |memory-view header `+0 … +E` |
+|19–26 |memory view, redrawn every frame by `0x4D6`: 8 rows of a long address and 8 words (128 bytes) from the view address |
+
+<<ev ROM>> ''Input.'' `0x568` reads the game's own input word `0xFF8058` (filled by the vblank handler: `0x15C8`–`0x15E2`). Low byte = P1 right/left/down/up in bits 0–3; high byte = P1 LP/MP/HP in bits 8–10 and LK/MK/HK in bits 12–14. It returns newly pressed bits. After 32 frames of holding it returns held bits too, except bits 0, 10 and 12 (auto-repeat).
+
+|state |input |effect |h
+|0 (dump, `0x2D2`) |up / down |view address +/− `0x10` (`0x100` with LP held), clamped to `0xFF0000`–`0xFFFF80`: work RAM only |
+|0 |MP |cycle presets `0xFF8000` → `0xFF8400` → `0xFF8800` → the saved a6 rounded down to 16 (`0x34C`; a 0 entry means "use a6") |
+|0 |MK |state 2 (`0x208`): put the five saved video registers back and clear `0x708002` in both banks, so ''the game's last picture is shown'' |
+|2 (`0x262`) |HP |toggle `0xFF8094`, the object-bank byte the vblank handler writes to `0x8040E1`: shows the other sprite buffer |
+|2 |MK |back to the dump (`0x27A`). The text is still in `0x92C000`, so it is not redrawn |
+
+Nothing in either state leaves the loop. There is no return to the game and no reboot.
+
+!! Live, in nbneo
+
+<<ev MEASURED>> `probes/nbneo/crash-dump.lua` (header has the command; `tools/crash_dump_png.py` turns its `X` lines into PNGs). The fixture is `vsavj_p1_morrigan.nbs`. Between frames the CPU is in the user-mode main thread: SR `0x0004`, PC `0x0270A2`, USP `0xFF06CE`. The probe writes PC (and a register where needed) between two frames:
+
+|`PROBE_FAULT` |what the probe does |stub run |`0xFF0000` |header on screen |stacked PC shown |h
+|`illegal` |PC → `0x17C52`, a `0x4AFC` word |`0xDE` |2 |`---ILLEGAL INSTRUCTION---` |`00017C52` |
+|`zerodiv` |PC → `0xBA68` `divs.w d3,d2`, d3 = 0 |`0xEC` |3 |`---ZERO DIVIDE---` |`0000BA6A` (the next instruction, as a 68000 stacks it) |
+|`linea` |PC → `0x1036`, an `0xAxxx` word |`0x132` |8 |`---1010 EMULATOR---` |`00001036` |
+|`address` |PC → `0x000001` |`0xDE` |2 |illegal, //not// address error — see the dead ends |`00000011` |
+
+<<ev MEASURED>> With the patch: `0x168` runs once, `0x608`/`0x926` never run, and state 0 runs once per frame (31 hits over 30 frames + the fault frame). On screen: SR `0004`, SSP `00FF7FF6`, USP `00FF06CE`, and d0–a6 exactly as the probe read them before the fault. The probe's input script gives:
+
+* up: `0xFF0010` = `0xFF8010`
+* LP+up: `0xFF8110`
+* MP: `0xFF8400`
+* MK: state 2. The picture is the frozen match: both Morrigans, the HUD and "FIGHT".
+* HP while hidden: 3,336 pixels change (sprite bank flipped).
+* MK: state 0 again.
+* START, then COIN, then 120 frames: still state 0, dump still up.
+
+Without the patch the same fault reboots to the QSound screen.
+
+<<ev OBSERVED>> The pictures (job scratch, not committed) show the layout described above: 8×8 pale-blue text from the top-left; the A4–A7 values and the `+E` column reach the right edge of the 384-pixel screen.
+
+!! What it adds, for this project
+
+* A crash in any experiment (a ROM patch, a poke, the Aesthetic Edition port) now stops on the fault with PC, SR, d0–a6, SSP and USP readable on screen. The shipped game reboots and the reset path wipes `0xFF0000` within a few hundred frames.
+* The game's last frame stays viewable (MK) and its two sprite buffers can be compared (HP).
+* A probe does not need the screen. The save block at `0xFF0000`–`0xFF005B` holds the same numbers, and with the patch it is never wiped.
+* It is a debugging aid only. It changes no gameplay path. The patched set is not the game, so nbneo marks its provenance as patched and refuses to save state files.
+
+!! Dead ends and traps — recorded so nobody pays for them twice
+
+* <<ev MEASURED>> ''`nb.mem.set_u8` on `prog_opcode` is refused'' ("attempt to write to constant location"; both ROM views are published const). The sanctioned route is `nb.rom.patch(region, addr, value, width)` followed by `nb.rom.invalidate()`. It also derives the encrypted word.
+* <<ev MEASURED>> ''An odd PC does not raise an address error on nbneo, and neither does an odd word read.'' PC → `0x000001` executed garbage from the bottom of ROM and faulted as an //illegal instruction// at `0x11`. `move.w (a0),d1` at `0x14034` with a0 = `0xFF8001` did not fault at all; the game carried on (`NOFAULT oddread`). <<ev SOURCE>> `~/dev/anita/nbneo-rr/core/src/cpu/m68k/m68kconf.h` line 193: `#define M68K_EMULATE_ADDRESS_ERROR OPT_OFF`. So the bus/address-error part of the page (rows 6–9) is ROM-read only on this emulator; see open questions.
+* <<ev MEASURED>> ''`nb.dbg.reg_write(frame, 'pc', …)` from inside an `on_exec` callback takes effect twice.'' First seen here: after the fault and reboot in that step, the next `nb.step` ran the fault again from the hook-time register file (same SP `0xFF7FF0`, same stacked SR/PC) without passing the hook address, so stubs, save and reboot each ran twice. Written between frames (`at=running`), they run once; the probe does that.
+** <<ev MEASURED>> ''Confirmed by a minimal repro,'' `probes/nbneo/reg-write-in-hook.lua` (header has the command; vsavj, `vsavj_p1_morrigan.nbs`, nbneo `9c53b98`). One `reg_write(fr, 'pc', 0x17C52)` from the first `on_exec` hit on `0x8E0C`, guarded so it is made exactly once. Per-step counts (each hook's own handle, as deltas):
+*** `PROBE_MODE=hook`: step 1 stub `0xDE` 1, join 1, `0x608` 1, `0x926` 1, loop 1. ''Step 2 again: stub 1, join 1, `0x608` 1, `0x926` 1, loop 0'', with stub SP `0x00FF7FF0` and stacked PC `0x00017C52` both times, though the CPU entered step 2 resting at `0x000EFA` inside the reset path. Steps 3–6: all 0.
+*** `PROBE_MODE=between` (the same write between frames, `at=running`): the fault runs once, in step 2 only. Steps 3–6: all 0.
+*** `PROBE_MODE=none`: no fault in any step.
+** So the write is applied once in the step it was made in and ''once more at the start of the next step''. Sent to nbneo-rr as a repro; not fixed here. `probes/nbneo/crash-capture.lua` injects between frames for this reason.
+<<callout correction "This bullet said `nb.dbg.hits(handle)` counts the address, not the handle (two hooks on `0x8E0C` over 10 frames: the first handle read 24 while each callback ran 12 times). Withdrawn 2026-10-05: nbneo-rr measured that `hits` is PER HANDLE, and the 24 was a counter shared by two hooks in this repo's own script. Re-measured in `probes/nbneo/reg-write-in-hook.lua`, which puts two handles on `0x8E0C` for 10 frames with a separate callback counter each: `HITS a=12 b=12 calls_a=12 calls_b=12`. One handle, one count; two hooks on one address are fine.">>
+* <<ev ROM>> ''Two misreadings of this code are easy:'' `a5@(-32766)` is `0xFF0002`, not `0xFF8002` (16-bit displacements sign-extend); and the palette at `0x916`, though addressed PC-relative, is read through a1 and so from the data view.
+* <<ev MEASURED>> Fixture speed was not pinned. This probe measures no timing, so the normal-speed rule does not bind; it is noted because 10 frames gave 12 main-loop ticks.
+
+!! Open
+
+* <<ev OPEN>> Bus and address errors are not shown live: the access-address / cycle / access / function-code rows and the `0x488` branch. Settled by running the patched set on an emulator with address errors on (MAME), or on hardware.
+* <<ev OPEN>> Whether sound keeps playing on the dump screen. The game's vblank handler keeps running (it is what sets `0xFF0464`), but the main thread that feeds the sound queue does not.
+* <<ev OPEN>> The `0xFF8020` / `0xFF8032` / `0xFF8022` / `0xFF8024` names come from the writes at `0x176A`, `0x1626`/`0x1390`, `0x1630` and `0x1668` (palette base `0x80410A`, layer control `0x804166`, scroll1 X `0x80410C`, scroll1 Y `0x80410E`). That they are //all// the dump needs to restore the picture is shown only by the one `hidden` picture.

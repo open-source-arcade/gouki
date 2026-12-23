@@ -1,0 +1,71 @@
+title: Huitzil's Closure — 2,334 Tiles in One Page, and a 69-Routine Thunk List Half-Mapped
+tags: VSAV2 VSAV CPS2 finding ROM MEASURED OPEN roster animation-records
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' The two things the room proposal leaves to the
+Lua/Python side: what Huitzil's sprites draw from (so the GFX append is
+known to suffice), and what his code calls (the thunk list — the whole of
+the "real work"). Output of `probes/static/huitzil-closure.py` (2026-09-19).
+
+!! 1. Tiles `[ROM]`
+
+```
+tiles: 1378 anims, 8380 frames, 818 sprite-list blocks, 2334 distinct tile numbers 0026..4EDA (page 0x30000 -> absolute 30026..34EDA)
+```
+
+Every tile number his 818 sprite-list blocks reference is a 16-bit value
+under one bank word (`0x027530 + 0x20` = `0x6000`, page `0x30000`), so his
+absolute tiles are `0x30026..0x34EDA` in vsav2's GFX — inside chip 7,
+bytes `0x1801300..0x1A76D00` of the 32 MB. Under the room proposal
+(vsav2's GFX appended as banks 4–7) ''no tile moves and no descriptor
+changes'': his bank row in vsavj becomes `0x6000` with the 19th-bit flag.
+
+!! 2. The thunk list `[ROM]`
+
+```
+absolute jsr/jmp in the block: inside 0, to engine 481, other 0; distinct engine targets 69
+```
+
+His handler block (`0x054C9C..0x057450`) makes ''no'' absolute call into
+itself — internal flow is relative — and 481 absolute `jsr`/`jmp` into the
+engine, to ''69 distinct routines''. Those 69 are the entire interface
+between Huitzil and the game: mapped to their vsavj equivalents, his block
+runs unchanged from the mirror; unmapped, it would call vsav2's engine copy.
+
+!! 3. First-pass map, by signature `[MEASURED]`
+
+Each target's first 32 opcode bytes, with any 4-byte window that looks like
+a ROM address wildcarded, searched in vsavj:
+
+```
+first-pass map: unique 28, ambiguous 2, unmatched 39
+unique (vsav2>vsavj, delta): 003972>00393C(-36) 00BD16>00D6CA(+19B4) 01357E>014E8A(+190C) 013B5A>015466(+190C) 026282>0270B6(+E34) 0265CC>0273E2(+E16) 0265FC>027412(+E16) 0266A4>0274BA(+E16) 026760>027576(+E16) 0270DA>027E86(+DAC) 02710C>027EB8(+DAC) 027114>027EC0(+DAC) 02711C>027EC8(+DAC) 0271FE>027FAA(+DAC) 027252>027FFE(+DAC) 027282>02802E(+DAC) 028332>02904A(+D18) 02834A>029062(+D18) 0283BE>0290C4(+D06) 028534>02923A(+D06) 0286C0>0293BE(+CFE) 0287D2>0294D8(+D06) 028B7E>02984C(+CCE) 028D34>029A02(+CCE) 028D48>029A16(+CCE) 028EE6>029BB4(+CCE) 028FA0>029C6E(+CCE) 06A832>05E83C(-BFF6)
+ambiguous: {'0271C4': ['027F70', '060D86'], '05C7BE': ['0545DE', '05CEA8', '05CF1A', '05CF8E']}
+unmatched: ['004DDC', '004E10', '004E5E', '004E78', '004E92', '004EC6', '004F48', '004F7C', '0156D6', '015702', '01572E', '025EBA', '025EE8', '02622A', '0269E0', '028122', '02839A', '028684', '028708', '028778', '028992', '0289BE', '028A6A', '029104', '02910C', '029114', '02911C', '029124', '02912C', '029134', '02915C', '029164', '02916C', '029184', '02918C', '029950', '02CB50', '0494DE', '08ACD8']
+```
+
+28 unique, 2 ambiguous, 39 unmatched on the naive pass. The unique pairs
+show the engine is ''nearly contiguous with a drifting delta'' (`+0xE34`
+around `0x026xxx`, `+0xDAC` at `0x027114` — the animation selector
+already mapped in [[VSAV2 Huitzil's Animation Rows, Found by the Code That Loads Them — and What Oboro Shares]],
+`+0xD18` at `0x028332`), which bounds where each unmatched one must be.
+Two of the unmatched groups are recognisable: `0x029104..0x02918C` is a run
+of 8-byte stubs (phobos: "a recogniser is a stub, not a routine",
+reference/phobos/docs/per-character-tables.md) and `0x004DDC..0x004F7C` is
+low kernel. `[OPEN]` the delta-bounded second pass with shorter signatures;
+and, for each mapped pair, ''the check that the vsavj routine takes the same
+registers'' — same-signature is necessary, not sufficient (gouki's failure
+catalogue, item 1).
+
+!! 4. Where the port stands
+
+|!piece |!state |h
+|room (mirror + GFX) |proposed to nbneo's owner; no slot promised |
+|27 table rows |values known; 27 longword writes + `0xA00000` |
+|tiles |no work under the append |
+|animation data |no work under the mirror |
+|handler code |69-entry thunk list, 28 mapped, 41 to map |
+|move-record source (`player+0x8C`) |`[OPEN]` |
+|CSS entry, name, portrait, voice |`[OPEN]`; Oboro's hidden-input path is the candidate |

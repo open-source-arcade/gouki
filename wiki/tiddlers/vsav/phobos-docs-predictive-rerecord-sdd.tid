@@ -1,0 +1,1395 @@
+title: phobos: A predictive rerecord engine — software design document
+tags: VSAV attribution-external phobos-docs spec
+type: text/vnd.tiddlywiki
+created: 20260807174003000
+modified: 20260807174003000
+
+> ''Copied 2026-09-18 from phobos docs/predictive-rerecord-sdd.md at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''
+
+''Design only. Nothing here is implemented.'' Written 2026-08-06. No emulator was
+run for it; every number is cited to something that was measured by someone else,
+and where a number is missing it is marked `[OPEN]` rather than estimated.
+
+> ''2026-08-07: THE VSAV TIMELINE PANEL THIS DOCUMENT SURVEYS NO LONGER EXISTS.''
+> It, VSAV Flow and VSAV Lab were deleted. Every `vsav_timeline_panel.cpp:NNN`
+> citation below — §2.8, §8.5, the §2.8 prior-art table, the reading list —
+> points at a file that is gone. ''The reasoning was salvaged, the code was
+> not:'' [[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]] §4.5 carries the
+> ten drawing rules, §4.3 the "match the model to the SAMPLE, not the mode"
+> rule, and §4.6 the scrub defect §8.5 is about. Read those; this document's
+> line numbers are archaeology. Nothing else in the design changes — the
+> capture ring, `vsav_timeline_model.h` and the Lua publishing path are all
+> untouched.
+
+Every claim carries a marker:
+
+* `[ROM]` — decoded from the program image, or read directly out of source.
+* `[MEASURED]` — observed live, repeatedly, by a named probe or harness.
+* `[OBSERVED]` — seen once, or asserted by a shipping module that has not been scored.
+* `[OPEN]` — a question. Not an answer wearing a hedge.
+
+---
+
+!! 0. The verdict on the framing
+
+The request was described as //"essentially a predictive rerecord engine"//, and
+the assessment offered with it was that it is ''an orchestrator over existing
+substrate, not a new engine'', differing from the shipped macro oracle on three
+axes: live-and-continuous rather than one-shot, branching rather than
+single-variant, and closed-loop rather than open-loop.
+
+''I agree on the first two axes and disagree on the third, and the disagreement
+is the most consequential thing in this document.''
+
+* ''Live and continuous'' — agreed, and it is already true of most of the stack. `reference/phobos/scripts/state/phase-feed.lua` publishes a projection every logic tick today; `reference/phobos/scripts/ui/phase-strip.lua` draws it over the game; and the (since deleted) VSAV Timeline panel ''already rendered futures as first-class objects'' — ghosted segments, leader lines back to the playhead, an axis that grows to hold the projection so //"a prediction can be read against its own outcome"//, and skip-shaded future ticks (§2.8). Continuity is not a new capability; it is a capability with two specific holes in it (§1.1, §2.8).
+* ''Branching'' — agreed, and this is the one genuinely new //pure// module. It is Lua arithmetic over predicates that already exist (§7). It needs nothing from C++.
+* ''Closed-loop recalibration'' — ''the constraint does not bind, because the loop was never supposed to close inside a rollout.'' `spec_rollout.h:52-56` says //"To react, run another rollout from a later anchor"//, and that is not a workaround, it is the architecture: ''the engine is the loop, the tick is its period, and a rollout is a subroutine it calls occasionally.'' Recalibration happens between rollouts, in pure Lua, at tick granularity, for free.
+
+So: ''orchestrator.'' But the reason is not "the substrate happens to be
+sufficient". It is a harder claim, and it is the load-bearing decision of the
+whole design:
+
+> ''The 60-tick horizon must be computed analytically, not simulated.'' VSAV's
+> committed futures are already decoded — animation-block durations, wakeup
+> tables, pushback curves — and reading them costs microseconds.
+> Re-simulating them costs ''~495 µs per step'' `[MEASURED]`, which makes a
+> single 60-step projection ''1.78× a whole frame of wall clock'' (§5). The
+> naive reading of //"the next 60 frames will always be shown"// — project every
+> branch with `spec.rollout`, every tick — is unaffordable by ''12× to 36×'',
+> and no scheduling trick fixes it, because a rollout is atomic and cannot be
+> suspended.
+> 
+> `spec.rollout` is the ''oracle'', not the renderer. It settles disputes,
+> generates tables and answers user-initiated "what if" questions. It never
+> sits in the per-tick path.
+
+That reframing is what makes the request affordable rather than impossible, and
+it is also //why// this is an orchestrator: the expensive engine already exists and
+the cheap models already exist, and what is missing is the thing that chooses
+between them.
+
+''Where something genuinely new is required:'' simulated (as opposed to
+modelled) futures at frame rate. That would need a second machine — a worker
+thread or a second emulator instance — and fbneo-rr/docs/speculation-engine-plan.md
+§2.7 records why off-thread snapshotting is currently impossible: `BurnAcb` is a
+single mutable global function pointer (`burn.cpp:908`) that most callers set and
+never restore, and a "read" scan mutates emulator state (`SekScan` force-sets
+`nSekActive = -1`, `m68000_intf.cpp:2572`; `ZetScan` rebuilds the Z80 decode
+cache). ''That is a real blocker and it should not be attempted as part of this
+work.'' `[ROM/source, fbneo-rr @ 2026-08-06]`
+
+---
+
+!! 1. What was asked for, and the three places it meets a measured constraint
+
+The request, in the user's words:
+
+> //"it should keep flowing with whatever data we have on the timeline, each
+> 'tick' should be a piece of past and 'future' fully rewindable, and savestated
+> at each point within reason. i.e. the next 60 frames will always be shown no
+> matter what. at each point we need to be able to interject an input and
+> recalibrate our guess. […] there will need to be multiple lanes per player.
+> e.g. player starts grounded, can transition to crouch or jump. when they commit
+> to certain actions the projection is definite because they are committed."//
+
+Three collisions, each stated with its constraint and the nearest thing that
+works.
+
+!!! 1.1 //"keep flowing"// vs. ''rule 3: an unknown input projects nothing''
+
+This is the actual defect behind //"there are still issues with the wakeup
+trainer"//, and it is a deliberate design decision, not a bug.
+
+`reference/phobos/scripts/ui/phase-strip.lua` says so in its own header:
+
+> //"THE STRIP DISAPPEARS AT THE EXACT MOMENT IT MATTERS […] the instant you
+> become free the role drops to `none`, `lanes()` returns empty, and the whole
+> strip vanishes. Correct by the model, and useless in play."//
+
+`reference/phobos/scripts/state/phase-model.lua` rule 3 — //"AN UNKNOWN INPUT PROJECTS NOTHING. A
+neutral player projects no lanes at all"// — exists because a neutral player with
+a full pushback curve once rendered a phantom `pushback 11`. The rule is right
+and must not be relaxed. `[ROM/source]`
+
+''The reconciliation, and it is the design's central idea:'' a neutral player has
+no //committed// future, but they have an ''enumerable'' one. Rule 3 protects
+against inventing //which// thing happens. It does not forbid stating //what the
+options cost//, because every option's cost is already decoded:
+
+* "if you jump, prejump is 4 ticks" — `reference/phobos/scripts/state/prejump.lua` `[MEASURED]`
+* "if you throw 5HP, that is 36 ticks of block" — `reference/phobos/scripts/state/anim-block.lua` `[ROM]`
+* "if you roll, downtime is //this//; if you don't, it is //that//" — `reference/phobos/scripts/state/wakeup-model.lua` `[ROM]`
+
+So the strip stops going blank not by holding a stale projection (which
+`phase-feed.lua` expires publications precisely to prevent) but by switching from
+''one committed trunk'' to ''a set of enumerated branches''. And the rule the
+branch set must obey is rule 3 restated one level up:
+
+> ''Enumerate, never rank.'' The engine may say //"these are the futures reachable
+> from here, and here is what each costs."// It may never say which one is likely.
+> There is no evidence for a likelihood and inventing one would be exactly the
+> failure `evidence.lua` was built to stop.
+
+!!! 1.2 //"the next 60 frames will always be shown"// vs. ''the cost of a step''
+
+Unaffordable as simulation, affordable as arithmetic. §5 does the sums; §0 states
+the conclusion.
+
+There is a second, softer collision: a committed future is often //shorter// than
+60 ticks. `verify_phase_lanes` measured 5LP's whole block at ''12 ticks'',
+5MP at 28, 5HP at 36 `[MEASURED 2026-08-04,
+scripts/probes/wakeup/investigate_attacker_actionable.lua]`. So "always 60" can
+only be honoured by showing trunk-then-branches; there is no single definite
+60-tick future to show. That is not a limitation of the design, it is a fact
+about the game, and it is precisely the shape the user described
+(//"when they commit to certain actions the projection is definite"//).
+
+!!! 1.3 //"savestated at each point within reason"// vs. ''what already exists''
+
+`rewind.*` is that feature, shipped, and ''phobos calls it zero times.''
+
+```bash
+grep -rn "rewind\." --include="*.lua" scripts/     # 1 hit, and it is a comment
+```
+
+`fbneo-rr/src/burner/win32/run.cpp:260,314` arms the ring at
+`RewindConfigureSeconds(15.0, 384 MB)` — ''~15 seconds of per-frame machine
+snapshots, already running, in every build.'' `[ROM/source]` The API is
+`rewind.seek/seeknearest/step/inspect/scan/has/oldest/newest/depth/count`
+(fbneo-rr/src/burner/lua/lua_rewind.cpp). Building a second snapshot ring would
+be the fourth-implementation mistake `speculation-engine-plan.md` §2.2 was written
+to end. §8.
+
+---
+
+!! 2. Prior art — what exists, what it guarantees, what it costs
+
+This is the bulk of the work and it governs the rest. ''Every capability below is
+already built. The design's job is to compose them, not to restate them.''
+
+!!! 2.1 The counterfactual engine
+
+| | |h
+|''`spec.rollout{steps, watch, inputs, hooks}`'' |`fbneo-rr/src/burner/lua/lua_spec.cpp:70-251`, `src/burner/spec/spec_rollout.{h,cpp}` |
+|''does'' |saves the machine, steps `steps` emulated frames under a chosen input plan, samples `watch` addresses after each step, restores. |
+|''guarantees'' |bit-exactness under identical input; the machine is byte-identical afterwards (`restored = hash_before == hash_after`, //reported// not raised, `lua_spec.cpp:250`); the confirmed-frame counter does not move; no input record is left behind (`spec_rollout.cpp` preserves and restores the records it overwrites). |
+|''costs'' |''~495 µs per step'' plus ~14 µs save + ~13 µs load `[MEASURED — see §5 for provenance and caveats]`. |
+|''refuses'' |`steps` outside `1..200` (`SPEC_ROLLOUT_MAX_STEPS = 200`, `spec_rollout.h:62`); nesting (`SPEC_ROLLOUT_NESTED`, and `spec.rollout_active()` lets a caller check first); an `inputs` array whose length is not ''exactly'' `steps`; a row that is `open` for either player; anything below the `SPEC_LUA_FULL` capability tier (`lua_spec.cpp:84`). |
+|''the three refusals landed 2026-08-06'' |a short plan used to leave the tail running on ''whatever was physically held on the pad'', silently; an `open` row was skipped per player at inject time, same failure; and injection now goes through `MacroInjectRowVerbatim` (`macro_data.cpp:299`), which consults neither the `open` flag nor the `macro.drives()` mask. All three produced runs that completed and reported numbers for an experiment nobody performed. `[ROM/source]` |
+
+Four properties the design must hold onto:
+
+# ''`watch` is data, not a callback.'' It is an array of `{addr=, size=}` parsed into a C++ vector; the per-step work is a C callback with ''no Lua in the loop'' (`lua_spec.cpp:44-54`) — *"the VM in this loop is most of what a rollout would cost"*. There is no way to run Lua per step other than `hooks = true`. `[ROM/source]`
+# ''`watch` samples per STEP, i.e. per emulated FRAME'', and VSAV computes 1–2 logic ticks per frame — so `watch` is structurally blind to undrawn ticks. `hooks = true` lifts the two Lua hook gates (`lua_memory.cpp:279-281`, `lua_debug.cpp:302`) so a per-tick exec hook works inside a rollout; measured at 26 firings over a 20-step rollout (`spec_rollout.h:41`). `[MEASURED]`
+# ''Inside an observable rollout the Lua tier is forced to OBSERVER'' (`spec_rollout.cpp:64-69`), so a hook that //acts// — `joypad.set`, a memory write, `Dev.hold()` — is refused ''by name''. This is not belt-and-braces: the header records a probe that went *"from working to timing out on all three reps with no error at all"* before it existed. `[ROM/source]`
+# ''Steps carry `SPEC_RESIM` only'' (`spec_rollout.cpp:103`) — no `SPEC_DRAW`, no audio. Rewind capture stays suppressed regardless of `hooks`, so ''a rollout never pollutes the rewind ring.'' That is load-bearing for §8. `[ROM/source]`
+
+!!! 2.2 `reference/phobos/scripts/state/macro-oracle.lua` — the closest existing thing
+
+Pure; owns no emulator state; 447 lines; spec'd offline in
+`reference/phobos/scripts/tests/macro_oracle_spec.lua` (32 `oracle:` cases). Builds a rollout
+input plan from a macro document, applies a non-destructive ''variant'' at one
+step, and reports where two rollout results ''first disagree''.
+
+''How the proposed engine differs, precisely — three axes and one non-axis:''
+
+|axis |macro oracle |this engine |h
+|trigger |one-shot, on demand, from a recorded take |continuous, every logic tick |
+|subject |one variant against one baseline |a ''set'' of futures, rooted at a fork |
+|mechanism |`spec.rollout` ''is'' the answer |analytic models are the answer; `spec.rollout` is the auditor |
+|''shared'' |''`MacroOracle.diverge`'s `ok`/`equal` split.'' //"`ok` IS THE GATE AND `equal` IS THE ANSWER, and conflating them is the mistake this shape prevents."// Reused verbatim for branch comparison. |
+
+Three things this design ''takes wholesale and must not re-derive'':
+
+* `MacroOracle.normalize` / `neutral_row` / `rows_equal` — the row shape and `readRow`'s exact defaults. Any branch that needs a rollout builds its plan through `MacroOracle.plan`, which already pads to exactly `steps`, closes `open` slots, and reports `taken` as its own non-vacuity number.
+* The identity-variant control (//"DESIGN DECISION 2"//): run a plan against an unchanged copy of itself and require `equal`. If that ever diverges, the anchor moved or the watch set is reading something that is not state, and every verdict in the session is worthless.
+* `truncated` — a caller asking about a row past the horizon must be able to refuse rather than measure the wrong thing.
+
+!!! 2.3 `reference/phobos/scripts/state/phase-model.lua` — the commitment oracle, and the collapse
+
+This is the load-bearing module for branch collapse, and the reason the cost
+problem is tractable at all.
+
+`PhaseModel.role(s)` returns exactly one of `none` / `downed` / `attacking` /
+`reacting`, and the header states why that is a fact rather than a
+simplification: //"Downed, attacking and reacting are different top-level states,
+so a player is in exactly one of them."//
+
+''The collapse property, stated as an invariant the design depends on:''
+
+> A player whose role is `attacking`, `reacting` or `downed` is ''committed'':
+> they have exactly one future for the length of that commitment, and the
+> branching factor is ''1''. A player whose role is `none` is ''free'': they have
+> many futures and no committed trunk, and the branching factor is ''> 1''.
+> 
+> Therefore ''the branching cost is zero exactly when the trunk is long, and the
+> trunk is zero exactly when branching is expensive.'' They are never both
+> expensive at once. `[OBSERVED — this follows from the role model as written,
+> and §11 makes it a check that can fail rather than an assumption.]`
+
+What `PhaseModel.lanes` already returns per tick: `{ lanes, span, actionable,
+role, windows_dropped }`, where each lane carries `{kind, label, frames, start,
+pending, exact}` — ''`start` is already "ticks from now until this segment
+begins"''. The projection axis exists. It is not being drawn past //now//.
+
+Four rules carried from `wakeup-model.lua` that the branch layer inherits
+unchanged:
+
+# ''Lanes are concurrent, never summed.'' `span` is the extent — where the last segment ends. Summing overstated time-to-actionable by up to +7 frames.
+# ''A claim is exact or pending.'' Never a number invented to look precise.
+# ''An unknown input projects nothing.'' §1.1.
+# ''An undecoded case projects nothing.'' The lane is drawn, labelled, and carries no figure.
+
+`MAX_WINDOWS = 5` with `windows_dropped` reported is the shape the branch cap
+copies (§7.4): ''no silent caps'' — //"a bounded view that does not say it is
+bounded reads as complete coverage."//
+
+!!! 2.4 `reference/phobos/scripts/state/wakeup-model.lua` — the two-branch case, already built
+
+763 lines, pure, ROM constants generated by `reference/phobos/tools/wakeup_tables_from_rom.py`.
+
+`downtime_for(hit_type, rolling, facing_norm)` computes downtime ''as a function
+of whether the player rolls''. Both branches are computable from the same
+observed state; the current caller picks one from the observed `rolling` flag and
+withholds while it is undetermined. `phase-model.lua` describes the situation
+exactly:
+
+> //"before a roll is chosen there are two chains twenty ticks apart and no honest
+> answer."//
+
+''That is a branch set of exactly 2, collapsing to 1, in a module that already
+computes both sides.'' It is the strongest single piece of evidence that this is
+an orchestration problem: the branching machinery exists for the one case that
+forced it, and was never generalised. It is also the highest-value first branch
+to ship (§13, Stage 2), because it is literally the wakeup trainer.
+
+Rule 4 is enforced here at cast scale: all eleven `Roll_Handlers` are decoded and
+they //vindicated// the rule — three different slide mechanisms, three different
+`LANDED_STATE` phases, and Zabel sliding 20 where four characters sharing his
+handler slide 24. Six of fifteen characters have ''no decoded roll recovery'' at
+all (the handler computes the animation id at runtime). Those branches carry no
+figure. `[ROM]`
+
+!!! 2.5 `reference/phobos/scripts/state/anim-block.lua` — the analytic projector
+
+`AnimBlock.ahead(read_byte, ptr, timer)` returns, from the current animation
+cursor: `{active_now, slot, windows = {{start, ticks, slot}...}, startup,
+recovery, remaining, block_end, truncated}`.
+
+This ''is'' the 60-tick horizon for a committed player, and it costs a cached
+memory walk. `AnimBlock.cached` keys on the cursor pointer, so a block is walked
+once per distinct animation, not per tick.
+
+Three decoded facts the design inherits and must not restate:
+
+* The `+0x00` duration byte is the per-frame tick count — ''516 frames, all 15 characters, 0 wrong'' (`verify_anim_dwell.lua`). `[MEASURED]`
+* A `0x40` terminator is spent for its duration ''+1'' — 88 of 88 loop-backs cast-wide. `[MEASURED 2026-08-04]`
+* `remaining` (duration sum) and `block_end` (when the cursor leaves) are ''two numbers needing two names''. Collapsing them is a mistake `wakeup-model.lua` already made and undid.
+* `truncated = true` means every figure is withheld. A trunk built on a truncated walk must publish nothing, not a plausible shape.
+
+!!! 2.6 `figure.lua` + `evidence.lua` — the claim vocabulary
+
+''A projection is a claim and must carry its evidence.'' These two modules
+already define exactly that, and the design adds ''no'' new confidence
+vocabulary.
+
+`Figure.of(ticks, speed, at, level, source)` → `{ticks, frames, skipped, speed,
+at, evidence}`. Both clocks, plus the exact list of skipped offsets, derived from
+`frameskip.lua`'s decoded pattern table. Level defaults to `Evidence.ROM`.
+Returns ''nil'' — a refusal, not a zero — when the speed has no known pattern.
+
+`Figure.minus(a, b)` — the difference's evidence is the ''weaker'' of the two
+terms. //"A difference is never better evidenced than its worst term."//
+
+`Evidence` levels, weakest to strongest: `REFUTED(0)`, `TENTATIVE(1)`,
+`OBSERVED(2)`, `MEASURED(3)`, `ROM(4)`. `MEASURED_MIN = 3` sightings. The rules
+that matter here:
+
+* ''ROM never promotes and never demotes.'' A live disagreement raises `conflicts` and records //"live data disagrees with ROM — check the reader"//, ''without moving the claim''. This is exactly right for a projection scored against what actually happened (§10).
+* ''Contradiction demotes to REFUTED rather than overwriting'', because *"overwriting loses the fact that two sources disagreed, which is usually the most interesting thing in the room."*
+
+!!! 2.7 The publication seam, read rather than remembered
+
+`scripts/state/phase-feed.lua:183-195` is the shipped translator: model lanes in,
+`vsav.publishlanes` out, ''both players, once per logic tick'', attached via the
+frameskip service (not `memory.registerexec`), wired at
+`reference/phobos/scripts/hooks/register-start.lua:32`. It //decides nothing//.
+
+''`vsav.publishlanes(t)`'' — `fbneo-rr/src/burner/lua/lua_vsav.cpp:98-208`:
+
+|field |behaviour |h
+|`player` |0 or 1; anything else raises |
+|`lanes` |capped at ''`VSAV_MAX_LANES` = 8''; overflow counted into `m.dropped` (`:118`) — ''not silently dropped'' |
+|`span` |`<= 0` ⇒ computed as the longest lane (`:162-170`) |
+|`skips` |array of tick offsets ''ahead of the playhead'' → a 32-bit `skipMask` (`:173-186`) |
+|`skip_span` |how far the skip claim reaches, clamped 0..32 |
+|`actionable` |`{frames, exact}`, or absent |
+
+A lane is `{label, frames, start, kind, pending}` (`vsav_timeline_model.h:36-53`),
+and three of those five have a rule that is easy to get wrong:
+
+* ''A missing `frames` is NOT zero'' — it means length unknown and must render pending (`lua_vsav.cpp:132-135`).
+* ''`start` is "ticks from now until this segment begins"''; absent means 0, "running already".
+* `kind` is an integer 0..3 — `FREEZE / STUN / ENVELOPE / INVULN` — and it is about ''colour, not meaning'': four bands against thirteen model kinds, so `phase-feed.lua:39-58` maps intent onto the nearest band rather than inventing a fifth.
+
+''`vsav.publishedlanes(player, [max_age_ticks=8])`'' (`:213-282`) is the
+read-back. It returns nil when nothing was published or it is stale, and it
+''omits `frames` when `frames <= 0`'' — keyed on the //length//, not on `pending`;
+gating on `pending` previously made the read-back lie about roll recovery
+(`:241-247`).
+
+''`vsav.publishreadout(t)`'' (`:347+`) is the text seam. `t.rows` is required, an
+ordered array of `{label, value, group, kind}` with `kind ∈
+info|good|warn|bad` — ''an unrecognised kind raises'' (`:305-313`). Caps:
+`VSAV_READOUT_MAX_ROWS = 64`, label/value/group 48/64/32 bytes
+(`vsav_timeline_record.h:139-148`). Returns `{rows, dropped, truncated}`. Its
+read-back `vsav.publishedreadout([max_age])` returns a ''second value'' —
+`"none" | "stale" | "nodriver"` — distinguishing //never started// from //stopped//.
+
+Four properties the design must respect:
+
+# ''Publication expires.'' Both seams stamp the game's logic tick `0xFF8081` and compare ''modularly, because the byte wraps every 256 ticks'' (`vsav_timeline_record.h:98-104,121-133`). Default max age 8 ticks. *"A frozen projection looks exactly like a live one."* ''The wrap is the same hazard the projection store faces (§8.4) and it is already solved here — copy the solution, do not re-derive it.''
+# ''`publishlanes` is per-player and has no field for a pair property'', which is why frame advantage went to the in-game strip and not the ImGui panel. `phase-feed.lua:196-236` keeps `PhaseFeed.advantage` / `last_exchange` as a Lua-side channel the seam has no slot for.
+# ''`publishreadout` is a SINGLE GLOBAL SLOT, and it is already claimed.'' `reference/phobos/scripts/state/video/publish.lua:39` is the one production publisher, feeding `reference/phobos/scripts/state/video/readout.lua` on `register-after` (so it ticks on character-select too). ''A second publisher would overwrite it every tick and neither would be able to tell.'' This is a real constraint on §6.5 and it was not obvious.
+# ''Consumers read back what was published; they never call the model again.'' `reference/phobos/scripts/ui/phase-strip.lua:1104` and `scripts/state/wakeup-coach.lua:145-146` both do this deliberately: *"Two surfaces computing the same thing separately is how they come to disagree."* ''The branch layer must obey the same rule.''
+
+!!! 2.8 The panels already render futures — do not propose this as new
+
+> ''STALE FROM 2026-08-07, AND READ THIS BEFORE TRYING TO OPEN ANYTHING BELOW.''
+> ''VSAV Timeline, VSAV Flow and VSAV Lab were deleted.'' Two VSAV panels remain
+> — VSAV Wakeup and VSAV Readout — so the "five panels" count and every
+> `vsav_timeline_panel.cpp:NNN` citation in this section now point at a file
+> that is not there. The section is kept because its //reasoning// is what the
+> design rests on, and that reasoning was salvaged verbatim into
+> [[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]] §4.5 (the ten drawing
+> rules), §4.3 (matching a published model to the sample) and §4.6 (the scrub
+> defect §8.5 is about). ''Read those, not this, when you build the successor.''
+
+There are ''five'' VSAV panels, not three
+(`fbneo-rr/src/intf/video/win32/vid_secondwindow.cpp:227-275`), and the timeline
+panel is further along than the brief assumed. `[ROM/source]`
+
+|panel |source |renders a future? |h
+|''VSAV Timeline'' (`vsav_timeline_panel.cpp`, 1430 lines) |Lua-published while fresh, else its own C++ block model (`ResolveModel`, `:757-763`) |''yes, first-class'' |
+|''VSAV Wakeup'' (`vsav_wakeup_panel.cpp`) |raw fields from C++, projection from `VsavPublishedLanes` — //"IT COMPUTES NOTHING"// (`:16-19`) |''yes, textually'' |
+|''VSAV Flow'' (`vsav_flow_panel.cpp`) |pure C++, reads `CpsRom`/`CpsCode` directly; zero Lua |no — present-tense ROM dispatch path |
+|''VSAV Readout'' (`vsav_readout_panel.cpp`) |100 % Lua-published; three distinct empty states |n/a |
+|''VSAV Lab'' (`vsav_lab_panel.cpp`) |savestate pick + a `spec_rollout` horizon + field table + NDJSON dump |past-tense rollout results |
+
+What VSAV Timeline already does, each of which a naive design would propose
+building:
+
+* ''Future segments are GHOSTED.'' `vsav_timeline_panel.cpp:858-865`: *"A segment that has not begun is a claim about what will happen; one that is running is a description of what IS happening. Drawn identically they read as the same kind of statement, which is the whole difference between a timeline and a trainer."* Implemented as an alpha drop when `l.start > 0`.
+* ''A leader line back to the playhead'', so //"starts in 11"// is visible as distance (`:867-875`).
+* ''The axis grows to hold the projection.'' `VsavBuildPanelAxis(stripSpan, cursorTick, projection)`, `vsav_timeline_model.h:196-216`: *"When the playhead is in the MIDDLE of a recording the projection lands on top of the ticks that actually followed it, so a prediction can be read against its own outcome."* ''That is scoring a projection against its own outcome, in the renderer, already.''
+* ''The recording's end is explicitly marked'' so future ticks are not misread as empty past (`:1233-1241`).
+* ''Future ticks are skip-shaded'' from `skipMask`/`skipSpan`, *"so a future tick's fate is a lookup rather than a forecast"* (`:884-898`).
+* ''A recorded strip'', one column per game tick, ''clickable to seek'', plus a rewind slider and frame stepping.
+* ''A "Puppet" section'' (`:259`) that arms a bounded macro to record an interaction and replay it.
+
+''Two findings that change the plan:''
+
+* ''The projection rendering asked for in the brief largely exists.'' What does not exist is a projection //worth drawing when the player is free//, and a way to express //alternatives//.
+* ''The scrub path ignores the Lua model.'' `ResolveModel` consults `VsavPublishedLanes` ''only in live mode'' (`:757-763`); a scrubbed frame always uses the C++ `BuildModel`. So today, rewinding the timeline shows the C++ block model — the one `wakeup-model.lua` was written to replace, with no concept of a knockdown, a roll or a getup. ''This is the concrete defect behind *"it should keep flowing with whatever data we have on the timeline"* on the scrub axis, and it is a C++ change, not a Lua one.'' §8.5.
+
+!!! 2.9 The remaining inventory
+
+|module |contributes |status |h
+|`reference/phobos/scripts/state/move-conditions.lua` |evaluates `conditions` on char-move entries against live state — ''100 populated condition declarations across 175 moves'' |wired 2026-08-06 to the reversal lists |
+|`reference/phobos/scripts/state/move-eligibility.lua` |splits conditions into ''STANDING'' (a banked resource; survives the wait) and ''SITUATIONAL'' (true only for this instant). Pure, so every string is testable offline |wired |
+|`reference/phobos/scripts/state/input-checks.lua` |50 ROM motion recognisers, ''generated'' by `reference/phobos/tools/input_checks_from_rom.py`. The useful direction is `MOVE_MOTION`: read `+0x106`, get the motion the ROM matched. ''Hooking a recogniser does not tell you what matched'' — the block calls every entry in turn, so the last to fire is poll order, not a verdict |generated, wired |
+|`reference/phobos/scripts/state/prejump.lua` |per-character prejump in ticks, `[MEASURED 2026-08-01]`. ''14 characters at 4; Anakaris's row is WITHDRAWN'' — he does not run the shared prejump machine (`0x022A0E` opens `cmpi.b #6,CHAR_ID`), so the sweep timed a different event for him |committed, one consumer |
+|`reference/phobos/scripts/state/qbee-float.lua` |Q-Bee's Float is an //air// state entered on the single tick a jump crosses apex with up held — a per-character branch the generic jump model does not have |built |
+|`reference/phobos/scripts/state/chain-renda.lua` |chain and renda are two mechanics in one routine; the branch between them |built |
+|`reference/phobos/scripts/state/verdict.lua` |//"was the input on time?"// — in ''ticks, not frames''. Outcomes `exact/early/late/none/unknown`. ''Refuses to claim an early input is wasted'': VSAV's input buffer is not decoded |built, one consumer |
+|`reference/phobos/scripts/state/fill-policy.lua` |who supplies input where a macro declines. `nil` (decline → live flows) vs. explicit neutral (suppress) are ''different''. //Another agent is live in this file.// |built, blocked on key ownership |
+|`reference/phobos/scripts/state/wakeup-coach.lua` |the live loop: watch a knockdown, judge the input, hold a verdict. ''Pins the actionable tick when first known'' and counts `drift` when the model disagrees with itself |wired via `phase-strip.lua` |
+|`reference/phobos/scripts/state/snapshot-history.lua` |the ring discipline: tables allocated ''once'' and refilled in place, `DEPTH = 100`, with a stated lifetime contract. Replaced ~600 KB/s of garbage |built |
+|`reference/phobos/scripts/state/observers.lua` |declarative watch registry resolved against `memory-map.lua`; a typo fails loudly at require |built |
+|`reference/phobos/scripts/dev/recorder.lua` |per-''TICK'' capture with two drivers (`rollout` / `live`). ''Two capture routes that must agree is a much better control than either alone'' |built |
+|`reference/phobos/scripts/dev/scenario.lua` |a scripted situation through `spec.rollout`, with its own eight-address watch set |built |
+|`rewind.*` |~15 s of per-frame machine snapshots, armed by `run.cpp`, ''zero phobos callers'' |shipped, unused |
+|`savestate.library` |the manifest-backed catalogue; `library_load` is ''FULL tier'' — //"a savestate load cannot be replayed by a rollback, so it is offline-only"// |used by 10 probes |
+|`emu.registerbefore` |the only hook that runs //before// a step |shipped |
+|`reference/phobos/scripts/core/frameskip-service.lua` |the tick stream: an exec hook at `0x8E26` emitting ''exactly once per logical tick'', forward-only, gated against repeats and rollbacks |shipped |
+
+---
+
+!! 3. The word collision: "lanes" already means something else
+
+''`vsav.publishlanes` carries CONCURRENT lanes'' — freeze, stun, envelope,
+invuln — bands that overlap in time within //one// future, where //"span is the
+longest, never the sum"// and summing them once overstated time-to-actionable by
++7 frames.
+
+''The user's "lanes" are ALTERNATIVE FUTURES'' — grounded, then crouch //or//
+jump. Same word, orthogonal axis. A design that conflates them produces a panel
+nobody can read, and worse: a set of alternatives whose extents get //summed// by
+a consumer applying the concurrent-lane rule to them would produce a confidently
+wrong duration, which is the exact class of defect rule 1 exists to prevent.
+
+''The vocabulary, and it is binding:''
+
+|term |means |axis |h
+|''lane'' |a concurrent band ''within one future''. Unchanged. Owned by `wakeup-model` / `phase-model` / `publishlanes`. |time-overlap |
+|''trunk'' |the ''committed prefix'': the one future a player has no choice about. Contains lanes. One per player. Length = `actionable.frames`, or `span` where actionable is withheld. |— |
+|''fork'' |the tick where the trunk ends and the player regains choice. |— |
+|''branch'' |one ''alternative future'' rooted at the fork. Contains its own lanes. |choice |
+|''branch set'' |every branch enumerated at one fork, plus `branches_dropped`. |choice |
+|''horizon'' |how far ahead the engine claims, ''in ticks''. |— |
+
+''The C++ side has already refined rule 1 once, and the refinement matters
+here.'' `vsav_timeline_model.cpp:49-55` and `vsav_timeline_model.h:75` now define
+`span` as ''"the EXTENT: where the last segment ends"'', not the longest length —
+//"the longest link is not the whole wait"// — and the `start` field
+(`vsav_timeline_model.h:38-51`) exists precisely so a ''sequential'' chain
+(knockdown → slide → recovery) can be published without reading as three
+concurrent windows. phobos has its own spec for the same rule:
+`reference/phobos/scripts/tests/phase_model_spec.lua:339`, //"span is the EXTENT, never the sum of
+lane lengths"//. `[ROM/source]`
+
+So the model can already express //concurrent// and //sequential//. ''It cannot
+express //alternative//, and that is exactly the gap.''
+
+Three rules follow:
+
+# ''Never write "lane" for a branch, in code, in a log line, or on screen.''
+# ''`span` is defined over lanes and is undefined over branches.'' A branch set has a //maximum reach// and a //minimum reach//, never a span. Naming them differently is what stops the +7 mistake being made on the new axis.
+# ''Branches must not be published as bare lanes.'' Two mutually exclusive chains pushed through `publishlanes` land on one shared axis with no marker saying they are alternatives, and the first consumer to apply the extent rule to them produces a confidently wrong duration. The minimal fix is one new field on `VsavLane` — a `branch` group id, defaulting to 0 — so the renderer, which already ghosts and offsets by `start`, can draw alternatives as alternatives. §6.5.
+
+---
+
+!! 4. The horizon, and which clock it is on
+
+> //"the next 60 frames will always be shown"// — ''on which clock?''
+
+''Decision: the horizon is denominated in LOGIC TICKS. The displayed-frame count
+is derived, never stored.''
+
+The arithmetic that forces it, from `reference/phobos/scripts/state/frameskip.lua` `[ROM,
+decoded from 0x008E4C; regenerable with tools/frameskip_from_rom.py]`:
+
+```
+skip = bit (frame_counter % 32) of PATTERNS[game_speed % 16]
+```
+
+`[MEASURED, over 64 emulated frames]`:
+
+|`game_speed` |frames |ticks |ratio |60 displayed frames = |h
+|0 |64 |64 |1.000 |''60 ticks'' |
+|8 ("turbo 3", pattern `0x22222222`) |64 |85 |1.328 |''~80 ticks'' |
+|14/15 (pattern `0x55555555`, every other tick) |64 |~128 |~2.0 |''~120 ticks'' |
+
+So //"60 frames"// means anything from 60 to ~120 ticks depending on a setting the
+player can change mid-session. A horizon stored as a frame count is a horizon
+that silently changes length. `figure.lua` exists because this repo has been
+bitten by exactly this, twice.
+
+''The rules:''
+
+* The store, the trunk, the branches and every `start`/`ticks` field are in ''ticks''.
+* Anything shown to a human goes through `Figure.of(ticks, speed, at)`, which returns `{ticks, frames, skipped}` — both clocks plus the exact skip offsets — and returns ''nil'' rather than guessing when the speed has no known pattern.
+* The ''default horizon is 60 ticks'', configurable. At speed 0 that is exactly the 60 frames asked for; above it, 60 ticks is //less// wall-clock time and //more// game, which is the correct behaviour for a training tool.
+* ''Sampling is on the tick stream'' (`reference/phobos/scripts/core/frameskip-service.lua`), never on a frame callback. Anything sampled per frame is structurally blind to ticks that are computed and never drawn, and those are most of what a wakeup timeline is made of.
+
+''What happens at `game_speed > 0`:'' nothing changes in the model. Two things
+change downstream, and both must be visible rather than silent:
+
+# The ''displayed'' length of a 60-tick horizon shrinks (60 ticks is ~45 frames at speed 8). The strip must label the axis in ticks and let `Figure` supply the frame count.
+# ''A rollout step is an emulated FRAME'', so a rollout's step budget buys 1–2 ticks each. `SPEC_ROLLOUT_MAX_STEPS = 200` therefore reaches 200 ticks at speed 0 and up to ~400 at speed 14 — but only 200 //frames// either way. A rollout requested in ticks must convert through the frameskip pattern and ''refuse'' rather than truncate when the conversion exceeds 200. `scenario.lua` already has this shape (`spec.max_steps()` checked, returns a `reason`).
+
+> `[OPEN]` The speed-14/15 tick ratio in the table above is computed from the
+> pattern (16 of 32 bits set) and ''has not been measured'', unlike speeds 0 and
+> 8. Before any claim rests on it, measure it the way speed 8 was measured
+> (fbneo-rr/dev-scripts/spec_vsav_timeline_stress.lua).
+
+---
+
+!! 5. The cost model, with arithmetic
+
+!!! 5.1 The measured inputs
+
+From fbneo-rr/docs/speculation-engine-plan.md Stage 0 — a 600-tick
+`gekko.stress` session, `check_distance` 8, VSAV, ''debug build under Wine'',
+4737 advances / 4737 saves / 591 loads, 0 gameplay desyncs. `[MEASURED]`
+
+|µs |min |avg |max |h
+|advance (headless `BurnDrvFrame`) |379.9 |''494.8'' |1236.5 |
+|save (~370 KB) |6.3 |16.6 |313.4 |
+|load |6.6 |20.2 |83.4 |
+
+Stage 1 re-measured save/load at ''13.7 / 13.0 µs'' after the snapshot ring
+landed (2337 saves, 291 loads). `SpecStateSize()` for CPS2 is ''357,647 bytes''
+`[MEASURED, against a real Fightcade quark payload]`.
+
+''Snapshot cost is a rounding error. `step()` is the whole cost.''
+
+!!! 5.2 A rollout, priced
+
+```
+cost(S steps) = save + S x advance + load
+              = 13.7 + S x 494.8 + 13.0   microseconds
+```
+
+|S |cost |as a fraction of one 16,667 µs frame |h
+|1 |522 µs |3.1 % |
+|10 |4,975 µs |29.9 % |
+|20 |9,923 µs |59.5 % |
+|''60'' |''29,715 µs'' |''178 %'' — 1.78 frames |
+|120 |59,403 µs |356 % |
+|200 (max) |98,987 µs |594 % |
+
+!!! 5.3 The naive design, priced, and why no schedule saves it
+
+//Project B branches × H = 60 ticks, every tick, at 60 fps://
+
+|B |cost per tick |frames of wall clock |h
+|1 |29.7 ms |1.78 |
+|2 |59.4 ms |3.56 |
+|4 |118.8 ms |7.13 |
+|8 |237.5 ms |14.3 |
+
+Against a 30 % projection budget (5,000 µs/frame) the affordable total is
+''≈ 10 steps per tick across all branches''. Against a generous 60 % budget
+(10,000 µs) it is ''≈ 20''. The requirement is `B × 60`. ''The shortfall is 12×
+at B=2 and 36× at B=4'' — orders of magnitude, not a tuning problem.
+
+''Three schedules that do not rescue it, and why:''
+
+# ''Amortise one rollout across ticks.'' Impossible. `SpecRollout()` is a blocking C loop with no suspend/resume; the header defines a rollout as *"an atomic, pure function of (state, inputs) rather than a mode the machine can be left sitting in"* (`spec_rollout.h:52-56`). A 60-step rollout is a ''29.7 ms stall'', full stop.
+# ''Re-anchor every K ticks, projecting `60+K`.'' The //average// is `(60+K)/K` steps/tick — 2 steps/tick at K=60, which looks affordable — but the work still lands in ''one'' frame. K=60 means a ''59.4 ms hitch (3.6 dropped frames) once a second''. Averages do not smooth an atomic operation.
+# ''Stagger one branch per tick.'' Still a 29.7 ms hitch ''every'' tick. Worse.
+
+''The only schedules that work'' are (a) don't simulate — model; (b) simulate
+while the machine is not running in real time (paused, frame-advance, or a
+harness at `game_speed 0`); (c) simulate a //short// horizon on a user gesture.
+The design uses all three, in that order of frequency.
+
+!!! 5.4 The analytic path, priced
+
+`PhaseModel.lanes` + `AnimBlock.ahead` is pure Lua over a cached block walk and a
+dozen byte reads. It has ''no'' measured microsecond figure, and I decline to
+invent one — but the bound that matters is empirical and it is already in hand:
+
+> ''`phase-feed.lua` runs this exact computation for both players every logic
+> tick today, and the game runs at speed.'' `[OBSERVED — it ships, is wired in
+> `reference/phobos/scripts/hooks/register-start.lua`, and no performance complaint exists
+> against it.]`
+
+A branch set of B branches costs ''B analytic evaluations'' — the same
+computation, from a hypothetical rather than an observed state. At B ≤ 8 that is
+under an order of magnitude more work than what ships. The whole 60-tick, 8-branch
+horizon fits in the budget the current code already occupies.
+
+> `[OPEN]` ''No one has profiled `phase-feed`.'' `reference/phobos/scripts/alloc_profile_run.lua`
+> and `reference/phobos/scripts/trackers/gc-event-tracker.lua` exist and could answer it. Before
+> Stage 3 ships more than ~4 branches, measure the per-tick Lua cost of one
+> `PhaseModel.lanes` call and multiply. If it turns out to be milliseconds rather
+> than microseconds, the branch cap is the dial, and §7.4's `branches_dropped`
+> makes the reduction visible rather than silent.
+
+!!! 5.5 Caveats that could move these numbers, stated rather than buried
+
+* ''The advance figure is a DEBUG build under Wine.'' A release build is plausibly 3–5× faster. `[OPEN — never measured.]` ''Even at a generous 5× (99 µs/step)'', a 60-step rollout is 5.9 ms = 36 % of a frame for ''one'' branch, and 4 branches is 23.8 ms = 143 %. ''The conclusion survives the optimism'', which is why it is safe to design on.
+* The advance ''max is 2.5× the average'' (1236 µs). A budget built on the average will occasionally blow through it. Any budgeted scheduler must count steps actually spent, not steps planned.
+* The 313 µs save outlier is first-touch page-faulting on the ring, which `SpecInit()` pre-faults. Not a recurring cost.
+
+---
+
+!! 6. Architecture
+
+!!! 6.1 The shape
+
+```
+                 the tick stream (frameskip-service, exec hook @ 0x8E26)
+                                    |  exactly once per logic tick
+                                    v
+  observers.lua ------------> [ OBSERVE ]  read the player struct into a
+  memory-map.lua                    |      recycled table (no allocation)
+                                    v
+  phase-model.lua ----------> [ TRUNK ]    projection.lua
+  wakeup-model.lua                  |      what is committed, and for how long
+  anim-block.lua                    |      -> lanes, span, actionable, role
+                                    v
+  move-conditions.lua ------> [ BRANCHES ] branch-set.lua
+  move-eligibility.lua              |      what is reachable at the fork
+  input-checks.lua / prejump        |      -> N branches, each with its own
+  qbee-float / chain-renda          |         trunk, + branches_dropped
+                                    v
+  evidence.lua / figure.lua -> [ SCORE ]   projection-score.lua
+                                    |      did last tick's guess hold?
+                                    |      -> Evidence.observe on each claim
+                                    v
+  snapshot-history.lua ------> [ STORE ]   timeline-store.lua
+  rewind.*                          |      one record per tick, recycled ring;
+                                    |      machine snapshots stay in rewind's
+                                    v
+  phase-feed.lua ------------> [ PUBLISH ] trunk -> vsav.publishlanes (as today)
+  vsav.publishreadout               |      branches -> the branch seam (§6.5)
+                                    v
+                              [ the strip / the panel ]
+
+  ---- off the per-tick path, entirely ----
+
+  macro-oracle.lua ---------> [ ORACLE ]   oracle-queue.lua
+  spec.rollout                             a budgeted, serial queue of
+  scenario.lua                             verification jobs. Never per tick.
+```
+
+!!! 6.2 Ownership — who owns what, and what touches the machine
+
+|component |status |pure? |owns |h
+|scripts/state/projection.lua |create, thin |''pure'' (takes `read_byte`) |composing `PhaseModel.lanes` into a //trunk// with a stated horizon reach. Decides nothing about phases. |
+|scripts/state/branch-set.lua |create |''pure'' |enumerating candidate futures at a fork, and the cap. ''The only genuinely new modelling in this design.'' |
+|scripts/state/projection-score.lua |create, thin |''pure'' |comparing a stored projection against what was observed, and calling `Evidence.observe`. |
+|scripts/state/timeline-store.lua |create |''pure'' |the per-tick ring. Copies `snapshot-history.lua`'s allocate-once discipline and its stated lifetime contract verbatim. |
+|scripts/state/rerecord-anchor.lua |create, thin |''impure'' |the seam onto `rewind.*`. The //only// module that seeks the machine. |
+|scripts/state/oracle-queue.lua |create |''impure'' |the only caller of `spec.rollout` on this path. Serial, budgeted, `spec.rollout_active()`-guarded. |
+|scripts/state/branch-feed.lua |create, thin |''impure'' |publishes the branch set. Mirrors `phase-feed.lua` exactly: a translator that decides nothing. |
+|everything in §2 |reuse, unchanged | | |
+
+''What touches the machine, exhaustively:'' `observers.read` (reads),
+`AnimBlock`'s injected `read_byte` (reads), `rerecord-anchor` (`rewind.seek`),
+`oracle-queue` (`spec.rollout`), and the two feeds (`vsav.publish*`). Everything
+else is pure and spec'able offline.
+
+!!! 6.3 The per-tick loop, in order
+
+# ''Observe.'' `Observers.read(base, plan, out)` into a recycled table.
+# ''Score the previous tick.'' Before recomputing anything: did tick `T-1`'s trunk predict tick `T`'s observed state? `Evidence.observe(claim, agrees)`. ''This is the recalibration, it is pure, and it costs nothing.''
+# ''Trunk.'' `PhaseModel.lanes(s, read_byte)` → commitment, lanes, actionable.
+# ''Branches'', //only if// the trunk's reach is shorter than the horizon. A committed player with `actionable.frames >= 60` skips this step entirely — ''the collapse, paying for itself.''
+# ''Store'' the record at tick `T`.
+# ''Publish'': trunk through `phase-feed` (unchanged), branches through the branch seam.
+# ''Maybe enqueue an oracle job'' — never run one.
+
+!!! 6.4 Where the oracle runs
+
+`oracle-queue.lua` runs a `spec.rollout` only when ''all'' of:
+
+* `spec.rollout_active()` is false (no nesting; the binding refuses with `already inside a rollout (-3)`),
+* the capability tier is `SPEC_LUA_FULL` — checkable in advance via `emu.can()` / `emu.capability()` rather than by triggering a refusal,
+* ''and'' one of: the emulator is paused; `VSAV_ORACLE=1` is set (a harness); or the user made an explicit gesture.
+
+''It never runs on an unpaused frame in ordinary play.'' §5.3.
+
+Every job goes through `MacroOracle.plan` so the plan is exactly `steps` long
+with `open` closed, and every job's result is compared with `MacroOracle.diverge`
+so `ok` and `equal` stay distinct.
+
+!!! 6.5 Publication — and the seam problem, which is real
+
+|what |through |why |h
+|the ''trunk'' |`vsav.publishlanes`, via `phase-feed.lua`, ''unchanged'' |it //is// a set of concurrent-or-sequential lanes; the existing contract fits exactly, and the panel already ghosts the future half of it |
+|''frame advantage'' |the in-game strip only |`publishlanes` is per-player and has no field for a pair property |
+|the ''branch set'' |''needs one new field'', see below |none of the three existing seams can carry it honestly |
+
+''Why each of the three obvious options fails:''
+
+# ''Bare lanes through `publishlanes`.'' Two mutually exclusive chains land on one axis with nothing marking them as alternatives. §3, rule 3.
+# ''`vsav.publishreadout`.'' It is a ''single global slot'' and `reference/phobos/scripts/state/video/publish.lua:39` already owns it. A second publisher overwrites the first every tick and neither can tell. This is the finding that killed the obvious stage-1 shortcut.
+# ''A whole new C++ panel.'' Disproportionate. The renderer already ghosts, already offsets by `start`, already grows its axis by the projection, and already marks where the recording ends.
+
+''The recommendation — the smallest C++ change that makes the design
+expressible:''
+
+> Add ''one integer field to `VsavLane`: `branch`, defaulting to 0.'' Lanes
+> sharing a `branch` value are one future; different values are ''alternatives'',
+> not overlaps. Plumb it through `vsav.publishlanes` (one `lua_getfield`), the
+> read-back, and the renderer's colour/offset logic — which already has
+> everything else it needs. Publish `actionable` as ''absent'' whenever more than
+> one branch is live, which is what `wakeup-model.lua` already does while a roll
+> is undetermined.
+
+This is ~1 field and 3 touch points, in a repo where a second agent is often
+active. ''State it as a request, verify the request against the source before
+making it, and land the Lua side behind a capability check so phobos degrades to
+trunk-only against a build without the field.''
+
+''Interim, if the C++ change is not available:'' publish the fork's chains
+through `publishlanes` with ''labels that say so'' — `if roll: slide` /
+`if no roll: getup` — and `actionable` absent. It renders, it is honest to a
+reader, and it is ''not safe for a programmatic consumer'', so the interim must
+be marked in the publisher and removed when the field lands. Say that in the
+code, not only here.
+
+''Whatever the seam, the strip must read back what was published'' — not call the
+model again — for the reason `phase-strip.lua` already states.
+
+''And the expiry contract is inherited, not re-derived:'' stamped with the logic
+tick, compared ''modularly'' because `0xFF8081` wraps every 256 ticks, ignored
+past 8 ticks. A branch set is a //more// dangerous thing to freeze than a trunk,
+because a stale set of alternatives looks exactly like a live one and there is no
+motion to give it away.
+
+---
+
+!! 7. Branch enumeration — where candidate futures come from
+
+''Not arbitrary, and not "every input".'' Every branch is sourced from a module
+that already answers a narrower question.
+
+!!! 7.1 The sources
+
+|fork situation |branches |source |evidence |h
+|''downed, roll undetermined'' |exactly ''2'': roll / no-roll |`wakeup-model.lua` `downtime_for(hit_type, rolling, facing)` — both computable now |`[ROM]` |
+|''downed, roll determined'' |''1'' |the observed `rolling` flag; the model already collapses |`[ROM]` |
+|''attacking / reacting'' |''1'' |`PhaseModel.role` — committed |`[ROM]` |
+|''free, grounded'' |the commitment classes below | | |
+|''free, airborne'' |land / air-action, per character |`qbee-float.lua`, `anim-index` |`[MEASURED]` / `[OPEN]` per character |
+|''mid-chain'' |chain / renda / neither |`chain-renda.lua` |`[ROM]` |
+
+!!! 7.2 The bound: branch by COMMITMENT CLASS, not by input
+
+The naive enumeration from neutral is every performable input — nine movement
+options plus six normals plus every eligible special. That is thirty-plus
+branches, unreadable and unaffordable.
+
+''The collapsing insight:'' two inputs that produce the //same commitment
+timeline// are the same branch. Standing, walking forward and walking back are all
+"actionable every tick, committed to nothing" — one branch, not three. So the
+axis is ''what does this choice cost you before you are actionable again'':
+
+|class |cost |source |h
+|''free'' (stand / walk / crouch) |0 ticks committed |— |
+|''prejump → airborne'' |prejump ticks, then the air state until landing |`prejump.lua` `[MEASURED]` — 14 characters at 4. ''Anakaris withheld'': he does not run the shared machine |
+|''dash'' |the dash's committed run |`[OPEN]` — not decoded per character |
+|''normal attack'' |that attack's `block_end` |`anim-block.lua` `[ROM]` |
+|''special / EX'' |that move's block, if eligible |`move-conditions.lua` + `charMoves` `[ROM]`, gated by eligibility |
+
+''Bound: `branches ≤ 1 (free) + 1 (jump) + 1 (dash) + 6 (normals) + |eligible
+specials|`.'' For a typical character that is ~10–15, which is still too many to
+draw and to evaluate.
+
+!!! 7.3 The two filters that make it usable
+
+# ''`move-eligibility.lua`'s STANDING/SITUATIONAL split, applied at the fork rather than now.'' This is exactly the distinction that module was built for: a //standing// condition (meter stocks, taunts) survives the wait to the fork and can prune a branch honestly; a //situational// one (airborne, blocking, distance) //will be something else by then// and must ''never'' prune. A branch pruned on a situational condition is a confident wrong answer about a moment that has not happened.
+# ''A declared, named selection policy'' — not a heuristic buried in the enumerator. Candidates: //"the four cheapest"//, //"one per class"//, *"the reversal list"*, //"what the dummy is configured to do"//. The name travels with the branch set, the same way `fill-policy`'s name travels with a verdict: //"observable is a requirement, not a nicety"//.
+
+!!! 7.4 The cap, and no silent truncation
+
+Copy `phase-model.lua`'s `MAX_WINDOWS = 5` / `windows_dropped` shape exactly:
+
+```lua
+{ branches = {...}, branches_dropped = 7, policy = "cheapest-4" }
+```
+
+''A bounded view that does not say it is bounded reads as complete coverage.''
+`branches_dropped` must reach the screen, not just the log.
+
+!!! 7.5 What a branch is NOT allowed to be
+
+* ''It carries no probability, no ranking, no "likely".'' §1.1.
+* ''A branch whose content is not decoded carries no figure'' — rule 4. It is enumerated, labelled, and empty. Anakaris's jump branch and the six characters with no decoded roll recovery are the live cases.
+* ''A branch must stay within what a human could input'' under the same frameskip and `game_speed`. No impossible gamestates. If a branch's input plan is ever handed to the oracle, that constraint becomes literal.
+* ''A branch is not a prediction of the opponent.'' Both players get branch sets; neither's set says anything about the other's choice.
+
+---
+
+!! 8. Rewind and snapshots — //"savestated at each point, within reason"//
+
+!!! 8.1 Decision: `rewind.*` for the timeline, `savestate.library` for anchors
+
+''Use `rewind.*`. Do not build a ring.'' It is armed in every build at
+`RewindConfigureSeconds(15.0, 384 MB)` (`run.cpp:260,314`) `[ROM/source]` and
+''phobos calls it zero times today'' — verified by grep, one hit and it is a
+comment in a probe. Building a second one would be the fourth-implementation
+mistake `speculation-engine-plan.md` §2.2 exists to end.
+
+|need |use |not |h
+|machine state at an arbitrary recent tick |`rewind.seek/seeknearest/step` |a per-tick `savestate.save_mem` loop |
+|//"what did this look like 12 frames ago"// without losing the present |`rewind.inspect(frame, fn)` |save → seek → restore by hand |
+|walking a retained span |`rewind.scan(from, to, fn)` — one pair of restores for the whole window |a loop of `inspect` |
+|''projection'' records per tick |`timeline-store.lua` (Lua tables, recycled) |a machine snapshot per tick |
+|a named scenario anchor |`savestate.library_load` — ''FULL tier'', offline only |`rewind` |
+
+!!! 8.2 What is stored, and how much
+
+''Two rings, deliberately, because they hold different things at different
+rates:''
+
+''Ring A — machine state.'' `rewind`'s. Per emulated ''frame'' (not tick).
+`SpecStateSize()` = ''357,647 bytes'' `[MEASURED]`. At 384 MB the ceiling is
+~1,126 frames ≈ 18.8 s at 60 fps; `run.cpp` asks for 15 s, so ~900 frames ≈
+322 MB. Eviction is FIFO by byte budget, ''already implemented''. Query it with
+`rewind.oldest/newest/count/depth/bytesused`; never assume a depth.
+
+''Ring B — projections.'' New, in Lua, per ''tick''. One record:
+
+```
+{ tick, observed(recycled), trunk, branch_set, score, evidence }
+```
+
+Sized like `snapshot-history.lua`: allocate once, refill in place, stated
+lifetime contract. ''A record returned by the store is valid until `DEPTH` more
+ticks have been recorded; read the fields you need now, do not stash the table.''
+`DEPTH` should exceed the horizon by a comfortable margin — 240 ticks (4 s at
+speed 0, ~2 s at turbo) against a 60-tick horizon is a 4× margin.
+
+> `[OPEN]` ''The per-record byte cost is unmeasured.'' `snapshot-history`'s
+> 99-key dummy-state table measured ''5.06 KB'', and a projection record is
+> structurally larger (lanes plus N branches each with lanes). At 5 KB × 240 that
+> is 1.2 MB retained, which is fine; at 50 KB it is 12 MB, which is not. Measure
+> with `reference/phobos/scripts/alloc_profile_run.lua` before choosing `DEPTH`, and warm the ring
+> before profiling — the first `DEPTH` ticks allocate, then settle to zero.
+
+!!! 8.3 Two properties that make this safe, and both are already true
+
+# ''A rollout never pollutes the rewind ring.'' Rewind capture stays suppressed inside a rollout regardless of `hooks` (`spec_rollout.h:122-123`). So the oracle can run without corrupting the timeline the user is scrubbing. `[ROM/source]`
+# ''`rewind.capture` is a no-op during run-ahead or rollback re-advance, and a repeated frame number is ignored'' (`lua_rewind.cpp:128`). The ring is monotone in confirmed frames by construction.
+
+!!! 8.4 Seeking, and the one thing that must not happen
+
+`rewind.seek` moves the ''machine''. Every projection stored for a tick after the
+seek target is now about a future that has been un-lived.
+
+''Rule: a seek to tick `T` truncates ring B at `T`. It does not delete the
+records — it marks them `superseded`.'' `Evidence.REFUTED` is the precedent:
+//"Kept, not deleted: knowing a thing is false is worth as much as knowing it is
+true."// A superseded record is exactly the material a rerecord tool needs — //"here
+is what you did last time, here is what you did this time"// — and deleting it
+throws away the comparison the whole feature exists to make.
+
+> `[OPEN]` Whether the tick counter (`LOGICAL_FRAME_COUNTER`, `0xFF8081`) survives
+> a `rewind.seek` coherently, and how it relates to `rewind`'s frame numbering.
+> It is a ''byte in the game's own RAM'', so it is inside the ACB scan set and
+> therefore restored with everything else — but the store is keyed on it and the
+> ring is keyed on frames, and ''`0xFF8081` is one byte, so it wraps every 256
+> ticks''. The store must key on a monotone counter it maintains itself, joined
+> to `rewind.current()`, not on the raw byte. `verify_clock_parity.lua`
+> (untracked in the working tree at the time of writing) looks like it is about
+> this; check it before designing the join. ''The wrap itself is already solved
+> once, in C++'': `vsav_timeline_record.h:98-104,121-133` compares publication age
+> modularly for exactly this reason. Copy that, do not re-derive it.
+
+!!! 8.5 The scrub path currently ignores the Lua model — and that is the defect
+
+''The panel this describes was deleted 2026-08-07; the RULE is what survives,
+and it is recorded in [[panel-cannibalisation.md|phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]] §4.6.
+Any successor surface that scrubs must resolve the model per SAMPLE, not per
+mode — which is what the rest of this section works out.''
+
+`ResolveModel()` (in the retired panel) consulted
+`VsavPublishedLanes` ''only in live mode''. A scrubbed frame always falls back to
+the panel's own C++ `BuildModel`.
+
+That C++ model is the one `wakeup-model.lua` was written to replace: it models
+the ''block'' machine — hit-freeze, block-stun, the pushback curve — and has //no
+concept of a knockdown, a down timer, a roll, a getup, an active window or an
+animation block// (`reference/phobos/scripts/state/phase-feed.lua` says so in its own header, and
+it is why the rules live in Lua). `[ROM/source]`
+
+''So scrubbing the timeline back over a knockdown today shows a model that cannot
+represent a knockdown.'' On the scrub axis, //"keep flowing with whatever data we
+have on the timeline"// is not a missing feature — it is a fallback silently
+substituting a weaker model, which is the worst shape: it renders, it looks
+right, and it is a different claim.
+
+''The fix is the store, not the panel.'' Once `timeline-store.lua` holds a
+projection per tick, the scrubbed answer is a lookup, and the panel should read
+//that// rather than rebuilding from a machine state. Two routes:
+
+# ''Lua-side (no C++ change):'' on a scrub, `phase-feed` re-publishes the ''stored'' record for the landed tick, so `ResolveModel`'s live path sees fresh data and takes it. Cheap; needs the publication to be tagged so a stored record is not mistaken for a live one.
+# ''C++-side:'' teach `ResolveModel` to consult published lanes on the scrub path too, keyed by tick. Correct, and a change in the other repo.
+
+Route 1 first, because it is testable here and it does not need another repo's
+schedule. ''Do not do both'' — two surfaces answering the same question is the
+failure `phase-strip.lua` avoids by construction.
+
+---
+
+!! 9. Interjection and recalibration
+
+> //"at each point we need to be able to interject an input and recalibrate our
+> guess."//
+
+!!! 9.1 The loop closes outside the rollout, and that is the point
+
+`spec_rollout.h:52-56`: //"there is no closed-loop control. The whole input plan is
+fixed before the first step […] To react, run another rollout from a later
+anchor."//
+
+''This is not a limitation to work around. It is the control architecture:''
+
+```
+tick T:   observe -> score T-1's guess -> project T -> publish
+tick T+1: observe -> score T's guess   -> project T+1 -> publish
+```
+
+The loop period is one tick. Recalibration is a pure comparison. It never
+involves a rollout, so the constraint that forbids closed-loop control ''inside''
+a rollout never binds.
+
+!!! 9.2 What happens when an input arrives at tick T
+
+The game reacts to a pressed input in ''1 frame'' — `R = 1`, measured, not
+assumed: fbneo-rr/dev-scripts/spec_internal_lag.lua found `ACTION_SUB_STATE`
+(P1_BASE+0x06) moved at ''+1 in 5/5 pressed trials and 0/5 no-press controls'',
+and `ANIM_FRAME_PTR` (+0x1C) left the idle pointer set at +1 in 4/5 pressed and
+0/5 controls. The control is what makes it a measurement: an idle stance
+//animates//, so a naive "differs from a baseline" test fires at +1 on 3/5
+''no-press'' trials. `[MEASURED]`
+
+So at tick `T` with an input:
+
+| |fate |why |h
+|the ''trunk'' at `T` |''survives, entirely'' |a committed player cannot be interrupted by their own input. This is the collapse working in the user's favour: the more committed they are, the less an input invalidates. |
+|the ''trunk's tail past the fork'' |there is none — a trunk //ends// at the fork |by definition |
+|the ''branch set'' at `T` |''scored, then replaced'' |exactly one branch is //selected// by the input; the rest are ''refuted for this tick'' |
+|the ''selected branch'' |''becomes the new trunk'', rooted at `T+1` |R = 1 |
+|the ''branch set'' at ticks `< T` |''untouched, and now scored'' |they were claims about their own tick, and history does not change |
+|everything at ticks `> T` |''did not exist'' |the engine never projects a //stored record// forward; it projects a //display// forward |
+
+''That last row is the crucial simplification, and it is why interjection is
+cheap.'' The store holds one record per tick, each about //that// tick. The 60-tick
+horizon is a //view// computed at tick `T` from tick `T`'s state — it is not 60
+stored records. So an input at `T` invalidates ''exactly one record's branch
+set'' and nothing else. There is no cascade.
+
+!!! 9.3 Selection, and when the engine must admit it does not know
+
+//"Which branch did that input select?"// is answerable, and the answer must come
+from what the ''game publishes'', not from what buttons were held:
+
+* ''`+0x106` (`Player.INCOMING_MOVE_VALUE`)'' is the move id the game itself wrote, and `input-checks.lua`'s `MOVE_MOTION` joins it back to the motion the ROM matched. ''No hook, no poll order, no guessing.'' `[ROM]`
+* ''Do not hook a motion recogniser to find out.'' *"The block is straight-line code that calls every entry in turn until one branches away, so on an actionable tick most recognisers run and the last one to fire is poll order, not a verdict."* `[ROM]`
+* ''A press must be an EDGE.'' `wakeup-coach.lua`: a player holding a button from before the knockdown would otherwise register on the window's first tick and score a perfect reversal for mashing — *"the exact habit this is meant to expose."*
+* If the observed transition matches ''no'' enumerated branch, that is not an error and must not be silently dropped: it is `Evidence` `conflicts` on the branch set, and it is the single most valuable signal the engine produces — ''the enumeration is incomplete and here is exactly where.''
+
+!!! 9.4 The verdict, which already exists
+
+`verdict.lua` already turns "the model said actionable at tick K, the input
+arrived at tick J" into `exact / early / late / none / unknown`, ''in ticks'',
+refusing when the model withheld. `wakeup-coach.lua` already drives it as a state
+machine and counts `drift` when the model disagrees with itself. ''Generalising
+the coach from "downed" to "any fork" is the whole of interjection scoring'' —
+Stage 4, and it is small.
+
+---
+
+!! 10. Evidence — a projection is a claim
+
+''No new confidence vocabulary.'' `evidence.lua`'s five levels, and `figure.lua`
+for anything with a duration.
+
+!!! 10.1 The mapping
+
+|claim |level |why |h
+|trunk lane derived from animation-block duration bytes |''ROM'' |decoded from the program image; 516 frames / 15 characters / 0 wrong |
+|trunk `actionable` from `block_end` |''ROM'' |`[MEASURED 2026-08-04]` confirmed it against `IS_ATTACKING`'s own run, delta 0 on 5LP/5MP/5HP — the ROM derivation stands and the measurement agrees |
+|defender `actionable` while the curve is ''walking'' |''ROM'' |`#curve - index`, both terms the game's own |
+|defender `actionable` while the curve is ''pinned'' (`freeze + #curve`) |''TENTATIVE'', and `exact = false` |the sum is //the right shape and unverified on the tick clock// — Phase 31's log gives 19 where the truth was 17, on the doubled clock |
+|a jump branch's prejump cost |''MEASURED'' |15-character sweep, re-derived by its own probe |
+|a jump branch's prejump cost ''for Anakaris'' |''no figure at all'' |the row is withdrawn; he does not run the shared machine |
+|a roll branch's downtime |''ROM'' |`wakeup-rom.lua`, generated, `--check`able |
+|a roll-recovery branch for the six characters whose handler computes the id at runtime |''no figure at all'' |rule 4 |
+|a branch ''confirmed by `spec.rollout`'' |''MEASURED'', never ROM |a rollout is a measurement //on the machine//. Reproducible, so it can reach MEASURED at 3 consistent sightings; it is not a decoding of the program image |
+|a branch's ''likelihood'' |''does not exist'' |§1.1. There is no level for it because there is no evidence for it |
+
+!!! 10.2 The two rules that do the work
+
+# ''A rollout disagreeing with a ROM-derived figure raises `conflicts` and does not demote the claim.'' *"If live data contradicts the program image, that is a finding about the reader, not about the ROM."* This is exactly the shape of the Felicia result: `investigate_rollout_oracle` measured the oracle at 36 against the model's 37 — ''−1, localised'' — while Demitri agreed exactly (35/35), and the control is what made the −1 usable rather than a convention difference. The engine should produce that shape continuously.
+# ''A projection's evidence is the WEAKEST of its terms.'' `Figure.minus` already implements this for differences. A branch whose trunk is ROM but whose root offset is MEASURED is MEASURED.
+
+!!! 10.3 Scoring is `Evidence.observe`, and it is already correct
+
+Each tick, for each claim that has a testable consequence at the next tick, call
+`Evidence.observe(claim, agrees)`. The rules fall out for free:
+
+* Three consistent sightings promote TENTATIVE → OBSERVED → MEASURED.
+* Two contradictions against no support demote to ''REFUTED'' — kept, not deleted.
+* ROM claims neither promote nor demote; disagreements accumulate as `conflicts` with `why = "live data disagrees with ROM -- check the reader"`.
+
+''A panel showing `Evidence.colour` needs no legend'', which is the other reason
+not to invent a second vocabulary.
+
+---
+
+!! 11. How it is verified, and the non-vacuity gate
+
+> ''An engine that projects nothing satisfies almost every naive check by saying
+> nothing.'' This section exists for that sentence.
+
+!!! 11.1 Offline, pure, spec'd — and every one perturbed until it fails
+
+Registered in `reference/phobos/scripts/tests/run.lua` (''990 passing today'' — note CLAUDE.md
+still says 616 and fbneo-rr/TODO.md says 636/643; both are stale).
+
+|spec |must fail when |h
+|`projection_spec` |a trunk's reach is computed as a ''sum'' of lane lengths rather than the ''extent'' (the +7 mistake, on the new module) |
+|`branch_set_spec` |a committed role returns more than one branch; a free role returns exactly one; a situational condition prunes a branch |
+|`branch_set_spec` (cap) |`branches_dropped` is not reported when the cap bites |
+|`timeline_store_spec` |a recycled record leaks a stale field from its previous life (the exact expectation `snapshot-history` has a spec for) |
+|`timeline_store_spec` (seek) |a seek ''deletes'' superseded records instead of marking them |
+|`projection_score_spec` |an unmatched observation is dropped instead of counted as a conflict |
+|formatting |every string form is a pure function, swept across every width — the `ADV P2 ~-99 at 121px on a 117px surface` catch, before a pixel is drawn |
+
+!!! 11.2 The non-vacuity gate — three checks, and the second is the real one
+
+''(a) It projected something.''
+`trunk_ticks > 0` on at least N ticks, and `branches_enumerated > 0` on at least
+M ticks. This is the floor. It catches the dead engine and nothing else.
+
+''(b) The collapse actually happened. — THE LOAD-BEARING CHECK.''
+
+The design's central claim is that branching is free when projection is expensive
+(§2.3). It is falsifiable, so falsify it:
+
+> Over a live run, bucket every tick by `PhaseModel.role` and report ''mean
+> branch count'' and ''mean trunk ticks'' per bucket.
+> 
+> ''PASS:'' `role == none` → branch count ''> 1'', trunk ''== 0''.
+> `role ∈ {attacking, reacting, downed}` → branch count ''== 1'', trunk ''> 0''.
+> Both buckets non-empty.
+> 
+> ''FAIL, and this is what it catches:'' if both buckets show the same branch
+> count, the engine is not reading commitment at all — it is enumerating a fixed
+> menu and the collapse is decoration. That failure passes check (a) perfectly.
+
+''(c) The hit rate and the branching factor, together, or neither.''
+
+Count ticks where the observed next state was ''in'' the projected branch set.
+
+> ''A hit rate near 100 % is worthless on its own'', because a branch set of
+> "everything" is always right. So the probe must report ''hit rate AND mean
+> branch count'' on the same line and the expectation must name both:
+> e.g. `hit 94% (312/332), mean branches 2.4, dropped 0`.
+> 
+> `hit 100%, mean branches 14` is a ''failure''. So is `hit 40%, mean branches 2`.
+
+`[OPEN]` The pass thresholds cannot be stated in advance because nothing has
+measured them. Per CLAUDE.md, //"if a check's pass condition cannot be stated in
+advance, it is not ready to be written."// So Stage 2's first job is
+`record_branch_baseline.lua` — an ''artifact-producing'' probe that reports the
+distribution with no pass/fail — and the thresholds come from it. A `verify_`
+probe is written only after that.
+
+!!! 11.3 Live probes
+
+Each ships with its command and its expectation ''in the file header'', and each
+uses `lemalta test --alongside`. The rig must be empty first (`lemalta status`);
+`--alongside` protects the //other// instance from teardown, it does not make a
+probe work alongside one. `--log` takes a ''bare filename'' — lemalta resolves it
+beside the script because FBNeo `chdir()`s there, and a header disagreeing with
+its own `Dev.begin` reports a HANG on a run that succeeded.
+
+|probe |asks |non-vacuity |h
+|`record_branch_baseline.lua` |what //is// the branch distribution? |produces an artifact, no verdict |
+|`verify_trunk_horizon.lua` |does the trunk projected at `T` match what happened at `T+1..T+span`? |trunk ticks > 0; and the ''neutral control'' — a neutral stretch must project ''zero'' trunk, which is what every existing lane probe leans on |
+|`verify_branch_collapse.lua` |§11.2(b) |both buckets non-empty |
+|`verify_branch_selection.lua` |does an injected input select the branch the engine names? |''copy the input driving from `verify_defender_lanes.lua`'', which demonstrably lands its hits, so a failure is attributable to the model and not to `joypad.set` pressing nothing |
+|`verify_projection_vs_rollout.lua` |does the analytic trunk match `spec.rollout` from the same anchor? |the ''identity control'': Demitri must agree exactly, or the −1 is not attributable |
+
+Three standing rules: ''never invent joypad key names'' (`Dev.begin` discovers
+them; use `local function key(n) return (KEYS and KEYS[n]) or n end`); ''run it
+twice and expect identical output''; and for anything drawn, ''a photograph'' via
+`lemalta --display :3 screenshot --which canvas` (`--which game` is the default
+and does ''not'' composite the hires overlay).
+
+!!! 11.4 The layer/tick race
+
+A gui layer and the tick hook run on different cadences. On a frame where the
+layer does not fire, whatever the drawing recorded lags the model by one tick.
+Measured 64 of 65 matched, 1 lagged. ''Allow exactly one tick and fail on
+anything else'' — that still catches a surface computing its own figure, without
+training the reader to ignore a red line.
+
+!!! 11.5 The static half
+
+* Create: tools/branches_from_rom.py
+
+`tools/branches_from_rom.py --check`, in the shape
+`wakeup_tables_from_rom.py` already uses: read the authoritative source, audit the
+committed copy against it, report what disagrees. `[OPEN]` whether the branch
+//content// is regenerable this way — it composes several tables and may not be.
+fbneo-rr/TODO.md already carries the same open item: //"Rollout-derived phase
+boundaries as a generated table with a `--check` mode."//
+
+---
+
+!! 12. What it does NOT do, and the failure modes
+
+!!! 12.1 Hard constraints, each with its citation
+
+|constraint |where |consequence |h
+|`spec.rollout` requires ''`SPEC_LUA_FULL`'' |`lua_spec.cpp:84` |''it can never run under netplay.'' Every netplay entry point lowers the tier to MUTATOR (`fbn_ggpo.cpp:502,557,563,584,594,607`), so the call is refused ''by name'' with //"its effect cannot be reproduced when a frame is re-simulated"// |
+|`savestate.library_load` is FULL too |`lua_savestate.cpp:378-380` |scenario anchors are offline-only |
+|rollouts ''cannot nest'' |`spec_rollout.cpp:40` |the oracle queue is ''serial'', and guards with `spec.rollout_active()` |
+|`steps` ≤ ''200'' |`spec_rollout.h:62` |~3.3 s at speed 0; a tick-denominated request must convert and ''refuse'', not truncate |
+|the input plan is ''fixed before step 1'' |`spec_rollout.h:52-56` |no reaction inside a rollout. §9.1 |
+|inside an observable rollout the tier is ''OBSERVER'' |`spec_rollout.cpp:64-69` |no `joypad.set`, no memory write, no `Dev.hold()` in a hook that fires in there |
+|off-thread snapshotting is ''impossible today'' |`speculation-engine-plan.md` §2.7 |no worker-thread speculation. §0 |
+|`vsav.publishlanes` is per-player, 8 lanes, 4 colour bands, ''no alternatives axis'' |`lua_vsav.cpp:98-208`, `vsav_timeline_model.h:30-53` |branches need one new field. §6.5 |
+|`vsav.publishreadout` is a ''single global slot'', already owned |`lua_vsav.cpp:347+`; `reference/phobos/scripts/state/video/publish.lua:39` |it cannot carry the branch set. §6.5 |
+|the panel's ''scrub path ignores published lanes'' |`vsav_timeline_panel.cpp:757-763` |a scrubbed knockdown renders through a model with no knockdown. §8.5 |
+
+''The netplay rule, stated positively, is a genuine architectural win:'' the
+''analytic tier reads memory and publishes, so it needs only OBSERVER'' and is
+netplay-safe as designed. Only the oracle is offline. The 60-tick horizon costs
+no capability at all.
+
+!!! 12.2 Deliberate non-goals
+
+* ''It does not predict what the opponent will do.'' It enumerates and costs.
+* ''It does not rank branches.'' §1.1.
+* ''It does not project past the end of what is decoded.'' Six characters have no roll recovery, Anakaris has no prejump row, dash commitment is undecoded — those branches are drawn, labelled and empty.
+* ''It does not produce gamestates a human could not reach.''
+* ''It does not hold a stale projection.'' The 8-tick expiry is inherited.
+* ''It does not compute anything the strip and the panel could disagree about'' — both read what was published.
+
+!!! 12.3 Failure modes, ranked by how convincing they look while wrong
+
+# ''The engine enumerates a fixed menu and calls it a collapse.'' Passes every check except §11.2(b). ''Highest risk in the design.''
+# ''A branch set is read as concurrent lanes and summed.'' Produces a confident duration overstated by the sum of the alternatives. §3 exists for this.
+# ''The oracle is run on the per-tick path "just to check"'' and the game drops to 34 fps with no error. §6.4.
+# ''A branch is pruned on a situational condition'' — a confident wrong answer about a moment that has not happened. §7.3.
+# ''The horizon is stored in frames'', so it silently doubles at turbo. §4.
+# ''A probe presses nothing and reports zero exchanges'' — passes its neutral control, runs to completion, reports a real-sounding finding. §11.3.
+# ''A rollout's `restored` comes back false and nobody looks.'' It is *reported, not raised* (`lua_spec.cpp:250`); the queue must assert on it, and a false value must invalidate every measurement taken after it in that session.
+# ''A `spec.rollout` with no `inputs`'' holds *whatever the pad happened to be doing when the call was made* — one stale sample stamped across every step, non-reproducible between two runs of the same script. Always supply a plan through `MacroOracle.plan`.
+# ''A second `vsav.publishreadout` publisher'' silently overwrites the video readout every tick, and both surfaces flicker between two correct-looking contents with no error anywhere. §2.7.
+# ''A silent model substitution on the scrub path'' — the panel falls back to a weaker C++ model that renders perfectly and answers a different question. §8.5. This is the shape of failure this repo finds hardest to see, because nothing is broken; something else is working.
+
+---
+
+!! 13. The staged plan
+
+Each stage is independently landable, independently verifiable, and useful on its
+own. ''Stage 1 is the smallest thing that fixes the complaint that started this.''
+
+!!! Stage 0 — the vocabulary and the clock (docs + specs only)
+
+Land §3's names and §4's tick decision as this document plus a spec asserting the
+store's units. No behaviour. ''Cheap, and it prevents the two most expensive
+mistakes (§12.3 items 2 and 5) before any code exists.''
+
+//Verify:// `lua scripts/tests/run.lua`, `python3 tools/doc_links.py`.
+
+''Note the restaging.'' An earlier draft made //"draw the committed trunk past
+now"// Stage 1. ''It is already done'' — the panel ghosts future segments, draws
+leader lines, and grows its axis by the projection (§2.8). Reading the panel
+source removed a whole stage, which is gate 2 paying for itself, and it is why
+Stage 1 is now the //store// rather than a renderer.
+
+!!! Stage 1 — the store, and the scrub defect
+
+`timeline-store.lua` + `rerecord-anchor.lua`. One recycled record per tick;
+`rewind.seek` wired so scrubbing back ''re-reads the stored projection'' rather
+than letting the panel fall back to its C++ block model (§8.5). First time
+anything in phobos touches `rewind.*`.
+
+//Value:// it is the largest gap between what exists and //"each tick is a piece of
+past and future, fully rewindable"//, ''and it fixes a live wrongness'' — a
+scrubbed knockdown currently renders through a model with no concept of a
+knockdown.
+
+//Verify:// `timeline_store_spec` (recycling; supersede-not-delete);
+`verify_rewind_seam.lua` for the tick↔frame join (§8.4's `[OPEN]`), whose
+non-vacuity gate is that ''the ring is non-empty and a seek actually moved the
+machine'' — `rewind.count() > 0` and `rewind.current()` changing, because a seek
+that silently did nothing looks exactly like a coherent one.
+
+!!! Stage 2 — the wakeup fork: exactly two branches
+
+`branch-set.lua`, ''the roll/no-roll case only''. `wakeup-model.lua` already
+computes both chains (`downtime_for(hit_type, rolling, facing)`) and currently
+withholds while undetermined; make it publish both, collapsing to one the moment
+`rolling` is observed.
+
+//Value:// ''this is the wakeup trainer.'' It is the user's complaint, the smallest
+possible branch set, and it is backed by generated ROM tables and a decoded
+handler per character.
+
+//Ships with// the `VsavLane.branch` request (§6.5), or the labelled interim if the
+C++ side is not available — marked as interim ''in the publisher'', not only in
+this document.
+
+//Verify:// `record_branch_baseline.lua` first (an artifact, ''no pass/fail''),
+then `verify_branch_collapse.lua` with thresholds taken from it. Non-vacuity:
+exactly 2 while undetermined, exactly 1 after, and ''both states observed in one
+run'' — a run that only ever saw one of them proves nothing about the collapse.
+
+!!! Stage 3 — the free-player branch set
+
+Commitment classes (§7.2), the eligibility filter (§7.3), the cap and
+`branches_dropped` (§7.4).
+
+//Value:// the strip stops going blank when you are neutral (§1.1) — the other half
+of the //"keep flowing"// complaint.
+
+//Verify:// §11.2(b) and (c) together, plus a photograph, plus the alloc profile
+from §5.4's `[OPEN]`.
+
+!!! Stage 4 — interjection scoring
+
+Generalise `wakeup-coach.lua` from "downed" to "any fork"; drive `verdict.lua`
+off the branch set; feed `Evidence.observe`. The unmatched-observation counter
+(§9.3) ships here — it is the signal that says the enumeration is incomplete.
+
+//Value:// //"interject an input and recalibrate"//, closed and scored.
+
+//Verify:// `verify_branch_selection.lua`, input driving copied from
+`verify_defender_lanes.lua`.
+
+!!! Stage 5 — the oracle queue
+
+`oracle-queue.lua`: budgeted, serial, paused-or-gestured only. Every job through
+`MacroOracle.plan` / `.diverge`. Feeds `Evidence` conflicts.
+
+//Value:// the Felicia shape (§10.2) produced continuously instead of by hand — a
+model/oracle disagreement localised to a character and a move.
+
+//Verify:// `verify_projection_vs_rollout.lua`, with the identity control and the
+Demitri baseline.
+
+!!! Explicitly not in the plan
+
+Simulated branches at frame rate (§0/§5.3); a worker thread (§0); a second
+snapshot ring (§8.1); a C++ branch-rendering surface before the text version has
+been shown insufficient with a photograph (§6.5).
+
+---
+
+!! 14. Everything `[OPEN]`
+
+|# |question |why it matters |how to close it |h
+|1 |Per-tick Lua cost of one `PhaseModel.lanes` evaluation |sets the real branch cap (§5.4) |`reference/phobos/scripts/alloc_profile_run.lua`, after warm-up |
+|2 |`advance` cost on a ''release'' build (all figures are debug/Wine) |the whole cost model's headroom |re-run fbneo-rr/dev-scripts/spec_budget.lua on a release build |
+|3 |Byte cost of one projection store record |sets `DEPTH` (§8.2) |profile, warm the ring first |
+|4 |~~`vsav.publishreadout`'s shape~~ ''CLOSED'' |§2.7 has it, and the answer changed the plan: it is a ''single global slot already owned by video/publish.lua'', so it cannot carry the branch set |read 2026-08-06 |
+|4b |Whether a `VsavLane.branch` field is acceptable to the `fbneo-rr` owner, and whether one is already planned |§6.5's recommendation is a request into another repo |ask; check fbneo-rr/TODO.md first |
+|5 |The tick↔frame join across `rewind.seek`; `0xFF8081` ''wraps every 256 ticks'' |the store's key (§8.4) |`reference/phobos/scripts/probes/engine/verify_clock_parity.lua` (untracked at time of writing) may already answer it |
+|6 |Speed 14/15 tick ratio — computed from the pattern, never measured |the horizon at max turbo (§4) |fbneo-rr/dev-scripts/spec_vsav_timeline_stress.lua |
+|7 |Dash commitment length, per character |a branch with no figure (§7.2) |undecoded; a `record_` probe or a ROM scan |
+|8 |Air-state branches beyond Q-Bee's Float |per-character coverage (§7.1) |`[OPEN]` — coverage is uneven and Demitri-biased |
+|9 |Pass thresholds for hit-rate and branching factor |§11.2(c) cannot be written until these exist |`record_branch_baseline.lua`, Stage 2 |
+|10 |Whether branch content is ROM-regenerable with a `--check` mode |§11.5; already an open item in fbneo-rr/TODO.md |try it on the roll case first, where the tables are generated |
+|11 |`freeze + #curve` on the tick clock |the defender's pinned figure is offered ''not exact'' (§10.1) |already open in `reference/phobos/docs/handoff-phases-and-reversal.md` §2.3 |
+|12 |Five characters fail `verify_phase_lanes` (Aulbath 99/115, Anakaris 27/79, Felicia 25/89, Jedah 20/95, Lei-Lei 17/98) |''the trunk is wrong for a third of the cast'', so Stage 1 ships with known gaps |four chain two animation blocks in one attack and the walk cannot see the second; ''Felicia chains nothing and still fails''. `VSAV_LANE_DUMP=1` |
+
+''Item 12 is the biggest risk to Stage 1 and it is pre-existing, not introduced
+here.'' A projection drawn 60 ticks into the future is a //more// visible way to be
+wrong than a bar drawn for the current tick, so the five failing characters
+should be understood before the horizon is lengthened — or the trunk must
+withhold for them, which rule 4 already licenses.
+
+---
+
+!! 15. Interface sketches
+
+''Sketches, not implementations.'' Shapes and contracts only.
+
+```lua
+-- scripts/state/projection.lua — PURE
+-- The committed prefix. Composes PhaseModel; models nothing itself.
+--
+-- Projection.trunk(s, read_byte, opts) ->
+--   { lanes            = { <PhaseModel lane>, ... },  -- concurrent, per §3
+--     reach            = <ticks, or nil>,             -- EXTENT, never a sum
+--     actionable       = { frames = <ticks>, exact = <bool> } | nil,
+--     role             = <PhaseModel.ROLE>,
+--     committed        = <bool>,   -- role ~= none
+--     windows_dropped  = <n>,
+--     figure           = <Figure or nil> }            -- both clocks + evidence
+--
+-- `reach` is nil, never 0, when the walk was truncated. 0 means "free now".
+
+
+-- scripts/state/branch-set.lua — PURE.  The one new model.
+--
+-- BranchSet.at(s, read_byte, opts) ->
+--   { branches         = { { id, label, class, root_offset, trunk, figure }, ... },
+--     branches_dropped = <n>,          -- NEVER silent (§7.4)
+--     policy           = "cheapest-4", -- named, travels with the set (§7.3)
+--     fork_tick        = <ticks from now>,
+--     collapsed        = <bool> }      -- #branches == 1 because committed
+--
+-- INVARIANTS, each with a spec that fails when broken:
+--   * committed role  => #branches == 1 and collapsed == true
+--   * free role       => #branches >  1
+--   * no branch carries a probability, a rank or a "likely"    (§1.1)
+--   * a branch with undecoded content carries trunk = nil, not a plausible one
+--   * pruning on a SITUATIONAL condition is forbidden          (§7.3)
+--   * `class` is one of: free | prejump | dash | normal | special | roll | getup
+
+
+-- scripts/state/timeline-store.lua — PURE, ring-recycled (snapshot-history shape)
+--
+-- LIFETIME CONTRACT, stated here because it has to live somewhere testable:
+--   a record returned by at()/back() is valid until DEPTH more ticks have been
+--   recorded, at which point its tables are recycled and refilled. Read the
+--   fields you need now; do not stash the table. Need to keep one? Copy it.
+--
+-- Store.record(tick, observed, trunk, branch_set)   -- fills in place
+-- Store.at(tick) / Store.back(n) -> record | nil
+-- Store.supersede(from_tick)     -- marks, never deletes (§8.4)
+-- Store.span() -> oldest, newest
+
+
+-- scripts/state/projection-score.lua — PURE
+--
+-- Score.tick(prev_record, observed_now) ->
+--   { trunk_held   = <bool|nil>,   -- nil when the trunk withheld: not a failure
+--     branch_taken = <branch id|nil>,
+--     unmatched    = <bool>,       -- observed a transition in NO branch (§9.3)
+--     drift        = <n> }         -- the model disagreeing with itself
+--
+-- The caller feeds each result to Evidence.observe. Score decides nothing about
+-- confidence; Evidence owns that vocabulary and this must not grow a second one.
+
+
+-- scripts/state/rerecord-anchor.lua — IMPURE. The only module that seeks.
+-- Thin over rewind.*; owns no ring.
+--
+-- Anchor.available() -> oldest, newest, count       -- rewind.oldest/newest/count
+-- Anchor.seek(tick)  -> landed_tick | nil, reason   -- rewind.seek/seeknearest
+-- Anchor.inspect(tick, fn)                          -- rewind.inspect; fn must
+--                                                   -- not seek, capture or advance
+--
+-- Anchor.seek() calls Store.supersede() — it never deletes.
+
+
+-- scripts/state/oracle-queue.lua — IMPURE. The ONLY spec.rollout caller.
+--
+-- Queue.may_run() -> bool, reason
+--   false + a NAMED reason when: spec.rollout_active(); tier < FULL
+--   (checked via emu.can(), not by triggering a refusal); the emulator is
+--   running unpaused and no gesture was made.  §6.4
+--
+-- Queue.enqueue{ anchor_tick, plan, watch, budget_us } -> job_id
+-- Queue.pump() -> completed_job | nil          -- at most ONE job per call
+--
+-- Every job:
+--   * builds its plan through MacroOracle.plan  (exactly `steps`, open closed,
+--     `taken` asserted non-zero)
+--   * compares through MacroOracle.diverge      (`ok` gates, `equal` answers)
+--   * asserts result.restored, and INVALIDATES the session if it is false
+--   * converts a tick budget to steps through Frameskip, and REFUSES rather
+--     than truncating past spec.max_steps()     (§4, §12.1)
+```
+
+---
+
+!! 16. Provenance
+
+Read for this document, none of it run:
+
+* `fbneo-rr/src/burner/spec/spec_rollout.{h,cpp}` — the rollout contract
+* fbneo-rr/src/burner/lua/lua_spec.cpp — bindings, refusals, result shape
+* fbneo-rr/src/burner/lua/lua_rewind.cpp — the rewind API
+* fbneo-rr/src/burner/lua/lua_vsav.cpp — `publishlanes` / `publishedlanes` / `publishreadout` / `publishedreadout`
+* `fbneo-rr/src/burner/vsav_timeline_model.{h,cpp}`, fbneo-rr/src/burner/vsav_timeline_record.h — the lane struct, the extent rule, the modular age comparison
+* fbneo-rr/src/intf/video/win32/vsav_timeline_panel.cpp, `vsav_wakeup_panel.cpp`, `vsav_flow_panel.cpp`, `vsav_readout_panel.cpp`, `vsav_lab_panel.cpp`, `vid_secondwindow.cpp` — what the five panels already do
+* `fbneo-rr/src/burner/win32/run.cpp:260,314` — the ring's default arming
+* fbneo-rr/docs/speculation-engine-plan.md — the cost measurements, §2.7's off-thread blocker
+* fbneo-rr/TODO.md — the phobos wiring thread, the rollout constraint list
+* `scripts/state/`: `macro-oracle`, `phase-model`, `wakeup-model`, `anim-block`, `figure`, `evidence`, `phase-feed`, `verdict`, `wakeup-coach`, `move-conditions`, `move-eligibility`, `input-checks`, `prejump`, `snapshot-history`, `observers`, `frameskip`, `fill-policy`
+* `reference/phobos/scripts/ui/phase-strip.lua` (read only — another agent is live there)
+* `scripts/dev/`: `recorder`, `scenario`
+* `reference/phobos/scripts/probes/engine/verify_rollout.lua`
+* `reference/phobos/docs/handoff-phases-and-reversal.md`, `reference/phobos/docs/handoff-wakeup-visualizer.md`, `reference/phobos/docs/game-loop.md`
+
+```bash
+lua scripts/tests/run.lua          # 990 passed, 0 failed (2026-08-06)
+python3 tools/doc_links.py
+```

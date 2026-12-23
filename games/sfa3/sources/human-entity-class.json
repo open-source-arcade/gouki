@@ -1,0 +1,39 @@
+{
+  "_generator": "tools/human_tasks.py",
+  "_topic": "entity-class",
+  "_game": "sfa3",
+  "tasks": [
+    {
+      "id": "sfa3-entity_class-0026",
+      "game": "sfa3",
+      "task_kind": "entity_class",
+      "prompt": "Is animation-table slot 26 (table 0x254B6C) a character at all? Renders as incoherent/random-looking piece sets across most entries; the one clearly identifiable element the user found is Blanka's electricity effect at 0x300000. User: \"holds some random pals... the only clear one is blankas electricity at 0x300000\" -- suggesting this table is not a per-character moveset at all (docs/sfa3/char-id.md, 2026-08-07).",
+      "stimulus": [
+        {
+          "kind": "sprite_render",
+          "table_base": "0x254B6C",
+          "entry": 44,
+          "frame": 0,
+          "palette_ref": null,
+          "page": "0x20000",
+          "image_b64": "iVBORw0KGgoAAAANSUhEUgAAAOAAAACQCAYAAAARD2cgAAAFX0lEQVR42u3dS67cMAwF0d7/VjPJDl6mATII2pbIS+kU0EN/2mKZEi3Lnw8AAAAAAAAAAAAAoJRfv37/vPm5ggABAQICICBAQAAEBAgIgIAAAQEQECAgQEACAgQECEhAgIAAAQkIQuwTYJV0bwV2A8B1Aq4MegLi6u5gh4BJP1GD1rHY6uN8e07dUosctBZCVh7vyfl1Z1bRgyuqkN8cn4AgYNH5ERAEDBJQFxQKMIXnR0AowgSNAckHWbBJQOKBgE0CkgkEbBJQNgMBg8epBMSxEhIQaAx0AgIX3RgmdMvdAHBkRp40NiYgRmekxEAlIOKCr+I408fJBMS2QJsmeJqIogyvAmr3cU++dgRE6+tIpwYnAREvYGdwVglAQMQJ2JUZOgUgILYIOEG+hAxEQLQXDyrHRWljMAJiqYCpQqRVIY0BsTxop++fgBgrYJJ8E2aiEBBthZFdMkyai0lAtATJahGmvo1AQAL9nH5zmP52grmkMhj5mq6VydzGcJ/URiQgAQlIQAJiv4BpDXnDF2+90GsM+M/2t8tHQLQKmNCgBCTgUQI+2X6yfG/3Qz4sa8w320+V7xYBRf7hAk6uCE7+4i/5DhGwqgubGJSTp6YR8AABK4s4iUF5soAiPlzA6ipqYkZIDHDZ73ABdwfGlIyQGODkOzyDVQTHDdmvekEo8h1QRKkKkinjIQJia8Y7QcBU+SqW2k96WZmAX1TvThFwZ1AmCFg9NY58mxvotAy4Myhvk+/pMXVBB04KThFw5/4njvlkwA2NdPL5JGaErkWBu5ZnlAEXXpiKwEkQMDkjdFY7VVcXNVhXVVX2q5nIsOscCNj8KGJnA3YXoG7Kfqlj6p29rwgBV+xrRwAlVICrlqsnIAFf7yuhO7wyWBIFP/HRx5UCrhBnVxc0Qb5bBOzsVay6cRNwYQbsqv52dQcndKvTu93XCzjlPBJlmNCtJuDhAnZVfrtn2Uy6sSRl4KMeYxCwp0tWcbyE61oxxiYg8WKOl3Z9K+bVxv/JbxaRre7aJlQ+TxDwxptn+U1nyrLoT6duTW5AU64IGCHgm6lbkxuve7WzW+U7SsDO7HdqIaSqy3urfOPHgDsEfPqfTh33ndwVTZgwT74F3c/qh9LkyxRQ5isUcPUYcMJUrBO7iQQMErCzIRNnoZwq4I63GSKv5aQPQnYK2J31b5Nw5XuE0T2Jim/SpQg46RWglGt+ioCx16/is1gE7Bke3FyEeduDixVw4rjkxgx48+yYMd+pqFoifXo1LaEBiXiggE8z4AqBO/7bKeVrEn53bcZXQHfvo7Ihdl6zCXf5WwWMSxiVa1WmdEF0t84W8Jr/PPl7dBPGH1WfKUtcT3RSL4uAYQJWSTBBvpVjZ/IFVATTBawS4UT5poy7x5Z3TxawWoZbst6tY/otgXaqgNXZ6KasV1HRvkK+NAETzydBwMTqOgEJ2CZdpYAdcfJmv5/buF3ALvFWvQ42fcl8K799etfnJ2B29qu8/gRsWCK8uxDTLeCEZSIrYuFzOxWNXDEGIuAc+QhYJGB1EeJWAbti4e2xPiAg+erlQ4GAHWX42wTsjAHmNEu46sHt1DFgt8Sd7c+YAAnf7oeAGVlH9kP5I5Qnk6F338A6HwmREG0BVFFw2iVgyg0MBNw+F3NnN27C8z4CorWKuauKPOWBOwHRJuCOc+iWgIAYIWBKBiYgCBgmYOd7kCKQgAQkIG4dA3aO//7enoC4sgra/eiBgCBgyPYExPECvslgb8//f9sTEOMEfNsNTBKwazI6CNiyLOA321WOGwmIKwTsqngSEMcJuFPCVPkICAAAAAAAAAAAAOBG/gDsjAF3JT++igAAAABJRU5ErkJggg==",
+          "decode_error": null
+        }
+      ],
+      "candidates": [
+        "CHARACTER",
+        "EFFECT",
+        "PROJECTILE",
+        "STAGE_ELEMENT",
+        "NONE",
+        "UNSURE"
+      ],
+      "priority": 90,
+      "evidence_hash": "sha256:aed62c453ee281cf028a443c85c44188f2adea9159177fda13d225c5c9cdf13d",
+      "generated_by": "tools/human_tasks.py --generate --topic entity-class --game sfa3",
+      "generated_at": "2026-08-07T14:26:25Z",
+      "status": "unanswered",
+      "answer": null
+    }
+  ]
+}

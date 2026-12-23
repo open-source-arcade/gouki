@@ -1,0 +1,87 @@
+title: Selecting Slot 0x18 With One Poke — the Box Rows Fight From the Mirror, the Animation Rows Stall the Pre-Fight Sequence
+tags: VSAV2 VSAV CPS2 finding MEASURED OPEN roster char-id
+type: text/vnd.tiddlywiki
+created: 20260919000000000
+modified: 20260919000000000
+
+''What this settles.'' How a slot is selected without the select screen's
+own input path, the CSS→init timeline, and the first ROM-patched contact
+between Huitzil's rows and a real VSAV match. Probes:
+`probes/nbneo/huitzil-select-slot.lua`, `probes/nbneo/huitzil-prefight-watch.lua`;
+patch list: a 30-row file computed from the two images (since removed, see
+the correction below). All `[MEASURED 2026-09-19]`, headless, on nbneo-rr `ecc7239`.
+
+<<callout correction "2026-10-04: the row-patch list this page names (huitzil-rows-patch.json under games/vsav2) was deleted. `hacks/vsavjx/tools/build-port.py` kept rewriting it on single-port builds and called it an input to `hacks/vsavjx/tools/anim-relocs.py`, but nothing read it -- the committed copy had drifted (it lacked the `0x0BE27A` table row) with no check able to notice. The rows themselves are still computed and applied inside `hacks/vsavjx/tools/build-port.py` on every build; the measurements on this page do not depend on the file.">>
+
+!! 1. The CSS→init timeline, and the one poke
+
+`RETURN_TO_CSS_TRIGGER` (`0xFF8005 ← 0x0C`, phobos memory-map) returns a
+live match to the select screen. A debugger write-watch on P1's `CHAR_ID`
+(`+0x382`) then sees exactly one write, ''at frame 34'' (the cursor's slot,
+`01`), and the round-start init's first table read at ''frame 419''
+(`+0x64` row, then the setter); nothing touches `CHAR_ID` in between. So a
+''single'' write of `+0x382` anywhere in 35..418 is inherited by init.
+(Holding the byte every frame instead stalls the VS screen — the struct is
+legitimately zero there and the write-fight breaks it; two wrong drafts.)
+
+On stock vsavj, poked at frame 34 and confirmed with LP taps:
+
+|!poke |!init at f419 reads |!result |h
+|`0x18` |`+0x60 0B3450 +0x64 0B3350 anim 1C62FC` — Oboro's own rows |a fight, mode `0004 0004` |
+|`0x08` |Bishamon's rows |a fight |
+|`0x12` |folded to `char 02`, Gallon's rows |the CSS path normalises the alias; Dark Gallon needs its hidden input |
+
+!! 2. On vsavjx, with slot 0x18's rows patched to Huitzil's
+
+|!rows patched (data view, `+0xA00000`) |!result |h
+|`+0x64` and box base only (2 rows) |''a fight'': init reads `+0x60 AC4370 +0x64 AC4250 +0x8C AC476A`, the setter reads `AC4378` through the 68000 (`pc 028E34`, watchpoint), P1 stands at x 552 with 288 HP for 360 frames — ''Huitzil's move and box data, from the mirror, through the game's own init'' |
+|the five animation masters (or the main one alone) |the pre-fight sequence reads the row (`pc 05FA00`, size 4) and then ''stalls'': mode `0004 0000` indefinitely, `+0x1C` never set, the struct never initialised |
+|all seven |as the animation case |
+
+The pre-fight loader (`0x05F9EA`: `move.w d6,d0 ; jsr 0x282C8` → bank word →
+`(0x18,a6)`; `lsl.w #2 ; movea.l #0xBCE7A,a0 ; movea.l (a0,d0.w),a0 ; move.w
+(a0),d0 ; lea (a0,d0.w),a0 ; move.l a0,(0x1C,a6) ; move.l (a0),(0x20,a6)`)
+is the same walk the fight code does and the mirror IS readable to the 68000
+(§2 row 1). `[OPEN]` why this routine's run stops after the row read: an
+`on_exec` on its six instructions fired ''zero'' times while the
+watchpoint's PPC named `05FA00` — either the front-end loop runs outside the
+hook's frame gate or the reader is another routine whose extension word sits
+there. A ''halting'' breakpoint (`nb.dbg.bp_add(0x05FA04, true)`) and
+`nb.dbg.regs()` is the next measurement; it is one run.
+
+!! 3. What stands
+
+* The CSS→init path is measured well enough to select any slot from a
+  script: one write in a 380-frame window.
+* The room carries move/box data end-to-end in a real match.
+* The animation side has one concrete blocker with a named routine and a
+  named next measurement, not a mystery.
+* `vsavjx.zip` in `~/ROMs` is restored to the unpatched split set after
+  each probe: nbneo-rr's lua/vsavjx-check.lua hash-identity precondition.
+
+!! 4. Why the animation rows stall, and the dummy-pose workaround `[MEASURED 2026-09-19]`
+
+The VS screen's own object (`a6 = 0xFFBA80`, not a player) loads slot
+`0x18`'s ''main'' animation row for the intro pose (`0x05F9EA` loader,
+`0x05FA14` stepper); on stock it steps that pose every frame (100 hits in
+100 frames); on the patched row it steps ''twice'' and stops, and ~70 frames
+later the machine is at the boot RAM test (`0x000D1E`, `sp = 0`, testing
+`0xFF0000–0xFFFFFE`) — a reset, consistent with a watchdog on a spinning
+pre-fight loop. `[OPEN]` the exact spin; it is in the VS-screen object's
+handler, not the player's.
+
+''Workaround that works'' (`probes/nbneo/huitzil-dummy-pose.lua`): leave the
+main master row as Bishamon's (the VS screen gets a VSAV-shaped pose),
+patch the other six rows (Attacks/Hurt/Throw/Projectile, `+0x64`, box base)
+to Huitzil's, select `0x18` with the one poke: ''the fight starts and stays
+up'' — 330 frames, mode `0004 0004`, HP 288, init reading `+60 AC4370 +64
+AC4250 +8C AC476A`. Swapping the bank word and cursor to Huitzil's idle in
+the struct after round start holds the cursor on his first record without
+stepping (Oboro's code owns the advance), which is the expected boundary:
+his own animation needs his own code — the thunk map — and nothing before it.
+
+Instrument note: `nb.dbg.on_exec` fired ''zero'' times on the pre-fight
+loader in every run while `nb.dbg.bp_add` on the same PCs counted hits — the
+exec seam is gated to the gameplay frame, the debugger's list is not.
+`nb.dbg.regs()` requires the machine argument (`FRAME_PLAYER`); a `frame_end`
+halt reports the frame tail's PC, and `last_hit().regs` is the breakpoint's.

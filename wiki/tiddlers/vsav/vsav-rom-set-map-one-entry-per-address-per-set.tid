@@ -1,0 +1,77 @@
+title: VSAV ROM-Set Map — One Entry per Address per Set (vsavj base; vsavjx and vsavjxae15 measured, Euro passed on)
+tags: VSAV CPS2 finding MEASURED OPEN vsavjx tooling
+type: text/vnd.tiddlywiki
+created: 20261005120000000
+modified: 20261005190000000
+
+<<callout correction "2026-10-05: THE vsavjx WORK-RAM CAVEAT IS EXPLAINED. The vsavjx_room divergence this map's RAM entries warn about is timing, not layout: 17 port hooks on vsavj's own code path cost cycles that move the vblank's interrupt point and then the game's tick boundaries. The RAM addresses are the game's; the values a vsavjx run reaches differ from vsavj's because the run is paced differently. See [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+<<callout correction "2026-10-05 (later): the RAM paragraph below said vsavjx_room's divergence was 'being bisected' and that no behaviour was claimed for vsavjx 'until that is explained', and every RAM entry carried the caveat 'under investigation'. It is explained (callout above), and the per-game-tick comparison is recorded; the paragraph and the entries' note now say what was measured and on which build. Also corrected: next_change counted RAW FILE positions, which hold each word byte-swapped; it now counts 68k addresses, so the directories' 104 is 105 (the low byte of the first long in Donovan's 4-byte slot at +0x68). The Euro set, promised as 'next', was passed on by the user.">>
+
+!! In one minute
+
+* ''The training mode being rebuilt in nbneo has to run on several VSAV sets, and needs, per set, what each address it uses is there.'' This is the user's request of 2026-10-05; the shape was agreed between gouki, nbneo-rr and vsav-training-consolidation (the scoping note 2026-10-05-three-rom-sets.md in the cross-agent proposals channel, outside this repo).
+* ''`games/vsav/set-map.json` (`tools/set_map.py`, `--check` in `check_all`) gives every name nbneo looks up an explicit entry for each set'' — the base names are nbneo's generated offsets table (lua/data/vsav-offsets.lua in nbneo-rr), copied verbatim to `games/vsav/sources/nbneo-vsav-offsets.lua` so the build needs no sibling checkout.
+* Status per set: `same` / `moved` / `region-specific` / `patched-by-hack` / `unknown`. ''A missing name, or `unknown`, must raise in the consumer — never fall back to the vsavj value'' (nbneo-rr's rule 1: "unknown for this set" and "shares vsavj's" are different facts).
+* Columns: `vsavjx` and `vsavjxae15` (measured), `vsav` (Euro: passed on, every entry `unknown`).
+
+!! The copy is checked against its upstream
+
+<<ev MEASURED>> ''`--write` and `--check` compare the committed copy byte-for-byte with its upstream, nbneo-rr's generated lua/data/vsav-offsets.lua, and fail on any difference'', printing the re-copy command; the copy's sha256 is in `meta.base_source_sha256`. A missing upstream fails too, unless `--no-upstream` says so on purpose. The first run of this check failed for real: the copy had drifted. nbneo-rr's generator had added comment lines flagging three aliased player offsets (`0x018`, `0x026`, `0x140`); the parsed table was identical. The copy was refreshed with `python3 tools/set_map.py --in ~/dev/anita/nbneo-rr/lua/data/vsav-offsets.lua --write`.
+
+Each check is made to fail on demand. Each command must exit 1:
+* `--check --sabotage`: one entry's status is flipped.
+* `--check --sabotage source`: the upstream bytes are perturbed. It prints DRIFTED.
+* `--check --sabotage ledger`: the ledger write at `0x01AFB0` is dropped. It prints "8 byte(s) differ … with no … write over them".
+* `--check --upstream /nonexistent`: the upstream is missing.
+
+!! Built sets: vsavjx and vsavjxae15
+
+Both are vsavj's program patched in place by `hacks/vsavjx/tools/build-port.py`. `vsavjx` is the build `donovan-huitzil-pyron` (layers: ports). `vsavjxae15` is the build `vsavjxae15` (layers: ports, ae15, toremo). For each set, the tool reads the deployed `~/ROMs/<set>.zip` and checks two things, failing the build if either is false:
+* the zip carries the manifest's CRC for all eight program files (`hacks/vsavjx/ports/<build>.expected-roms.json`);
+* every program byte that differs from vsavj lies under a write in the build's ledger (`<build>.writes.json`). An opcode-view write covers its whole words, because the encryption is per word.
+
+<<ev MEASURED>> Program bytes that differ from `vsavj.zip` (`meta.builds`):
+<<callout correction "2026-10-05, later: both builds were rebuilt with the char-id mask hooks (four 6-to-10-byte jsr sites, 32 more changed bytes each) and redeployed. Was vsavjx 978 bytes (771d6c89…), vsavjxae15 3,432 bytes (05554126…).">>
+* vsavjx: 1,010 bytes, zip sha256 `71213728…`.
+* vsavjxae15: 3,464 bytes, zip sha256 `c680c86a…`.
+
+Both shas equal the manifests' deterministic-build shas.
+
+<<ev MEASURED>> ''All 22 ROM addresses in the base map are `same` in both builds'' (the 16 bytes at each address; the anim and box directories, the cancel-timer tables, the DIP bytes, the five exec hooks). `next_change` records the distance to the first changed byte after each address, because a table can be patched past its first bytes. The select neighbour table `0x0211E4` is such a table, and it is not in this base map. Distances:
+* vsavjx: 11 addresses at 105 (the anim and box directories: Donovan's slot `0x1A` × 4 = `0x68`, plus one byte); `PUSHBLOCK_INPUT_COUNT_CHECK` at 770; 10 with no change within `0x400`.
+* vsavjxae15: the same 12. In addition, `LOAD_ATTACK_ANIMATION` is at 752 and `LOAD_CANCELABLE_ATTACK_ANIMATION` is at 802. Both point at `0x0281A8`, inside TOREMO's refill `jsr` at `0x0281A6` (`next_change_phase` `toremo`). That leaves 8 with no change.
+
+Figures from `python3 tools/set_map.py --write` and a Counter over `games/vsav/set-map.json` entries by `kind`, `status`, `phase`, `next_change`.
+
+!!! phase — which build layer introduced the bytes
+
+<<ev MEASURED>> ''Each ROM entry carries `phase`. It is `["vsavj"]` when none of its bytes changed. Otherwise it lists the layers of the ledger writes under the changed bytes.'' A write's layer is derived, not assigned. The layer chain comes from the manifests' `layers` fields: `donovan-huitzil-pyron` (ports), then `vsavjxae15-core` (+ae15), then `vsavjxae15` (+toremo). A write belongs to the first build whose ledger holds the identical write (`at`, `n`, `view`, `new`).
+* Of vsavjxae15's 606 writes, 519 are ports, 67 ae15 and 20 toremo.
+* The derivation agrees with the ledger's own `kind` labels except at one write: the Huitzil CSS-entry hook at `0x011108`. Its kind is `hook`, but it derives as `ae15`. That is right for this question: the hook was moved there from `0x020B9C` because AE replaces the routine that held it, so the AE layer introduced that address's state.
+* All 22 ROM entries are `["vsavj"]` in both sets.
+* <<ev OPEN>> RAM entries carry no `phase` (absent, not `vsavj`). The ledgers record ROM writes. Which code writes a RAM address at run time is not a build output.
+
+!!! Work RAM
+
+<<ev SOURCE>> ''The 244 work-RAM addresses and offsets (75 work-RAM, 111 player offsets, 58 other offsets) are `same` in both builds'': the build writes ROM files only, so the RAM layout is the game's. Each entry's `note` says what is known about the values:
+
+* vsavjx: <<ev MEASURED>> the `vsavjx_room` frame-1 divergence is timing, not layout. That gate hashes the whole savestate per emulator frame; see the callouts above. The repo records a per-game-tick comparison of all work RAM (`tools/stock_play_check.py`), excluding only the dead stack below the live SSP. Results:
+** normal speed: identical to vsavj for 6,000 ticks;
+** turbo speed: one tick dropped (tick 1007);
+** attract: a 2-frame lag at tick 1446.
+* <<ev OPEN>> Those runs predate the deployed `vsavjx.zip`. They are recorded with commits `1d48b67` and `4b863be` ([[vsavjx + AE 1.5 — The Merged Build (vsavjxae15)]] §8). The deployed zip was rebuilt after `3723fa1`, and the repo records no stock-play run on it. So the per-tick identity is measured for earlier builds of the same ports layer, not for the image this map describes.
+* vsavjxae15: <<ev OPEN>> no per-tick comparison against vsavj is claimed. AE 1.5 and TOREMO change play by design. `meta.toremo_ram_written` lists TOREMO's nine RAM writes from `games/vsavae15/changes.json`. Two map entries are hit exactly as absolute addresses, and they carry `toremo_writes`:
+** `Hud.ROUND_CLOCK` `0xFF8109`: a5+`0x109`, not decremented;
+** `Unconfirmed.STAGE_OR_OBJECT_STATE_1` `0xFF8004`: a5+`0x04`, the mode word.
+* <<ev OPEN>> TOREMO's player-relative writes are not matched to entries (`+0x50`/`+0x52`, `+0x3F0`, `+0x3B0`, `+0x109`). Neither are AE core's instant-rematch fields. The reason: the base map's `kind` does not say which base an offset is from, and `Match.ROUND_TIMER` `0x109` (a system offset) would collide with player `+0x109` (meter).
+
+!! vsav (Euro 970519) — passed on
+
+The user passed on the Euro set (2026-10-05: "lets pass on euro"). It is not pending work. Every `vsav` entry stays `unknown`, so a lookup raises.
+
+The image findings stand as recorded:
+* <<ev MEASURED>> `~/ROMs/vsav.zip` is not a pristine Euro set. Its `vm3e.03d` has CRC `2fecbada`; the driver expects `f5962a8c`.
+* A clean copy exists in the fbneo-rr checkout's roms directory.
+
+The Aesthetic Edition is now covered through the merged build `vsavjxae15` (AE 1.5 rebased onto vsavj), not as a separate Euro-based set.

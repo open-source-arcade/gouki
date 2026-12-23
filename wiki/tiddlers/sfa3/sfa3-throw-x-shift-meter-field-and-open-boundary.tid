@@ -1,0 +1,158 @@
+title: SFA3 Throw X-Shift, Meter Field, and Open Boundary
+tags: SFA3 VSAV finding open ROM MEASURED OPEN correction throw-legality meter
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260806000000000
+
+Source: ''docs/sfa3/disassembly-notes.md'' §6, §7, §8 (original).
+
+!! 6. The throw x-shift — an SFA3-only refinement
+
+''What it is.'' A small piece of arithmetic that runs when a throw connects
+and the game is about to spawn/position the resulting throw interaction: it
+applies a //signed// horizontal offset, read from the thrower's own struct, on
+top of the thrower's current x-position, before committing the new position.
+
+```
+0x050970:  197c 0006 0009  moveb #6,%a4@(9)
+0x050976:  302e 01e4       movew %fp@(484),%d0            ; signed x-shift, +0x1E4 (484 decimal)
+0x05097a:  d06e 0010       addw  %fp@(16),%d0             ; + pos_x, +0x10
+0x05097e:  3940 0010       movew %d0,%a4@(16)             ; write new pos_x on the spawned object
+0x050982:  396e 0064 0014  movew %fp@(100),%a4@(20)
+```
+
+`+0x1E4` is read as a signed word and added directly to `+0x10` (pos_x) —
+exactly the `rws(base+0x1E4)` semantic peon2's Lua describes for
+`process_throw`. `[ROM]` The field is confirmed but is also overloaded
+elsewhere in the code as an object pointer at a different call site
+(`0x04697E`, noted in the peon2 source) — meaning `+0x1E4` means different
+things at different points in the object's life cycle, which is common in
+this codebase but worth flagging so it isn't assumed to always mean
+"x-shift."
+
+''Why this is worth its own section'': per the design spec §3, VSAV's
+`process_throw` has //no analogue for this shift at all// — it calls
+`define_box` and stops. SFA3 adds this extra positional nudge on top of the
+shared box-definition step. It's a small delta, but it's evidence in the
+same direction as [[SFA3 Throw-Legality Dispatch (Disassembly)]] and
+[[SFA3 Hitbox and Box-Table Disassembly]] §5.6: SFA3 extended the shared
+engine's throw path with genuinely new behavior, not just retuned numbers.
+
+!! 7. The meter field — a cautionary case
+
+This section exists because it's the clearest example in the whole seed of
+"the source was right about the //value//, wrong about the //structure//," and
+that distinction matters for anyone building on this data.
+
+''What peon2 claims.'' `sfa3.lua:52` states `p1meter = 0xFF851F` — i.e.
+player-base `+0x11F`, read as a byte.
+
+''What a displacement sweep for `0x11F` finds.'' Six references to
+displacement `287` (`0x11F`) anywhere in the disassembled code, and ''all
+six'' are `%a5@(287)` — meaning every one of them is relative to the
+''system base'', i.e. the //global// address `0xFF811F`, not a per-player
+field. Zero player-relative (`%fp`/`%a1`-based) reads of `+0x11F` exist
+anywhere in the swept code. On its own, this makes the claimed field look
+unsupported.
+
+''What actually clamps to the stated max.'' peon2 separately claims
+`p1maxmeter = 0x90` (144). Searching for that literal against a struct
+displacement resolves the field immediately and unambiguously:
+
+```
+0x02efdc:  0c6e 0090 011e  cmpiw #144,%fp@(286)           ; meter vs max, +0x11E (286 decimal)
+0x02efe0:  6506           bcss  0x2efea
+0x02efe4:  3d7c 0090 011e  movew #144,%fp@(286)           ; clamp meter to 144
+0x02f090:  317c 0090 011e  movew #144,%a0@(286)           ; same clamp, other codepath
+```
+
+The real field is a ''16-bit word at player `+0x11E`'' — one byte //before//
+where peon2 said, and twice as wide. `[ROM]` A broader sweep found 229
+references to this displacement, 199 of them through `%fp` — this is a
+heavily used, unambiguously player-relative field, unlike the six
+global-only hits at `+0x11F`.
+
+> ''CORRECTION.'' peon2's `p1meter = 0xFF851F` (player `+0x11F`, byte) is
+> the wrong offset and the wrong width. The field the game actually
+> maintains is a word at `+0x11E`, one byte to the left and twice as wide.
+
+''Why the Lua worked anyway.'' `+0x11F` is the //low-order byte// of the
+big-endian word at `+0x11E`. Since the meter value is clamped to 144 and
+never goes negative or above 255, its low byte alone happens to carry the
+full displayed value — so reading a byte at `+0x11F` returns the correct
+number //by construction//, even though the actual field the game maintains is
+the word one byte to the left. A training-mode overlay reading it this way
+would show the right number on screen. But the annotation "player+0x11F is
+the meter, read as a byte" is structurally wrong: it names the wrong offset,
+the wrong width, and — because `+0x11F` also happens to collide with unrelated
+global uses at `0xFF811F` — a naive reader who tried to //write// to that
+address, or who assumed the surrounding bytes belonged to the meter, would be
+corrupting the wrong data. This is why the peon2 seed marks this entry
+PARTIAL rather than CONFIRMED even though the game-visible value it produces
+is correct: correctness of the observed number is not the same claim as
+correctness of the structural description.
+
+!! 8. What we have not looked at
+
+This document covers seven routines/topics out of the 78-entry peon2 seed.
+What follows is the honest boundary of that coverage — PARTIAL and
+UNCONFIRMED entries not discussed above, and mechanics the "what is NOT
+established" note in the design spec (§3) already flags, restated here for
+completeness:
+
+* ''`0x82` tripwire id_ptr'' — UNCONFIRMED (see
+  [[SFA3 Hitbox and Box-Table Disassembly]] §5.5). 1,260 sweep references,
+  none co-located with evidence that would separate it from unrelated uses
+  of that offset elsewhere in the engine.
+* ''`active()`'s `0x40000`/`0x60000` literals'' at globals `0xFF8004`/
+  `0xFF8008` — UNCONFIRMED. The addresses themselves are confirmed as a
+  real game-mode longword pair, written together at `0x003FAC`/`0x003FB0`,
+  but neither claimed literal value is ever stored to or compared against
+  them anywhere in the swept code; the only occurrences of `0x60000` in the
+  code region are unrelated 16.16 fixed-point velocity constants.
+* ''`+0x0B` flip_x'' — PARTIAL. Confirmed as a per-object bitflag byte
+  (`btst #0`/`#1` at `0x0212D4`/`0x0212B8`), tested 2,042 times across the
+  swept code; the specific "this bit means facing direction" semantic is
+  plausible and matches both peon2 Lua files' independent agreement on the
+  same offset, but is inferred, not read off a label.
+* ''`+0x5E` combo counter'' — PARTIAL. ~48 player-relative references,
+  compared/capped around values `0x1F`/`0x10`, but no confirmed routine ties
+  it unambiguously to combo counting; the peon2 source's own P1/P2 naming for
+  this field is internally swapped (its "p1combocounter" address sits at
+  P2's struct base), which is itself worth knowing before trusting either
+  label.
+* ''`0xFF8290` screen_left'' — PARTIAL. A real global word, initialized to
+  `0x40` and copied to `%a5@(0x26)`, with 48 references; the "left edge of
+  screen" semantics is inferred from the peon2 name, not verified against
+  camera/scroll logic.
+* ''`friends` character-id pairs'' (`0x17`, `0x22`) — PARTIAL. Both
+  values are confirmed as character-ID literals compared against player
+  `+0x2` inside what looks like an object-interaction filter
+  (`0x024DB2`, `0x02330E`, `0x023E8A`, `0x02423E`), but whether the semantic
+  is "friendly fire exemption" as the name implies, versus some other
+  same-character-only interaction rule, has not been checked against actual
+  gameplay behavior.
+* ''Round timer at `0xFF8109`'' — CONFIRMED but not covered in depth above;
+  the game initializes it to 99 and decrements it with a `subqb #1`, gated
+  by comparisons to 80/60/40/20 (difficulty or announcer-cue thresholds,
+  unverified which).
+* ''CHAR_ID table values and index-to-character mapping'' (see
+  [[SFA3 Hitbox and Box-Table Disassembly]] §3) — the table's shape and
+  cardinality are confirmed, but the per-index character identity and the
+  meaning of the table's word values are both `[OPEN]`.
+* ''Everything the design spec already scopes as unverified'': whether
+  animation state machines, hit reaction, or damage scaling share structure
+  between SFA3 and VSAV has not been tested by anything in this document or
+  its sources. The box-table schema match ([[SFA3 Hitbox and Box-Table Disassembly]] §5) is evidence for the object/collision layer specifically
+  — it says nothing about whether the broader claim ("A3 adds more air
+  states, a counter state, three play styles per character, same underlying
+  animation/attack system") holds. Treat that broader claim as entirely
+  open.
+* ''Player slots 3/4'' (`0xFF8C00`/`0xFF9000`, implied by the `0x400` object
+  stride) — never exercised in any routine examined; whether SFA3 actually
+  uses more than two player slots at runtime (e.g. for spectator/dramatic
+  battle modes) is unverified from disassembly alone.
+
+None of the above should be read as embarrassing gaps to paper over — they
+are the actual current boundary of what disassembly has settled, stated so
+the next reader can tell a verified claim from a plausible one at a glance.

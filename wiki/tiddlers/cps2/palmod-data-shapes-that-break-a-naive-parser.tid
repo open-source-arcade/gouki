@@ -1,0 +1,23 @@
+title: PalMod Data Shapes That Break a Naive Parser
+tags: CPS2 SFA3 VSAV method palmod
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palmod-cps2-data-model.md'' (original), section "6. Data shapes that break a naive parser".
+
+Research notes read out of `~/dev/PalMod` (read-only), cross-checked against `~/dev/anita/mbdcps2/sfa3.bin` where noted. Ordered roughly by how likely each is to bite. These are the hazards a parser of PalMod's `*_DEF.h` headers must handle correctly across all 20 CPS2 titles PalMod covers (see [[PalMod CPS2 Games Survey and the SFA3 Extract]]), not just SFA3.
+
+! ''Arithmetic offset expressions.'' `0x32a12 + 0x00`, `0x6e2c0 + (0x3c0 * 12)`. Present in 14 of the 20 CPS2 titles; 2544/5298 of VSAV2's entries and 555/560 of VampireHunter's. ''This is the single biggest hazard'' — a hex regex drops them silently and you get a plausible-looking undercount, which is exactly what produced the `2291` figure (see [[PalMod CPS2 Data Model — Corrections to the Established Facts]]).
+! ''Shift expressions in the CRC table and unit tree.'' `0x6f24855 - 0x2d392`, `0x925f5d7 - 0x13d0c`, `0x6f23595 - (0x6f24855 - 0x2d392)`. Same fix: evaluate, don't match.
+! ''Dead `#ifdef` blocks holding stale duplicate arrays.'' `USE_OLD_STYLE_SFA3_STAGES` in SFA3 (5 arrays, 67 entries, ''same names'' as the live ones); `#ifdef NOTES` around MAME `ROM_START` blocks inside CRC initialiser lists in most `Game_*_A.h`. A C++ compiler drops them; a text parser must too, or you get silent name collisions.
+! ''Omitted trailing fields.'' `{ L"…", 0x2c112, 0x2c132 }` — a 3-field entry whose `indexImgToUse` defaults to `0xffff`, not to 0. 134 in SFA3, 496 in VSAV2, 333 in SFA2. Positional field parsing plus correct defaults is mandatory.
+! ''One DEF header serving many ROM chips / revisions.'' SFA2 has 7 `sCoreGameData` blocks over 7 physical ROM files (`sz2.07`, `sz2.08`, …) with ''different'' `SFA2_A_UNITS_07_REV1/REV2/08_REV1/08_REV2` trees selected at load time by filename (`CGame_SFA2_A::SetSpecialRuleForFileName`, a filename→enum `std::map`). SSF2/SSF2T/HSF2/VHUNT2/MSH/MSHVSF likewise split portraits / characters / stages across separate chips. ''You cannot assume one DEF header = one address space.'' Only the tree reachable from the selected core's `psUnitData` is valid for a given ROM.
+! ''Symbol-name collisions across classes in one header.'' `m_sFileLoadingData` and `m_rgCRC32Data` are declared once per class in the same file (`CGame_SFA3_A` and `CGame_SFA3_S` both). Resolve by lexical scope / nearest-preceding declaration, not by a flat name→value dict.
+! ''Per-unit `nROMShift`'' as a 5th `sDescTreeNode` field (SSF2, SFZ3U, SFA2, SF2WW, and several non-CPS2 games). Easy to miss because it is optional and usually absent.
+! ''`#define`d node names.'' `{ k_sfa3NameKey_ChunLi, DESC_NODETYPE_TREE, … }` — field 0 is not always a string literal.
+! ''Non-`Sequential` `FileReadType`.'' 115 of 398 usages repo-wide are `Interleaved_2FileSets` / `Interleaved_4FileSets` / `Interleaved_Read2Bytes_LE|BE`. Under interleaving, `nPaletteOffset` is an address in a ''virtual byte-interleaved composite'' and must be divided by 2 or 4 and split across file handles (`GetSIMMLocationFromROMLocation`). No CPS2 arcade title uses this — but Punisher (CPS Dash) and several NeoGeo games do, so a "CPS2-general" reader should at minimum detect and refuse it rather than mis-decode.
+! ''Fully bespoke games.'' MVC2 (`CGame_MVC2_A : CGameWithExtrasFile`) does not use `sCoreGameData`/`sGame_PaletteDataset` at all — offsets come from `GetBasicOffset(nPalId)` computed at runtime. There is nothing to parse. Detect the absence of `sCoreGameData` and skip.
+! ''`nKnownPaletteCount` is a sanity hint, not ground truth.'' It matches the live count exactly for SFA3, VSAV, VSAV2, CVS2, XMVSF, Cyberbots, SPF2T, SFA1, RODSM2. It is a per-ROM ''subset'' for the multi-chip games, `None` (omitted) for GEMFIGHTER/MVC/VHUNT2/SSF2T, and 932 vs 921 for COTA. Use it to cross-check single-ROM games; never use it as the count.
+
+These are PalMod's own source-code shapes (third-party structure), described here as reading hazards for a gouki parser — not gouki ROM findings.

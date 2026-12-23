@@ -1,0 +1,28 @@
+title: CPS2 Sprite Index Table
+tags: VSAVwiki Sprites sprites source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>indexCPS2Sprites_* — the Vampire block</em></p>
+<p class="lead">A palette row's <code>indexImgToUse</code> is one of these enum values (<code>enum CHARACTERS_CPS2</code> in <code>palmod/Game/ImgIdDef.h</code>, under <code>IMGDAT_SECTION_CPS2</code>). The preview key is <code>(unitId &lt;&lt; 16) | imgId</code>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th class="m">Index</th><th>Sprite</th><th class="m">Index</th><th>Sprite</th></tr></thead>
+      <tbody>
+      <tr><td class="m">0x03</td><td>Morrigan</td><td class="m">0x6D</td><td>Vamp_Jedah</td></tr>
+      <tr><td class="m">0x04</td><td>Anakaris</td><td class="m">0x6E</td><td>Vamp_LeiLei</td></tr>
+      <tr><td class="m">0x1F</td><td>BBHood</td><td class="m">0x6F</td><td>Vamp_Lilith</td></tr>
+      <tr><td class="m">0x20</td><td>Felicia</td><td class="m">0x71</td><td>Vamp_Phobos</td></tr>
+      <tr><td class="m">0x51</td><td>Anita</td><td class="m">0x73</td><td>Vamp_QBee</td></tr>
+      <tr><td class="m">0x67</td><td>Vamp_Aulbath</td><td class="m">0x74</td><td>Vamp_Sasquatch</td></tr>
+      <tr><td class="m">0x68</td><td>Vamp_Bishamon</td><td class="m">0x76</td><td>Vamp_Victor</td></tr>
+      <tr><td class="m">0x69</td><td>Vamp_Dee</td><td class="m">0x77</td><td>Vamp_Zabel</td></tr>
+      <tr><td class="m">0x6A</td><td>Vamp_Demitri</td><td class="m">0x7A</td><td>Vamp_DarkGallon</td></tr>
+      <tr><td class="m">0x6C</td><td>Vamp_Gallon</td><td class="m">0x7B</td><td>Vamp_OboroBishamon</td></tr>
+      </tbody>
+    </table></div>
+    <h2>VSAV-only helper sets</h2>
+    <p><code>VSAV1_WinPortraits</code> (0x78) · <code>VSAV1_MidnightBliss</code> (0x79) · <code>VSAV1_Bonus</code> (0x7C) · <code>VSAV1_Stages</code> (0x81). "Win Portrait" and "Midnight Bliss" rows point at these with the character's own id as the sub-index.</p>
+    <p>Console-only, excluded from VSAV: Vamp_Donovan (0x6B), Vamp_Marionette (0x70), Vamp_Pyron (0x72). See [[VSAV_A_IMGIDS_USED]].</p>

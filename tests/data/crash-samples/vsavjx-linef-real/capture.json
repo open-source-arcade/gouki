@@ -1,0 +1,729 @@
+{
+ "captured_utc": "2026-10-05T13:39:39Z",
+ "code_view": "every code window is program bytes AS FETCHED: prog_opcode below the decrypted bound, prog_data above it (the fetch mapping is the data buffer there); *_mirror for the donor image at 0xA00000 on vsavjx",
+ "code_windows": [
+  {
+   "base": "0x00A1E83D",
+   "hex": "2F114738A572C918F81D1F0D2FE92C4715190CB99B1BF74BAC5AAB53723040101A9B517A40A061F457C5D1E6385749AD3E8BF8C3C4B3E6B01C7B8456DEF70DFFCE7E678AF96077730FBF22DD3BAE82DDAE9044FBBB4DE080B478AE00574FE4696C3F390509C639FF2B66C9BF82DC98AB",
+   "view": "prog_opcode_mirror",
+   "why": "stacked pc"
+  }
+ ],
+ "dump_patch": {
+  "addr": "0x000166",
+  "applied": false,
+  "view": "code",
+  "word_before": "0x04A2",
+  "word_now": "0x04A2"
+ },
+ "exception_frame": {
+  "absent": "status_word, access_address, ir: a group-1/2 exception pushes only SR and PC (6 bytes)",
+  "group": 1,
+  "mode": "user",
+  "pc": "0x00A1E86D",
+  "pc_is": "fault",
+  "pre_exception_ssp": "0x00FF7FF6",
+  "sp_at_entry": "0x00FF7FF0",
+  "sr": "0x0000"
+ },
+ "fault": {
+  "group": 1,
+  "name": "linef",
+  "number": 9,
+  "stacked_pc_is": "fault",
+  "stub": "0x000140"
+ },
+ "fault_sp": "0x00000001",
+ "fault_stack": "usp",
+ "files": {
+  "pre_crash_blob": "pre-crash.blob",
+  "pre_crash_nbs": "pre-crash.nbs",
+  "replay": "replay.tsv",
+  "screen_after": {
+   "h": 224,
+   "meaning": "after the trigger frame plus 3 more (reboot or dump screen)",
+   "order": "BGRX",
+   "pitch": 1536,
+   "png": "screen-after.png",
+   "raw": "screen-after.bgrx",
+   "target": "host",
+   "w": 384
+  },
+  "screen_at_fault": {
+   "h": 224,
+   "meaning": "the framebuffer when the trigger fired: the LAST COMPLETED frame before it",
+   "order": "BGRX",
+   "pitch": 1536,
+   "png": "screen-at-fault.png",
+   "raw": "screen-at-fault.bgrx",
+   "target": "host",
+   "w": 384
+  },
+  "work_ram": "work.bin"
+ },
+ "format": "gouki-crash-capture/1",
+ "frame": 8527,
+ "game": {
+  "pack": "vsav",
+  "parent": "vsav",
+  "set": "vsavjx",
+  "title": "Vampire Savior - the lord of vampire (970519 Japan, + Vampire Savior 2 mirror for character ports)"
+ },
+ "injection": null,
+ "input_history": {
+  "frames": [
+   {
+    "frame": 8400,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8401,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8402,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8403,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8404,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8405,
+    "keys": ["p1 down", "p1 left"]
+   },
+   {
+    "frame": 8406,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8407,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8408,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8409,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8410,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8411,
+    "keys": ["p1 left"]
+   },
+   {
+    "frame": 8412,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8413,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8414,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8415,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8416,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8417,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8418,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8419,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8420,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8421,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8422,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8423,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8424,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8425,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8426,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8427,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8428,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8429,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8430,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8431,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8432,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8433,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8434,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8435,
+    "keys": ["p1 down", "p1 right"]
+   },
+   {
+    "frame": 8436,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8437,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8438,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8439,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8440,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8441,
+    "keys": ["p1 up", "p1 fire 1"]
+   },
+   {
+    "frame": 8442,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8443,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8444,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8445,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8446,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8447,
+    "keys": ["p1 right", "p1 fire 3"]
+   },
+   {
+    "frame": 8448,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8449,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8450,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8451,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8452,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8453,
+    "keys": ["p1 up", "p1 left", "p1 fire 3"]
+   },
+   {
+    "frame": 8454,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8455,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8456,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8457,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8458,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8459,
+    "keys": ["p1 fire 5"]
+   },
+   {
+    "frame": 8460,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8461,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8462,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8463,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8464,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8465,
+    "keys": ["p1 down", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8466,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8467,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8468,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8469,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8470,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8471,
+    "keys": ["p1 up", "p1 fire 2"]
+   },
+   {
+    "frame": 8472,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8473,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8474,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8475,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8476,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8477,
+    "keys": ["p1 down", "p1 fire 4"]
+   },
+   {
+    "frame": 8478,
+    "keys": []
+   },
+   {
+    "frame": 8479,
+    "keys": []
+   },
+   {
+    "frame": 8480,
+    "keys": []
+   },
+   {
+    "frame": 8481,
+    "keys": []
+   },
+   {
+    "frame": 8482,
+    "keys": []
+   },
+   {
+    "frame": 8483,
+    "keys": []
+   },
+   {
+    "frame": 8484,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8485,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8486,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8487,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8488,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8489,
+    "keys": ["p1 fire 1"]
+   },
+   {
+    "frame": 8490,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8491,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8492,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8493,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8494,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8495,
+    "keys": ["p1 up", "p1 left", "p1 fire 2"]
+   },
+   {
+    "frame": 8496,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8497,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8498,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8499,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8500,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8501,
+    "keys": ["p1 down", "p1 left", "p1 fire 4", "p1 fire 5"]
+   },
+   {
+    "frame": 8502,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8503,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8504,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8505,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8506,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8507,
+    "keys": ["p1 down", "p1 right", "p1 fire 1", "p1 fire 2", "p1 fire 3"]
+   },
+   {
+    "frame": 8508,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8509,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8510,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8511,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8512,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8513,
+    "keys": ["p1 up", "p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8514,
+    "keys": []
+   },
+   {
+    "frame": 8515,
+    "keys": []
+   },
+   {
+    "frame": 8516,
+    "keys": []
+   },
+   {
+    "frame": 8517,
+    "keys": []
+   },
+   {
+    "frame": 8518,
+    "keys": []
+   },
+   {
+    "frame": 8519,
+    "keys": []
+   },
+   {
+    "frame": 8520,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8521,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8522,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8523,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8524,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8525,
+    "keys": ["p1 left", "p1 fire 6"]
+   },
+   {
+    "frame": 8526,
+    "keys": ["p1 right", "p1 fire 2"]
+   },
+   {
+    "frame": 8527,
+    "keys": ["p1 right", "p1 fire 2"]
+   }
+  ],
+  "game_word": "0xFF8058",
+  "note": "keys = what this harness held (nb.hold) for each frame from the pre-crash blob to the trigger",
+  "source": {
+   "hold": 6,
+   "mode": "random",
+   "seed": 11
+  }
+ },
+ "machine": {
+  "nb_version": 2,
+  "nbneo_dirty_files": 0,
+  "nbneo_exe": "/home/nbee/dev/anita/nbneo-rr/build/nbneo-gui",
+  "nbneo_git": "bd038e1ca0ae268ad618a2ff8b892203fb64b11c",
+  "rom_provenance": {
+   "epoch": 0,
+   "patched_words": 0,
+   "pristine": true,
+   "seal": "0000000000000000"
+  },
+  "rom_zip": {
+   "path": "/home/nbee/ROMs/vsavjx.zip",
+   "sha256": "84094d026b1be3717cedb50cdffbe48b35f5d99e55b56600c7005cafa95dbc77"
+  },
+  "state_size": 558328
+ },
+ "main_loop_last_frame": 8478,
+ "main_loop_note": "the last frame the main-loop head 0x008E0C ran in, before the trigger",
+ "name": "vsavjx-linef-fuzz11",
+ "outcome": {
+  "dump_168_runs": 0,
+  "further_stub_hits": 0,
+  "post_frames": 3,
+  "reboot_608_runs": 1,
+  "reset_926_runs": 1
+ },
+ "pc_ring": {
+  "present": false,
+  "reason": "not in this nbneo build: nb.dbg.pc_ring_arm, nb.dbg.pc_ring_off, nb.dbg.pc_ring is nil"
+ },
+ "ram_windows": [
+  {
+   "base": "0x00FF32E0",
+   "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000BD00BA00B8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000BA8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000C900000000000000000000000000000000000000000000000000000000000000000000000000CE00CE00CE00CD80CD00C880000000000000000000000000000000000000000000000000000000000000000000000000CA80CA80CA80CA80CA80C980000000000000000000000000000000000000000000000000000000000000D200D200D200D100D080CB00CB00CA80CA000000",
+   "reg": "a3",
+   "value": "0x00FF3320"
+  },
+  {
+   "base": "0x00FF7FC0",
+   "hex": "FD0E0011F3F72078000001770000FFFD0000035F203A0A1B0033D9680078750000FF33200000000000FF800000000000000000A1E86D00FF02DC000B000011C200020000000402760004000000060000000000000000000090009080904090E090C0010A000C0100000C012B0009000C000F1B0E003F7080807D24610040001090009080904090E090C000CA00F4000002F400EB06F702F402014002000000000000000000000000E0210F3000000000000001012E000000000001012E000000A26A0000000000000800000000000000000000000000000001010100000000010101010501000000010000000101000200000000D70000000000000100000100000000020000000000000000000000000090C000F239000000000000000002020000000002000106010600000000000000010000000000000000000000000000",
+   "reg": "a5",
+   "value": "0x00FF8000"
+  }
+ ],
+ "registers": {
+  "a0": "0x00000002",
+  "a1": "0x0033DF46",
+  "a2": "0x007880C0",
+  "a3": "0x00FF3320",
+  "a4": "0x00000000",
+  "a5": "0x00FF8000",
+  "a6": "0x00000140",
+  "a7": "0x00FF7FF0",
+  "at": "exec_hook",
+  "d0": "0x00004E75",
+  "d1": "0x00000327",
+  "d2": "0x0000D0F8",
+  "d3": "0xFD0E0011",
+  "d4": "0x30732180",
+  "d5": "0x0000FFFF",
+  "d6": "0x0000FFFD",
+  "d7": "0x0000035F",
+  "pc": "0x00000140",
+  "ppc": "0x00A1E86D",
+  "sr": "0x2000",
+  "ssp": "0x00FF7FF0",
+  "usp": "0x00000001"
+ },
+ "registers_at_start": {
+  "a0": "0x00A5522E",
+  "a1": "0x002AA66E",
+  "a2": "0x00708584",
+  "a3": "0x00FF8280",
+  "a4": "0xFFFF8800",
+  "a5": "0x00FF8000",
+  "a6": "0x00FF8800",
+  "a7": "0x00FF06DA",
+  "at": "running",
+  "d0": "0x00000000",
+  "d1": "0x00000040",
+  "d2": "0x00090030",
+  "d3": "0x000003FF",
+  "d4": "0x00E00100",
+  "d5": "0x0000FFFF",
+  "d6": "0x00000150",
+  "d7": "0x000001F6",
+  "pc": "0x00022126",
+  "ppc": "0x00022126",
+  "sr": "0x0004",
+  "ssp": "0x00FF7FF6",
+  "usp": "0x00FF06DA"
+ },
+ "registers_note": "read in the on_exec callback on the stub before it ran: the faulting register file, except pc (= the stub) and sr (exception entry; the faulting SR is the stacked one)",
+ "replay": {
+  "compared": "trigger, frame, stub, every register, exception-frame SR/PC, all 64 KB of work RAM",
+  "differences": [],
+  "from_frame": 8400,
+  "ran": true,
+  "reproduced": true
+ },
+ "return_candidates": [],
+ "run": {
+  "blob_every": 60,
+  "blob_ring": 3,
+  "fixture": "fixtures/vsavjx/vsavjx_huitzil_roundstart.nbs",
+  "frames_requested": 20000,
+  "hang_frames": 300,
+  "pre_crash_frame": 8400
+ },
+ "saved_block": {
+  "base": "0x00FF0000",
+  "captured_at": "0x000164",
+  "hex": "00090000000000000000000000000000000000000000000000004E75000003270000D0F8FD0E0011307321800000FFFF0000FFFD0000035F000000020033DF46007880C000FF33200000000000FF80000000014000FF7FF600000000"
+ },
+ "saved_block_at_entry": {
+  "base": "0x00FF0000",
+  "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "note": "read at the stub, BEFORE the join saves this fault: whatever an earlier fault or the reset path left"
+ },
+ "speed": {
+  "addr": "0xFF8116",
+  "at_start": 6,
+  "at_trigger": 6
+ },
+ "stacks": {
+  "ssp": {
+   "base": "0x00FF7FD0",
+   "hex": "0000035F203A0A1B0033D9680078750000FF33200000000000FF800000000000000000A1E86D00FF02DC000B000011C200020000000402760004000000060000000000000000000090009080904090E090C0010A000C0100000C012B0009000C000F1B0E003F7080807D24610040001090009080904090E090C000CA00F4000002F400EB06F702F402014002000000000000000000000000E0210F3000000000000001012E000000000001012E000000A26A0000000000000800000000000000000000000000000001010100000000010101010501000000010000000101000200000000D70000000000000100000100000000020000000000000000000000000090C000F2390000000000000000020200000000020001060106000000000000",
+   "sp": "0x00FF7FF0"
+  }
+ },
+ "trigger": "fault"
+}

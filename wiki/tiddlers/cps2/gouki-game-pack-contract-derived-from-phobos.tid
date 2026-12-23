@@ -1,0 +1,116 @@
+title: gouki Game-Pack Contract, Derived From phobos
+tags: CPS2 VSAV spec method onboarding
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/phobos-seam-inventory.md'' (original), section //2. A — The game-pack contract//.
+
+This is gouki's own design, derived from analysing phobos's code (see [[phobos tools/ — Abstraction-Seam Classification]]); phobos itself is a read-only VSAV-specific reference submodule and does not define this contract. Union of every field the per-tool findings imply. `obtained` says how a NEW game (sfa3) gets it.
+
+!! ROM layout
+
+|!field |!type |!obtained |!consumed by |h
+|`game.id` |str (`vsavj`, `sfa3`) |MAME/mbdcps2 set name |`ghidra_rom`, `annotations_xref`, `re_search`, `rewrite_annotations_hw`, `jump_tables`, `m68k_symbols`, `gen_breakpoints` |
+|`game.title` |str |metadata |reporting only |
+|`rom.zip_name` |str (`vsavj.zip`) |MAME set name + `.zip` |`ghidra_rom._find_fbneo_rr` (content marker) |
+|`rom.parts` |ordered list[{name, size, offset}] |''MAME romset definition / mbdcps2 metadata'' — the 68k program region in load order. phobos carries names only (`ghidra_rom.py:194`); carry sizes so the concatenation is checkable |`ghidra_rom.data_image` |
+|`rom.program_size` |int (`0x400000`) |sum of `rom.parts` sizes (derive, do not declare twice) |`ghidra_rom.IMAGE_HI`, `verify_dasm.PROGRAM_ROM`, `anim_names` pointer domain, `jump_tables` |
+|`rom.encrypted_below` |int (`0x100000`) |''CPS2 hardware property, but verify per game'' — CPS2 encrypts instruction fetches in the first megabyte. Confirm by measuring the code/data diff (see the control set) |`ghidra_rom.CPS2_OPCODE_ONLY_BELOW`, `jump_tables.IMAGE_HI`, `verify_dasm`, every extractor's view choice |
+|`rom.data_view_word_swap` |bool (true) |CPS2 convention; `ghidra_rom.py:232-234` |`ghidra_rom.data_image` |
+|`rom.upper_data_range` |(int,int) (`0x100000..0x3FFFFF`) |derived from `encrypted_below` and `program_size` |`anim_names_from_rom:1117` (pointer plausibility) |
+|`rom.code_data_diff_count` |int (1,044,428) |''MEASURED'' — diff the two views over `[0, encrypted_below)`. See [[phobos Control Set — Numbers a Game-Pack Abstraction Must Reproduce]] |`ghidra_rom` error text, docs |
+|`paths.rom_repo_marker` |str (`roms/<zip>`) |repo convention |`ghidra_rom._find_fbneo_rr` |
+
+!! Address spaces
+
+|!field |!type |!obtained |!consumed by |h
+|`ghidra.project_name` |str (`vsavj`) |hand-created Ghidra project; ''must be mandatory, not preferential'' |`ghidra_rom.find_project` |
+|`ghidra.shifts` |list[(lo,hi,delta)] |''MEASURED'' — locate Ghidra byte signatures inside an mbdcps2 decryption, scanned at 0x200 resolution (`ghidra_rom.py:149-171`; a 16KB scan put the second boundary at 0x1E0000 and decoded Aulbath to ZERO animations). May be `[(0, size, 0)]` for a cleanly-imported project |`ghidra_rom.true_addr/ghidra_addr`, `rewrite_annotations_hw`, `m68k_symbols`, `anim_names_from_rom`, `re_search` |
+|`ram.window` |(int,int) (`0xFF0000..0xFFFFFF`) |MAME driver memory map |`addr_lint`, `m68k_symbols`, `m68k_english`, `re_search` |
+|`ram.code_window` |(int,int) (`0x000000..0x0FFFFF`) |derived |`addr_lint --include-code` |
+|`ram.system_base` |int (`0xFF8000`) |''hand-decoded'' — the A5 base |`addr_lint`, `m68k_english`, `m68k_symbols` |
+|`ram.player_bases` |list[int] (`[0xFF8400, 0xFF8800]`) |''hand-decoded'' — the A6 bases |`addr_lint`, `m68k_symbols`, `m68k_english`, `re_search` |
+|`ram.player_stride` |int (`0x400`) |''derived'' from `player_bases` (`m68k_symbols.py:263`) |`re_search:186` |
+|`system.tick_counter` |int (`0xFF8081`) |hand-decoded |`timeline`, `frameskip_from_rom` |
+|`system.game_speed` / `system.skip_flag` |int (`0xFF8116` / `0xFF8118`) |hand-decoded |`frameskip_from_rom` |
+
+!! Annotations and knowledge sources
+
+|!field |!type |!obtained |!consumed by |h
+|`annotations.raw_name` |str (`vsavj.json`) |Ghidra export naming convention |`annotations_xref`, `re_search`, `jump_tables`, `m68k_symbols`, `rewrite_annotations_hw`, `gen_breakpoints`, `anim_names` |
+|`annotations.hw_name` |str (`vsavj-hw.json`) |output of `rewrite_annotations_hw` |same |
+|`annotations.dispatch_name` |str (`vsavj-dispatch.json`) |output of `jump_tables --emit` |`re_search`, `jump_tables` |
+|`annotations.hw_keyed` |bool |whether keys already carry the shift (`m68k_symbols.py:439`) |`m68k_symbols.SymbolDB` |
+|`annotations.overlay_path` |path (`annotations-overlay.json`) |repo convention |`rewrite_annotations_hw` |
+|`annotations.count` / `.labelled_count` |int (16,453 / 12,582) |''MEASURED'' from the export; see the control set |docs, `--check` |
+|`env.prefix` |str (`VSAV` → `GOUKI`/`<GAME>`) |repo convention. phobos has 7 distinct `$VSAV_*` vars |every path resolver |
+|`wiki.dir_marker` |str (`vsav-wiki-clean`) |knowledge-base repo layout |`re_search:60` |
+|`wiki.char_json_dir` |path |knowledge-base layout; files carry their own `prefix`/`character` |`gen_breakpoints:44` |
+|`sources.memory_map_path` |path (`phobos:scripts/state/memory-map.lua`) |repo convention |`addr_lint`, `annotations_xref`, `m68k_symbols`, `dispatch_map` |
+|`sources.memory_map_absolute_tables` |list[str] |`addr_lint.py:130` |`addr_lint` |
+|`sources.char_id_owner_path` |path (`phobos:scripts/utilities/game_memory.lua`) |repo convention — the roster is PARSED, never restated |`jump_tables.roster` |
+|`sources.evidence_path` |path (`phobos:scripts/state/evidence.lua`) |repo convention |`m68k_symbols` |
+|`labels.char_prefix_re` |regex (`^([A-Z]{2})[_-]`) |''observed in the annotation corpus'' |`gen_breakpoints` |
+|`labels.extra_prefixes` |map (`{"OB":…, "HZ":…}`) |hand-filled for characters the wiki lacks |`gen_breakpoints` |
+|`labels.anim_table_re` |regex (`^([A-Z]{2,3})_anim_table$`) |observed |`anim_names_from_rom` |
+|`labels.char_anchor_re` |str (`<XX>_Handle_Special_Attempt`) |observed; the per-character attribution rule (`WORKFLOW.md:312-328`) |attribution logic |
+
+!! Game semantics — the part a config CANNOT carry alone
+
+Declare these as a ''game module'', not a flat config. Anything below whose value is a struct layout or a mechanism is a reimplementation surface.
+
+|!field |!type |!obtained |!consumed by |h
+|`chars.count` |int (16 main slots) |''hand-decoded'' from a table stride, never counted from the select screen |`box_tables.NUM_ENTRIES`, `anim_names`, `chain_tables`, `jump_tables.resolve_pattern2` |
+|`chars.table_span` |int (`0x80` = 32 longwords) |hand-decoded — the alias region `0x10..0x1B` (`WORKFLOW.md:297-310`) |`jump_tables`, `anim_names`, `attempt_tables` |
+|`chars.roster` |map id→name |parsed from `sources.char_id_owner_path` |reporting, all extractors |
+|`chars.phase_dependent_ids` |map (`{0x0B: {"css":"Random Select","match":"Hyper Zabel"}}`) |hand-decoded; the `0x0B` disagreement is deliberate (`box_tables:71-80`) |`box_tables`, `jump_tables`, `annotations_xref` |
+|`chars.alias_ids` |map (`{0x12: "outright→0x02", 0x18: "thunk→0x08"}`) |hand-decoded; the two mechanisms differ (`WORKFLOW.md:301-309`) |`jump_tables`, `attempt_tables`, `roll_handlers` |
+|`player.char_id_offset` |int (`+0x382`) |hand-decoded |`jump_tables.index_is_char_id`, `m68k_english._char_id_index`, `box_tables` |
+|`player.field_offsets` |map name→offset |hand-decoded; owned by `memory-map.lua` |`timeline`, `roll_handlers`, `box_tables`, `chain_tables`, `qbee_float`, `substate_graph`, `m68k_english` |
+|`player.substate_offset` |int (`+0x140`) |hand-decoded |`substate_graph` (baked into its opcode matchers) |
+|`tables.*` |map name→address |''hand-decoded from a `MOVEA.L`/`LEA` immediate in a named routine'', every one carrying its <<ev ROM>> cite. VSAV's set: `box_directory 0x0BD97A`, `box_schemes 0x0BD9FA`, `roll_handlers 0x0BD47A`, `special_attempt_handlers 0x0BD57A`, `hurt_table_dir 0x0BCF7A`, `char_tables {0xBCE7A,0xBCEFA,0xBCF7A,0xBCFFA,0xBD07A}`, `gfx_bank 0x0282D4`, `kd_type_records 0x028756`, `kd_kinematics 0x0287A0`, `downtime {0x028BE0,0x028C40,0x028CA0}`, `css {0x0211D4,0x0211E4,0x021264}`, `frameskip 0x8E6C`, `pushback 0x0285DE`, `substate_dispatch 0x0247FA`, `chain/renda 0x028E42..0x029000` |every `*_from_rom.py` |
+|`tables.<name>.view` |`"code"` \| `"data"` |''hand-decoded from the ADDRESSING MODE'' — `(pc,Dn)` → code, `(a0,Dn)` → data (`WORKFLOW.md:129-173`). Not a judgement call, and the wrong answer never errors |`ghidra_rom.dump(view=)` |
+|`tables.<name>.bound` |derived expression, not a literal |''derive from the delta to the next known table'' (`measurement.md:214-220`) |`wakeup_tables`, `jump_tables.table_entry_bound` |
+|`records.attack_record_size` |int (32) |hand-decoded |`box_tables` |
+|`records.attack_terminator` |(first-u16 values, corroboration rule) |hand-decoded; `(0x0040, 0x0080)` + ascending offset table |`box_tables` |
+|`anim.frame_stride` |int (24 / `+0x18`) |''measured live'' (pointer walk), not assumed |`anim_names` |
+|`anim.terminator_flags` |(offset, loop mask, stop mask) = (`+0x01`, `0x40`, `0x80`) |hand-decoded — `+0x17 == 0xFF` was WRONG and produced 0 slots (`measurement.md:240-249`) |`box_tables._anim_phases`, `anim_names` |
+|`boxes.slots` |list[(dir_index, struct_offset, name)] |hand-decoded; slot order ≠ struct order |`box_tables` |
+|`gfx.page_expr` |expression (`(w & 0x6000) << 3`) |hand-decoded; GFX ROM is not 68k-addressable (`WORKFLOW.md:88-96`) |`anim_names` |
+|`input.bits` / `input.payload_mask` |map / int (`0x770F`) |hand-decoded from the port reads |`timeline` |
+|`input.facing_normalise` |address (`0x02218E` + table `0x0221C8`) |hand-decoded |`timeline` |
+|`frameskip.speed_mask` / `.counter_mask` |int (`0x0F` / `0x1F`) |''hand-decoded from the instruction, not the annotation prose'' — the comment says "% 31", the instruction is `ANDI.W #$001F` |`frameskip_from_rom` |
+|`substate.value_domain` |set (even 0..54, 28 states) |derived by scanning immediate writers |`substate_graph` |
+|`gates.*` |per-extractor oracle set |''hand-decoded by walking bytes, or measured live'' — one per MECHANISM, keyed by `(handler, char_id)` where a mechanism is shared. `roll_handlers.ANCHORS` (8), `attempt_tables.ANCHORS` (11) + `BLOCK_SIZES` (6), `box_tables.LIVE_CONFIRMED` (2), `jump_tables.selftest` (1 table, 4 assertions) |the extractor's `--check` |
+
+!! Repo / harness (non-game, but must be declarable)
+
+`repo.top_level_dirs`, `repo.sibling_names`, `repo.lint_dirs`, `repo.manifest_path`, `harness.launcher_name` (`lemalta`), `harness.entry_points` (`Dev.begin`, `Timeline.run`), `harness.stream_schema` (`{f, run, t, d}`), `paths.dasm_dir`, `paths.pseudocode_dir`, `paths.breakpoint_catalog`, `paths.css_map`, and the per-generator output Lua module paths (`phobos:scripts/state/frameskip.lua`, `wakeup-rom.lua`, `chain-rom.lua`, `gfx-banks.lua`, `input-checks.lua`, `breakpoint-catalog.lua`).
+
+!! Schema sketch
+
+```jsonc
+{
+  "game":   { "id": "sfa3", "title": "Street Fighter Alpha 3" },
+  "rom":    { "zip": "sfa3.zip",
+              "parts": [{"name":"sz3.03c","size":524288,"offset":0}, "..."],
+              "encrypted_below": "0x100000",
+              "data_view_word_swap": true,
+              "controls": { "code_data_diff": null } },     // MEASURE, then fill
+  "ghidra": { "project": "sfa3", "shifts": [[0, "0x400000", 0]] },
+  "ram":    { "window": ["0xFF0000","0xFFFFFF"],
+              "system_base": null, "player_bases": [null, null] },
+  "annotations": { "raw": "sfa3.json", "hw": "sfa3-hw.json",
+                   "dispatch": "sfa3-dispatch.json", "hw_keyed": false,
+                   "controls": { "count": null, "labelled": null } },
+  "labels": { "char_prefix": "^([A-Z]{2})[_-]", "extra_prefixes": {} },
+  "chars":  { "count": null, "table_span": null,
+              "roster_source": "scripts/utilities/game_memory.lua" },
+  "player": { "char_id_offset": null, "fields": {} },
+  "tables": { /* name -> {addr, view, bound_expr, cite} */ },
+  "gates":  { /* extractor -> anchors */ }
+}
+```
+
+Every `null` above is the honest state for sfa3 today: ''unknown until hand-decoded.'' A game pack that lets a field default rather than be `null` reproduces `measurement.md §9` ("a cap is not a measurement") at the config layer.

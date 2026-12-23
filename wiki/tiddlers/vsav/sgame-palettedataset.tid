@@ -1,0 +1,20 @@
+title: sGame_PaletteDataset
+tags: VSAVwiki [[Data structures]] struct source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>The leaf record — one palette</em></p>
+<p>Defined in <code>palmod/Game/GameDef.h</code>. Each row maps a named palette to a ROM byte range and a preview sprite.</p>
+    <pre><code><span class="kw">struct</span> sGame_PaletteDataset {
+    LPCWSTR  szPaletteName;      <span class="cm">&#47;&#47; "LP Bulleta"</span>
+    uint32_t nPaletteOffset;     <span class="cm">&#47;&#47; start byte offset</span>
+    uint32_t nPaletteOffsetEnd;  <span class="cm">&#47;&#47; end byte offset</span>
+    uint16_t indexImgToUse;      <span class="cm">&#47;&#47; indexCPS2Sprites_*</span>
+    uint8_t  indexOffsetToUse;   <span class="cm">&#47;&#47; subsprite index</span>
+    const stPairedPaletteInfo* pPalettePairingInfo;
+    const stPaletteProcessingInformation* pExtraProcessing;
+};</code></pre>
+    <p><code>End − Start = 0x20</code> ⇒ 16 colors. Feeds the [[Palette Tree Model]]; preview via [[img2020.dat]].</p>

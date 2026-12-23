@@ -1,0 +1,221 @@
+"""The sprite viewer's data: ONE neutral shape for every game, filled in by one adapter per game.
+
+    docs/viewer/index.html + viewer.js     draws the shape below and knows no game
+    cps2/viewer/<adapter>.py               turns one game's ROM and committed files into it (the only game code)
+    games/<id>/game.toml [viewer]          names the adapter and holds the per-game numbers and group labels
+    tools/viewer_build.py                  builds, validates, writes docs/viewer/data/ (never committed: ROM pixels)
+
+A NEW GAME = a [viewer] section and an adapter with `load(pack) -> Game`. Nothing in docs/viewer/ changes.
+
+COORDINATES. Origin = the character's position; x grows right, y grows DOWN, as the unflipped sprite is stored.
+Pieces are listed in draw order, a later one on top. A piece's flips mirror it inside its own box. Boxes are centre +
+radii in the same space. Everything game-specific (offset tables, anchors, y-up boxes, box id tables) is resolved by
+the adapter, so the page never sees it.
+
+ABSENT IS NOT ZERO. A frame whose sprite list is not decoded has `note` set and no pieces; an animation nobody has
+named has no names; the page says so in words.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+FLIP_X, FLIP_Y = 1, 2
+ROLES = ("hurt", "push", "attack")
+LEVELS = ("MEASURED", "LABEL", "INFERRED")   # how an animation got its name, strongest first
+
+
+@dataclass(frozen=True)
+class Piece:
+    tile: int           # absolute tile number, graphics page included
+    w: int              # in 16 px tiles
+    h: int
+    x: int              # top-left of the piece
+    y: int
+    flips: int = 0      # FLIP_X | FLIP_Y
+    line: int = 0       # palette line, counted from the chosen palette
+
+
+@dataclass(frozen=True)
+class Box:
+    role: str           # one of ROLES
+    cx: int
+    cy: int
+    rx: int
+    ry: int
+
+
+@dataclass
+class Frame:
+    addr: int                       # the frame record
+    ticks: int                      # how long it shows
+    pieces: tuple[Piece, ...] = ()
+    boxes: tuple[Box, ...] = ()
+    attack: str | None = None       # what the page prints while an attack box is out
+    hold: bool = False              # stays until the game moves on
+    note: str | None = None         # why there are no pieces
+
+
+@dataclass(frozen=True)
+class Name:
+    text: str
+    level: str                      # one of LEVELS
+    source: str
+
+
+@dataclass
+class Anim:
+    group: str                      # a Game.groups id
+    index: int
+    addr: int
+    frames: list[Frame]
+    end: tuple                      # ("hold",) | ("loop", frame index) | ("goto", address) | ("broken", why)
+    names: list[Name] = field(default_factory=list)
+    facts: list[tuple[str, str]] = field(default_factory=list)
+
+    @property
+    def id(self) -> str:
+        return "%s-%d" % (self.group, self.index)
+
+
+@dataclass
+class Palette:
+    label: str
+    group: str
+    lines: dict[int, str]           # line -> 16 x "RGB" hex, by decoded pixel index
+
+
+@dataclass
+class Character:
+    name: str
+    anims: list[Anim]
+    palettes: list[Palette]
+    start: str | None = None        # the Anim.id shown first
+    note: str | None = None         # why nobody knows who this is
+    source: str | None = None       # where this character comes from, when it is not simply the game
+    pixels: bytes | None = None     # this character's own graphics ROM, None = the game's
+    section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
+
+    @property
+    def id(self) -> str:
+        return slug(self.name)
+
+
+@dataclass
+class Layer:
+    """one plane of a stage's background."""
+    id: str
+    tile: int                       # tile size in pixels
+    cols: int
+    rows: int
+    cells: dict                     # (column, row) -> (image, flips, palette line); absent = nothing there
+    images: dict                    # image -> tile * tile decoded pixel indices, row by row
+    x: int | None = None            # where the captured camera's top-left corner is on this plane; None = not known
+    y: int | None = None
+    rows_shift: list[int] | None = None   # added to x for each screen row; None = the plane moves as one
+    label: str = ""
+    shown: bool = True              # False = not on screen in the captured moment
+
+
+@dataclass
+class Stage:
+    name: str
+    number: int                     # the game's own id
+    layers: list[Layer]             # bottom first, as captured
+    palettes: list[tuple[str, dict]]      # (label, layer id -> 32 lines of 16 x "RGB")
+    notes: list[str]
+    frame: int | None = None        # the emulator frame of the capture, None = never captured
+    also: list[str] = field(default_factory=list)      # other names of the same stage
+
+    @property
+    def id(self) -> str:
+        return slug(self.name)
+
+
+@dataclass
+class Game:
+    id: str
+    title: str
+    tick_hz: float
+    groups: list[tuple[str, str]]   # (id, label), in display order
+    characters: list[Character]
+    shared_lines: dict[int, str]    # palette lines that belong to no character
+    notes: list[str]                # what a reader should know about this game's data
+    pixels: bytes                   # cps2/gfx.py pixel nibbles
+    stages: list[Stage] = field(default_factory=list)
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def problems(game: Game) -> list[str]:
+    """everything wrong with a dataset; [] = it may be written."""
+    out = []
+    groups = {g for g, _ in game.groups}
+    seen = set()
+    for c in game.characters:
+        where = "%s/%s" % (game.id, c.id)
+        if c.id in seen:
+            out.append("%s: two characters share this id" % where)
+        seen.add(c.id)
+        if not c.palettes:
+            out.append("%s: no palette" % where)
+        ids = [a.id for a in c.anims]
+        if len(ids) != len(set(ids)):
+            out.append("%s: two animations share an id" % where)
+        if c.start is not None and c.start not in ids:
+            out.append("%s: start animation %s does not exist" % (where, c.start))
+        for a in c.anims:
+            at = "%s/%s" % (where, a.id)
+            if a.group not in groups:
+                out.append("%s: group %r is not declared" % (at, a.group))
+            if a.end[0] == "loop" and not 0 <= a.end[1] < len(a.frames):
+                out.append("%s: loops to frame %r of %d" % (at, a.end[1], len(a.frames)))
+            if a.end[0] not in ("hold", "loop", "goto", "broken"):
+                out.append("%s: unknown ending %r" % (at, a.end))
+            out += ["%s: unknown name level %r" % (at, n.level) for n in a.names if n.level not in LEVELS]
+            for i, f in enumerate(a.frames):
+                out += ["%s frame %d: unknown box role %r" % (at, i, b.role) for b in f.boxes if b.role not in ROLES]
+                if f.note and f.pieces:
+                    out.append("%s frame %d: has pieces AND a note saying why it has none" % (at, i))
+                for p in f.pieces:
+                    if not (1 <= p.w <= 16 and 1 <= p.h <= 16 and 0 <= p.flips <= 3):
+                        out.append("%s frame %d: impossible piece %r" % (at, i, p))
+                    if p.line not in game.shared_lines and any(p.line not in q.lines for q in c.palettes
+                                                               if q.group == c.palettes[0].group):
+                        out.append("%s frame %d: palette line %d has no colours" % (at, i, p.line))
+    ids = [s.id for s in game.stages]
+    if len(ids) != len(set(ids)):
+        out.append("%s: two stages share an id" % game.id)
+    for s in game.stages:
+        at = "%s stage %s" % (game.id, s.id)
+        if not s.layers or not any(y.cells for y in s.layers):
+            out.append("%s: draws nothing" % at)
+        for y in s.layers:
+            if any(len(p.get(y.id, ())) != 32 for _, p in s.palettes):
+                out.append("%s: layer %s has a palette without 32 lines" % (at, y.id))
+            if (y.x is None) != (s.frame is None):
+                out.append("%s: layer %s: a camera without a capture, or the other way round" % (at, y.id))
+            if any(not (0 <= cx < y.cols and 0 <= cy < y.rows) or k not in y.images for (cx, cy), (k, _, _) in y.cells.items()):
+                out.append("%s: layer %s has a tile off the map or without a picture" % (at, y.id))
+            if any(len(v) != y.tile * y.tile for v in y.images.values()):
+                out.append("%s: layer %s has a tile of the wrong size" % (at, y.id))
+    return out
+
+
+def box_evidence(game: Game) -> dict:
+    """Do the boxes sit on the sprites? The push box is the body, so it must lie within the drawn pieces' height, and
+    the same boxes turned upside down mostly must not. {frames, inside, inside_if_upside_down}."""
+    n = good = flipped = 0
+    for c in game.characters:
+        for a in c.anims:
+            for f in a.frames:
+                push = next((b for b in f.boxes if b.role == "push"), None)
+                if push is None or not f.pieces:
+                    continue
+                top, bottom = min(p.y for p in f.pieces) - 12, max(p.y + 16 * p.h for p in f.pieces) + 12
+                n += 1
+                good += top <= push.cy - push.ry and push.cy + push.ry <= bottom
+                flipped += top <= -push.cy - push.ry and -push.cy + push.ry <= bottom
+    return {"frames": n, "inside": good, "inside_if_upside_down": flipped}

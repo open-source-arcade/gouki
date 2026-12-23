@@ -1,0 +1,15 @@
+title: Developer Notes
+tags: VSAVwiki Reference reference source VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>Verbatim quirks from VSAV_A_DEF.h</em></p>
+<p class="lead">The comment block atop <code>VSAV_A_DEF.h</code>, preserved with its typos:</p>
+    <blockquote>0x111AA to 0x115AA is just a repeat of Gallons standard stuff for HP-&gt;AK. Probably copied over when they created the [[Dark Gallon]] character… they are unplayable color schemes.</blockquote>
+    <blockquote>Even though [[Phobos]] is unplayable in this game, it might be worth setting up because some of the color schemes are different… You could import them into [[Vampire Savior 2]] or [[Vampire Hunter 2]].</blockquote>
+    <blockquote>Each stage has an alternative EX version. For VSAV2, the normal/EX versions were flipped.</blockquote>
+    <blockquote>The stage Revenger's Roost is VSAV2/VHUNT2 only. It doesn't appear to have a fixed position in sort order and was instead just put wherever the palettes would fit.</blockquote>
+    <p>Other preserved oddities: [[Bulleta]]'s AK-Weapons sub-index anomaly, mixed-case hex (<code>0x46cfA</code>, <code>0xf8aA</code>), the commented-out [[Anita]] "LP Unused" row, and the universal [[The -0xf6 offset convention|−0xf6]] status offsets.</p>

@@ -1,0 +1,38 @@
+title: SFA3 Animation Record Layout and the Sprite-List Jump Table
+tags: SFA3 VSAV finding ROM MEASURED animation-records MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §4.5.1 + §4.5.2 (original).
+
+!! The chain, and the headline structural difference
+
+```
+player + 0x1C  ->  animation pointer                          CONFIRMED [ROM]
+                     v
+                20-byte frame record (SFA3) -- VSAV's is 24 bytes
+                  +0x00  hold duration (mirrored to player+0x32, counted down)
+                  +0x01  flags (3-way branch: advance / loop-jump / freeze)
+                  +0x04  long -> sprite-list block
+                  +0x08  vulnerability box id  (0 = none this frame)
+                  +0x09  attack box id
+                  +0x14  loop/jump target (only when flags is negative)
+                     v
+                sprite-list block (header word selects a JUMP TABLE, 11 valid
+                slots in SFA3, not merely a two-value validator)
+                     v
+                piece descriptor [tile#(word)][size(byte)][ctrl(byte)]
+```
+
+The frame record's ''size is a genuine structural difference, not a relocated field on a fixed-size record'' — the first place in this whole project a //dimension//, not just a constant, changed between the two games. Getting there required first discovering that VSAV itself has ''six'' near-identical copies of the same "advance one animation frame" idiom sharing one Ghidra label but different hardcoded strides (8, 16, or 24) — so "the" VSAV frame-record size was never a single fact about the game, it is a fact about //which copy// a given object type uses; the player's copy (24 bytes) happens to be the one at `0x01505A`, cross-validated live by `phobos` against Demitri's captured pointer deltas.
+
+''Method, validated on VSAV first.'' A scanner searching for the duration-decrement/advance idiom and collecting every distinct stride found `[MEASURED]` VSAV strides `{8, 16, 24}` over 13 sites — the known-good 24-byte figure present among candidates the scan did not know to look for in advance, which is what makes the scan trustworthy. ''SFA3: strides `{8, 20}` — no 16, no 24.'' 8 is too small to hold the independently-CONFIRMED `+0x09` attack-box-id field, which rules it out for the player record; ''20 is the only remaining candidate'', corroborated independently by the offset histogram (every plain-field read this session found stops at `+0x13`).
+
+''The duration field is a real countdown, resolving an open question VSAV's own documentation left unanswered.'' Disassembled at one of the three stride-20 sites (`0x01B692`): `subq.b #1,player+0x32` (the mirror) / branch-if-nonzero (still counting, no advance) / else read `flags` at `+0x01` and branch three ways — `0x00` default-advance (`lea +0x14,a0`), negative (`bmi`) indirect-jump via the stored longword at `+0x14`, or bit 6 set → freeze (sets an "animation ended" flag at `player+0x33`). All three branches are observed live in real data (179/70/5 of 254 sampled records). This directly answers `phobos`'s own open question for VSAV ("whether the frame record carries a duration... pose count and tick length would be different numbers") — for SFA3, unambiguously yes. The ''same generic mirror/count-down/refresh mechanism exists in VSAV too'', confirmed by disassembling the identical code shape there — VSAV's duration mirror lives at `player+0x20`/`+0x21` rather than `+0x32`/`+0x33`. Same mechanism, different offset — the pattern this entire investigation keeps finding.
+
+!! The sprite-list header is a jump table, not a validator
+
+`phobos`'s own VSAV documentation calls the header word "the reliable validator" and records two observed values (`0x0002`, `0x000A`). Disassembling SFA3's dispatch site shows why only two values were ever //needed// to look "valid": the header word is fed directly into a PC-relative jump table as a raw byte offset. Decoding the table gives ''11 valid slots'' (`0x00`–`0x14`), of which only two forms were traced this session: `0x0002` (arrangement-table form, matches VSAV's documented shape, structurally traced but ''not observed in any real ROM data decoded this session'') and `0x0006` (a shared-offset-table form — each animation supplies one anchor (x,y) plus, per piece, a 2-byte index into a table shared across the //entire ROM//, on an exact 16-pixel grid — the only form seen in the one table fully decoded end-to-end). ''This generalises to VSAV'', checked after the fact: VSAV has the identical dispatch shape, and its table decodes cleanly for 6 slots before going implausible — meaning `phobos`'s published `VALID_HEADERS = {0x0002, 0x000A}` was an empirical sample of the values a live capture happened to hit, not the complete set the ROM actually supports, in either game. `[OPEN]`: the remaining 9 header slots in SFA3 and 4 more in VSAV are structurally valid dispatch targets, none traced to a decoder.
+
+//Further source: ''docs/sfa3/animation-records.md'' in full.//

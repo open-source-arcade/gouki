@@ -1,0 +1,87 @@
+title: $:/gouki/move-priority/data/demitri
+type: application/json
+gouki-game: VSAV
+slug: demitri
+char-id: 0x01
+char-name: Demitri
+page: Move Priority — Demitri
+inputs: 263+PP 263+KK 360+P 623+P 236+P 214+K [[LP MP 6 MK MK]] Taunt
+created: 20261004000000000
+modified: 20261004000000000
+
+{
+ "rows": [
+  {
+   "n": 1,
+   "input": "263+PP",
+   "keys": "263+PP",
+   "move": "Midnight Bliss — needs a meter stock",
+   "handler": "0x0300C4",
+   "refused": "try #2",
+   "resume": "2"
+  },
+  {
+   "n": 2,
+   "input": "263+KK",
+   "keys": "263+KK",
+   "move": "Demon Billion — needs a meter stock",
+   "handler": "0x0300A8",
+   "refused": "try #3",
+   "resume": "3"
+  },
+  {
+   "n": 3,
+   "input": "360+P",
+   "keys": "360+P",
+   "move": "Negative Stolen",
+   "handler": "0x02FFB2",
+   "refused": "try #4",
+   "resume": "4"
+  },
+  {
+   "n": 4,
+   "input": "623+P",
+   "keys": "623+P",
+   "move": "Demon Cradle (ES: two buttons + a stock)",
+   "handler": "0x02FFE2",
+   "refused": "try #5",
+   "resume": "5"
+  },
+  {
+   "n": 5,
+   "input": "236+P",
+   "keys": "236+P",
+   "move": "Ground Chaos Flare / Air Chaos Flare (ES: two buttons + a stock)",
+   "handler": "0x030026",
+   "refused": "try #6",
+   "resume": "6"
+  },
+  {
+   "n": 6,
+   "input": "214+K",
+   "keys": "214+K",
+   "move": "Bat Spin (ES: two buttons + a stock)",
+   "handler": "0x03008C",
+   "refused": "try #7",
+   "resume": "7"
+  },
+  {
+   "n": 7,
+   "input": "LP MP 6 MK MK",
+   "keys": "LPMP6MKMK",
+   "move": "Midnight Pleasure — needs 2 meter stocks",
+   "handler": "0x030106",
+   "refused": "try #8",
+   "resume": "8"
+  },
+  {
+   "n": 8,
+   "input": "Taunt",
+   "keys": "TAUNT",
+   "move": "Taunt",
+   "handler": "0x0300E0",
+   "refused": "nothing comes out",
+   "resume": "0"
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+title: Palette-Anchored Discovery (Capability 2) — Falsified
+tags: SFA3 VSAV dead-end MEASURED palette
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palette-anchored-discovery.md'' (original).
+
+`[MEASURED]` 2026-08-06. Capability 2 — palette-anchored discovery — was implemented, run on both games as specified, and ''falsified'' by its own mandatory non-vacuity check. Per the task charter that produced it, recording a clean negative result here ''is'' the successful outcome of this task; this tiddler is the record of that falsification, not a softened "inconclusive."
+
+!! The hypothesis
+
+CPS2 sprites do not reference palettes by ROM address — palette data is DMA'd to palette RAM and object records carry a palette ''index'', not a pointer. So:
+
+! Convert each PalMod palette entry's `file_offset` into an index on the measured CPS2-general lattice.
+! Take the `[min, max)` envelope of one character's indices as that character's "range."
+! Scan the unencrypted upper ROM region (`0x100000`–`0x400000`) for runs of ≥4 consecutive 16-bit words that fall inside one character's range.
+! If those runs are specific to that character (two characters' candidate sets don't coincide), the runs are plausible sprite/object record candidates.
+
+Implementation: `tools/palette_anchors.py`. Tests: `tests/test_palette_anchors.py`.
+
+!! The lattice correction (already applied)
+
+An earlier draft hardcoded `palette_index = (offset - 0x12) // 0x20`, generalised from SFA3 alone. `[MEASURED]` 2026-08-06:
+
+| |!SFA3 (2,896 entries) |!VSAV (4,194 entries) |h
+|residue mod `0x20` |`0x12` only |four: `0x02`, `0x0A`, `0x12`, `0x1A` |
+|residue mod `8` |`2` |`2` |
+
+That formula raises for 3,929 of VSAV's 4,194 entries. `tools/palette_anchors.py` uses the CPS2-general invariant instead: `CPS2_PHASE = 2`, `CPS2_STRIDE = 8` — `offset ≡ 2 (mod 8)`, `[MEASURED]` to hold for all 7,090 entries across both games, zero exceptions. SFA3's tighter `0x12 mod 0x20` lattice is recorded as a game-specific property (`test_sfa3_also_satisfies_its_tighter_lattice`), not re-derived as a platform rule. `palette_index()` raises on any offset that doesn't divide — an entry off the lattice is treated as a measurement error, never silently skipped.
+
+`[OPEN]` The absolute palette-index table base is unknown, so every index computed here is correct only up to an unknown additive constant. This does not by itself block step 3: a constant shift moves every character's range wholesale and would not disturb the ''grouping'' the separation test checks. It stays open because the mechanism was falsified on other grounds before this constant mattered.
+
+!! Step 4: the VSAV control (run first, as required)
+
+```
+$ python3 tools/palette_anchors.py --game vsav
+vsav: 4194 palettes, 21 characters
+  Anakaris      7615 runs,  47974 words, first at 0x114416
+  Anita (Unused)     0 runs -- NO CANDIDATES
+  Aulbath       7585 runs,  47677 words, first at 0x11442a
+  Bishamon      7595 runs,  47765 words, first at 0x114418
+  Bonus Palettes   404 runs,   2890 words, first at 0x116ece
+  Bulleta       7661 runs,  48574 words, first at 0x114414
+  Dark Gallon    340 runs,   3130 words, first at 0x114444
+  Demitri       7654 runs,  48489 words, first at 0x114414
+  Felicia       7606 runs,  47873 words, first at 0x114418
+  Gallon        7647 runs,  48383 words, first at 0x114414
+  Jedah          385 runs,   3361 words, first at 0x114444
+  Lei-Lei       7190 runs,  45423 words, first at 0x114430
+  Lilith        6934 runs,  43094 words, first at 0x114442
+  Morrigan      7626 runs,  48104 words, first at 0x114414
+  Oboro Bishamon   331 runs,   3076 words, first at 0x114444
+  Phobos (Unplayable)  7418 runs,  46608 words, first at 0x11442a
+  Q-Bee         7557 runs,  47321 words, first at 0x114430
+  Sasquatch     7579 runs,  47575 words, first at 0x11442a
+  Stages         347 runs,   2364 words, first at 0x116ef4
+  Victor        7645 runs,  48298 words, first at 0x114414
+  Zabel         7635 runs,  48193 words, first at 0x114414
+ZERO CANDIDATES for 1/21 character(s): Anita (Unused)
+```
+
+`[MEASURED]` 2026-08-06 (corrected): non-empty for ''20 of the 21'' characters — ''`Anita (Unused)` has a valid PalMod index range but produced zero candidates.'' An earlier version of this document claimed "non-empty for all 21 characters," which was never true: `scan_for_index_tables` only recorded a dict entry when it found at least one run, so a character with zero candidates was silently omitted from the result instead of being shown as a zero, and that omission read as "not scanned" rather than "scanned, found nothing." `tools/palette_anchors.py` now records every character, including zero-candidate ones, and `main()` reports them explicitly (as above). This corrects that one intermediate claim only — it does not touch the falsification below, which stands: on the literal "did VSAV return nothing for every character" gate, the control still passes (20 of 21 are non-empty), so this task still did not stop at Step 4 on that ground. But the near-miss the original overstatement hid is itself a data point, and the shape of the 20 non-empty results is what falsifies the mechanism next.
+
+''But look at the shape of the result before trusting it'': nearly every character's run count is in the same 7,000–7,700 range, out of only 1,572,864 words scanned (`0x300000` bytes), and the ''first'' hit for most characters lands within 0x40 bytes of `0x114414`. That is not what character-specific structure looks like; it is what an extremely wide, mutually-overlapping filter looks like.
+
+!! Why: the character "ranges" are not ranges that separate anything
+
+`[MEASURED]` `test_character_ranges_do_not_overlap` (SFA3, 30 characters): ''FAILS''. `Ryu overlaps Ken` — Ryu's envelope is `[22554, 42131)` (width 19,577, ≈29.9% of the full 16-bit index space) and Ken's is `[22674, 42323)` (width 19,649, ≈30.0%), offset from Ryu's by only 120 index units. Checked pairwise across all 30 SFA3 characters: ''433 of 435 pairs (99.5%) overlap.'' On VSAV (21 characters): ''210 of 210 pairs (100%) overlap.''
+
+Root cause: PalMod's `*_A_DEF.h` does not lay out one character's palette entries as a contiguous (or even non-interleaved) block of file offsets. Ryu's 66 entries run from `0x2c0d2` to `0x52492`; Ken's 66 run from `0x2c492` to `0x52a92` — almost the identical span, just shifted by one row (`0x3c0` bytes). Entries for every character interleave across nearly the same ~20,000-wide index band. A `[min, max)` envelope of one character's indices is therefore not a character-specific range at all — it is a band covering roughly 30% of the addressable 16-bit space, and every other character's band sits in almost the same place.
+
+!! Step 5 / the acid test: SFA3 non-vacuity (Ryu vs Sagat)
+
+`[MEASURED]` `test_non_vacuity_two_characters_must_separate`: ''FAILS.''
+
+```
+Ryu range:   (22554, 42131)  width 19577
+Sagat range: (23874, 44243)  width 20369
+Ryu candidates:   794
+Sagat candidates: 660
+overlap: 647   union: 807   overlap/union = 80.2%
+required: < 10% of union (< 80.7)
+```
+
+Ryu's and Sagat's candidate sets overlap ''80.2%'', not the <10% the task's separation bar requires. This is the honest finding the whole mechanism was built to expose: two unrelated characters' "candidate object records" are almost entirely the same set of ROM addresses. The apparent VSAV "success" above is the same effect at a larger scale (21 mutually-overlapping ~30%-wide bands instead of 2) — non-emptiness there was never evidence ''for'' the hypothesis, only a gate that had to be cleared before this sharper test could run.
+
+!! Step 6: the deliberate-failure check (MIN_RUN = 1)
+
+Required by the plan, to prove the separation test measures separation and not just "bytes exist." Ran with `MIN_RUN` monkey-patched to `1` in-process (the checked-in file stays at `MIN_RUN = 4`):
+
+```
+MIN_RUN=1: Ryu candidates: 77314   Sagat candidates: 77352
+overlap: 72646   union: 82020   overlap/union = 88.6%
+```
+
+`[MEASURED]` Overlap gets worse (80.2% → 88.6%) as expected — at `MIN_RUN=1` nearly every word in the region matches ''some'' range, so separation degrades further. This confirms the test is sensitive to run length in the expected direction, and — combined with the fact that separation is already failing badly at `MIN_RUN=4` — rules out "just needs a different `MIN_RUN`" as a fix. `MIN_RUN` was reverted to `4` and not touched again; no other parameter was tuned to try to force a pass, per the task's explicit instruction not to do that.
+
+!! Conclusion
+
+''FALSIFIED.'' `[MEASURED]` The specific mechanism implemented here — PalMod byte-offset → index on the CPS2-general lattice, `[min, max)` envelope per character, scan for in-range 16-bit runs — does not separate characters. The reason is structural, not a tuning problem: PalMod's per-character palette-entry offsets interleave across almost the same ~20,000-wide (≈30%-of-16-bit-space) index band for every character in both SFA3 (99.5% of character pairs overlap) and VSAV (100% of character pairs overlap), so the envelope carries essentially no character-discriminating information. The VSAV control's non-empty result (Step 4) is not corroborating evidence; it is the predictable output of scanning with ~30%-wide overlapping filters against arbitrary ROM data, and the SFA3 separation test (Step 5, the test this whole capability was built to satisfy) shows that plainly: Ryu and Sagat share 80.2% of their "candidates."
+
+!! Test summary
+
+```
+$ python3 -m unittest tests.test_palette_anchors -v
+test_a_zero_candidate_character_is_reported_not_dropped ... ok   ('Anita (Unused)' -> [], not omitted)
+test_palette_index_is_integral_for_BOTH_games ... ok
+test_sfa3_also_satisfies_its_tighter_lattice ... ok
+test_character_ranges_do_not_overlap ... expected failure   (Ryu overlaps Ken; 433/435 SFA3 pairs overlap)
+test_vsav_control_runs_first_and_finds_structure ... ok   (20/21 non-empty, but see Conclusion)
+test_vsav_does_NOT_satisfy_the_sfa3_lattice ... ok
+test_non_vacuity_two_characters_must_separate ... expected failure   (80.2% overlap, required <10%)
+
+Ran 7 tests in ~27s -- OK (expected failures=2)
+```
+
+The two `expectedFailure`s are the finding, not a bug: both were independently re-derived outside the test framework (see the `overlap`/`union` figures above) and reproduce the same numbers. They are marked `@unittest.expectedFailure` (see `tests/test_palette_anchors.py`), not deleted and not weakened — their thresholds (`<10%` separation, non-overlapping ranges) are unchanged and are the correct bar; the mechanism simply does not clear it. This keeps the falsification in the suite as executable documentation, keeps the suite green for regression purposes, and means that if the mechanism is ever revised into something that ''does'' separate, `unittest` reports "unexpected success" and fails — which is the signal that should send the next reader back to this document. `python3 tools/deps.py --check` passes; `cps2/` and `tools/palette_anchors.py` remain stdlib-only.
+
+See [[Palette-Anchored Discovery — Open Questions and the 0x3c0 Stride Dead End]] for the recorded dead end tested next, and the two genuinely open questions this falsification leaves behind.

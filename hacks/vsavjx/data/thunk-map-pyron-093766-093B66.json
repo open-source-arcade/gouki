@@ -1,0 +1,46 @@
+{
+ "game": "vsav2",
+ "character": "pyron",
+ "char_id": "0x11",
+ "block": "0x093766-0x093B66",
+ "date": "2026-09-20",
+ "method": "tools/thunk-map.py",
+ "entries": [
+  {
+   "vsav2": "013724",
+   "vsavj": "015030",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "013778",
+   "vsavj": "015084",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "013A40",
+   "vsavj": "01534C",
+   "method": "signature-32-exact",
+   "note": "6 copies in the window; 32/32 bytes agree vs 31"
+  },
+  {
+   "vsav2": "013A6A",
+   "vsavj": "015376",
+   "method": "signature-32-bounded",
+   "note": ""
+  },
+  {
+   "vsav2": "01581A",
+   "vsavj": "0170D2",
+   "method": "signature-24-exact",
+   "note": "4 copies in the window; 24/24 bytes agree vs 23"
+  },
+  {
+   "vsav2": "015840",
+   "vsavj": "0170F8",
+   "method": "signature-24-exact",
+   "note": "4 copies in the window; 24/24 bytes agree vs 23"
+  }
+ ]
+}

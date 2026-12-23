@@ -1,0 +1,19 @@
+title: VSAV Steam ROM
+tags: VSAVwiki [[Builds & ROMs]] rom crc VSAV attribution-external palmod
+type: text/vnd.tiddlywiki
+created: 20260722120000000
+modified: 20260722120000000
+
+> ''Imported 2026-09-18 from VSAVwiki (the single-file VSAV PalMod TiddlyWiki, vsavwiki_tiddlywiki.html) via twctl.py; body unchanged.''
+
+<p style='opacity:.7'><em>CGame_VSAV_S — Capcom Fighting Collection</em></p>
+<p class="lead">The Steam build reuses the arcade <code>VSAV_A_UNITS</code> table verbatim, rebased by a per-CRC offset delta rather than remapped. ROM size <code>0x3050040</code>. Extra file <code>VSAVSE.txt</code>.</p>
+    <h2>m_rgCRC32Data</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Display name</th><th class="m">ROM</th><th class="m">crc32</th><th class="m">shift</th></tr></thead>
+      <tbody>
+      <tr><td>Vampire Savior (Steam Japan 970519)</td><td class="m">vsavj.21D3D8A7</td><td class="m">0x73e201ef</td><td class="m">0x38c2de - 0xc1aa</td></tr>
+      <tr><td>Vampire Savior (Steam English 970519)</td><td class="m">vsavu.21D3D8A7</td><td class="m">0x49464aba</td><td class="m">0x38c1ea - 0xc1aa</td></tr>
+      </tbody>
+    </table></div>
+    <p>The <code>shift</code> expression subtracts the arcade base (<code>0xc1aa</code>) so arcade offsets land at their Steam file positions. See [[ROM Offset Rebasing]].</p>

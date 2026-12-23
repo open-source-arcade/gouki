@@ -1,0 +1,100 @@
+title: Huitzil's Specials and Projectiles — Two More Object Pools, Three Record Sizes, and Eleven Landmines
+tags: VSAV2 VSAV CPS2 finding MEASURED ROM roster animation objects
+type: text/vnd.tiddlywiki
+created: 20260920090000000
+modified: 20261005200000000
+
+<<callout correction "2026-10-05: THE DETOUR RUNS FOR EVERY OBJECT, STOCK ONES INCLUDED. The dispatcher detours below (and the three draw detours added later) replace instructions every stock object passes through, so stock play pays a jsr/jmp into the mirror per object per frame. Measured: the three pool detours alone break nbneo-rr's vsavjx_room gate at frame 1, and the stock-path census counts 96,703 dispatcher passes in 31 all-stock fixtures. See [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+''QCF+P, QCB+P and DP+P come out, their projectiles fly and land, four
+specials in a row and a 771-frame random soak survive.'' All `[MEASURED
+2026-09-20]` on `vsavjx` from `hacks/vsavjx/tools/build-port.py`. What it took,
+in the order it was found:
+
+!! 1. The object pools have per-type handler tables, and vsav2's are longer
+
+His code allocates objects from two engine pools and stamps a TYPE byte at
+`+0x02`; the engine dispatches each live object every frame through a
+PC-relative table of handlers:
+
+|!pool |!objects |!dispatcher |!vsavj table |!vsav2 table |!his types |h
+|effects |`(0x3800,a5)`, 32 × `0x80` |`0x05E52A` |`0x05E556`, 114 entries |`0x06A51C`, 124 |`0x73` (20 sites) |
+|projectiles |`(0x1400,a5)`, 32 × `0x100` |`0x054458` |`0x054484`, 59 |`0x05C620`, 76 |`0x44..0x48` |
+
+Type `0x73` indexed past vsavj's table into code (a line-F exception with a
+garbage frame, then the RAM test); types `0x44..0x48` ran off the
+projectile table the same way. The shared entries agree by index (82/114 and
+43/59 match by handler signature; the rest are handlers that changed, not
+shifted), so the numbering is the same and only the tail is missing.
+
+''The detour.'' Each dispatcher's `movea.l (0x12,pc,d0.w),a0 ; moveq #0,d0 ;
+jsr (a0)` (8 bytes) becomes `jsr TRAMP.l ; nop`; TRAMP is the mirror copy of
+vsav2's dispatcher (never run as such), overwritten with `movea.l
+(0x2A,pc,d0.w),a0 ; moveq #0,d0 ; jmp (a0)`, and the vsav2 table after it
+becomes the combined one: vsavj's own handlers, his types in the mirror
+(thunk-mapped), every other extra type a plain `rts` (`0x027F9E`). Both
+tables are read PC-relative — the region is encrypted, so a data-bus read
+of the mirror would see the encrypted bytes; the trampoline reads exactly
+as the original does. The vsavj side is a code patch (decrypted image,
+re-encrypted, diff-checked).
+
+!! 2. Three more thunk-mapped blocks
+
+`hacks/vsavjx/tools/thunk-map.py --block LO-HI` now maps any block:
+the effect type-0x73 handler `0x0897CC-0x08A26E` (11 engine targets), his
+projectile handlers `0x06800C-0x069046` (37), the two tail-stub ranges, and
+the projectile pool's own leaf helpers `0x05C750/0x05C77A/0x05C940..`
+(stepper, loader by owner's char id, counters) which run from the mirror
+unchanged except that the loader's `lea $d7218.l` (vsav2 table 4) becomes
+vsavj's table 4 `0x0BD07A` so slot `0x18` resolves through the row patch.
+Three hand resolutions by family delta: the effect-object loaders
+`0x013724/0x01374E` → `0x015030/0x01505A` (+0x190C, 40/40 bytes) and the
+allocator-family helpers `0x0157C2/0x015770` → `0x01707A/0x017028`
+(+0x18B8).
+
+`hacks/vsavjx/tools/gen-thunk-patch.py` now GENERATES
+`hacks/vsavjx/data/huitzil-thunk-patch.json` (701 sites) from the maps with
+explicit rules instead of a hand-kept list. That found ''eleven landmines''
+in the old list: sites left "calling the mirror copy" for voice stubs and a
+vsav2-only mechanic — an absolute `jsr 0x004DDC.l` from mirror code lands
+in ''vsavj's'' `0x4DDC`, which is mid-instruction, and `0x4F14` is palette
+bytes. Rules now: voice stubs → the mirror copy (+0xA00000; the
+sound-request pair `0x330E/0x3306` is byte-identical in both games, the
+sample id stays vsav2's), `VSAV2-ONLY-FIELD` → a `moveq #0,d0 ; rts`
+(`0x001C8E`), the two NEW recognisers → their mirror stubs with the `bra.w`
+redirected onto the unused neighbour stub `0x029194`, rewritten to `jmp
+0x029F4A.l` (vsavj's copy of the common routine, unique 48-byte match).
+Two rows that had been pointed at the mirror were shared engine code:
+table 12 (`0x023AFE` ≡ vsavj `0x024EA4`, 13 characters share it) and table
+21 (`0x025402` ≡ `0x02676C`, Oboro's own entry) — back to vsavj's.
+
+!! 3. Effect rows have 8-byte records
+
+With the pools dispatching, the type-0x73 object's cursor advanced by
+''8'', not 24. The engine has three steppers — vsavj `0x015030` for
+8-byte records (loop pointer at `+8`), `0x01505A` for 24-byte (`+0x18`),
+`0x01509C` for 16-byte (`+0x10`) — chosen per object by its `+0x08` byte;
+the record head (`+0` timer, `+1` flags, `+4` block) is the same in all
+three. The walker had relocated the effects row as 24-byte records: right
+on the first record, then three records at a time, and "loop pointers" at
+`+0x18` that were other records' heads.
+
+`hacks/vsavjx/tools/anim-relocs.py` now DETECTS the stride per
+animation on the effect rows — for 8, 16, 24 the smallest whose next three
+records all carry a valid block pointer wins (in an 8-byte row every
+24-byte window validates too; in a 24-byte row the 8-byte walk fails at
+`+0x0C`, box data) — and PINS the player rows to 24 (their steppers are
+fixed; detection there gave false 8s that would have relocated box ids).
+Two more roots from the handler: the shared effects row `0x2B7EF4` (242
+entries, 8/16/24 mixed) and his attacks row. ''6,165 relocations'' now,
+2,113 blocks, targets `0x2458FE..0x37FF7C`.
+
+<<callout correction "2026-10-05: THE RULE AS WRITTEN WAS NOT THE RULE IN THE CODE, AND THE CODE'S RULE MISSED LOOPS. detect_stride does not pick the smallest stride whose three records validate. It scores each of 8, 16 and 24 (one point per valid record, plus a bonus for reaching an end or loop record first) and the highest score wins, with ties going to the smaller stride. The bonus let 16 beat the true 8 when +0x10 or +0x20 landed on a looping record, and then that animation's loop pointer at +8 was never relocated. This happened 33 times across the three ports, and one of them (Huitzil 0x2512E4) crashed a match. A loop now earns the bonus only if its target is a frame record in the same row. See section 8 of [[vsavjx Is Not Invisible to Stock Play — Seventeen Hooks on vsavj's Own Code Path, and VSAV's Frame Pacing Shows Every Cycle]].">>
+
+!! 4. Open
+
+* Hit reactions: QCF+P's hit freezes Morrigan in an ice block — the
+  projectile's hit-reaction id means "freeze" in vsavj where vsav2 meant
+  his paralysis. Move-data field semantics, not a numbering shift.
+* Voices are vsav2 sample ids on vsavj's QSound; the name plate says
+  Bishamon; status-effect palettes; `+0x1BC`; a real CSS entry.

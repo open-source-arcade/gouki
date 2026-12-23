@@ -1,0 +1,128 @@
+title: phobos docs copied into gouki
+tags: reference index VSAV CPS2 MASTER process phobos-docs
+type: text/vnd.tiddlywiki
+created: 20260918000000000
+modified: 20260918000000000
+
+''Purpose.'' On 2026-09-18 every Markdown document in phobos's `reference/phobos/docs/` — the VSAV reverse-engineering notebook, 50 files, 1,465,766 bytes — was ''copied'' into `wiki/tiddlers/vsav/` as one `.tid` per document, so the VSAV wiki carries the whole notebook. This tiddler is the inventory of that copy, and every count on it is the printed output of the converter that made it, `tools/phobos_docs_import.py` (`--stats`, `--table`, `--check`), not a figure remembered from the session.
+
+''Copy, not move.'' Nothing in phobos was edited, moved or marked. ''The phobos file remains authoritative until a deliberate decision says otherwise'': a difference between a gouki copy and its source is resolved in the source's favour and the copy is regenerated (`python3 tools/phobos_docs_import.py --write`). The source read is the pinned submodule `reference/phobos` (phobos commit `0c0dc86`, 2026-09-18 — identical to the working clone: all 50 files byte-equal, all 50 git dates equal, checked at import), so the copy is reproducible from this checkout alone, and `python3 tools/phobos_docs_import.py --check` in `tools/check_all.py` (after `palmod_kb_drift`) re-runs the conversion into memory and compares byte-for-byte: exit 1 on drift, SKIP with the reason when the submodule is not checked out. Made to fail once: `--check --sabotage` appends two characters to one converted body and reports `FAIL phobos_docs_import: 1 difference(s) across 50 docs: phobos-docs-animation-mapping-handoff.tid: differs in ['text'] (15933 vs 15935 chars)`, exit 1. `tools/palmod_kb_drift.py` shares the `vsav/` directory and was narrowed to the files carrying its own "Imported … from VSAVwiki" note, so the two copies do not read each other as drift.
+
+!! 1. What each tiddler is
+
+* file: `wiki/tiddlers/vsav/phobos-docs-<md basename>.tid`
+* title: the document's H1, prefixed `phobos: ` so it cannot collide with a gouki tiddler on the same subject (the H1 line is dropped from the body)
+* tags: `VSAV attribution-external phobos-docs` plus one kind tag by basename — `finding` when the basename contains `decoded` or `measured`, `spec` when it contains `handoff`, `-sdd`, `-plan` or `architecture`, otherwise `reference`. That rule is `KIND_RULES` in the converter; it gave 13 finding, 11 spec, 26 reference.
+* `created`/`modified`: the file's last commit date in phobos, `git -C reference/phobos log -1 --format=%cd --date=format:%Y%m%d%H%M%S000 -- docs/<file>`
+* first body line: `> ''Copied 2026-09-18 from phobos docs/<file> at phobos commit 0c0dc86; syntax converted (Markdown → wikitext), content unchanged. The phobos file remains authoritative.''`
+
+!! 2. The 50 documents
+
+`[MEASURED]` `python3 tools/phobos_docs_import.py --table`. Size is the source `.md` in bytes; date is the phobos commit date of the file.
+
+|source file (phobos docs/) |tiddler |kind tag |size |git date |h
+|animation-mapping-handoff.md |[[phobos: Animation → sprite/hitbox mapping: where this stands]] |spec |15,672 |20260801 |
+|animation-pipeline-decoded.md |[[phobos: The VSAV animation pipeline, decoded]] |finding |23,269 |20260801 |
+|attack-phases-decoded.md |[[phobos: Attack and hurt phases, live — and the frame duration byte, finally checked]] |finding |30,148 |20260804 |
+|bug-list.md |[[phobos: Bugs and suggested improvements]] |reference |11,957 |20260808 |
+|chain-and-renda-decoded.md |[[phobos: Chain combos and renda, decoded and kept apart]] |finding |22,330 |20260806 |
+|character-lab-spike.md |[[phobos: A character laboratory for VSAV — a documentation spike]] |reference |26,095 |20260918 |
+|character-move-data.md |[[phobos: Character move data: what we have, for all sixteen]] |reference |24,829 |20260806 |
+|cps2-hardware-registers.md |[[phobos: CPS2 video hardware registers, and what the CPS-1 SDK tells us about them]] |reference |12,763 |20260731 |
+|cut-content-index.md |[[phobos: Cut content in VSAV — an index of what is already documented]] |reference |15,948 |20260816 |
+|feature-inventory.md |[[phobos: The feature inventory: 104 features, and what state each is in]] |reference |25,617 |20260807 |
+|frame-order-measured.md |[[phobos: What actually runs each frame, measured]] |finding |7,219 |20260801 |
+|frameskip-and-hitboxes.md |[[phobos: Frameskip, hitboxes, and what the display actually shows]] |reference |9,595 |20260801 |
+|game-bindings.md |[[phobos: Making the game loop analysis per-game]] |reference |24,053 |20260807 |
+|game-loop.md |[[phobos: VSAV's per-frame game loop, from the disassembly]] |reference |58,698 |20260804 |
+|guardability-decoded.md |[[phobos: Guardability — when a player can block, and when they cannot]] |finding |8,933 |20260807 |
+|handoff-phases-and-reversal.md |[[phobos: Handoff: the live phase visualiser, and the reversal seam]] |spec |15,392 |20260804 |
+|handoff-scenario-pipeline.md |[[phobos: Handoff: the scenario pipeline]] |spec |26,717 |20260807 |
+|handoff-wakeup-visualizer.md |[[phobos: Handoff: the tick-native wakeup visualizer]] |spec |14,466 |20260807 |
+|harness.md |[[phobos: Running things: lemalta, the Dev harness, and the clock you sample on]] |reference |35,813 |20260815 |
+|hit-interactions-handoff.md |[[phobos: Hit interactions / game-loop investigation: where this stands]] |spec |15,402 |20260804 |
+|hud-elements-decoded.md |[[phobos: The VSAV top HUD, element by element]] |finding |18,075 |20260808 |
+|input-shape-measurement-plan.md |[[phobos: Measuring the shape of VSAV's motion recognisers — a plan]] |spec |26,536 |20260807 |
+|input-system-decoded.md |[[phobos: How VSAV reads your inputs]] |finding |28,440 |20260807 |
+|knockdown-tape-reading.md |[[phobos: Reading the phase tape during a knockdown]] |reference |15,011 |20260808 |
+|margins.md |[[phobos: The margins around the game]] |reference |77,933 |20260808 |
+|measurement.md |[[phobos: Measuring things without producing a confident wrong answer]] |reference |12,921 |20260802 |
+|move-breakpoints.md |[[phobos: Move breakpoints: when a special or a normal actually initiates]] |reference |12,484 |20260806 |
+|move-extent-decoded.md |[[phobos: When a move is over: the animation terminator, decoded]] |finding |28,093 |20260808 |
+|move-index.md |[[phobos: The move join: one keyed model over four datasets]] |reference |16,821 |20260806 |
+|move-record-handoff.md |[[phobos: The per-move properties table: what's decoded, what's disproved, what's next]] |spec |23,916 |20260801 |
+|move-record-notes.md |[[phobos: Per-move properties table -- running notes]] |reference |181,628 |20260801 |
+|panel-cannibalisation.md |[[phobos: Cannibalising VSAV Lab, VSAV Flow and VSAV Timeline]] |reference |23,410 |20260808 |
+|per-character-tables.md |[[phobos: Per-character data tables in VSAV]] |reference |34,312 |20260806 |
+|predictive-rerecord-sdd.md |[[phobos: A predictive rerecord engine — software design document]] |spec |92,339 |20260807 |
+|probe-inventory.md |[[phobos: Which probes are worth keeping, and which are spent]] |reference |24,835 |20260808 |
+|publishing.md |[[phobos: Publishing a finding: which artifact, and in what order]] |reference |13,882 |20260806 |
+|qbee-float-decoded.md |[[phobos: Q-Bee's Float, decoded]] |finding |23,626 |20260806 |
+|re-harness-tooling-todo.md |[[phobos: RE harness tooling: four features to build]] |reference |19,771 |20260806 |
+|savestate-api-handoff.md |[[phobos: Savestate API and the block-stun-recovery investigation: where this stands]] |spec |10,945 |20260801 |
+|second-game.md |[[phobos: Starting a second game, cannibalistically]] |reference |8,183 |20260807 |
+|secret-test-menu-decoded.md |[[phobos: The SECRET TEST menu, the MESSAGE TEST screen, and the debug flag]] |finding |18,292 |20260815 |
+|session-handoff-2026-07-30.md |[[phobos: Handoff: proximity normals, the move record, and a broken measuring clock]] |spec |15,009 |20260801 |
+|settings-inventory.md |[[phobos: The settings inventory: every mechanism that configures behaviour]] |reference |62,497 |20260809 |
+|tape-deck-architecture.md |[[phobos: The tape deck, and the services under it]] |spec |20,842 |20260808 |
+|test-menu-decoded.md |[[phobos: The operator test menu, decoded]] |finding |11,717 |20260815 |
+|the-machines.md |[[phobos: The machines: what every executable and every doc belongs to]] |reference |47,066 |20260808 |
+|unified-state-store.md |[[phobos: Pull by frame key: a verdict on the unified state store]] |reference |30,284 |20260808 |
+|video-layers-decoded.md |[[phobos: VSAV's video layers, the HUD, and what can be switched off]] |finding |30,532 |20260808 |
+|wakeup-decoded.md |[[phobos: Wakeup, reconstructed from the ROM — and what a live capture says]] |finding |93,217 |20260807 |
+|wakeup-scenario.md |[[phobos: The scenario feature: wiring, and who owns the key table]] |reference |18,233 |20260806 |
+
+!! 3. What the conversion did, counted
+
+`[MEASURED]` `python3 tools/phobos_docs_import.py --stats`, verbatim:
+
+```
+phobos_docs_import: 50 docs converted from reference/phobos/docs
+       4  anchor links flattened to text
+      10  blank lines dropped between loose-list items
+      12  blank lines inserted before a block that interrupted a paragraph
+    8944  bold markers ** converted to '' (two per bold run)
+       1  double-bracket text seen (inside a code fence, not escaped)
+       2  escaped pipes in table cells made &#124;
+       9  fences de-indented
+    1120  headings converted
+       3  html-shaped text escaped
+     942  italics converted
+      10  links to phobos files made reference/phobos paths
+      16  links to sibling docs made wikilinks
+    2730  list continuation lines joined
+    1146  list items converted
+      12  lists that interrupted a paragraph
+      25  numbered items that will render with a different number
+       2  paths caught by the doc_links-shaped post-pass
+     917  paths rewritten to reference/phobos
+     307  paths un-backticked
+     137  paths un-backticked: exists in fbneo-rr
+      36  paths un-backticked: exists in vsav-knowledge
+       1  paths un-backticked: nbneo path
+     133  paths un-backticked: not found in any pinned tree
+     265  tables converted
+       2  tables de-indented
+      15  tables with column alignment kept
+```
+
+Reading the counts:
+
+* ''Syntax converted per [[Gouki Wiki — Tiddler Conventions]]'': 1,120 headings (`#`→`!`), 1,146 list items (`-`→`*`, `1.`→`#`, nesting kept as `**`/`#*`), 8,944 bold markers (4,472 bold runs, `**`→`''`), 942 italic runs (`*x*`→`//x//`), 265 pipe tables (header row suffixed `|h`, the `|---|` row dropped; 15 of them had `---:`/`:---:` alignment, kept through TiddlyWiki's leading/trailing-space cell rule). Fenced code blocks and blockquotes are unchanged.
+* ''Paths rewritten to `reference/phobos/…`: 917.'' A backticked path in prose is exactly what `tools/doc_links.py` checks, so every phobos-relative path whose target exists in the pinned submodule (docs/x.md, scripts/state/memory-map.lua:297, … written without backticks here so `tools/doc_links.py` does not read the examples as claims) now points there and is checked on every run.
+* ''Paths un-backticked: 307'', the text otherwise intact, because the target is not in this tree and a backticked claim about it would be false here: 137 exist in fbneo-rr (src/cpu/m68000_intf.cpp:1211-shaped; they do exist under `reference/fbneo-rr` and could be pointed there by a later decision), 36 exist in vsav-knowledge, 1 is an nbneo path, 133 are not present at that path in phobos 0c0dc86 (renamed or removed since the doc was written, or written relative to `scripts/` — `state/…`, `ui/…`, `hooks/…`). 2 of the 307 were caught only by a second pass that uses `doc_links.py`'s own regex, because the source wrapped a code span around other code spans and the span-parity walk missed them. Paths under `~/` are never read by `doc_links.py` and were left alone.
+* ''Fences de-indented: 9'' (18 fence lines), each followed by `//(fence de-indented for TiddlyWiki)//` — `tools/wiki_build.py` refuses an indented fence because TiddlyWiki only closes one at column 0. 2 tables indented inside list items were de-indented for the same reason.
+* ''`[[double brackets]]` escaped: 0.'' The one occurrence (`probe-inventory.md`, a Lua `--[[ ]]` comment) is inside a code fence, where wikitext does not parse it.
+* ''Structure that wikitext cannot express the way Markdown does'', all counted rather than hidden: 2,730 wrapped list-item lines were joined onto their item (wikitext items are one line); 10 blank lines between items of a loose list were dropped and 12 blank lines inserted where a heading, list or table interrupted a paragraph (wikitext only starts a block at a boundary); 4 heading-anchor links (`[text](#anchor)`) kept their text only; 16 links to sibling docs became wikilinks to the sibling tiddler and 10 links to phobos scripts became `reference/phobos/…` paths; 3 `<path>`-shaped placeholders in prose were entity-escaped so TiddlyWiki does not open an HTML element; 2 `\|` escaped pipes in table cells became `&#124;`. ''Not faithful, by count'': 25 numbered items render with a different number than the source shows, because a numbered list that Markdown continues across an in-item paragraph or a code block restarts at 1 in wikitext (a `0.` item also renders as 1) — the source text of each is unchanged, only the rendered numeral differs. Two source code spans are malformed in the Markdown itself (`secret-test-menu-decoded.md` line 97, `wakeup-decoded.md` line 130: a span containing a stray backtick) and are carried as written.
+
+!! 4. Commands
+
+```
+python3 tools/phobos_docs_import.py --stats --verbose   # every counted instance, by document
+python3 tools/phobos_docs_import.py --check             # in tools/check_all.py
+python3 tools/phobos_docs_import.py --check --sabotage  # must exit 1
+python3 tools/phobos_docs_import.py --write             # regenerate after a submodule bump
+python3 tools/wiki_build.py --game vsav                 # the VSAV wiki now carries the notebook
+```
+
+`[OPEN]` the direction decision itself: whether gouki's copy ever becomes the authoring source for these documents, as was decided (but not enacted) for the PalMod tiddlers in [[Tiddler Stores — Inventory and Consolidation]]. Until then, phobos is authoritative and the check keeps the copy honest.

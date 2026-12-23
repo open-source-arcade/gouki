@@ -1,0 +1,11 @@
+title: The Bison/Vega/Balrog Naming Convention
+tags: SFA3 finding MEASURED roster MASTER
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/MASTER.md'' §3.2 (original).
+
+The classic Street Fighter naming trap: the Dictator, the Claw and the Boxer carry swapped names between JP and US releases. Matching on name alone across two sources with different conventions silently pairs the wrong characters — an error that produces plausible output forever, since nothing crashes. Verified `[MEASURED]` on both sides rather than inferred: the wiki's `bison` slug carries `jp_name=ベガ` and maps to the Dictator; PalMod's `Game_SFA3_A.cpp:25` declares `{L"M.Bison", L"MBISON", ...}` for the same character. Both sources use the US/EN convention, and they agree.
+
+''This must be re-checked for every new source and every new game'' — it is a per-source convention, not a fact about the series.

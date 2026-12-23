@@ -1,0 +1,80 @@
+title: $:/gouki/modules/startup-atlas.js
+type: application/javascript
+module-type: startup
+
+/*\
+Decode each game's tile atlas once at boot, then announce it.
+
+The widget cannot decode the atlas itself: image decode is asynchronous, and
+a widget's render() is not. Every sprite on a page would otherwise race the
+same decode, or worse, each start its own. So the atlas is decoded once here,
+parked on $tw.gouki.atlases, and its readiness published as a state tiddler
+that widgets refresh on.
+
+The selfcheck result is written to a tiddler rather than only logged. A
+console warning nobody opens is not a check -- the same reason this repo's
+Python checks print and exit non-zero rather than warn.
+\*/
+"use strict";
+
+exports.name = "gouki-atlas";
+exports.platforms = ["browser"];
+exports.after = ["startup"];
+exports.synchronous = false;
+
+var READY = "$:/state/gouki/atlas-ready";
+var STATUS = "$:/state/gouki/atlas-status";
+
+exports.startup = function (callback) {
+  var atlasLib = require("$:/gouki/lib/atlas.js");
+  $tw.gouki = $tw.gouki || {};
+  $tw.gouki.atlases = $tw.gouki.atlases || {};
+
+  // Every game that shipped an atlas index into this wiki.
+  var indexTitles = $tw.wiki.filterTiddlers("[prefix[$:/gouki/]suffix[/atlas-index]]");
+  var pending = indexTitles.length;
+  if (!pending) {
+    $tw.wiki.addTiddler(new $tw.Tiddler({ title: READY, text: "yes" }));
+    return callback();
+  }
+
+  var notes = [];
+  indexTitles.forEach(function (indexTitle) {
+    var game = indexTitle.slice("$:/gouki/".length, -"/atlas-index".length);
+    var index = $tw.wiki.getTiddlerDataCached(indexTitle, null);
+    var pngTiddler = $tw.wiki.getTiddler("$:/gouki/" + game + "/atlas.png");
+    if (!index || !pngTiddler) {
+      notes.push(game + ": atlas index or image tiddler missing");
+      if (--pending === 0) finish();
+      return;
+    }
+    var uri = "data:image/png;base64," + pngTiddler.fields.text;
+    atlasLib.decode(uri, index, function (atlas, err) {
+      if (err) {
+        notes.push(game + ": " + err);
+      } else {
+        $tw.gouki.atlases[game] = atlas;
+        var result = atlasLib.selfcheck(atlas, index.probes);
+        if (!result.ok) {
+          notes.push(game + ": SELFCHECK FAILED -- " + result.failures.join("; "));
+        } else {
+          notes.push(game + ": ok (" + index.tiles.length + " tiles, " +
+                     result.checked + " probes verified)");
+        }
+      }
+      if (--pending === 0) finish();
+    });
+  });
+
+  function finish() {
+    var failed = notes.filter(function (n) { return n.indexOf(": ok") === -1; });
+    $tw.wiki.addTiddler(new $tw.Tiddler({
+      title: STATUS,
+      text: notes.join("\n"),
+      ok: failed.length ? "no" : "yes"
+    }));
+    if (failed.length) { console.error("[gouki] atlas problems:\n" + failed.join("\n")); }
+    $tw.wiki.addTiddler(new $tw.Tiddler({ title: READY, text: "yes" }));
+    callback();
+  }
+};

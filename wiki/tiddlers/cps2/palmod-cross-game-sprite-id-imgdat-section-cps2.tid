@@ -1,0 +1,20 @@
+title: PalMod Cross-Game Sprite ID — IMGDAT_SECTION_CPS2
+tags: CPS2 SFA3 VSAV finding palmod attribution-external
+type: text/vnd.tiddlywiki
+created: 20260807000000000
+modified: 20260807000000000
+
+Source: ''docs/palmod-cps2-data-model.md'' (original), section "4. IMGDAT_SECTION_CPS2 vs indexCPS2Sprites_*".
+
+''Yes — the sprite index is shared across all CPS2 games. An id means the same thing in SFA3 and VSAV.''
+
+* `eIMGDat_Sections` (`ImgIdDef.h:5`) enumerates 24 ''sprite-library sections''. `IMGDAT_SECTION_CPS2` is one of them, documented in-source as ''"Used for MVC2, MVC, SFA3, XMVSF, MSH, MSHVSF, etc CPS2 and CVS* NAOMI games"''. It is a ''library partition, not a hardware statement'' — NAOMI games (CVS1, CVS2, SFZ3U), PS2 (CFE), Dreamcast and Steam ports all point at it, because they reuse the same sprite artwork.
+* `enum CHARACTERS_CPS2` (`ImgIdDef.h:68-347`) is one flat, ''implicitly numbered'' enum, 262 members, `0x000 .. 0x105`, with ''no explicit `=` values anywhere''. Members are namespaced by convention only — `indexCPS2Sprites_Ryu` (0x00), `indexCPS2Sprites_SFA3Assets` (0x4e), `indexCPS2Sprites_SFA3_Portraits` (0x66), `indexSFA3Sprites_Stages` (0xeb), `indexCFJSprites_Ingrid` (0x102), `indexSFAZ3U_Bonus` (0x103) all live in the same numbering space. Inserting a member renumbers everything after it.
+* The lookup in `ImgDat.cpp:429-470` is `(sectionFlag, unitId, imgId)` where `unitId = indexImgToUse` and `imgId = indexOffsetToUse` — a direct 3-tuple key into `img2020.dat`. There is ''no per-game remap table''.
+* `sCoreGameData::rgGameImageSet` (e.g. `SFA3_A_IMGIDS_USED`, 31 entries) is purely a ''prefetch filter'' — `PrepImageBuffer(prgGameImageSet, …)` decides which units to allocate. Indices in palette entries are ''not'' indices into this vector.
+
+!! Consequence for gouki
+
+`image_set` is a stable global CPS2 sprite id and a usable cross-game join key. `image_index` is only meaningful relative to its `image_set`.
+
+`indexImgToUse`/`indexOffsetToUse` and the `CHARACTERS_CPS2` enum are PalMod's own labels and numbering, read out of a third-party project (`~/dev/PalMod`, read-only); the cross-game-join-key consequence above is gouki's own inference from that structure, not a ROM measurement.

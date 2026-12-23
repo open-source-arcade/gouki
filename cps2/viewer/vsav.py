@@ -1,0 +1,238 @@
+"""Adapter: VSAV -> the neutral viewer shape (cps2/viewer/__init__.py). Everything drawn is read from the ROM.
+
+    frames, pieces,  cps2/viewer/vsav_rom.py, for the 15 characters of games/vsav/anims.json and for the ones listed in
+    boxes, damage    [[viewer.more_characters]], each from the ROM of the game pack named there (y grows up in boxes)
+    effects, helpers games/vsav/anims-vsavjx-ports.json, the rows each added character lists (Anita, Cecil, ...)
+    projectiles      which entries are real: games/vsav/anims.json, or the whole table for the added characters
+    colours          line N of a set = its address + 0x20 * N [MEASURED tools/piece_attr_check.py, palette RAM]
+    unlisted sprites games/vsav/unlisted-sprites.json (tools/vsav_unlisted_sprites.py): what no animation table leads to, each
+                     under the character whose data holds it, or under [[viewer.shared_art]]; colours known or grey
+    stages           cps2/viewer/stages.py
+    names            games/vsav/frame-data-measured.json what the pad was seen to start: MEASURED
+                     games/vsav/sources/anim-labels.json a person's label for that address: LABEL
+                     [viewer.index_names], [viewer.normals]   the same table index on every character: INFERRED
+"""
+from __future__ import annotations
+
+import json
+
+from cps2 import boxes, gfx
+from cps2.anim import rom_palette_hex
+from cps2.gamepack import load_pack, repo_root
+from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
+from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Name, Palette, Piece, stages
+from cps2.viewer.vsav_rom import Tables
+
+STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
+GREY = 32                               # the line of a piece whose colours are not known; seen ones are numbered on from it
+GREYS = "".join("%x" % v * 3 for v in range(16)).upper()
+SHARED_SECTION = "Shared art"
+PAGE_FROM = {"seen": "seen in play", "neighbour": "taken from the nearest sprite seen in play", "seams": "guessed: the one where the pieces fit together"}
+BUTTONS = ("LP", "MP", "HP", "LK", "MK", "HK", "PP", "KK", "AP", "AK")   # the order of the colour sets [MEASURED: all 15]
+
+
+def _measured(rows):
+    """animation address -> (Name, facts) from the frame-data measurement."""
+    by = {}
+    for r in rows:
+        by.setdefault(int(r["anim"], 16), []).append(r)
+    out = {}
+    for addr, rs in by.items():
+        texts = {}
+        for r in rs:
+            texts.setdefault("%s %s" % (STANCE[r["stance"]], r["button"]), []).append(r["variant"])
+        text = " / ".join(k + ("" if v == ["one"] else " (%s)" % ", ".join(v)) for k, v in texts.items())
+        r = rs[0]
+        facts = [(label, "%+d" % r[k] if k.startswith("on_") else str(r[k])) for label, k in
+                 (("startup", "startup"), ("active", "active_runs"), ("recovery", "recovery"),
+                  ("on hit", "on_hit_adv"), ("on block", "on_block_adv")) if r.get(k) is not None]
+        out[addr] = (Name(text, "MEASURED", "tools/vsav_frame_data.py"), facts)
+    return out
+
+
+def _boxes(t, bt, record):
+    """(boxes, what to print about the attack box) of one frame record."""
+    hurt_set, attack = boxes.frame_ids(t.rom, t.boxes, record)
+    ids = boxes.scheme(t.rom, t.boxes, bt, hurt_set)
+    out = []
+    for role, base, bid in zip(("hurt", "hurt", "hurt", "push"), (*bt.hurt, bt.push), ids):
+        x, y, rx, ry = boxes.box(t.rom, base + t.boxes.hurt_stride * bid)
+        if bid and (rx or ry):
+            out.append(Box(role, x, -y, rx, ry))
+    if not attack:
+        return tuple(out), None
+    at = bt.attack + t.boxes.attack_stride * attack
+    x, y, rx, ry = boxes.box(t.rom, at)
+    out.append(Box("attack", x, -y, rx, ry))
+    return tuple(out), "box 0x%02X, red damage %d, white damage %d" % (attack, t.u8(at + 8), t.u8(at + 9))
+
+
+def _anims(t, cid, projectiles, name_of):
+    """every animation of one character. projectiles: the table indexes to keep, None = all."""
+    page, made, out = t.page(cid), {}, []
+    player, thrown = (boxes.tables(t.rom, t.boxes, cid, r) for r in ("player", "projectile"))
+
+    def pieces(sl):
+        if sl not in made:
+            ps, ok = t.pieces(sl)
+            made[sl] = tuple(Piece(page + p.tile, p.w, p.h, p.x, p.y, (FLIP_X if p.ctrl & CTRL_FLIP_X else 0)
+                                   | (FLIP_Y if p.ctrl & CTRL_FLIP_Y else 0), p.ctrl & CTRL_LINE) for p in ps) if ok else None
+        return made[sl]
+
+    for group in t.anim:
+        for index, start in t.starts(group, cid):
+            if group == "projectile" and projectiles is not None and index not in projectiles:
+                continue
+            records, end = t.walk(start)
+            frames = []
+            for record, ticks, sl in records:
+                bx, text = _boxes(t, thrown if group == "projectile" else player, record)
+                ps = pieces(sl)
+                frames.append(Frame(record, ticks, ps or (), bx, text, note=None if ps is not None else
+                                    "sprite list 0x%06X has another format, not decoded" % sl))
+            an = Anim(group, index, start, frames, end)
+            an.names, an.facts = name_of(an)
+            out.append(an)
+    by_addr = {a.addr: a.names for a in out if a.names}      # several entries may hold one animation: one name
+    for a in out:
+        a.names = a.names or list(by_addr.get(a.addr, []))
+    return out
+
+
+def _effects(t, cid, rows, exported, lines):
+    """(animations of the character's other tables, how many were left out). Their records are 8, 16 or 24 bytes, a
+    per-animation fact the port exporter worked out, so they are taken from its file. One that is not decoded, or that
+    names a palette line whose colours are not known, is left out and counted. No boxes: these objects' are not traced."""
+    out, left, page = [], 0, t.page(cid)
+    for r in rows:
+        for a in (a for a in exported if a["row"] == r["row"]):
+            start, frames, ok = int(a["addr"], 16), [], a["ends"] in ("end", "loop") or a["ends"].startswith("goto ")
+            for f in a["frames"] if ok else ():
+                ps, good = t.pieces(int(f["sprite_list"], 16))
+                ok = ok and good and all(p.line in lines for p in ps)
+                frames.append(Frame(int(f["record"], 16), f["duration"], tuple(
+                    Piece(page + p.tile, p.w, p.h, p.x, p.y, (FLIP_X if p.ctrl & CTRL_FLIP_X else 0)
+                          | (FLIP_Y if p.ctrl & CTRL_FLIP_Y else 0), p.line + r.get("line", 0)) for p in ps)))
+            if not ok or not frames:
+                left += 1
+                continue
+            end = ("hold",)
+            if a["ends"] == "loop":
+                end = ("loop", ((t.u32(frames[-1].addr + a["stride"]) & 0xFFFFFF) - start) // a["stride"])
+            elif a["ends"] != "end":
+                end = ("goto", int(a["ends"][5:], 16))
+            out.append(Anim(r["group"], a["index"], start, frames, end))
+    return out, left
+
+
+def _unlisted(t, rows, page, own_lines, extra, group):
+    """animations of games/vsav/unlisted-sprites.json. own_lines: the line numbers that have colours without being seen;
+    extra: {ROM address of a line seen in play: its number}, shared by the whole game and added to here."""
+    out, count = [], {}
+    for r in rows:
+        pg = r["page"] if page is None else page
+        at = {int(n): extra.setdefault(int(a, 16), GREY + 1 + len(extra)) for n, a in r["colours"].items()}
+        frames, lost = [], False
+        for k, (ticks, sl) in enumerate(r["frames"]):
+            ps = []
+            for p in t.pieces(int(sl, 16))[0]:
+                line = at.get(p.line, p.line if p.line in own_lines else GREY)
+                lost |= line == GREY
+                ps.append(Piece(pg + p.tile, p.w, p.h, p.x, p.y, (FLIP_X if p.ctrl & CTRL_FLIP_X else 0) | (FLIP_Y if p.ctrl & CTRL_FLIP_Y else 0), line))
+            frames.append(Frame(int(r["addr"], 16) + r["stride"] * k, ticks, tuple(ps)))
+        g = group + "-stills" if group != "runs" and not r["stride"] else "stills" if not r["stride"] else group
+        i = count[g] = count.get(g, -1) + 1
+        seen = r["frames_seen"]
+        colour = "%d of %d frames seen in play" % (seen, len(frames)) if seen else "assumed: the character's own" if page is not None else "not known"
+        if lost:
+            colour += "; pieces drawn grey have no known colours"
+        facts = [("colours", colour)]
+        if page is None:
+            facts.append(("graphics page", "0x%05X, %s" % (pg, PAGE_FROM[r["page_from"]])))
+        if r["stride"]:
+            facts.append(("grouping", "guessed: %s, %d bytes each" % ("one frame record" if len(frames) == 1 else "%d frame records in a row" % len(frames), r["stride"])))
+        out.append(Anim(g, i, int(r["addr"], 16), frames, tuple(r["end"]), facts=facts))
+    return out
+
+
+def load(pack) -> Game:
+    root = repo_root() / "games" / pack.id
+    read = lambda name: json.loads((root / name).read_text())
+    known, pals = read("anims.json")["characters"], read("palettes.json")["palettes"]
+    measured, labels = _measured(read("frame-data-measured.json")["rows"]), read("sources/anim-labels.json")["labels"]
+    by_index = {**pack.get("viewer.index_names"), **{"attacks-%d" % i: n for i, n in enumerate(pack.get("viewer.normals"))}}
+    span = pack.get("viewer.palette_lines")
+    body_label, effect_label = "Colours", "Effects on this character"
+    home = Tables(pack)
+
+    def inferred(an):
+        key = an.id
+        return [Name(by_index[key], "INFERRED", "same table index as the 15 characters where it is known")] if key in by_index else []
+
+    def name_known(an):
+        names, facts = [], []
+        if an.addr in measured:
+            name, facts = measured[an.addr]
+            names.append(name)
+        if "%06X" % an.addr in labels:
+            names.append(Name(labels["%06X" % an.addr], "LABEL", "phobos annotations"))
+        return names or inferred(an), facts
+
+    def colour_sets(t, cid, names):
+        at = t.u32(t.colours + 4 * cid) - 2
+        return [Palette(b, body_label, {n: rom_palette_hex(t.rom, at + 0x80 * i + 0x20 * n) for n in range(span)})
+                for i, b in enumerate(names)]
+
+    chars = []
+    for name, c in known.items():
+        keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"}
+        palettes = colour_sets(home, c["char_id"], BUTTONS)
+        for p in pals:                                        # one line, worn by the whole character
+            if p["owner"] == name and p["kind"] == "effect-on-character":
+                one = rom_palette_hex(home.rom, int(p["cpu_address"], 16))
+                palettes.append(Palette(p["palmod_name"], effect_label, {n: one for n in range(span)}))
+        chars.append(Character(name, _anims(home, c["char_id"], keep, name_known), palettes, "index-0"))
+    ids = {n: c["char_id"] for n, c in known.items()}
+    kept = {n: {a.index for a in c.anims if a.group == "projectile"} for n, c in zip(known, chars)}
+    shared_at = pack.get("viewer.shared_lines")
+    ports = read("anims-vsavjx-ports.json")["characters"]
+    others = {}                                               # pack id -> (its tables, its graphics)
+    for m in pack.get("viewer.more_characters"):
+        if m["game"] != pack.id and m["game"] not in others:
+            p = load_pack(m["game"])
+            others[m["game"]] = Tables(p), gfx.pixel_nibbles_for(p)
+        t, pixels = others.get(m["game"], (home, None))
+        twin = m.get("projectiles_of")
+        if twin and t.u32(t.anim["projectile"] + 4 * m["char_id"]) != t.u32(t.anim["projectile"] + 4 * ids[twin]):
+            raise ValueError("%s does not share %s's projectile table" % (m["name"], twin))
+        sets = colour_sets(t, m["char_id"], m.get("colours", BUTTONS))
+        for p in sets:
+            p.lines.update({int(line): p.lines[like] for line, like in m.get("stray_lines", {}).items()})
+        for line, a in shared_at.items():                     # the shared lines are the game's, so its ROM must hold them
+            if t is not home and t.rom.find(home.rom[a:a + 0x20]) < 0:
+                raise ValueError("%s: shared palette line %s is not in the %s ROM" % (m["name"], line, m["game"]))
+        anims, source = _anims(t, m["char_id"], kept[twin] if twin else None, lambda an: (inferred(an), [])), m["source"]
+        if m.get("effects"):
+            more, left = _effects(t, m["char_id"], m["effects"], ports[m["name"]]["animations"], {*range(span), *map(int, shared_at)})
+            anims += more
+            source += " %d effect animations are left out: another format, or colours not known." % left if left else ""
+        chars.append(Character(m["name"], anims, sets, "index-0", source=source, pixels=pixels))
+    shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
+    doc, extra = read("unlisted-sprites.json"), {}
+    by_name = {c.name: c for c in chars}
+    for name, cid in ids.items():
+        rows = [r for r in doc["animations"] if r.get("owner") == name]
+        by_name[name].anims += _unlisted(home, rows, home.page(cid), {*range(span), *shared}, extra, "found")
+    art = pack.get("viewer.shared_art")
+    for a, b in zip(art, art[1:] + [{"from": len(home.rom)}]):
+        rows = [r for r in doc["animations"] if "owner" not in r and a["from"] <= int(r["frames"][0][1], 16) < b["from"]]
+        anims = _unlisted(home, rows, None, (), extra, "runs")
+        first = next((x.id for x in anims if any(p.line != GREY for f in x.frames[:1] for p in f.pieces)), anims[0].id)
+        chars.append(Character(a["name"], anims, [Palette("As seen in play", "Colours", {})], first, section=SHARED_SECTION, source=(
+            "Art no character's animation tables lead to, found by scanning the ROM and sorted by where it is stored. "
+            "%d of %d entries have colours seen in play; the rest are grey." % (
+                sum(any(p.line != GREY for f in x.frames for p in f.pieces) for x in anims), len(anims)))))
+    shared[GREY] = GREYS
+    shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
+    return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack))

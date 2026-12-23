@@ -1,0 +1,167 @@
+title: SFA3 Palette Selection — Runtime, Not Animation Data
+tags: SFA3 VSAV finding open attribution-external ROM MEASURED OBSERVED palette animation-records
+type: text/vnd.tiddlywiki
+created: 20260806000000000
+modified: 20260807000000000
+
+Source: ''docs/sfa3/animation-records.md'', the three dated sections appended
+after §13 (original). Note: this worktree's checked-out copy of
+''docs/sfa3/animation-records.md'' ends after the "Table 0x146218 is Ryu"
+section; the third section below ("Palette mismatch") was added upstream
+after this worktree was created and is carried over here from the current
+''docs/sfa3/animation-records.md'' in the main `gouki` checkout, for
+completeness — see this conversion's final report for the detail.
+
+!! Palette selection is NOT in the piece descriptor `[MEASURED]` 2026-08-06
+
+The 4-byte piece descriptor decodes as `[tile, size, x, y, ctrl]`. ''None of
+those fields carries a palette index'', so nothing in the animation data says
+which of a character's ~66 palettes a piece should use.
+
+Measured over all ''14,260'' pieces in the 6 decoded tables:
+
+```
+ctrl values present : 0 (13718), 32 (296), 96 (191), 64 (55)
+ctrl & 0x0F         : 0 for every single piece
+```
+
+A palette index would occupy the low bits. It never does. `ctrl` uses only bits
+5-6 (`0x20`/`0x40`/`0x60`), consistent with flip flags — which matches this
+document's earlier finding that the byte is XORed with the flip flag.
+
+''Consequence for the viewer.'' ''docs/sfa3/sfa3-sprites.html'' applies ONE
+globally-selected palette to every piece of a frame. Real CPS2 hardware selects
+a palette ''per sprite piece''. So the palette dropdown is a manual override,
+not a derived value, and ''no single choice can be correct for a whole sprite''.
+
+Confirmed from the other end: the sprite of table `0x146218` was identified by
+the user as ''Ryu'' `[OBSERVED]`, and rendering it with Ryu's own palette —
+byte-verified identical to the ROM at `0x32C0D2`
+(`580 111 EA7 D85 A53 842 530 FFF 600 667 555 444 333 222 900 600`) — still
+produces a brown gi where index 7 is white. The palette data is right; the
+per-piece selection is missing.
+
+<<<
+''CORRECTION 2026-08-07.'' The quoted ramp's leading `580` is a palette-LINE
+COUNTER, not a colour — it sits in CPS2 index 0, the transparent index, so a
+line holds 15 colours, not 16. And the "brown gi" observation is superseded:
+with each character's palette block located against an external colour
+reference, sprites render in correct colours (M. Bison at animation slot 13,
+Blanka at slot 26). That symptom was the wrong ''block'' paired with the
+slot, not a decode fault. See ''SFA3 Palette Blocks Located Against An
+External Colour Reference''.
+
+The RESOLVED section below — that per-piece selection is a runtime value — is
+unaffected and still stands.
+<<<
+
+Nibble order was tested and ruled out: rendering with even-pixel-high-nibble
+and its inverse produces near-identical output, so the tile unpacking is not
+the fault.
+
+<<callout correction "2026-12-22: this section is wrong. The piece's fourth byte holds a palette line, in both games; only the line it is counted from is set at run time. See [[The Fourth Byte of a Sprite Piece — Flips and a Palette Line]].">>
+
+!!! RESOLVED — it is a RUNTIME value, not animation data `[ROM]` 2026-08-06
+
+The per-piece palette index is ''not in the animation records at all'', in
+either game. It is the low 5 bits of the third word of the CPS2 sprite-object
+entry (`w3 & 0x1F`), written by the game per piece per frame.
+
+phobos reached the same conclusion for VSAV and states it in its own viewer:
+
+> "The runtime palette bank (`w3 & 0x1F`) is ''not in this dataset and cannot
+> be derived from it'' — the default is a choice, labelled as one."
+
+Corroborating evidence from both sides:
+
+* ''VSAV's piece descriptor is `[tile#(word)][size][unused]`'' and byte `+0x03`
+  was `0x00` in ''all 51,008 samples'' phobos examined. No palette field.
+* ''SFA3's is the same shape.'' Across all ''14,260'' pieces, `ctrl & 0x0F` is
+  `0` for every one, and `ctrl` takes only `0x00`/`0x20`/`0x40`/`0x60` — flip
+  bits, not an index.
+
+''So this is a limit of static analysis, not a gap in the decode.'' Recovering
+the true palette needs either a live capture of the object table or a decode of
+the runtime code path that computes the bank — and even then the value depends
+on game state (ISM, player slot, boss variant), so there is no single "correct"
+static answer.
+
+''What the viewer should do'', following phobos: present the palette as an
+explicit user choice, labelled as a choice, never as a derived value. A viewer
+that silently picks one and presents it as the character's colours is asserting
+something the data does not support.
+
+`[OPEN]` The runtime code path that computes `w3` for each piece. Statically
+traceable, and worth doing — it would at least give the //rule//, even if the
+input is stateful.
+
+!! Table 0x146218 is Ryu `[OBSERVED]` 2026-08-06
+
+''Attribution, stated plainly: this identification is the user's own'', made
+by eye from a rendered sprite — not derived by gouki's own ROM analysis.
+`[OBSERVED]`
+
+User-identified from a rendered sprite. This is the first CHAR_ID-adjacent
+anchor for SFA3.
+
+It agrees with an independent line: PalMod's portrait table
+(`Game_SFA3_A.cpp`) is ordered ''Ryu, Ken, Akuma, Charlie, Chun-Li, Adon, …''
+on a clean `0x300` stride — a game-internal ordering, not alphabetical — with
+''Ryu at index 0''. Two independent lines placing Ryu first.
+
+`[OPEN]` This does not yet prove animation-table order equals portrait order.
+The portrait table's empty slots are `[18, 19]`; the CHAR_ID table's zero slots
+are `[18, 20, 23]`. They agree at 18 and disagree after. Notably CHAR_ID 19
+duplicates index 17's value, and 17 is Gen — whose two stances (`忌流`/`喪流`)
+are independently confirmed in `source-reconciliation.md`. Two slots sharing
+one parameter value with a single portrait is what a two-stance character
+should look like, but the mismatch at 20 is unexplained.
+
+!! Palette mismatch: four causes ruled out, and a better hypothesis `[MEASURED]` 2026-08-07
+
+Rendering Ryu (table `0x146218`) with PalMod's "Ryu - X-Ism Punch" palette
+produces a brown gi where index 7 holds white. Four candidate causes were each
+tested ''by rendering'', not by inspecting hex:
+
+! ''Wrong transparent index — RULED OUT.'' VSAV's own `romTint()` confirms
+  index 0 is correctly transparent.
+! ''A hidden 9-word header'' (suggested by the `0x12 mod 0x20` residue) —
+  ''RULED OUT.'' The words preceding PalMod's declared offset are a different,
+  unrelated array's tail, confirmed by direct ROM read and cross-checked
+  against `SFA3_A_DEF.h`. No header exists.
+! ''A +1-word linear shift, and a cyclic +1 rotation — RULED OUT.'' Both make
+  the gi white and simultaneously turn the red headband grey-blue and the
+  white sleeve dark red.
+! ''The brightness nibble — RULED OUT as the cause.'' It is real on CPS2
+  hardware (`reference/fbneo-rr/src/burn/drv/capcom/cps_pal.cpp`), but every
+  real colour word in Ryu's palette shares brightness 0, so it cannot explain
+  a colour mismatch.
+
+''A per-character alias (forcing index 6 to render index 7's colour, scoped to
+`character == "Ryu"`) was implemented and REJECTED by the controller.'' It
+renders correctly and explains nothing: keyed on a character name, with no
+mechanism, it would be silently wrong for every character not inspected. Per
+`CLAUDE.md`, a rule that fixes only the cases already examined is not a fix.
+Recorded here so it is not re-attempted.
+
+!!! The better hypothesis, from user-supplied roster data `[OPEN]`
+
+''docs/sfa3/char-id.md'' now records `[OBSERVED]` that ''some characters own more
+than one animation table, selected by ISM'' — Chun-Li holds slots 4 and 5,
+Sodom 7 and 8 (the second X-ism only).
+
+So ''sprite sets are ISM-paired'', and SFA3 has three ISMs (V/X/Z) with two
+palettes each. Applying an //X-Ism// palette to a sprite set belonging to a
+different ISM would produce exactly the observed symptom: correct geometry,
+plausible-but-wrong colour assignment, resistant to any uniform shift.
+
+''Test before attempting any further correction:'' determine which ISM's sprite
+set table `0x146218` is, then pair it with that ISM's palette rather than
+assuming X-Ism Punch. If the pairing is the cause, the fix is a lookup, not a
+remap — and it generalises to every character.
+
+''Now testable, not just hypothesised:'' see ''SFA3 Default-Palette Human
+Identification Tasks'' — `tools/human_tasks.py`'s `default_palette`
+generator produces exactly this test, one task per confirmed character
+showing all six of their ISM/button palettes side by side for a human to
+judge. Still `[OPEN]` — the tasks exist, none are answered yet.
