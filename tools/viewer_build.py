@@ -131,7 +131,7 @@ def character_doc(i):
            "moves": [{"id": m.id, "name": m.name, "group": m.group, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
                       "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "apart": p.apart, "path": runs(p.path),
                                      "things": [[first, runs(path)] + ([roam(p.roams[k])] if k in p.roams else []) for k, (first, path) in enumerate(p.things)],
-                                     **({"edge": p.to_edge} if p.to_edge else {}), **({"harmless": True} if p.harmless else {}), **({"arc": p.arc} if p.arc else {}), **({"goes": p.goes_on} if p.goes_on else {}), **({"erasers": p.erasers} if p.erasers else {}), **({"erasable": p.erasable} if p.erasable else {}), **({"waits": p.waits} if p.waits else {}), **({"strong": True} if p.strong and (p.erasers or p.erasable) else {})} for p in m.performed]} for m in c.moves],
+                                     **({"edge": p.to_edge} if p.to_edge else {}), **({"harmless": True} if p.harmless else {}), **({"arc": p.arc} if p.arc else {}), **({"goes": p.goes_on} if p.goes_on else {}), **({"meets": p.meets} if p.meets else {}), **({"grabs": p.grabs} if p.grabs else {}), **({"unseen": True} if p.unseen else {}), **({"camera": p.camera} if p.camera else {}), **({"crosses": p.crosses} if p.crosses else {}), **({"swings": p.swings} if p.swings else {})} for p in m.performed]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
 

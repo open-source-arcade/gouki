@@ -83,8 +83,8 @@ class Performance:
     """one time a move was performed in the running game: where everything was on every tick, in the space above, from
     the ground below or at where the character was when it began. The page plays it on a stage."""
     label: str
-    path: list[tuple[int, int, int | None, bool, bool]]          # (x, y, Frame.addr or None, cannot be hit, faces the other way than at first), one per tick
-    things: list[tuple[int, list[tuple[int, int, int | None, bool, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles
+    path: list[tuple[int, int, int | None, int, bool]]          # (x, y, Frame.addr or None, 1 cannot be hit | 2 nor grabbed, faces the other way than at first), one per tick
+    things: list[tuple[int, list[tuple[int, int, int | None, int, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles. 1 = it touches nothing on that tick
     facts: list[tuple[str, str]] = field(default_factory=list)
     where: str = "ground"           # ground, air, guard or down
     apart: tuple[int, int] | None = None     # the distances at which the game picks this version; None = any
@@ -92,12 +92,21 @@ class Performance:
     harmless: bool = False          # a dash or a jump: no attack, so nothing is missing when it has no attack box
     arc: tuple[int, list[int]] | None = None        # (k, heights): it follows this jump, a height a tick up to the landing, and was at k when it began
     goes_on: dict[int, list[int]] = field(default_factory=dict)      # {things index: [x, y] it moved per tick when it left the screen}
-    erasers: list[int] = field(default_factory=list)      # things indexes: unseen, they only remove the other side's projectiles
-    erasable: list[int] = field(default_factory=list)     # things indexes: such a one removes these
-    waits: list[int] = field(default_factory=list)        # things indexes: these touch nothing on the tick they appear
-    strong: bool = False            # an eraser that is not strong leaves the projectiles of a strong move alone
+    # {things index: what it does when its first hurt box meets another side's thing}. "as": push = the loser stops and they push each other,
+    # trade = the loser ends, once = it always ends, wall = it ends others, mirror = it sends them back, swallow and eraser = they take them away.
+    # "power" (0 when absent) decides, then the younger one. "fixed": no mirror, "kept": no swallow, "lasting": no eraser works on it.
+    # "still": ticks it stands still after a meeting. "clock": the index its age is 0 at. "level": 0 light, 1 medium, 2 heavy.
+    # "turn": [pixels a tick at each level] once it is sent back; absent = not known.
+    meets: dict[int, dict] = field(default_factory=dict)
+    # {"at": tick, "ticks": in a row, "box": (x, y, rx, ry), "from": (x, y) when the box is not at the character, "air": it also takes
+    # an airborne opponent, "aims": it is put where the opponent stands (True) or perhaps (None)}: it holds an opponent whose push box it touches
+    grabs: list[dict] = field(default_factory=list)
+    camera: list[list[int]] = field(default_factory=list)      # [first path index, last one, pixels a tick the camera moves at most across meanwhile]
+    unseen: bool = False            # it has neither attack box nor grab, and nobody looked further: what it does is not known
     # what of this depends on where the screen was, so that a comparison can work it out again for another place:
     to_edge: tuple[int, int, int] | None = None     # path indexes (a, b) between which it flies to the edge behind it, planned over so many ticks
+    crosses: dict | None = None     # it flies across the whole screen; see vsav.py's _crosses
+    swings: dict | None = None      # a swing the edge of the screen ends; see vsav.py's _swings
     roams: dict[int, dict] = field(default_factory=dict)     # {things index: how it bounces around the screen}; see vsav.py's _roam
 
 

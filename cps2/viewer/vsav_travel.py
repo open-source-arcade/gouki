@@ -21,7 +21,8 @@ class Thing:
     """a projectile (or other object) made during the move"""
     kind: str                       # "type.subtype", hexadecimal
     first: int                      # tick it is first there
-    path: list                      # [(dx, dy, record, attack box, why it cannot be hit, it faces the other way than the character did at first)], one per tick
+    path: list                      # [(dx, dy, record, attack box, why it cannot be hit, k and c: what it does to the camera | "n": it touches nothing, it faces the other way than the character did at first)], one per tick
+    clock: int = 0                  # the index its age is 0 at
 
     @property
     def type(self):
@@ -43,6 +44,7 @@ class Run:
     height: int                     # how far above the ground it began
     path: list = field(default_factory=list)
     things: list = field(default_factory=list)
+    asks: list = field(default_factory=list)      # [(tick, ticks in a row, kind, throw-box id, (dx, dy) of the object the box is at, or None)]: it asks whether it can grab
 
     def timing(self):
         """(startup, active, recovery) in ticks, None where the character's own body has no attack box.
@@ -78,10 +80,13 @@ def parse(text):
         num = lambda k: None if kv[k] == "-" else int(kv[k])
         r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
                 kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]))
+        for x in filter(None, kv.get("g", "").split(",")):
+            tick, kind, box, dx, dy, n = re.fullmatch(r"(\d+):([a-z])(\d+)(?:@~?(-?\d+)/(-?\d+))?(?:\*(\d+))?", x).groups()
+            r.asks.append((int(tick), int(n or 1), kind, int(box), None if dx is None else (int(dx), int(dy))))
         for x in w[5:]:
-            m = re.fullmatch(r"o=([0-9A-F]+\.[0-9A-F]+)\??@(\d+)/(.*)", x)
+            m = re.fullmatch(r"o=([0-9A-F]+\.[0-9A-F]+)\??@(\d+)([+-]\d+)?/(.*)", x)
             if m:
-                r.things.append(Thing(m[1], int(m[2]), _ticks(m[3])))
+                r.things.append(Thing(m[1], int(m[2]), _ticks(m[4]), int(m[3] or 0)))
         runs.append(r)
     return runs, none
 

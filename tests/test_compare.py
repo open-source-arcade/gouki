@@ -1,12 +1,12 @@
-"""The move comparison (docs/viewer/compare.js) against 1,239 matchups of specials, 1,404 of normals and 675 of dashes and jumps played in the emulator.
+"""The move comparison (docs/viewer/compare.js) against 3,600 matchups of specials, 1,404 of normals and 675 of dashes and jumps played in the emulator.
 
     python3 -m unittest tests.test_compare      # PASS = OK. Needs node and a built docs/viewer/data (tools/viewer_build.py); SKIPS by name without
 
-games/vsav/sources/matchup-census.txt, normal-matchup-census.txt and movement-matchup-census.txt are what `PROBE_CLASH=1`,
+games/vsav/sources/matchup-census.txt, matchup-more-census.txt, normal-matchup-census.txt and movement-matchup-census.txt are what `PROBE_CLASH=1` (the second with PROBE_SEED),
 `PROBE_CLASH=normals` and `PROBE_CLASH=moves` of probes/nbneo/special-travel.lua printed: the start
 positions and ticks, and the first tick each player was hit. A pass: where the page gives a plain answer, it names the right
-winner (or no contact) on the right tick, give or take one, in all matchups but one in 200. Where it says it cannot tell
-(grabs, projectiles that met) nothing is claimed, and nothing is scored. Contact before
+winner (or no contact) on the right tick, give or take one, in all matchups but one in 200. Grabs
+count as being hit. Where it says it cannot tell (a few moves, named in vsav.py) nothing is claimed, and nothing is scored. Contact before
 the later move began is not scored either, right or wrong: that player was crouching through the input, not standing.
 """
 import json
@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,7 +58,8 @@ def questions(census="matchup-census.txt"):
             continue
         w = line.split()
         kv = dict(x.split("=") for x in w[6:])
-        s, h = [num(t) for t in kv["S"].split(",")], [num(t) for t in kv["hit"].split(",")]
+        s, h, held = ([num(t) for t in kv.get(k, "-,-").split(",")] for k in ("S", "hit", "grab"))
+        h = [min((x for x in both if x is not None), default=None) for both in zip(h, held)]      # held or hit, whichever came first
         if kv["d"] == "-" or s[0] is None or (w[4] != "-" and s[1] is None):
             continue                                        # a move that was hit before it began
         a, b = (side(slug, *x, int(kv[r], 16) if kv[r] != "-" else None) for slug, x, r in ((w[1], w[2:4], "a"), ("morrigan", w[4:6], "b")))
@@ -67,7 +69,7 @@ def questions(census="matchup-census.txt"):
 
 
 def score(page=PAGE, census="matchup-census.txt"):
-    r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(page)], input=json.dumps(questions(census)), capture_output=True, text=True, check=True)
+    r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(page)], input=json.dumps(questions(census)), capture_output=True, text=True, check=True, timeout=60)
     return json.loads(r.stdout)
 
 
@@ -84,6 +86,13 @@ class TestCompare(unittest.TestCase):
             share, n = self.share(s, kind)
             self.assertGreater(n, 200, s)
             self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
+            self.assertFalse(any(k.startswith("doubt") for k in s), "a plain answer to every one of them")
+
+    def test_the_game_agrees_on_matchups_nothing_was_fitted_to(self):
+        s = score(census="matchup-more-census.txt")
+        share, n = self.share(s, "both move")
+        self.assertGreater(n, 1400, s)
+        self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
 
     def test_the_game_agrees_on_normals(self):
         s = score(census="normal-matchup-census.txt")
@@ -111,20 +120,38 @@ class TestCompare(unittest.TestCase):
             self.assertGreater(len(hers(score(t))), 5)
 
     def test_every_rule_is_needed(self):
-        """without any one of them matchups go wrong that are right with it. (That a strong projectile survives a weaker eraser is
-        read from the ROM only, 0x01AB20: no matchup here depends on it.)"""
-        rules = {"bodies push each other": ("      press(s, t);\n", "", "movement-matchup-census.txt"),
-                 "swords erase projectiles": ('if (is(i, p, "erasers")', 'if (false && is(i, p, "erasers")', "matchup-census.txt"),
-                 "a jump normal follows the jump": ("if (q.run && q.run.arc) jump(q);", "", "normal-matchup-census.txt"),
-                 "a projectile flies on when the screen moves": ("    if (by) for", "    if (false) for", "movement-matchup-census.txt"),
-                 "a new projectile waits a tick": ("fresh: n + 1 === first &&", "fresh: false &&", "movement-matchup-census.txt")}
+        """without any one of them matchups go wrong that are right with it. (No matchup here depends on two more: that a wall ends a
+        projectile, and that a strong one gets past a weaker eraser or wall, both read from the ROM only, 0x01A728..0x01AC00. Nor on the flight of Morrigan's
+        63214+K across the screen [ROM 0x03A7D2], whose positions were compared with the game's tick by tick, within a pixel.)"""
+        some, more, moves, normals = ("%smatchup%s-census.txt" % w for w in (("", ""), ("", "-more"), ("movement-", ""), ("normal-", "")))
+        rules = {"bodies push each other": ("      press(s, t);\n", "", moves),
+                 "swords erase projectiles": ('if (x.as === "eraser") {', 'if (x.as === "eraser") { return;', some),
+                 "two soul fists push each other": ('if (a.as === "push" && b.as === "push") {', 'if (a.as === "push" && b.as === "push") { return;', more),
+                 "one that stopped speeds up again": ("v = Math.min(full, v + .5)", "v = 0", more),
+                 "projectiles end each other": ("    const ends = [", "    return; const ends = [", more),
+                 "Anakaris swallows them": ('if (x.as === "swallow") {', 'if (x.as === "swallow") { return;', some),
+                 "a gong sends them back": ('if (x.as === "mirror") {', 'if (x.as === "mirror") { return;', more),
+                 "grabs": ("if (!run || !run.grabs) return null;", "return null;", some),
+                 "only some grabs reach into the air": ("who.y < 0 && !g.air", "false", more),
+                 "a move can hold the camera": ("c => c[2]", "c => 9", more),
+                 "the edge ends a swing": ("if (q.run.swings) drop(q, n);", "", some),
+                 "a jump normal follows the jump": ("if (q.run && q.run.arc) jump(q);", "", normals),
+                 "a projectile flies on when the screen moves": ("    if (by) for", "    if (false) for", moves),
+                 "a new projectile waits a tick": ("fresh: !!(q[5] || q[7])", "fresh: false", moves)}
         text = (PAGE / "compare.js").read_text()
-        for name, (old, new, census) in rules.items():
-            with self.subTest(name), tempfile.TemporaryDirectory() as t:
-                self.assertEqual(text.count(old), 1)
+        def without(rule):
+            old, new, census = rule
+            self.assertEqual(text.count(old), 1, old)
+            with tempfile.TemporaryDirectory() as t:
                 Path(t, "compare.js").write_text(text.replace(old, new))
                 Path(t, "data").symlink_to(PAGE / "data")
-                self.assertGreater(len(score(t, census)["wrong"]), len(score(census=census)["wrong"]))
+                return len(score(t, census)["wrong"])
+        with ThreadPoolExecutor(4) as pool:                 # each is a node process of its own
+            sets = (some, more, moves, normals)
+            good = dict(zip(sets, pool.map(lambda c: len(score(census=c)["wrong"]), sets)))
+            for (name, rule), wrong in zip(rules.items(), pool.map(without, rules.values())):
+                with self.subTest(name):
+                    self.assertGreater(wrong, good[rule[2]])
 
     def test_the_score_can_fail(self):
         for old, new in (("<= a[2] + b[2]", "<= a[2] + b[2] + 12"), ("if (now[j][0].safe) return;", "")):

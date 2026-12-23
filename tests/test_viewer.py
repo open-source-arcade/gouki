@@ -255,10 +255,11 @@ class TestRom(unittest.TestCase):
         from cps2 import image
         pack = load_pack("vsav")
         code, data = (image.load(pack, view=v) for v in ("opcode", "data"))
-        self.assertEqual({t for t in range(64) if code[0x1A88E + t] in (2, 4, 6)}, vsav.ERASABLE)
+        self.assertEqual(bytes(code[0x1A88E:0x1A88E + 64]), vsav.CLASSES)
+        self.assertEqual(vsav.ROLES[vsav.CLASSES[9]], "eraser")
         who = set()
         for r in vsav_travel.load()[0]:
-            seen = {o.first + k for o in r.things if o.type == vsav.ERASER for k in range(len(o.path))}
+            seen = {o.first + k for o in r.things if o.type == 9 for k in range(len(o.path))}
             if seen:
                 who.add((r.slug, r.input))
                 self.assertEqual(seen, {k + 1 for k, p in enumerate(r.path) if 0x80 <= data[p[2] + 0x12] < 0xFF}, (r.slug, r.input, r.button))

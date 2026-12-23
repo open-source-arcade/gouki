@@ -183,7 +183,7 @@ def _timing(a):
 # [ROM] the camera of a match. 0x01E36E: it stays while both players' x -+ their +0x132 (24, [MEASURED] in play) are within 96..288 of its left
 # side; past that it follows, and centres on them once they are 192 or more apart; at most +0x5C a tick (5, set at 0x01DA72).
 # 0x01E3F2: upwards it keeps the higher player at most 96 above its bottom line, 1 a tick, up to 16. The ground is y 40.
-# [OPEN] the walls of the stage, and the +0x136 flag that lets some moves leave the screen, are not in here.
+# Two of a player's bytes hold it back: _camera. [OPEN] the walls of the stage are not in here.
 SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16, "beyond": 64}
 EDGE_STOP = 0x200F7A                 # [ROM] the record she turns round with (0x0495D8 animation 56): from here the screen no longer moves her
 EDGE_TICKS = 32                      # [ROM] 0x0494BE: Q-Bee's Delta-A, speed = (edge of the screen behind her - x) / 32
@@ -198,6 +198,34 @@ def _to_edge(r):
         return None
     xs = [p[0] for p in r.path]
     return next(k for k, x in enumerate(xs) if x), next(k for k, p in enumerate(r.path) if p[2] == EDGE_STOP), EDGE_TICKS
+
+
+CROSSES = {("morrigan", "63214+K")}
+
+
+def _crosses(r):
+    """[ROM 0x03A7D2..0x03A994] a flight across the whole screen: in eighths of the way to 64 pixels inside the edge behind her, a pause, then
+    16 pixels a tick until she is more than 96 past the other edge. Path indexes: back = the first step of the first part, pause = the
+    first after it, go = the first step of the second part, stop = its last."""
+    if (r.slug, r.input) not in CROSSES:
+        return None
+    xs = [p[0] for p in r.path]
+    back, stop = next(k for k, x in enumerate(xs) if x), xs.index(max(xs))
+    pause = next(k for k in range(back, stop) if xs[k + 1] > xs[k]) + 1
+    return {"back": back, "pause": pause, "go": next(k for k in range(pause, stop) if xs[k] != xs[pause]), "stop": stop, "inside": 64, "ticks": 8, "speed": 16, "beyond": 96}
+
+
+SWINGS = {("leilei", "623+P"): (0x2F, 18432 / 65536)}
+
+
+def _swings(r):
+    """[ROM 0x04BBF4] a swing that is over as soon as the edge of the screen holds her (+0x116); then she drops [ROM 0x04D332]. The ring
+    she hangs from is there exactly as long as she swings. Path indexes: first and last of the swing, first on the ground after it."""
+    kind, drop = SWINGS.get((r.slug, r.input), (None, 0))
+    ring = next((o for o in r.things if o.type == kind), None)
+    if not ring or not r.land:
+        return None
+    return {"from": ring.first - 1, "to": ring.first + len(ring.path) - 2, "land": r.land, "drop": drop}
 
 
 def _roam(o):
@@ -224,12 +252,46 @@ def _roam(o):
 
 
 # What two objects do when their first hurt boxes meet: a class for each object type [ROM 0x01A88E], a routine for each pair of
-# classes [ROM 0x01A7A0]. Type 9 (class 0E) stays unseen beside its owner: 0x01AB20 removes the other when that is of class 02, 04 or 06
-# and not stronger (+0x9B): 2 for an ES move, 0 for the rest [ROM 0x055ED2; Morrigan's 236+P in play].
-ERASER, ERASABLE = 0x09, {t for t, c in enumerate(bytes.fromhex("0600040802000008000e040204060000000006000c000000000004000600060000"
-                                                                  "000000000600000800000800040a000000000202000000060000000000000000")) if c in (2, 4, 6)}
+# classes [ROM 0x01A7A0, 0x01A8D0..0x01AB5A]. Type 9 (class 0E) stays unseen beside its owner. The routines ask four bytes of the objects, which
+# each type sets when it is made: +0x9B strength, +0x9E and +0x9F and +0xB0: a mirror, a swallower, an eraser leaves it alone.
+ERASER = 0x09
+CLASSES = bytes.fromhex("0600040802000008000e040204060000000006000c000000000004000600060000" "000000000600000800000800040a0000000002020000000600000000000000")
+ROLES = {2: "push", 4: "trade", 6: "once", 8: "wall", 10: "mirror", 12: "swallow", 14: "eraser"}
+POWER = {**dict.fromkeys((0x03, 0x07, 0x0D, 0x28, 0x2B), 4), 0x1A: 2}                  # the same whatever the strength of the move
+ES_POWER = {0x02, 0x04, 0x09, 0x0B, 0x0C, 0x12, 0x1C, 0x1E, 0x25, 0x2D, 0x2E, 0x33, 0x38}    # 2 for an ES move, 0 for the rest
+FIXED = {0x03, 0x07, 0x09, 0x0A, 0x0D, 0x14, 0x1A, 0x25, 0x28, 0x2B, 0x2E}
+KEPT, LASTING = FIXED | {0x1C}, FIXED - {0x0D, 0x1A, 0x25}
+STILL = {t for t, c in enumerate(CLASSES) if c} - {0x09, 0x0A, 0x14, 0x25, 0x28, 0x2B}      # these stand still while +0x5C, 4 after a meeting, runs out
+TURNS = {0x04, 0x0B}                # sent back they start over at one speed [ROM 0x0551BE, 0x056168]; the other types are [OPEN]
 
-WAITS = {0x0B}                      # does not join the collision lists on the tick it is made: 0x05605C only picks its picture
+
+def _meets(things, strength):
+    level = {"light": 0, "medium": 1, "heavy": 2, "ES": 2}[strength] if strength else 0
+    out = {}
+    for k, o in enumerate(things):
+        role = ROLES.get(CLASSES[o.type] if o.type < len(CLASSES) else 0)
+        if role:
+            all_ = {"as": role, "power": POWER.get(o.type, 2 if o.type in ES_POWER and strength == "ES" else 0), "level": level, "still": 4 * (o.type in STILL),
+                    "fixed": o.type in FIXED, "kept": o.type in KEPT, "lasting": o.type in LASTING, "clock": o.clock}
+            out[k] = {n: v for n, v in all_.items() if v}
+    return out
+
+
+AIMED = {("zabel", "623+PP"): True, ("jedah", "22+PP"): None}     # the recording has the box where the opponent stood; [MEASURED] at three distances for his
+
+
+def _grabs(r, box):
+    """when the move asks for a grab, and with which box. A plain test (t) only picks the version on the press, and s wants an opponent already hit."""
+    out = []
+    for tick, n, kind, i, at in r.asks:
+        if kind in "goqb":
+            g = {"at": tick, "ticks": n, "box": box(i)}
+            if at and (r.slug, r.input) in AIMED:
+                g["aims"] = AIMED[r.slug, r.input]
+            elif at:
+                g["from"] = (-at[0], -at[1] - r.height)
+            out.append({**g, **({"air": True} if kind in "bq" else {})})
+    return out
 
 
 def _goes_on(o):
@@ -240,6 +302,19 @@ def _goes_on(o):
     path = o.path[:-1]                                                 # on its last tick it can already stand still
     steps = {(-(b[0] - a[0]), -(b[1] - a[1])) for a, b in zip(path[-8:], path[-7:])}
     return list(steps.pop()) if len(steps) == 1 else None
+
+
+def _camera(r):
+    """[first index, last index, most pixels a tick] while the move holds the camera [ROM 0x01DA5E]: +0x136 stops it, +0x137 slows it to 1."""
+    out = []
+    for k, p in enumerate(r.path):
+        most = 0 if "k" in p[4] else 1 if "c" in p[4] else None
+        if most is not None:
+            if out and out[-1][1:] == [k - 1, most]:
+                out[-1][1] = k
+            else:
+                out.append([k, k, most])
+    return out
 
 
 def _arc(r, jump):
@@ -256,7 +331,7 @@ def _arc(r, jump):
 
 
 def _performance(r, holds, label, apart=None):
-    at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe), turned) for x, y, a, _, safe, turned in path]    # stored sprites face left
+    at = lambda path: [(-x, -y - r.height, a if a in holds else None, 3 if {*safe} & {*"ie"} else int(bool({*safe} - {*"kc"})), turned) for x, y, a, _, safe, turned in path]    # stored sprites face left
     facts, t = [], r.timing()
     if t:
         facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
@@ -270,11 +345,15 @@ def _performance(r, holds, label, apart=None):
     if r.touched:
         facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
     things = [o for o in r.things if any(p[2] in holds for p in o.path)]
-    return Performance(label, at(r.path), [(o.first, at(o.path)) for o in things], facts, r.where, apart, r.touched,
-                       to_edge=_to_edge(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v},
+    def seen(o):                                                       # one that left the screen is off the list there, which another camera may still show
+        path = at(o.path)
+        while _goes_on(o) and path[-1][3] and not all(p[3] for p in path):
+            path.pop()
+        return path + [(*p[:3], 0, p[4]) for p in at(o.path)[len(path):]]
+    return Performance(label, at(r.path), [(o.first, seen(o)) for o in things], facts, r.where, apart, r.touched,
+                       to_edge=_to_edge(r), crosses=_crosses(r), swings=_swings(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v},
                        goes_on={k: v for k, v in ((k, _goes_on(o)) for k, o in enumerate(things)) if v},
-                       erasers=[k for k, o in enumerate(things) if o.type == ERASER], erasable=[k for k, o in enumerate(things) if o.type in ERASABLE],
-                       waits=[k for k, o in enumerate(things) if o.type in WAITS], strong=r.strength == "ES")
+                       meets=_meets(things, r.strength), camera=_camera(r))
 
 
 def _normals(c, runs, rows, jumps):
@@ -299,6 +378,7 @@ def _normals(c, runs, rows, jumps):
                     plays.append((a.id, ""))
             shown = [_performance(r, holds, label, span.get(k)) for k, label, r in got]
             for p, (k, _, r) in zip(shown, got):
+                p.unseen = not any(q[3] for path in [r.path] + [o.path for o in r.things] for q in path)
                 p.arc = _arc(r, jumps[k]) if k in jumps else None
             c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
                                 shown, "Normals"))
@@ -326,7 +406,7 @@ def _movements(c, runs):
         c.moves.append(Move(name, plays, [], shown, "Movement"))
 
 
-def _performed(c, runs, m, plays):
+def _performed(c, runs, m, plays, box):
     """what the running game showed for move row `m` -> (performances, animations seen that `plays` lacks as {id: strengths})."""
     holds = {}
     for a in c.anims:
@@ -339,6 +419,12 @@ def _performed(c, runs, m, plays):
         met.add((r.strength, r.where, r.close))
         where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
         out.append(_performance(r, holds, "%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else "")))
+        out[-1].grabs = _grabs(r, box)
+        out[-1].harmless = not r.asks and not any(p[3] for path in [r.path] + [o.path for o in r.things] for p in path)
+        for k, o in enumerate([o for o in r.things if any(p[2] in holds for p in o.path)]):     # how fast it is at every strength
+            if o.type in TURNS:
+                alike = {q.strength: q.things[0] for q in runs if (q.move, q.where) == (r.move, r.where) and q.things and q.things[0].type == o.type}
+                out[-1].meets[k]["turn"] = [alike[x].path[0][0] - alike[x].path[1][0] for x in ("light", "medium", "heavy")]
         for path in [r.path[:-1]] + [o.path for o in r.things if o.type != ERASER]:
             shown = {p[2] for p in path}
             for rec in shown:
@@ -350,7 +436,7 @@ def _performed(c, runs, m, plays):
     return out, extra
 
 
-def _moves(c, rows, runs=()):
+def _moves(c, rows, runs=(), box=None):
     """give a character its special moves, and name the animations only one move plays (two, for a projectile: ground and air
     versions share it). A startup is given only when the move's first animation is known and has the attack in it."""
     users, seen, by_id = {}, {}, {a.id: a for a in c.anims}
@@ -374,7 +460,7 @@ def _moves(c, rows, runs=()):
         if m.get("unknown") or m.get("not_followed") or m.get("object_unknown"):
             facts.append(("incomplete", "at least one animation of this move depends on something its code does not decide"))
         plays = [("%s-%d" % (a["table"], a["index"]), ", ".join(a.get("strengths", []))) for a in m["anims"]]
-        performed, extra = _performed(c, runs, m, plays)
+        performed, extra = _performed(c, runs, m, plays, box)
         order = ("light", "medium", "heavy", "ES")
         for i, s in sorted(extra.items(), key=lambda x: (x[0].split("-")[0], int(x[0].split("-")[-1]))):
             old = next((w for j, w in plays if j == i), None)
@@ -418,6 +504,14 @@ def load(pack) -> Game:
         if "%06X" % an.addr in labels:
             names.append(Name(labels["%06X" % an.addr], "LABEL", "phobos annotations"))
         return names or inferred(an), facts
+
+    def throw_box(cid):                                       # id -> (x, y, rx, ry): a throw's box is a row of the attack table [ROM 0x02944C]
+        table = boxes.tables(home.rom, home.boxes, cid, "player").attack
+
+        def one(i):
+            x, y, rx, ry = boxes.box(home.rom, table + home.boxes.attack_stride * i)
+            return x, -y, rx, ry
+        return one
 
     def colour_sets(t, cid, names):
         at = t.u32(t.colours + 4 * cid) - 2
@@ -463,7 +557,7 @@ def load(pack) -> Game:
             source += " %d effect animations are left out: another format, or colours not known." % left if left else ""
         chars.append(Character(m["name"], anims, sets, "index-0", source=source, pixels=pixels))
     for c in chars:
-        _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")])
+        _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")], c.name in ids and throw_box(ids[c.name]))
         slug_of = c.name.lower().replace("-", "")
         _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith("leap")})
         _movements(c, [r for r in moving if r.slug == slug_of])
