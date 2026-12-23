@@ -12,6 +12,7 @@ from pathlib import Path
 
 CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "special-travel-census.txt"
 NORMALS = CENSUS.with_name("normal-travel-census.txt")     # PROBE_NORMALS=1: `input` is far, near, crouch, toward or jump-*
+CONTACTS = CENSUS.with_name("contact-census.txt")          # PROBE_CLASH=contacts: what follows the first contact
 MOVEMENTS = CENSUS.with_name("movement-travel-census.txt")  # PROBE_MOVES=1: `input` is dash-forward, dash-forward-held, air-dash-forward, leap-up ...
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
 
@@ -46,6 +47,8 @@ class Run:
     things: list = field(default_factory=list)
     asks: list = field(default_factory=list)      # [(tick, ticks in a row, kind, throw-box id, (dx, dy) of the object the box is at, or None)]: it asks whether it can grab
 
+    doing: list = field(default_factory=list)     # what nbneo-rr's phase model calls each tick, as recorded: startup, active, recovery, free, ?pending ...
+
     def timing(self):
         """(startup, active, recovery) in ticks, None where the character's own body has no attack box.
         active counts first to last attack tick; recovery runs to the tick the character is free."""
@@ -64,6 +67,10 @@ def _ticks(text):
     return out
 
 
+def _words(text):
+    return [what for part in text.split(",") for what, _, n in [part.partition("*")] for _ in range(int(n or 1))]
+
+
 def parse(text):
     """(runs, performances that did not come out as [slug, input, button, where])"""
     runs, none = [], []
@@ -79,7 +86,7 @@ def parse(text):
         ids = [x.split("*")[0].split("/") for x in kv["move"].split(",")]
         num = lambda k: None if kv[k] == "-" else int(kv[k])
         r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
-                kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]))
+                kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]), doing=_words(kv["ph"]))
         for x in filter(None, kv.get("g", "").split(",")):
             tick, kind, box, dx, dy, n = re.fullmatch(r"(\d+):([a-z])(\d+)(?:@~?(-?\d+)/(-?\d+))?(?:\*(\d+))?", x).groups()
             r.asks.append((int(tick), int(n or 1), kind, int(box), None if dx is None else (int(dx), int(dy))))
@@ -101,3 +108,27 @@ def load_normals():
 
 def load_movements():
     return parse(MOVEMENTS.read_text())[0]
+
+
+@dataclass
+class Contact:
+    """what followed the first contact of one move with a standing or guarding Morrigan"""
+    apart: list[int]                # the distances that gave exactly this
+    record: int                     # the animation record the move started with
+    height: int
+    at: int                         # the tick of the move it touched on
+    how: str                        # hit, block or grab
+    own: list[str]                  # what the attacker does on every tick from then on, in the recorder's words
+    other: list[str]                # the same for the one who was touched
+
+
+def load_contacts():
+    """{(slug, input as the leg lines write it but `stand` for near and far, button): [Contact]}"""
+    out = {}
+    for line in CONTACTS.read_text().splitlines():
+        if line.startswith("contact "):
+            w = line.split()
+            kv = dict(x.split("=", 1) for x in w[4:])
+            out.setdefault((w[1], w[2].replace("_", " "), w[3]), []).append(
+                Contact([int(x) for x in kv["d"].split(",")], int(kv["a"], 16), int(kv["h"]), int(kv["at"]), kv["how"], _words(kv["A"]), _words(kv["D"])))
+    return out

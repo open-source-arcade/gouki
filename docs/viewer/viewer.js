@@ -342,7 +342,7 @@ const SpriteViewer = (() => {
     const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = began(r);
   }
   const compareLink = V => "#" + S.game.id + "/compare?" + V.sides.map((s, i) => "ab"[i] + "=" + [s.ch.id, ...(s.move ? [s.move, s.run + 1] : [])].join("/") + (s.up === null ? "" : "&" + "ab"[i] + "up=" + s.up)).join("&") +
-    "&apart=" + V.apart + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
+    "&apart=" + V.apart + (V.blocks ? "&block=1" : "") + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
   /* ---- choosing by picture: the roster, then a tile per move. picker.done(character id or null, move id) ---- */
   const picker = { ch: null, right: false, move: "", done: null };
   function sample(ch, r) {                                                 /* the tick that shows a move best: the first with an attack box out, else its middle */
@@ -403,17 +403,18 @@ const SpriteViewer = (() => {
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
     const r = V.r = Matchup.first(...V.at, S.game.screen); V.ready = r.sides;
     V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
+    V.after = Matchup.aftermath(r, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
     V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
     const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
-      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + ".";
+      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + ".";
     document.querySelectorAll("#versus [data-side]").forEach((card, i) => {
       const struck = !!r.hits[1 - i], lands = !!r.hits[i];
       card.classList.toggle("hurt", struck);
-      card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : maybe ? "May get hit" : "Gets hit") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : maybe ? "May land the hit" : "Lands the hit") : "";
+      card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : V.guards ? "Blocks" : maybe ? "May get hit" : "Gets hit") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : V.guards ? "Is blocked" : maybe ? "May land the hit" : "Lands the hit") : "";
     });
     const more = [];
-    r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push((h.own ? up(who[other]) + "'s own projectile" : up(who[i]) + "'s " + moveOf(V.sides[i]) + (h.thing ? " projectile" : "")) + (h.grab ? " grabs " : " hits ") + who[other] + " on tick " + (r.tick - V.at[i].start + 1) + " of " + (h.own ? who[i] + "'s " + moveOf(V.sides[i]) : "the move") + (runOf(V.sides[other]) ? late < 1 ? ", before " + who[other] + "'s " + moveOf(V.sides[other]) + " starts" : ", which is tick " + late + " of " + who[other] + "'s " + moveOf(V.sides[other]) : "") + "."); } });
+    r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push((h.own ? up(who[other]) + "'s own projectile" : up(who[i]) + "'s " + moveOf(V.sides[i]) + (h.thing ? " projectile" : "")) + (h.grab ? " grabs " : V.guards ? " touches " : " hits ") + who[other] + " on tick " + (r.tick - V.at[i].start + 1) + " of " + (h.own ? who[i] + "'s " + moveOf(V.sides[i]) : "the move") + (runOf(V.sides[other]) ? late < 1 ? ", before " + who[other] + "'s " + moveOf(V.sides[other]) + " starts" : ", which is tick " + late + " of " + who[other] + "'s " + moveOf(V.sides[other]) : "") + "."); } });
     V.sides.forEach((s, i) => {                                            /* the game picks some versions by distance */
       const q = runOf(s), t = V.at[i].start - 1; if (!q || !q.apart || (r.tick !== null && t >= r.tick)) return;
       const gap = Math.abs(Matchup.at(V.ready[1 - i], t)[0].x - Matchup.at(V.ready[i], t)[0].x);
@@ -434,7 +435,37 @@ const SpriteViewer = (() => {
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
     $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
+    V.rows = Matchup.strip(r, V.after, (S.game.phases || []).length - 1);
+    $("vblock").checked = V.blocks; $("vfree").textContent = freeText(V);
+    $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();
+  }
+  /* ---- the strip: a row of coloured ticks per side, what each does up to the contact and, where it was measured, until both are free ---- */
+  function freeText(V) {
+    const r = V.r, a = V.after, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null) return "";
+    if (a.why) return { nothing: "", early: "What follows is not known here: it was only measured on an opponent who stands on the ground.", height: "What follows is not known here: this jump was measured from another height.",
+      busy: V.who[r.hits[0] ? 1 : 0] + " cannot block here, in the middle of their own move.",
+      unknown: "What follows this " + hit + " was not measured for a contact on tick " + (r.tick - r.sides[r.hits[0] ? 0 : 1].start + 1) + " of the move." }[a.why];
+    const sum = l => l.reduce((n, p) => n + p[1], 0), own = sum(a.own), other = sum(a.other), plus = other - own, me = V.who[a.by], it = V.who[1 - a.by];
+    return "After the " + hit + ", " + me + " is free in " + ticksOf(own) + " and " + it + " in " + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
+      " This was measured " + S.game.phasesFrom + ", from " + a.from + " pixels.";
+  }
+  function drawStrip() {
+    const V = S.vs, names = S.game.phases || [], cv = $("vstrip"); $("vstrip").hidden = $("vkey").hidden = !names.length; if (!names.length) return;
+    const free = names.length - 1, rows = V.rows, long = V.long = Math.max(...rows.map(r => r.length), 1), W = cv.clientWidth, H = 74, dpr = window.devicePixelRatio || 1, z = W / long, cx = cv.getContext("2d");
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
+    rows.forEach((row, i) => {
+      const y = 18 + i * 36; cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(V.who[i], 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18);
+      for (let k = 0, n; k < row.length; k += n) {
+        for (n = 1; row[k + n] === row[k];) n++;
+        if (row[k] === free) continue;
+        cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); cx.font = "600 11px " + css("--mono");
+        if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (k + n / 2) * z, y + 9.5); cx.textAlign = "start"; }
+      }
+    });
+    const line = (t, colour, w) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - w, (t - V.r.begin) * z), 8, w, H - 8); };
+    if (V.r.tick !== null) line(V.r.tick, css("--attack"), 2);
+    line(V.tick, css("--text"), 2);
   }
   function drawVersus() {
     const V = S.vs; if (!V || !V.r || $("versus").hidden) return;
@@ -460,15 +491,15 @@ const SpriteViewer = (() => {
       cx.fillStyle = css("--attack"); cx.globalAlpha = .55; cx.fillRect((l - x0) * z, (t - y0) * z, Math.max(2, (r - l) * z), Math.max(2, (u - t) * z)); cx.globalAlpha = 1;
     }
     const tags = V.ready.map((q, i) => {                                   /* a name over each side, and HIT over whoever was hit */
-      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (V.r.hits[1 - i].grab ? ": GRABBED" : ": HIT") + (V.r.doubts.length ? "?" : "") : "");
+      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (V.r.hits[1 - i].grab ? ": GRABBED" : V.guards ? ": BLOCKS" : ": HIT") + (V.r.doubts.length ? "?" : "") : "");
       cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: cx.measureText(text).width + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
     });
     for (const g of tags) { g.x = Math.max(g.w / 2 + 4, Math.min(vw - g.w / 2 - 4, g.x)); g.y = Math.max(g.h + 4, g.y); }
     const [g, k] = tags; if (Math.abs(g.x - k.x) < (g.w + k.w) / 2 && Math.abs(g.y - k.y) < 32) { const up = g.y < k.y ? g : k, low = up === g ? k : g; up.y = Math.max(up.h + 4, low.y - low.h - 4); if (low.y - low.h < up.y) low.y = up.y + low.h + 4; }
     for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - g.h / 2); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
-    $("vtick").value = V.tick;
+    $("vtick").value = V.tick; drawStrip();
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
-    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (V.r.hits[0] && V.r.hits[1] ? " get hit" : V.r.hits.some(h => h && h.grab) ? " gets grabbed" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (V.r.hits[0] && V.r.hits[1] ? " get hit" : V.r.hits.some(h => h && h.grab) ? " gets grabbed" : V.guards ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
   }
   async function person(G, id) {                                           /* a character's data, loaded and decoded once */
     const key = G.id + "/" + id;
@@ -714,7 +745,7 @@ const SpriteViewer = (() => {
         const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
-        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), tick: 0, wait: 0, playing: !calm, speed: 1 };
+        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), blocks: want.get("block") === "1", tick: 0, wait: 0, playing: !calm, speed: 1 };
         const odd = able.length && !old ? ["a", "b"].filter((n, i) => { const [id, move, version] = (want.get(n) || "").split("/"), s = S.vs.sides[i]; return id && (s.ch.id !== id || (move || "") && !s.ch.moves.some(m => m.id === move && usable(s.ch).includes(m) && (!version || m.performed[version - 1] && fit(m.performed[version - 1])))); }) : [];
         $("gone").hidden = !odd.length; $("gone").textContent = "This link asks for something that is not here, so " + (odd.length > 1 ? "both sides show" : "the " + (odd[0] === "a" ? "left" : "right") + " side shows") + " something else.";
         renderVersus();
@@ -818,6 +849,9 @@ const SpriteViewer = (() => {
     on("vback", "click", () => rest(S.vs.tick - 1)); on("vfore", "click", () => rest(S.vs.tick + 1));
     on("versus", "click", e => { const b = e.target.closest("[data-nudge]"); if (b) { const i = $(b.dataset.nudge); i.value = +i.value + +b.dataset.by; i.dispatchEvent(new Event("input")); } });
     on("vcontact", "click", () => rest(S.vs.r.tick)); on("vtick", "input", e => rest(+e.target.value));
+    on("vblock", "change", e => { S.vs.blocks = e.target.checked; judge(); });
+    const point = e => { const V = S.vs, b = $("vstrip").getBoundingClientRect(); if (V && V.long) rest(Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, V.r.begin + Math.floor((e.clientX - b.left) / b.width * V.long)))); };
+    on("vstrip", "pointerdown", e => { point(e); $("vstrip").setPointerCapture(e.pointerId); }); on("vstrip", "pointermove", e => { if (e.buttons) point(e); });
     on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", compareLink(S.vs)); });
     const copy = id => on(id, "click", async () => {
       if (S.anim) remember();

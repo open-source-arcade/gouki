@@ -65,6 +65,25 @@ local E = io.stderr
 local function say(s) E:write('st| ' .. s .. '\n'); E:flush() end
 local W = vsav.view()
 local BASE, B1, B2 = vsav.WORK_BASE, vsav.player_base(1), vsav.player_base(2)
+-- What a player is doing on this tick, in nbneo-rr's own words: its phase model [nbneo-rr lua/model/phase-model.lua], asked, never copied. Returns the
+-- name of the lane that is running now ("free" = its role "none", "busy" = that too, but between two parts of a move, "falling" = that too, in the air, "?reason" = it cannot say; "+" in front = the hit freeze holds the player), and the
+-- ticks it says are left until they are free, or nil
+local Phase, MEMO, SEEN = require('lua.model.phase-model'), {}, {}
+local function rom(a) if a >= 0x100000 and a < 0x400000 then return Rom.u8(a) end end
+local function doing(b)
+  local s = vsav.observe(W, b, SEEN[b] or {}); SEEN[b] = s
+  local r = Phase.lanes(s, rom, nil, MEMO)
+  local role, name = Phase.role(s), nil
+  -- A MOVE CAN HAVE SEVERAL PARTS, each an animation of its own, and the model sees only the one that plays: between two parts its role can be "none"
+  -- while +0x06 still names the move. That is "busy". [MEASURED by nbneo-rr's session 2026-12-23, holding jump and mashing LP after 8 specials] +0x06 = 8, the
+  -- stand-up after some specials, can be interrupted: it is free, 1 or 2 ticks early at worst. 6 in the air is a fall, like the end of a jump: "falling".
+  local sub = s.status2
+  if role == 'none' then name = b == B1 and s.st2 == 0 and ((sub == 0x0A or sub == 0x0E or sub == 0x10 or sub == 0x12) and 'busy' or sub == 6 and s.air ~= 0 and 'falling') or 'free' end
+  for _, l in ipairs(r.lanes or {}) do if not name and (l.start or 0) == 0 then name = l.kind end end
+  name = name or (role == 'attacking' or role == 'reacting') and s.freeze ~= 0 and role or role == 'thrown' and role or '?' .. tostring(type(r.reason) == 'table' and r.reason.code or r.reason or role)
+  local left = r.actionable and r.actionable.frames
+  return (s.freeze ~= 0 and role ~= 'none' and '+' or '') .. name, role ~= 'none' and left or nil, s.hit_type
+end
 local function u8(b, o) return nb.mem.u8(W, b - BASE + o) end
 local function u16(b, o) return nb.mem.u16(W, b - BASE + o) end
 local function u32(b, o) return nb.mem.u32(W, b - BASE + o) end
@@ -170,7 +189,7 @@ local function leg(C, btn, mode, close)
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
     local a, box = record(B1)
     local x = u16(B1, 0x10)
-    local s = { v = shield(B1, a) .. (u8(B1, 0x136) ~= 0 and 'k' or '') .. (u8(B1, 0x137) ~= 0 and 'c' or ''), st = u8(B1, 5), sub = u8(B1, 6), st7 = u8(B1, 7), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
+    local s = { ph = doing(B1), v = shield(B1, a) .. (u8(B1, 0x136) ~= 0 and 'k' or '') .. (u8(B1, 0x137) ~= 0 and 'c' or ''), st = u8(B1, 5), sub = u8(B1, 6), st7 = u8(B1, 7), id = u8(B1, 0x106), str = u8(B1, 0x102), x = x, y = s16(B1, 0x14), a = a, box = box,
       att = u8(B1, 0x105), air = u8(B1, 0x38), face = u8(B1, 0x0B), gap = u16(B2, 0x10) - x, hurt = u8(B2, 5) == 2, o = {} }
     for i = 0, SLOTS - 1 do
       local b = POOL + i * 0x100
@@ -255,9 +274,10 @@ local function leg(C, btn, mode, close)
   local s0 = rows[S - 1] or rows[S]
   local sign = s0.face == 1 and 1 or -1
   local p, lo, hi, touched, last = {}, 9999, -9999, 0, F or #rows
-  local ids = {}
+  local ids, ph = {}, {}
   for k = S, last do
     local s = rows[k]
+    ph[#ph + 1] = s.ph
     p[#p + 1] = ('%d:%d:%s%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.face ~= s0.face and '~' or '', s.a, s.box) .. (s.v ~= '' and ':' .. s.v or '')
     lo, hi = math.min(lo, s.gap), math.max(hi, s.gap); if s.hurt then touched = 1 end
     if k < last then ids[#ids + 1] = go_by and ('%X/%X'):format(s.sub, s.st7) or ('%d/%d'):format(s.id, s.str) end
@@ -275,7 +295,7 @@ local function leg(C, btn, mode, close)
     end
   end
   local t = { head, 'move=' .. runs(ids), 'R=' .. (S - pressed), 'len=' .. (F and F - S + 1 or '-'), 'land=' .. (land and (not F or land <= F) and land - S + 1 or '-'),
-    'h=' .. (s0.y - rows[1].y), ('gap=%d..%d'):format(lo, hi), 'c=' .. touched, 'p=' .. runs(p) }
+    'h=' .. (s0.y - rows[1].y), ('gap=%d..%d'):format(lo, hi), 'c=' .. touched, 'p=' .. runs(p), 'ph=' .. runs(ph) }
   local g = {}                                            -- equal tests on ticks in a row together
   for _, q in ipairs(asked) do
     local at, last, from = q[1] - S + 1, g[#g], q[3]
@@ -300,6 +320,13 @@ end
 --   PROBE_SEED=<n>  with PROBE_CLASH=1: 80 other random pairs per character instead, to check a prediction on matchups it was not made with.
 --   PROBE_CLASH=moves: her attacks against P1's tapped dashes and plain jumps.
 --   PROBE_CLASH=normals: the normals, `stand` = whichever version the distance gives; the jumping ones only against a standing P2.
+--   PROBE_CLASH=contacts: WHAT COMES AFTER THE FIRST CONTACT, against a Morrigan who stands still or who guards. One line each:
+--     contact <slug> <input> <button> <hit|block: what P2 was told> d=<distance> a=<record A started with> h=<how high A was> at=<tick of the contact> how=<hit|block|grab: what it was>
+--       said=<"free in N" of nbneo-rr's model that came true>/<all that no new hit upset> A=<what P1 does on every tick from the contact on> D=<P2>     | none
+--     A pass: `done clashes` for every run, and said= nearly all true (all but about one in a hundred on 2026-12-23; the rest are long special stuns)
+--     PROBE_PART=<k>/<n> shares the work between n runs
+--   PROBE_AFTER=1 with any other PROBE_CLASH: go on until both are free, and add free=<the first tick P1 can act after the last thing that held them>,<the same for P2>
+--   ph= in the leg lines and A= and D= here are nbneo-rr's words for each tick, see doing().
 -- The prediction made from the leg lines (docs/viewer/compare.js) is scored against these: tests/test_compare.py.
 local CLASH, CAM = os.getenv('PROBE_CLASH'), 0xFF8280                       -- CAM: the camera the players are drawn by [ROM 0x0155AA]
 local NORMALS = { { 'far', '5' }, { 'near', '5' }, { 'crouch', '2' }, { 'toward', '6' }, { 'jump-up', '5', '8' }, { 'jump-forward', '5', '9' }, { 'jump-back', '5', '7' } }
@@ -333,7 +360,8 @@ local function movements()
   end
   say('done ' .. n .. ' movements')
 end
-local function clash(A, ab, B, bb, dist, delay)
+local function clash(A, ab, B, bb, dist, delay, after)
+  after = after or os.getenv('PROBE_AFTER') and 'free'
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
   nb.input.commit()
   assert(nb.state.load(('fixtures/vsavj/vsavj_p1_%s.nbs'):format(A.slug)))
@@ -342,6 +370,7 @@ local function clash(A, ab, B, bb, dist, delay)
   step({}); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + dist)
   for _ = 1, 7 do step({}) end
   local rows, sa, sb, ha, hb, xa, xb, up, ra, rb, cam, ga, gb = 0
+  local did, idle = {}, 0
   local floor, was = s16(B1, 0x14), {}
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); rows = rows + 1
@@ -358,10 +387,14 @@ local function clash(A, ab, B, bb, dist, delay)
     if not gb and u8(B2, 5) == 6 and u8(B2, 4) == 2 then gb = rows end
     if not ha and u8(B1, 5) == 2 then ha = rows end
     if not hb and u8(B2, 5) == 2 then hb = rows end
+    if after then
+      local pa, la = doing(B1); local pb, lb, how = doing(B2)
+      did[rows] = { pa, la, pb, lb, how }; idle = pa == 'free' and pb == 'free' and idle + 1 or 0
+    end
   end)
   local la, lb = frames(A, ab, TR), B and frames(B, bb, TR2) or {}
   local press = math.max(#la, #lb - delay) + 1                               -- the frame A presses on
-  local n, last, up_once = 0, press + 200, false
+  local n, last, up_once = 0, press + (after and 600 or 200), false
   if A.jump then                                                              -- the same jump and height as in leg()
     local y = floor
     for _ = 1, 40 do step(TR:sticks(A.jump)); n = n + 1; if u8(B1, 0x38) ~= 0 then break end end
@@ -369,17 +402,39 @@ local function clash(A, ab, B, bb, dist, delay)
   end
   for f = 1, last do
     local ka, kb = la[f - press + #la], lb[f - press - delay + #lb]
+    if after == 'block' and f >= press then kb = TR2:sticks(A.jump and '4' or '1') end
     if f == press + 1 or f > press and A.move == 'jump' and u8(B1, 0x38) == 0 and not up_once then ka = la[#la] end
     if u8(B1, 0x38) ~= 0 then up_once = true end
     if B and f == press + delay + 1 then kb = lb[#lb] end
     step(cat(ka, kb)); n = n + 1
-    if (ha or hb) and n > math.max(ha or 0, hb or 0) + 3 then break end
+    if after then local met = hb or gb or after == 'free' and (ha or ga); if met and idle >= 3 or not met and f > press + 200 then break end elseif (ha or hb) and n > math.max(ha or 0, hb or 0) + 3 then break end
   end
   nb.dbg.off_exec(hook)
   if rows ~= n then error('NOT NORMAL SPEED ' .. A.slug) end
   local function rel(k) return k and sa and tostring(k - sa + 1) or '-' end
+  if after and after ~= 'free' then
+    local at, a, b, good, bad = math.min(hb or 1e9, gb or 1e9), {}, {}, 0, 0
+    if not sa or at == 1e9 then return say(('contact %s %s %s %s d=%d none'):format(A.slug, A.input:gsub(' ', '_'), table.concat(ab, '+'), after, dist)) end
+    for k = at, rows do
+      a[#a + 1], b[#b + 1] = did[k][1], did[k][3]
+      for i = 1, 3, 2 do                                  -- "free in N" on tick k: its role must first be "none" on k + N
+        local left = did[k][i + 1]
+        if left then local f, again = k, false              -- a new hit in between is nothing it could know: left out, as in nbneo-rr's lua/checks/phase-strip-truth-check.lua
+          while did[f] and did[f][i] ~= 'free' and did[f][i] ~= 'busy' and did[f][i] ~= 'falling' do f = f + 1; again = again or did[f] and did[f][i]:sub(1, 1) == '+' and did[f - 1][i]:sub(1, 1) ~= '+' end
+          if did[f] and not again then if f == k + left then good = good + 1 else bad = bad + 1 end end end
+      end
+    end
+    return say(('contact %s %s %s %s d=%d a=%X h=%d at=%s how=%s said=%d/%d A=%s D=%s'):format(A.slug, A.input:gsub(' ', '_'), table.concat(ab, '+'), after, xb - xa, ra, up, rel(at),
+      gb and gb == at and 'grab' or did[at][5] == 0xFF and 'block' or 'hit', good, good + bad, runs(a), runs(b)))
+  end
+  local tail = ''
+  if after then                                          -- the first tick each can act after the contact; standing up from a crouch comes later and does not count
+    local f = {}
+    for i = 1, 3, 2 do local k = rows; while k > 0 and did[k][i] == 'free' do k = k - 1 end; f[#f + 1] = k < rows and (ha or hb or ga or gb) and rel(k + 1) or '-' end
+    tail = (' free=%s,%s'):format(f[1], f[2])
+  end
   say(('clash %s %s %s %s %s d=%s S=%s,%s hit=%s,%s%s h=%s cam=%s a=%s b=%s'):format(A.slug, A.input:gsub(' ', '_'), #ab > 0 and table.concat(ab, '+') or '-', B and B.input:gsub(' ', '_') or '-',
-    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), (ga or gb) and (' grab=%s,%s'):format(rel(ga), rel(gb)) or '', up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-'))
+    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), (ga or gb) and (' grab=%s,%s'):format(rel(ga), rel(gb)) or '', up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-') .. tail)
 end
 local function normal_clashes()
   local function pick(kinds) local t = {}
@@ -413,6 +468,30 @@ local function movement_clashes()                          -- dashes and jumps a
     end
   end
 end
+local function contacts()                                  -- what comes after the first contact, against a standing Morrigan who is hit or who blocks
+  local list, seen = {}, {}
+  for _, C in ipairs(CASES) do
+    if not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true) then
+      if not seen[C.slug] then
+        seen[C.slug] = {}
+        for _, k in ipairs({ { 'stand', '5' }, { 'crouch', '2' }, { 'jump-up', '5', '8' }, { 'jump-forward', '5', '9' } }) do
+          if not (k[3] == '8' and C.slug == 'anakaris') then for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do
+            list[#list + 1] = { { slug = C.slug, input = k[1], kind = 'motion', motion = k[2], normal = k[1], jump = k[3] }, { b }, k[3] == '8' and { 40, 55, 70 } or k[3] and { 60, 85, 110, 135, 160 } or { 45, 60, 75, 90, 110, 130 } }
+          end end
+        end
+      end
+      local from = STANCES[C.slug .. ' ' .. C.input] or 'ground'
+      if (C.kind == 'motion' or C.kind == 'charge') and not C.down and from:find('ground', 1, true) and PRESS[C.btn] and C.btn ~= 'START' and not seen[C.slug][C.input] then
+        seen[C.slug][C.input] = true
+        for _, b in ipairs(PRESS[C.btn]) do list[#list + 1] = { C, b, { 45, 60, 75, 90, 110, 130, 150, 180, 210 } } end
+      end
+    end
+  end
+  local part, parts = (os.getenv('PROBE_PART') or '1/1'):match('(%d+)/(%d+)')      -- PROBE_PART=2/4: the second of four runs that share the work
+  for i, m in ipairs(list) do if (not INPUT or INPUT == m[1].input) and i % parts == part % parts then
+    for _, d in ipairs(m[3]) do for _, after in ipairs({ 'hit', 'block' }) do clash(m[1], m[2], nil, nil, d, 0, after) end end
+  end end
+end
 local function clashes()
   local by, order, seed = {}, {}, 7
   local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
@@ -436,7 +515,7 @@ nb.task(function()
   local ok, err = pcall(function()
     if os.getenv('PROBE_NORMALS') then normals(); return end
     if os.getenv('PROBE_MOVES') then movements(); return end
-    if CLASH then (({ normals = normal_clashes, moves = movement_clashes })[CLASH] or clashes)(); say('done clashes'); return end
+    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, contacts = contacts })[CLASH] or clashes)(); say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input

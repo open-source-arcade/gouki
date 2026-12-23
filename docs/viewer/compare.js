@@ -224,6 +224,28 @@ const Matchup = (() => {
     s.forEach((q, i) => { if (q.run && q.run.touched && q.run.grabs && !(out.hits[i] && out.hits[i].grab) && (out.tick === null || out.tick >= q.start - 1 + q.run.grabs[0].at)) out.doubts.push("reach"); });
     return out;
   }
-  return { first, at };
+  /* what both do after the first contact, as it was measured: { by: the side that touches, own and other: [[phase, ticks], ...] from that
+     tick on, from: the distance it was measured at }, or { why: "nothing" of this can follow, it is "early" (the other one is in the air),
+     "height", "busy" (they cannot guard in their own move), or simply "unknown": nobody recorded this contact on this tick of the move } */
+  function aftermath(r, blocks) {
+    if (r.tick === null || r.doubts.length || r.hits[0] && r.hits[1] || r.hits.some(h => h && h.own)) return { why: "nothing" };
+    const by = r.hits[0] ? 0 : 1, q = r.sides[by], o = r.sides[1 - by], how = r.hits[by].grab ? "grab" : blocks ? "block" : "hit", x = s => at(s, q.start - 1)[0].x;
+    if (at(o, r.tick)[0].y < 0) return { why: "early" };
+    if (how === "block" && o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1) return { why: "busy" };
+    if (q.run.where === "air" && Math.abs((q.run.arc ? q.run.arc[1][q.run.arc[0]] : -q.run.path[0][1]) + q.y) > 2) return { why: "height" };
+    const seen = ((q.run.after || {})[how] || []).filter(e => e[0] === r.tick - q.start + 1).flatMap(e => e[1].map(d => [Math.abs(d - Math.abs(x(o) - x(q))), d, e])).sort((a, b) => a[0] - b[0])[0];
+    return seen ? { by, how, own: seen[2][2], other: seen[2][3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]), from: seen[1] } : { why: "unknown" };
+  }
+  /* what each side does on every tick from r.begin on, as indexes into the game's phases (free = the last one): until the contact from the
+     recorded move, from then on from aftermath() */
+  function strip(r, after, free) {
+    const long = list => list.flatMap(([p, n]) => Array(n).fill(p)), stop = r.tick ?? r.last;
+    return r.sides.map((q, i) => {
+      const solo = q.run ? long(q.run.phases || []) : [], out = [], grew = q.run ? q.body.length - 1 - solo.length : 0;
+      for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; out.push(n < 0 || n >= solo.length + grew ? free : solo[Math.min(n, solo.length - 1)]); }
+      return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
+    });
+  }
+  return { first, at, aftermath, strip };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

@@ -1,4 +1,4 @@
-# 2,400 more matchups of specials: the form and the recorder are those of matchup-census.txt, with other pairs, distances and starts picked at random
+# 2,336 more matchups of specials: the form and the recorder are those of matchup-census.txt, with other pairs, distances and starts picked at random
 #   (PROBE_CLASH=1 PROBE_SEED=<n>, probes/nbneo/special-travel.lua). [MEASURED 2026-12-23]
 # PROBE_SEED=4242: a rule in docs/viewer/compare.js was mended after some of these had shown it wrong
 clash bulleta 214+P hp 63214+K lk d=186 S=1,-14 hit=-,- h=0 cam=-99,0 a=119DAC b=17FE38

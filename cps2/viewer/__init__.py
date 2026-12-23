@@ -102,6 +102,8 @@ class Performance:
     # an airborne opponent, "aims": it is put where the opponent stands (True) or perhaps (None)}: it holds an opponent whose push box it touches
     grabs: list[dict] = field(default_factory=list)
     camera: list[list[int]] = field(default_factory=list)      # [first path index, last one, pixels a tick the camera moves at most across meanwhile]
+    phases: list[list[int]] = field(default_factory=list)       # what it is doing up to the tick it is free: [[index into Game.phases, ticks], ...]
+    after: dict[str, list] = field(default_factory=dict)        # {"hit", "block" or "grab": [[tick of the first contact, the distances this was seen at, its phases from then on, the other one's]]}, measured
     unseen: bool = False            # it has neither attack box nor grab, and nobody looked further: what it does is not known
     # what of this depends on where the screen was, so that a comparison can work it out again for another place:
     to_edge: tuple[int, int, int] | None = None     # path indexes (a, b) between which it flies to the edge behind it, planned over so many ticks
@@ -141,6 +143,7 @@ class Character:
     source: str | None = None       # where this character comes from, when it is not simply the game
     pixels: bytes | None = None     # this character's own graphics ROM, None = the game's
     moves: list[Move] = field(default_factory=list)
+    lasts: dict[int, int] = field(default_factory=dict)      # {index into Game.phases: ticks}: phases that take this character their own time, whoever they were measured on
     section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
 
     @property
@@ -193,6 +196,8 @@ class Game:
     floor: int = 200                # screen row a standing character's position is on
     move_groups: list[tuple[str, int]] = field(default_factory=list)      # (name, tiles in a row, 0 = as many as fit), in display order
     screen: dict | None = None      # how the camera follows two characters (docs/viewer/compare.js); None = not known
+    phases: list[tuple[str, str]] = field(default_factory=list)          # (name, CSS colour) of what a character can be doing on a tick; the last one is being free
+    phases_from: str = ""            # who Performance.after was measured against, to follow the word "measured"
 
 
 def slug(text: str) -> str:

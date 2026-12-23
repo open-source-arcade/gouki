@@ -64,7 +64,7 @@ def questions(census="matchup-census.txt"):
             continue                                        # a move that was hit before it began
         a, b = (side(slug, *x, int(kv[r], 16) if kv[r] != "-" else None) for slug, x, r in ((w[1], w[2:4], "a"), ("morrigan", w[4:6], "b")))
         if a and b:
-            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "cam": [int(x) for x in kv["cam"].split(",")], "line": line})
+            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "cam": [int(x) for x in kv["cam"].split(",")], "free": [num(t) for t in kv["free"].split(",")] if "free" in kv else None, "line": line})
     return out
 
 
@@ -100,6 +100,24 @@ class TestCompare(unittest.TestCase):
             share, n = self.share(s, kind)
             self.assertGreater(n, 500, s)
             self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
+
+    def test_when_each_side_is_free_again(self):
+        """the strips after the contact, against the same matchups played on until both could act: exact to the tick, whoever is hit, standing or in a move."""
+        s = score(census="normal-matchup-census.txt")
+        for who in ("Morrigan standing", "Morrigan in a move", "the others in a move"):
+            right, off = (s.get("free, %s | %s" % (who, k), 0) for k in ("right", "off"))
+            self.assertGreater(right, 150, who)
+            self.assertGreaterEqual(right / (right + off), .96, "\n".join(s["late"]))
+        self.assertLessEqual(len(s["late"]), 14, "\n".join(s["late"]))
+
+    def test_the_free_ticks_can_fail(self):
+        for old, new in (("(o.ch.lasts || {})[p] ?? n", "n"), ("e[0] === r.tick - q.start + 1", "e[0] <= r.tick - q.start + 1")):
+            with tempfile.TemporaryDirectory() as t:
+                text = (PAGE / "compare.js").read_text()
+                self.assertEqual(text.count(old), 1)
+                Path(t, "compare.js").write_text(text.replace(old, new))
+                Path(t, "data").symlink_to(PAGE / "data")
+                self.assertGreater(len(score(t, "normal-matchup-census.txt")["late"]), 20, old)
 
     def test_the_game_agrees_on_dashes_and_jumps(self):
         s = score(census="movement-matchup-census.txt")

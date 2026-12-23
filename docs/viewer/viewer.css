@@ -131,3 +131,4 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
   input[type=range]{height:42px}.timeline{height:42px}.timeline button{font-size:0}.top>a{padding:10px 0}.layer label{padding:9px 0}.fold>summary{min-height:42px;margin:-8px 0}
 }
 @media (min-width:600px) and (max-width:860px){.brand{flex:none}.top .tabs{order:0;flex:1}.top .tabs .btn,.sections .btn{flex:none}}
+#vstrip{border-radius:4px;background:none;cursor:pointer;touch-action:pan-y}#vkey span{white-space:nowrap}#vkey{margin:0 0 6px!important;line-height:1.7}#vfree{margin:6px 0 0;min-height:1.4em}

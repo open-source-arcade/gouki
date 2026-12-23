@@ -249,6 +249,21 @@ class TestRom(unittest.TestCase):
         self.assertTrue(all(p[5] for p in r.path if p[3]))
         self.assertFalse(any(p[5] for r in vsav_travel.load_normals() for p in r.path))
 
+    def test_the_phases_of_a_move(self):
+        """nbneo-rr's names against the recording: active exactly where the body has an attack box, one unbroken row up to the free tick, parts joined."""
+        from cps2.viewer import vsav, vsav_travel
+        parts = shorter = 0
+        for r in vsav_travel.load()[0] + vsav_travel.load_normals():
+            names = [vsav.PHASES[k][0] for k, n in vsav._solo(r) for _ in range(n)]
+            self.assertLessEqual(len(names), len(r.path) - (r.length is not None), (r.slug, r.input, r.button))      # shorter: the stand-up can be interrupted
+            self.assertFalse(any(p[3] for p in r.path[len(names):]), (r.slug, r.input, r.button))
+            self.assertEqual({k for k, n in enumerate(names) if n == "active"}, {k for k, p in enumerate(r.path[:len(names)]) if p[3]}, (r.slug, r.input, r.button, r.where))
+            self.assertFalse({"free", "freeze"} & set(names))
+            shorter += len(names) < len(r.path) - 1
+            parts += "free" in r.doing[:len(names)] or "busy" in r.doing[:len(names)]
+        self.assertGreater(shorter, 50)
+        self.assertGreater(parts, 10)                       # the model alone would have called these free halfway
+
     def test_who_erases_projectiles(self):
         """object type 9 works on the ticks when byte +0x12 of its owner's record is 0x80..0xFE [ROM 0x055EB4], and the classes are the ROM's table 0x01A88E."""
         from cps2.viewer import vsav, vsav_travel

@@ -126,12 +126,12 @@ def character_doc(i):
 
     def roam(w):                                         # the same with [sprite list, box set] for every record
         return {**w, "fly": [shows[a] for a in w["fly"]], **{k: [[out] + shows[a] for out, a in w[k]] for k in ("side", "top")}}
-    doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
+    doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, **({"lasts": c.lasts} if c.lasts else {}), "lists": lists, "boxes": sets,
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
            "moves": [{"id": m.id, "name": m.name, "group": m.group, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
                       "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "apart": p.apart, "path": runs(p.path),
                                      "things": [[first, runs(path)] + ([roam(p.roams[k])] if k in p.roams else []) for k, (first, path) in enumerate(p.things)],
-                                     **({"edge": p.to_edge} if p.to_edge else {}), **({"harmless": True} if p.harmless else {}), **({"arc": p.arc} if p.arc else {}), **({"goes": p.goes_on} if p.goes_on else {}), **({"meets": p.meets} if p.meets else {}), **({"grabs": p.grabs} if p.grabs else {}), **({"unseen": True} if p.unseen else {}), **({"camera": p.camera} if p.camera else {}), **({"crosses": p.crosses} if p.crosses else {}), **({"swings": p.swings} if p.swings else {})} for p in m.performed]} for m in c.moves],
+                                     **({"edge": p.to_edge} if p.to_edge else {}), **({"harmless": True} if p.harmless else {}), **({"arc": p.arc} if p.arc else {}), **({"goes": p.goes_on} if p.goes_on else {}), **({"meets": p.meets} if p.meets else {}), **({"grabs": p.grabs} if p.grabs else {}), **({"unseen": True} if p.unseen else {}), **({"phases": p.phases} if p.phases else {}), **({"after": p.after} if p.after else {}), **({"camera": p.camera} if p.camera else {}), **({"crosses": p.crosses} if p.crosses else {}), **({"swings": p.swings} if p.swings else {})} for p in m.performed]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
 
@@ -183,7 +183,7 @@ def write(game, jobs):
         for s, (sid, text, thumb) in zip(game.stages, ex.map(stage_doc, range(len(game.stages)))):
             (out / STAGE_DIR / (sid + ".js")).write_text("SpriteViewer.stage(%s);\n" % text)
             places.append({"id": sid, "name": s.name, "thumb": thumb})
-    doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
+    doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
            "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
 

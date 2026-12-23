@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 
@@ -304,6 +305,79 @@ def _goes_on(o):
     return list(steps.pop()) if len(steps) == 1 else None
 
 
+# What a player does on a tick, as the strips under a comparison show it: (name, CSS colour). The recorder's words are nbneo-rr's (lua/model/phase-model.lua).
+PHASES = [("startup", "#3fae6b"), ("active", "#ff5a5a"), ("recovery", "#4a7dff"), ("moving", "#2f9fb0"), ("freeze", "#8d86a0"), ("hit stun", "#f0a030"),
+          ("block stun", "#d9c23a"), ("in the air", "#c56be8"), ("down", "#7b4fc0"), ("getting up", "#a58be0"), ("held", "#e0559a"), ("free", "")]
+PHASE = {name: k for k, (name, _) in enumerate(PHASES)}
+REACTS = {"airborne": "in the air", "downtime": "down", "getup": "getting up", "roll_slide": "getting up", "roll_recovery": "getting up", "reversal": "getting up", "thrown": "held"}
+
+
+def _runs(names):
+    out = []
+    for name in names:
+        if out and out[-1][0] == PHASE[name]:
+            out[-1][1] += 1
+        else:
+            out.append([PHASE[name], 1])
+    return out
+
+
+def _parts(words, attacks, began=None):
+    """the recorder's words for a move -> phase names. A MOVE CAN HAVE SEVERAL PARTS, animations of their own, and the model sees one at a
+    time: at a join it says pending, or even free. The character is committed until the last tick that is not free, so a join belongs to the startup of
+    the next attack, or to the recovery when none follows. `attacks`: ticks something of the character's own can hit on. `began`: the first
+    tick a projectile is out, for a move whose body never attacks: until then it starts up."""
+    out, first = [], min((k for k, x in enumerate(attacks) if x), default=None) if began is None else began
+    for k, w in enumerate(words):
+        word = w.lstrip("+")
+        if w[0] == "+":
+            out.append("freeze")
+        elif word == "falling":
+            out.append("in the air")
+        elif attacks[k] or word == "active":
+            out.append("active")
+        elif word == "startup" or first is not None and k < first or word != "recovery" and any(attacks[k:]):
+            out.append("startup")
+        else:
+            out.append("recovery")
+    return out
+
+
+def _busy(words):
+    """ticks until a player can act for good: the stand-up after a special can be interrupted, so it does not count (see the recorder's doing())"""
+    return max((k + 1 for k, w in enumerate(words) if w != "free"), default=0)
+
+
+def _solo(r):
+    """the phases of a performance up to the tick the character is free again, as [[index into PHASES, ticks], ...]"""
+    n = _busy(r.doing)
+    attacks = [bool(p[3]) for p in r.path[:n]]
+    thing = min((o.first - 1 + k for o in r.things for k, p in enumerate(o.path) if p[3]), default=None)
+    return _runs(_parts([w.lstrip("+") for w in r.doing[:n]], attacks, thing if thing is not None and not any(attacks) else None))
+
+
+_contacts = functools.cache(vsav_travel.load_contacts)
+
+
+def _after(contacts, r):
+    """{how: [[tick of the contact, distances, the attacker's phases from then on, the other one's]]}, each up to the tick they are free"""
+    out = {}
+    for c in contacts.get((r.slug, "stand" if r.input in ("near", "far") else r.input, r.button), ()):
+        if c.record != r.path[0][2] or abs(c.height - r.height) > 2:          # a jump: a pixel or two is one frame of input
+            continue
+        end, last = _busy(c.own), _busy(c.other)
+        if end == len(c.own) or last == len(c.other):
+            continue                                                   # the recording stopped before both were free
+        own = _parts(c.own[:end], [w == "active" for w in c.own[:end]], 0)
+        other = []
+        for w in c.other[:last]:
+            word = w.lstrip("+")
+            other.append("freeze" if w[0] == "+" else "free" if word == "free" else REACTS.get(word) or
+                         (("block stun" if c.how == "block" else "hit stun") if word in ("hurt", "pushback", "blockstun") else other[-1] if other else "hit stun"))
+        out.setdefault(c.how, []).append([c.at, c.apart, _runs(own), _runs(other)])
+    return out
+
+
 def _camera(r):
     """[first index, last index, most pixels a tick] while the move holds the camera [ROM 0x01DA5E]: +0x136 stops it, +0x137 slows it to 1."""
     out = []
@@ -353,7 +427,8 @@ def _performance(r, holds, label, apart=None):
     return Performance(label, at(r.path), [(o.first, seen(o)) for o in things], facts, r.where, apart, r.touched,
                        to_edge=_to_edge(r), crosses=_crosses(r), swings=_swings(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v},
                        goes_on={k: v for k, v in ((k, _goes_on(o)) for k, o in enumerate(things)) if v},
-                       meets=_meets(things, r.strength), camera=_camera(r))
+                       meets=_meets(things, r.strength), camera=_camera(r), phases=_solo(r),
+                       after=_after(_contacts(), r) if r.where in ("ground", "air") else {})
 
 
 def _normals(c, runs, rows, jumps):
@@ -401,6 +476,7 @@ def _movements(c, runs):
         shown = [_performance(r, holds, label) for label, r in got]
         for p in shown:
             p.harmless = True
+            p.phases = [[PHASE["moving"], len(p.path) - 1]]
             if "held" in p.label:
                 p.facts.append(("held for", "at most 90 ticks"))
         c.moves.append(Move(name, plays, [], shown, "Movement"))
@@ -519,7 +595,7 @@ def load(pack) -> Game:
                 for i, b in enumerate(names)]
 
     chars, specials, runs, normals = [], read("special-anims.json")["characters"], vsav_travel.load()[0], vsav_travel.load_normals()
-    moving = vsav_travel.load_movements()
+    moving, getups = vsav_travel.load_movements(), read("getup.json")["rows"]
     rows = read("frame-data-measured.json")["rows"]
     for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
         keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"} | {
@@ -561,6 +637,7 @@ def load(pack) -> Game:
         slug_of = c.name.lower().replace("-", "")
         _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith("leap")})
         _movements(c, [r for r in moving if r.slug == slug_of])
+        c.lasts = {PHASE["getting up"]: r["getup_ticks"] for r in getups if r["slug"] == slug_of and r["leg"] == "kd_down"}
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}
@@ -579,4 +656,4 @@ def load(pack) -> Game:
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN)
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, "against a Morrigan who stood still or guarded")
