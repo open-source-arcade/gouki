@@ -7,7 +7,8 @@ const SpriteViewer = (() => {
   const TILE = 16, FLIP_X = 1, FLIP_Y = 2;
   const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages", COMPARE = "Compare";
   const games = {}, chars = {}, places = {}, waiting = {};
-  const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;     /* then nothing plays until asked */
+  const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: !calm, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
     onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null };
@@ -230,6 +231,7 @@ const SpriteViewer = (() => {
   }
 
   /* ---- a move as it was performed, on a stage. The recording gives a position and a frame for every tick ---- */
+  const made = r => r.things.filter((o, i) => !(r.erasers || []).includes(i)).map(([first, path]) => [first, spots(path)]);      /* what can be seen of it */
   const theRun = () => { const m = S.ch && theMove(); return m && m.performed[S.run] || null; };
   const lengthOf = path => path.reduce((n, p) => n + p[4], 0);
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
@@ -250,7 +252,7 @@ const SpriteViewer = (() => {
     if (S.backdrop === null) backdrop(S.game.stages.length ? S.game.stages[0].id : "");
     $("trun").innerHTML = m.performed.map((p, i) => '<option value="' + i + '">' + esc(p.label) + "</option>").join(""); $("trun").value = S.run;
     $("tstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("tstage").value = S.backdrop;
-    r.spots ||= spots(r.path); r.made ||= r.things.map(([first, path]) => [first, spots(path)]);
+    r.spots ||= spots(r.path); r.made ||= made(r);
     $("tick").max = runEnd(r); S.tick = Math.min(S.tick, runEnd(r) - 1);
     $("tfacts").innerHTML = dl(r.facts.map(([k, v]) => [k[0].toUpperCase() + k.slice(1), esc(v)]));
     $("tplay").textContent = S.moving ? "Pause" : "Play"; drawTravel();
@@ -277,8 +279,9 @@ const SpriteViewer = (() => {
     cx.font = "11px " + css("--mono"); cx.lineWidth = 1;
     const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--accent") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
     const say = (t, x, y) => { cx.lineWidth = 3; cx.strokeStyle = "#000"; cx.strokeText(t, x, y); cx.fillStyle = "#fff"; cx.fillText(t, x, y); cx.lineWidth = 1; };
-    for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); say(String(Math.abs(v)), px + 3, h * z - 5); }
-    for (let v = 0; v > y0; v -= 50) { const py = (v - y0) * z; line(0, py, (x1 - x0) * z, py, !v); if (v) say(String(-v), 3, py - 3); }
+    const each = 50 * Math.ceil(30 / (50 * z));                            /* numbers only as close as they can be read */
+    for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); if (v % each === 0) say(String(Math.abs(v)), px + 3, h * z - 5); }
+    for (let v = 0; v > y0; v -= 50) { const py = (v - y0) * z; line(0, py, (x1 - x0) * z, py, !v); if (v && v % (z < .4 ? 100 : 50) === 0) say(String(-v), 3, py - 3); }
   }
   /* one sprite list with its boxes, the character's position at canvas (px, py) */
   function sprite(cx, ch, pics, pal, flip, px, py, z, listNo, setNo, solid, boxes, struck) {
@@ -332,21 +335,61 @@ const SpriteViewer = (() => {
   const runOf = s => s.move ? s.ch.moves.find(m => m.id === s.move).performed[s.run] : null;
   const titleOf = s => s.ch.name + (s.move ? " " + s.ch.moves.find(m => m.id === s.move).name : " standing still");
   const ticksOf = n => n + (Math.abs(n) === 1 ? " tick" : " ticks");
+  const began = r => r.arc ? r.arc[1][r.arc[0]] : -r.path[0][1];          /* how high it was when it was recorded */
   function settle(s) {                                                     /* a side whose move or version does not exist gets the first that does */
     const m = s.move && (usable(s.ch).find(m => m.id === s.move) || usable(s.ch)[0]); s.move = m ? m.id : "";
     if (m && !(m.performed[s.run] && fit(m.performed[s.run]))) s.run = m.performed.findIndex(fit);
-    const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = -r.path[0][1];
+    const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = began(r);
   }
   const compareLink = V => "#" + S.game.id + "/compare?" + V.sides.map((s, i) => "ab"[i] + "=" + [s.ch.id, ...(s.move ? [s.move, s.run + 1] : [])].join("/") + (s.up === null ? "" : "&" + "ab"[i] + "up=" + s.up)).join("&") +
     "&apart=" + V.apart + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
+  /* ---- choosing by picture: the roster, then a tile per move. picker.done(character id or null, move id) ---- */
+  const picker = { ch: null, right: false, move: "", done: null };
+  function sample(ch, r) {                                                 /* the tick that shows a move best: the first with an attack box out, else its middle */
+    r.spots ||= spots(r.path); r.made ||= made(r);
+    const hits = p => ch.boxes[p[3]].some(b => b[0] === "attack"), own = r.spots.findIndex(hits), thing = Math.min(...r.made.map(([first, path]) => { const k = path.findIndex(hits); return k < 0 ? 1e9 : first - 1 + k; }));
+    const t = own >= 0 ? own : thing < 1e9 ? thing : r.spots.length >> 1;
+    return [r.spots[Math.min(t, r.spots.length - 1)], ...r.made.map(([first, path]) => path[t + 1 - first]).filter(Boolean)];
+  }
+  function portrait(cv, ch, r, right, pal) {                               /* one performance's best tick, or the character standing, fitted into a canvas */
+    const still = ch.anims.find(a => a.id === ch.start).frames[0], shown = (r ? sample(ch, r) : [[0, 0, still[0], still[2]]]).filter(p => ch.lists[p[2]] && ch.lists[p[2]].p.length);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const side = right ? -1 : 1;
+    for (const p of shown) for (const q of ch.lists[p[2]].p) { const x = p[0] * side + placeX(q, right !== !!p[6]); x0 = Math.min(x0, x); x1 = Math.max(x1, x + q[1] * TILE); y0 = Math.min(y0, p[1] + q[4]); y1 = Math.max(y1, p[1] + q[4] + q[2] * TILE); }
+    const w = 128, h = 104, dpr = Math.max(1, window.devicePixelRatio || 1), cx = cv.getContext("2d"); cv.width = w * dpr; cv.height = h * dpr; if (x0 > x1) return;
+    const z = Math.min(1.5, (w - 6) / (x1 - x0), (h - 6) / (y1 - y0)), left = (w - (x1 - x0) * z) / 2, top = h - 3 - (y1 - y0) * z;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = z < 1; cx.imageSmoothingQuality = "high";
+    for (const p of shown) sprite(cx, ch, cache(), pal, right !== !!p[6], left + (p[0] * side - x0) * z, top + (p[1] - y0) * z, z, p[2], p[3], 1, false);
+  }
+  function openPicker(title, ch, move, right, faces, part, done) {
+    Object.assign(picker, { ch, move, right, done, faces, part }); $("ptitle").textContent = title; fillPicker(); $("picker").showModal();
+    const at = document.querySelector(part === "moves" ? "#pmoves .on" : "#pfaces .on"); if (at) { at.focus({ preventScroll: true }); at.scrollIntoView({ block: "nearest" }); }
+  }
+  function fillPicker() {
+    const { ch, move, right, faces } = picker, able = faces ? usable(ch) : ch.moves.filter(m => m.performed.length), pal = colours(ch, 0);
+    $("pfaces").hidden = !faces;
+    $("pfaces").innerHTML = faces ? S.game.characters.filter(c => c.performed).map(c => '<button class="face' + (c.id === ch.id ? " on" : "") + '" data-ch="' + c.id + '" aria-pressed="' + (c.id === ch.id) + '"><img alt="" src="' + c.thumb + '"><span>' + esc(c.name) + "</span></button>").join("") : "";
+    const tile = (id, name, input) => '<button class="tile' + (id === move ? " on" : "") + '" data-move="' + id + '" aria-pressed="' + (id === move) + '"><canvas></canvas><span>' + esc(name) + "</span>" + (input ? "<small>" + esc(input) + "</small>" : "") + "</button>";
+    $("pmoves").innerHTML = S.game.moveGroups.map(([group, across], n, all) => {
+      const list = able.filter(m => m.group === group), still = faces && n === all.length - 1 ? tile("", "Stand still") : "";
+      return list.length || still ? "<h3>" + esc(group) + '</h3><div class="tiles' + (across ? " across" : "") + '" style="--across:' + across + '">' + still + list.map(m => tile(m.id, m.name, (m.facts.find(f => f[0] === "input") || [])[1])).join("") + "</div>" : "";
+    }).join("");
+    document.querySelectorAll("#pmoves [data-move]").forEach(b => { const m = able.find(m => m.id === b.dataset.move); portrait(b.querySelector("canvas"), ch, m && (m.performed.find(faces ? fit : () => true)), right, pal); });
+  }
+  /* what every label ends or begins with is said once: "light, from the ground" and "ES, from the ground" -> "light", "ES" and "from the ground" */
+  function shorten(labels) {
+    const tail = l => l.slice(l.indexOf(", ") + 2), same = labels.length > 1 && labels.every(l => l.includes(", ") && tail(l) === tail(labels[0]));
+    return same ? [labels.map(l => l.slice(0, l.indexOf(", "))), tail(labels[0])] : [labels, ""];
+  }
   function renderVersus() {
     const V = S.vs, able = S.game.characters.filter(c => c.performed), opt = (v, t, on) => '<option value="' + v + '"' + (on ? " selected" : "") + ">" + esc(t) + "</option>";
     V.sides.forEach((s, i) => {
       settle(s); const m = s.move && s.ch.moves.find(m => m.id === s.move);
-      document.querySelector('[data-side="' + i + '"] .row').innerHTML = '<label>Character <select data-pick="ch">' + able.map(c => opt(c.id, c.name, c.id === s.ch.id)).join("") + "</select></label>" +
-        '<label>Move <select data-pick="move">' + opt("", "Stand still", !m) + usable(s.ch).map(x => opt(x.id, x.name, x === m)).join("") + "</select></label>" +
-        (m ? '<label>Version <select data-pick="run">' + m.performed.map((p, n) => fit(p) ? opt(n, p.label, n === s.run) : "").join("") + "</select></label>" : "") +
-        (s.up === null ? "" : '<label>Start height <input data-pick="up" type="number" min="0" max="200" value="' + s.up + '"></label>');
+      const card = document.querySelector('[data-side="' + i + '"] .row'), who = able.find(c => c.id === s.ch.id), runs = m ? m.performed.map((p, n) => fit(p) ? n : -1).filter(n => n >= 0) : [], [short, shared] = shorten(runs.map(n => m.performed[n].label));
+      card.innerHTML = '<div class="chosen"><button class="face" data-open="faces" title="Choose a character"><img alt="" src="' + who.thumb + '"><span>' + esc(s.ch.name) + "</span></button>" +
+        '<button class="tile" data-open="moves" title="Choose a move"><canvas></canvas><span>' + esc(m ? m.name : "Stand still") + "</span></button></div>" +
+        '<div class="versions" role="group" aria-label="Version">' + runs.map((n, k) => '<button class="btn' + (n === s.run ? " on" : "") + '" data-run="' + n + '" aria-pressed="' + (n === s.run) + '">' + esc(short[k]) + "</button>").join("") + (shared ? '<span class="faint">' + esc(shared) + "</span>" : "") +
+        (s.up === null ? "" : '<label>Start height <input data-pick="up" type="number" min="0" max="200" value="' + s.up + '"></label>') + "</div>";
+      portrait(card.querySelector("canvas"), s.ch, m && m.performed[s.run], !i, colours(s.ch, 0));
     });
     V.pics = V.sides.map(cache);
     V.pals = V.sides.map((s, i) => colours(s.ch, i && s.ch === V.sides[0].ch && s.ch.palettes.length > 1 ? 1 : 0));
@@ -377,10 +420,12 @@ const SpriteViewer = (() => {
       if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
     });
     const why = { grab: "At least one side's move has no attack box. Grabs work by distance instead, so the real result can differ.", projectiles: "Their projectiles meet on tick " + r.clash + ". What that does is not worked out here, so the real result can differ.",
-      push: "The characters press against each other from tick " + r.push + ". The game pushes them apart and this does not, so the real result can differ.", waiting: "A side is touched in the air before its move starts, while this holds it there." };
-    V.sides.forEach((s, i) => { const q = runOf(s); if (s.up !== null && s.up !== -q.path[0][1]) more.push(names[i] + " was recorded from height " + -q.path[0][1] + ", so its landing is approximate."); });
+      waiting: "A side is touched in the air before its move starts, while this holds it there." };
+    V.sides.forEach((s, i) => { const q = runOf(s); if (s.up !== null && !q.arc && s.up !== began(q)) more.push(names[i] + " was recorded from height " + began(q) + ", so its landing is approximate."); });
+    if (r.erased) more.push(up(who[r.erased.by]) + "'s " + moveOf(V.sides[r.erased.by]) + " erases the projectile on tick " + r.erased.tick + ".");
     if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two and leaves out the walls of the stage.");
-    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>" + more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
+    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>";
+    $("vmore").innerHTML = more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
     $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
@@ -664,7 +709,9 @@ const SpriteViewer = (() => {
         const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
-        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), tick: 0, wait: 0, playing: true, speed: 1 };
+        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), tick: 0, wait: 0, playing: !calm, speed: 1 };
+        const odd = able.length && !old ? ["a", "b"].filter((n, i) => { const [id, move, version] = (want.get(n) || "").split("/"), s = S.vs.sides[i]; return id && (s.ch.id !== id || (move || "") && !s.ch.moves.some(m => m.id === move && usable(s.ch).includes(m) && (!version || m.performed[version - 1] && fit(m.performed[version - 1])))); }) : [];
+        $("gone").hidden = !odd.length; $("gone").textContent = "This link asks for something that is not here, so " + (odd.length > 1 ? "both sides show" : "the " + (odd[0] === "a" ? "left" : "right") + " side shows") + " something else.";
         renderVersus();
         const place = want.get("stage"); if (G.stages.some(p => p.id === place)) { if (place !== S.backdrop) backdrop(place); } else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
         $("vstage").value = S.backdrop; history.replaceState(null, "", compareLink(S.vs));
@@ -711,6 +758,8 @@ const SpriteViewer = (() => {
     on("tplay", "click", () => { S.moving = !S.moving; $("tplay").textContent = S.moving ? "Pause" : "Play"; });
     on("trun", "change", e => { S.run = +e.target.value; S.tick = 0; renderTravel(); remember(); });
     on("tstage", "change", e => { backdrop(e.target.value); remember(); });
+    const tick = d => { stop(); S.tick = mod(S.tick + d, runEnd(theRun())); drawTravel(); };
+    on("tback", "click", () => tick(-1)); on("tfore", "click", () => tick(1));
     on("tick", "input", e => { stop(); S.tick = e.target.value - 1; drawTravel(); });
     for (const [id, key] of [["tpath", "path"], ["tposes", "poses"]]) on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); drawTravel(); });
     on("move", "change", e => pickMove(e.target.value));
@@ -727,18 +776,42 @@ const SpriteViewer = (() => {
     on("games", "click", e => { const b = e.target.closest("[data-g]"); if (b) go("#" + b.dataset.g); });
     on("timeline", "click", e => { const b = e.target.closest("[data-k]"); if (b) { setPlaying(false); setFrame(+b.dataset.k); remember(); } });
     on("pieces", "mouseover", e => { const r = e.target.closest("[data-p]"); if (r && S.hot !== +r.dataset.p) { S.hot = +r.dataset.p; draw(); } });
+    on("pieces", "click", e => { const r = e.target.closest("[data-p]"); if (r) { S.hot = +r.dataset.p; draw(); $("stage").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); } });
     on("pieces", "mouseleave", () => { S.hot = -1; draw(); });
     const rest = (tick = S.vs.tick) => { const V = S.vs; V.playing = false; V.tick = Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, tick)); $("vplay").textContent = "Play"; drawVersus(); };
-    on("versus", "change", async e => {
+    on("versus", "change", e => {
       const what = e.target.dataset.pick; if (!what) return;
       const s = S.vs.sides[e.target.closest("[data-side]").dataset.side], v = e.target.value;
-      if (what === "ch") { try { const ch = await person(S.game, v); s.ch = ch; s.move = s.move && usable(ch)[0].id; s.run = 0; s.up = null; } catch (x) { return fail("This could not be shown: " + x.message); } }
-      else if (what === "move") { s.move = v; s.run = 0; s.up = null; } else if (what === "run") { s.run = +v; s.up = null; } else s.up = Math.max(0, Math.min(200, +v || 0));
+      s.up = Math.max(0, Math.min(200, +v || 0));
       S.vs.tick = 0; renderVersus();
+    });
+    on("versus", "click", e => {
+      const card = e.target.closest("[data-side]"), b = e.target.closest("[data-open],[data-run]"); if (!card || !b) return;
+      const i = +card.dataset.side, s = S.vs.sides[i];
+      if (b.dataset.run) { s.run = +b.dataset.run; s.up = null; S.vs.tick = 0; renderVersus(); document.querySelector('[data-side="' + i + '"] [data-run].on').focus(); return; }
+      openPicker(i ? "Right side" : "Left side", s.ch, s.move, !i, true, b.dataset.open, (ch, move) => {
+        if (ch) { s.ch = ch; s.move = s.move && (usable(ch).find(m => m.id === s.move) || usable(ch)[0]).id; } else s.move = move;
+        s.run = 0; s.up = null; S.vs.tick = 0; renderVersus(); return s.move;
+      });
+    });
+    on("tpick", "click", () => openPicker(S.ch.name, S.ch, theMove().id, S.flip, false, "moves", (_, move) => { $("tmove").value = move; $("tmove").dispatchEvent(new Event("change")); }));
+    on("pclose", "click", () => $("picker").close());
+    on("picker", "close", () => { const b = picker.faces ? document.querySelector('[data-side="' + (picker.right ? 0 : 1) + '"] [data-open="' + picker.part + '"]') : $("tpick"); if (b) b.focus({ preventScroll: true }); });   /* its button was drawn anew */
+    on("picker", "click", async e => {
+      if (e.target === $("picker")) return $("picker").close();            /* outside the panel */
+      const c = e.target.closest("[data-ch]"), m = e.target.closest("[data-move]");
+      if (m) { picker.done(null, m.dataset.move); $("picker").close(); }
+      else if (c) {
+        const id = picker.want = c.dataset.ch;
+        try { const ch = await person(S.game, id); if (picker.want !== id || !$("picker").open) return; picker.ch = ch; picker.move = picker.done(ch); fillPicker(); document.querySelector("#pfaces .on").focus({ preventScroll: true }); }
+        catch (x) { $("picker").close(); fail("This could not be shown: " + x.message); }
+      }
     });
     on("vapart", "input", e => { S.vs.apart = +e.target.value; judge(); }); on("vlate", "input", e => { S.vs.late = +e.target.value; judge(); });
     on("vswap", "click", () => { S.vs.sides.reverse(); S.vs.late = -S.vs.late; S.vs.tick = 0; renderVersus(); });
     on("vplay", "click", () => { S.vs.playing = !S.vs.playing; $("vplay").textContent = S.vs.playing ? "Pause" : "Play"; });
+    on("vback", "click", () => rest(S.vs.tick - 1)); on("vfore", "click", () => rest(S.vs.tick + 1));
+    on("versus", "click", e => { const b = e.target.closest("[data-nudge]"); if (b) { const i = $(b.dataset.nudge); i.value = +i.value + +b.dataset.by; i.dispatchEvent(new Event("input")); } });
     on("vcontact", "click", () => rest(S.vs.r.tick)); on("vtick", "input", e => rest(+e.target.value));
     on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", compareLink(S.vs)); });
     const copy = id => on(id, "click", async () => {
@@ -747,15 +820,15 @@ const SpriteViewer = (() => {
       setTimeout(() => { $(id).textContent = "Copy link"; }, 1600);
     });
     copy("copy"); copy("scenecopy"); copy("vcopy");
-    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : draw(); });
+    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : draw(); });
     addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
+      if ($("picker").open || e.target.tagName === "BUTTON" && e.key === " ") return;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
       const duel = S.section === COMPARE && S.vs && { " ": () => $("vplay").click(), ArrowLeft: () => rest(S.vs.tick - 1), ArrowRight: () => rest(S.vs.tick + 1) }[e.key];
       if (duel) { e.preventDefault(); return duel(); }
       if (!S.anim) return;
       const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };
-      const tick = d => { stop(); S.tick = mod(S.tick + d, runEnd(theRun())); drawTravel(); };
       const act = { " ": () => S.onstage ? $("tplay").click() : setPlaying(!S.playing), ArrowLeft: () => S.onstage ? tick(-1) : step(-1), ArrowRight: () => S.onstage ? tick(1) : step(1), ArrowUp: () => S.onstage || near(-1), ArrowDown: () => S.onstage || near(1),
         f: () => $("flip").click(), g: () => $("grid").click(), p: () => $("outline").click() }[e.key];
       if (act) { e.preventDefault(); act(); }
@@ -770,6 +843,7 @@ const SpriteViewer = (() => {
       try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }
       if (!this.known.length) return fail("No sprite data yet. Run: python3 tools/viewer_build.py");
       $("games").innerHTML = this.known.map(([id, t]) => '<button class="btn" data-g="' + esc(id) + '">' + esc(t) + "</button>").join("");
+      try { if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme; } catch { /* the usual one */ }
       wire(); await go(location.hash); requestAnimationFrame(t => { then = t; clock(t); });
     },
   };

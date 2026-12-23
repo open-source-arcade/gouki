@@ -147,7 +147,9 @@ local function leg(C, btn, mode, close)
     for _ = 1, GROUND_F[C.slug] + 1 - 8 * C.laps do step({}) end
   end
   local rows, old, pressed, S, F, land = {}, {}, nil, nil, nil, nil
-  for i = 0, SLOTS - 1 do old[i] = u8(POOL + i * 0x100, 0) ~= 0 end
+  local function showing(b) return u8(b, 0) ~= 0 and (u8(b, 2) ~= 9 or u8(b, 1) ~= 0 and u8(b, 0x94) ~= 0) end
+  -- type 9 is always there and only erases projectiles [ROM 0x01AB20], on the ticks when +0x12 of its owner's record is 80..FE [ROM 0x055EB4]: +1 says so
+  for i = 0, SLOTS - 1 do old[i] = showing(POOL + i * 0x100) end
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
     local a, box = record(B1)
@@ -156,7 +158,7 @@ local function leg(C, btn, mode, close)
       att = u8(B1, 0x105), air = u8(B1, 0x38), face = u8(B1, 0x0B), gap = u16(B2, 0x10) - x, hurt = u8(B2, 5) == 2, o = {} }
     for i = 0, SLOTS - 1 do
       local b = POOL + i * 0x100
-      if u8(b, 0) == 0 then old[i] = false
+      if not showing(b) then old[i] = false
       elseif not old[i] then
         local oa, ob = record(b)
         s.o[i] = { face = u8(b, 0x0B), ty = u8(b, 2), sb = u8(b, 3), x = u16(b, 0x10), y = s16(b, 0x14), a = oa, box = ob, own = u16(b, 0x30) == B1 % 0x10000 }

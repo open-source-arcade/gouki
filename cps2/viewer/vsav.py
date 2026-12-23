@@ -184,7 +184,7 @@ def _timing(a):
 # side; past that it follows, and centres on them once they are 192 or more apart; at most +0x5C a tick (5, set at 0x01DA72).
 # 0x01E3F2: upwards it keeps the higher player at most 96 above its bottom line, 1 a tick, up to 16. The ground is y 40.
 # [OPEN] the walls of the stage, and the +0x136 flag that lets some moves leave the screen, are not in here.
-SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16}
+SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16, "beyond": 64}
 EDGE_STOP = 0x200F7A                 # [ROM] the record she turns round with (0x0495D8 animation 56): from here the screen no longer moves her
 EDGE_TICKS = 32                      # [ROM] 0x0494BE: Q-Bee's Delta-A, speed = (edge of the screen behind her - x) / 32
 TO_EDGE = {("qbee", "214+K")}        # (character, input)
@@ -223,6 +223,38 @@ def _roam(o):
             "side": turns[0], "top": turns[1]}
 
 
+# What two objects do when their first hurt boxes meet: a class for each object type [ROM 0x01A88E], a routine for each pair of
+# classes [ROM 0x01A7A0]. Type 9 (class 0E) stays unseen beside its owner: 0x01AB20 removes the other when that is of class 02, 04 or 06
+# and not stronger (+0x9B): 2 for an ES move, 0 for the rest [ROM 0x055ED2; Morrigan's 236+P in play].
+ERASER, ERASABLE = 0x09, {t for t, c in enumerate(bytes.fromhex("0600040802000008000e040204060000000006000c000000000004000600060000"
+                                                                  "000000000600000800000800040a000000000202000000060000000000000000")) if c in (2, 4, 6)}
+
+WAITS = {0x0B}                      # does not join the collision lists on the tick it is made: 0x05605C only picks its picture
+
+
+def _goes_on(o):
+    """[x, y] a projectile moved per tick when it left the screen, 64 pixels beyond which the game drops it [ROM 0x01551A]. Where that is
+    depends on the camera, so a comparison lets it fly on. None = it ended by itself, or was still in view."""
+    if len(o.path) < 9 or o.kind == ROAMING or abs(o.path[-1][0]) < 340:
+        return None
+    path = o.path[:-1]                                                 # on its last tick it can already stand still
+    steps = {(-(b[0] - a[0]), -(b[1] - a[1])) for a, b in zip(path[-8:], path[-7:])}
+    return list(steps.pop()) if len(steps) == 1 else None
+
+
+def _arc(r, jump):
+    """(index of the height it began at, the heights of the plain jump up to the landing) when a jumping normal follows that jump to the pixel."""
+    ys = [jump.height + p[1] for p in jump.path]
+    top = ys.index(max(ys))
+    ys = ys[:next(k for k in range(top, len(ys)) if ys[k] <= 0) + 1]
+    mine = [r.height + p[1] for p in r.path]
+    for k in range(top):
+        rest = ys[k + 1:]
+        if ys[k] == r.height and len(rest) <= len(mine) and rest == mine[:len(rest)]:
+            return k, ys
+    return None
+
+
 def _performance(r, holds, label, apart=None):
     at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe), turned) for x, y, a, _, safe, turned in path]    # stored sprites face left
     facts, t = [], r.timing()
@@ -239,10 +271,13 @@ def _performance(r, holds, label, apart=None):
         facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
     things = [o for o in r.things if any(p[2] in holds for p in o.path)]
     return Performance(label, at(r.path), [(o.first, at(o.path)) for o in things], facts, r.where, apart, r.touched,
-                       to_edge=_to_edge(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v})
+                       to_edge=_to_edge(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v},
+                       goes_on={k: v for k, v in ((k, _goes_on(o)) for k, o in enumerate(things)) if v},
+                       erasers=[k for k, o in enumerate(things) if o.type == ERASER], erasable=[k for k, o in enumerate(things) if o.type in ERASABLE],
+                       waits=[k for k, o in enumerate(things) if o.type in WAITS], strong=r.strength == "ES")
 
 
-def _normals(c, runs, rows):
+def _normals(c, runs, rows, jumps):
     """the 18 normals as moves, from what the game played. A standing one has a near and a far version when they start with
     different records; `rows` (frame-data-measured.json) knows the closest distance that still gives the far one."""
     holds = {f.addr: a for a in c.anims for f in a.frames}
@@ -262,8 +297,11 @@ def _normals(c, runs, rows):
                 a = holds.get(r.path[0][2])
                 if a and (a.id, "") not in plays:
                     plays.append((a.id, ""))
+            shown = [_performance(r, holds, label, span.get(k)) for k, label, r in got]
+            for p, (k, _, r) in zip(shown, got):
+                p.arc = _arc(r, jumps[k]) if k in jumps else None
             c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
-                                [_performance(r, holds, label, span.get(k)) for k, label, r in got]))
+                                shown, "Normals"))
 
 
 def _movements(c, runs):
@@ -285,7 +323,7 @@ def _movements(c, runs):
             p.harmless = True
             if "held" in p.label:
                 p.facts.append(("held for", "at most 90 ticks"))
-        c.moves.append(Move(name, plays, [], shown))
+        c.moves.append(Move(name, plays, [], shown, "Movement"))
 
 
 def _performed(c, runs, m, plays):
@@ -301,7 +339,7 @@ def _performed(c, runs, m, plays):
         met.add((r.strength, r.where, r.close))
         where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
         out.append(_performance(r, holds, "%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else "")))
-        for path in [r.path[:-1]] + [o.path for o in r.things]:
+        for path in [r.path[:-1]] + [o.path for o in r.things if o.type != ERASER]:
             shown = {p[2] for p in path}
             for rec in shown:
                 of = {a.id for a, _ in holds.get(rec, [])}
@@ -344,7 +382,7 @@ def _moves(c, rows, runs=()):
             plays = [p for p in plays if p[0] != i] + [(i, "" if len(s) == 4 else ", ".join(x for x in order if x in s))]
         if extra:
             facts.append(("seen in play", "%d of these animations %s found by performing the move, not in its code" % (len(extra), "was" if len(extra) == 1 else "were")))
-        c.moves.append(Move(name, plays, facts, performed))
+        c.moves.append(Move(name, plays, facts, performed, "Special moves"))
         for i, when in plays:
             users.setdefault(i, []).append(name + (" (%s)" % when if when else ""))
     for a in c.anims:
@@ -427,7 +465,7 @@ def load(pack) -> Game:
     for c in chars:
         _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")])
         slug_of = c.name.lower().replace("-", "")
-        _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of])
+        _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith("leap")})
         _movements(c, [r for r in moving if r.slug == slug_of])
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
@@ -447,4 +485,4 @@ def load(pack) -> Game:
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), SCREEN)
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN)

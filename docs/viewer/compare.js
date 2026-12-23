@@ -9,12 +9,21 @@
    Data faces left as stored, so a side that faces right is mirrored. Positions and boxes: cps2/viewer/__init__.py. */
 const Matchup = (() => {
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
-  const start = side => { const q = ready(side); q.base = q.body.length ? q.body[0][1] : 0; return q; };
+  const start = side => { const q = ready(side); q.base = q.body.length ? q.body[0][1] : 0; if (q.run && q.run.arc) jump(q); return q; };
+  /* a move that follows a jump, begun at another height on the way up: the rest of that jump, and a landing that comes earlier or later */
+  function jump(q) {
+    const [at, high] = q.run.arc, up = -q.y, old = q.body, k = up === high[at] ? at : up > Math.max(...high) ? high.indexOf(Math.max(...high)) : high.findIndex(h => h >= up);
+    const lands = high.length - 2 - k, landed = high.length - 2 - at, step = landed > 1 ? old[1][0] - old[0][0] : 0;      /* the index of the tick it lands on, now and as recorded */
+    const across = n => n < landed ? old[n][0] : old[landed - 1][0] + step * (n - landed + 1), by = lands === landed ? 0 : across(lands) - old[landed][0];
+    q.body = [...Array(lands).keys()].map(n => [across(n), -high[k + 1 + n], ...old[Math.min(n, landed - 1)].slice(2)]).concat(old.slice(landed).map(p => [p[0] + by, ...p.slice(1)]));
+    q.base = -up;
+  }
   /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
      before the first move, { x: its left side, y }, or nothing: centred on the two. .screened: a path depended on it */
   function pair(a, b, screen, from) {
     const s = [start(a), start(b)], floor = screen && screen.floor;
     if (!screen || !s.some(q => q.run)) return s;
+    s.forEach(q => { q.pushed = []; });
     const ahead = q => q.right ? 1 : -1, first = Math.min(...s.filter(q => q.run).map(q => q.start)), flights = [];
     let cam = from ? { x: from.x, y: from.y } : { x: Math.round((a.x + b.x) / 2) - screen.width / 2, y: 0 }, was = cam;
     for (const q of s) if (q.run) {
@@ -25,13 +34,13 @@ const Matchup = (() => {
         flights.push({ q, path, roam, tick, x: q.x + ahead(q) * p[0] * -1, y: floor - (q.y + p[1] - q.base), vx: roam.speed[0] * ahead(q), vy: roam.speed[1], left: roam.ticks, next: 0, turn: null, flip: 0 });
       });
     }
-    const end = Math.max(...s.map(q => q.start + q.body.length), ...flights.map(f => f.tick + f.roam.ticks + 100));
+    const end = Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f + p.length))), ...flights.map(f => f.tick + f.roam.ticks + 100));
     for (let t = first; t <= end; t++) {
       for (const q of s) {
         const n = t - q.start; if (!q.run || !q.body[n]) continue;
         const e = q.run.edge, p = q.body[n], way = ahead(q);
         if (!e || n < e[0]) {                                              /* nobody leaves the screen: its edge stops a move, and the rest of it goes on from there */
-          const x = q.x - way * (p[0] + q.off), kept = Math.max(cam.x + screen.body, Math.min(cam.x + screen.width - screen.body, x));
+          const x = q.x - way * (p[0] + q.off) + shift(q, t - 1), kept = Math.max(cam.x + screen.body, Math.min(cam.x + screen.width - screen.body, x));
           if (kept !== x) { q.off += (x - kept) * way; s.screened = true; }
           p[0] += q.off;
           q.run.things.forEach(([begins, , roam], i) => { if (q.off && !roam && begins === n + 1) q.things[i][1] = q.things[i][1].map(o => [o[0] + q.off, ...o.slice(1)]); });
@@ -45,11 +54,24 @@ const Matchup = (() => {
         if ((q.at - stop) * ahead(q) < 0) q.at = stop;
         p[0] = (q.x - Math.floor(q.at)) * ahead(q);
       }
+      press(s, t);
       for (const f of flights) if (t > f.tick) fly(f, cam, floor);
+      for (const q of s) if (q.run && q.run.goes) for (const o of at(q, t).slice(1)) if (q.run.goes[o.thing - 1] && (o.x < cam.x - screen.beyond || o.x > cam.x + screen.width + screen.beyond)) (q.gone ||= [])[o.thing - 1] = t;
       was = cam; cam = follow(cam, s.map(q => at(q, t)[0]), screen);
     }
     if (flights.length) s.screened = true;
     return s;
+  }
+  /* bodies that overlap are pushed apart [ROM 0x01926A]: half the overlap each, or all of it for the one in the air when the other
+     stands. pushed: [tick] -> how far the other side has moved this one sideways since the start */
+  const shift = (q, t) => { const w = q.pushed; if (!w || !w.length) return 0; const n = Math.min(t - w.from, w.length - 1); return n < 0 ? 0 : w[n]; };
+  function press(s, t) {
+    const was = s.map(q => { const w = q.pushed; if (!w.length) w.from = t; const v = w.length ? w[w.length - 1] : 0; w.push(v); return v; });
+    const o = s.map(q => at(q, t)[0]), [a, b] = s.map((q, i) => boxes(q, o[i], "push")[0]); if (!a || !b) return;
+    const deep = a[2] + b[2] - Math.abs(a[0] - b[0]); if (deep <= 0 || Math.abs(a[1] - b[1]) >= a[3] + b[3]) return;
+    const up = o.map(p => p.y < 0), share = up[0] === up[1] ? [.5, .5] : up[0] ? [1, 0] : [0, 1];
+    const left = share[0] === .5 ? (o[0].x === o[1].x ? b[0] >= a[0] : o[0].x < o[1].x) : b[0] >= a[0];                  /* the even case goes by the positions, the other by the boxes */
+    s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + deep * share[i] * (left === !i ? -1 : 1); });
   }
   function follow(cam, who, k) {
     const l = Math.min(...who.map(p => p.x)) - k.body, r = Math.max(...who.map(p => p.x)) + k.body, high = k.floor - Math.min(...who.map(p => p.y));
@@ -77,17 +99,22 @@ const Matchup = (() => {
     } else { across(); upward(); }
     if (f.turn) put(whole(f.x), f.y, f.turn.look[f.turn.n++].slice(1)); else put(whole(f.x), f.y, w.fly[1 - f.next++ % 2]);
   }
+  const further = (path, by) => {                                          /* a thing that left the screen flies on: pair() ends it where this screen does */
+    if (by) for (let n = path.length - 1, p = path[(path.length = n) - 1]; Math.abs(p[0]) < 800 && by[0];) { const look = path[n - 8]; p = [p[0] + by[0], p[1] + by[1], ...look.slice(2)]; path.push(p); n++; }
+    return path;
+  };
   function ready(side) {
     const r = side.run, body = r ? spots(r.path) : [], idle = side.still;
-    return Object.assign({}, side, { body, things: r ? r.things.map(([begins, path]) => [begins, spots(path)]) : [], idle: [0, 0, idle[0], idle[2], 1, 0] });
+    return Object.assign({}, side, { body, things: r ? r.things.map(([begins, path], i) => [begins, further(spots(path), r.goes && r.goes[i])]) : [], idle: [0, 0, idle[0], idle[2], 1, 0] });
   }
   /* where a side's body and things are on tick t: [{ x, y, list, set, safe, thing }] , body first */
   function at(s, t) {                      /* base: the height its recording began at, so another start height moves the whole path */
     const n = t - s.start, dir = s.right ? -1 : 1, end = s.body[s.body.length - 1];
-    const put = (p, thing) => ({ x: s.x + dir * p[0], y: thing ? s.y + p[1] - s.base : Math.min(s.y + p[1] - s.base, 0), list: p[2], set: p[3], safe: !!p[5], thing, right: s.right !== !!p[6] });
-    const wait = (x, y) => ({ x: s.x + dir * x, y, list: s.idle[2], set: s.idle[3], safe: false, thing: 0, right: s.right, waiting: true });
+    const by = s.pushed ? Math.floor(shift(s, t)) : 0;
+    const put = (p, thing) => ({ x: s.x + dir * p[0] + (thing ? Math.floor(shift(s, s.start + s.things[thing - 1][0] - 1)) : by), y: thing ? s.y + p[1] - s.base : Math.min(s.y + p[1] - s.base, 0), list: p[2], set: p[3], safe: !!p[5], thing, right: s.right !== !!p[6] });
+    const wait = (x, y) => ({ x: s.x + dir * x + by, y, list: s.idle[2], set: s.idle[3], safe: false, thing: 0, right: s.right, waiting: true });
     const out = [s.body[n] ? put(s.body[n], 0) : n < 0 || !end ? wait(0, s.y) : wait(end[0], 0)];
-    s.things.forEach(([first, path], i) => { const q = path[n + 1 - first]; if (q) out.push(put(q, i + 1)); });
+    s.things.forEach(([first, path], i) => { const q = path[n + 1 - first]; if (q && !(s.gone && t >= s.gone[i])) out.push(Object.assign(put(q, i + 1), { fresh: n + 1 === first && !!(s.run.waits || []).includes(i) })); });
     return out;
   }
   const boxes = (s, o, role) => s.ch.boxes[o.set].filter(b => b[0] === role).map(b => [o.x + (o.right ? -b[1] : b[1]), o.y + b[2], b[3], b[4]]);
@@ -95,7 +122,7 @@ const Matchup = (() => {
   const any = (as, bs) => { for (const a of as) for (const b of bs) if (meet(a, b)) return [a, b]; return null; };
   const strikes = s => [s.body, ...s.things.map(t => t[1])].some(path => path.some(p => s.ch.boxes[p[3]].some(b => b[0] === "attack")));
   /* -> { winner: "first", "second", "both" or "none", tick, doubts: why the boxes alone do not settle it, and from:
-          "grab" a move without an attack box, "projectiles" they met, "push" the bodies press on each other,
+          "grab" a move without an attack box, "projectiles" they met, 
           "waiting" someone was touched in the air before their move began, hits: [first side hits second, second hits first], push: first tick the bodies press on each other,
           clash: first tick two projectiles touch, begin and last: the ticks looked at }; tick null = never */
   function first(a, b, screen, from) {
@@ -105,17 +132,24 @@ const Matchup = (() => {
     for (let t = begin; t <= last; t++) {
       const now = s.map(q => at(q, t));
       if (out.push === null && any(boxes(s[0], now[0][0], "push"), boxes(s[1], now[1][0], "push"))) out.push = t;
-      if (out.clash === null) for (const p of now[0].slice(1)) for (const q of now[1].slice(1)) if (any(boxes(s[0], p, "hurt"), boxes(s[1], q, "hurt"))) { out.clash = t; break; }
+      const is = (i, o, what) => !!(s[i].run && s[i].run[what] || []).includes(o.thing - 1);
+      [[0, 1], [1, 0]].forEach(([i, j]) => {                               /* an eraser takes the other side's projectiles away */
+        for (const p of now[i].slice(1)) if (is(i, p, "erasers") && (s[i].run.strong || !s[j].run || !s[j].run.strong)) for (const o of now[j].slice(1)) if (is(j, o, "erasable") && !o.fresh && any(boxes(s[i], p, "hurt"), boxes(s[j], o, "hurt"))) {
+          (s[j].gone ||= [])[o.thing - 1] = t; out.erased ??= { by: i, tick: t };
+        }
+      });
+      const solid = i => now[i].slice(1).filter(o => !is(i, o, "erasers"));
+      if (out.clash === null) for (const p of solid(0)) for (const q of solid(1)) if (any(boxes(s[0], p, "hurt"), boxes(s[1], q, "hurt"))) { out.clash = t; break; }
       [[0, 1], [1, 0]].forEach(([i, j]) => {
         if (now[j][0].safe) return;
-        for (const o of now[i]) { const m = any(boxes(s[i], o, "attack"), boxes(s[j], now[j][0], "hurt")); if (m) { if (now[j][0].waiting && now[j][0].y < 0) out.doubts.push("waiting"); out.hits[i] = { thing: o.thing, boxes: m }; break; } }
+        for (const o of now[i]) { if (o.fresh || s[i].gone && t >= s[i].gone[o.thing - 1]) continue; const m = any(boxes(s[i], o, "attack"), boxes(s[j], now[j][0], "hurt")); if (m) { if (now[j][0].waiting && now[j][0].y < 0) out.doubts.push("waiting"); out.hits[i] = { thing: o.thing, boxes: m }; break; } }
       });
       if (out.hits[0] || out.hits[1]) { out.tick = t; break; }
     }
     if (out.tick !== null) out.winner = !out.hits[1] ? "first" : !out.hits[0] ? "second" : "both";
     if (s.some(q => q.run && !q.run.harmless && !strikes(q))) out.doubts.push("grab");
     if (out.clash !== null) out.doubts.push("projectiles");
-    if (out.push !== null && out.push !== out.tick) out.doubts.push("push");
+    
     return out;
   }
   return { first, at };

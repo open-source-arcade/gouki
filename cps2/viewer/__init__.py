@@ -90,6 +90,12 @@ class Performance:
     apart: tuple[int, int] | None = None     # the distances at which the game picks this version; None = any
     touched: bool = False           # it hit somebody: its times hold a freeze, so it is not compared with other moves
     harmless: bool = False          # a dash or a jump: no attack, so nothing is missing when it has no attack box
+    arc: tuple[int, list[int]] | None = None        # (k, heights): it follows this jump, a height a tick up to the landing, and was at k when it began
+    goes_on: dict[int, list[int]] = field(default_factory=dict)      # {things index: [x, y] it moved per tick when it left the screen}
+    erasers: list[int] = field(default_factory=list)      # things indexes: unseen, they only remove the other side's projectiles
+    erasable: list[int] = field(default_factory=list)     # things indexes: such a one removes these
+    waits: list[int] = field(default_factory=list)        # things indexes: these touch nothing on the tick they appear
+    strong: bool = False            # an eraser that is not strong leaves the projectiles of a strong move alone
     # what of this depends on where the screen was, so that a comparison can work it out again for another place:
     to_edge: tuple[int, int, int] | None = None     # path indexes (a, b) between which it flies to the edge behind it, planned over so many ticks
     roams: dict[int, dict] = field(default_factory=dict)     # {things index: how it bounces around the screen}; see vsav.py's _roam
@@ -102,6 +108,7 @@ class Move:
     anims: list[tuple[str, str]]    # (Anim.id, when: "" = always), in table order
     facts: list[tuple[str, str]] = field(default_factory=list)
     performed: list[Performance] = field(default_factory=list)
+    group: str = ""                 # a Game.move_groups name
 
     @property
     def id(self) -> str:
@@ -175,6 +182,7 @@ class Game:
     pixels: bytes                   # cps2/gfx.py pixel nibbles
     stages: list[Stage] = field(default_factory=list)
     floor: int = 200                # screen row a standing character's position is on
+    move_groups: list[tuple[str, int]] = field(default_factory=list)      # (name, tiles in a row, 0 = as many as fit), in display order
     screen: dict | None = None      # how the camera follows two characters (docs/viewer/compare.js); None = not known
 
 

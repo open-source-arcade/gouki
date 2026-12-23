@@ -5,8 +5,8 @@
 games/vsav/sources/matchup-census.txt, normal-matchup-census.txt and movement-matchup-census.txt are what `PROBE_CLASH=1`,
 `PROBE_CLASH=normals` and `PROBE_CLASH=moves` of probes/nbneo/special-travel.lua printed: the start
 positions and ticks, and the first tick each player was hit. A pass: where the page gives a plain answer, it names the right
-winner (or no contact) on the right tick, give or take one, in at least 95 of 100 matchups of specials, 99 of 100 of normals and 97 of 100 of dashes and jumps. Where it says it cannot tell
-(grabs, projectiles that met, bodies pressing on each other) nothing is claimed, and nothing is scored. Contact before
+winner (or no contact) on the right tick, give or take one, in all matchups but one in 200. Where it says it cannot tell
+(grabs, projectiles that met) nothing is claimed, and nothing is scored. Contact before
 the later move began is not scored either, right or wrong: that player was crouching through the input, not standing.
 """
 import json
@@ -82,21 +82,21 @@ class TestCompare(unittest.TestCase):
         s = score()
         for kind in ("still", "both move"):
             share, n = self.share(s, kind)
-            self.assertGreater(n, 150, s)
-            self.assertGreaterEqual(share, .95, "\n".join(s["wrong"]))
+            self.assertGreater(n, 200, s)
+            self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
 
     def test_the_game_agrees_on_normals(self):
         s = score(census="normal-matchup-census.txt")
         for kind in ("still", "both move"):
             share, n = self.share(s, kind)
-            self.assertGreater(n, 400, s)
-            self.assertGreaterEqual(share, .99, "\n".join(s["wrong"]))
+            self.assertGreater(n, 500, s)
+            self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
 
     def test_the_game_agrees_on_dashes_and_jumps(self):
         s = score(census="movement-matchup-census.txt")
         share, n = self.share(s, "both move")
-        self.assertGreater(n, 400, s)
-        self.assertGreaterEqual(share, .97, "\n".join(s["wrong"]))
+        self.assertGreater(n, 600, s)
+        self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
 
     def test_without_the_camera_the_screen_moves_go_wrong(self):
         """Q-Bee's 214+K and 623+PP go by the edges of the screen: every one of their matchups is right, and is not when the camera is ignored."""
@@ -110,8 +110,24 @@ class TestCompare(unittest.TestCase):
             self.assertEqual(hers(score()), [])
             self.assertGreater(len(hers(score(t))), 5)
 
+    def test_every_rule_is_needed(self):
+        """without any one of them matchups go wrong that are right with it. (That a strong projectile survives a weaker eraser is
+        read from the ROM only, 0x01AB20: no matchup here depends on it.)"""
+        rules = {"bodies push each other": ("      press(s, t);\n", "", "movement-matchup-census.txt"),
+                 "swords erase projectiles": ('if (is(i, p, "erasers")', 'if (false && is(i, p, "erasers")', "matchup-census.txt"),
+                 "a jump normal follows the jump": ("if (q.run && q.run.arc) jump(q);", "", "normal-matchup-census.txt"),
+                 "a projectile flies on when the screen moves": ("    if (by) for", "    if (false) for", "movement-matchup-census.txt"),
+                 "a new projectile waits a tick": ("fresh: n + 1 === first &&", "fresh: false &&", "movement-matchup-census.txt")}
+        text = (PAGE / "compare.js").read_text()
+        for name, (old, new, census) in rules.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as t:
+                self.assertEqual(text.count(old), 1)
+                Path(t, "compare.js").write_text(text.replace(old, new))
+                Path(t, "data").symlink_to(PAGE / "data")
+                self.assertGreater(len(score(t, census)["wrong"]), len(score(census=census)["wrong"]))
+
     def test_the_score_can_fail(self):
-        for old, new in (("a[2] + b[2]", "a[2] + b[2] + 12"), ("if (now[j][0].safe) return;", "")):
+        for old, new in (("<= a[2] + b[2]", "<= a[2] + b[2] + 12"), ("if (now[j][0].safe) return;", "")):
             with tempfile.TemporaryDirectory() as t:
                 text = (PAGE / "compare.js").read_text()
                 self.assertEqual(text.count(old), 1)

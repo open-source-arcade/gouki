@@ -23,6 +23,10 @@ class Thing:
     first: int                      # tick it is first there
     path: list                      # [(dx, dy, record, attack box, why it cannot be hit, it faces the other way than the character did at first)], one per tick
 
+    @property
+    def type(self):
+        return int(self.kind.split(".")[0], 16)
+
 
 @dataclass
 class Run:

@@ -13,8 +13,13 @@
   <a href="https://fractal.mom/gouki/wiki/">Wikis</a>
   <button id="theme" class="btn">Theme</button>
 </header>
-<div id="fail" class="fail" hidden></div>
+<div id="fail" class="fail" role="alert" hidden></div>
+<div id="gone" class="fail" role="status" hidden></div>
 <nav id="sections" class="tabs sections" aria-label="Section"></nav>
+<dialog id="picker" class="picker" aria-labelledby="ptitle">
+  <div class="head"><h2 id="ptitle"></h2><button class="btn" id="pclose">Close</button></div>
+  <div class="pbody"><div id="pfaces" class="pfaces" role="group" aria-label="Characters"></div><div id="pmoves"></div></div>
+</dialog>
 <section id="roster" class="roster" aria-label="Entries"></section>
 <div class="main" id="scene" hidden>
   <div class="head">
@@ -31,13 +36,13 @@
   <div class="cards">
     <section class="card"><h2>Layers, front to back</h2><div id="scenelayers"></div></section>
     <section class="card"><h2>About this stage</h2><ul id="scenenotes" class="plain"></ul></section>
-    <section class="card wide"><h2>How a stage is put together</h2>
+    <details class="card wide fold"><summary><h2>How a stage is put together</h2></summary>
       <ol>
         <li>A stage is three layers of tiles, 8, 16 and 32 pixels wide. Each tile picks one of its layer's 32 lines of 15 colours.</li>
         <li>The screen shows a window of 384 by 224 pixels on each layer. The layers move at different speeds as the camera moves, which gives depth, so they line up exactly only at the captured camera.</li>
         <li>The 16 pixel layer can also shift every screen row by its own amount, which makes the floor look tilted.</li>
         <li>Moving objects, the fighters and the energy bars are sprites, so they are not here.</li>
-      </ol></section>
+      </ol></details>
   </div>
 </div>
 <div class="main" id="versus" hidden>
@@ -49,29 +54,34 @@
     <section class="card" data-side="0"><h2>Left side <span class="outcome"></span></h2><div class="row controls"></div></section>
     <section class="card" data-side="1"><h2>Right side <span class="outcome"></span></h2><div class="row controls"></div></section>
   </div>
-  <div class="row controls">
-    <label>Distance <input id="vapart" type="range" min="30" max="320" aria-label="Distance apart"><output id="vapartnow"></output></label>
-    <label>Right side starts <input id="vlate" type="range" min="-60" max="60" aria-label="Right side starts later or earlier"><output id="vlatenow"></output></label>
-    <button id="vswap" class="btn">Swap sides</button>
-  </div>
   <div class="verdict" id="verdict" aria-live="polite"></div>
   <section class="card travel">
-    <canvas id="vcanvas" aria-label="Both moves on a stage"></canvas>
-    <input id="vtick" type="range" min="0" value="0" aria-label="Tick">
+    <canvas id="vcanvas" role="img" aria-label="Both moves on a stage"></canvas>
+    <div class="nudge"><button id="vback" class="btn" aria-label="One tick back">&#9664;</button><input id="vtick" type="range" min="0" value="0" aria-label="Tick"><button id="vfore" class="btn" aria-label="One tick on">&#9654;</button></div>
+    <div id="vnow" class="faint"></div>
+    <div class="dials">
+      <div><div class="dial"><label for="vapart">Distance</label><output id="vapartnow"></output></div>
+        <div class="nudge"><button class="btn" data-nudge="vapart" data-by="-1" aria-label="One pixel closer">&minus;</button><input id="vapart" type="range" min="30" max="320"><button class="btn" data-nudge="vapart" data-by="1" aria-label="One pixel further">+</button></div></div>
+      <div><div class="dial"><label for="vlate">Right side starts</label><output id="vlatenow"></output></div>
+        <div class="nudge"><button class="btn" data-nudge="vlate" data-by="-1" aria-label="One tick earlier">&minus;</button><input id="vlate" type="range" min="-60" max="60"><button class="btn" data-nudge="vlate" data-by="1" aria-label="One tick later">+</button></div></div>
+    </div>
     <div class="row controls">
       <button id="vplay" class="btn" title="Space">Pause</button>
       <button id="vcontact" class="btn">Show the hit</button>
+      <button id="vswap" class="btn">Swap sides</button>
       <label>Speed <select id="vspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select></label>
       <label>Stage <select id="vstage"></select></label>
-      <span id="vnow" class="faint"></span>
     </div>
+    <p class="faint legend"><i class="dot hurt"></i>can be hit <i class="dot attack"></i>hits <i class="dot push"></i>pushes</p>
   </section>
+  <div id="vmore" class="faint"></div>
   <details class="card fold"><summary><h2>What this can and cannot tell</h2></summary>
     <ul class="plain">
       <li>It stops at the first contact. What a hit does to either side afterwards was not recorded.</li>
       <li>A side gets hit when an attack box touches its hurt box while it can be hit. It is never taken to be blocking.</li>
       <li>Until its move starts, a side stands still. In a real match it would be entering the input, often crouching.</li>
       <li>The edges of the screen stop a move, with the screen centred between the two at the start. The walls of a stage are left out.</li>
+      <li>Characters that press against each other are pushed apart, and moves that erase projectiles do so, both by the game's own rules. What two projectiles do to each other is left out, and so are grabs: it then says "Uncertain".</li>
       <li>Distance is between the two characters' positions.</li>
       <li>Moves used on a fallen opponent or out of a block are left out, because their timing includes a freeze.</li>
     </ul></details>
@@ -105,7 +115,7 @@
     <div id="charnote" class="note" hidden></div>
     <section class="card travel" id="travel" hidden>
       <div class="row controls">
-        <label>Move <select id="tmove"></select></label>
+        <button id="tpick" class="btn">Choose a move</button><select id="tmove" hidden aria-label="Move"></select>
         <label>Version <select id="trun"></select></label>
         <label>Stage <select id="tstage"></select></label>
         <button id="tplay" class="btn" title="Space">Play</button>
@@ -113,7 +123,7 @@
         <button id="tposes" class="btn">Every pose</button>
       </div>
       <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
-      <input id="tick" type="range" min="1" value="1" aria-label="Tick">
+      <div class="nudge"><button id="tback" class="btn" aria-label="One tick back">&#9664;</button><input id="tick" type="range" min="1" value="1" aria-label="Tick"><button id="tfore" class="btn" aria-label="One tick on">&#9654;</button></div>
       <div id="tnow" class="faint"></div>
       <div id="tfacts"></div>
     </section>
@@ -150,16 +160,16 @@
       <section class="card"><h2>Animation</h2><div id="about"></div></section>
       <section class="card"><h2>Frame</h2><div id="frame"></div></section>
       <section class="card wide"><h2>Pieces in this frame</h2>
-        <p class="faint">Drawn top to bottom, so a later piece covers an earlier one. Point at a row to find it on the sprite.</p>
+        <p class="faint">Drawn top to bottom, so a later piece covers an earlier one. Point at a row, or tap it, to find it on the sprite.</p>
         <div class="scroll"><table id="pieces"></table></div></section>
-      <section class="card wide"><h2>How a sprite is put together</h2>
+      <details class="card wide fold"><summary><h2>How a sprite is put together</h2></summary>
         <ol>
           <li>An animation is a run of frames. Each frame names a sprite list and says how many ticks to show it.</li>
           <li>A sprite list is a set of pieces. A piece is a block of 16 by 16 pixel tiles, placed relative to the character's position, which is where the two dashed lines cross.</li>
           <li>Each piece can be mirrored inside its own block, and picks one line of 15 colours out of the character's colour set.</li>
           <li>Boxes belong to the frame, not to the art. Hurt boxes can be hit, the push box keeps characters apart, and the attack box hits.</li>
         </ol>
-        <ul id="notes" class="faint"></ul></section>
+        <ul id="notes" class="faint"></ul></details>
     </div>
   </main>
 </div>

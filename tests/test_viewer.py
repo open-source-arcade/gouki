@@ -249,6 +249,21 @@ class TestRom(unittest.TestCase):
         self.assertTrue(all(p[5] for p in r.path if p[3]))
         self.assertFalse(any(p[5] for r in vsav_travel.load_normals() for p in r.path))
 
+    def test_who_erases_projectiles(self):
+        """object type 9 works on the ticks when byte +0x12 of its owner's record is 0x80..0xFE [ROM 0x055EB4], and the classes are the ROM's table 0x01A88E."""
+        from cps2.viewer import vsav, vsav_travel
+        from cps2 import image
+        pack = load_pack("vsav")
+        code, data = (image.load(pack, view=v) for v in ("opcode", "data"))
+        self.assertEqual({t for t in range(64) if code[0x1A88E + t] in (2, 4, 6)}, vsav.ERASABLE)
+        who = set()
+        for r in vsav_travel.load()[0]:
+            seen = {o.first + k for o in r.things if o.type == vsav.ERASER for k in range(len(o.path))}
+            if seen:
+                who.add((r.slug, r.input))
+                self.assertEqual(seen, {k + 1 for k, p in enumerate(r.path) if 0x80 <= data[p[2] + 0x12] < 0xFF}, (r.slug, r.input, r.button))
+        self.assertEqual(who, {("bishamon", "[4]6+P"), ("bishamon", "[4]6+K"), ("jedah", "214+P"), ("victor", "214+P"), ("victor", "[4]6+P"), ("victor", "[2]8+P")})
+
     def test_what_was_seen_agrees_with_where_the_code_allows_it(self):
         """no move came out in the air or on the ground against its handler's own airborne test (+0x38)."""
         from cps2.viewer import vsav_travel
