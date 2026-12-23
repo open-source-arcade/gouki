@@ -7,7 +7,7 @@ const SpriteViewer = (() => {
   const TILE = 16, FLIP_X = 1, FLIP_Y = 2;
   const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages";
   const games = {}, chars = {}, places = {}, waiting = {};
-  const S = { game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
+  const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: true, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {} };
 
@@ -228,9 +228,21 @@ const SpriteViewer = (() => {
   /* ---- list ---- */
   const nameOf = a => a.names.length ? a.names[0][0] : null;
   const attacks = a => a.frames.some(f => f[5]);
+  const theMove = () => S.ch.moves.find(m => m.id === S.move) || null;
+  function renderMoves() {
+    const ms = S.ch.moves, m = theMove(), box = $("move");
+    box.hidden = !ms.length;
+    box.innerHTML = '<option value="">Every move</option>' + ms.map(m => '<option value="' + m.id + '">' + esc(m.name) + "</option>").join("");
+    box.value = m ? m.id : "";
+    $("movefacts").hidden = !m;
+    $("movefacts").innerHTML = m ? m.facts.map(([k, v]) => k[0].toUpperCase() + k.slice(1) + ": " + esc(v)).concat(m.anims.length ? [] : ["None of its animations are known yet"]).join("<br>") : "";
+  }
+  /* a box in words: pixels from the character's position, x as the stored sprite faces, height up from the position */
+  const where = b => "x " + (b[1] - b[3]) + " to " + (b[1] + b[3]) + ", height " + (-b[2] - b[4]) + " to " + (b[4] - b[2]);
   function shown() {
     const q = S.q.trim().toLowerCase();
-    return S.ch.anims.filter(a => (S.filter === "all" || (S.filter === "named" ? a.names.length : S.filter === "unnamed" ? !a.names.length : attacks(a))) &&
+    const m = theMove(), has = m && new Set(m.anims.map(x => x[0]));
+    return S.ch.anims.filter(a => (!has || has.has(a.id)) && (S.filter === "all" || (S.filter === "named" ? a.names.length : S.filter === "unnamed" ? !a.names.length : attacks(a))) &&
       (!q || (a.names.map(n => n[0]).join(" ") + " " + a.id + " " + hex(a.addr)).toLowerCase().includes(q)));
   }
   let eye = null;
@@ -266,7 +278,7 @@ const SpriteViewer = (() => {
   }
 
   /* ---- details ---- */
-  const LEVEL = { MEASURED: "seen in play", LABEL: "named by hand, not checked", INFERRED: "guessed from its place in the table" };
+  const LEVEL = { MEASURED: "seen in play", TRACED: "followed from the move's code", LABEL: "named by hand, not checked", INFERRED: "guessed from its place in the table" };
   const dl = rows => "<dl>" + rows.map(([k, v]) => "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>").join("") + "</dl>";
   function ending(a) {
     const [kind, v] = a.end;
@@ -283,6 +295,8 @@ const SpriteViewer = (() => {
     const rows = a.names.length ? a.names.map((n, i) => [i ? "Also" : "Name", esc(n[0]) + '<span class="tag" title="' + esc(n[2]) + '">' + LEVEL[n[1]] + "</span>"]) : [["Name", "nobody has named this one yet"]];
     rows.push(["Address", hex(a.addr)], ["Length", a.frames.length + (a.frames.length === 1 ? " frame, " : " frames, ") + ticks + (ticks === 1 ? " tick" : " ticks")], ["Ending", ending(a)]);
     if (same.length) rows.push(["Same as", same.slice(0, 8).map(b => '<a href="' + link(b) + '">' + esc(b.id) + "</a>").join(", ") + (same.length > 8 ? " and " + (same.length - 8) + " more" : "")]);
+    const used = c.moves.map(m => [m, m.anims.find(x => x[0] === a.id)]).filter(x => x[1]);
+    if (used.length) rows.push(["Played by", used.map(([m, x]) => '<a href="' + link(a, 0, m.id) + '">' + esc(m.name) + "</a>" + (x[1] ? " (" + esc(x[1]) + ")" : "")).join(", ")]);
     for (const [k, v] of a.facts) rows.push([k[0].toUpperCase() + k.slice(1), esc(v)]);
     $("about").innerHTML = dl(rows);
     $("timeline").innerHTML = a.frames.map((f, i) => '<button data-k="' + i + '" class="' + (f[5] ? "hit" : "") + '" style="flex-grow:' + Math.max(1, f[4] ? 12 : f[1]) +
@@ -295,7 +309,7 @@ const SpriteViewer = (() => {
     if (!f) { $("frame").innerHTML = "none"; $("pieces").innerHTML = ""; return; }
     const list = S.ch.lists[f[0]], sets = S.ch.boxes[f[2]];
     $("frame").innerHTML = dl([["Number", (S.k + 1) + " of " + S.anim.frames.length], ["Shown for", f[4] ? "until the game moves on" : f[1] + (f[1] === 1 ? " tick" : " ticks")],
-      ["Record", hex(f[3])], ["Boxes", sets.length ? ["hurt", "push", "attack"].map(r => [r, sets.filter(b => b[0] === r).length]).filter(x => x[1]).map(x => x[1] + " " + x[0]).join(", ") : "none"],
+      ["Record", hex(f[3])], ["Boxes", sets.length ? sets.map(b => b[0] + ": " + where(b)).join("<br>") : "none"],
       ["Attack", f[5] ? esc(f[5]) : "none"]]);
     if (S.playing) return;
     renderPieces(list);
@@ -319,7 +333,14 @@ const SpriteViewer = (() => {
   }
 
   /* ---- state ---- */
-  const link = (a, k) => "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (S.pal ? "?colours=" + S.pal : "");
+  const link = (a, k, move = S.move) => {
+    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : ""].filter(Boolean).join("&");
+    return "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (more ? "?" + more : "");
+  };
+  function pickMove(id) {
+    S.move = id; const m = theMove(), first = m && S.ch.anims.find(a => m.anims.some(x => x[0] === a.id));
+    renderMoves(); renderList(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember());
+  }
   const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
   function setFrame(k) { S.k = k; S.left = S.anim.frames[k] ? Math.max(1, S.anim.frames[k][4] ? 60 : S.anim.frames[k][1]) : 0; S.hot = -1; renderFrame(); draw(); }
   function setAnim(id, k = 0) {
@@ -382,14 +403,14 @@ const SpriteViewer = (() => {
       if (mine !== ticket) return;
       const changed = S.ch !== chars[key];
       S.game = G; S.ch = chars[key];
-      const pal = +new URLSearchParams(query || "").get("colours") || 0;
+      const asked = new URLSearchParams(query || ""), pal = +asked.get("colours") || 0, move = S.ch.moves.some(m => m.id === asked.get("move")) ? asked.get("move") : "";
       if (changed) {
         S.pal = pal < S.ch.palettes.length ? pal : 0;
         renderRoster(G, G.characters.find(x => x.id === cid).section, cid);
         $("notes").innerHTML = G.notes.map(n => "<li>" + esc(n) + "</li>").join("");
         const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
-        renderPalettes(); S.anim = null; renderList();
-      }
+        S.move = move; renderPalettes(); S.anim = null; renderMoves(); renderList();
+      } else if (query && move !== S.move) { S.move = move; renderMoves(); renderList(); }
       if (k) S.playing = false;
       $("fail").hidden = true;
       setAnim(a || S.ch.start, k ? Math.max(0, k - 1) : 0);
@@ -406,6 +427,7 @@ const SpriteViewer = (() => {
     on("speed", "change", e => { S.speed = +e.target.value; }); on("zoom", "change", e => { S.zoom = +e.target.value; draw(); });
     on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); remember(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); } });
+    on("move", "change", e => pickMove(e.target.value));
     on("search", "input", e => { S.q = e.target.value; renderList(); });
     const pick = f => { S.filter = f; document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === f)); if (S.ch) renderList(); };
     on("filters", "click", e => { const b = e.target.closest("[data-filter]"); if (b) pick(b.dataset.filter); }); pick("all");

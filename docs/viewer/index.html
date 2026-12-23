@@ -43,12 +43,14 @@
 <div class="app" id="app">
   <aside class="side">
     <input id="search" type="search" placeholder="Search name, number or address" aria-label="Search animations">
+    <select id="move" aria-label="Move" hidden></select>
     <div class="row" id="filters">
       <button class="btn" data-filter="all">All</button>
       <button class="btn" data-filter="named">Named</button>
       <button class="btn" data-filter="unnamed">Unnamed</button>
       <button class="btn" data-filter="attack">Attacking</button>
     </div>
+    <div id="movefacts" class="faint" hidden></div>
     <div id="count" class="faint"></div>
     <div id="list" class="list" tabindex="-1"></div>
   </aside>

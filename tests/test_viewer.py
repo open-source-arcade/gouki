@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from cps2 import viewer  # noqa: E402
 from cps2.gamepack import load_pack  # noqa: E402
-from cps2.viewer import Anim, Box, Character, Frame, Game, Layer, Palette, Piece, Stage, stages  # noqa: E402
+from cps2.viewer import Anim, Box, Character, Frame, Game, Layer, Move, Palette, Piece, Stage, stages  # noqa: E402
 
 PAGE = ("index.html", "viewer.js", "viewer.css")
 
@@ -60,6 +60,9 @@ class TestValidator(unittest.TestCase):
         self.assertTrue(broken(lambda g, a, f: setattr(f, "note", "not decoded")))
         self.assertTrue(broken(lambda g, a, f: setattr(f, "pieces", (Piece(1, 1, 1, 0, 0, 0, 3),))))
         self.assertTrue(broken(lambda g, a, f: g.characters.append(g.characters[0])))
+        self.assertFalse(broken(lambda g, a, f: g.characters[0].moves.append(Move("Jump", [("g-0", "")]))))
+        self.assertTrue(broken(lambda g, a, f: g.characters[0].moves.append(Move("Jump", [("g-1", "")]))))
+        self.assertTrue(broken(lambda g, a, f: g.characters[0].moves.extend([Move("Jump", []), Move("jump", [])])))
 
     def test_stage_faults_are_caught(self):
         def stage(change=lambda s: None):

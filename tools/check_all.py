@@ -18,6 +18,7 @@ Runs, in order:
     python3 tools/throw_reach.py --check
     python3 tools/substate_writers.py --check
     python3 tools/meter_costs.py --check
+    python3 tools/vsav_special_anims.py --check
     python3 tools/interaction_dictionary.py --check
     python3 tools/vsav_palettes.py --check
     python3 tools/vsav_anim_export.py --check
@@ -79,6 +80,7 @@ CHECKS = [
     ("throw_reach", [sys.executable, "tools/throw_reach.py", "--check"]),
     ("substate_writers", [sys.executable, "tools/substate_writers.py", "--check"]),
     ("meter_costs", [sys.executable, "tools/meter_costs.py", "--check"]),
+    ("vsav_special_anims", [sys.executable, "tools/vsav_special_anims.py", "--check"]),
     ("interaction_dictionary", [sys.executable, "tools/interaction_dictionary.py", "--check"]),
     ("vsav_palettes", [sys.executable, "tools/vsav_palettes.py", "--check"]),
     ("vsav_anim_export", [sys.executable, "tools/vsav_anim_export.py", "--check"]),

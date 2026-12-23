@@ -1,0 +1,7254 @@
+{
+ "_generator": "tools/vsav_special_anims.py",
+ "evidence": "ROM: followed through each move's own code; `unknown` = a load whose number is not decided there",
+ "characters": {
+  "Anakaris": {
+   "char_id": 6,
+   "routine": "0x03BC04",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Coffin",
+     "input": "22+P/K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 43
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 92,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 93
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Spell of Turn - IN",
+     "input": "214+K",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 45
+      },
+      {
+       "table": "attacks",
+       "index": 46
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Spell of Turn - OUT",
+     "input": "236+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 47
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Curse",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Cobra Blow",
+     "input": "46+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 55,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Hands",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Float",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 66
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      },
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "light",
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 73,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Pit to Underworld",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 75
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 77
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Pharoah Magic",
+     "input": "MK LP 2 LK MP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 81
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 85
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Pharaoh Salvation",
+     "input": "HK MP 2 MK HP",
+     "stocks": 2,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Pit of Blame",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 85
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 89
+      },
+      {
+       "table": "attacks",
+       "index": 90
+      },
+      {
+       "table": "attacks",
+       "index": 99,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 100,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Guard Cancel",
+     "input": "623+P",
+     "stocks": 1,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 94
+      },
+      {
+       "table": "attacks",
+       "index": 95
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 101
+      },
+      {
+       "table": "attacks",
+       "index": 102
+      },
+      {
+       "table": "attacks",
+       "index": 103
+      },
+      {
+       "table": "attacks",
+       "index": 104
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "name": "Pharoah Decoration",
+     "input": "HK MP LK 2 LP MK HP",
+     "stocks": 3,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "name": "Pharoah Magic",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "index",
+       "index": 50
+      },
+      {
+       "table": "index",
+       "index": 51
+      }
+     ]
+    }
+   ]
+  },
+  "Aulbath": {
+   "char_id": 9,
+   "routine": "0x044DFA",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Sonic Wave",
+     "input": "[4]6+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 44,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Gas",
+     "input": "[4]6+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Aqua Spread",
+     "input": "632+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Aqua Spread",
+     "input": "632+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Sea Rage",
+     "input": "4123+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 54
+      },
+      {
+       "table": "attacks",
+       "index": 55
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Water Jail",
+     "input": "623+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 53
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Direct Scissors",
+     "input": "22+PP",
+     "stocks": 3,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 56
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Gem's Anger",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 30
+      },
+      {
+       "table": "attacks",
+       "index": 31
+      },
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72
+      },
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 79,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Crystal Lancer",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 30
+      },
+      {
+       "table": "attacks",
+       "index": 31
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Trick Fish",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34
+      },
+      {
+       "table": "attacks",
+       "index": 35
+      },
+      {
+       "table": "attacks",
+       "index": 68,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72
+      },
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": null,
+     "input": null,
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 82
+      }
+     ],
+     "not_followed": [
+      "0x045D06"
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "index",
+       "index": 49
+      }
+     ]
+    }
+   ]
+  },
+  "Bishamon": {
+   "char_id": 8,
+   "routine": "0x041AAC",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Kienzan",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 55,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Iai Giri High",
+     "input": "[4]6+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x041CD0"
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Iai Giri Low",
+     "input": "[4]6+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x041D78"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Air K.D.",
+     "input": "4123+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 62,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 102,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "K.D.",
+     "input": "236+P / 4123+P",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 103,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Command Throw",
+     "input": "360+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 45
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Oni Kubi",
+     "input": "6324+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Bricks",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "OTG Slap Chop",
+     "input": "22+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "K.D. 4+P",
+     "input": null,
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 61
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "K.D. Hayate",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "K.D. ES-Hayate?",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      },
+      {
+       "table": "attacks",
+       "index": 71
+      },
+      {
+       "table": "attacks",
+       "index": 72
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      }
+     ]
+    }
+   ]
+  },
+  "Bulleta": {
+   "char_id": 0,
+   "routine": "0x02E1E2",
+   "moves": [
+    {
+     "id": 0,
+     "name": "High Missile",
+     "input": "[4]6+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Low Missile",
+     "input": "[4]6+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Molotov Cocktail",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 44,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Basket",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49
+      },
+      {
+       "table": "attacks",
+       "index": 50
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x02E4F8"
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Apple 4 You",
+     "input": "6324+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 58
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Vert Missile",
+     "input": "[2]8+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "index",
+       "index": 14
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ],
+     "unknown": [
+      "0x02EAE8"
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Beautiful Memory",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 72
+      },
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      },
+      {
+       "table": "attacks",
+       "index": 75
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 77
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 79
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Sentimental Typhoon",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 81
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84
+      },
+      {
+       "table": "attacks",
+       "index": 85
+      },
+      {
+       "table": "attacks",
+       "index": 97,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 98,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 105
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Guard Cancel",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 86
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Cool Hunting",
+     "input": "4123+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 88
+      },
+      {
+       "table": "attacks",
+       "index": 89
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Tell Me Why",
+     "input": "KKK",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "index",
+       "index": 40
+      },
+      {
+       "table": "index",
+       "index": 42
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [],
+     "unknown": [
+      "0x02F48A"
+     ]
+    }
+   ]
+  },
+  "Demitri": {
+   "char_id": 1,
+   "routine": "0x030136",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Ground Chaos Flare",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 30,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 31,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 32,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 33,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Air Chaos Flare",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Demon Cradle",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 42
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Dash DP",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 43,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 44,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Negative Stolen",
+     "input": "360+P",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52
+      },
+      {
+       "table": "attacks",
+       "index": 53
+      },
+      {
+       "table": "attacks",
+       "index": 54
+      },
+      {
+       "table": "attacks",
+       "index": 95
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61
+      },
+      {
+       "table": "attacks",
+       "index": 62,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Bat Spin",
+     "input": "214+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 66,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 67,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 68,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Demon Billion",
+     "input": "263+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 89
+      },
+      {
+       "table": "attacks",
+       "index": 90
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Midnight Bliss",
+     "input": "263+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 69
+      },
+      {
+       "table": "attacks",
+       "index": 70
+      },
+      {
+       "table": "attacks",
+       "index": 71
+      },
+      {
+       "table": "attacks",
+       "index": 72
+      },
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      },
+      {
+       "table": "attacks",
+       "index": 75
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 77
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [],
+     "unknown": [
+      "0x030D4E"
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Midnight Pleasure",
+     "input": "LP MP 6 MK MK",
+     "stocks": 2,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 93
+      },
+      {
+       "table": "attacks",
+       "index": 94
+      }
+     ]
+    }
+   ]
+  },
+  "Felicia": {
+   "char_id": 7,
+   "routine": "0x03F4A4",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 93
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "22+KK",
+     "input": "22+KK",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 91
+      },
+      {
+       "table": "attacks",
+       "index": 92
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Rolling Buckler",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 56,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x03F6EA",
+      "0x03F702",
+      "0x03F714",
+      "0x03F7F2",
+      "0x03F82C"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Delta Kick",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 68,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 76,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x03FA1E",
+      "0x03FA92",
+      "0x03FACA",
+      "0x040926"
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Cat Spike",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 81,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 86,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Hell Cat",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      },
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 89,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Dancing Flash",
+     "input": "4123+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 97
+      },
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "attacks",
+       "index": 99
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Please Help me",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 100
+      },
+      {
+       "table": "attacks",
+       "index": 101
+      },
+      {
+       "table": "attacks",
+       "index": 102
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Head Ride",
+     "input": null,
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 90
+      },
+      {
+       "table": "index",
+       "index": 16
+      },
+      {
+       "table": "index",
+       "index": 17
+      },
+      {
+       "table": "index",
+       "index": 18
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Toy Touch",
+     "input": "22+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 94,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 95,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 43,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 46
+      },
+      {
+       "table": "attacks",
+       "index": 47
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Command Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 105
+      },
+      {
+       "table": "attacks",
+       "index": 106
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Delta Kick ?",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 107,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 108,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 109,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 110,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x03FA1E",
+      "0x03FA92",
+      "0x03FACA"
+     ]
+    }
+   ]
+  },
+  "Gallon": {
+   "char_id": 2,
+   "routine": "0x031F0C",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Climb Razor",
+     "input": "28+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Million Flicker",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 83
+      },
+      {
+       "table": "attacks",
+       "index": 84
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 88
+      },
+      {
+       "table": "attacks",
+       "index": 89,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 90,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Dragon Cannon",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Moment Slice",
+     "input": "LP MP 6 LK MK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Horiz. Beast Cannon (qcf)",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 65,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 66,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 67,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 68,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 81,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 98,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 99,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 100,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 102,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 104,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 108,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 111,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 115,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Vert. Beast Cannon (dp)",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 103,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 105,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 106,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "3-Beast Cannon",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 73,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 107,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 109,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "8 Beast Cannon",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 76,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 110,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 112,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 113,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "2 Beast Cannon",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 114,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 116,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 95,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Wild Circular",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 43
+      },
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Quick Move",
+     "input": "KKK",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 92
+      },
+      {
+       "table": "attacks",
+       "index": 93
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 117
+      }
+     ]
+    }
+   ]
+  },
+  "Jedah": {
+   "char_id": 15,
+   "routine": "0x050DA6",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Dio Sega",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Air Dio Sega",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Guard Cancel",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 81,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Finale Rosso",
+     "input": "22+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 61
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Prova di servo",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48
+      },
+      {
+       "table": "attacks",
+       "index": 49
+      },
+      {
+       "table": "attacks",
+       "index": 50
+      },
+      {
+       "table": "attacks",
+       "index": 51
+      },
+      {
+       "table": "attacks",
+       "index": 52
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Ira Spinta",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 54
+      },
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      },
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 102,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 104
+      },
+      {
+       "table": "attacks",
+       "index": 105,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 106,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 107
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Nero Fatica",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 68
+      },
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 76,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 89
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "San Bassale",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 90
+      },
+      {
+       "table": "attacks",
+       "index": 91
+      },
+      {
+       "table": "attacks",
+       "index": 93
+      },
+      {
+       "table": "attacks",
+       "index": 94
+      },
+      {
+       "table": "attacks",
+       "index": 95
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 100
+      }
+     ]
+    }
+   ]
+  },
+  "Lei-Lei": {
+   "char_id": 13,
+   "routine": "0x04B5EE",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Ankihou",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Henkyouki",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 55,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x04B90A"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Senpuubu",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      }
+     ],
+     "unknown": [
+      "0x04BC1A"
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Houtengeki",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 40
+      },
+      {
+       "table": "attacks",
+       "index": 41
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Chireitou",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 66
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Tenraiha",
+     "input": "LK HK MP MP 8",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Chuukadan",
+     "input": "4123+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 68
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 103
+      },
+      {
+       "table": "attacks",
+       "index": 104
+      },
+      {
+       "table": "attacks",
+       "index": 105
+      }
+     ]
+    }
+   ]
+  },
+  "Lilith": {
+   "char_id": 14,
+   "routine": "0x04E212",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Shining Blade",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ],
+     "unknown": [
+      "0x04E392",
+      "0x04E3BC",
+      "0x04E3E8"
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Soul Flash",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Air Soul Flash",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Merry Twirl",
+     "input": "214+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 62,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 109,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Splendor Love",
+     "input": "623+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Super Jump",
+     "input": "28",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "index",
+       "index": 59
+      },
+      {
+       "table": "index",
+       "index": 62
+      }
+     ],
+     "unknown": [
+      "0x04EB88"
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Mystic Arrow",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 74
+      },
+      {
+       "table": "attacks",
+       "index": 75
+      },
+      {
+       "table": "attacks",
+       "index": 77
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Soul Flash (Lower?)",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Air Soul Flash (Lower?)",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "index",
+       "index": 55
+      }
+     ],
+     "unknown": [
+      "0x04F172"
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Puppet Show",
+     "input": "4123+KK",
+     "stocks": 2,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 83
+      },
+      {
+       "table": "attacks",
+       "index": 84
+      },
+      {
+       "table": "attacks",
+       "index": 85
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87
+      },
+      {
+       "table": "attacks",
+       "index": 88
+      },
+      {
+       "table": "attacks",
+       "index": 90,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 92,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 94,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 96,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 0
+      },
+      {
+       "table": "index",
+       "index": 15
+      },
+      {
+       "table": "index",
+       "index": 17
+      }
+     ],
+     "unknown": [
+      "0x04F796"
+     ],
+     "not_followed": [
+      "0x04F91E"
+     ]
+    },
+    {
+     "id": 24,
+     "name": "LI",
+     "input": "LP LP 6 LK HP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 95
+      },
+      {
+       "table": "attacks",
+       "index": 96
+      },
+      {
+       "table": "attacks",
+       "index": 101
+      },
+      {
+       "table": "attacks",
+       "index": 102
+      }
+     ],
+     "unknown": [
+      "0x05043E",
+      "0x050472",
+      "0x0504A6"
+     ]
+    }
+   ]
+  },
+  "Morrigan": {
+   "char_id": 5,
+   "routine": "0x039AF4",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Finishing Shower",
+     "input": "MP LP 4 LK MK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      },
+      {
+       "table": "attacks",
+       "index": 37
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Shadow Blade",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 43,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 44,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Soul Fist",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Air Soul Fist",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Darkness Illusion",
+     "input": "LP LP 6 LK HP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 54
+      },
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      }
+     ],
+     "unknown": [
+      "0x03A260",
+      "0x03A29A",
+      "0x03A2B4"
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Cryptic Needle",
+     "input": "6 HP MP LP 6",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Valkyrie Turn",
+     "input": "63214+K",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 68
+      },
+      {
+       "table": "attacks",
+       "index": 69
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Vector Drain",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 75
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "attacks",
+       "index": 87
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 81,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 82
+      },
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "index",
+       "index": 52
+      },
+      {
+       "table": "index",
+       "index": 53
+      }
+     ]
+    }
+   ]
+  },
+  "Q-Bee": {
+   "char_id": 12,
+   "routine": "0x049448",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Delta-A",
+     "input": "214+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 51
+      },
+      {
+       "table": "attacks",
+       "index": 52
+      },
+      {
+       "table": "attacks",
+       "index": 53
+      },
+      {
+       "table": "attacks",
+       "index": 54
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "SxP",
+     "input": "K x5",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 97,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 98,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 99,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 100,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 102,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 103
+      },
+      {
+       "table": "attacks",
+       "index": 104
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "OM",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 43,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 44
+      }
+     ],
+     "unknown": [
+      "0x0499A2",
+      "0x049A30"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "C>R",
+     "input": "4123+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 42
+      },
+      {
+       "table": "attacks",
+       "index": 62,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 63,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 65,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      },
+      {
+       "table": "attacks",
+       "index": 69
+      },
+      {
+       "table": "attacks",
+       "index": 70
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 76,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "QJ",
+     "input": "623+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      },
+      {
+       "table": "attacks",
+       "index": 82
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "+B",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 88
+      },
+      {
+       "table": "attacks",
+       "index": 89
+      },
+      {
+       "table": "attacks",
+       "index": 90
+      },
+      {
+       "table": "attacks",
+       "index": 91
+      },
+      {
+       "table": "attacks",
+       "index": 92
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 85
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "R.M.",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 93,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 94,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 95,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 96,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Sasquatch": {
+   "char_id": 10,
+   "routine": "0x046EAC",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Big Breath",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Big Banana",
+     "input": "41236+Start",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 35
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Big Blow",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45
+      }
+     ],
+     "unknown": [
+      "0x04707C",
+      "0x047094"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Big Towers",
+     "input": "22+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 46,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Big Typhoon",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Big Freezer",
+     "input": "4123+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 54
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Big Swing",
+     "input": "360+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "hurt",
+       "index": 75
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Big Sledge",
+     "input": "720+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 32
+      },
+      {
+       "table": "attacks",
+       "index": 33
+      },
+      {
+       "table": "attacks",
+       "index": 34
+      },
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      }
+     ],
+     "not_followed": [
+      "0x04767A"
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Big Brunch",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 61
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Big Eisban",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      },
+      {
+       "table": "attacks",
+       "index": 67
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70
+      },
+      {
+       "table": "attacks",
+       "index": 71
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 76
+      }
+     ]
+    }
+   ]
+  },
+  "Victor": {
+   "char_id": 3,
+   "routine": "0x034666",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Gyro Crush",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 30,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 31,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 32,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 33,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Giga Burn",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 34,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 35,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 36,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 37,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Giga Hammer Easter Egg",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 38,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 39,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 40,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 41,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Giga Buster Easter Egg",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 43,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 44,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 61,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Mega Shock",
+     "input": "236+K",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57
+      },
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Minimum Step",
+     "input": "KKK",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 92
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Mega Spike",
+     "input": "360+P",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 51
+      },
+      {
+       "table": "attacks",
+       "index": 56
+      },
+      {
+       "table": "attacks",
+       "index": 57
+      },
+      {
+       "table": "attacks",
+       "index": 58
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Thunder Break",
+     "input": "[2]8+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 46
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Mega Forehead",
+     "input": "[4]6+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 83,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 84,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Mega Stake",
+     "input": "[2]8+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 88,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 89,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 90,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [],
+     "unknown": [
+      "0x0354A2"
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Gerdenheim 3",
+     "input": "720+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 97
+      },
+      {
+       "table": "attacks",
+       "index": 101
+      },
+      {
+       "table": "attacks",
+       "index": 102
+      },
+      {
+       "table": "attacks",
+       "index": 103
+      },
+      {
+       "table": "attacks",
+       "index": 104
+      }
+     ]
+    }
+   ]
+  },
+  "Zabel": {
+   "char_id": 4,
+   "routine": "0x036ABA",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Skull Sting",
+     "input": "28+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 92,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 28
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Air Death Hurricane",
+     "input": "214+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 55,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 56,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Death Voltage",
+     "input": "6324+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Skull Punish",
+     "input": "6324+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      },
+      {
+       "table": "attacks",
+       "index": 38
+      },
+      {
+       "table": "attacks",
+       "index": 39
+      },
+      {
+       "table": "attacks",
+       "index": 42,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 45,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "not_followed": [
+      "0x0370B6"
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Evil Scream",
+     "input": "64+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 46
+      },
+      {
+       "table": "attacks",
+       "index": 47
+      },
+      {
+       "table": "attacks",
+       "index": 48
+      },
+      {
+       "table": "attacks",
+       "index": 49
+      }
+     ],
+     "not_followed": [
+      "0x03715E",
+      "0x0371D4"
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Hell Dunk",
+     "input": "623+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      },
+      {
+       "table": "attacks",
+       "index": 69
+      },
+      {
+       "table": "attacks",
+       "index": 70
+      },
+      {
+       "table": "attacks",
+       "index": 84
+      },
+      {
+       "table": "index",
+       "index": 2
+      },
+      {
+       "table": "index",
+       "index": 4
+      },
+      {
+       "table": "index",
+       "index": 16
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Hell Gate",
+     "input": "4123+K",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 61
+      },
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 36
+      },
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Guard Cancel",
+     "input": "623+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78
+      },
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      },
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 97
+      }
+     ],
+     "unknown": [
+      "0x037B82"
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 98
+      },
+      {
+       "table": "attacks",
+       "index": 99
+      }
+     ],
+     "unknown": [
+      "0x037F0C",
+      "0x037F3C",
+      "0x037FA2"
+     ]
+    }
+   ]
+  },
+  "Oboro Bishamon": {
+   "char_id": 24,
+   "routine": "0x0537D4",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Kienzan",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 55,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Iai Giri High",
+     "input": "[4]6+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x041CD0"
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Iai Giri Low",
+     "input": "[4]6+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ],
+     "unknown": [
+      "0x041D78"
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Air K.D.",
+     "input": "4123+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 43
+      },
+      {
+       "table": "attacks",
+       "index": 102
+      },
+      {
+       "table": "attacks",
+       "index": 103,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 104,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 105,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 106,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 107,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 108,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 109,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 110,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "K.D.",
+     "input": "236+P / 4123+P",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 111,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 112,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 113,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 114,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 115,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 116,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 117,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 118,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Command Throw",
+     "input": "360+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 45
+      },
+      {
+       "table": "attacks",
+       "index": 47,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "Oni Kubi",
+     "input": "6324+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 64
+      },
+      {
+       "table": "attacks",
+       "index": 65
+      },
+      {
+       "table": "attacks",
+       "index": 66
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Bricks",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 80
+      },
+      {
+       "table": "attacks",
+       "index": 81
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 76
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79
+      },
+      {
+       "table": "index",
+       "index": 15
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "OTG Slap Chop",
+     "input": "22+PP",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 67
+      },
+      {
+       "table": "attacks",
+       "index": 68
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "K.D. 4+P",
+     "input": null,
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 56,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 59,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "K.D. Hayate",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "K.D. ES-Hayate?",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 73
+      },
+      {
+       "table": "attacks",
+       "index": 74
+      }
+     ]
+    }
+   ]
+  },
+  "Dark Gallon": {
+   "char_id": 18,
+   "routine": "0x031F0C",
+   "moves": [
+    {
+     "id": 0,
+     "name": "Climb Razor",
+     "input": "28+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 50,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 51,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 52,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 53,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 54
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "Million Flicker",
+     "input": "214+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 83
+      },
+      {
+       "table": "attacks",
+       "index": 84
+      },
+      {
+       "table": "attacks",
+       "index": 85,
+       "strengths": [
+        "light"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 86
+      },
+      {
+       "table": "attacks",
+       "index": 87,
+       "strengths": [
+        "medium"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 88
+      },
+      {
+       "table": "attacks",
+       "index": 89,
+       "strengths": [
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 90,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 91,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "name": "Dragon Cannon",
+     "input": "4123+KK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 59
+      },
+      {
+       "table": "attacks",
+       "index": 60
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "name": "Moment Slice",
+     "input": "LP MP 6 LK MK",
+     "stocks": 1,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 62
+      },
+      {
+       "table": "attacks",
+       "index": 63
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "name": "Horiz. Beast Cannon (qcf)",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 64,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 65,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 66,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 67,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 68,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 70,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 74,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 77,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 81,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 98,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 99,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 100,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 101,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 102,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 104,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 108,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 111,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 115,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Vert. Beast Cannon (dp)",
+     "input": "623+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 69,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 71,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 72,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 103,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 105,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 106,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "name": "3-Beast Cannon",
+     "input": "236+P",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 73,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 75,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 107,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 109,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "name": "8 Beast Cannon",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 76,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 78,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 79,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 110,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 112,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 113,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "2 Beast Cannon",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 37
+      },
+      {
+       "table": "attacks",
+       "index": 80,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 82,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 114,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 116,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Pursuit",
+     "input": null,
+     "stocks": null,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 55
+      },
+      {
+       "table": "attacks",
+       "index": 56,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 57,
+       "strengths": [
+        "ES"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 58
+      },
+      {
+       "table": "attacks",
+       "index": 95,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "name": "Wild Circular",
+     "input": "6324+K",
+     "stocks": 0,
+     "es_stocks": 1,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 43
+      },
+      {
+       "table": "attacks",
+       "index": 44
+      },
+      {
+       "table": "attacks",
+       "index": 48,
+       "strengths": [
+        "light",
+        "medium",
+        "heavy"
+       ]
+      },
+      {
+       "table": "attacks",
+       "index": 49,
+       "strengths": [
+        "ES"
+       ]
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "name": "Quick Move",
+     "input": "KKK",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 92
+      },
+      {
+       "table": "attacks",
+       "index": 93
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "name": "Taunt",
+     "input": "Taunt",
+     "stocks": 0,
+     "es_stocks": null,
+     "anims": [
+      {
+       "table": "attacks",
+       "index": 117
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

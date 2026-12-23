@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 FLIP_X, FLIP_Y = 1, 2
 ROLES = ("hurt", "push", "attack")
-LEVELS = ("MEASURED", "LABEL", "INFERRED")   # how an animation got its name, strongest first
+LEVELS = ("MEASURED", "TRACED", "LABEL", "INFERRED")   # how an animation got its name, strongest first
 
 
 @dataclass(frozen=True)
@@ -79,6 +79,18 @@ class Anim:
 
 
 @dataclass
+class Move:
+    """something the character does, and the animations it plays."""
+    name: str
+    anims: list[tuple[str, str]]    # (Anim.id, when: "" = always), in table order
+    facts: list[tuple[str, str]] = field(default_factory=list)
+
+    @property
+    def id(self) -> str:
+        return slug(self.name)
+
+
+@dataclass
 class Palette:
     label: str
     group: str
@@ -94,6 +106,7 @@ class Character:
     note: str | None = None         # why nobody knows who this is
     source: str | None = None       # where this character comes from, when it is not simply the game
     pixels: bytes | None = None     # this character's own graphics ROM, None = the game's
+    moves: list[Move] = field(default_factory=list)
     section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
 
     @property
@@ -166,6 +179,9 @@ def problems(game: Game) -> list[str]:
             out.append("%s: two animations share an id" % where)
         if c.start is not None and c.start not in ids:
             out.append("%s: start animation %s does not exist" % (where, c.start))
+        if len({m.id for m in c.moves}) != len(c.moves):
+            out.append("%s: two moves share an id" % where)
+        out += ["%s: move %s plays %s, which does not exist" % (where, m.id, i) for m in c.moves for i, _ in m.anims if i not in ids]
         for a in c.anims:
             at = "%s/%s" % (where, a.id)
             if a.group not in groups:

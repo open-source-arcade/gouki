@@ -4,7 +4,7 @@
     python3 tools/viewer_build.py                        # every game
     python3 tools/viewer_build.py --game vsav            # one game (the others stay as built)
     python3 tools/viewer_build.py --check                # validate only, write nothing; exit 0 = every dataset is sound
-    python3 tools/viewer_build.py --check --sabotage     # break each dataset in four ways: every one must be caught
+    python3 tools/viewer_build.py --check --sabotage     # break each dataset in five ways: every one must be caught
 
 Writes docs/viewer/data/ (git-ignored: pixels decoded from the ROMs, so never commit it; the user publishes it at fractal.mom/gouki/). The page itself is
 committed and knows no game -- see cps2/viewer/__init__.py for the shape and for how to add one.
@@ -48,8 +48,8 @@ def verdict(game):
     if not ev["frames"] or ev["inside"] < 0.9 * ev["frames"] or ev["inside"] < 4 * ev["inside_if_upside_down"]:
         bad.append("%s: push boxes do not sit on the sprites: %r" % (game.id, ev))
     anims = [a for c in game.characters for a in c.anims]
-    return bad, "%d entries, %d animations (%d named), %d frames, push boxes on the sprite %d of %d (upside down %d), %d stages" % (
-        len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims),
+    return bad, "%d entries, %d animations (%d named), %d frames, %d moves, push boxes on the sprite %d of %d (upside down %d), %d stages" % (
+        len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims), sum(len(c.moves) for c in game.characters),
         ev["inside"], ev["frames"], ev["inside_if_upside_down"], len(game.stages))
 
 
@@ -111,6 +111,7 @@ def character_doc(i):
     index["probes"] = probes
     doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
+           "moves": [{"id": m.id, "name": m.name, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
 
@@ -173,7 +174,7 @@ def index():
 
 
 def sabotage(game):
-    """four deliberate faults; returns the ones the validator missed."""
+    """five deliberate faults; returns the ones the validator missed."""
     missed = []
     c = game.characters[0]
     a = next(a for a in c.anims if a.frames and a.frames[0].pieces)
@@ -184,6 +185,9 @@ def sabotage(game):
     f.pieces = (viewer.Piece(keep[0].tile, 1, 1, 0, 0, 0, 31),)
     missed += [] if verdict(game)[0] else ["a palette line with no colours"]
     f.pieces = keep
+    c.moves.append(viewer.Move("sabotage", [("nowhere-1", "")]))
+    missed += [] if verdict(game)[0] else ["a move that plays nothing we have"]
+    c.moves.pop()
     if game.stages:
         y = game.stages[0].layers[0]
         kept, y.cells = y.cells, {**y.cells, (y.cols, 0): next(iter(y.cells.values()))}

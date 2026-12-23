@@ -9,7 +9,9 @@
                      under the character whose data holds it, or under [[viewer.shared_art]]; colours known or grey
     stages           cps2/viewer/stages.py
     names            games/vsav/frame-data-measured.json what the pad was seen to start: MEASURED
+                     games/vsav/special-anims.json followed from the special move's own code: TRACED
                      games/vsav/sources/anim-labels.json a person's label for that address: LABEL
+    moves            games/vsav/special-anims.json: the animations of each special move, by button strength
                      [viewer.index_names], [viewer.normals]   the same table index on every character: INFERRED
 """
 from __future__ import annotations
@@ -20,7 +22,7 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
-from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Name, Palette, Piece, stages
+from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Move, Name, Palette, Piece, slug, stages
 from cps2.viewer.vsav_rom import Tables
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
@@ -155,6 +157,32 @@ def _unlisted(t, rows, page, own_lines, extra, group):
     return out
 
 
+def _moves(c, rows):
+    """give a character its special moves, and name the attack animations only one move plays."""
+    users, seen = {}, {}
+    for m in rows:
+        if not m["name"]:
+            continue
+        name, key = m["name"].rstrip(" ?"), slug(m["name"])
+        seen[key] = seen.get(key, 0) + 1
+        name = name if seen[key] == 1 else "%s (%d)" % (name, seen[key])
+        facts = [("input", m["input"])] if m["input"] and m["input"] != m["name"] else []
+        if m["stocks"] is not None:
+            cost = lambda n: "%d stock%s" % (n, "" if n == 1 else "s") if n else "nothing"
+            facts.append(("costs", cost(m["stocks"]) + (", ES version %s" % cost(m["es_stocks"]) if m["es_stocks"] else "")))
+        if m.get("unknown") or m.get("not_followed"):
+            facts.append(("incomplete", "at least one animation of this move depends on something its code does not decide"))
+        plays = [("%s-%d" % (a["table"], a["index"]), ", ".join(a.get("strengths", []))) for a in m["anims"]]
+        c.moves.append(Move(name, plays, facts))
+        for i, when in plays:
+            users.setdefault(i, []).append(name + (" (%s)" % when if when else ""))
+    for a in c.anims:
+        who = users.get(a.id, [])
+        if len(who) == 1 and a.group == "attacks":
+            rank = sum(n.level == "MEASURED" for n in a.names)
+            a.names = a.names[:rank] + [Name(who[0], "TRACED", "tools/vsav_special_anims.py")] + a.names[rank:]
+
+
 def load(pack) -> Game:
     root = repo_root() / "games" / pack.id
     read = lambda name: json.loads((root / name).read_text())
@@ -193,6 +221,7 @@ def load(pack) -> Game:
                 palettes.append(Palette(p["palmod_name"], effect_label, {n: one for n in range(span)}))
         chars.append(Character(name, _anims(home, c["char_id"], keep, name_known), palettes, "index-0"))
     ids = {n: c["char_id"] for n, c in known.items()}
+    specials = read("special-anims.json")["characters"]
     kept = {n: {a.index for a in c.anims if a.group == "projectile"} for n, c in zip(known, chars)}
     shared_at = pack.get("viewer.shared_lines")
     ports = read("anims-vsavjx-ports.json")["characters"]
@@ -217,6 +246,8 @@ def load(pack) -> Game:
             anims += more
             source += " %d effect animations are left out: another format, or colours not known." % left if left else ""
         chars.append(Character(m["name"], anims, sets, "index-0", source=source, pixels=pixels))
+    for c in chars:
+        _moves(c, specials[c.name]["moves"] if c.name in specials else [])
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}
