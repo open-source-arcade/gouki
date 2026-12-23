@@ -281,10 +281,14 @@ const SpriteViewer = (() => {
     for (let v = 0; v > y0; v -= 50) { const py = (v - y0) * z; line(0, py, (x1 - x0) * z, py, !v); if (v) say(String(-v), 3, py - 3); }
   }
   /* one sprite list with its boxes, the character's position at canvas (px, py) */
-  function sprite(cx, ch, pics, pal, flip, px, py, z, listNo, setNo, solid, boxes) {
+  function sprite(cx, ch, pics, pal, flip, px, py, z, listNo, setNo, solid, boxes, struck) {
     const list = ch.lists[listNo]; if (!list || !list.p.length) return;
     const pic = pics.get(list, () => { let b = [1e9, 1e9, -1e9, -1e9]; for (const q of list.p) { const x = placeX(q, flip); b = [Math.min(b[0], x), Math.min(b[1], q[4]), Math.max(b[2], x + q[1] * TILE), Math.max(b[3], q[4] + q[2] * TILE)]; } return { b, cv: paint(ch, list, pal, b, flip).cv }; });
     cx.globalAlpha = solid; cx.drawImage(pic.cv, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z); cx.globalAlpha = 1;
+    if (struck) {                                                          /* the side that is hit turns red */
+      if (!pic.red) { pic.red = document.createElement("canvas"); pic.red.width = pic.cv.width; pic.red.height = pic.cv.height; const r = pic.red.getContext("2d"); r.drawImage(pic.cv, 0, 0); r.globalCompositeOperation = "source-atop"; r.fillStyle = "rgba(255,40,40,.6)"; r.fillRect(0, 0, pic.red.width, pic.red.height); }
+      cx.drawImage(pic.red, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z);
+    }
     if (boxes) for (const [role, bx, by, rx, ry] of ch.boxes[setNo]) {
       if (!S.roles[role]) continue;
       cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(px + ((flip ? -bx : bx) - rx) * z, py + (by - ry) * z, 2 * rx * z, 2 * ry * z);
@@ -356,11 +360,22 @@ const SpriteViewer = (() => {
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
     const r = V.r = Matchup.first(...V.at); V.ready = V.at.map(Matchup.ready); V.ready.forEach(q => { q.base = q.body.length ? q.body[0][1] : 0; });
     V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
-    const names = V.sides.map(titleOf), when = i => "tick " + (r.tick - V.at[i].start + 1), of = r.hits.map((h, i) => h && (h.thing ? "its projectile" : "it") + " connects on " + when(i) + " of the move");
+    const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
+    V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
     const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
-      r.winner === "both" ? "Both connect on the same tick, a trade." : names[r.winner === "first" ? 0 : 1] + " connects first.";
+      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + " gets hit by " + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + ".";
+    document.querySelectorAll("#versus [data-side]").forEach((card, i) => {
+      const struck = !!r.hits[1 - i], lands = !!r.hits[i];
+      card.classList.toggle("hurt", struck);
+      card.querySelector(".outcome").textContent = struck ? (maybe ? "May get hit" : "Gets hit") + (lands ? ", and hits too" : "") : lands ? (maybe ? "May land the hit" : "Lands the hit") : "";
+    });
     const more = [];
-    r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push(names[i] + ": " + of[i] + (runOf(V.sides[other]) ? late < 1 ? ", before the other side's move starts" : ", " + ticksOf(late) + " into the other side's move" : "") + "."); } });
+    r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push(up(who[i]) + "'s " + moveOf(V.sides[i]) + (h.thing ? " projectile" : "") + " hits " + who[other] + " on tick " + (r.tick - V.at[i].start + 1) + " of the move" + (runOf(V.sides[other]) ? late < 1 ? ", before " + who[other] + "'s " + moveOf(V.sides[other]) + " starts" : ", which is tick " + late + " of " + who[other] + "'s " + moveOf(V.sides[other]) : "") + "."); } });
+    V.sides.forEach((s, i) => {                                            /* the game picks some versions by distance */
+      const q = runOf(s), t = V.at[i].start - 1; if (!q || !q.apart || (r.tick !== null && t >= r.tick)) return;
+      const gap = Math.abs(Matchup.at(V.ready[1 - i], t)[0].x - Matchup.at(V.ready[i], t)[0].x);
+      if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
+    });
     const why = { grab: "At least one side's move has no attack box. Grabs work by distance instead, so the real result can differ.", projectiles: "Their projectiles meet on tick " + r.clash + ". What that does is not worked out here, so the real result can differ.",
       push: "The characters press against each other from tick " + r.push + ". The game pushes them apart and this does not, so the real result can differ.", waiting: "A side is touched in the air before its move starts, while this holds it there." };
     V.sides.forEach((s, i) => { const q = runOf(s); if (s.up !== null && s.up !== -q.path[0][1]) more.push(names[i] + " was recorded from height " + -q.path[0][1] + ", so its landing is approximate."); });
@@ -386,14 +401,23 @@ const SpriteViewer = (() => {
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
-    V.ready.forEach((q, i) => Matchup.at(q, V.tick).forEach(p => sprite(cx, q.ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true)));
-    if (V.tick === V.r.tick) for (const hit of V.r.hits) if (hit) {        /* where the two boxes overlap */
+    const contact = V.tick === V.r.tick, struck = i => contact && !!V.r.hits[1 - i];
+    [0, 1].sort((i, j) => struck(i) - struck(j)).forEach(i => Matchup.at(V.ready[i], V.tick).forEach(p =>
+      sprite(cx, V.ready[i].ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true, struck(i) && !p.thing)));
+    if (contact) for (const hit of V.r.hits) if (hit) {        /* where the two boxes overlap */
       const [a, b] = hit.boxes, l = Math.max(a[0] - a[2], b[0] - b[2]), r = Math.min(a[0] + a[2], b[0] + b[2]), t = Math.max(a[1] - a[3], b[1] - b[3]), u = Math.min(a[1] + a[3], b[1] + b[3]);
       cx.fillStyle = css("--attack"); cx.globalAlpha = .55; cx.fillRect((l - x0) * z, (t - y0) * z, Math.max(2, (r - l) * z), Math.max(2, (u - t) * z)); cx.globalAlpha = 1;
     }
+    const tags = V.ready.map((q, i) => {                                   /* a name over each side, and HIT over whoever was hit */
+      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (V.r.doubts.length ? ": HIT?" : ": HIT") : "");
+      cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: cx.measureText(text).width + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
+    });
+    for (const g of tags) { g.x = Math.max(g.w / 2 + 4, Math.min(vw - g.w / 2 - 4, g.x)); g.y = Math.max(g.h + 4, g.y); }
+    const [g, k] = tags; if (Math.abs(g.x - k.x) < (g.w + k.w) / 2 && Math.abs(g.y - k.y) < 32) { const up = g.y < k.y ? g : k, low = up === g ? k : g; up.y = Math.max(up.h + 4, low.y - low.h - 4); if (low.y - low.h < up.y) low.y = up.y + low.h + 4; }
+    for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - g.h / 2); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
     $("vtick").value = V.tick;
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
-    $("vnow").textContent = "Tick " + V.tick + " of " + end + (V.tick === V.r.tick ? ", contact" : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (V.r.hits[0] && V.r.hits[1] ? " get hit" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
   }
   async function person(G, id) {                                           /* a character's data, loaded and decoded once */
     const key = G.id + "/" + id;

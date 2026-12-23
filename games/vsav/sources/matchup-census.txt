@@ -1,1240 +1,1240 @@
 # PROBE_CLASH=1 probes/nbneo/special-travel.lua, vsavj, normal speed, recorded 2026-12-23; two complete runs were identical. Scored by tests/test_compare.py.
-clash anakaris 4123+KK lk+mk - - d=62 S=1,- hit=-,-
-clash anakaris 4123+KK lk+mk - - d=112 S=1,- hit=-,176
-clash anakaris 4123+KK lk+mk - - d=172 S=1,- hit=-,-
-clash anakaris 623+K lk - - d=- S=-,- hit=-,-
-clash anakaris 623+K lk - - d=- S=-,- hit=-,-
-clash anakaris 623+K lk - - d=- S=-,- hit=-,-
-clash anakaris 623+K hk - - d=- S=-,- hit=-,-
-clash anakaris 623+K hk - - d=- S=-,- hit=-,-
-clash anakaris 623+K hk - - d=- S=-,- hit=-,-
-clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 214+K lk - - d=60 S=1,- hit=-,-
-clash anakaris 214+K lk - - d=110 S=1,- hit=-,-
-clash anakaris 214+K lk - - d=170 S=1,- hit=-,-
-clash anakaris 214+K hk - - d=60 S=1,- hit=-,-
-clash anakaris 214+K hk - - d=110 S=1,- hit=-,-
-clash anakaris 214+K hk - - d=170 S=1,- hit=-,-
-clash anakaris 214+K lk+mk - - d=60 S=1,- hit=-,-
-clash anakaris 214+K lk+mk - - d=110 S=1,- hit=-,-
-clash anakaris 214+K lk+mk - - d=170 S=1,- hit=-,-
-clash anakaris 236+K lk - - d=- S=-,- hit=-,-
-clash anakaris 236+K lk - - d=- S=-,- hit=-,-
-clash anakaris 236+K lk - - d=- S=-,- hit=-,-
-clash anakaris 236+K hk - - d=- S=-,- hit=-,-
-clash anakaris 236+K hk - - d=- S=-,- hit=-,-
-clash anakaris 236+K hk - - d=- S=-,- hit=-,-
-clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,-
-clash anakaris 236+P lp - - d=60 S=1,- hit=-,-
-clash anakaris 236+P lp - - d=110 S=1,- hit=-,159
-clash anakaris 236+P lp - - d=170 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=60 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=110 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=170 S=1,- hit=-,-
-clash anakaris 236+P lp+mp - - d=60 S=1,- hit=-,195
-clash anakaris 236+P lp+mp - - d=110 S=1,- hit=-,195
-clash anakaris 236+P lp+mp - - d=170 S=1,- hit=-,-
-clash anakaris 236+P lp - - d=60 S=1,- hit=-,-
-clash anakaris 236+P lp - - d=110 S=1,- hit=-,159
-clash anakaris 236+P lp - - d=170 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=60 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=110 S=1,- hit=-,-
-clash anakaris 236+P hp - - d=170 S=1,- hit=-,-
-clash anakaris 236+P lp+mp - - d=60 S=1,- hit=-,195
-clash anakaris 236+P lp+mp - - d=110 S=1,- hit=-,195
-clash anakaris 236+P lp+mp - - d=170 S=1,- hit=-,-
-clash anakaris 46+P lp - - d=62 S=1,- hit=-,10
-clash anakaris 46+P lp - - d=112 S=1,- hit=-,10
-clash anakaris 46+P lp - - d=172 S=1,- hit=-,16
-clash anakaris 46+P hp - - d=62 S=1,- hit=-,10
-clash anakaris 46+P hp - - d=112 S=1,- hit=-,10
-clash anakaris 46+P hp - - d=172 S=1,- hit=-,16
-clash anakaris 46+P lp+mp - - d=62 S=1,- hit=-,10
-clash anakaris 46+P lp+mp - - d=112 S=1,- hit=-,10
-clash anakaris 46+P lp+mp - - d=172 S=1,- hit=-,16
-clash anakaris 236+P lp 623+P hp d=86 S=1,-2 hit=9,-
-clash anakaris 214+K hk 236+P lp+mp d=60 S=1,2 hit=21,-
-clash anakaris 236+P hp 28 - d=- S=1,- hit=-,-
-clash anakaris 623+K hk 236+P hp d=- S=-,- hit=-,-
-clash anakaris 623+K lk+mk 63214+K hk d=- S=-,- hit=-,-
-clash anakaris 214+K lk+mk 236+P hp d=160 S=1,-7 hit=26,-
-clash anakaris 236+P lp+mp 63214+K lk+mk d=96 S=1,1 hit=-,-
-clash anakaris 236+K lk 236+P hp d=- S=-,- hit=-,-
-clash anakaris 236+P lp 236+P lp+mp d=110 S=1,12 hit=-,159
-clash anakaris 236+K hk 236+P lp d=- S=-,- hit=-,-
-clash anakaris 236+P lp+mp 236+P lp d=120 S=1,8 hit=-,195
-clash anakaris 623+K lk 236+P lp d=- S=-,- hit=-,-
-clash anakaris 4123+KK lk+mk 623+P hp d=- S=-,- hit=-,-
-clash anakaris 623+K hk 623+P lp+mp d=- S=-,- hit=-,-
-clash anakaris 46+P hp 63214+K hk d=128 S=1,-9 hit=-,-
-clash anakaris 236+P hp 236+P lp d=90 S=1,11 hit=38,-
-clash anakaris 236+K lk 236+P lp d=- S=-,- hit=-,-
-clash anakaris 623+K lk 28 - d=- S=-,- hit=-,-
-clash anakaris 236+P lp 236+P lp+mp d=120 S=1,15 hit=-,159
-clash anakaris 214+K lk 236+P hp d=80 S=1,-14 hit=-,-
-clash anakaris 236+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=27,-
-clash anakaris 236+P lp+mp 63214+K hk d=106 S=1,-4 hit=-,-
-clash anakaris 46+P hp 28 - d=- S=1,- hit=-,12
-clash anakaris 236+P lp+mp 623+P hp d=126 S=1,-5 hit=11,-
-clash anakaris 236+K lk+mk 63214+K lk d=- S=-,- hit=-,-
-clash anakaris 46+P lp 63214+K lk+mk d=108 S=1,10 hit=-,-
-clash anakaris 236+P lp+mp 236+P lp d=140 S=1,-14 hit=26,-
-clash anakaris 46+P lp 28 - d=- S=1,- hit=-,16
-clash anakaris 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash anakaris 236+K hk 236+P lp+mp d=- S=-,- hit=-,-
-clash anakaris 4123+KK lk+mk 28 - d=- S=1,- hit=-,-
-clash anakaris 236+P lp+mp 236+P hp d=190 S=1,6 hit=46,-
-clash anakaris 214+K lk+mk 236+P hp d=90 S=1,-13 hit=-,-
-clash anakaris 623+K lk 236+P lp d=- S=-,- hit=-,-
-clash anakaris 46+P lp+mp 236+P hp d=142 S=1,15 hit=-,16
-clash anakaris 236+P hp 236+P lp d=120 S=1,2 hit=37,-
-clash anakaris 236+P hp 63214+K lk d=76 S=1,-11 hit=-,-
-clash anakaris 236+P lp+mp 63214+K hk d=66 S=1,2 hit=-,-
-clash anakaris 46+P hp 236+P lp d=112 S=1,13 hit=-,16
-clash anakaris 236+P lp 236+P lp+mp d=90 S=1,-10 hit=14,-
-clash aulbath 623+PP lp+mp - - d=57 S=1,- hit=-,45
-clash aulbath 623+PP lp+mp - - d=107 S=1,- hit=-,79
-clash aulbath 623+PP lp+mp - - d=167 S=1,- hit=-,119
-clash aulbath 623+K lk - - d=57 S=1,- hit=-,31
-clash aulbath 623+K lk - - d=107 S=1,- hit=-,-
-clash aulbath 623+K lk - - d=167 S=1,- hit=-,-
-clash aulbath 623+K hk - - d=57 S=1,- hit=-,28
-clash aulbath 623+K hk - - d=107 S=1,- hit=-,-
-clash aulbath 623+K hk - - d=167 S=1,- hit=-,-
-clash aulbath 623+K lk+mk - - d=57 S=1,- hit=-,28
-clash aulbath 623+K lk+mk - - d=107 S=1,- hit=-,-
-clash aulbath 623+K lk+mk - - d=167 S=1,- hit=-,-
-clash aulbath 4123+PP lp+mp - - d=63 S=1,- hit=-,36
-clash aulbath 4123+PP lp+mp - - d=113 S=1,- hit=-,39
-clash aulbath 4123+PP lp+mp - - d=173 S=1,- hit=-,39
-clash aulbath 632+KK lk+mk - - d=57 S=1,- hit=-,-
-clash aulbath 632+KK lk+mk - - d=107 S=1,- hit=-,-
-clash aulbath 632+KK lk+mk - - d=167 S=1,- hit=-,46
-clash aulbath 632+PP lp+mp - - d=57 S=1,- hit=-,-
-clash aulbath 632+PP lp+mp - - d=107 S=1,- hit=-,-
-clash aulbath 632+PP lp+mp - - d=167 S=1,- hit=-,42
-clash aulbath [4]6+P lp - - d=273 S=1,- hit=-,-
-clash aulbath [4]6+P lp - - d=323 S=1,- hit=-,-
-clash aulbath [4]6+P lp - - d=336 S=1,- hit=-,-
-clash aulbath [4]6+P hp - - d=273 S=1,- hit=-,-
-clash aulbath [4]6+P hp - - d=323 S=1,- hit=-,-
-clash aulbath [4]6+P hp - - d=336 S=1,- hit=-,-
-clash aulbath [4]6+P lp+mp - - d=273 S=1,- hit=-,62
-clash aulbath [4]6+P lp+mp - - d=323 S=1,- hit=-,74
-clash aulbath [4]6+P lp+mp - - d=336 S=1,- hit=-,76
-clash aulbath [4]6+K lk - - d=273 S=1,- hit=-,-
-clash aulbath [4]6+K lk - - d=323 S=1,- hit=-,-
-clash aulbath [4]6+K lk - - d=336 S=1,- hit=-,-
-clash aulbath [4]6+K hk - - d=273 S=1,- hit=-,42
-clash aulbath [4]6+K hk - - d=323 S=1,- hit=-,-
-clash aulbath [4]6+K hk - - d=336 S=1,- hit=-,-
-clash aulbath [4]6+K lk+mk - - d=273 S=1,- hit=-,28
-clash aulbath [4]6+K lk+mk - - d=323 S=1,- hit=-,-
-clash aulbath [4]6+K lk+mk - - d=336 S=1,- hit=-,-
-clash aulbath [4]6+K lk+mk 623+P hp d=299 S=1,-2 hit=-,39
-clash aulbath 4123+PP lp+mp 236+P lp+mp d=63 S=1,2 hit=22,-
-clash aulbath [4]6+K lk+mk 28 - d=- S=1,- hit=-,28
-clash aulbath 4123+PP lp+mp 236+P hp d=193 S=1,16 hit=-,41
-clash aulbath 632+PP lp+mp 63214+K hk d=153 S=1,9 hit=-,-
-clash aulbath 4123+PP lp+mp 236+P hp d=163 S=1,-7 hit=29,-
-clash aulbath [4]6+K lk+mk 63214+K lk+mk d=309 S=1,1 hit=-,-
-clash aulbath [4]6+K hk 236+P hp d=336 S=1,14 hit=78,-
-clash aulbath [4]6+K lk 236+P lp+mp d=323 S=1,12 hit=70,-
-clash aulbath 623+K lk+mk 236+P lp d=157 S=1,-1 hit=36,-
-clash aulbath [4]6+P lp 236+P lp d=333 S=1,8 hit=-,-
-clash aulbath 623+K lk 236+P lp d=117 S=1,-3 hit=36,-
-clash aulbath [4]6+K lk+mk 623+P hp d=299 S=1,-9 hit=-,32
-clash aulbath 4123+PP lp+mp 623+P lp+mp d=86 S=1,-4 hit=9,-
-clash aulbath [4]6+K hk 63214+K hk d=323 S=1,-9 hit=-,-
-clash aulbath 632+KK lk+mk 236+P lp d=87 S=1,11 hit=28,-
-clash aulbath 623+K lk 236+P lp d=57 S=1,13 hit=-,32
-clash aulbath 623+K lk 28 - d=- S=1,- hit=-,29
-clash aulbath [4]6+P lp+mp 236+P lp+mp d=333 S=1,15 hit=78,-
-clash aulbath [4]6+K lk+mk 236+P hp d=293 S=1,-14 hit=43,-
-clash aulbath 623+PP lp+mp 236+P lp+mp d=157 S=1,-7 hit=27,-
-clash aulbath [4]6+P hp 63214+K hk d=319 S=1,-4 hit=-,-
-clash aulbath 623+PP lp+mp 28 - d=- S=1,- hit=-,41
-clash aulbath 623+PP lp+mp 623+P hp d=123 S=1,-5 hit=-,43
-clash aulbath 632+PP lp+mp 63214+K lk d=153 S=1,4 hit=-,-
-clash aulbath 623+K lk 63214+K lk+mk d=103 S=1,10 hit=-,-
-clash aulbath [4]6+P hp 236+P lp d=336 S=1,-14 hit=-,-
-clash aulbath [4]6+K hk 28 - d=- S=1,- hit=-,38
-clash aulbath [4]6+P lp 63214+K lk+mk d=332 S=1,7 hit=-,-
-clash aulbath [4]6+K lk 236+P lp+mp d=293 S=1,0 hit=53,-
-clash aulbath 632+KK lk+mk 28 - d=- S=1,- hit=-,-
-clash aulbath [4]6+K hk 236+P hp d=336 S=1,6 hit=70,-
-clash aulbath 623+K lk 236+P hp d=87 S=1,-13 hit=22,-
-clash aulbath [4]6+P hp 236+P lp d=323 S=1,-10 hit=-,-
-clash aulbath 632+KK lk+mk 236+P hp d=137 S=1,15 hit=38,42
-clash aulbath 632+PP lp+mp 236+P lp d=117 S=1,2 hit=24,-
-clash aulbath 623+K lk+mk 63214+K lk d=73 S=1,-11 hit=-,-
-clash aulbath 623+PP lp+mp 63214+K hk d=63 S=1,2 hit=-,146
-clash aulbath 623+K hk 236+P lp d=107 S=1,13 hit=37,-
-clash aulbath 623+K lk+mk 236+P lp+mp d=87 S=1,-10 hit=24,-
-clash bishamon 236+P lp - - d=- S=-,- hit=-,-
-clash bishamon 236+P lp - - d=- S=-,- hit=-,-
-clash bishamon 236+P lp - - d=- S=-,- hit=-,-
-clash bishamon 236+P hp - - d=- S=-,- hit=-,-
-clash bishamon 236+P hp - - d=- S=-,- hit=-,-
-clash bishamon 236+P hp - - d=- S=-,- hit=-,-
-clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 4123+KK lk+mk - - d=63 S=1,- hit=-,18
-clash bishamon 4123+KK lk+mk - - d=113 S=1,- hit=-,18
-clash bishamon 4123+KK lk+mk - - d=173 S=1,- hit=-,30
-clash bishamon 6324+PP lp+mp - - d=58 S=1,- hit=-,-
-clash bishamon 6324+PP lp+mp - - d=108 S=1,- hit=-,-
-clash bishamon 6324+PP lp+mp - - d=168 S=1,- hit=-,-
-clash bishamon 623+P lp - - d=- S=-,- hit=-,-
-clash bishamon 623+P lp - - d=- S=-,- hit=-,-
-clash bishamon 623+P lp - - d=- S=-,- hit=-,-
-clash bishamon 623+P hp - - d=- S=-,- hit=-,-
-clash bishamon 623+P hp - - d=- S=-,- hit=-,-
-clash bishamon 623+P hp - - d=- S=-,- hit=-,-
-clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,-
-clash bishamon 4123+P lp - - d=63 S=1,- hit=-,12
-clash bishamon 4123+P lp - - d=113 S=1,- hit=-,22
-clash bishamon 4123+P lp - - d=173 S=1,- hit=-,34
-clash bishamon 4123+P hp - - d=63 S=1,- hit=-,12
-clash bishamon 4123+P hp - - d=113 S=1,- hit=-,19
-clash bishamon 4123+P hp - - d=173 S=1,- hit=-,28
-clash bishamon 4123+P lp+mp - - d=63 S=1,- hit=-,12
-clash bishamon 4123+P lp+mp - - d=113 S=1,- hit=-,12
-clash bishamon 4123+P lp+mp - - d=173 S=1,- hit=-,17
-clash bishamon [4]6+P lp - - d=211 S=1,- hit=-,-
-clash bishamon [4]6+P lp - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+P lp - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+P hp - - d=211 S=1,- hit=-,-
-clash bishamon [4]6+P hp - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+P hp - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+P lp+mp - - d=211 S=1,- hit=-,12
-clash bishamon [4]6+P lp+mp - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+P lp+mp - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+K lk - - d=211 S=1,- hit=-,-
-clash bishamon [4]6+K lk - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+K lk - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+K hk - - d=211 S=1,- hit=-,10
-clash bishamon [4]6+K hk - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+K hk - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+K lk+mk - - d=211 S=1,- hit=-,10
-clash bishamon [4]6+K lk+mk - - d=261 S=1,- hit=-,-
-clash bishamon [4]6+K lk+mk - - d=321 S=1,- hit=-,-
-clash bishamon [4]6+K lk 623+P hp d=237 S=1,-2 hit=-,-
-clash bishamon [4]6+P lp 236+P lp+mp d=211 S=1,2 hit=43,-
-clash bishamon [4]6+P hp 28 - d=- S=1,- hit=-,-
-clash bishamon 4123+P hp 236+P hp d=193 S=1,16 hit=-,32
-clash bishamon [4]6+P lp+mp 63214+K hk d=307 S=1,9 hit=-,-
-clash bishamon [4]6+P hp 236+P hp d=311 S=1,-7 hit=52,-
-clash bishamon 236+P lp 63214+K lk+mk d=- S=-,- hit=-,-
-clash bishamon 236+P hp 236+P hp d=- S=-,- hit=-,-
-clash bishamon [4]6+K lk 236+P lp+mp d=261 S=1,12 hit=60,-
-clash bishamon [4]6+P lp+mp 236+P lp d=311 S=1,-1 hit=-,-
-clash bishamon 623+P hp 236+P lp d=- S=-,- hit=-,-
-clash bishamon 4123+P lp 236+P lp d=123 S=1,-3 hit=35,-
-clash bishamon 4123+P lp 623+P hp d=86 S=1,-9 hit=2,-
-clash bishamon 236+P lp 623+P lp+mp d=- S=-,- hit=-,-
-clash bishamon [4]6+K lk+mk 63214+K hk d=277 S=1,-9 hit=-,-
-clash bishamon [4]6+P hp 236+P lp d=241 S=1,11 hit=74,-
-clash bishamon 236+P hp 236+P lp d=- S=-,- hit=-,-
-clash bishamon 4123+P hp 28 - d=- S=1,- hit=-,17
-clash bishamon [4]6+K lk 236+P lp+mp d=271 S=1,15 hit=64,-
-clash bishamon 623+P hp 236+P hp d=- S=-,- hit=-,-
-clash bishamon [4]6+K hk 236+P lp+mp d=311 S=1,-7 hit=48,-
-clash bishamon 236+P lp+mp 63214+K hk d=- S=-,- hit=-,-
-clash bishamon 623+P lp+mp 28 - d=- S=-,- hit=-,-
-clash bishamon 623+P lp 623+P hp d=- S=-,- hit=-,-
-clash bishamon 4123+P lp 63214+K lk d=159 S=1,4 hit=-,-
-clash bishamon [4]6+P lp+mp 63214+K lk+mk d=257 S=1,10 hit=-,-
-clash bishamon 236+P lp 236+P lp d=- S=-,- hit=-,-
-clash bishamon 4123+KK lk+mk 28 - d=- S=1,- hit=-,-
-clash bishamon [4]6+K hk 63214+K lk+mk d=327 S=1,7 hit=-,-
-clash bishamon [4]6+K lk+mk 236+P lp+mp d=231 S=1,0 hit=-,-
-clash bishamon 4123+P hp 28 - d=- S=1,- hit=-,20
-clash bishamon [4]6+K lk 236+P hp d=336 S=1,6 hit=70,-
-clash bishamon [4]6+K lk 236+P hp d=241 S=1,-13 hit=35,-
-clash bishamon [4]6+P lp 236+P lp d=261 S=1,-10 hit=58,-
-clash bishamon 4123+P lp+mp 236+P hp d=143 S=1,15 hit=-,17
-clash bishamon [4]6+K lk 236+P lp d=271 S=1,2 hit=73,-
-clash bishamon 236+P lp 63214+K lk d=- S=-,- hit=-,-
-clash bishamon 236+P lp 63214+K hk d=- S=-,- hit=-,-
-clash bishamon 4123+KK lk+mk 236+P lp d=113 S=1,13 hit=-,20
-clash bishamon 4123+P lp+mp 236+P lp+mp d=90 S=1,-10 hit=-,12
-clash bulleta 4123+KK lk+mk - - d=63 S=1,- hit=-,20
-clash bulleta 4123+KK lk+mk - - d=113 S=1,- hit=-,26
-clash bulleta 4123+KK lk+mk - - d=173 S=1,- hit=-,-
-clash bulleta 4123+PP lp+mp - - d=63 S=1,- hit=-,25
-clash bulleta 4123+PP lp+mp - - d=113 S=1,- hit=-,25
-clash bulleta 4123+PP lp+mp - - d=173 S=1,- hit=-,-
-clash bulleta 6324+KK lk+mk - - d=57 S=1,- hit=-,95
-clash bulleta 6324+KK lk+mk - - d=107 S=1,- hit=-,-
-clash bulleta 6324+KK lk+mk - - d=167 S=1,- hit=-,-
-clash bulleta 214+P lp - - d=60 S=1,- hit=-,16
-clash bulleta 214+P lp - - d=110 S=1,- hit=-,16
-clash bulleta 214+P lp - - d=170 S=1,- hit=-,16
-clash bulleta 214+P hp - - d=60 S=1,- hit=-,16
-clash bulleta 214+P hp - - d=110 S=1,- hit=-,16
-clash bulleta 214+P hp - - d=170 S=1,- hit=-,16
-clash bulleta 214+P lp+mp - - d=60 S=1,- hit=-,27
-clash bulleta 214+P lp+mp - - d=110 S=1,- hit=-,27
-clash bulleta 214+P lp+mp - - d=170 S=1,- hit=-,27
-clash bulleta 623+P lp - - d=57 S=1,- hit=-,-
-clash bulleta 623+P lp - - d=107 S=1,- hit=-,-
-clash bulleta 623+P lp - - d=167 S=1,- hit=-,-
-clash bulleta 623+P hp - - d=57 S=1,- hit=-,-
-clash bulleta 623+P hp - - d=107 S=1,- hit=-,-
-clash bulleta 623+P hp - - d=167 S=1,- hit=-,-
-clash bulleta 623+P lp+mp - - d=57 S=1,- hit=-,11
-clash bulleta 623+P lp+mp - - d=107 S=1,- hit=-,-
-clash bulleta 623+P lp+mp - - d=167 S=1,- hit=-,-
-clash bulleta [4]6+P lp - - d=256 S=1,- hit=-,-
-clash bulleta [4]6+P lp - - d=306 S=1,- hit=-,-
-clash bulleta [4]6+P lp - - d=336 S=1,- hit=-,-
-clash bulleta [4]6+P hp - - d=256 S=1,- hit=-,48
-clash bulleta [4]6+P hp - - d=306 S=1,- hit=-,-
-clash bulleta [4]6+P hp - - d=336 S=1,- hit=-,-
-clash bulleta [4]6+P lp+mp - - d=256 S=1,- hit=-,42
-clash bulleta [4]6+P lp+mp - - d=306 S=1,- hit=-,50
-clash bulleta [4]6+P lp+mp - - d=336 S=1,- hit=-,55
-clash bulleta [4]6+K lk - - d=256 S=1,- hit=-,-
-clash bulleta [4]6+K lk - - d=306 S=1,- hit=-,-
-clash bulleta [4]6+K lk - - d=336 S=1,- hit=-,-
-clash bulleta [4]6+K hk - - d=256 S=1,- hit=-,44
-clash bulleta [4]6+K hk - - d=306 S=1,- hit=-,54
-clash bulleta [4]6+K hk - - d=336 S=1,- hit=-,-
-clash bulleta [4]6+K lk+mk - - d=256 S=1,- hit=-,38
-clash bulleta [4]6+K lk+mk - - d=306 S=1,- hit=-,47
-clash bulleta [4]6+K lk+mk - - d=336 S=1,- hit=-,52
-clash bulleta [2]8+P lp - - d=60 S=1,- hit=-,37
-clash bulleta [2]8+P lp - - d=110 S=1,- hit=-,51
-clash bulleta [2]8+P lp - - d=170 S=1,- hit=-,-
-clash bulleta [2]8+P hp - - d=60 S=1,- hit=-,-
-clash bulleta [2]8+P hp - - d=110 S=1,- hit=-,41
-clash bulleta [2]8+P hp - - d=170 S=1,- hit=-,49
-clash bulleta [2]8+P lp+mp - - d=60 S=1,- hit=-,-
-clash bulleta [2]8+P lp+mp - - d=110 S=1,- hit=-,-
-clash bulleta [2]8+P lp+mp - - d=170 S=1,- hit=-,48
-clash bulleta KKK lk+mk+hk - - d=60 S=1,- hit=-,-
-clash bulleta KKK lk+mk+hk - - d=110 S=1,- hit=-,-
-clash bulleta KKK lk+mk+hk - - d=170 S=1,- hit=-,-
-clash bulleta [4]6+K hk 623+P hp d=282 S=1,-2 hit=-,-
-clash bulleta 214+P lp+mp 236+P lp+mp d=60 S=1,2 hit=21,-
-clash bulleta [4]6+P lp+mp 28 - d=- S=1,- hit=-,35
-clash bulleta 6324+KK lk+mk 236+P hp d=187 S=1,16 hit=57,-
-clash bulleta 214+P lp 63214+K hk d=156 S=1,9 hit=-,-
-clash bulleta 623+P lp 236+P hp d=157 S=1,-7 hit=27,-
-clash bulleta [4]6+K lk 63214+K lk+mk d=292 S=1,1 hit=-,-
-clash bulleta 623+P hp 236+P hp d=187 S=1,14 hit=55,-
-clash bulleta [4]6+K hk 236+P lp+mp d=306 S=1,12 hit=-,56
-clash bulleta 623+P lp+mp 236+P lp d=157 S=1,-1 hit=41,-
-clash bulleta [4]6+K lk 236+P lp d=316 S=1,8 hit=-,-
-clash bulleta 4123+PP lp+mp 236+P lp d=123 S=1,-3 hit=24,-
-clash bulleta 4123+KK lk+mk 623+P hp d=86 S=1,-9 hit=-,-
-clash bulleta 6324+KK lk+mk 623+P lp+mp d=83 S=1,-4 hit=6,-
-clash bulleta [2]8+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash bulleta [4]6+K lk+mk 236+P lp d=286 S=1,11 hit=-,45
-clash bulleta 623+P hp 236+P lp d=57 S=1,13 hit=30,-
-clash bulleta 4123+PP lp+mp 28 - d=- S=1,- hit=-,34
-clash bulleta [4]6+K hk 236+P lp+mp d=316 S=1,15 hit=73,-
-clash bulleta 214+P hp 236+P hp d=80 S=1,-14 hit=8,-
-clash bulleta [4]6+K lk 236+P lp+mp d=336 S=1,-7 hit=54,-
-clash bulleta [4]6+K lk 63214+K hk d=302 S=1,-4 hit=-,-
-clash bulleta [2]8+P lp+mp 28 - d=- S=1,- hit=-,27
-clash bulleta [4]6+K lk 623+P hp d=322 S=1,-5 hit=-,48
-clash bulleta [4]6+P lp 63214+K lk d=336 S=1,4 hit=-,-
-clash bulleta [2]8+P hp 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash bulleta [2]8+P lp 236+P lp d=140 S=1,-14 hit=-,-
-clash bulleta [2]8+P hp 28 - d=- S=1,- hit=-,35
-clash bulleta [4]6+P lp+mp 63214+K lk+mk d=332 S=1,7 hit=-,-
-clash bulleta 623+P lp+mp 236+P lp+mp d=77 S=1,0 hit=22,-
-clash bulleta 4123+KK lk+mk 28 - d=- S=1,- hit=-,25
-clash bulleta [2]8+P lp 236+P hp d=190 S=1,6 hit=-,-
-clash bulleta 623+P lp 236+P hp d=87 S=1,-13 hit=9,-
-clash bulleta 4123+PP lp+mp 236+P lp d=110 S=1,-10 hit=21,-
-clash bulleta KKK lk+mk+hk 236+P hp d=140 S=1,15 hit=35,-
-clash bulleta [4]6+K lk+mk 236+P lp d=316 S=1,2 hit=-,50
-clash bulleta [4]6+P lp+mp 63214+K lk d=272 S=1,-11 hit=-,-
-clash bulleta [2]8+P lp 63214+K hk d=66 S=1,2 hit=-,-
-clash bulleta [2]8+P lp+mp 236+P lp d=110 S=1,13 hit=-,51
-clash bulleta [4]6+P hp 236+P lp+mp d=286 S=1,-10 hit=47,-
-clash demitri 263+PP lp+mp - - d=57 S=1,- hit=-,-
-clash demitri 263+PP lp+mp - - d=107 S=1,- hit=-,-
-clash demitri 263+PP lp+mp - - d=167 S=1,- hit=-,-
-clash demitri 263+KK lk+mk - - d=57 S=1,- hit=-,27
-clash demitri 263+KK lk+mk - - d=107 S=1,- hit=-,37
-clash demitri 263+KK lk+mk - - d=167 S=1,- hit=-,49
-clash demitri 623+P lp - - d=57 S=1,- hit=-,5
-clash demitri 623+P lp - - d=107 S=1,- hit=-,-
-clash demitri 623+P lp - - d=167 S=1,- hit=-,-
-clash demitri 623+P hp - - d=57 S=1,- hit=-,4
-clash demitri 623+P hp - - d=107 S=1,- hit=-,-
-clash demitri 623+P hp - - d=167 S=1,- hit=-,-
-clash demitri 623+P lp+mp - - d=57 S=1,- hit=-,5
-clash demitri 623+P lp+mp - - d=107 S=1,- hit=-,-
-clash demitri 623+P lp+mp - - d=167 S=1,- hit=-,-
-clash demitri 236+P lp - - d=60 S=1,- hit=-,15
-clash demitri 236+P lp - - d=110 S=1,- hit=-,25
-clash demitri 236+P lp - - d=170 S=1,- hit=-,45
-clash demitri 236+P hp - - d=60 S=1,- hit=-,15
-clash demitri 236+P hp - - d=110 S=1,- hit=-,21
-clash demitri 236+P hp - - d=170 S=1,- hit=-,33
-clash demitri 236+P lp+mp - - d=60 S=1,- hit=-,15
-clash demitri 236+P lp+mp - - d=110 S=1,- hit=-,20
-clash demitri 236+P lp+mp - - d=170 S=1,- hit=-,30
-clash demitri 214+K lk - - d=60 S=1,- hit=-,35
-clash demitri 214+K lk - - d=110 S=1,- hit=-,40
-clash demitri 214+K lk - - d=170 S=1,- hit=-,-
-clash demitri 214+K hk - - d=60 S=1,- hit=-,-
-clash demitri 214+K hk - - d=110 S=1,- hit=-,-
-clash demitri 214+K hk - - d=170 S=1,- hit=-,-
-clash demitri 214+K lk+mk - - d=60 S=1,- hit=-,-
-clash demitri 214+K lk+mk - - d=110 S=1,- hit=-,35
-clash demitri 214+K lk+mk - - d=170 S=1,- hit=-,35
-clash demitri 236+P hp 623+P hp d=86 S=1,-2 hit=10,-
-clash demitri 623+P lp+mp 236+P lp+mp d=57 S=1,2 hit=-,7
-clash demitri 263+KK lk+mk 28 - d=- S=1,- hit=-,29
-clash demitri 623+P hp 236+P hp d=187 S=1,16 hit=56,-
-clash demitri 236+P lp 63214+K hk d=156 S=1,9 hit=-,-
-clash demitri 263+PP lp+mp 236+P hp d=157 S=1,-7 hit=23,-
-clash demitri 623+P lp+mp 63214+K lk+mk d=93 S=1,1 hit=-,-
-clash demitri 214+K lk+mk 236+P hp d=190 S=1,14 hit=-,40
-clash demitri 623+P lp+mp 236+P lp+mp d=107 S=1,12 hit=42,-
-clash demitri 214+K hk 236+P lp d=160 S=1,-1 hit=-,-
-clash demitri 263+KK lk+mk 236+P lp d=117 S=1,8 hit=-,40
-clash demitri 214+K hk 236+P lp d=120 S=1,-3 hit=-,-
-clash demitri 263+PP lp+mp 623+P hp d=83 S=1,-9 hit=2,-
-clash demitri 236+P lp+mp 623+P lp+mp d=86 S=1,-4 hit=9,-
-clash demitri 214+K lk+mk 63214+K hk d=126 S=1,-9 hit=-,-
-clash demitri 623+P lp+mp 236+P lp d=87 S=1,11 hit=43,-
-clash demitri 623+P lp 236+P lp d=- S=1,- hit=-,5
-clash demitri 623+P lp+mp 28 - d=- S=1,- hit=-,25
-clash demitri 214+K lk+mk 236+P lp+mp d=120 S=1,15 hit=-,37
-clash demitri 623+P lp+mp 236+P hp d=77 S=1,-14 hit=9,-
-clash demitri 214+K lk+mk 236+P lp+mp d=160 S=1,-7 hit=-,37
-clash demitri 214+K hk 63214+K hk d=106 S=1,-4 hit=-,-
-clash demitri 623+P lp+mp 28 - d=- S=1,- hit=-,21
-clash demitri 236+P hp 623+P hp d=126 S=1,-5 hit=-,-
-clash demitri 263+PP lp+mp 63214+K lk d=153 S=1,4 hit=-,-
-clash demitri 236+P hp 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash demitri 263+KK lk+mk 236+P lp d=137 S=1,-14 hit=26,-
-clash demitri 263+KK lk+mk 28 - d=- S=1,- hit=-,37
-clash demitri 263+PP lp+mp 63214+K lk+mk d=173 S=1,7 hit=-,-
-clash demitri 214+K hk 236+P lp+mp d=80 S=1,0 hit=-,-
-clash demitri 263+PP lp+mp 28 - d=- S=1,- hit=-,-
-clash demitri 623+P lp+mp 236+P hp d=187 S=1,6 hit=46,-
-clash demitri 214+K hk 236+P hp d=90 S=1,-13 hit=11,-
-clash demitri 623+P hp 236+P lp d=107 S=1,-10 hit=-,-
-clash demitri 214+K hk 236+P hp d=140 S=1,15 hit=-,-
-clash demitri 236+P lp+mp 236+P lp d=120 S=1,2 hit=-,28
-clash demitri 214+K hk 63214+K lk d=76 S=1,-11 hit=-,-
-clash demitri 623+P lp 63214+K hk d=63 S=1,2 hit=-,-
-clash demitri 263+KK lk+mk 236+P lp d=107 S=1,13 hit=-,38
-clash demitri 263+PP lp+mp 236+P lp+mp d=87 S=1,-10 hit=14,-
-clash felicia 623+P lp - - d=57 S=1,- hit=-,13
-clash felicia 623+P lp - - d=107 S=1,- hit=-,13
-clash felicia 623+P lp - - d=167 S=1,- hit=-,-
-clash felicia 623+P hp - - d=57 S=1,- hit=-,-
-clash felicia 623+P hp - - d=107 S=1,- hit=-,-
-clash felicia 623+P hp - - d=167 S=1,- hit=-,36
-clash felicia 623+P lp+mp - - d=57 S=1,- hit=-,-
-clash felicia 623+P lp+mp - - d=107 S=1,- hit=-,-
-clash felicia 623+P lp+mp - - d=167 S=1,- hit=-,51
-clash felicia 623+K lk - - d=57 S=1,- hit=-,7
-clash felicia 623+K lk - - d=107 S=1,- hit=-,28
-clash felicia 623+K lk - - d=167 S=1,- hit=-,37
-clash felicia 623+K hk - - d=57 S=1,- hit=-,7
-clash felicia 623+K hk - - d=107 S=1,- hit=-,30
-clash felicia 623+K hk - - d=167 S=1,- hit=-,37
-clash felicia 623+K lk+mk - - d=57 S=1,- hit=-,7
-clash felicia 623+K lk+mk - - d=107 S=1,- hit=-,29
-clash felicia 623+K lk+mk - - d=167 S=1,- hit=-,36
-clash felicia 4123+PP lp+mp - - d=64 S=1,- hit=-,13
-clash felicia 4123+PP lp+mp - - d=114 S=1,- hit=-,18
-clash felicia 4123+PP lp+mp - - d=174 S=1,- hit=-,24
-clash felicia 4123+KK lk+mk - - d=64 S=1,- hit=-,27
-clash felicia 4123+KK lk+mk - - d=114 S=1,- hit=-,34
-clash felicia 4123+KK lk+mk - - d=174 S=1,- hit=-,40
-clash felicia 236+P lp - - d=60 S=1,- hit=-,10
-clash felicia 236+P lp - - d=110 S=1,- hit=-,17
-clash felicia 236+P lp - - d=170 S=1,- hit=-,25
-clash felicia 236+P hp - - d=60 S=1,- hit=-,12
-clash felicia 236+P hp - - d=110 S=1,- hit=-,19
-clash felicia 236+P hp - - d=170 S=1,- hit=-,24
-clash felicia 236+P lp+mp - - d=60 S=1,- hit=-,11
-clash felicia 236+P lp+mp - - d=110 S=1,- hit=-,17
-clash felicia 236+P lp+mp - - d=170 S=1,- hit=-,21
-clash felicia 4123+PP lp+mp 623+P hp d=90 S=1,-2 hit=9,-
-clash felicia 623+K hk 236+P lp+mp d=57 S=1,2 hit=-,7
-clash felicia 623+P hp 28 - d=- S=1,- hit=-,34
-clash felicia 623+K lk 236+P hp d=187 S=1,16 hit=37,-
-clash felicia 623+K lk+mk 63214+K hk d=153 S=1,9 hit=-,-
-clash felicia 623+P lp 236+P hp d=157 S=1,-7 hit=13,-
-clash felicia 623+K hk 63214+K lk+mk d=93 S=1,1 hit=-,-
-clash felicia 236+P lp+mp 236+P hp d=190 S=1,14 hit=-,23
-clash felicia 623+K hk 236+P lp+mp d=107 S=1,12 hit=-,31
-clash felicia 236+P hp 236+P lp d=160 S=1,-1 hit=-,23
-clash felicia 623+P hp 236+P lp d=117 S=1,8 hit=-,36
-clash felicia 236+P hp 236+P lp d=120 S=1,-3 hit=-,20
-clash felicia 623+P lp 623+P hp d=83 S=1,-9 hit=-,-
-clash felicia 4123+KK lk+mk 623+P lp+mp d=90 S=1,-4 hit=9,-
-clash felicia 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash felicia 623+K hk 236+P lp d=- S=1,- hit=-,7
-clash felicia 623+P lp+mp 236+P lp d=57 S=1,13 hit=-,-
-clash felicia 623+K hk 28 - d=- S=1,- hit=-,29
-clash felicia 236+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,18
-clash felicia 623+K hk 236+P hp d=77 S=1,-14 hit=7,-
-clash felicia 236+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=-,21
-clash felicia 236+P hp 63214+K hk d=106 S=1,-4 hit=-,-
-clash felicia 623+K hk 28 - d=- S=1,- hit=-,7
-clash felicia 4123+PP lp+mp 623+P hp d=126 S=1,-5 hit=-,-
-clash felicia 623+P lp 63214+K lk d=153 S=1,4 hit=-,-
-clash felicia 4123+PP lp+mp 63214+K lk+mk d=110 S=1,10 hit=-,-
-clash felicia 623+P hp 236+P lp d=137 S=1,-14 hit=16,-
-clash felicia 623+P hp 28 - d=- S=1,- hit=-,34
-clash felicia 623+P lp 63214+K lk+mk d=173 S=1,7 hit=-,-
-clash felicia 236+P hp 236+P lp+mp d=80 S=1,0 hit=-,16
-clash felicia 623+P lp 28 - d=- S=1,- hit=-,-
-clash felicia 623+K hk 236+P hp d=187 S=1,6 hit=39,-
-clash felicia 236+P hp 236+P hp d=90 S=1,-13 hit=-,17
-clash felicia 623+K lk 236+P lp d=107 S=1,-10 hit=13,-
-clash felicia 236+P hp 236+P hp d=140 S=1,15 hit=-,22
-clash felicia 4123+KK lk+mk 236+P lp d=124 S=1,2 hit=-,36
-clash felicia 236+P hp 63214+K lk d=76 S=1,-11 hit=-,-
-clash felicia 623+P lp+mp 63214+K hk d=63 S=1,2 hit=-,-
-clash felicia 623+P hp 236+P lp d=107 S=1,13 hit=-,-
-clash felicia 623+P lp 236+P lp+mp d=87 S=1,-10 hit=10,-
-clash gallon 4123+KK lk+mk - - d=64 S=1,- hit=-,44
-clash gallon 4123+KK lk+mk - - d=114 S=1,- hit=-,49
-clash gallon 4123+KK lk+mk - - d=174 S=1,- hit=-,53
-clash gallon 623+P lp - - d=56 S=1,- hit=-,14
-clash gallon 623+P lp - - d=106 S=1,- hit=-,16
-clash gallon 623+P lp - - d=166 S=1,- hit=-,-
-clash gallon 623+P hp - - d=56 S=1,- hit=-,14
-clash gallon 623+P hp - - d=106 S=1,- hit=-,16
-clash gallon 623+P hp - - d=166 S=1,- hit=-,-
-clash gallon 623+P lp+mp - - d=56 S=1,- hit=-,14
-clash gallon 623+P lp+mp - - d=106 S=1,- hit=-,16
-clash gallon 623+P lp+mp - - d=166 S=1,- hit=-,-
-clash gallon 236+P lp - - d=60 S=1,- hit=-,14
-clash gallon 236+P lp - - d=110 S=1,- hit=-,16
-clash gallon 236+P lp - - d=170 S=1,- hit=-,23
-clash gallon 236+P hp - - d=60 S=1,- hit=-,14
-clash gallon 236+P hp - - d=110 S=1,- hit=-,16
-clash gallon 236+P hp - - d=170 S=1,- hit=-,23
-clash gallon 236+P lp+mp - - d=60 S=1,- hit=-,14
-clash gallon 236+P lp+mp - - d=110 S=1,- hit=-,15
-clash gallon 236+P lp+mp - - d=170 S=1,- hit=-,20
-clash gallon 214+P lp - - d=60 S=1,- hit=-,11
-clash gallon 214+P lp - - d=110 S=1,- hit=-,11
-clash gallon 214+P lp - - d=170 S=1,- hit=-,-
-clash gallon 214+P hp - - d=60 S=1,- hit=-,11
-clash gallon 214+P hp - - d=110 S=1,- hit=-,11
-clash gallon 214+P hp - - d=170 S=1,- hit=-,13
-clash gallon 214+P lp+mp - - d=60 S=1,- hit=-,11
-clash gallon 214+P lp+mp - - d=110 S=1,- hit=-,11
-clash gallon 214+P lp+mp - - d=170 S=1,- hit=-,11
-clash gallon 236+P lp - - d=60 S=1,- hit=-,14
-clash gallon 236+P lp - - d=110 S=1,- hit=-,16
-clash gallon 236+P lp - - d=170 S=1,- hit=-,23
-clash gallon 236+P hp - - d=60 S=1,- hit=-,14
-clash gallon 236+P hp - - d=110 S=1,- hit=-,16
-clash gallon 236+P hp - - d=170 S=1,- hit=-,23
-clash gallon 236+P lp+mp - - d=60 S=1,- hit=-,14
-clash gallon 236+P lp+mp - - d=110 S=1,- hit=-,15
-clash gallon 236+P lp+mp - - d=170 S=1,- hit=-,20
-clash gallon 28+K lk - - d=60 S=1,- hit=-,5
-clash gallon 28+K lk - - d=110 S=1,- hit=-,-
-clash gallon 28+K lk - - d=170 S=1,- hit=-,-
-clash gallon 28+K hk - - d=60 S=1,- hit=-,5
-clash gallon 28+K hk - - d=110 S=1,- hit=-,-
-clash gallon 28+K hk - - d=170 S=1,- hit=-,-
-clash gallon 28+K lk+mk - - d=60 S=1,- hit=-,5
-clash gallon 28+K lk+mk - - d=110 S=1,- hit=-,7
-clash gallon 28+K lk+mk - - d=170 S=1,- hit=-,-
-clash gallon KKK lk+mk+hk - - d=60 S=1,- hit=-,-
-clash gallon KKK lk+mk+hk - - d=110 S=1,- hit=-,-
-clash gallon KKK lk+mk+hk - - d=170 S=1,- hit=-,-
-clash gallon 28+K hk 623+P hp d=86 S=1,-2 hit=2,-
-clash gallon 236+P hp 236+P lp+mp d=60 S=1,2 hit=-,14
-clash gallon 236+P lp+mp 28 - d=- S=1,- hit=-,-
-clash gallon 214+P lp+mp 236+P hp d=190 S=1,16 hit=38,-
-clash gallon 28+K lk 63214+K hk d=156 S=1,9 hit=-,-
-clash gallon 236+P lp+mp 236+P hp d=160 S=1,-7 hit=16,-
-clash gallon 4123+KK lk+mk 63214+K lk+mk d=100 S=1,1 hit=-,-
-clash gallon 623+P lp 236+P hp d=186 S=1,14 hit=-,-
-clash gallon 28+K hk 236+P lp+mp d=110 S=1,12 hit=41,-
-clash gallon 28+K lk 236+P lp d=160 S=1,-1 hit=35,-
-clash gallon 236+P lp+mp 236+P lp d=120 S=1,8 hit=-,17
-clash gallon 214+P hp 236+P lp d=120 S=1,-3 hit=-,11
-clash gallon 214+P hp 623+P hp d=- S=-,- hit=-,-
-clash gallon 4123+KK lk+mk 623+P lp+mp d=90 S=1,-4 hit=6,-
-clash gallon KKK lk+mk+hk 63214+K hk d=126 S=1,-9 hit=-,-
-clash gallon 236+P lp+mp 236+P lp d=90 S=1,11 hit=-,15
-clash gallon 623+P lp 236+P lp d=56 S=1,13 hit=-,14
-clash gallon 214+P lp+mp 28 - d=- S=1,- hit=-,11
-clash gallon 28+K hk 236+P lp+mp d=120 S=1,15 hit=41,-
-clash gallon 236+P lp+mp 236+P hp d=80 S=1,-14 hit=5,-
-clash gallon 28+K lk+mk 236+P lp+mp d=160 S=1,-7 hit=-,-
-clash gallon 623+P hp 63214+K hk d=102 S=1,-4 hit=-,-
-clash gallon 214+P lp 28 - d=- S=1,- hit=-,12
-clash gallon 236+P hp 623+P hp d=126 S=1,-5 hit=-,-
-clash gallon 214+P hp 63214+K lk d=156 S=1,4 hit=-,-
-clash gallon 28+K lk 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash gallon 4123+KK lk+mk 236+P lp d=144 S=1,-14 hit=22,-
-clash gallon 623+P lp+mp 28 - d=- S=1,- hit=-,-
-clash gallon 28+K lk+mk 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash gallon KKK lk+mk+hk 236+P lp+mp d=80 S=1,0 hit=19,-
-clash gallon 214+P lp+mp 28 - d=- S=1,- hit=-,26
-clash gallon 28+K hk 236+P hp d=190 S=1,6 hit=42,-
-clash gallon 28+K hk 236+P hp d=90 S=1,-13 hit=5,-
-clash gallon 236+P hp 236+P lp d=110 S=1,-10 hit=14,-
-clash gallon 236+P lp 236+P hp d=140 S=1,15 hit=-,21
-clash gallon 28+K hk 236+P lp d=120 S=1,2 hit=-,-
-clash gallon 4123+KK lk+mk 63214+K lk d=80 S=1,-11 hit=-,-
-clash gallon 4123+KK lk+mk 63214+K hk d=70 S=1,2 hit=-,-
-clash gallon 623+P lp+mp 236+P lp d=106 S=1,13 hit=-,17
-clash gallon 236+P lp 236+P lp+mp d=90 S=1,-10 hit=12,-
-clash jedah 4123+KK lk+mk - - d=63 S=1,- hit=-,-
-clash jedah 4123+KK lk+mk - - d=113 S=1,- hit=-,-
-clash jedah 4123+KK lk+mk - - d=173 S=1,- hit=-,-
-clash jedah 214+P lp - - d=60 S=1,- hit=-,72
-clash jedah 214+P lp - - d=110 S=1,- hit=-,-
-clash jedah 214+P lp - - d=170 S=1,- hit=-,-
-clash jedah 214+P hp - - d=60 S=1,- hit=-,72
-clash jedah 214+P hp - - d=110 S=1,- hit=-,-
-clash jedah 214+P hp - - d=170 S=1,- hit=-,-
-clash jedah 214+P lp+mp - - d=60 S=1,- hit=-,117
-clash jedah 214+P lp+mp - - d=110 S=1,- hit=-,-
-clash jedah 214+P lp+mp - - d=170 S=1,- hit=-,-
-clash jedah 236+P lp - - d=60 S=1,- hit=-,-
-clash jedah 236+P lp - - d=110 S=1,- hit=-,46
-clash jedah 236+P lp - - d=170 S=1,- hit=-,-
-clash jedah 236+P hp - - d=60 S=1,- hit=-,-
-clash jedah 236+P hp - - d=110 S=1,- hit=-,46
-clash jedah 236+P hp - - d=170 S=1,- hit=-,-
-clash jedah 236+P lp+mp - - d=60 S=1,- hit=-,-
-clash jedah 236+P lp+mp - - d=110 S=1,- hit=-,46
-clash jedah 236+P lp+mp - - d=170 S=1,- hit=-,46
-clash jedah 236+P lp+mp 623+P hp d=86 S=1,-2 hit=9,-
-clash jedah 236+P lp 236+P lp+mp d=60 S=1,2 hit=22,-
-clash jedah 4123+KK lk+mk 28 - d=- S=1,- hit=-,-
-clash jedah 214+P lp 236+P hp d=190 S=1,16 hit=70,-
-clash jedah 4123+KK lk+mk 63214+K hk d=159 S=1,9 hit=-,-
-clash jedah 236+P hp 236+P hp d=160 S=1,-7 hit=28,-
-clash jedah 214+P lp+mp 63214+K lk+mk d=96 S=1,1 hit=-,-
-clash jedah 4123+KK lk+mk 236+P hp d=193 S=1,14 hit=53,-
-clash jedah 236+P hp 236+P lp+mp d=110 S=1,12 hit=39,-
-clash jedah 214+P lp+mp 236+P lp d=160 S=1,-1 hit=71,-
-clash jedah 214+P lp 236+P lp d=120 S=1,8 hit=63,-
-clash jedah 214+P hp 236+P lp d=120 S=1,-3 hit=59,-
-clash jedah 214+P lp 623+P hp d=86 S=1,-9 hit=-,72
-clash jedah 214+P hp 623+P lp+mp d=86 S=1,-4 hit=6,-
-clash jedah 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash jedah 236+P lp+mp 236+P lp d=90 S=1,11 hit=38,-
-clash jedah 214+P lp+mp 236+P lp d=60 S=1,13 hit=-,120
-clash jedah 236+P hp 28 - d=- S=1,- hit=-,-
-clash jedah 236+P hp 236+P lp+mp d=120 S=1,15 hit=44,-
-clash jedah 214+P lp+mp 236+P hp d=80 S=1,-14 hit=9,-
-clash jedah 236+P hp 236+P lp+mp d=160 S=1,-7 hit=27,-
-clash jedah 214+P hp 63214+K hk d=106 S=1,-4 hit=-,-
-clash jedah 236+P lp 28 - d=- S=1,- hit=-,-
-clash jedah 236+P lp+mp 623+P hp d=126 S=1,-5 hit=-,-
-clash jedah 214+P lp+mp 63214+K lk d=156 S=1,4 hit=-,-
-clash jedah 214+P lp+mp 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash jedah 236+P lp+mp 236+P lp d=140 S=1,-14 hit=26,-
-clash jedah 236+P hp 28 - d=- S=1,- hit=-,-
-clash jedah 214+P lp+mp 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash jedah 214+P lp 236+P lp+mp d=80 S=1,0 hit=-,72
-clash jedah 236+P lp+mp 28 - d=- S=1,- hit=-,-
-clash jedah 214+P lp+mp 236+P hp d=190 S=1,6 hit=65,-
-clash jedah 236+P lp 236+P hp d=90 S=1,-13 hit=11,-
-clash jedah 214+P hp 236+P lp d=110 S=1,-10 hit=50,-
-clash jedah 236+P hp 236+P hp d=140 S=1,15 hit=-,46
-clash jedah 4123+KK lk+mk 236+P lp d=123 S=1,2 hit=34,-
-clash jedah 4123+KK lk+mk 63214+K lk d=79 S=1,-11 hit=-,-
-clash jedah 236+P hp 63214+K hk d=66 S=1,2 hit=-,-
-clash jedah 4123+KK lk+mk 236+P lp d=113 S=1,13 hit=43,-
-clash jedah 236+P lp 236+P lp+mp d=90 S=1,-10 hit=14,-
-clash leilei 623+P lp - - d=59 S=1,- hit=-,30
-clash leilei 623+P lp - - d=109 S=1,- hit=-,30
-clash leilei 623+P lp - - d=169 S=1,- hit=-,51
-clash leilei 623+P hp - - d=59 S=1,- hit=-,34
-clash leilei 623+P hp - - d=109 S=1,- hit=-,56
-clash leilei 623+P hp - - d=169 S=1,- hit=-,59
-clash leilei 623+P lp+mp - - d=59 S=1,- hit=-,32
-clash leilei 623+P lp+mp - - d=109 S=1,- hit=-,32
-clash leilei 623+P lp+mp - - d=169 S=1,- hit=-,54
-clash leilei 4123+PP lp+mp - - d=63 S=1,- hit=-,-
-clash leilei 4123+PP lp+mp - - d=113 S=1,- hit=-,-
-clash leilei 4123+PP lp+mp - - d=173 S=1,- hit=-,-
-clash leilei 4123+KK lk+mk - - d=63 S=1,- hit=-,33
-clash leilei 4123+KK lk+mk - - d=113 S=1,- hit=-,33
-clash leilei 4123+KK lk+mk - - d=173 S=1,- hit=-,49
-clash leilei 236+P lp - - d=60 S=1,- hit=-,-
-clash leilei 236+P lp - - d=110 S=1,- hit=-,17
-clash leilei 236+P lp - - d=170 S=1,- hit=-,24
-clash leilei 236+P hp - - d=60 S=1,- hit=-,17
-clash leilei 236+P hp - - d=110 S=1,- hit=-,104
-clash leilei 236+P hp - - d=170 S=1,- hit=-,-
-clash leilei 236+P lp+mp - - d=60 S=1,- hit=-,17
-clash leilei 236+P lp+mp - - d=110 S=1,- hit=-,17
-clash leilei 236+P lp+mp - - d=170 S=1,- hit=-,24
-clash leilei 214+P lp - - d=60 S=1,- hit=-,10
-clash leilei 214+P lp - - d=110 S=1,- hit=-,-
-clash leilei 214+P lp - - d=170 S=1,- hit=-,-
-clash leilei 214+P hp - - d=60 S=1,- hit=-,14
-clash leilei 214+P hp - - d=110 S=1,- hit=-,31
-clash leilei 214+P hp - - d=170 S=1,- hit=-,-
-clash leilei 214+P lp+mp - - d=60 S=1,- hit=-,17
-clash leilei 214+P lp+mp - - d=110 S=1,- hit=-,34
-clash leilei 214+P lp+mp - - d=170 S=1,- hit=-,94
-clash leilei 236+P hp 623+P hp d=86 S=1,-2 hit=4,-
-clash leilei 4123+KK lk+mk 236+P lp+mp d=63 S=1,2 hit=21,-
-clash leilei 623+P hp 28 - d=- S=1,- hit=-,34
-clash leilei 4123+PP lp+mp 236+P hp d=193 S=1,16 hit=53,-
-clash leilei 236+P lp 63214+K hk d=156 S=1,9 hit=-,-
-clash leilei 623+P lp 236+P hp d=159 S=1,-7 hit=23,-
-clash leilei 4123+KK lk+mk 63214+K lk+mk d=99 S=1,1 hit=-,-
-clash leilei 214+P lp+mp 236+P hp d=190 S=1,14 hit=-,56
-clash leilei 4123+KK lk+mk 236+P lp+mp d=113 S=1,12 hit=36,33
-clash leilei 214+P hp 236+P lp d=160 S=1,-1 hit=-,39
-clash leilei 623+P hp 236+P lp d=119 S=1,8 hit=42,-
-clash leilei 214+P hp 236+P lp d=120 S=1,-3 hit=-,25
-clash leilei 623+P lp 623+P hp d=- S=-,- hit=-,-
-clash leilei 236+P lp+mp 623+P lp+mp d=86 S=1,-4 hit=3,-
-clash leilei 214+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash leilei 4123+KK lk+mk 236+P lp d=93 S=1,11 hit=33,33
-clash leilei 623+P lp+mp 236+P lp d=59 S=1,13 hit=30,-
-clash leilei 4123+KK lk+mk 28 - d=- S=1,- hit=-,41
-clash leilei 214+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,39
-clash leilei 4123+KK lk+mk 236+P hp d=80 S=1,-14 hit=4,-
-clash leilei 214+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=-,31
-clash leilei 214+P hp 63214+K hk d=106 S=1,-4 hit=-,-
-clash leilei 4123+KK lk+mk 28 - d=- S=1,- hit=-,43
-clash leilei 236+P hp 623+P hp d=126 S=1,-5 hit=-,-
-clash leilei 623+P lp 63214+K lk d=155 S=1,4 hit=-,-
-clash leilei 236+P hp 63214+K lk+mk d=106 S=1,10 hit=-,107
-clash leilei 623+P hp 236+P lp d=139 S=1,-14 hit=20,-
-clash leilei 623+P hp 28 - d=- S=1,- hit=-,42
-clash leilei 623+P lp 63214+K lk+mk d=175 S=1,7 hit=-,-
-clash leilei 214+P hp 236+P lp+mp d=80 S=1,0 hit=-,14
-clash leilei 623+P lp 28 - d=- S=1,- hit=-,39
-clash leilei 4123+KK lk+mk 236+P hp d=193 S=1,6 hit=43,-
-clash leilei 214+P hp 236+P hp d=90 S=1,-13 hit=4,-
-clash leilei 4123+PP lp+mp 236+P lp d=110 S=1,-10 hit=16,-
-clash leilei 214+P hp 236+P hp d=140 S=1,15 hit=-,43
-clash leilei 236+P lp+mp 236+P lp d=120 S=1,2 hit=-,17
-clash leilei 214+P hp 63214+K lk d=76 S=1,-11 hit=-,-
-clash leilei 623+P lp+mp 63214+K hk d=65 S=1,2 hit=-,-
-clash leilei 623+P hp 236+P lp d=109 S=1,13 hit=42,-
-clash leilei 623+P lp 236+P lp+mp d=89 S=1,-10 hit=11,-
-clash lilith 623+KK lk+mk - - d=57 S=1,- hit=-,16
-clash lilith 623+KK lk+mk - - d=107 S=1,- hit=-,17
-clash lilith 623+KK lk+mk - - d=167 S=1,- hit=-,-
-clash lilith 623+P lp - - d=57 S=1,- hit=-,7
-clash lilith 623+P lp - - d=107 S=1,- hit=-,-
-clash lilith 623+P lp - - d=167 S=1,- hit=-,-
-clash lilith 623+P hp - - d=57 S=1,- hit=-,7
-clash lilith 623+P hp - - d=107 S=1,- hit=-,-
-clash lilith 623+P hp - - d=167 S=1,- hit=-,-
-clash lilith 623+P lp+mp - - d=57 S=1,- hit=-,5
-clash lilith 623+P lp+mp - - d=107 S=1,- hit=-,-
-clash lilith 623+P lp+mp - - d=167 S=1,- hit=-,-
-clash lilith 4123+KK lk+mk - - d=63 S=1,- hit=-,25
-clash lilith 4123+KK lk+mk - - d=113 S=1,- hit=-,-
-clash lilith 4123+KK lk+mk - - d=173 S=1,- hit=-,56
-clash lilith 6324+P lp - - d=57 S=1,- hit=-,157
-clash lilith 6324+P lp - - d=107 S=1,- hit=-,-
-clash lilith 6324+P lp - - d=167 S=1,- hit=-,-
-clash lilith 6324+P hp - - d=57 S=1,- hit=-,157
-clash lilith 6324+P hp - - d=107 S=1,- hit=-,160
-clash lilith 6324+P hp - - d=167 S=1,- hit=-,162
-clash lilith 6324+P lp+mp - - d=57 S=1,- hit=-,157
-clash lilith 6324+P lp+mp - - d=107 S=1,- hit=-,160
-clash lilith 6324+P lp+mp - - d=167 S=1,- hit=-,162
-clash lilith 236+P lp - - d=60 S=1,- hit=-,13
-clash lilith 236+P lp - - d=110 S=1,- hit=-,29
-clash lilith 236+P lp - - d=170 S=1,- hit=-,-
-clash lilith 236+P hp - - d=60 S=1,- hit=-,13
-clash lilith 236+P hp - - d=110 S=1,- hit=-,16
-clash lilith 236+P hp - - d=170 S=1,- hit=-,-
-clash lilith 236+P lp+mp - - d=60 S=1,- hit=-,20
-clash lilith 236+P lp+mp - - d=110 S=1,- hit=-,36
-clash lilith 236+P lp+mp - - d=170 S=1,- hit=-,96
-clash lilith 236+P lp - - d=60 S=1,- hit=-,13
-clash lilith 236+P lp - - d=110 S=1,- hit=-,29
-clash lilith 236+P lp - - d=170 S=1,- hit=-,-
-clash lilith 236+P hp - - d=60 S=1,- hit=-,13
-clash lilith 236+P hp - - d=110 S=1,- hit=-,16
-clash lilith 236+P hp - - d=170 S=1,- hit=-,-
-clash lilith 236+P lp+mp - - d=60 S=1,- hit=-,20
-clash lilith 236+P lp+mp - - d=110 S=1,- hit=-,36
-clash lilith 236+P lp+mp - - d=170 S=1,- hit=-,96
-clash lilith 214+K lk - - d=60 S=1,- hit=-,6
-clash lilith 214+K lk - - d=110 S=1,- hit=-,15
-clash lilith 214+K lk - - d=170 S=1,- hit=-,-
-clash lilith 214+K hk - - d=60 S=1,- hit=-,8
-clash lilith 214+K hk - - d=110 S=1,- hit=-,17
-clash lilith 214+K hk - - d=170 S=1,- hit=-,26
-clash lilith 214+K lk+mk - - d=60 S=1,- hit=-,8
-clash lilith 214+K lk+mk - - d=110 S=1,- hit=-,15
-clash lilith 214+K lk+mk - - d=170 S=1,- hit=-,24
-clash lilith 28 - - - d=60 S=1,- hit=-,-
-clash lilith 28 - - - d=110 S=1,- hit=-,-
-clash lilith 28 - - - d=170 S=1,- hit=-,-
-clash lilith 214+K lk+mk 623+P hp d=86 S=1,-2 hit=5,-
-clash lilith 236+P hp 236+P lp+mp d=60 S=1,2 hit=-,13
-clash lilith 236+P lp+mp 28 - d=- S=1,- hit=-,28
-clash lilith 4123+KK lk+mk 236+P hp d=193 S=1,16 hit=-,57
-clash lilith 623+P lp 63214+K hk d=153 S=1,9 hit=-,-
-clash lilith 6324+P hp 236+P hp d=157 S=1,-7 hit=22,-
-clash lilith 623+P lp+mp 63214+K lk+mk d=93 S=1,1 hit=-,-
-clash lilith 6324+P lp+mp 236+P hp d=187 S=1,14 hit=33,-
-clash lilith 6324+P lp+mp 236+P lp+mp d=107 S=1,12 hit=31,-
-clash lilith 214+K lk+mk 236+P lp d=160 S=1,-1 hit=19,-
-clash lilith 6324+P hp 236+P lp d=117 S=1,8 hit=25,-
-clash lilith 214+K hk 236+P lp d=120 S=1,-3 hit=16,-
-clash lilith 623+KK lk+mk 623+P hp d=83 S=1,-9 hit=-,24
-clash lilith 236+P hp 623+P lp+mp d=86 S=1,-4 hit=5,-
-clash lilith 623+P lp+mp 63214+K hk d=123 S=1,-9 hit=-,-
-clash lilith 6324+P lp+mp 236+P lp d=87 S=1,11 hit=28,-
-clash lilith 236+P hp 236+P lp d=- S=1,- hit=-,13
-clash lilith 236+P lp 28 - d=- S=1,- hit=-,17
-clash lilith 623+KK lk+mk 236+P lp+mp d=117 S=1,15 hit=-,20
-clash lilith 236+P lp+mp 236+P hp d=80 S=1,-14 hit=9,-
-clash lilith 214+K lk 236+P lp+mp d=160 S=1,-7 hit=16,-
-clash lilith 623+P lp 63214+K hk d=103 S=1,-4 hit=-,-
-clash lilith 4123+KK lk+mk 28 - d=- S=1,- hit=-,25
-clash lilith 236+P lp 623+P hp d=126 S=1,-5 hit=7,-
-clash lilith 236+P lp 63214+K lk d=156 S=1,4 hit=-,-
-clash lilith 623+P lp 63214+K lk+mk d=103 S=1,10 hit=-,-
-clash lilith 214+K lk+mk 236+P lp d=140 S=1,-14 hit=12,-
-clash lilith 236+P lp 28 - d=- S=1,- hit=-,47
-clash lilith 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash lilith 214+K lk+mk 236+P lp+mp d=80 S=1,0 hit=-,12
-clash lilith 236+P lp 28 - d=- S=1,- hit=-,26
-clash lilith 623+P hp 236+P hp d=187 S=1,6 hit=44,-
-clash lilith 236+P hp 236+P hp d=90 S=1,-13 hit=7,-
-clash lilith 6324+P hp 236+P lp d=107 S=1,-10 hit=18,-
-clash lilith 623+KK lk+mk 236+P hp d=137 S=1,15 hit=-,27
-clash lilith 236+P hp 236+P lp d=120 S=1,2 hit=35,-
-clash lilith 623+P lp+mp 63214+K lk d=73 S=1,-11 hit=-,-
-clash lilith 623+P lp 63214+K hk d=63 S=1,2 hit=-,-
-clash lilith 214+K lk 236+P lp d=110 S=1,13 hit=-,16
-clash lilith 236+P lp+mp 236+P lp+mp d=90 S=1,-10 hit=10,-
-clash morrigan 63214+K lk - - d=57 S=1,- hit=-,-
-clash morrigan 63214+K lk - - d=107 S=1,- hit=-,-
-clash morrigan 63214+K lk - - d=167 S=1,- hit=-,-
-clash morrigan 63214+K hk - - d=57 S=1,- hit=-,-
-clash morrigan 63214+K hk - - d=107 S=1,- hit=-,-
-clash morrigan 63214+K hk - - d=167 S=1,- hit=-,-
-clash morrigan 63214+K lk+mk - - d=57 S=1,- hit=-,-
-clash morrigan 63214+K lk+mk - - d=107 S=1,- hit=-,-
-clash morrigan 63214+K lk+mk - - d=167 S=1,- hit=-,-
-clash morrigan 623+P lp - - d=57 S=1,- hit=-,8
-clash morrigan 623+P lp - - d=107 S=1,- hit=-,-
-clash morrigan 623+P lp - - d=167 S=1,- hit=-,-
-clash morrigan 623+P hp - - d=57 S=1,- hit=-,8
-clash morrigan 623+P hp - - d=107 S=1,- hit=-,-
-clash morrigan 623+P hp - - d=167 S=1,- hit=-,-
-clash morrigan 623+P lp+mp - - d=57 S=1,- hit=-,8
-clash morrigan 623+P lp+mp - - d=107 S=1,- hit=-,-
-clash morrigan 623+P lp+mp - - d=167 S=1,- hit=-,-
-clash morrigan 236+P lp - - d=60 S=1,- hit=-,23
-clash morrigan 236+P lp - - d=110 S=1,- hit=-,35
-clash morrigan 236+P lp - - d=170 S=1,- hit=-,50
-clash morrigan 236+P hp - - d=60 S=1,- hit=-,21
-clash morrigan 236+P hp - - d=110 S=1,- hit=-,29
-clash morrigan 236+P hp - - d=170 S=1,- hit=-,39
-clash morrigan 236+P lp+mp - - d=60 S=1,- hit=-,22
-clash morrigan 236+P lp+mp - - d=110 S=1,- hit=-,29
-clash morrigan 236+P lp+mp - - d=170 S=1,- hit=-,38
-clash morrigan 236+P lp - - d=60 S=1,- hit=-,23
-clash morrigan 236+P lp - - d=110 S=1,- hit=-,35
-clash morrigan 236+P lp - - d=170 S=1,- hit=-,50
-clash morrigan 236+P hp - - d=60 S=1,- hit=-,21
-clash morrigan 236+P hp - - d=110 S=1,- hit=-,29
-clash morrigan 236+P hp - - d=170 S=1,- hit=-,39
-clash morrigan 236+P lp+mp - - d=60 S=1,- hit=-,22
-clash morrigan 236+P lp+mp - - d=110 S=1,- hit=-,29
-clash morrigan 236+P lp+mp - - d=170 S=1,- hit=-,38
-clash morrigan 28 - - - d=- S=-,- hit=-,-
-clash morrigan 28 - - - d=- S=-,- hit=-,-
-clash morrigan 28 - - - d=- S=-,- hit=-,-
-clash morrigan 28 - 623+P hp d=- S=-,- hit=-,-
-clash morrigan 623+P hp 236+P lp+mp d=57 S=1,2 hit=-,-
-clash morrigan 28 - 28 - d=- S=-,- hit=-,-
-clash morrigan 623+P hp 236+P hp d=187 S=1,16 hit=-,-
-clash morrigan 236+P lp 63214+K hk d=156 S=1,9 hit=-,-
-clash morrigan 623+P hp 236+P hp d=157 S=1,-7 hit=17,-
-clash morrigan 28 - 63214+K lk+mk d=- S=-,- hit=-,-
-clash morrigan 236+P lp+mp 236+P hp d=190 S=1,14 hit=-,51
-clash morrigan 236+P hp 236+P lp+mp d=110 S=1,12 hit=54,-
-clash morrigan 623+P lp 236+P lp d=157 S=1,-1 hit=31,-
-clash morrigan 236+P hp 236+P lp d=120 S=1,8 hit=62,-
-clash morrigan 63214+K hk 236+P lp d=117 S=1,-3 hit=-,-
-clash morrigan 28 - 623+P hp d=- S=-,- hit=-,-
-clash morrigan 623+P hp 623+P lp+mp d=83 S=1,-4 hit=8,8
-clash morrigan 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash morrigan 623+P lp+mp 236+P lp d=87 S=1,11 hit=-,19
-clash morrigan 63214+K hk 236+P lp d=57 S=1,13 hit=-,-
-clash morrigan 63214+K hk 28 - d=- S=1,- hit=-,-
-clash morrigan 236+P lp 236+P lp+mp d=120 S=1,15 hit=57,-
-clash morrigan 28 - 236+P hp d=- S=-,- hit=-,-
-clash morrigan 63214+K lk 236+P lp+mp d=157 S=1,-7 hit=-,-
-clash morrigan 236+P lp+mp 63214+K hk d=106 S=1,-4 hit=-,-
-clash morrigan 63214+K lk 28 - d=- S=1,- hit=-,-
-clash morrigan 63214+K lk 623+P hp d=123 S=1,-5 hit=-,-
-clash morrigan 236+P lp 63214+K lk d=156 S=1,4 hit=-,-
-clash morrigan 63214+K hk 63214+K lk+mk d=103 S=1,10 hit=-,-
-clash morrigan 236+P lp+mp 236+P lp d=140 S=1,-14 hit=-,47
-clash morrigan 236+P lp+mp 28 - d=- S=1,- hit=-,-
-clash morrigan 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash morrigan 236+P hp 236+P lp+mp d=80 S=1,0 hit=32,-
-clash morrigan 623+P lp+mp 28 - d=- S=1,- hit=-,14
-clash morrigan 236+P lp+mp 236+P hp d=190 S=1,6 hit=-,54
-clash morrigan 63214+K hk 236+P hp d=87 S=1,-13 hit=-,-
-clash morrigan 236+P lp+mp 236+P lp d=110 S=1,-10 hit=-,43
-clash morrigan 623+P lp+mp 236+P hp d=137 S=1,15 hit=-,-
-clash morrigan 236+P lp 236+P lp d=120 S=1,2 hit=54,-
-clash morrigan 623+P lp 63214+K lk d=73 S=1,-11 hit=-,-
-clash morrigan 63214+K lk 63214+K hk d=63 S=1,2 hit=-,-
-clash morrigan 63214+K lk+mk 236+P lp d=107 S=1,13 hit=-,-
-clash morrigan 623+P lp 236+P lp+mp d=87 S=1,-10 hit=12,-
-clash qbee 623+P lp - - d=- S=-,- hit=-,-
-clash qbee 623+P lp - - d=- S=-,- hit=-,-
-clash qbee 623+P lp - - d=- S=-,- hit=-,-
-clash qbee 623+P hp - - d=- S=-,- hit=-,-
-clash qbee 623+P hp - - d=- S=-,- hit=-,-
-clash qbee 623+P hp - - d=- S=-,- hit=-,-
-clash qbee 623+P lp+mp - - d=57 S=1,- hit=-,140
-clash qbee 623+P lp+mp - - d=107 S=1,- hit=-,123
-clash qbee 623+P lp+mp - - d=167 S=1,- hit=-,90
-clash qbee 214+K lk - - d=60 S=1,- hit=-,-
-clash qbee 214+K lk - - d=110 S=1,- hit=-,-
-clash qbee 214+K lk - - d=170 S=1,- hit=-,-
-clash qbee 214+K hk - - d=60 S=1,- hit=-,64
-clash qbee 214+K hk - - d=110 S=1,- hit=-,66
-clash qbee 214+K hk - - d=170 S=1,- hit=-,66
-clash qbee 214+K lk+mk - - d=60 S=1,- hit=-,-
-clash qbee 214+K lk+mk - - d=110 S=1,- hit=-,-
-clash qbee 214+K lk+mk - - d=170 S=1,- hit=-,-
-clash qbee 4123+P lp - - d=63 S=1,- hit=-,13
-clash qbee 4123+P lp - - d=113 S=1,- hit=-,22
-clash qbee 4123+P lp - - d=173 S=1,- hit=-,-
-clash qbee 4123+P hp - - d=63 S=1,- hit=-,13
-clash qbee 4123+P hp - - d=113 S=1,- hit=-,19
-clash qbee 4123+P hp - - d=173 S=1,- hit=-,30
-clash qbee 4123+P lp+mp - - d=63 S=1,- hit=-,13
-clash qbee 4123+P lp+mp - - d=113 S=1,- hit=-,19
-clash qbee 4123+P lp+mp - - d=173 S=1,- hit=-,30
-clash qbee 4123+K lk - - d=- S=-,- hit=-,-
-clash qbee 4123+K lk - - d=- S=-,- hit=-,-
-clash qbee 4123+K lk - - d=- S=-,- hit=-,-
-clash qbee 4123+K hk - - d=- S=-,- hit=-,-
-clash qbee 4123+K hk - - d=- S=-,- hit=-,-
-clash qbee 4123+K hk - - d=- S=-,- hit=-,-
-clash qbee 4123+K lk+mk - - d=63 S=1,- hit=-,46
-clash qbee 4123+K lk+mk - - d=113 S=1,- hit=-,54
-clash qbee 4123+K lk+mk - - d=173 S=1,- hit=-,64
-clash qbee 623+PP lp+mp - - d=57 S=1,- hit=-,140
-clash qbee 623+PP lp+mp - - d=107 S=1,- hit=-,123
-clash qbee 623+PP lp+mp - - d=167 S=1,- hit=-,90
-clash qbee 4123+KK lk+mk - - d=63 S=1,- hit=-,46
-clash qbee 4123+KK lk+mk - - d=113 S=1,- hit=-,54
-clash qbee 4123+KK lk+mk - - d=173 S=1,- hit=-,64
-clash qbee 4123+P lp 623+P hp d=89 S=1,-2 hit=8,-
-clash qbee 214+K hk 236+P lp+mp d=60 S=1,2 hit=-,64
-clash qbee 4123+P hp 28 - d=- S=1,- hit=-,25
-clash qbee 4123+P lp+mp 236+P hp d=193 S=1,16 hit=33,-
-clash qbee 4123+P hp 63214+K hk d=159 S=1,9 hit=-,-
-clash qbee 623+PP lp+mp 236+P hp d=157 S=1,-7 hit=27,-
-clash qbee 214+K lk 63214+K lk+mk d=96 S=1,1 hit=-,-
-clash qbee 4123+P hp 236+P hp d=193 S=1,14 hit=32,-
-clash qbee 214+K lk+mk 236+P lp+mp d=110 S=1,12 hit=55,-
-clash qbee 4123+K hk 236+P lp d=- S=-,- hit=-,-
-clash qbee 4123+P lp+mp 236+P lp d=123 S=1,8 hit=-,23
-clash qbee 4123+K lk 236+P lp d=- S=-,- hit=-,-
-clash qbee 4123+P lp+mp 623+P hp d=- S=-,- hit=-,-
-clash qbee 623+P lp+mp 623+P lp+mp d=83 S=1,-4 hit=6,-
-clash qbee 4123+KK lk+mk 63214+K hk d=129 S=1,-9 hit=-,-
-clash qbee 4123+KK lk+mk 236+P lp d=93 S=1,11 hit=-,52
-clash qbee 4123+K hk 236+P lp d=- S=-,- hit=-,-
-clash qbee 214+K lk+mk 28 - d=- S=1,- hit=-,57
-clash qbee 623+PP lp+mp 236+P lp+mp d=117 S=1,15 hit=43,-
-clash qbee 214+K lk 236+P hp d=80 S=1,-14 hit=48,-
-clash qbee 623+PP lp+mp 236+P lp+mp d=157 S=1,-7 hit=26,-
-clash qbee 4123+K lk 63214+K hk d=- S=-,- hit=-,-
-clash qbee 214+K hk 28 - d=- S=1,- hit=-,57
-clash qbee 4123+KK lk+mk 623+P hp d=126 S=1,-5 hit=11,-
-clash qbee 4123+K hk 63214+K lk d=- S=-,- hit=-,-
-clash qbee 214+K lk 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash qbee 4123+P lp 236+P lp d=143 S=1,-14 hit=15,-
-clash qbee 623+PP lp+mp 28 - d=- S=1,- hit=-,34
-clash qbee 4123+K hk 63214+K lk+mk d=- S=-,- hit=-,-
-clash qbee 4123+P lp+mp 236+P lp+mp d=83 S=1,0 hit=-,16
-clash qbee 4123+P lp 28 - d=- S=1,- hit=-,23
-clash qbee 4123+K hk 236+P hp d=- S=-,- hit=-,-
-clash qbee 214+K hk 236+P hp d=90 S=1,-13 hit=-,66
-clash qbee 623+P lp+mp 236+P lp d=107 S=1,-10 hit=20,-
-clash qbee 623+PP lp+mp 236+P hp d=137 S=1,15 hit=46,-
-clash qbee 623+P lp 236+P lp d=- S=-,- hit=-,-
-clash qbee 4123+P hp 63214+K lk d=79 S=1,-11 hit=-,-
-clash qbee 214+K lk+mk 63214+K hk d=66 S=1,2 hit=-,-
-clash qbee 623+P lp 236+P lp d=- S=-,- hit=-,-
-clash qbee 214+K hk 236+P lp+mp d=90 S=1,-10 hit=-,66
-clash sasquatch 623+K lk - - d=58 S=1,- hit=-,8
-clash sasquatch 623+K lk - - d=108 S=1,- hit=-,11
-clash sasquatch 623+K lk - - d=168 S=1,- hit=-,-
-clash sasquatch 623+K hk - - d=58 S=1,- hit=-,10
-clash sasquatch 623+K hk - - d=108 S=1,- hit=-,10
-clash sasquatch 623+K hk - - d=168 S=1,- hit=-,12
-clash sasquatch 623+K lk+mk - - d=58 S=1,- hit=-,9
-clash sasquatch 623+K lk+mk - - d=108 S=1,- hit=-,9
-clash sasquatch 623+K lk+mk - - d=168 S=1,- hit=-,12
-clash sasquatch 623+P lp - - d=58 S=1,- hit=-,18
-clash sasquatch 623+P lp - - d=108 S=1,- hit=-,18
-clash sasquatch 623+P lp - - d=168 S=1,- hit=-,22
-clash sasquatch 623+P hp - - d=58 S=1,- hit=-,18
-clash sasquatch 623+P hp - - d=108 S=1,- hit=-,18
-clash sasquatch 623+P hp - - d=168 S=1,- hit=-,22
-clash sasquatch 623+P lp+mp - - d=58 S=1,- hit=-,22
-clash sasquatch 623+P lp+mp - - d=108 S=1,- hit=-,22
-clash sasquatch 623+P lp+mp - - d=168 S=1,- hit=-,23
-clash sasquatch 4123+PP lp+mp - - d=62 S=1,- hit=-,38
-clash sasquatch 4123+PP lp+mp - - d=112 S=1,- hit=-,38
-clash sasquatch 4123+PP lp+mp - - d=172 S=1,- hit=-,43
-clash sasquatch 4123+KK lk+mk - - d=62 S=1,- hit=-,-
-clash sasquatch 4123+KK lk+mk - - d=112 S=1,- hit=-,189
-clash sasquatch 4123+KK lk+mk - - d=172 S=1,- hit=-,189
-clash sasquatch 6324+P lp - - d=58 S=1,- hit=-,77
-clash sasquatch 6324+P lp - - d=108 S=1,- hit=-,-
-clash sasquatch 6324+P lp - - d=168 S=1,- hit=-,-
-clash sasquatch 6324+P hp - - d=58 S=1,- hit=-,77
-clash sasquatch 6324+P hp - - d=108 S=1,- hit=-,-
-clash sasquatch 6324+P hp - - d=168 S=1,- hit=-,-
-clash sasquatch 6324+P lp+mp - - d=58 S=1,- hit=-,77
-clash sasquatch 6324+P lp+mp - - d=108 S=1,- hit=-,-
-clash sasquatch 6324+P lp+mp - - d=168 S=1,- hit=-,-
-clash sasquatch 236+P lp - - d=60 S=1,- hit=-,28
-clash sasquatch 236+P lp - - d=110 S=1,- hit=-,-
-clash sasquatch 236+P lp - - d=170 S=1,- hit=-,-
-clash sasquatch 236+P hp - - d=60 S=1,- hit=-,30
-clash sasquatch 236+P hp - - d=110 S=1,- hit=-,30
-clash sasquatch 236+P hp - - d=170 S=1,- hit=-,-
-clash sasquatch 236+P lp+mp - - d=60 S=1,- hit=-,30
-clash sasquatch 236+P lp+mp - - d=110 S=1,- hit=-,30
-clash sasquatch 236+P lp+mp - - d=170 S=1,- hit=-,-
-clash sasquatch 4123+PP lp+mp 623+P hp d=88 S=1,-2 hit=9,-
-clash sasquatch 623+P hp 236+P lp+mp d=58 S=1,2 hit=-,18
-clash sasquatch 4123+KK lk+mk 28 - d=- S=1,- hit=-,-
-clash sasquatch 6324+P lp 236+P hp d=188 S=1,16 hit=48,-
-clash sasquatch 4123+KK lk+mk 63214+K hk d=158 S=1,9 hit=-,-
-clash sasquatch 236+P hp 236+P hp d=160 S=1,-7 hit=-,-
-clash sasquatch 623+P lp 63214+K lk+mk d=94 S=1,1 hit=-,-
-clash sasquatch 4123+KK lk+mk 236+P hp d=192 S=1,14 hit=-,189
-clash sasquatch 623+P lp+mp 236+P lp+mp d=108 S=1,12 hit=-,22
-clash sasquatch 6324+P lp+mp 236+P lp d=158 S=1,-1 hit=31,-
-clash sasquatch 6324+P lp 236+P lp d=118 S=1,8 hit=30,-
-clash sasquatch 6324+P hp 236+P lp d=118 S=1,-3 hit=20,-
-clash sasquatch 6324+P lp 623+P hp d=- S=-,- hit=-,-
-clash sasquatch 623+K lk+mk 623+P lp+mp d=84 S=1,-4 hit=3,-
-clash sasquatch 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,-
-clash sasquatch 236+P lp+mp 236+P lp d=90 S=1,11 hit=-,-
-clash sasquatch 6324+P lp+mp 236+P lp d=- S=1,- hit=-,77
-clash sasquatch 623+P lp+mp 28 - d=- S=1,- hit=-,-
-clash sasquatch 236+P hp 236+P lp+mp d=120 S=1,15 hit=47,-
-clash sasquatch 623+P lp 236+P hp d=78 S=1,-14 hit=4,-
-clash sasquatch 236+P hp 236+P lp+mp d=160 S=1,-7 hit=30,-
-clash sasquatch 6324+P hp 63214+K hk d=104 S=1,-4 hit=-,-
-clash sasquatch 623+P hp 28 - d=- S=1,- hit=-,18
-clash sasquatch 236+P lp+mp 623+P hp d=126 S=1,-5 hit=-,-
-clash sasquatch 6324+P lp+mp 63214+K lk d=154 S=1,4 hit=-,-
-clash sasquatch 623+P lp 63214+K lk+mk d=104 S=1,10 hit=-,-
-clash sasquatch 4123+PP lp+mp 236+P lp d=142 S=1,-14 hit=24,-
-clash sasquatch 236+P hp 28 - d=- S=1,- hit=-,30
-clash sasquatch 6324+P lp+mp 63214+K lk+mk d=174 S=1,7 hit=-,-
-clash sasquatch 6324+P lp 236+P lp+mp d=78 S=1,0 hit=20,-
-clash sasquatch 4123+PP lp+mp 28 - d=- S=1,- hit=-,38
-clash sasquatch 6324+P lp+mp 236+P hp d=188 S=1,6 hit=38,-
-clash sasquatch 623+P hp 236+P hp d=88 S=1,-13 hit=6,-
-clash sasquatch 623+K lk+mk 236+P lp d=108 S=1,-10 hit=9,9
-clash sasquatch 236+P hp 236+P hp d=140 S=1,15 hit=50,-
-clash sasquatch 623+K lk 236+P lp d=118 S=1,2 hit=19,-
-clash sasquatch 4123+KK lk+mk 63214+K lk d=78 S=1,-11 hit=-,-
-clash sasquatch 623+P lp+mp 63214+K hk d=64 S=1,2 hit=-,-
-clash sasquatch 623+K lk 236+P lp d=- S=1,- hit=-,9
-clash sasquatch 623+P hp 236+P lp+mp d=88 S=1,-10 hit=11,-
-clash victor 623+K lk - - d=58 S=1,- hit=-,10
-clash victor 623+K lk - - d=108 S=1,- hit=-,14
-clash victor 623+K lk - - d=168 S=1,- hit=-,-
-clash victor 623+K hk - - d=58 S=1,- hit=-,10
-clash victor 623+K hk - - d=108 S=1,- hit=-,13
-clash victor 623+K hk - - d=168 S=1,- hit=-,-
-clash victor 623+K lk+mk - - d=58 S=1,- hit=-,13
-clash victor 623+K lk+mk - - d=108 S=1,- hit=-,16
-clash victor 623+K lk+mk - - d=168 S=1,- hit=-,-
-clash victor 214+P lp - - d=60 S=1,- hit=-,9
-clash victor 214+P lp - - d=110 S=1,- hit=-,9
-clash victor 214+P lp - - d=170 S=1,- hit=-,-
-clash victor 214+P hp - - d=60 S=1,- hit=-,9
-clash victor 214+P hp - - d=110 S=1,- hit=-,9
-clash victor 214+P hp - - d=170 S=1,- hit=-,-
-clash victor 214+P lp+mp - - d=60 S=1,- hit=-,10
-clash victor 214+P lp+mp - - d=110 S=1,- hit=-,10
-clash victor 214+P lp+mp - - d=170 S=1,- hit=-,38
-clash victor 236+K lk - - d=54 S=1,- hit=-,-
-clash victor 236+K lk - - d=110 S=1,- hit=-,-
-clash victor 236+K lk - - d=170 S=1,- hit=-,-
-clash victor 236+K hk - - d=54 S=1,- hit=-,-
-clash victor 236+K hk - - d=110 S=1,- hit=-,-
-clash victor 236+K hk - - d=170 S=1,- hit=-,-
-clash victor 236+K lk+mk - - d=54 S=1,- hit=-,-
-clash victor 236+K lk+mk - - d=110 S=1,- hit=-,-
-clash victor 236+K lk+mk - - d=170 S=1,- hit=-,-
-clash victor [4]6+P lp - - d=220 S=1,- hit=-,-
-clash victor [4]6+P lp - - d=270 S=1,- hit=-,-
-clash victor [4]6+P lp - - d=330 S=1,- hit=-,-
-clash victor [4]6+P hp - - d=220 S=1,- hit=-,26
-clash victor [4]6+P hp - - d=270 S=1,- hit=-,-
-clash victor [4]6+P hp - - d=330 S=1,- hit=-,-
-clash victor [4]6+P lp+mp - - d=220 S=1,- hit=-,21
-clash victor [4]6+P lp+mp - - d=270 S=1,- hit=-,27
-clash victor [4]6+P lp+mp - - d=330 S=1,- hit=-,-
-clash victor [2]8+P lp - - d=60 S=1,- hit=-,-
-clash victor [2]8+P lp - - d=110 S=1,- hit=-,-
-clash victor [2]8+P lp - - d=170 S=1,- hit=-,33
-clash victor [2]8+P hp - - d=60 S=1,- hit=-,-
-clash victor [2]8+P hp - - d=110 S=1,- hit=-,-
-clash victor [2]8+P hp - - d=170 S=1,- hit=-,38
-clash victor [2]8+P lp+mp - - d=60 S=1,- hit=-,-
-clash victor [2]8+P lp+mp - - d=110 S=1,- hit=-,-
-clash victor [2]8+P lp+mp - - d=170 S=1,- hit=-,40
-clash victor [2]8+KK lk+mk - - d=60 S=1,- hit=-,35
-clash victor [2]8+KK lk+mk - - d=110 S=1,- hit=-,35
-clash victor [2]8+KK lk+mk - - d=170 S=1,- hit=-,39
-clash victor KKK lk+mk+hk - - d=60 S=1,- hit=-,-
-clash victor KKK lk+mk+hk - - d=110 S=1,- hit=-,-
-clash victor KKK lk+mk+hk - - d=170 S=1,- hit=-,-
-clash victor [2]8+P lp+mp 623+P hp d=86 S=1,-2 hit=8,-
-clash victor [4]6+P lp+mp 236+P lp+mp d=220 S=1,2 hit=-,22
-clash victor [2]8+P lp 28 - d=- S=1,- hit=-,-
-clash victor [4]6+P lp 236+P hp d=336 S=1,16 hit=75,-
-clash victor [2]8+P hp 63214+K hk d=156 S=1,9 hit=-,-
-clash victor [2]8+P lp 236+P hp d=160 S=1,-7 hit=-,33
-clash victor 623+K lk 63214+K lk+mk d=94 S=1,1 hit=-,-
-clash victor 623+K hk 236+P hp d=188 S=1,14 hit=36,-
-clash victor [2]8+P lp+mp 236+P lp+mp d=110 S=1,12 hit=-,-
-clash victor [2]8+P hp 236+P lp d=160 S=1,-1 hit=-,38
-clash victor 236+K lk 236+P lp d=120 S=1,8 hit=36,-
-clash victor 236+K lk+mk 236+P lp d=120 S=1,-3 hit=25,-
-clash victor 236+K lk+mk 623+P hp d=- S=-,- hit=-,-
-clash victor 623+K lk 623+P lp+mp d=84 S=1,-4 hit=3,-
-clash victor KKK lk+mk+hk 63214+K hk d=126 S=1,-9 hit=-,-
-clash victor [2]8+P lp 236+P lp d=90 S=1,11 hit=-,33
-clash victor 623+K hk 236+P lp d=- S=1,- hit=-,10
-clash victor [4]6+P lp 28 - d=- S=1,- hit=-,-
-clash victor [2]8+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,40
-clash victor 236+K lk 236+P hp d=80 S=1,-14 hit=4,-
-clash victor [2]8+KK lk+mk 236+P lp+mp d=160 S=1,-7 hit=30,-
-clash victor 623+K lk+mk 63214+K hk d=104 S=1,-4 hit=-,-
-clash victor 236+K hk 28 - d=- S=1,- hit=-,-
-clash victor 214+P lp+mp 623+P hp d=126 S=1,-5 hit=10,10
-clash victor 236+K lk+mk 63214+K lk d=156 S=1,4 hit=-,-
-clash victor [2]8+P hp 63214+K lk+mk d=106 S=1,10 hit=-,-
-clash victor 623+K lk 236+P lp d=138 S=1,-14 hit=16,-
-clash victor 214+P lp 28 - d=- S=1,- hit=-,-
-clash victor [2]8+KK lk+mk 63214+K lk+mk d=176 S=1,7 hit=-,-
-clash victor KKK lk+mk+hk 236+P lp+mp d=80 S=1,0 hit=19,-
-clash victor [4]6+P lp 28 - d=- S=1,- hit=-,-
-clash victor [2]8+P lp+mp 236+P hp d=190 S=1,6 hit=-,40
-clash victor [2]8+P lp+mp 236+P hp d=90 S=1,-13 hit=-,-
-clash victor [4]6+P lp+mp 236+P lp d=270 S=1,-10 hit=-,29
-clash victor [4]6+P hp 236+P hp d=300 S=1,15 hit=48,-
-clash victor [2]8+P lp+mp 236+P lp d=120 S=1,2 hit=-,40
-clash victor 623+K lk 63214+K lk d=74 S=1,-11 hit=-,-
-clash victor 623+K lk 63214+K hk d=64 S=1,2 hit=-,-
-clash victor 214+P lp 236+P lp d=110 S=1,13 hit=46,-
-clash victor [4]6+P hp 236+P lp+mp d=250 S=1,-10 hit=19,-
-clash zabel 623+PP lp+mp - - d=58 S=1,- hit=-,-
-clash zabel 623+PP lp+mp - - d=108 S=1,- hit=-,-
-clash zabel 623+PP lp+mp - - d=168 S=1,- hit=-,-
-clash zabel 6324+KK lk+mk - - d=58 S=1,- hit=-,7
-clash zabel 6324+KK lk+mk - - d=108 S=1,- hit=-,7
-clash zabel 6324+KK lk+mk - - d=168 S=1,- hit=-,14
-clash zabel 4123+K lk - - d=63 S=1,- hit=-,-
-clash zabel 4123+K lk - - d=113 S=1,- hit=-,-
-clash zabel 4123+K lk - - d=173 S=1,- hit=-,-
-clash zabel 4123+K hk - - d=63 S=1,- hit=-,-
-clash zabel 4123+K hk - - d=113 S=1,- hit=-,-
-clash zabel 4123+K hk - - d=173 S=1,- hit=-,-
-clash zabel 4123+K lk+mk - - d=63 S=1,- hit=-,-
-clash zabel 4123+K lk+mk - - d=113 S=1,- hit=-,-
-clash zabel 4123+K lk+mk - - d=173 S=1,- hit=-,-
-clash zabel 214+K lk - - d=63 S=1,- hit=-,7
-clash zabel 214+K lk - - d=113 S=1,- hit=-,11
-clash zabel 214+K lk - - d=173 S=1,- hit=-,22
-clash zabel 214+K hk - - d=63 S=1,- hit=-,7
-clash zabel 214+K hk - - d=113 S=1,- hit=-,10
-clash zabel 214+K hk - - d=173 S=1,- hit=-,20
-clash zabel 214+K lk+mk - - d=63 S=1,- hit=-,7
-clash zabel 214+K lk+mk - - d=113 S=1,- hit=-,10
-clash zabel 214+K lk+mk - - d=173 S=1,- hit=-,20
-clash zabel 64+PP lp+mp - - d=58 S=1,- hit=-,16
-clash zabel 64+PP lp+mp - - d=108 S=1,- hit=-,16
-clash zabel 64+PP lp+mp - - d=168 S=1,- hit=-,20
-clash zabel 28+K lk - - d=60 S=1,- hit=-,-
-clash zabel 28+K lk - - d=110 S=1,- hit=-,33
-clash zabel 28+K lk - - d=170 S=1,- hit=-,-
-clash zabel 28+K hk - - d=60 S=1,- hit=-,-
-clash zabel 28+K hk - - d=110 S=1,- hit=-,-
-clash zabel 28+K hk - - d=170 S=1,- hit=-,-
-clash zabel 28+K lk+mk - - d=60 S=1,- hit=-,-
-clash zabel 28+K lk+mk - - d=110 S=1,- hit=-,-
-clash zabel 28+K lk+mk - - d=170 S=1,- hit=-,-
-clash zabel 4123+K lk+mk 623+P hp d=89 S=1,-2 hit=-,-
-clash zabel 214+K hk 236+P lp+mp d=63 S=1,2 hit=-,7
-clash zabel 214+K lk+mk 28 - d=- S=1,- hit=-,10
-clash zabel 28+K hk 236+P hp d=190 S=1,16 hit=-,35
-clash zabel 214+K lk+mk 63214+K hk d=159 S=1,9 hit=-,-
-clash zabel 623+PP lp+mp 236+P hp d=158 S=1,-7 hit=27,-
-clash zabel 28+K lk 63214+K lk+mk d=96 S=1,1 hit=-,-
-clash zabel 214+K lk+mk 236+P hp d=193 S=1,14 hit=-,26
-clash zabel 6324+KK lk+mk 236+P lp+mp d=- S=1,- hit=-,7
-clash zabel 28+K hk 236+P lp d=160 S=1,-1 hit=-,-
-clash zabel 623+PP lp+mp 236+P lp d=118 S=1,8 hit=41,-
-clash zabel 28+K lk 236+P lp d=120 S=1,-3 hit=-,34
-clash zabel 214+K hk 623+P hp d=86 S=1,-9 hit=2,-
-clash zabel 214+K hk 623+P lp+mp d=86 S=1,-4 hit=4,-
-clash zabel 28+K lk 63214+K hk d=126 S=1,-9 hit=-,-
-clash zabel 214+K lk+mk 236+P lp d=93 S=1,11 hit=-,14
-clash zabel 623+PP lp+mp 236+P lp d=58 S=1,13 hit=31,-
-clash zabel 214+K lk 28 - d=- S=1,- hit=-,11
-clash zabel 214+K hk 236+P lp+mp d=123 S=1,15 hit=-,20
-clash zabel 214+K lk+mk 236+P hp d=80 S=1,-14 hit=5,-
-clash zabel 64+PP lp+mp 236+P lp+mp d=158 S=1,-7 hit=16,-
-clash zabel 214+K lk+mk 63214+K hk d=109 S=1,-4 hit=-,-
-clash zabel 4123+K lk+mk 28 - d=- S=1,- hit=-,-
-clash zabel 28+K lk+mk 623+P hp d=126 S=1,-5 hit=3,-
-clash zabel 64+PP lp+mp 63214+K lk d=154 S=1,4 hit=-,-
-clash zabel 214+K lk+mk 63214+K lk+mk d=109 S=1,10 hit=-,-
-clash zabel 28+K hk 236+P lp d=140 S=1,-14 hit=5,-
-clash zabel 4123+K lk 28 - d=- S=1,- hit=-,-
-clash zabel 623+PP lp+mp 63214+K lk+mk d=174 S=1,7 hit=-,-
-clash zabel 28+K hk 236+P lp+mp d=80 S=1,0 hit=-,-
-clash zabel 64+PP lp+mp 28 - d=- S=1,- hit=-,20
-clash zabel 64+PP lp+mp 236+P hp d=188 S=1,6 hit=-,22
-clash zabel 623+PP lp+mp 236+P hp d=88 S=1,-13 hit=10,-
-clash zabel 214+K hk 236+P lp d=110 S=1,-10 hit=8,-
-clash zabel 623+PP lp+mp 236+P hp d=138 S=1,15 hit=46,-
-clash zabel 214+K hk 236+P lp d=123 S=1,2 hit=-,14
-clash zabel 4123+K hk 63214+K lk d=79 S=1,-11 hit=-,-
-clash zabel 6324+KK lk+mk 63214+K hk d=64 S=1,2 hit=-,-
-clash zabel 64+PP lp+mp 236+P lp d=108 S=1,13 hit=-,16
-clash zabel 28+K hk 236+P lp+mp d=90 S=1,-10 hit=-,-
+clash anakaris 4123+KK lk+mk - - d=62 S=1,- hit=-,- h=0 a=193354 b=-
+clash anakaris 4123+KK lk+mk - - d=112 S=1,- hit=-,176 h=0 a=193354 b=-
+clash anakaris 4123+KK lk+mk - - d=172 S=1,- hit=-,- h=0 a=193354 b=-
+clash anakaris 623+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 214+K lk - - d=60 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K lk - - d=110 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K lk - - d=170 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K hk - - d=60 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K hk - - d=110 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K hk - - d=170 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K lk+mk - - d=60 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K lk+mk - - d=110 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 214+K lk+mk - - d=170 S=1,- hit=-,- h=0 a=1912D8 b=-
+clash anakaris 236+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+K lk+mk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+P lp - - d=60 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P lp - - d=110 S=1,- hit=-,159 h=0 a=191E78 b=-
+clash anakaris 236+P lp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=60 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=110 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=60 S=1,- hit=-,195 h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=110 S=1,- hit=-,195 h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P lp - - d=60 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P lp - - d=110 S=1,- hit=-,159 h=0 a=191E78 b=-
+clash anakaris 236+P lp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=60 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=110 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P hp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=60 S=1,- hit=-,195 h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=110 S=1,- hit=-,195 h=0 a=191E78 b=-
+clash anakaris 236+P lp+mp - - d=170 S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 46+P lp - - d=62 S=1,- hit=-,10 h=0 a=191800 b=-
+clash anakaris 46+P lp - - d=112 S=1,- hit=-,10 h=0 a=191800 b=-
+clash anakaris 46+P lp - - d=172 S=1,- hit=-,16 h=0 a=191800 b=-
+clash anakaris 46+P hp - - d=62 S=1,- hit=-,10 h=0 a=191A88 b=-
+clash anakaris 46+P hp - - d=112 S=1,- hit=-,10 h=0 a=191A88 b=-
+clash anakaris 46+P hp - - d=172 S=1,- hit=-,16 h=0 a=191A88 b=-
+clash anakaris 46+P lp+mp - - d=62 S=1,- hit=-,10 h=0 a=191C68 b=-
+clash anakaris 46+P lp+mp - - d=112 S=1,- hit=-,10 h=0 a=191C68 b=-
+clash anakaris 46+P lp+mp - - d=172 S=1,- hit=-,16 h=0 a=191C68 b=-
+clash anakaris 236+P lp 623+P hp d=86 S=1,-2 hit=9,- h=0 a=191E78 b=17FC20
+clash anakaris 214+K hk 236+P lp+mp d=60 S=1,2 hit=21,- h=0 a=1912D8 b=17F214
+clash anakaris 236+P hp 28 - d=- S=1,- hit=-,- h=0 a=191E78 b=-
+clash anakaris 623+K hk 236+P hp d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk+mk 63214+K hk d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 214+K lk+mk 236+P hp d=160 S=1,-7 hit=26,- h=0 a=1912D8 b=17F13C
+clash anakaris 236+P lp+mp 63214+K lk+mk d=96 S=1,1 hit=-,- h=0 a=191E78 b=17FE38
+clash anakaris 236+K lk 236+P hp d=- S=-,- hit=-,- h=- a=- b=17F13C
+clash anakaris 236+P lp 236+P lp+mp d=110 S=1,12 hit=-,159 h=0 a=191E78 b=17F214
+clash anakaris 236+K hk 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash anakaris 236+P lp+mp 236+P lp d=120 S=1,8 hit=-,195 h=0 a=191E78 b=17EF8C
+clash anakaris 623+K lk 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash anakaris 4123+KK lk+mk 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash anakaris 623+K hk 623+P lp+mp d=- S=-,- hit=-,- h=- a=- b=17FCFC
+clash anakaris 46+P hp 63214+K hk d=128 S=1,-9 hit=-,- h=0 a=191A88 b=17FE38
+clash anakaris 236+P hp 236+P lp d=90 S=1,11 hit=38,- h=0 a=191E78 b=17EF8C
+clash anakaris 236+K lk 236+P lp d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 623+K lk 28 - d=- S=-,- hit=-,- h=- a=- b=-
+clash anakaris 236+P lp 236+P lp+mp d=120 S=1,15 hit=-,159 h=0 a=191E78 b=17F214
+clash anakaris 214+K lk 236+P hp d=80 S=1,-14 hit=-,- h=0 a=1912D8 b=17F13C
+clash anakaris 236+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=27,- h=0 a=191E78 b=17F214
+clash anakaris 236+P lp+mp 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=191E78 b=17FE38
+clash anakaris 46+P hp 28 - d=- S=1,- hit=-,12 h=0 a=191A88 b=-
+clash anakaris 236+P lp+mp 623+P hp d=126 S=1,-5 hit=11,- h=0 a=191E78 b=17FC20
+clash anakaris 236+K lk+mk 63214+K lk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash anakaris 46+P lp 63214+K lk+mk d=108 S=1,10 hit=-,- h=0 a=191800 b=17FE38
+clash anakaris 236+P lp+mp 236+P lp d=140 S=1,-14 hit=26,- h=0 a=191E78 b=17EF8C
+clash anakaris 46+P lp 28 - d=- S=1,- hit=-,16 h=0 a=191800 b=-
+clash anakaris 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=191E78 b=17FE38
+clash anakaris 236+K hk 236+P lp+mp d=- S=-,- hit=-,- h=- a=- b=17F214
+clash anakaris 4123+KK lk+mk 28 - d=- S=1,- hit=-,- h=0 a=193354 b=-
+clash anakaris 236+P lp+mp 236+P hp d=190 S=1,6 hit=46,- h=0 a=191E78 b=17F13C
+clash anakaris 214+K lk+mk 236+P hp d=90 S=1,-13 hit=-,- h=0 a=1912D8 b=17F13C
+clash anakaris 623+K lk 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash anakaris 46+P lp+mp 236+P hp d=142 S=1,15 hit=-,16 h=0 a=191C68 b=17F13C
+clash anakaris 236+P hp 236+P lp d=120 S=1,2 hit=37,- h=0 a=191E78 b=17EF8C
+clash anakaris 236+P hp 63214+K lk d=76 S=1,-11 hit=-,- h=0 a=191E78 b=17FE38
+clash anakaris 236+P lp+mp 63214+K hk d=66 S=1,2 hit=-,- h=0 a=191E78 b=17FE38
+clash anakaris 46+P hp 236+P lp d=112 S=1,13 hit=-,16 h=0 a=191A88 b=17EF8C
+clash anakaris 236+P lp 236+P lp+mp d=90 S=1,-10 hit=14,- h=0 a=191E78 b=17F214
+clash aulbath 623+PP lp+mp - - d=57 S=1,- hit=-,45 h=0 a=1DF2C0 b=-
+clash aulbath 623+PP lp+mp - - d=107 S=1,- hit=-,79 h=0 a=1DF2C0 b=-
+clash aulbath 623+PP lp+mp - - d=167 S=1,- hit=-,119 h=0 a=1DF2C0 b=-
+clash aulbath 623+K lk - - d=57 S=1,- hit=-,31 h=0 a=1D9E30 b=-
+clash aulbath 623+K lk - - d=107 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 623+K lk - - d=167 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 623+K hk - - d=57 S=1,- hit=-,28 h=0 a=1D9E30 b=-
+clash aulbath 623+K hk - - d=107 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 623+K hk - - d=167 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 623+K lk+mk - - d=57 S=1,- hit=-,28 h=0 a=1D9E30 b=-
+clash aulbath 623+K lk+mk - - d=107 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 623+K lk+mk - - d=167 S=1,- hit=-,- h=0 a=1D9E30 b=-
+clash aulbath 4123+PP lp+mp - - d=63 S=1,- hit=-,36 h=0 a=1DF350 b=-
+clash aulbath 4123+PP lp+mp - - d=113 S=1,- hit=-,39 h=0 a=1DF350 b=-
+clash aulbath 4123+PP lp+mp - - d=173 S=1,- hit=-,39 h=0 a=1DF350 b=-
+clash aulbath 632+KK lk+mk - - d=57 S=1,- hit=-,- h=0 a=1DCEE8 b=-
+clash aulbath 632+KK lk+mk - - d=107 S=1,- hit=-,- h=0 a=1DCEE8 b=-
+clash aulbath 632+KK lk+mk - - d=167 S=1,- hit=-,46 h=0 a=1DCEE8 b=-
+clash aulbath 632+PP lp+mp - - d=57 S=1,- hit=-,- h=0 a=1DCEE8 b=-
+clash aulbath 632+PP lp+mp - - d=107 S=1,- hit=-,- h=0 a=1DCEE8 b=-
+clash aulbath 632+PP lp+mp - - d=167 S=1,- hit=-,42 h=0 a=1DCEE8 b=-
+clash aulbath [4]6+P lp - - d=273 S=1,- hit=-,- h=0 a=1DCFDC b=-
+clash aulbath [4]6+P lp - - d=323 S=1,- hit=-,- h=0 a=1DCFDC b=-
+clash aulbath [4]6+P lp - - d=336 S=1,- hit=-,- h=0 a=1DCFDC b=-
+clash aulbath [4]6+P hp - - d=273 S=1,- hit=-,- h=0 a=1DD134 b=-
+clash aulbath [4]6+P hp - - d=323 S=1,- hit=-,- h=0 a=1DD134 b=-
+clash aulbath [4]6+P hp - - d=336 S=1,- hit=-,- h=0 a=1DD134 b=-
+clash aulbath [4]6+P lp+mp - - d=273 S=1,- hit=-,62 h=0 a=1DCFDC b=-
+clash aulbath [4]6+P lp+mp - - d=323 S=1,- hit=-,74 h=0 a=1DCFDC b=-
+clash aulbath [4]6+P lp+mp - - d=336 S=1,- hit=-,76 h=0 a=1DCFDC b=-
+clash aulbath [4]6+K lk - - d=273 S=1,- hit=-,- h=0 a=1DCC60 b=-
+clash aulbath [4]6+K lk - - d=323 S=1,- hit=-,- h=0 a=1DCC60 b=-
+clash aulbath [4]6+K lk - - d=336 S=1,- hit=-,- h=0 a=1DCC60 b=-
+clash aulbath [4]6+K hk - - d=273 S=1,- hit=-,42 h=0 a=1DCE10 b=-
+clash aulbath [4]6+K hk - - d=323 S=1,- hit=-,- h=0 a=1DCE10 b=-
+clash aulbath [4]6+K hk - - d=336 S=1,- hit=-,- h=0 a=1DCE10 b=-
+clash aulbath [4]6+K lk+mk - - d=273 S=1,- hit=-,28 h=0 a=1DCC60 b=-
+clash aulbath [4]6+K lk+mk - - d=323 S=1,- hit=-,- h=0 a=1DCC60 b=-
+clash aulbath [4]6+K lk+mk - - d=336 S=1,- hit=-,- h=0 a=1DCC60 b=-
+clash aulbath [4]6+K lk+mk 623+P hp d=299 S=1,-2 hit=-,39 h=0 a=1DCC60 b=17FC20
+clash aulbath 4123+PP lp+mp 236+P lp+mp d=63 S=1,2 hit=22,- h=0 a=1DF350 b=17F214
+clash aulbath [4]6+K lk+mk 28 - d=- S=1,- hit=-,28 h=0 a=1DCC60 b=-
+clash aulbath 4123+PP lp+mp 236+P hp d=193 S=1,16 hit=-,41 h=0 a=1DF350 b=17F13C
+clash aulbath 632+PP lp+mp 63214+K hk d=153 S=1,9 hit=-,- h=0 a=1DCEE8 b=17FE38
+clash aulbath 4123+PP lp+mp 236+P hp d=163 S=1,-7 hit=29,- h=0 a=1DF350 b=17F13C
+clash aulbath [4]6+K lk+mk 63214+K lk+mk d=309 S=1,1 hit=-,- h=0 a=1DCC60 b=17FE38
+clash aulbath [4]6+K hk 236+P hp d=336 S=1,14 hit=78,- h=0 a=1DCE10 b=17F13C
+clash aulbath [4]6+K lk 236+P lp+mp d=323 S=1,12 hit=70,- h=0 a=1DCC60 b=17F214
+clash aulbath 623+K lk+mk 236+P lp d=157 S=1,-1 hit=36,- h=0 a=1D9E30 b=17EF8C
+clash aulbath [4]6+P lp 236+P lp d=333 S=1,8 hit=-,- h=0 a=1DCFDC b=17EF8C
+clash aulbath 623+K lk 236+P lp d=117 S=1,-3 hit=36,- h=0 a=1D9E30 b=17EF8C
+clash aulbath [4]6+K lk+mk 623+P hp d=299 S=1,-9 hit=-,32 h=0 a=1DCC60 b=17FC20
+clash aulbath 4123+PP lp+mp 623+P lp+mp d=86 S=1,-4 hit=9,- h=0 a=1DF350 b=17FCFC
+clash aulbath [4]6+K hk 63214+K hk d=323 S=1,-9 hit=-,- h=0 a=1DCE10 b=17FE38
+clash aulbath 632+KK lk+mk 236+P lp d=87 S=1,11 hit=28,- h=0 a=1DCEE8 b=17EF8C
+clash aulbath 623+K lk 236+P lp d=57 S=1,13 hit=-,32 h=0 a=1D9E30 b=17EF8C
+clash aulbath 623+K lk 28 - d=- S=1,- hit=-,29 h=0 a=1D9E30 b=-
+clash aulbath [4]6+P lp+mp 236+P lp+mp d=333 S=1,15 hit=78,- h=0 a=1DCFDC b=17F214
+clash aulbath [4]6+K lk+mk 236+P hp d=293 S=1,-14 hit=43,- h=0 a=1DCC60 b=17F13C
+clash aulbath 623+PP lp+mp 236+P lp+mp d=157 S=1,-7 hit=27,- h=0 a=1DF2C0 b=17F214
+clash aulbath [4]6+P hp 63214+K hk d=319 S=1,-4 hit=-,- h=0 a=1DD134 b=17FE38
+clash aulbath 623+PP lp+mp 28 - d=- S=1,- hit=-,41 h=0 a=1DF2C0 b=-
+clash aulbath 623+PP lp+mp 623+P hp d=123 S=1,-5 hit=-,43 h=0 a=1DF2C0 b=17FC20
+clash aulbath 632+PP lp+mp 63214+K lk d=153 S=1,4 hit=-,- h=0 a=1DCEE8 b=17FE38
+clash aulbath 623+K lk 63214+K lk+mk d=103 S=1,10 hit=-,- h=0 a=1D9E30 b=17FE38
+clash aulbath [4]6+P hp 236+P lp d=336 S=1,-14 hit=-,- h=0 a=1DD134 b=17EF8C
+clash aulbath [4]6+K hk 28 - d=- S=1,- hit=-,38 h=0 a=1DCE10 b=-
+clash aulbath [4]6+P lp 63214+K lk+mk d=332 S=1,7 hit=-,- h=0 a=1DCFDC b=17FE38
+clash aulbath [4]6+K lk 236+P lp+mp d=293 S=1,0 hit=53,- h=0 a=1DCC60 b=17F214
+clash aulbath 632+KK lk+mk 28 - d=- S=1,- hit=-,- h=0 a=1DCEE8 b=-
+clash aulbath [4]6+K hk 236+P hp d=336 S=1,6 hit=70,- h=0 a=1DCE10 b=17F13C
+clash aulbath 623+K lk 236+P hp d=87 S=1,-13 hit=22,- h=0 a=1D9E30 b=17F13C
+clash aulbath [4]6+P hp 236+P lp d=323 S=1,-10 hit=-,- h=0 a=1DD134 b=17EF8C
+clash aulbath 632+KK lk+mk 236+P hp d=137 S=1,15 hit=38,42 h=0 a=1DCEE8 b=17F13C
+clash aulbath 632+PP lp+mp 236+P lp d=117 S=1,2 hit=24,- h=0 a=1DCEE8 b=17EF8C
+clash aulbath 623+K lk+mk 63214+K lk d=73 S=1,-11 hit=-,- h=0 a=1D9E30 b=17FE38
+clash aulbath 623+PP lp+mp 63214+K hk d=63 S=1,2 hit=-,146 h=0 a=1DF2C0 b=17FE38
+clash aulbath 623+K hk 236+P lp d=107 S=1,13 hit=37,- h=0 a=1D9E30 b=17EF8C
+clash aulbath 623+K lk+mk 236+P lp+mp d=87 S=1,-10 hit=24,- h=0 a=1D9E30 b=17F214
+clash bishamon 236+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 236+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 4123+KK lk+mk - - d=63 S=1,- hit=-,18 h=0 a=1CB076 b=-
+clash bishamon 4123+KK lk+mk - - d=113 S=1,- hit=-,18 h=0 a=1CB076 b=-
+clash bishamon 4123+KK lk+mk - - d=173 S=1,- hit=-,30 h=0 a=1CB076 b=-
+clash bishamon 6324+PP lp+mp - - d=58 S=1,- hit=-,- h=0 a=1CA8AA b=-
+clash bishamon 6324+PP lp+mp - - d=108 S=1,- hit=-,- h=0 a=1CA8AA b=-
+clash bishamon 6324+PP lp+mp - - d=168 S=1,- hit=-,- h=0 a=1CA8AA b=-
+clash bishamon 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp+mp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 4123+P lp - - d=63 S=1,- hit=-,12 h=0 a=1CA23E b=-
+clash bishamon 4123+P lp - - d=113 S=1,- hit=-,22 h=0 a=1CA23E b=-
+clash bishamon 4123+P lp - - d=173 S=1,- hit=-,34 h=0 a=1CA23E b=-
+clash bishamon 4123+P hp - - d=63 S=1,- hit=-,12 h=0 a=1CA23E b=-
+clash bishamon 4123+P hp - - d=113 S=1,- hit=-,19 h=0 a=1CA23E b=-
+clash bishamon 4123+P hp - - d=173 S=1,- hit=-,28 h=0 a=1CA23E b=-
+clash bishamon 4123+P lp+mp - - d=63 S=1,- hit=-,12 h=0 a=1CA2B6 b=-
+clash bishamon 4123+P lp+mp - - d=113 S=1,- hit=-,12 h=0 a=1CA2B6 b=-
+clash bishamon 4123+P lp+mp - - d=173 S=1,- hit=-,17 h=0 a=1CA2B6 b=-
+clash bishamon [4]6+P lp - - d=211 S=1,- hit=-,- h=0 a=1C8876 b=-
+clash bishamon [4]6+P lp - - d=261 S=1,- hit=-,- h=0 a=1C8876 b=-
+clash bishamon [4]6+P lp - - d=321 S=1,- hit=-,- h=0 a=1C8876 b=-
+clash bishamon [4]6+P hp - - d=211 S=1,- hit=-,- h=0 a=1C9056 b=-
+clash bishamon [4]6+P hp - - d=261 S=1,- hit=-,- h=0 a=1C9056 b=-
+clash bishamon [4]6+P hp - - d=321 S=1,- hit=-,- h=0 a=1C9056 b=-
+clash bishamon [4]6+P lp+mp - - d=211 S=1,- hit=-,12 h=0 a=1C92F6 b=-
+clash bishamon [4]6+P lp+mp - - d=261 S=1,- hit=-,- h=0 a=1C92F6 b=-
+clash bishamon [4]6+P lp+mp - - d=321 S=1,- hit=-,- h=0 a=1C92F6 b=-
+clash bishamon [4]6+K lk - - d=211 S=1,- hit=-,- h=0 a=1C96E6 b=-
+clash bishamon [4]6+K lk - - d=261 S=1,- hit=-,- h=0 a=1C96E6 b=-
+clash bishamon [4]6+K lk - - d=321 S=1,- hit=-,- h=0 a=1C96E6 b=-
+clash bishamon [4]6+K hk - - d=211 S=1,- hit=-,10 h=0 a=1C9DA6 b=-
+clash bishamon [4]6+K hk - - d=261 S=1,- hit=-,- h=0 a=1C9DA6 b=-
+clash bishamon [4]6+K hk - - d=321 S=1,- hit=-,- h=0 a=1C9DA6 b=-
+clash bishamon [4]6+K lk+mk - - d=211 S=1,- hit=-,10 h=0 a=1C9FE6 b=-
+clash bishamon [4]6+K lk+mk - - d=261 S=1,- hit=-,- h=0 a=1C9FE6 b=-
+clash bishamon [4]6+K lk+mk - - d=321 S=1,- hit=-,- h=0 a=1C9FE6 b=-
+clash bishamon [4]6+K lk 623+P hp d=237 S=1,-2 hit=-,- h=0 a=1C96E6 b=17FC20
+clash bishamon [4]6+P lp 236+P lp+mp d=211 S=1,2 hit=43,- h=0 a=1C8876 b=17F214
+clash bishamon [4]6+P hp 28 - d=- S=1,- hit=-,- h=0 a=1C9056 b=-
+clash bishamon 4123+P hp 236+P hp d=193 S=1,16 hit=-,32 h=0 a=1CA23E b=17F13C
+clash bishamon [4]6+P lp+mp 63214+K hk d=307 S=1,9 hit=-,- h=0 a=1C92F6 b=17FE38
+clash bishamon [4]6+P hp 236+P hp d=311 S=1,-7 hit=52,- h=0 a=1C9056 b=17F13C
+clash bishamon 236+P lp 63214+K lk+mk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash bishamon 236+P hp 236+P hp d=- S=-,- hit=-,- h=- a=- b=17F13C
+clash bishamon [4]6+K lk 236+P lp+mp d=261 S=1,12 hit=60,- h=0 a=1C96E6 b=17F214
+clash bishamon [4]6+P lp+mp 236+P lp d=311 S=1,-1 hit=-,- h=0 a=1C92F6 b=17EF8C
+clash bishamon 623+P hp 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash bishamon 4123+P lp 236+P lp d=123 S=1,-3 hit=35,- h=0 a=1CA23E b=17EF8C
+clash bishamon 4123+P lp 623+P hp d=86 S=1,-9 hit=2,- h=0 a=1CA23E b=17FC20
+clash bishamon 236+P lp 623+P lp+mp d=- S=-,- hit=-,- h=- a=- b=17FCFC
+clash bishamon [4]6+K lk+mk 63214+K hk d=277 S=1,-9 hit=-,- h=0 a=1C9FE6 b=17FE38
+clash bishamon [4]6+P hp 236+P lp d=241 S=1,11 hit=74,- h=0 a=1C9056 b=17EF8C
+clash bishamon 236+P hp 236+P lp d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 4123+P hp 28 - d=- S=1,- hit=-,17 h=0 a=1CA23E b=-
+clash bishamon [4]6+K lk 236+P lp+mp d=271 S=1,15 hit=64,- h=0 a=1C96E6 b=17F214
+clash bishamon 623+P hp 236+P hp d=- S=-,- hit=-,- h=- a=- b=17F13C
+clash bishamon [4]6+K hk 236+P lp+mp d=311 S=1,-7 hit=48,- h=0 a=1C9DA6 b=17F214
+clash bishamon 236+P lp+mp 63214+K hk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash bishamon 623+P lp+mp 28 - d=- S=-,- hit=-,- h=- a=- b=-
+clash bishamon 623+P lp 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash bishamon 4123+P lp 63214+K lk d=159 S=1,4 hit=-,- h=0 a=1CA23E b=17FE38
+clash bishamon [4]6+P lp+mp 63214+K lk+mk d=257 S=1,10 hit=-,- h=0 a=1C92F6 b=17FE38
+clash bishamon 236+P lp 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash bishamon 4123+KK lk+mk 28 - d=- S=1,- hit=-,- h=0 a=1CB076 b=-
+clash bishamon [4]6+K hk 63214+K lk+mk d=327 S=1,7 hit=-,- h=0 a=1C9DA6 b=17FE38
+clash bishamon [4]6+K lk+mk 236+P lp+mp d=231 S=1,0 hit=-,- h=0 a=1C9FE6 b=17F214
+clash bishamon 4123+P hp 28 - d=- S=1,- hit=-,20 h=0 a=1CA23E b=-
+clash bishamon [4]6+K lk 236+P hp d=336 S=1,6 hit=70,- h=0 a=1C96E6 b=17F13C
+clash bishamon [4]6+K lk 236+P hp d=241 S=1,-13 hit=35,- h=0 a=1C96E6 b=17F13C
+clash bishamon [4]6+P lp 236+P lp d=261 S=1,-10 hit=58,- h=0 a=1C8876 b=17EF8C
+clash bishamon 4123+P lp+mp 236+P hp d=143 S=1,15 hit=-,17 h=0 a=1CA2B6 b=17F13C
+clash bishamon [4]6+K lk 236+P lp d=271 S=1,2 hit=73,- h=0 a=1C96E6 b=17EF8C
+clash bishamon 236+P lp 63214+K lk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash bishamon 236+P lp 63214+K hk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash bishamon 4123+KK lk+mk 236+P lp d=113 S=1,13 hit=-,20 h=0 a=1CB076 b=17EF8C
+clash bishamon 4123+P lp+mp 236+P lp+mp d=90 S=1,-10 hit=-,12 h=0 a=1CA2B6 b=17F214
+clash bulleta 4123+KK lk+mk - - d=63 S=1,- hit=-,20 h=0 a=11ADB8 b=-
+clash bulleta 4123+KK lk+mk - - d=113 S=1,- hit=-,26 h=0 a=11ADB8 b=-
+clash bulleta 4123+KK lk+mk - - d=173 S=1,- hit=-,- h=0 a=11ADB8 b=-
+clash bulleta 4123+PP lp+mp - - d=63 S=1,- hit=-,25 h=0 a=11BC74 b=-
+clash bulleta 4123+PP lp+mp - - d=113 S=1,- hit=-,25 h=0 a=11BC74 b=-
+clash bulleta 4123+PP lp+mp - - d=173 S=1,- hit=-,- h=0 a=11BC74 b=-
+clash bulleta 6324+KK lk+mk - - d=57 S=1,- hit=-,95 h=0 a=11A4A8 b=-
+clash bulleta 6324+KK lk+mk - - d=107 S=1,- hit=-,- h=0 a=11A4A8 b=-
+clash bulleta 6324+KK lk+mk - - d=167 S=1,- hit=-,- h=0 a=11A4A8 b=-
+clash bulleta 214+P lp - - d=60 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P lp - - d=110 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P lp - - d=170 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P hp - - d=60 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P hp - - d=110 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P hp - - d=170 S=1,- hit=-,16 h=0 a=119DAC b=-
+clash bulleta 214+P lp+mp - - d=60 S=1,- hit=-,27 h=0 a=119FE0 b=-
+clash bulleta 214+P lp+mp - - d=110 S=1,- hit=-,27 h=0 a=119FE0 b=-
+clash bulleta 214+P lp+mp - - d=170 S=1,- hit=-,27 h=0 a=119FE0 b=-
+clash bulleta 623+P lp - - d=57 S=1,- hit=-,- h=0 a=11956C b=-
+clash bulleta 623+P lp - - d=107 S=1,- hit=-,- h=0 a=11956C b=-
+clash bulleta 623+P lp - - d=167 S=1,- hit=-,- h=0 a=11956C b=-
+clash bulleta 623+P hp - - d=57 S=1,- hit=-,- h=0 a=11992C b=-
+clash bulleta 623+P hp - - d=107 S=1,- hit=-,- h=0 a=11992C b=-
+clash bulleta 623+P hp - - d=167 S=1,- hit=-,- h=0 a=11992C b=-
+clash bulleta 623+P lp+mp - - d=57 S=1,- hit=-,11 h=0 a=119B0C b=-
+clash bulleta 623+P lp+mp - - d=107 S=1,- hit=-,- h=0 a=119B0C b=-
+clash bulleta 623+P lp+mp - - d=167 S=1,- hit=-,- h=0 a=119B0C b=-
+clash bulleta [4]6+P lp - - d=256 S=1,- hit=-,- h=0 a=118C34 b=-
+clash bulleta [4]6+P lp - - d=306 S=1,- hit=-,- h=0 a=118C34 b=-
+clash bulleta [4]6+P lp - - d=336 S=1,- hit=-,- h=0 a=118C34 b=-
+clash bulleta [4]6+P hp - - d=256 S=1,- hit=-,48 h=0 a=118C34 b=-
+clash bulleta [4]6+P hp - - d=306 S=1,- hit=-,- h=0 a=118C34 b=-
+clash bulleta [4]6+P hp - - d=336 S=1,- hit=-,- h=0 a=118C34 b=-
+clash bulleta [4]6+P lp+mp - - d=256 S=1,- hit=-,42 h=0 a=118DCC b=-
+clash bulleta [4]6+P lp+mp - - d=306 S=1,- hit=-,50 h=0 a=118DCC b=-
+clash bulleta [4]6+P lp+mp - - d=336 S=1,- hit=-,55 h=0 a=118DCC b=-
+clash bulleta [4]6+K lk - - d=256 S=1,- hit=-,- h=0 a=118F64 b=-
+clash bulleta [4]6+K lk - - d=306 S=1,- hit=-,- h=0 a=118F64 b=-
+clash bulleta [4]6+K lk - - d=336 S=1,- hit=-,- h=0 a=118F64 b=-
+clash bulleta [4]6+K hk - - d=256 S=1,- hit=-,44 h=0 a=118F64 b=-
+clash bulleta [4]6+K hk - - d=306 S=1,- hit=-,54 h=0 a=118F64 b=-
+clash bulleta [4]6+K hk - - d=336 S=1,- hit=-,- h=0 a=118F64 b=-
+clash bulleta [4]6+K lk+mk - - d=256 S=1,- hit=-,38 h=0 a=1190E4 b=-
+clash bulleta [4]6+K lk+mk - - d=306 S=1,- hit=-,47 h=0 a=1190E4 b=-
+clash bulleta [4]6+K lk+mk - - d=336 S=1,- hit=-,52 h=0 a=1190E4 b=-
+clash bulleta [2]8+P lp - - d=60 S=1,- hit=-,37 h=0 a=1132C2 b=-
+clash bulleta [2]8+P lp - - d=110 S=1,- hit=-,51 h=0 a=1132C2 b=-
+clash bulleta [2]8+P lp - - d=170 S=1,- hit=-,- h=0 a=1132C2 b=-
+clash bulleta [2]8+P hp - - d=60 S=1,- hit=-,- h=0 a=1132C2 b=-
+clash bulleta [2]8+P hp - - d=110 S=1,- hit=-,41 h=0 a=1132C2 b=-
+clash bulleta [2]8+P hp - - d=170 S=1,- hit=-,49 h=0 a=1132C2 b=-
+clash bulleta [2]8+P lp+mp - - d=60 S=1,- hit=-,- h=0 a=1132C2 b=-
+clash bulleta [2]8+P lp+mp - - d=110 S=1,- hit=-,- h=0 a=1132C2 b=-
+clash bulleta [2]8+P lp+mp - - d=170 S=1,- hit=-,48 h=0 a=1132C2 b=-
+clash bulleta KKK lk+mk+hk - - d=60 S=1,- hit=-,- h=0 a=113096 b=-
+clash bulleta KKK lk+mk+hk - - d=110 S=1,- hit=-,- h=0 a=113096 b=-
+clash bulleta KKK lk+mk+hk - - d=170 S=1,- hit=-,- h=0 a=113096 b=-
+clash bulleta [4]6+K hk 623+P hp d=282 S=1,-2 hit=-,- h=0 a=118F64 b=17FC20
+clash bulleta 214+P lp+mp 236+P lp+mp d=60 S=1,2 hit=21,- h=0 a=119FE0 b=17F214
+clash bulleta [4]6+P lp+mp 28 - d=- S=1,- hit=-,35 h=0 a=118DCC b=-
+clash bulleta 6324+KK lk+mk 236+P hp d=187 S=1,16 hit=57,- h=0 a=11A4A8 b=17F13C
+clash bulleta 214+P lp 63214+K hk d=156 S=1,9 hit=-,- h=0 a=119DAC b=17FE38
+clash bulleta 623+P lp 236+P hp d=157 S=1,-7 hit=27,- h=0 a=11956C b=17F13C
+clash bulleta [4]6+K lk 63214+K lk+mk d=292 S=1,1 hit=-,- h=0 a=118F64 b=17FE38
+clash bulleta 623+P hp 236+P hp d=187 S=1,14 hit=55,- h=0 a=11992C b=17F13C
+clash bulleta [4]6+K hk 236+P lp+mp d=306 S=1,12 hit=-,56 h=0 a=118F64 b=17F214
+clash bulleta 623+P lp+mp 236+P lp d=157 S=1,-1 hit=41,- h=0 a=119B0C b=17EF8C
+clash bulleta [4]6+K lk 236+P lp d=316 S=1,8 hit=-,- h=0 a=118F64 b=17EF8C
+clash bulleta 4123+PP lp+mp 236+P lp d=123 S=1,-3 hit=24,- h=0 a=11BC74 b=17EF8C
+clash bulleta 4123+KK lk+mk 623+P hp d=86 S=1,-9 hit=-,- h=0 a=11ADB8 b=17FC20
+clash bulleta 6324+KK lk+mk 623+P lp+mp d=83 S=1,-4 hit=6,- h=0 a=11A4A8 b=17FCFC
+clash bulleta [2]8+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=1132C2 b=17FE38
+clash bulleta [4]6+K lk+mk 236+P lp d=286 S=1,11 hit=-,45 h=0 a=1190E4 b=17EF8C
+clash bulleta 623+P hp 236+P lp d=57 S=1,13 hit=30,- h=0 a=11992C b=17EF8C
+clash bulleta 4123+PP lp+mp 28 - d=- S=1,- hit=-,34 h=0 a=11BC74 b=-
+clash bulleta [4]6+K hk 236+P lp+mp d=316 S=1,15 hit=73,- h=0 a=118F64 b=17F214
+clash bulleta 214+P hp 236+P hp d=80 S=1,-14 hit=8,- h=0 a=119DAC b=17F13C
+clash bulleta [4]6+K lk 236+P lp+mp d=336 S=1,-7 hit=54,- h=0 a=118F64 b=17F214
+clash bulleta [4]6+K lk 63214+K hk d=302 S=1,-4 hit=-,- h=0 a=118F64 b=17FE38
+clash bulleta [2]8+P lp+mp 28 - d=- S=1,- hit=-,27 h=0 a=1132C2 b=-
+clash bulleta [4]6+K lk 623+P hp d=322 S=1,-5 hit=-,48 h=0 a=118F64 b=17FC20
+clash bulleta [4]6+P lp 63214+K lk d=336 S=1,4 hit=-,- h=0 a=118C34 b=17FE38
+clash bulleta [2]8+P hp 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=1132C2 b=17FE38
+clash bulleta [2]8+P lp 236+P lp d=140 S=1,-14 hit=-,- h=0 a=1132C2 b=17EF8C
+clash bulleta [2]8+P hp 28 - d=- S=1,- hit=-,35 h=0 a=1132C2 b=-
+clash bulleta [4]6+P lp+mp 63214+K lk+mk d=332 S=1,7 hit=-,- h=0 a=118DCC b=17FE38
+clash bulleta 623+P lp+mp 236+P lp+mp d=77 S=1,0 hit=22,- h=0 a=119B0C b=17F214
+clash bulleta 4123+KK lk+mk 28 - d=- S=1,- hit=-,25 h=0 a=11ADB8 b=-
+clash bulleta [2]8+P lp 236+P hp d=190 S=1,6 hit=-,- h=0 a=1132C2 b=17F13C
+clash bulleta 623+P lp 236+P hp d=87 S=1,-13 hit=9,- h=0 a=11956C b=17F13C
+clash bulleta 4123+PP lp+mp 236+P lp d=110 S=1,-10 hit=21,- h=0 a=11BC74 b=17EF8C
+clash bulleta KKK lk+mk+hk 236+P hp d=140 S=1,15 hit=35,- h=0 a=113096 b=17F13C
+clash bulleta [4]6+K lk+mk 236+P lp d=316 S=1,2 hit=-,50 h=0 a=1190E4 b=17EF8C
+clash bulleta [4]6+P lp+mp 63214+K lk d=272 S=1,-11 hit=-,- h=0 a=118DCC b=17FE38
+clash bulleta [2]8+P lp 63214+K hk d=66 S=1,2 hit=-,- h=0 a=1132C2 b=17FE38
+clash bulleta [2]8+P lp+mp 236+P lp d=110 S=1,13 hit=-,51 h=0 a=1132C2 b=17EF8C
+clash bulleta [4]6+P hp 236+P lp+mp d=286 S=1,-10 hit=47,- h=0 a=118C34 b=17F214
+clash demitri 263+PP lp+mp - - d=57 S=1,- hit=-,- h=0 a=12FF62 b=-
+clash demitri 263+PP lp+mp - - d=107 S=1,- hit=-,- h=0 a=12FF62 b=-
+clash demitri 263+PP lp+mp - - d=167 S=1,- hit=-,- h=0 a=12FF62 b=-
+clash demitri 263+KK lk+mk - - d=57 S=1,- hit=-,27 h=0 a=12FE56 b=-
+clash demitri 263+KK lk+mk - - d=107 S=1,- hit=-,37 h=0 a=12FE56 b=-
+clash demitri 263+KK lk+mk - - d=167 S=1,- hit=-,49 h=0 a=12FE56 b=-
+clash demitri 623+P lp - - d=57 S=1,- hit=-,5 h=0 a=12E9FA b=-
+clash demitri 623+P lp - - d=107 S=1,- hit=-,- h=0 a=12E9FA b=-
+clash demitri 623+P lp - - d=167 S=1,- hit=-,- h=0 a=12E9FA b=-
+clash demitri 623+P hp - - d=57 S=1,- hit=-,4 h=0 a=12EB52 b=-
+clash demitri 623+P hp - - d=107 S=1,- hit=-,- h=0 a=12EB52 b=-
+clash demitri 623+P hp - - d=167 S=1,- hit=-,- h=0 a=12EB52 b=-
+clash demitri 623+P lp+mp - - d=57 S=1,- hit=-,5 h=0 a=12EBFE b=-
+clash demitri 623+P lp+mp - - d=107 S=1,- hit=-,- h=0 a=12EBFE b=-
+clash demitri 623+P lp+mp - - d=167 S=1,- hit=-,- h=0 a=12EBFE b=-
+clash demitri 236+P lp - - d=60 S=1,- hit=-,15 h=0 a=12E51A b=-
+clash demitri 236+P lp - - d=110 S=1,- hit=-,25 h=0 a=12E51A b=-
+clash demitri 236+P lp - - d=170 S=1,- hit=-,45 h=0 a=12E51A b=-
+clash demitri 236+P hp - - d=60 S=1,- hit=-,15 h=0 a=12E69A b=-
+clash demitri 236+P hp - - d=110 S=1,- hit=-,21 h=0 a=12E69A b=-
+clash demitri 236+P hp - - d=170 S=1,- hit=-,33 h=0 a=12E69A b=-
+clash demitri 236+P lp+mp - - d=60 S=1,- hit=-,15 h=0 a=12E75A b=-
+clash demitri 236+P lp+mp - - d=110 S=1,- hit=-,20 h=0 a=12E75A b=-
+clash demitri 236+P lp+mp - - d=170 S=1,- hit=-,30 h=0 a=12E75A b=-
+clash demitri 214+K lk - - d=60 S=1,- hit=-,35 h=0 a=12FA7E b=-
+clash demitri 214+K lk - - d=110 S=1,- hit=-,40 h=0 a=12FA7E b=-
+clash demitri 214+K lk - - d=170 S=1,- hit=-,- h=0 a=12FA7E b=-
+clash demitri 214+K hk - - d=60 S=1,- hit=-,- h=0 a=12FA7E b=-
+clash demitri 214+K hk - - d=110 S=1,- hit=-,- h=0 a=12FA7E b=-
+clash demitri 214+K hk - - d=170 S=1,- hit=-,- h=0 a=12FA7E b=-
+clash demitri 214+K lk+mk - - d=60 S=1,- hit=-,- h=0 a=12FB8E b=-
+clash demitri 214+K lk+mk - - d=110 S=1,- hit=-,35 h=0 a=12FB8E b=-
+clash demitri 214+K lk+mk - - d=170 S=1,- hit=-,35 h=0 a=12FB8E b=-
+clash demitri 236+P hp 623+P hp d=86 S=1,-2 hit=10,- h=0 a=12E69A b=17FC20
+clash demitri 623+P lp+mp 236+P lp+mp d=57 S=1,2 hit=-,7 h=0 a=12EBFE b=17F214
+clash demitri 263+KK lk+mk 28 - d=- S=1,- hit=-,29 h=0 a=12FE56 b=-
+clash demitri 623+P hp 236+P hp d=187 S=1,16 hit=56,- h=0 a=12EB52 b=17F13C
+clash demitri 236+P lp 63214+K hk d=156 S=1,9 hit=-,- h=0 a=12E51A b=17FE38
+clash demitri 263+PP lp+mp 236+P hp d=157 S=1,-7 hit=23,- h=0 a=12FF62 b=17F13C
+clash demitri 623+P lp+mp 63214+K lk+mk d=93 S=1,1 hit=-,- h=0 a=12EBFE b=17FE38
+clash demitri 214+K lk+mk 236+P hp d=190 S=1,14 hit=-,40 h=0 a=12FB8E b=17F13C
+clash demitri 623+P lp+mp 236+P lp+mp d=107 S=1,12 hit=42,- h=0 a=12EBFE b=17F214
+clash demitri 214+K hk 236+P lp d=160 S=1,-1 hit=-,- h=0 a=12FA7E b=17EF8C
+clash demitri 263+KK lk+mk 236+P lp d=117 S=1,8 hit=-,40 h=0 a=12FE56 b=17EF8C
+clash demitri 214+K hk 236+P lp d=120 S=1,-3 hit=-,- h=0 a=12FA7E b=17EF8C
+clash demitri 263+PP lp+mp 623+P hp d=83 S=1,-9 hit=2,- h=0 a=12FF62 b=17FC20
+clash demitri 236+P lp+mp 623+P lp+mp d=86 S=1,-4 hit=9,- h=0 a=12E75A b=17FCFC
+clash demitri 214+K lk+mk 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=12FB8E b=17FE38
+clash demitri 623+P lp+mp 236+P lp d=87 S=1,11 hit=43,- h=0 a=12EBFE b=17EF8C
+clash demitri 623+P lp 236+P lp d=- S=1,- hit=-,5 h=0 a=12E9FA b=-
+clash demitri 623+P lp+mp 28 - d=- S=1,- hit=-,25 h=0 a=12EBFE b=-
+clash demitri 214+K lk+mk 236+P lp+mp d=120 S=1,15 hit=-,37 h=0 a=12FB8E b=17F214
+clash demitri 623+P lp+mp 236+P hp d=77 S=1,-14 hit=9,- h=0 a=12EBFE b=17F13C
+clash demitri 214+K lk+mk 236+P lp+mp d=160 S=1,-7 hit=-,37 h=0 a=12FB8E b=17F214
+clash demitri 214+K hk 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=12FA7E b=17FE38
+clash demitri 623+P lp+mp 28 - d=- S=1,- hit=-,21 h=0 a=12EBFE b=-
+clash demitri 236+P hp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=12E69A b=17FC20
+clash demitri 263+PP lp+mp 63214+K lk d=153 S=1,4 hit=-,- h=0 a=12FF62 b=17FE38
+clash demitri 236+P hp 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=12E69A b=17FE38
+clash demitri 263+KK lk+mk 236+P lp d=137 S=1,-14 hit=26,- h=0 a=12FE56 b=17EF8C
+clash demitri 263+KK lk+mk 28 - d=- S=1,- hit=-,37 h=0 a=12FE56 b=-
+clash demitri 263+PP lp+mp 63214+K lk+mk d=173 S=1,7 hit=-,- h=0 a=12FF62 b=17FE38
+clash demitri 214+K hk 236+P lp+mp d=80 S=1,0 hit=-,- h=0 a=12FA7E b=17F214
+clash demitri 263+PP lp+mp 28 - d=- S=1,- hit=-,- h=0 a=12FF62 b=-
+clash demitri 623+P lp+mp 236+P hp d=187 S=1,6 hit=46,- h=0 a=12EBFE b=17F13C
+clash demitri 214+K hk 236+P hp d=90 S=1,-13 hit=11,- h=0 a=12FA7E b=17F13C
+clash demitri 623+P hp 236+P lp d=107 S=1,-10 hit=-,- h=0 a=12EB52 b=17EF8C
+clash demitri 214+K hk 236+P hp d=140 S=1,15 hit=-,- h=0 a=12FA7E b=17F13C
+clash demitri 236+P lp+mp 236+P lp d=120 S=1,2 hit=-,28 h=0 a=12E75A b=17EF8C
+clash demitri 214+K hk 63214+K lk d=76 S=1,-11 hit=-,- h=0 a=12FA7E b=17FE38
+clash demitri 623+P lp 63214+K hk d=63 S=1,2 hit=-,- h=0 a=12E9FA b=17FE38
+clash demitri 263+KK lk+mk 236+P lp d=107 S=1,13 hit=-,38 h=0 a=12FE56 b=17EF8C
+clash demitri 263+PP lp+mp 236+P lp+mp d=87 S=1,-10 hit=14,- h=0 a=12FF62 b=17F214
+clash felicia 623+P lp - - d=57 S=1,- hit=-,13 h=0 a=1B7008 b=-
+clash felicia 623+P lp - - d=107 S=1,- hit=-,13 h=0 a=1B7008 b=-
+clash felicia 623+P lp - - d=167 S=1,- hit=-,- h=0 a=1B7008 b=-
+clash felicia 623+P hp - - d=57 S=1,- hit=-,- h=0 a=1B7340 b=-
+clash felicia 623+P hp - - d=107 S=1,- hit=-,- h=0 a=1B7340 b=-
+clash felicia 623+P hp - - d=167 S=1,- hit=-,36 h=0 a=1B7340 b=-
+clash felicia 623+P lp+mp - - d=57 S=1,- hit=-,- h=0 a=1B7524 b=-
+clash felicia 623+P lp+mp - - d=107 S=1,- hit=-,- h=0 a=1B7524 b=-
+clash felicia 623+P lp+mp - - d=167 S=1,- hit=-,51 h=0 a=1B7524 b=-
+clash felicia 623+K lk - - d=57 S=1,- hit=-,7 h=0 a=1B6820 b=-
+clash felicia 623+K lk - - d=107 S=1,- hit=-,28 h=0 a=1B6820 b=-
+clash felicia 623+K lk - - d=167 S=1,- hit=-,37 h=0 a=1B6820 b=-
+clash felicia 623+K hk - - d=57 S=1,- hit=-,7 h=0 a=1B6BC0 b=-
+clash felicia 623+K hk - - d=107 S=1,- hit=-,30 h=0 a=1B6BC0 b=-
+clash felicia 623+K hk - - d=167 S=1,- hit=-,37 h=0 a=1B6BC0 b=-
+clash felicia 623+K lk+mk - - d=57 S=1,- hit=-,7 h=0 a=1B6D90 b=-
+clash felicia 623+K lk+mk - - d=107 S=1,- hit=-,29 h=0 a=1B6D90 b=-
+clash felicia 623+K lk+mk - - d=167 S=1,- hit=-,36 h=0 a=1B6D90 b=-
+clash felicia 4123+PP lp+mp - - d=64 S=1,- hit=-,13 h=0 a=1B86E8 b=-
+clash felicia 4123+PP lp+mp - - d=114 S=1,- hit=-,18 h=0 a=1B86E8 b=-
+clash felicia 4123+PP lp+mp - - d=174 S=1,- hit=-,24 h=0 a=1B86E8 b=-
+clash felicia 4123+KK lk+mk - - d=64 S=1,- hit=-,27 h=0 a=1B8D80 b=-
+clash felicia 4123+KK lk+mk - - d=114 S=1,- hit=-,34 h=0 a=1B8D80 b=-
+clash felicia 4123+KK lk+mk - - d=174 S=1,- hit=-,40 h=0 a=1B8D80 b=-
+clash felicia 236+P lp - - d=60 S=1,- hit=-,10 h=0 a=1B5EA0 b=-
+clash felicia 236+P lp - - d=110 S=1,- hit=-,17 h=0 a=1B5EA0 b=-
+clash felicia 236+P lp - - d=170 S=1,- hit=-,25 h=0 a=1B5EA0 b=-
+clash felicia 236+P hp - - d=60 S=1,- hit=-,12 h=0 a=1B6360 b=-
+clash felicia 236+P hp - - d=110 S=1,- hit=-,19 h=0 a=1B6360 b=-
+clash felicia 236+P hp - - d=170 S=1,- hit=-,24 h=0 a=1B6360 b=-
+clash felicia 236+P lp+mp - - d=60 S=1,- hit=-,11 h=0 a=1B65C0 b=-
+clash felicia 236+P lp+mp - - d=110 S=1,- hit=-,17 h=0 a=1B65C0 b=-
+clash felicia 236+P lp+mp - - d=170 S=1,- hit=-,21 h=0 a=1B65C0 b=-
+clash felicia 4123+PP lp+mp 623+P hp d=90 S=1,-2 hit=9,- h=0 a=1B86E8 b=17FC20
+clash felicia 623+K hk 236+P lp+mp d=57 S=1,2 hit=-,7 h=0 a=1B6BC0 b=17F214
+clash felicia 623+P hp 28 - d=- S=1,- hit=-,34 h=0 a=1B7340 b=-
+clash felicia 623+K lk 236+P hp d=187 S=1,16 hit=37,- h=0 a=1B6820 b=17F13C
+clash felicia 623+K lk+mk 63214+K hk d=153 S=1,9 hit=-,- h=0 a=1B6D90 b=17FE38
+clash felicia 623+P lp 236+P hp d=157 S=1,-7 hit=13,- h=0 a=1B7008 b=17F13C
+clash felicia 623+K hk 63214+K lk+mk d=93 S=1,1 hit=-,- h=0 a=1B6BC0 b=17FE38
+clash felicia 236+P lp+mp 236+P hp d=190 S=1,14 hit=-,23 h=0 a=1B65C0 b=17F13C
+clash felicia 623+K hk 236+P lp+mp d=107 S=1,12 hit=-,31 h=0 a=1B6BC0 b=17F214
+clash felicia 236+P hp 236+P lp d=160 S=1,-1 hit=-,23 h=0 a=1B6360 b=17EF8C
+clash felicia 623+P hp 236+P lp d=117 S=1,8 hit=-,36 h=0 a=1B7340 b=17EF8C
+clash felicia 236+P hp 236+P lp d=120 S=1,-3 hit=-,20 h=0 a=1B6360 b=17EF8C
+clash felicia 623+P lp 623+P hp d=83 S=1,-9 hit=-,- h=0 a=1B7008 b=17FC20
+clash felicia 4123+KK lk+mk 623+P lp+mp d=90 S=1,-4 hit=9,- h=0 a=1B8D80 b=17FCFC
+clash felicia 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=1B65C0 b=17FE38
+clash felicia 623+K hk 236+P lp d=- S=1,- hit=-,7 h=0 a=1B6BC0 b=-
+clash felicia 623+P lp+mp 236+P lp d=57 S=1,13 hit=-,- h=0 a=1B7524 b=17EF8C
+clash felicia 623+K hk 28 - d=- S=1,- hit=-,29 h=0 a=1B6BC0 b=-
+clash felicia 236+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,18 h=0 a=1B65C0 b=17F214
+clash felicia 623+K hk 236+P hp d=77 S=1,-14 hit=7,- h=0 a=1B6BC0 b=17F13C
+clash felicia 236+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=-,21 h=0 a=1B65C0 b=17F214
+clash felicia 236+P hp 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=1B6360 b=17FE38
+clash felicia 623+K hk 28 - d=- S=1,- hit=-,7 h=0 a=1B6BC0 b=-
+clash felicia 4123+PP lp+mp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=1B86E8 b=17FC20
+clash felicia 623+P lp 63214+K lk d=153 S=1,4 hit=-,- h=0 a=1B7008 b=17FE38
+clash felicia 4123+PP lp+mp 63214+K lk+mk d=110 S=1,10 hit=-,- h=0 a=1B86E8 b=17FE38
+clash felicia 623+P hp 236+P lp d=137 S=1,-14 hit=16,- h=0 a=1B7340 b=17EF8C
+clash felicia 623+P hp 28 - d=- S=1,- hit=-,34 h=0 a=1B7340 b=-
+clash felicia 623+P lp 63214+K lk+mk d=173 S=1,7 hit=-,- h=0 a=1B7008 b=17FE38
+clash felicia 236+P hp 236+P lp+mp d=80 S=1,0 hit=-,16 h=0 a=1B6360 b=17F214
+clash felicia 623+P lp 28 - d=- S=1,- hit=-,- h=0 a=1B7008 b=-
+clash felicia 623+K hk 236+P hp d=187 S=1,6 hit=39,- h=0 a=1B6BC0 b=17F13C
+clash felicia 236+P hp 236+P hp d=90 S=1,-13 hit=-,17 h=0 a=1B6360 b=17F13C
+clash felicia 623+K lk 236+P lp d=107 S=1,-10 hit=13,- h=0 a=1B6820 b=17EF8C
+clash felicia 236+P hp 236+P hp d=140 S=1,15 hit=-,22 h=0 a=1B6360 b=17F13C
+clash felicia 4123+KK lk+mk 236+P lp d=124 S=1,2 hit=-,36 h=0 a=1B8D80 b=17EF8C
+clash felicia 236+P hp 63214+K lk d=76 S=1,-11 hit=-,- h=0 a=1B6360 b=17FE38
+clash felicia 623+P lp+mp 63214+K hk d=63 S=1,2 hit=-,- h=0 a=1B7524 b=17FE38
+clash felicia 623+P hp 236+P lp d=107 S=1,13 hit=-,- h=0 a=1B7340 b=17EF8C
+clash felicia 623+P lp 236+P lp+mp d=87 S=1,-10 hit=10,- h=0 a=1B7008 b=17F214
+clash gallon 4123+KK lk+mk - - d=64 S=1,- hit=-,44 h=0 a=13F856 b=-
+clash gallon 4123+KK lk+mk - - d=114 S=1,- hit=-,49 h=0 a=13F856 b=-
+clash gallon 4123+KK lk+mk - - d=174 S=1,- hit=-,53 h=0 a=13F856 b=-
+clash gallon 623+P lp - - d=56 S=1,- hit=-,14 h=0 a=13FDF2 b=-
+clash gallon 623+P lp - - d=106 S=1,- hit=-,16 h=0 a=13FDF2 b=-
+clash gallon 623+P lp - - d=166 S=1,- hit=-,- h=0 a=13FDF2 b=-
+clash gallon 623+P hp - - d=56 S=1,- hit=-,14 h=0 a=13FDF2 b=-
+clash gallon 623+P hp - - d=106 S=1,- hit=-,16 h=0 a=13FDF2 b=-
+clash gallon 623+P hp - - d=166 S=1,- hit=-,- h=0 a=13FDF2 b=-
+clash gallon 623+P lp+mp - - d=56 S=1,- hit=-,14 h=0 a=140A56 b=-
+clash gallon 623+P lp+mp - - d=106 S=1,- hit=-,16 h=0 a=140A56 b=-
+clash gallon 623+P lp+mp - - d=166 S=1,- hit=-,- h=0 a=140A56 b=-
+clash gallon 236+P lp - - d=60 S=1,- hit=-,14 h=0 a=13FAA2 b=-
+clash gallon 236+P lp - - d=110 S=1,- hit=-,16 h=0 a=13FAA2 b=-
+clash gallon 236+P lp - - d=170 S=1,- hit=-,23 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=60 S=1,- hit=-,14 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=110 S=1,- hit=-,16 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=170 S=1,- hit=-,23 h=0 a=13FAA2 b=-
+clash gallon 236+P lp+mp - - d=60 S=1,- hit=-,14 h=0 a=140706 b=-
+clash gallon 236+P lp+mp - - d=110 S=1,- hit=-,15 h=0 a=140706 b=-
+clash gallon 236+P lp+mp - - d=170 S=1,- hit=-,20 h=0 a=140706 b=-
+clash gallon 214+P lp - - d=60 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P lp - - d=110 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P lp - - d=170 S=1,- hit=-,- h=0 a=141A4E b=-
+clash gallon 214+P hp - - d=60 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P hp - - d=110 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P hp - - d=170 S=1,- hit=-,13 h=0 a=141A4E b=-
+clash gallon 214+P lp+mp - - d=60 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P lp+mp - - d=110 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 214+P lp+mp - - d=170 S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 236+P lp - - d=60 S=1,- hit=-,14 h=0 a=13FAA2 b=-
+clash gallon 236+P lp - - d=110 S=1,- hit=-,16 h=0 a=13FAA2 b=-
+clash gallon 236+P lp - - d=170 S=1,- hit=-,23 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=60 S=1,- hit=-,14 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=110 S=1,- hit=-,16 h=0 a=13FAA2 b=-
+clash gallon 236+P hp - - d=170 S=1,- hit=-,23 h=0 a=13FAA2 b=-
+clash gallon 236+P lp+mp - - d=60 S=1,- hit=-,14 h=0 a=140706 b=-
+clash gallon 236+P lp+mp - - d=110 S=1,- hit=-,15 h=0 a=140706 b=-
+clash gallon 236+P lp+mp - - d=170 S=1,- hit=-,20 h=0 a=140706 b=-
+clash gallon 28+K lk - - d=60 S=1,- hit=-,5 h=0 a=13F3BE b=-
+clash gallon 28+K lk - - d=110 S=1,- hit=-,- h=0 a=13F3BE b=-
+clash gallon 28+K lk - - d=170 S=1,- hit=-,- h=0 a=13F3BE b=-
+clash gallon 28+K hk - - d=60 S=1,- hit=-,5 h=0 a=13F5E6 b=-
+clash gallon 28+K hk - - d=110 S=1,- hit=-,- h=0 a=13F5E6 b=-
+clash gallon 28+K hk - - d=170 S=1,- hit=-,- h=0 a=13F5E6 b=-
+clash gallon 28+K lk+mk - - d=60 S=1,- hit=-,5 h=0 a=13F6EE b=-
+clash gallon 28+K lk+mk - - d=110 S=1,- hit=-,7 h=0 a=13F6EE b=-
+clash gallon 28+K lk+mk - - d=170 S=1,- hit=-,- h=0 a=13F6EE b=-
+clash gallon KKK lk+mk+hk - - d=60 S=1,- hit=-,- h=0 a=13E6F2 b=-
+clash gallon KKK lk+mk+hk - - d=110 S=1,- hit=-,- h=0 a=13E6F2 b=-
+clash gallon KKK lk+mk+hk - - d=170 S=1,- hit=-,- h=0 a=13E6F2 b=-
+clash gallon 28+K hk 623+P hp d=86 S=1,-2 hit=2,- h=0 a=13F5E6 b=17FC20
+clash gallon 236+P hp 236+P lp+mp d=60 S=1,2 hit=-,14 h=0 a=13FAA2 b=17F214
+clash gallon 236+P lp+mp 28 - d=- S=1,- hit=-,- h=0 a=140706 b=-
+clash gallon 214+P lp+mp 236+P hp d=190 S=1,16 hit=38,- h=0 a=141A4E b=17F13C
+clash gallon 28+K lk 63214+K hk d=156 S=1,9 hit=-,- h=0 a=13F3BE b=17FE38
+clash gallon 236+P lp+mp 236+P hp d=160 S=1,-7 hit=16,- h=0 a=140706 b=17F13C
+clash gallon 4123+KK lk+mk 63214+K lk+mk d=100 S=1,1 hit=-,- h=0 a=13F856 b=17FE38
+clash gallon 623+P lp 236+P hp d=186 S=1,14 hit=-,- h=0 a=13FDF2 b=17F13C
+clash gallon 28+K hk 236+P lp+mp d=110 S=1,12 hit=41,- h=0 a=13F5E6 b=17F214
+clash gallon 28+K lk 236+P lp d=160 S=1,-1 hit=35,- h=0 a=13F3BE b=17EF8C
+clash gallon 236+P lp+mp 236+P lp d=120 S=1,8 hit=-,17 h=0 a=140706 b=17EF8C
+clash gallon 214+P hp 236+P lp d=120 S=1,-3 hit=-,11 h=0 a=141A4E b=17EF8C
+clash gallon 214+P hp 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash gallon 4123+KK lk+mk 623+P lp+mp d=90 S=1,-4 hit=6,- h=0 a=13F856 b=17FCFC
+clash gallon KKK lk+mk+hk 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=13E6F2 b=17FE38
+clash gallon 236+P lp+mp 236+P lp d=90 S=1,11 hit=-,15 h=0 a=140706 b=17EF8C
+clash gallon 623+P lp 236+P lp d=56 S=1,13 hit=-,14 h=0 a=13FDF2 b=17EF8C
+clash gallon 214+P lp+mp 28 - d=- S=1,- hit=-,11 h=0 a=141A4E b=-
+clash gallon 28+K hk 236+P lp+mp d=120 S=1,15 hit=41,- h=0 a=13F5E6 b=17F214
+clash gallon 236+P lp+mp 236+P hp d=80 S=1,-14 hit=5,- h=0 a=140706 b=17F13C
+clash gallon 28+K lk+mk 236+P lp+mp d=160 S=1,-7 hit=-,- h=0 a=13F6EE b=17F214
+clash gallon 623+P hp 63214+K hk d=102 S=1,-4 hit=-,- h=0 a=13FDF2 b=17FE38
+clash gallon 214+P lp 28 - d=- S=1,- hit=-,12 h=0 a=141A4E b=-
+clash gallon 236+P hp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=13FAA2 b=17FC20
+clash gallon 214+P hp 63214+K lk d=156 S=1,4 hit=-,- h=0 a=141A4E b=17FE38
+clash gallon 28+K lk 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=13F3BE b=17FE38
+clash gallon 4123+KK lk+mk 236+P lp d=144 S=1,-14 hit=22,- h=0 a=13F856 b=17EF8C
+clash gallon 623+P lp+mp 28 - d=- S=1,- hit=-,- h=0 a=140A56 b=-
+clash gallon 28+K lk+mk 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=13F6EE b=17FE38
+clash gallon KKK lk+mk+hk 236+P lp+mp d=80 S=1,0 hit=19,- h=0 a=13E6F2 b=17F214
+clash gallon 214+P lp+mp 28 - d=- S=1,- hit=-,26 h=0 a=141A4E b=-
+clash gallon 28+K hk 236+P hp d=190 S=1,6 hit=42,- h=0 a=13F5E6 b=17F13C
+clash gallon 28+K hk 236+P hp d=90 S=1,-13 hit=5,- h=0 a=13F5E6 b=17F13C
+clash gallon 236+P hp 236+P lp d=110 S=1,-10 hit=14,- h=0 a=13FAA2 b=17EF8C
+clash gallon 236+P lp 236+P hp d=140 S=1,15 hit=-,21 h=0 a=13FAA2 b=17F13C
+clash gallon 28+K hk 236+P lp d=120 S=1,2 hit=-,- h=0 a=13F5E6 b=17EF8C
+clash gallon 4123+KK lk+mk 63214+K lk d=80 S=1,-11 hit=-,- h=0 a=13F856 b=17FE38
+clash gallon 4123+KK lk+mk 63214+K hk d=70 S=1,2 hit=-,- h=0 a=13F856 b=17FE38
+clash gallon 623+P lp+mp 236+P lp d=106 S=1,13 hit=-,17 h=0 a=140A56 b=17EF8C
+clash gallon 236+P lp 236+P lp+mp d=90 S=1,-10 hit=12,- h=0 a=13FAA2 b=17F214
+clash jedah 4123+KK lk+mk - - d=63 S=1,- hit=-,- h=0 a=24F06E b=-
+clash jedah 4123+KK lk+mk - - d=113 S=1,- hit=-,- h=0 a=24F06E b=-
+clash jedah 4123+KK lk+mk - - d=173 S=1,- hit=-,- h=0 a=24F06E b=-
+clash jedah 214+P lp - - d=60 S=1,- hit=-,72 h=0 a=24FCA6 b=-
+clash jedah 214+P lp - - d=110 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 214+P lp - - d=170 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 214+P hp - - d=60 S=1,- hit=-,72 h=0 a=24FCA6 b=-
+clash jedah 214+P hp - - d=110 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 214+P hp - - d=170 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 214+P lp+mp - - d=60 S=1,- hit=-,117 h=0 a=24FCA6 b=-
+clash jedah 214+P lp+mp - - d=110 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 214+P lp+mp - - d=170 S=1,- hit=-,- h=0 a=24FCA6 b=-
+clash jedah 236+P lp - - d=60 S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P lp - - d=110 S=1,- hit=-,46 h=0 a=24E6F6 b=-
+clash jedah 236+P lp - - d=170 S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P hp - - d=60 S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P hp - - d=110 S=1,- hit=-,46 h=0 a=24E6F6 b=-
+clash jedah 236+P hp - - d=170 S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P lp+mp - - d=60 S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P lp+mp - - d=110 S=1,- hit=-,46 h=0 a=24E6F6 b=-
+clash jedah 236+P lp+mp - - d=170 S=1,- hit=-,46 h=0 a=24E6F6 b=-
+clash jedah 236+P lp+mp 623+P hp d=86 S=1,-2 hit=9,- h=0 a=24E6F6 b=17FC20
+clash jedah 236+P lp 236+P lp+mp d=60 S=1,2 hit=22,- h=0 a=24E6F6 b=17F214
+clash jedah 4123+KK lk+mk 28 - d=- S=1,- hit=-,- h=0 a=24F06E b=-
+clash jedah 214+P lp 236+P hp d=190 S=1,16 hit=70,- h=0 a=24FCA6 b=17F13C
+clash jedah 4123+KK lk+mk 63214+K hk d=159 S=1,9 hit=-,- h=0 a=24F06E b=17FE38
+clash jedah 236+P hp 236+P hp d=160 S=1,-7 hit=28,- h=0 a=24E6F6 b=17F13C
+clash jedah 214+P lp+mp 63214+K lk+mk d=96 S=1,1 hit=-,- h=0 a=24FCA6 b=17FE38
+clash jedah 4123+KK lk+mk 236+P hp d=193 S=1,14 hit=53,- h=0 a=24F06E b=17F13C
+clash jedah 236+P hp 236+P lp+mp d=110 S=1,12 hit=39,- h=0 a=24E6F6 b=17F214
+clash jedah 214+P lp+mp 236+P lp d=160 S=1,-1 hit=71,- h=0 a=24FCA6 b=17EF8C
+clash jedah 214+P lp 236+P lp d=120 S=1,8 hit=63,- h=0 a=24FCA6 b=17EF8C
+clash jedah 214+P hp 236+P lp d=120 S=1,-3 hit=59,- h=0 a=24FCA6 b=17EF8C
+clash jedah 214+P lp 623+P hp d=86 S=1,-9 hit=-,72 h=0 a=24FCA6 b=17FC20
+clash jedah 214+P hp 623+P lp+mp d=86 S=1,-4 hit=6,- h=0 a=24FCA6 b=17FCFC
+clash jedah 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=24E6F6 b=17FE38
+clash jedah 236+P lp+mp 236+P lp d=90 S=1,11 hit=38,- h=0 a=24E6F6 b=17EF8C
+clash jedah 214+P lp+mp 236+P lp d=60 S=1,13 hit=-,120 h=0 a=24FCA6 b=17EF8C
+clash jedah 236+P hp 28 - d=- S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P hp 236+P lp+mp d=120 S=1,15 hit=44,- h=0 a=24E6F6 b=17F214
+clash jedah 214+P lp+mp 236+P hp d=80 S=1,-14 hit=9,- h=0 a=24FCA6 b=17F13C
+clash jedah 236+P hp 236+P lp+mp d=160 S=1,-7 hit=27,- h=0 a=24E6F6 b=17F214
+clash jedah 214+P hp 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=24FCA6 b=17FE38
+clash jedah 236+P lp 28 - d=- S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 236+P lp+mp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=24E6F6 b=17FC20
+clash jedah 214+P lp+mp 63214+K lk d=156 S=1,4 hit=-,- h=0 a=24FCA6 b=17FE38
+clash jedah 214+P lp+mp 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=24FCA6 b=17FE38
+clash jedah 236+P lp+mp 236+P lp d=140 S=1,-14 hit=26,- h=0 a=24E6F6 b=17EF8C
+clash jedah 236+P hp 28 - d=- S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 214+P lp+mp 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=24FCA6 b=17FE38
+clash jedah 214+P lp 236+P lp+mp d=80 S=1,0 hit=-,72 h=0 a=24FCA6 b=17F214
+clash jedah 236+P lp+mp 28 - d=- S=1,- hit=-,- h=0 a=24E6F6 b=-
+clash jedah 214+P lp+mp 236+P hp d=190 S=1,6 hit=65,- h=0 a=24FCA6 b=17F13C
+clash jedah 236+P lp 236+P hp d=90 S=1,-13 hit=11,- h=0 a=24E6F6 b=17F13C
+clash jedah 214+P hp 236+P lp d=110 S=1,-10 hit=50,- h=0 a=24FCA6 b=17EF8C
+clash jedah 236+P hp 236+P hp d=140 S=1,15 hit=-,46 h=0 a=24E6F6 b=17F13C
+clash jedah 4123+KK lk+mk 236+P lp d=123 S=1,2 hit=34,- h=0 a=24F06E b=17EF8C
+clash jedah 4123+KK lk+mk 63214+K lk d=79 S=1,-11 hit=-,- h=0 a=24F06E b=17FE38
+clash jedah 236+P hp 63214+K hk d=66 S=1,2 hit=-,- h=0 a=24E6F6 b=17FE38
+clash jedah 4123+KK lk+mk 236+P lp d=113 S=1,13 hit=43,- h=0 a=24F06E b=17EF8C
+clash jedah 236+P lp 236+P lp+mp d=90 S=1,-10 hit=14,- h=0 a=24E6F6 b=17F214
+clash leilei 623+P lp - - d=59 S=1,- hit=-,30 h=0 a=21BE1A b=-
+clash leilei 623+P lp - - d=109 S=1,- hit=-,30 h=0 a=21BE1A b=-
+clash leilei 623+P lp - - d=169 S=1,- hit=-,51 h=0 a=21BE1A b=-
+clash leilei 623+P hp - - d=59 S=1,- hit=-,34 h=0 a=21BE1A b=-
+clash leilei 623+P hp - - d=109 S=1,- hit=-,56 h=0 a=21BE1A b=-
+clash leilei 623+P hp - - d=169 S=1,- hit=-,59 h=0 a=21BE1A b=-
+clash leilei 623+P lp+mp - - d=59 S=1,- hit=-,32 h=0 a=21BE1A b=-
+clash leilei 623+P lp+mp - - d=109 S=1,- hit=-,32 h=0 a=21BE1A b=-
+clash leilei 623+P lp+mp - - d=169 S=1,- hit=-,54 h=0 a=21BE1A b=-
+clash leilei 4123+PP lp+mp - - d=63 S=1,- hit=-,- h=0 a=21B476 b=-
+clash leilei 4123+PP lp+mp - - d=113 S=1,- hit=-,- h=0 a=21B476 b=-
+clash leilei 4123+PP lp+mp - - d=173 S=1,- hit=-,- h=0 a=21B476 b=-
+clash leilei 4123+KK lk+mk - - d=63 S=1,- hit=-,33 h=0 a=21C10A b=-
+clash leilei 4123+KK lk+mk - - d=113 S=1,- hit=-,33 h=0 a=21C10A b=-
+clash leilei 4123+KK lk+mk - - d=173 S=1,- hit=-,49 h=0 a=21C10A b=-
+clash leilei 236+P lp - - d=60 S=1,- hit=-,- h=0 a=21B57E b=-
+clash leilei 236+P lp - - d=110 S=1,- hit=-,17 h=0 a=21B57E b=-
+clash leilei 236+P lp - - d=170 S=1,- hit=-,24 h=0 a=21B57E b=-
+clash leilei 236+P hp - - d=60 S=1,- hit=-,17 h=0 a=21B746 b=-
+clash leilei 236+P hp - - d=110 S=1,- hit=-,104 h=0 a=21B746 b=-
+clash leilei 236+P hp - - d=170 S=1,- hit=-,- h=0 a=21B746 b=-
+clash leilei 236+P lp+mp - - d=60 S=1,- hit=-,17 h=0 a=21B84E b=-
+clash leilei 236+P lp+mp - - d=110 S=1,- hit=-,17 h=0 a=21B84E b=-
+clash leilei 236+P lp+mp - - d=170 S=1,- hit=-,24 h=0 a=21B84E b=-
+clash leilei 214+P lp - - d=60 S=1,- hit=-,10 h=0 a=21BA2E b=-
+clash leilei 214+P lp - - d=110 S=1,- hit=-,- h=0 a=21BA2E b=-
+clash leilei 214+P lp - - d=170 S=1,- hit=-,- h=0 a=21BA2E b=-
+clash leilei 214+P hp - - d=60 S=1,- hit=-,14 h=0 a=21BBB6 b=-
+clash leilei 214+P hp - - d=110 S=1,- hit=-,31 h=0 a=21BBB6 b=-
+clash leilei 214+P hp - - d=170 S=1,- hit=-,- h=0 a=21BBB6 b=-
+clash leilei 214+P lp+mp - - d=60 S=1,- hit=-,17 h=0 a=21BC7A b=-
+clash leilei 214+P lp+mp - - d=110 S=1,- hit=-,34 h=0 a=21BC7A b=-
+clash leilei 214+P lp+mp - - d=170 S=1,- hit=-,94 h=0 a=21BC7A b=-
+clash leilei 236+P hp 623+P hp d=86 S=1,-2 hit=4,- h=0 a=21B746 b=17FC20
+clash leilei 4123+KK lk+mk 236+P lp+mp d=63 S=1,2 hit=21,- h=0 a=21C10A b=17F214
+clash leilei 623+P hp 28 - d=- S=1,- hit=-,34 h=0 a=21BE1A b=-
+clash leilei 4123+PP lp+mp 236+P hp d=193 S=1,16 hit=53,- h=0 a=21B476 b=17F13C
+clash leilei 236+P lp 63214+K hk d=156 S=1,9 hit=-,- h=0 a=21B57E b=17FE38
+clash leilei 623+P lp 236+P hp d=159 S=1,-7 hit=23,- h=0 a=21BE1A b=17F13C
+clash leilei 4123+KK lk+mk 63214+K lk+mk d=99 S=1,1 hit=-,- h=0 a=21C10A b=17FE38
+clash leilei 214+P lp+mp 236+P hp d=190 S=1,14 hit=-,56 h=0 a=21BC7A b=17F13C
+clash leilei 4123+KK lk+mk 236+P lp+mp d=113 S=1,12 hit=36,33 h=0 a=21C10A b=17F214
+clash leilei 214+P hp 236+P lp d=160 S=1,-1 hit=-,39 h=0 a=21BBB6 b=17EF8C
+clash leilei 623+P hp 236+P lp d=119 S=1,8 hit=42,- h=0 a=21BE1A b=17EF8C
+clash leilei 214+P hp 236+P lp d=120 S=1,-3 hit=-,25 h=0 a=21BBB6 b=17EF8C
+clash leilei 623+P lp 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash leilei 236+P lp+mp 623+P lp+mp d=86 S=1,-4 hit=3,- h=0 a=21B84E b=17FCFC
+clash leilei 214+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=21BC7A b=17FE38
+clash leilei 4123+KK lk+mk 236+P lp d=93 S=1,11 hit=33,33 h=0 a=21C10A b=17EF8C
+clash leilei 623+P lp+mp 236+P lp d=59 S=1,13 hit=30,- h=0 a=21BE1A b=17EF8C
+clash leilei 4123+KK lk+mk 28 - d=- S=1,- hit=-,41 h=0 a=21C10A b=-
+clash leilei 214+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,39 h=0 a=21BC7A b=17F214
+clash leilei 4123+KK lk+mk 236+P hp d=80 S=1,-14 hit=4,- h=0 a=21C10A b=17F13C
+clash leilei 214+P lp+mp 236+P lp+mp d=160 S=1,-7 hit=-,31 h=0 a=21BC7A b=17F214
+clash leilei 214+P hp 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=21BBB6 b=17FE38
+clash leilei 4123+KK lk+mk 28 - d=- S=1,- hit=-,43 h=0 a=21C10A b=-
+clash leilei 236+P hp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=21B746 b=17FC20
+clash leilei 623+P lp 63214+K lk d=155 S=1,4 hit=-,- h=0 a=21BE1A b=17FE38
+clash leilei 236+P hp 63214+K lk+mk d=106 S=1,10 hit=-,107 h=0 a=21B746 b=17FE38
+clash leilei 623+P hp 236+P lp d=139 S=1,-14 hit=20,- h=0 a=21BE1A b=17EF8C
+clash leilei 623+P hp 28 - d=- S=1,- hit=-,42 h=0 a=21BE1A b=-
+clash leilei 623+P lp 63214+K lk+mk d=175 S=1,7 hit=-,- h=0 a=21BE1A b=17FE38
+clash leilei 214+P hp 236+P lp+mp d=80 S=1,0 hit=-,14 h=0 a=21BBB6 b=17F214
+clash leilei 623+P lp 28 - d=- S=1,- hit=-,39 h=0 a=21BE1A b=-
+clash leilei 4123+KK lk+mk 236+P hp d=193 S=1,6 hit=43,- h=0 a=21C10A b=17F13C
+clash leilei 214+P hp 236+P hp d=90 S=1,-13 hit=4,- h=0 a=21BBB6 b=17F13C
+clash leilei 4123+PP lp+mp 236+P lp d=110 S=1,-10 hit=16,- h=0 a=21B476 b=17EF8C
+clash leilei 214+P hp 236+P hp d=140 S=1,15 hit=-,43 h=0 a=21BBB6 b=17F13C
+clash leilei 236+P lp+mp 236+P lp d=120 S=1,2 hit=-,17 h=0 a=21B84E b=17EF8C
+clash leilei 214+P hp 63214+K lk d=76 S=1,-11 hit=-,- h=0 a=21BBB6 b=17FE38
+clash leilei 623+P lp+mp 63214+K hk d=65 S=1,2 hit=-,- h=0 a=21BE1A b=17FE38
+clash leilei 623+P hp 236+P lp d=109 S=1,13 hit=42,- h=0 a=21BE1A b=17EF8C
+clash leilei 623+P lp 236+P lp+mp d=89 S=1,-10 hit=11,- h=0 a=21BE1A b=17F214
+clash lilith 623+KK lk+mk - - d=57 S=1,- hit=-,16 h=0 a=23A58A b=-
+clash lilith 623+KK lk+mk - - d=107 S=1,- hit=-,17 h=0 a=23A58A b=-
+clash lilith 623+KK lk+mk - - d=167 S=1,- hit=-,- h=0 a=23A58A b=-
+clash lilith 623+P lp - - d=57 S=1,- hit=-,7 h=0 a=239DE2 b=-
+clash lilith 623+P lp - - d=107 S=1,- hit=-,- h=0 a=239DE2 b=-
+clash lilith 623+P lp - - d=167 S=1,- hit=-,- h=0 a=239DE2 b=-
+clash lilith 623+P hp - - d=57 S=1,- hit=-,7 h=0 a=239F0A b=-
+clash lilith 623+P hp - - d=107 S=1,- hit=-,- h=0 a=239F0A b=-
+clash lilith 623+P hp - - d=167 S=1,- hit=-,- h=0 a=239F0A b=-
+clash lilith 623+P lp+mp - - d=57 S=1,- hit=-,5 h=0 a=239B4E b=-
+clash lilith 623+P lp+mp - - d=107 S=1,- hit=-,- h=0 a=239B4E b=-
+clash lilith 623+P lp+mp - - d=167 S=1,- hit=-,- h=0 a=239B4E b=-
+clash lilith 4123+KK lk+mk - - d=63 S=1,- hit=-,25 h=0 a=2368DE b=-
+clash lilith 4123+KK lk+mk - - d=113 S=1,- hit=-,- h=0 a=2368DE b=-
+clash lilith 4123+KK lk+mk - - d=173 S=1,- hit=-,56 h=0 a=2368DE b=-
+clash lilith 6324+P lp - - d=57 S=1,- hit=-,157 h=0 a=23979E b=-
+clash lilith 6324+P lp - - d=107 S=1,- hit=-,- h=0 a=23979E b=-
+clash lilith 6324+P lp - - d=167 S=1,- hit=-,- h=0 a=23979E b=-
+clash lilith 6324+P hp - - d=57 S=1,- hit=-,157 h=0 a=23979E b=-
+clash lilith 6324+P hp - - d=107 S=1,- hit=-,160 h=0 a=23979E b=-
+clash lilith 6324+P hp - - d=167 S=1,- hit=-,162 h=0 a=23979E b=-
+clash lilith 6324+P lp+mp - - d=57 S=1,- hit=-,157 h=0 a=23979E b=-
+clash lilith 6324+P lp+mp - - d=107 S=1,- hit=-,160 h=0 a=23979E b=-
+clash lilith 6324+P lp+mp - - d=167 S=1,- hit=-,162 h=0 a=23979E b=-
+clash lilith 236+P lp - - d=60 S=1,- hit=-,13 h=0 a=2382FA b=-
+clash lilith 236+P lp - - d=110 S=1,- hit=-,29 h=0 a=2382FA b=-
+clash lilith 236+P lp - - d=170 S=1,- hit=-,- h=0 a=2382FA b=-
+clash lilith 236+P hp - - d=60 S=1,- hit=-,13 h=0 a=2385FA b=-
+clash lilith 236+P hp - - d=110 S=1,- hit=-,16 h=0 a=2385FA b=-
+clash lilith 236+P hp - - d=170 S=1,- hit=-,- h=0 a=2385FA b=-
+clash lilith 236+P lp+mp - - d=60 S=1,- hit=-,20 h=0 a=23877A b=-
+clash lilith 236+P lp+mp - - d=110 S=1,- hit=-,36 h=0 a=23877A b=-
+clash lilith 236+P lp+mp - - d=170 S=1,- hit=-,96 h=0 a=23877A b=-
+clash lilith 236+P lp - - d=60 S=1,- hit=-,13 h=0 a=2382FA b=-
+clash lilith 236+P lp - - d=110 S=1,- hit=-,29 h=0 a=2382FA b=-
+clash lilith 236+P lp - - d=170 S=1,- hit=-,- h=0 a=2382FA b=-
+clash lilith 236+P hp - - d=60 S=1,- hit=-,13 h=0 a=2385FA b=-
+clash lilith 236+P hp - - d=110 S=1,- hit=-,16 h=0 a=2385FA b=-
+clash lilith 236+P hp - - d=170 S=1,- hit=-,- h=0 a=2385FA b=-
+clash lilith 236+P lp+mp - - d=60 S=1,- hit=-,20 h=0 a=23877A b=-
+clash lilith 236+P lp+mp - - d=110 S=1,- hit=-,36 h=0 a=23877A b=-
+clash lilith 236+P lp+mp - - d=170 S=1,- hit=-,96 h=0 a=23877A b=-
+clash lilith 214+K lk - - d=60 S=1,- hit=-,6 h=0 a=23A01A b=-
+clash lilith 214+K lk - - d=110 S=1,- hit=-,15 h=0 a=23A01A b=-
+clash lilith 214+K lk - - d=170 S=1,- hit=-,- h=0 a=23A01A b=-
+clash lilith 214+K hk - - d=60 S=1,- hit=-,8 h=0 a=23A202 b=-
+clash lilith 214+K hk - - d=110 S=1,- hit=-,17 h=0 a=23A202 b=-
+clash lilith 214+K hk - - d=170 S=1,- hit=-,26 h=0 a=23A202 b=-
+clash lilith 214+K lk+mk - - d=60 S=1,- hit=-,8 h=0 a=23A2F6 b=-
+clash lilith 214+K lk+mk - - d=110 S=1,- hit=-,15 h=0 a=23A2F6 b=-
+clash lilith 214+K lk+mk - - d=170 S=1,- hit=-,24 h=0 a=23A2F6 b=-
+clash lilith 28 - - - d=60 S=1,- hit=-,- h=0 a=230414 b=-
+clash lilith 28 - - - d=110 S=1,- hit=-,- h=0 a=230414 b=-
+clash lilith 28 - - - d=170 S=1,- hit=-,- h=0 a=230414 b=-
+clash lilith 214+K lk+mk 623+P hp d=86 S=1,-2 hit=5,- h=0 a=23A2F6 b=17FC20
+clash lilith 236+P hp 236+P lp+mp d=60 S=1,2 hit=-,13 h=0 a=2385FA b=17F214
+clash lilith 236+P lp+mp 28 - d=- S=1,- hit=-,28 h=0 a=23877A b=-
+clash lilith 4123+KK lk+mk 236+P hp d=193 S=1,16 hit=-,57 h=0 a=2368DE b=17F13C
+clash lilith 623+P lp 63214+K hk d=153 S=1,9 hit=-,- h=0 a=239DE2 b=17FE38
+clash lilith 6324+P hp 236+P hp d=157 S=1,-7 hit=22,- h=0 a=23979E b=17F13C
+clash lilith 623+P lp+mp 63214+K lk+mk d=93 S=1,1 hit=-,- h=0 a=239B4E b=17FE38
+clash lilith 6324+P lp+mp 236+P hp d=187 S=1,14 hit=33,- h=0 a=23979E b=17F13C
+clash lilith 6324+P lp+mp 236+P lp+mp d=107 S=1,12 hit=31,- h=0 a=23979E b=17F214
+clash lilith 214+K lk+mk 236+P lp d=160 S=1,-1 hit=19,- h=0 a=23A2F6 b=17EF8C
+clash lilith 6324+P hp 236+P lp d=117 S=1,8 hit=25,- h=0 a=23979E b=17EF8C
+clash lilith 214+K hk 236+P lp d=120 S=1,-3 hit=16,- h=0 a=23A202 b=17EF8C
+clash lilith 623+KK lk+mk 623+P hp d=83 S=1,-9 hit=-,24 h=0 a=23A58A b=17FC20
+clash lilith 236+P hp 623+P lp+mp d=86 S=1,-4 hit=5,- h=0 a=2385FA b=17FCFC
+clash lilith 623+P lp+mp 63214+K hk d=123 S=1,-9 hit=-,- h=0 a=239B4E b=17FE38
+clash lilith 6324+P lp+mp 236+P lp d=87 S=1,11 hit=28,- h=0 a=23979E b=17EF8C
+clash lilith 236+P hp 236+P lp d=- S=1,- hit=-,13 h=0 a=2385FA b=-
+clash lilith 236+P lp 28 - d=- S=1,- hit=-,17 h=0 a=2382FA b=-
+clash lilith 623+KK lk+mk 236+P lp+mp d=117 S=1,15 hit=-,20 h=0 a=23A58A b=17F214
+clash lilith 236+P lp+mp 236+P hp d=80 S=1,-14 hit=9,- h=0 a=23877A b=17F13C
+clash lilith 214+K lk 236+P lp+mp d=160 S=1,-7 hit=16,- h=0 a=23A01A b=17F214
+clash lilith 623+P lp 63214+K hk d=103 S=1,-4 hit=-,- h=0 a=239DE2 b=17FE38
+clash lilith 4123+KK lk+mk 28 - d=- S=1,- hit=-,25 h=0 a=2368DE b=-
+clash lilith 236+P lp 623+P hp d=126 S=1,-5 hit=7,- h=0 a=2382FA b=17FC20
+clash lilith 236+P lp 63214+K lk d=156 S=1,4 hit=-,- h=0 a=2382FA b=17FE38
+clash lilith 623+P lp 63214+K lk+mk d=103 S=1,10 hit=-,- h=0 a=239DE2 b=17FE38
+clash lilith 214+K lk+mk 236+P lp d=140 S=1,-14 hit=12,- h=0 a=23A2F6 b=17EF8C
+clash lilith 236+P lp 28 - d=- S=1,- hit=-,47 h=0 a=2382FA b=-
+clash lilith 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=2385FA b=17FE38
+clash lilith 214+K lk+mk 236+P lp+mp d=80 S=1,0 hit=-,12 h=0 a=23A2F6 b=17F214
+clash lilith 236+P lp 28 - d=- S=1,- hit=-,26 h=0 a=2382FA b=-
+clash lilith 623+P hp 236+P hp d=187 S=1,6 hit=44,- h=0 a=239F0A b=17F13C
+clash lilith 236+P hp 236+P hp d=90 S=1,-13 hit=7,- h=0 a=2385FA b=17F13C
+clash lilith 6324+P hp 236+P lp d=107 S=1,-10 hit=18,- h=0 a=23979E b=17EF8C
+clash lilith 623+KK lk+mk 236+P hp d=137 S=1,15 hit=-,27 h=0 a=23A58A b=17F13C
+clash lilith 236+P hp 236+P lp d=120 S=1,2 hit=35,- h=0 a=2385FA b=17EF8C
+clash lilith 623+P lp+mp 63214+K lk d=73 S=1,-11 hit=-,- h=0 a=239B4E b=17FE38
+clash lilith 623+P lp 63214+K hk d=63 S=1,2 hit=-,- h=0 a=239DE2 b=17FE38
+clash lilith 214+K lk 236+P lp d=110 S=1,13 hit=-,16 h=0 a=23A01A b=17EF8C
+clash lilith 236+P lp+mp 236+P lp+mp d=90 S=1,-10 hit=10,- h=0 a=23877A b=17F214
+clash morrigan 63214+K lk - - d=57 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk - - d=107 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk - - d=167 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K hk - - d=57 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K hk - - d=107 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K hk - - d=167 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk+mk - - d=57 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk+mk - - d=107 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk+mk - - d=167 S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 623+P lp - - d=57 S=1,- hit=-,8 h=0 a=17FA68 b=-
+clash morrigan 623+P lp - - d=107 S=1,- hit=-,- h=0 a=17FA68 b=-
+clash morrigan 623+P lp - - d=167 S=1,- hit=-,- h=0 a=17FA68 b=-
+clash morrigan 623+P hp - - d=57 S=1,- hit=-,8 h=0 a=17FC20 b=-
+clash morrigan 623+P hp - - d=107 S=1,- hit=-,- h=0 a=17FC20 b=-
+clash morrigan 623+P hp - - d=167 S=1,- hit=-,- h=0 a=17FC20 b=-
+clash morrigan 623+P lp+mp - - d=57 S=1,- hit=-,8 h=0 a=17FCFC b=-
+clash morrigan 623+P lp+mp - - d=107 S=1,- hit=-,- h=0 a=17FCFC b=-
+clash morrigan 623+P lp+mp - - d=167 S=1,- hit=-,- h=0 a=17FCFC b=-
+clash morrigan 236+P lp - - d=60 S=1,- hit=-,23 h=0 a=17EF8C b=-
+clash morrigan 236+P lp - - d=110 S=1,- hit=-,35 h=0 a=17EF8C b=-
+clash morrigan 236+P lp - - d=170 S=1,- hit=-,50 h=0 a=17EF8C b=-
+clash morrigan 236+P hp - - d=60 S=1,- hit=-,21 h=0 a=17F13C b=-
+clash morrigan 236+P hp - - d=110 S=1,- hit=-,29 h=0 a=17F13C b=-
+clash morrigan 236+P hp - - d=170 S=1,- hit=-,39 h=0 a=17F13C b=-
+clash morrigan 236+P lp+mp - - d=60 S=1,- hit=-,22 h=0 a=17F214 b=-
+clash morrigan 236+P lp+mp - - d=110 S=1,- hit=-,29 h=0 a=17F214 b=-
+clash morrigan 236+P lp+mp - - d=170 S=1,- hit=-,38 h=0 a=17F214 b=-
+clash morrigan 236+P lp - - d=60 S=1,- hit=-,23 h=0 a=17EF8C b=-
+clash morrigan 236+P lp - - d=110 S=1,- hit=-,35 h=0 a=17EF8C b=-
+clash morrigan 236+P lp - - d=170 S=1,- hit=-,50 h=0 a=17EF8C b=-
+clash morrigan 236+P hp - - d=60 S=1,- hit=-,21 h=0 a=17F13C b=-
+clash morrigan 236+P hp - - d=110 S=1,- hit=-,29 h=0 a=17F13C b=-
+clash morrigan 236+P hp - - d=170 S=1,- hit=-,39 h=0 a=17F13C b=-
+clash morrigan 236+P lp+mp - - d=60 S=1,- hit=-,22 h=0 a=17F214 b=-
+clash morrigan 236+P lp+mp - - d=110 S=1,- hit=-,29 h=0 a=17F214 b=-
+clash morrigan 236+P lp+mp - - d=170 S=1,- hit=-,38 h=0 a=17F214 b=-
+clash morrigan 28 - - - d=- S=-,- hit=-,- h=- a=- b=-
+clash morrigan 28 - - - d=- S=-,- hit=-,- h=- a=- b=-
+clash morrigan 28 - - - d=- S=-,- hit=-,- h=- a=- b=-
+clash morrigan 28 - 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash morrigan 623+P hp 236+P lp+mp d=57 S=1,2 hit=-,- h=0 a=17FC20 b=17F214
+clash morrigan 28 - 28 - d=- S=-,- hit=-,- h=- a=- b=-
+clash morrigan 623+P hp 236+P hp d=187 S=1,16 hit=-,- h=0 a=17FC20 b=17F13C
+clash morrigan 236+P lp 63214+K hk d=156 S=1,9 hit=-,- h=0 a=17EF8C b=17FE38
+clash morrigan 623+P hp 236+P hp d=157 S=1,-7 hit=17,- h=0 a=17FC20 b=17F13C
+clash morrigan 28 - 63214+K lk+mk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash morrigan 236+P lp+mp 236+P hp d=190 S=1,14 hit=-,51 h=0 a=17F214 b=17F13C
+clash morrigan 236+P hp 236+P lp+mp d=110 S=1,12 hit=54,- h=0 a=17F13C b=17F214
+clash morrigan 623+P lp 236+P lp d=157 S=1,-1 hit=31,- h=0 a=17FA68 b=17EF8C
+clash morrigan 236+P hp 236+P lp d=120 S=1,8 hit=62,- h=0 a=17F13C b=17EF8C
+clash morrigan 63214+K hk 236+P lp d=117 S=1,-3 hit=-,- h=0 a=17FE38 b=17EF8C
+clash morrigan 28 - 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash morrigan 623+P hp 623+P lp+mp d=83 S=1,-4 hit=8,8 h=0 a=17FC20 b=17FCFC
+clash morrigan 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=17F214 b=17FE38
+clash morrigan 623+P lp+mp 236+P lp d=87 S=1,11 hit=-,19 h=0 a=17FCFC b=17EF8C
+clash morrigan 63214+K hk 236+P lp d=57 S=1,13 hit=-,- h=0 a=17FE38 b=17EF8C
+clash morrigan 63214+K hk 28 - d=- S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 236+P lp 236+P lp+mp d=120 S=1,15 hit=57,- h=0 a=17EF8C b=17F214
+clash morrigan 28 - 236+P hp d=- S=-,- hit=-,- h=- a=- b=17F13C
+clash morrigan 63214+K lk 236+P lp+mp d=157 S=1,-7 hit=-,- h=0 a=17FE38 b=17F214
+clash morrigan 236+P lp+mp 63214+K hk d=106 S=1,-4 hit=-,- h=0 a=17F214 b=17FE38
+clash morrigan 63214+K lk 28 - d=- S=1,- hit=-,- h=0 a=17FE38 b=-
+clash morrigan 63214+K lk 623+P hp d=123 S=1,-5 hit=-,- h=0 a=17FE38 b=17FC20
+clash morrigan 236+P lp 63214+K lk d=156 S=1,4 hit=-,- h=0 a=17EF8C b=17FE38
+clash morrigan 63214+K hk 63214+K lk+mk d=103 S=1,10 hit=-,- h=0 a=17FE38 b=17FE38
+clash morrigan 236+P lp+mp 236+P lp d=140 S=1,-14 hit=-,47 h=0 a=17F214 b=17EF8C
+clash morrigan 236+P lp+mp 28 - d=- S=1,- hit=-,- h=0 a=17F214 b=-
+clash morrigan 236+P hp 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=17F13C b=17FE38
+clash morrigan 236+P hp 236+P lp+mp d=80 S=1,0 hit=32,- h=0 a=17F13C b=17F214
+clash morrigan 623+P lp+mp 28 - d=- S=1,- hit=-,14 h=0 a=17FCFC b=-
+clash morrigan 236+P lp+mp 236+P hp d=190 S=1,6 hit=-,54 h=0 a=17F214 b=17F13C
+clash morrigan 63214+K hk 236+P hp d=87 S=1,-13 hit=-,- h=0 a=17FE38 b=17F13C
+clash morrigan 236+P lp+mp 236+P lp d=110 S=1,-10 hit=-,43 h=0 a=17F214 b=17EF8C
+clash morrigan 623+P lp+mp 236+P hp d=137 S=1,15 hit=-,- h=0 a=17FCFC b=17F13C
+clash morrigan 236+P lp 236+P lp d=120 S=1,2 hit=54,- h=0 a=17EF8C b=17EF8C
+clash morrigan 623+P lp 63214+K lk d=73 S=1,-11 hit=-,- h=0 a=17FA68 b=17FE38
+clash morrigan 63214+K lk 63214+K hk d=63 S=1,2 hit=-,- h=0 a=17FE38 b=17FE38
+clash morrigan 63214+K lk+mk 236+P lp d=107 S=1,13 hit=-,- h=0 a=17FE38 b=17EF8C
+clash morrigan 623+P lp 236+P lp+mp d=87 S=1,-10 hit=12,- h=0 a=17FA68 b=17F214
+clash qbee 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P lp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P hp - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 623+P lp+mp - - d=57 S=1,- hit=-,140 h=0 a=2032B2 b=-
+clash qbee 623+P lp+mp - - d=107 S=1,- hit=-,123 h=0 a=2032B2 b=-
+clash qbee 623+P lp+mp - - d=167 S=1,- hit=-,90 h=0 a=2032B2 b=-
+clash qbee 214+K lk - - d=60 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 214+K lk - - d=110 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 214+K lk - - d=170 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 214+K hk - - d=60 S=1,- hit=-,64 h=0 a=200AF2 b=-
+clash qbee 214+K hk - - d=110 S=1,- hit=-,66 h=0 a=200AF2 b=-
+clash qbee 214+K hk - - d=170 S=1,- hit=-,66 h=0 a=200AF2 b=-
+clash qbee 214+K lk+mk - - d=60 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 214+K lk+mk - - d=110 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 214+K lk+mk - - d=170 S=1,- hit=-,- h=0 a=200AF2 b=-
+clash qbee 4123+P lp - - d=63 S=1,- hit=-,13 h=0 a=202572 b=-
+clash qbee 4123+P lp - - d=113 S=1,- hit=-,22 h=0 a=202572 b=-
+clash qbee 4123+P lp - - d=173 S=1,- hit=-,- h=0 a=202572 b=-
+clash qbee 4123+P hp - - d=63 S=1,- hit=-,13 h=0 a=202572 b=-
+clash qbee 4123+P hp - - d=113 S=1,- hit=-,19 h=0 a=202572 b=-
+clash qbee 4123+P hp - - d=173 S=1,- hit=-,30 h=0 a=202572 b=-
+clash qbee 4123+P lp+mp - - d=63 S=1,- hit=-,13 h=0 a=2025EA b=-
+clash qbee 4123+P lp+mp - - d=113 S=1,- hit=-,19 h=0 a=2025EA b=-
+clash qbee 4123+P lp+mp - - d=173 S=1,- hit=-,30 h=0 a=2025EA b=-
+clash qbee 4123+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K lk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K hk - - d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 4123+K lk+mk - - d=63 S=1,- hit=-,46 h=0 a=2022DE b=-
+clash qbee 4123+K lk+mk - - d=113 S=1,- hit=-,54 h=0 a=2022DE b=-
+clash qbee 4123+K lk+mk - - d=173 S=1,- hit=-,64 h=0 a=2022DE b=-
+clash qbee 623+PP lp+mp - - d=57 S=1,- hit=-,140 h=0 a=2032B2 b=-
+clash qbee 623+PP lp+mp - - d=107 S=1,- hit=-,123 h=0 a=2032B2 b=-
+clash qbee 623+PP lp+mp - - d=167 S=1,- hit=-,90 h=0 a=2032B2 b=-
+clash qbee 4123+KK lk+mk - - d=63 S=1,- hit=-,46 h=0 a=2022DE b=-
+clash qbee 4123+KK lk+mk - - d=113 S=1,- hit=-,54 h=0 a=2022DE b=-
+clash qbee 4123+KK lk+mk - - d=173 S=1,- hit=-,64 h=0 a=2022DE b=-
+clash qbee 4123+P lp 623+P hp d=89 S=1,-2 hit=8,- h=0 a=202572 b=17FC20
+clash qbee 214+K hk 236+P lp+mp d=60 S=1,2 hit=-,64 h=0 a=200AF2 b=17F214
+clash qbee 4123+P hp 28 - d=- S=1,- hit=-,25 h=0 a=202572 b=-
+clash qbee 4123+P lp+mp 236+P hp d=193 S=1,16 hit=33,- h=0 a=2025EA b=17F13C
+clash qbee 4123+P hp 63214+K hk d=159 S=1,9 hit=-,- h=0 a=202572 b=17FE38
+clash qbee 623+PP lp+mp 236+P hp d=157 S=1,-7 hit=27,- h=0 a=2032B2 b=17F13C
+clash qbee 214+K lk 63214+K lk+mk d=96 S=1,1 hit=-,- h=0 a=200AF2 b=17FE38
+clash qbee 4123+P hp 236+P hp d=193 S=1,14 hit=32,- h=0 a=202572 b=17F13C
+clash qbee 214+K lk+mk 236+P lp+mp d=110 S=1,12 hit=55,- h=0 a=200AF2 b=17F214
+clash qbee 4123+K hk 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash qbee 4123+P lp+mp 236+P lp d=123 S=1,8 hit=-,23 h=0 a=2025EA b=17EF8C
+clash qbee 4123+K lk 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash qbee 4123+P lp+mp 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash qbee 623+P lp+mp 623+P lp+mp d=83 S=1,-4 hit=6,- h=0 a=2032B2 b=17FCFC
+clash qbee 4123+KK lk+mk 63214+K hk d=129 S=1,-9 hit=-,- h=0 a=2022DE b=17FE38
+clash qbee 4123+KK lk+mk 236+P lp d=93 S=1,11 hit=-,52 h=0 a=2022DE b=17EF8C
+clash qbee 4123+K hk 236+P lp d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 214+K lk+mk 28 - d=- S=1,- hit=-,57 h=0 a=200AF2 b=-
+clash qbee 623+PP lp+mp 236+P lp+mp d=117 S=1,15 hit=43,- h=0 a=2032B2 b=17F214
+clash qbee 214+K lk 236+P hp d=80 S=1,-14 hit=48,- h=0 a=200AF2 b=17F13C
+clash qbee 623+PP lp+mp 236+P lp+mp d=157 S=1,-7 hit=26,- h=0 a=2032B2 b=17F214
+clash qbee 4123+K lk 63214+K hk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash qbee 214+K hk 28 - d=- S=1,- hit=-,57 h=0 a=200AF2 b=-
+clash qbee 4123+KK lk+mk 623+P hp d=126 S=1,-5 hit=11,- h=0 a=2022DE b=17FC20
+clash qbee 4123+K hk 63214+K lk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash qbee 214+K lk 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=200AF2 b=17FE38
+clash qbee 4123+P lp 236+P lp d=143 S=1,-14 hit=15,- h=0 a=202572 b=17EF8C
+clash qbee 623+PP lp+mp 28 - d=- S=1,- hit=-,34 h=0 a=2032B2 b=-
+clash qbee 4123+K hk 63214+K lk+mk d=- S=-,- hit=-,- h=- a=- b=17FE38
+clash qbee 4123+P lp+mp 236+P lp+mp d=83 S=1,0 hit=-,16 h=0 a=2025EA b=17F214
+clash qbee 4123+P lp 28 - d=- S=1,- hit=-,23 h=0 a=202572 b=-
+clash qbee 4123+K hk 236+P hp d=- S=-,- hit=-,- h=- a=- b=17F13C
+clash qbee 214+K hk 236+P hp d=90 S=1,-13 hit=-,66 h=0 a=200AF2 b=17F13C
+clash qbee 623+P lp+mp 236+P lp d=107 S=1,-10 hit=20,- h=0 a=2032B2 b=17EF8C
+clash qbee 623+PP lp+mp 236+P hp d=137 S=1,15 hit=46,- h=0 a=2032B2 b=17F13C
+clash qbee 623+P lp 236+P lp d=- S=-,- hit=-,- h=- a=- b=17EF8C
+clash qbee 4123+P hp 63214+K lk d=79 S=1,-11 hit=-,- h=0 a=202572 b=17FE38
+clash qbee 214+K lk+mk 63214+K hk d=66 S=1,2 hit=-,- h=0 a=200AF2 b=17FE38
+clash qbee 623+P lp 236+P lp d=- S=-,- hit=-,- h=- a=- b=-
+clash qbee 214+K hk 236+P lp+mp d=90 S=1,-10 hit=-,66 h=0 a=200AF2 b=17F214
+clash sasquatch 623+K lk - - d=58 S=1,- hit=-,8 h=0 a=1F0ACA b=-
+clash sasquatch 623+K lk - - d=108 S=1,- hit=-,11 h=0 a=1F0ACA b=-
+clash sasquatch 623+K lk - - d=168 S=1,- hit=-,- h=0 a=1F0ACA b=-
+clash sasquatch 623+K hk - - d=58 S=1,- hit=-,10 h=0 a=1F0ED2 b=-
+clash sasquatch 623+K hk - - d=108 S=1,- hit=-,10 h=0 a=1F0ED2 b=-
+clash sasquatch 623+K hk - - d=168 S=1,- hit=-,12 h=0 a=1F0ED2 b=-
+clash sasquatch 623+K lk+mk - - d=58 S=1,- hit=-,9 h=0 a=1F1262 b=-
+clash sasquatch 623+K lk+mk - - d=108 S=1,- hit=-,9 h=0 a=1F1262 b=-
+clash sasquatch 623+K lk+mk - - d=168 S=1,- hit=-,12 h=0 a=1F1262 b=-
+clash sasquatch 623+P lp - - d=58 S=1,- hit=-,18 h=0 a=1EE698 b=-
+clash sasquatch 623+P lp - - d=108 S=1,- hit=-,18 h=0 a=1EE698 b=-
+clash sasquatch 623+P lp - - d=168 S=1,- hit=-,22 h=0 a=1EE698 b=-
+clash sasquatch 623+P hp - - d=58 S=1,- hit=-,18 h=0 a=1EE698 b=-
+clash sasquatch 623+P hp - - d=108 S=1,- hit=-,18 h=0 a=1EE698 b=-
+clash sasquatch 623+P hp - - d=168 S=1,- hit=-,22 h=0 a=1EE698 b=-
+clash sasquatch 623+P lp+mp - - d=58 S=1,- hit=-,22 h=0 a=1EEA1C b=-
+clash sasquatch 623+P lp+mp - - d=108 S=1,- hit=-,22 h=0 a=1EEA1C b=-
+clash sasquatch 623+P lp+mp - - d=168 S=1,- hit=-,23 h=0 a=1EEA1C b=-
+clash sasquatch 4123+PP lp+mp - - d=62 S=1,- hit=-,38 h=0 a=1F277A b=-
+clash sasquatch 4123+PP lp+mp - - d=112 S=1,- hit=-,38 h=0 a=1F277A b=-
+clash sasquatch 4123+PP lp+mp - - d=172 S=1,- hit=-,43 h=0 a=1F277A b=-
+clash sasquatch 4123+KK lk+mk - - d=62 S=1,- hit=-,- h=0 a=1F3112 b=-
+clash sasquatch 4123+KK lk+mk - - d=112 S=1,- hit=-,189 h=0 a=1F3112 b=-
+clash sasquatch 4123+KK lk+mk - - d=172 S=1,- hit=-,189 h=0 a=1F3112 b=-
+clash sasquatch 6324+P lp - - d=58 S=1,- hit=-,77 h=0 a=1ED116 b=-
+clash sasquatch 6324+P lp - - d=108 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 6324+P lp - - d=168 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 6324+P hp - - d=58 S=1,- hit=-,77 h=0 a=1ED116 b=-
+clash sasquatch 6324+P hp - - d=108 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 6324+P hp - - d=168 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 6324+P lp+mp - - d=58 S=1,- hit=-,77 h=0 a=1ED116 b=-
+clash sasquatch 6324+P lp+mp - - d=108 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 6324+P lp+mp - - d=168 S=1,- hit=-,- h=0 a=1ED116 b=-
+clash sasquatch 236+P lp - - d=60 S=1,- hit=-,28 h=0 a=1EE5D8 b=-
+clash sasquatch 236+P lp - - d=110 S=1,- hit=-,- h=0 a=1EE5D8 b=-
+clash sasquatch 236+P lp - - d=170 S=1,- hit=-,- h=0 a=1EE5D8 b=-
+clash sasquatch 236+P hp - - d=60 S=1,- hit=-,30 h=0 a=1EE5D8 b=-
+clash sasquatch 236+P hp - - d=110 S=1,- hit=-,30 h=0 a=1EE5D8 b=-
+clash sasquatch 236+P hp - - d=170 S=1,- hit=-,- h=0 a=1EE5D8 b=-
+clash sasquatch 236+P lp+mp - - d=60 S=1,- hit=-,30 h=0 a=1EE5D8 b=-
+clash sasquatch 236+P lp+mp - - d=110 S=1,- hit=-,30 h=0 a=1EE5D8 b=-
+clash sasquatch 236+P lp+mp - - d=170 S=1,- hit=-,- h=0 a=1EE5D8 b=-
+clash sasquatch 4123+PP lp+mp 623+P hp d=88 S=1,-2 hit=9,- h=0 a=1F277A b=17FC20
+clash sasquatch 623+P hp 236+P lp+mp d=58 S=1,2 hit=-,18 h=0 a=1EE698 b=17F214
+clash sasquatch 4123+KK lk+mk 28 - d=- S=1,- hit=-,- h=0 a=1F3112 b=-
+clash sasquatch 6324+P lp 236+P hp d=188 S=1,16 hit=48,- h=0 a=1ED116 b=17F13C
+clash sasquatch 4123+KK lk+mk 63214+K hk d=158 S=1,9 hit=-,- h=0 a=1F3112 b=17FE38
+clash sasquatch 236+P hp 236+P hp d=160 S=1,-7 hit=-,- h=0 a=1EE5D8 b=17F13C
+clash sasquatch 623+P lp 63214+K lk+mk d=94 S=1,1 hit=-,- h=0 a=1EE698 b=17FE38
+clash sasquatch 4123+KK lk+mk 236+P hp d=192 S=1,14 hit=-,189 h=0 a=1F3112 b=17F13C
+clash sasquatch 623+P lp+mp 236+P lp+mp d=108 S=1,12 hit=-,22 h=0 a=1EEA1C b=17F214
+clash sasquatch 6324+P lp+mp 236+P lp d=158 S=1,-1 hit=31,- h=0 a=1ED116 b=17EF8C
+clash sasquatch 6324+P lp 236+P lp d=118 S=1,8 hit=30,- h=0 a=1ED116 b=17EF8C
+clash sasquatch 6324+P hp 236+P lp d=118 S=1,-3 hit=20,- h=0 a=1ED116 b=17EF8C
+clash sasquatch 6324+P lp 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash sasquatch 623+K lk+mk 623+P lp+mp d=84 S=1,-4 hit=3,- h=0 a=1F1262 b=17FCFC
+clash sasquatch 236+P lp+mp 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=1EE5D8 b=17FE38
+clash sasquatch 236+P lp+mp 236+P lp d=90 S=1,11 hit=-,- h=0 a=1EE5D8 b=17EF8C
+clash sasquatch 6324+P lp+mp 236+P lp d=- S=1,- hit=-,77 h=0 a=1ED116 b=-
+clash sasquatch 623+P lp+mp 28 - d=- S=1,- hit=-,- h=0 a=1EEA1C b=-
+clash sasquatch 236+P hp 236+P lp+mp d=120 S=1,15 hit=47,- h=0 a=1EE5D8 b=17F214
+clash sasquatch 623+P lp 236+P hp d=78 S=1,-14 hit=4,- h=0 a=1EE698 b=17F13C
+clash sasquatch 236+P hp 236+P lp+mp d=160 S=1,-7 hit=30,- h=0 a=1EE5D8 b=17F214
+clash sasquatch 6324+P hp 63214+K hk d=104 S=1,-4 hit=-,- h=0 a=1ED116 b=17FE38
+clash sasquatch 623+P hp 28 - d=- S=1,- hit=-,18 h=0 a=1EE698 b=-
+clash sasquatch 236+P lp+mp 623+P hp d=126 S=1,-5 hit=-,- h=0 a=1EE5D8 b=17FC20
+clash sasquatch 6324+P lp+mp 63214+K lk d=154 S=1,4 hit=-,- h=0 a=1ED116 b=17FE38
+clash sasquatch 623+P lp 63214+K lk+mk d=104 S=1,10 hit=-,- h=0 a=1EE698 b=17FE38
+clash sasquatch 4123+PP lp+mp 236+P lp d=142 S=1,-14 hit=24,- h=0 a=1F277A b=17EF8C
+clash sasquatch 236+P hp 28 - d=- S=1,- hit=-,30 h=0 a=1EE5D8 b=-
+clash sasquatch 6324+P lp+mp 63214+K lk+mk d=174 S=1,7 hit=-,- h=0 a=1ED116 b=17FE38
+clash sasquatch 6324+P lp 236+P lp+mp d=78 S=1,0 hit=20,- h=0 a=1ED116 b=17F214
+clash sasquatch 4123+PP lp+mp 28 - d=- S=1,- hit=-,38 h=0 a=1F277A b=-
+clash sasquatch 6324+P lp+mp 236+P hp d=188 S=1,6 hit=38,- h=0 a=1ED116 b=17F13C
+clash sasquatch 623+P hp 236+P hp d=88 S=1,-13 hit=6,- h=0 a=1EE698 b=17F13C
+clash sasquatch 623+K lk+mk 236+P lp d=108 S=1,-10 hit=9,9 h=0 a=1F1262 b=17EF8C
+clash sasquatch 236+P hp 236+P hp d=140 S=1,15 hit=50,- h=0 a=1EE5D8 b=17F13C
+clash sasquatch 623+K lk 236+P lp d=118 S=1,2 hit=19,- h=0 a=1F0ACA b=17EF8C
+clash sasquatch 4123+KK lk+mk 63214+K lk d=78 S=1,-11 hit=-,- h=0 a=1F3112 b=17FE38
+clash sasquatch 623+P lp+mp 63214+K hk d=64 S=1,2 hit=-,- h=0 a=1EEA1C b=17FE38
+clash sasquatch 623+K lk 236+P lp d=- S=1,- hit=-,9 h=0 a=1F0ACA b=-
+clash sasquatch 623+P hp 236+P lp+mp d=88 S=1,-10 hit=11,- h=0 a=1EE698 b=17F214
+clash victor 623+K lk - - d=58 S=1,- hit=-,10 h=0 a=153B5E b=-
+clash victor 623+K lk - - d=108 S=1,- hit=-,14 h=0 a=153B5E b=-
+clash victor 623+K lk - - d=168 S=1,- hit=-,- h=0 a=153B5E b=-
+clash victor 623+K hk - - d=58 S=1,- hit=-,10 h=0 a=153CDE b=-
+clash victor 623+K hk - - d=108 S=1,- hit=-,13 h=0 a=153CDE b=-
+clash victor 623+K hk - - d=168 S=1,- hit=-,- h=0 a=153CDE b=-
+clash victor 623+K lk+mk - - d=58 S=1,- hit=-,13 h=0 a=153D9E b=-
+clash victor 623+K lk+mk - - d=108 S=1,- hit=-,16 h=0 a=153D9E b=-
+clash victor 623+K lk+mk - - d=168 S=1,- hit=-,- h=0 a=153D9E b=-
+clash victor 214+P lp - - d=60 S=1,- hit=-,9 h=0 a=153696 b=-
+clash victor 214+P lp - - d=110 S=1,- hit=-,9 h=0 a=153696 b=-
+clash victor 214+P lp - - d=170 S=1,- hit=-,- h=0 a=153696 b=-
+clash victor 214+P hp - - d=60 S=1,- hit=-,9 h=0 a=153846 b=-
+clash victor 214+P hp - - d=110 S=1,- hit=-,9 h=0 a=153846 b=-
+clash victor 214+P hp - - d=170 S=1,- hit=-,- h=0 a=153846 b=-
+clash victor 214+P lp+mp - - d=60 S=1,- hit=-,10 h=0 a=1539AE b=-
+clash victor 214+P lp+mp - - d=110 S=1,- hit=-,10 h=0 a=1539AE b=-
+clash victor 214+P lp+mp - - d=170 S=1,- hit=-,38 h=0 a=1539AE b=-
+clash victor 236+K lk - - d=54 S=1,- hit=-,- h=0 a=1557D6 b=-
+clash victor 236+K lk - - d=110 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 236+K lk - - d=170 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 236+K hk - - d=54 S=1,- hit=-,- h=0 a=1557D6 b=-
+clash victor 236+K hk - - d=110 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 236+K hk - - d=170 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 236+K lk+mk - - d=54 S=1,- hit=-,- h=0 a=1557D6 b=-
+clash victor 236+K lk+mk - - d=110 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 236+K lk+mk - - d=170 S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor [4]6+P lp - - d=220 S=1,- hit=-,- h=0 a=155C9A b=-
+clash victor [4]6+P lp - - d=270 S=1,- hit=-,- h=0 a=155C9A b=-
+clash victor [4]6+P lp - - d=330 S=1,- hit=-,- h=0 a=155C9A b=-
+clash victor [4]6+P hp - - d=220 S=1,- hit=-,26 h=0 a=155F6A b=-
+clash victor [4]6+P hp - - d=270 S=1,- hit=-,- h=0 a=155F6A b=-
+clash victor [4]6+P hp - - d=330 S=1,- hit=-,- h=0 a=155F6A b=-
+clash victor [4]6+P lp+mp - - d=220 S=1,- hit=-,21 h=0 a=1560D2 b=-
+clash victor [4]6+P lp+mp - - d=270 S=1,- hit=-,27 h=0 a=1560D2 b=-
+clash victor [4]6+P lp+mp - - d=330 S=1,- hit=-,- h=0 a=1560D2 b=-
+clash victor [2]8+P lp - - d=60 S=1,- hit=-,- h=0 a=1563BA b=-
+clash victor [2]8+P lp - - d=110 S=1,- hit=-,- h=0 a=1563BA b=-
+clash victor [2]8+P lp - - d=170 S=1,- hit=-,33 h=0 a=1563BA b=-
+clash victor [2]8+P hp - - d=60 S=1,- hit=-,- h=0 a=15680A b=-
+clash victor [2]8+P hp - - d=110 S=1,- hit=-,- h=0 a=15680A b=-
+clash victor [2]8+P hp - - d=170 S=1,- hit=-,38 h=0 a=15680A b=-
+clash victor [2]8+P lp+mp - - d=60 S=1,- hit=-,- h=0 a=156A32 b=-
+clash victor [2]8+P lp+mp - - d=110 S=1,- hit=-,- h=0 a=156A32 b=-
+clash victor [2]8+P lp+mp - - d=170 S=1,- hit=-,40 h=0 a=156A32 b=-
+clash victor [2]8+KK lk+mk - - d=60 S=1,- hit=-,35 h=0 a=154B1E b=-
+clash victor [2]8+KK lk+mk - - d=110 S=1,- hit=-,35 h=0 a=154B1E b=-
+clash victor [2]8+KK lk+mk - - d=170 S=1,- hit=-,39 h=0 a=154B1E b=-
+clash victor KKK lk+mk+hk - - d=60 S=1,- hit=-,- h=0 a=156CA2 b=-
+clash victor KKK lk+mk+hk - - d=110 S=1,- hit=-,- h=0 a=156CA2 b=-
+clash victor KKK lk+mk+hk - - d=170 S=1,- hit=-,- h=0 a=156CA2 b=-
+clash victor [2]8+P lp+mp 623+P hp d=86 S=1,-2 hit=8,- h=0 a=156A32 b=17FC20
+clash victor [4]6+P lp+mp 236+P lp+mp d=220 S=1,2 hit=-,22 h=0 a=1560D2 b=17F214
+clash victor [2]8+P lp 28 - d=- S=1,- hit=-,- h=0 a=1563BA b=-
+clash victor [4]6+P lp 236+P hp d=336 S=1,16 hit=75,- h=0 a=155C9A b=17F13C
+clash victor [2]8+P hp 63214+K hk d=156 S=1,9 hit=-,- h=0 a=15680A b=17FE38
+clash victor [2]8+P lp 236+P hp d=160 S=1,-7 hit=-,33 h=0 a=1563BA b=17F13C
+clash victor 623+K lk 63214+K lk+mk d=94 S=1,1 hit=-,- h=0 a=153B5E b=17FE38
+clash victor 623+K hk 236+P hp d=188 S=1,14 hit=36,- h=0 a=153CDE b=17F13C
+clash victor [2]8+P lp+mp 236+P lp+mp d=110 S=1,12 hit=-,- h=0 a=156A32 b=17F214
+clash victor [2]8+P hp 236+P lp d=160 S=1,-1 hit=-,38 h=0 a=15680A b=17EF8C
+clash victor 236+K lk 236+P lp d=120 S=1,8 hit=36,- h=0 a=1578E2 b=17EF8C
+clash victor 236+K lk+mk 236+P lp d=120 S=1,-3 hit=25,- h=0 a=1578E2 b=17EF8C
+clash victor 236+K lk+mk 623+P hp d=- S=-,- hit=-,- h=- a=- b=17FC20
+clash victor 623+K lk 623+P lp+mp d=84 S=1,-4 hit=3,- h=0 a=153B5E b=17FCFC
+clash victor KKK lk+mk+hk 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=156CA2 b=17FE38
+clash victor [2]8+P lp 236+P lp d=90 S=1,11 hit=-,33 h=0 a=1563BA b=17EF8C
+clash victor 623+K hk 236+P lp d=- S=1,- hit=-,10 h=0 a=153CDE b=-
+clash victor [4]6+P lp 28 - d=- S=1,- hit=-,- h=0 a=155C9A b=-
+clash victor [2]8+P lp+mp 236+P lp+mp d=120 S=1,15 hit=-,40 h=0 a=156A32 b=17F214
+clash victor 236+K lk 236+P hp d=80 S=1,-14 hit=4,- h=0 a=1578E2 b=17F13C
+clash victor [2]8+KK lk+mk 236+P lp+mp d=160 S=1,-7 hit=30,- h=0 a=154B1E b=17F214
+clash victor 623+K lk+mk 63214+K hk d=104 S=1,-4 hit=-,- h=0 a=153D9E b=17FE38
+clash victor 236+K hk 28 - d=- S=1,- hit=-,- h=0 a=1578E2 b=-
+clash victor 214+P lp+mp 623+P hp d=126 S=1,-5 hit=10,10 h=0 a=1539AE b=17FC20
+clash victor 236+K lk+mk 63214+K lk d=156 S=1,4 hit=-,- h=0 a=1578E2 b=17FE38
+clash victor [2]8+P hp 63214+K lk+mk d=106 S=1,10 hit=-,- h=0 a=15680A b=17FE38
+clash victor 623+K lk 236+P lp d=138 S=1,-14 hit=16,- h=0 a=153B5E b=17EF8C
+clash victor 214+P lp 28 - d=- S=1,- hit=-,- h=0 a=153696 b=-
+clash victor [2]8+KK lk+mk 63214+K lk+mk d=176 S=1,7 hit=-,- h=0 a=154B1E b=17FE38
+clash victor KKK lk+mk+hk 236+P lp+mp d=80 S=1,0 hit=19,- h=0 a=156CA2 b=17F214
+clash victor [4]6+P lp 28 - d=- S=1,- hit=-,- h=0 a=155C9A b=-
+clash victor [2]8+P lp+mp 236+P hp d=190 S=1,6 hit=-,40 h=0 a=156A32 b=17F13C
+clash victor [2]8+P lp+mp 236+P hp d=90 S=1,-13 hit=-,- h=0 a=156A32 b=17F13C
+clash victor [4]6+P lp+mp 236+P lp d=270 S=1,-10 hit=-,29 h=0 a=1560D2 b=17EF8C
+clash victor [4]6+P hp 236+P hp d=300 S=1,15 hit=48,- h=0 a=155F6A b=17F13C
+clash victor [2]8+P lp+mp 236+P lp d=120 S=1,2 hit=-,40 h=0 a=156A32 b=17EF8C
+clash victor 623+K lk 63214+K lk d=74 S=1,-11 hit=-,- h=0 a=153B5E b=17FE38
+clash victor 623+K lk 63214+K hk d=64 S=1,2 hit=-,- h=0 a=153B5E b=17FE38
+clash victor 214+P lp 236+P lp d=110 S=1,13 hit=46,- h=0 a=153696 b=17EF8C
+clash victor [4]6+P hp 236+P lp+mp d=250 S=1,-10 hit=19,- h=0 a=155F6A b=17F214
+clash zabel 623+PP lp+mp - - d=58 S=1,- hit=-,- h=0 a=16A5F4 b=-
+clash zabel 623+PP lp+mp - - d=108 S=1,- hit=-,- h=0 a=16A5F4 b=-
+clash zabel 623+PP lp+mp - - d=168 S=1,- hit=-,- h=0 a=16A5F4 b=-
+clash zabel 6324+KK lk+mk - - d=58 S=1,- hit=-,7 h=0 a=169CB0 b=-
+clash zabel 6324+KK lk+mk - - d=108 S=1,- hit=-,7 h=0 a=169CB0 b=-
+clash zabel 6324+KK lk+mk - - d=168 S=1,- hit=-,14 h=0 a=169CB0 b=-
+clash zabel 4123+K lk - - d=63 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K lk - - d=113 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K lk - - d=173 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K hk - - d=63 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K hk - - d=113 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K hk - - d=173 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K lk+mk - - d=63 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K lk+mk - - d=113 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 4123+K lk+mk - - d=173 S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 214+K lk - - d=63 S=1,- hit=-,7 h=0 a=169888 b=-
+clash zabel 214+K lk - - d=113 S=1,- hit=-,11 h=0 a=169888 b=-
+clash zabel 214+K lk - - d=173 S=1,- hit=-,22 h=0 a=169888 b=-
+clash zabel 214+K hk - - d=63 S=1,- hit=-,7 h=0 a=169AA8 b=-
+clash zabel 214+K hk - - d=113 S=1,- hit=-,10 h=0 a=169AA8 b=-
+clash zabel 214+K hk - - d=173 S=1,- hit=-,20 h=0 a=169AA8 b=-
+clash zabel 214+K lk+mk - - d=63 S=1,- hit=-,7 h=0 a=169BB8 b=-
+clash zabel 214+K lk+mk - - d=113 S=1,- hit=-,10 h=0 a=169BB8 b=-
+clash zabel 214+K lk+mk - - d=173 S=1,- hit=-,20 h=0 a=169BB8 b=-
+clash zabel 64+PP lp+mp - - d=58 S=1,- hit=-,16 h=0 a=169570 b=-
+clash zabel 64+PP lp+mp - - d=108 S=1,- hit=-,16 h=0 a=169570 b=-
+clash zabel 64+PP lp+mp - - d=168 S=1,- hit=-,20 h=0 a=169570 b=-
+clash zabel 28+K lk - - d=60 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K lk - - d=110 S=1,- hit=-,33 h=0 a=16A95C b=-
+clash zabel 28+K lk - - d=170 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K hk - - d=60 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K hk - - d=110 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K hk - - d=170 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K lk+mk - - d=60 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K lk+mk - - d=110 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 28+K lk+mk - - d=170 S=1,- hit=-,- h=0 a=16A95C b=-
+clash zabel 4123+K lk+mk 623+P hp d=89 S=1,-2 hit=-,- h=0 a=169DF0 b=17FC20
+clash zabel 214+K hk 236+P lp+mp d=63 S=1,2 hit=-,7 h=0 a=169AA8 b=17F214
+clash zabel 214+K lk+mk 28 - d=- S=1,- hit=-,10 h=0 a=169BB8 b=-
+clash zabel 28+K hk 236+P hp d=190 S=1,16 hit=-,35 h=0 a=16A95C b=17F13C
+clash zabel 214+K lk+mk 63214+K hk d=159 S=1,9 hit=-,- h=0 a=169BB8 b=17FE38
+clash zabel 623+PP lp+mp 236+P hp d=158 S=1,-7 hit=27,- h=0 a=16A5F4 b=17F13C
+clash zabel 28+K lk 63214+K lk+mk d=96 S=1,1 hit=-,- h=0 a=16A95C b=17FE38
+clash zabel 214+K lk+mk 236+P hp d=193 S=1,14 hit=-,26 h=0 a=169BB8 b=17F13C
+clash zabel 6324+KK lk+mk 236+P lp+mp d=- S=1,- hit=-,7 h=0 a=169CB0 b=-
+clash zabel 28+K hk 236+P lp d=160 S=1,-1 hit=-,- h=0 a=16A95C b=17EF8C
+clash zabel 623+PP lp+mp 236+P lp d=118 S=1,8 hit=41,- h=0 a=16A5F4 b=17EF8C
+clash zabel 28+K lk 236+P lp d=120 S=1,-3 hit=-,34 h=0 a=16A95C b=17EF8C
+clash zabel 214+K hk 623+P hp d=86 S=1,-9 hit=2,- h=0 a=169AA8 b=17FC20
+clash zabel 214+K hk 623+P lp+mp d=86 S=1,-4 hit=4,- h=0 a=169AA8 b=17FCFC
+clash zabel 28+K lk 63214+K hk d=126 S=1,-9 hit=-,- h=0 a=16A95C b=17FE38
+clash zabel 214+K lk+mk 236+P lp d=93 S=1,11 hit=-,14 h=0 a=169BB8 b=17EF8C
+clash zabel 623+PP lp+mp 236+P lp d=58 S=1,13 hit=31,- h=0 a=16A5F4 b=17EF8C
+clash zabel 214+K lk 28 - d=- S=1,- hit=-,11 h=0 a=169888 b=-
+clash zabel 214+K hk 236+P lp+mp d=123 S=1,15 hit=-,20 h=0 a=169AA8 b=17F214
+clash zabel 214+K lk+mk 236+P hp d=80 S=1,-14 hit=5,- h=0 a=169BB8 b=17F13C
+clash zabel 64+PP lp+mp 236+P lp+mp d=158 S=1,-7 hit=16,- h=0 a=169570 b=17F214
+clash zabel 214+K lk+mk 63214+K hk d=109 S=1,-4 hit=-,- h=0 a=169BB8 b=17FE38
+clash zabel 4123+K lk+mk 28 - d=- S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 28+K lk+mk 623+P hp d=126 S=1,-5 hit=3,- h=0 a=16A95C b=17FC20
+clash zabel 64+PP lp+mp 63214+K lk d=154 S=1,4 hit=-,- h=0 a=169570 b=17FE38
+clash zabel 214+K lk+mk 63214+K lk+mk d=109 S=1,10 hit=-,- h=0 a=169BB8 b=17FE38
+clash zabel 28+K hk 236+P lp d=140 S=1,-14 hit=5,- h=0 a=16A95C b=17EF8C
+clash zabel 4123+K lk 28 - d=- S=1,- hit=-,- h=0 a=169DF0 b=-
+clash zabel 623+PP lp+mp 63214+K lk+mk d=174 S=1,7 hit=-,- h=0 a=16A5F4 b=17FE38
+clash zabel 28+K hk 236+P lp+mp d=80 S=1,0 hit=-,- h=0 a=16A95C b=17F214
+clash zabel 64+PP lp+mp 28 - d=- S=1,- hit=-,20 h=0 a=169570 b=-
+clash zabel 64+PP lp+mp 236+P hp d=188 S=1,6 hit=-,22 h=0 a=169570 b=17F13C
+clash zabel 623+PP lp+mp 236+P hp d=88 S=1,-13 hit=10,- h=0 a=16A5F4 b=17F13C
+clash zabel 214+K hk 236+P lp d=110 S=1,-10 hit=8,- h=0 a=169AA8 b=17EF8C
+clash zabel 623+PP lp+mp 236+P hp d=138 S=1,15 hit=46,- h=0 a=16A5F4 b=17F13C
+clash zabel 214+K hk 236+P lp d=123 S=1,2 hit=-,14 h=0 a=169AA8 b=17EF8C
+clash zabel 4123+K hk 63214+K lk d=79 S=1,-11 hit=-,- h=0 a=169DF0 b=17FE38
+clash zabel 6324+KK lk+mk 63214+K hk d=64 S=1,2 hit=-,- h=0 a=169CB0 b=17FE38
+clash zabel 64+PP lp+mp 236+P lp d=108 S=1,13 hit=-,16 h=0 a=169570 b=17EF8C
+clash zabel 28+K hk 236+P lp+mp d=90 S=1,-10 hit=-,- h=0 a=16A95C b=17F214

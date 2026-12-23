@@ -166,6 +166,47 @@ def _timing(a):
     return sum(ticks[:hits[0]]) + 1, sum(ticks[hits[0]:hits[-1] + 1]), sum(ticks[hits[-1] + 1:])
 
 
+def _performance(r, holds, label, apart=None):
+    at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe)) for x, y, a, _, safe in path]    # stored sprites face left
+    facts, t = [], r.timing()
+    if t:
+        facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
+    else:
+        first = min((o.first + k for o in r.things for k, p in enumerate(o.path) if p[3]), default=None)
+        if first:
+            facts.append(("startup", "%d ticks, until its projectile can hit" % first))
+    far = max((p[0] for p in r.path), key=abs)
+    facts += [("free after", "%d ticks" % (r.length - 1) if r.length else "not within the recording"),
+              ("travel", "%d pixels %s, at most %d pixels off the ground" % (abs(far), "back" if far < 0 else "forward", max(0, r.height + max(p[1] for p in r.path))))]
+    if r.touched:
+        facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
+    return Performance(label, at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts, r.where, apart, r.touched)
+
+
+def _normals(c, runs, rows):
+    """the 18 normals as moves, from what the game played. A standing one has a near and a far version when they start with
+    different records; `rows` (frame-data-measured.json) knows the closest distance that still gives the far one."""
+    holds = {f.addr: a for a in c.anims for f in a.frames}
+    by = {(r.input, r.button): r for r in runs}
+    for stance, versions in (("Standing", (("near", "near"), ("far", "far"), ("toward", "forward held"))), ("Crouching", (("crouch", "crouching"),)),
+                             ("Jumping", (("jump-up", "jumping straight up"), ("jump-forward", "jumping forward"), ("jump-back", "jumping back")))):
+        for button in ("LP", "MP", "HP", "LK", "MK", "HK"):
+            got = [(k, label, by[k, button.lower()]) for k, label in versions if (k, button.lower()) in by]
+            if not got:
+                continue
+            edge = next((r["distance"] for r in rows if (r["stance"], r["variant"], r["button"]) == ("standing", "far", button)), None)
+            if stance == "Standing" and got[0][2].path[0][2] == got[1][2].path[0][2]:
+                got, edge = [("far", "any distance", got[1][2])] + got[2:], None
+            span = {"near": (0, edge - 1), "far": (edge, 999)} if edge else {}
+            plays = []
+            for _, _, r in got:
+                a = holds.get(r.path[0][2])
+                if a and (a.id, "") not in plays:
+                    plays.append((a.id, ""))
+            c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
+                                [_performance(r, holds, label, span.get(k)) for k, label, r in got]))
+
+
 def _performed(c, runs, m, plays):
     """what the running game showed for move row `m` -> (performances, animations seen that `plays` lacks as {id: strengths})."""
     holds = {}
@@ -177,22 +218,8 @@ def _performed(c, runs, m, plays):
         if r.move != m["id"] or (r.strength, r.where, r.close) in met:
             continue                                                   # two inputs can give the same performance
         met.add((r.strength, r.where, r.close))
-        at = lambda path: [(-x, -y - r.height, a if a in holds else None, bool(safe)) for x, y, a, _, safe in path]    # stored sprites face left
-        facts, t = [], r.timing()
-        if t:
-            facts.append(("startup, active, recovery", "%d, %d, %s ticks" % (t[0], t[1], "not known" if t[2] is None else t[2])))
-        else:
-            first = min((o.first + k for o in r.things for k, p in enumerate(o.path) if p[3]), default=None)
-            if first:
-                facts.append(("startup", "%d ticks, until its projectile can hit" % first))
-        far = max((p[0] for p in r.path), key=abs)
-        facts += [("free after", "%d ticks" % (r.length - 1) if r.length else "not within the recording"),
-                  ("travel", "%d pixels %s, at most %d pixels off the ground" % (abs(far), "back" if far < 0 else "forward", max(0, r.height + max(p[1] for p in r.path))))]
-        if r.touched:
-            facts.append(("opponent", "was touched, so the times include the freeze of a hit or block"))
         where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
-        out.append(Performance("%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else ""),
-                               at(r.path), [(o.first, at(o.path)) for o in r.things if any(p[2] in holds for p in o.path)], facts, r.where, r.touched))
+        out.append(_performance(r, holds, "%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else "")))
         for path in [r.path[:-1]] + [o.path for o in r.things]:
             shown = {p[2] for p in path}
             for rec in shown:
@@ -278,7 +305,8 @@ def load(pack) -> Game:
         return [Palette(b, body_label, {n: rom_palette_hex(t.rom, at + 0x80 * i + 0x20 * n) for n in range(span)})
                 for i, b in enumerate(names)]
 
-    chars, specials, runs = [], read("special-anims.json")["characters"], vsav_travel.load()[0]
+    chars, specials, runs, normals = [], read("special-anims.json")["characters"], vsav_travel.load()[0], vsav_travel.load_normals()
+    rows = read("frame-data-measured.json")["rows"]
     for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
         keep = {a["index"] for a in c["animations"] if a["table"] == "anim-projectile"} | {
             a["index"] for m in specials[name]["moves"] for a in m["anims"] if a["table"] == "projectile"}
@@ -315,6 +343,8 @@ def load(pack) -> Game:
         chars.append(Character(m["name"], anims, sets, "index-0", source=source, pixels=pixels))
     for c in chars:
         _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")])
+        slug_of = c.name.lower().replace("-", "")
+        _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of])
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}

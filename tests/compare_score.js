@@ -7,10 +7,10 @@ const character = id => { if (!chars[id]) (0, eval)(fs.readFileSync(page + "/dat
 const count = {}, wrong = [], add = k => { count[k] = (count[k] || 0) + 1; };
 for (const q of JSON.parse(fs.readFileSync(0))) {
   const side = (id, move, strength, rest) => {
-    const ch = character(id), run = move === null ? null : ch.moves[move].performed.find(p => p.where === "ground" && !p.touched && p.label.startsWith(strength));
+    const ch = character(id), run = move === null ? null : (typeof move === "number" ? ch.moves[move] : ch.moves.find(m => m.id === move)).performed.find(p => (rest.y || p.where === "ground") && !p.touched && p.label.startsWith(strength));
     return run === undefined ? null : Object.assign({ ch, run, still: ch.anims.find(a => a.id === ch.start).frames[0], y: 0 }, rest);
   };
-  const a = side(q.a[0], q.a[1], q.a[2], { x: 0, start: 1, right: true }), b = side(q.b[0], q.b[1], q.b[2], { x: q.apart, start: q.start || 0, right: false });
+  const a = side(q.a[0], q.a[1], q.a[2], { x: 0, y: -q.up, start: 1, right: true }), b = side(q.b[0], q.b[1], q.b[2], { x: q.apart, start: q.start || 0, right: false });
   if (!a || !b) { add("not recorded"); continue; }
   const r = Matchup.first(a, b), [hitA, hitB] = q.hit;                       // the first tick each was hit, or null
   const seen = Math.min(r.tick ?? 1e9, hitA ?? 1e9, hitB ?? 1e9);

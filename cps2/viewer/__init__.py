@@ -87,6 +87,7 @@ class Performance:
     things: list[tuple[int, list[tuple[int, int, int | None, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles
     facts: list[tuple[str, str]] = field(default_factory=list)
     where: str = "ground"           # ground, air, guard or down
+    apart: tuple[int, int] | None = None     # the distances at which the game picks this version; None = any
     touched: bool = False           # it hit somebody: its times hold a freeze, so it is not compared with other moves
 
 

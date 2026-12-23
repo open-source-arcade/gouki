@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "special-travel-census.txt"
+NORMALS = CENSUS.with_name("normal-travel-census.txt")     # PROBE_NORMALS=1: `input` is far, near, crouch, toward or jump-*
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
 
 
@@ -82,3 +83,7 @@ def parse(text):
 
 def load():
     return parse(CENSUS.read_text())
+
+
+def load_normals():
+    return parse(NORMALS.read_text())[0]

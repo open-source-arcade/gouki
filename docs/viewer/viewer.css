@@ -83,3 +83,5 @@ tbody tr:hover,tbody tr.on{background:var(--raised)}
 .onstage .sprites{display:none!important}.tabs{margin-bottom:12px}.tabs[hidden]{display:none}
 .sides{margin:0 0 6px}.sides select{max-width:210px}.controls output{font:12px var(--mono);color:var(--text);min-width:9ch}
 .verdict{margin:12px 0;padding:12px 16px;border:1px solid var(--strong);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface)}.verdict b{font-size:17px}.verdict p{margin:4px 0 0;color:var(--muted)}
+.outcome{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:20px;font:600 12px var(--sans);border:1px solid var(--strong);color:var(--muted)}.outcome:empty{display:none}
+.sides .hurt{border-color:var(--attack);box-shadow:inset 4px 0 0 var(--attack)}.sides .hurt .outcome{background:var(--attack);border-color:var(--attack);color:#fff}

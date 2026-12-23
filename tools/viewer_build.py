@@ -123,7 +123,7 @@ def character_doc(i):
     doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, "lists": lists, "boxes": sets,
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
            "moves": [{"id": m.id, "name": m.name, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
-                      "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "path": runs(p.path),
+                      "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "apart": p.apart, "path": runs(p.path),
                                      "things": [[first, runs(path)] for first, path in p.things]} for p in m.performed]} for m in c.moves],
            "atlas": index, "png": base64.b64encode(blob).decode("ascii")}
     return c.id, json.dumps(doc, separators=(",", ":")), thumbnail(game, c)
