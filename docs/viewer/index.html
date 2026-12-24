@@ -7,6 +7,22 @@
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
+<aside id="support" class="support" aria-label="Support this site" hidden>
+  <span>Enjoying this? <a href="https://ko-fi.com/nbee520074" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>. I'll only ask once.</span>
+  <button id="supportclose" class="btn" aria-label="Close, and do not ask again">&times;</button>
+</aside>
+<script>
+/* asked once: closing it, or following the link, sets a cookie. Browsers keep one for 400 days at most, so every visit renews it */
+(() => {
+  const bar = document.getElementById("support"), NAME = "support_asked";
+  const keep = () => { document.cookie = NAME + "=1; Max-Age=" + 400 * 86400 + "; Path=" + location.pathname.replace(/[^/]*$/, "") + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); };
+  if (document.cookie.split("; ").includes(NAME + "=1")) return keep();
+  bar.hidden = false;
+  const done = () => { keep(); bar.hidden = true; };
+  document.getElementById("supportclose").addEventListener("click", done);
+  bar.querySelector("a").addEventListener("click", () => setTimeout(done));
+})();
+</script>
 <header class="top">
   <div class="brand">Gouki viewer</div>
   <nav id="games" class="tabs" aria-label="Game"></nav>
