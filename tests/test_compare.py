@@ -64,7 +64,7 @@ def questions(census="matchup-census.txt"):
             continue                                        # a move that was hit before it began
         a, b = (side(slug, *x, int(kv[r], 16) if kv[r] != "-" else None) for slug, x, r in ((w[1], w[2:4], "a"), ("morrigan", w[4:6], "b")))
         if a and b:
-            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "cam": [int(x) for x in kv["cam"].split(",")], "free": [num(t) for t in kv["free"].split(",")] if "free" in kv else None, "line": line})
+            out.append({"a": a, "b": b, "apart": int(kv["d"]), "start": s[1], "hit": h, "up": int(kv["h"]), "cam": [int(x) for x in kv["cam"].split(",")], "free": [num(t) for t in kv["free"].split(",")] if "free" in kv else None, "walls": [num(t) for t in kv["wall"].split(",")] if "wall" in kv else None, "line": line})
     return out
 
 
@@ -110,6 +110,38 @@ class TestCompare(unittest.TestCase):
             self.assertGreaterEqual(right / (right + off), .96, "\n".join(s["late"]))
         self.assertLessEqual(len(s["late"]), 14, "\n".join(s["late"]))
 
+    def test_when_each_side_is_free_after_a_special(self):
+        """the same for the special moves. On a standing opponent exact every time, projectiles at distances nobody measured included. Hit in the middle of a
+        move, a move with several hits can land more or fewer of them: about four in five are exact, and the page says so."""
+        still = moving = right = 0
+        for census in ("matchup-census.txt", "matchup-more-census.txt"):
+            s = score(census=census)
+            self.assertEqual(s.get("free, Morrigan standing | off", 0), 0, "\n".join(s["late"]))
+            still += s.get("free, Morrigan standing | right", 0)
+            for who in ("Morrigan in a move", "the others in a move"):
+                right += s.get("free, %s | right" % who, 0)
+                moving += s.get("free, %s | right" % who, 0) + s.get("free, %s | off" % who, 0)
+        self.assertGreater(still, 250)
+        self.assertGreater(moving, 700)
+        self.assertGreater(right / moving, .8)
+
+    def test_the_walls_of_the_stage(self):
+        """matchups that start at a wall or 30 pixels from it: at most 10 of some 2,700 go wrong. Without the walls more than 100 do, without the push a cornered
+        character cannot give way to, more than 10."""
+        s = score(census="wall-matchup-census.txt")
+        self.assertGreater(s["both move | right"], 1850)
+        self.assertGreater(s["still | right"], 790)
+        self.assertLessEqual(len(s["wrong"]), 10, "\n".join(s["wrong"]))
+        self.assertGreater(s["free, Morrigan standing | right"], 480)
+        self.assertLessEqual(s.get("free, Morrigan standing | off", 0), 3)
+        for old, new, least in (("const walls = from && from.walls,", "const walls = null,", 100), ("if (held[0] || held[1])", "if (false)", 11)):
+            with tempfile.TemporaryDirectory() as t:
+                text = (PAGE / "compare.js").read_text()
+                self.assertEqual(text.count(old), 1)
+                Path(t, "compare.js").write_text(text.replace(old, new))
+                Path(t, "data").symlink_to(PAGE / "data")
+                self.assertGreaterEqual(len(score(t, "wall-matchup-census.txt")["wrong"]), least, old)
+
     def test_the_free_ticks_can_fail(self):
         for old, new in (("(o.ch.lasts || {})[p] ?? n", "n"), ("e[0] === r.tick - q.start + 1", "e[0] <= r.tick - q.start + 1")):
             with tempfile.TemporaryDirectory() as t:
@@ -142,7 +174,7 @@ class TestCompare(unittest.TestCase):
         projectile, and that a strong one gets past a weaker eraser or wall, both read from the ROM only, 0x01A728..0x01AC00. Nor on the flight of Morrigan's
         63214+K across the screen [ROM 0x03A7D2], whose positions were compared with the game's tick by tick, within a pixel.)"""
         some, more, moves, normals = ("%smatchup%s-census.txt" % w for w in (("", ""), ("", "-more"), ("movement-", ""), ("normal-", "")))
-        rules = {"bodies push each other": ("      press(s, t);\n", "", moves),
+        rules = {"bodies push each other": ("      press(s, t, cam, screen);\n", "", moves),
                  "swords erase projectiles": ('if (x.as === "eraser") {', 'if (x.as === "eraser") { return;', some),
                  "two soul fists push each other": ('if (a.as === "push" && b.as === "push") {', 'if (a.as === "push" && b.as === "push") { return;', more),
                  "one that stopped speeds up again": ("v = Math.min(full, v + .5)", "v = 0", more),

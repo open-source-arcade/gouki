@@ -184,8 +184,10 @@ def _timing(a):
 # [ROM] the camera of a match. 0x01E36E: it stays while both players' x -+ their +0x132 (24, [MEASURED] in play) are within 96..288 of its left
 # side; past that it follows, and centres on them once they are 192 or more apart; at most +0x5C a tick (5, set at 0x01DA72).
 # 0x01E3F2: upwards it keeps the higher player at most 96 above its bottom line, 1 a tick, up to 16. The ground is y 40.
-# Two of a player's bytes hold it back: _camera. [OPEN] the walls of the stage are not in here.
-SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16, "beyond": 64}
+# Two of a player's bytes hold it back: _camera.
+# "stage": [ROM 0x01F20C] its left side stays within two numbers per stage: 256..640, so 768 pixels are to be seen; 160..736 on the last one, 960.
+# In a corner the screen no longer follows, and who is at its edge (+0x116) gives no way when pushed: the other takes it all [ROM 0x01937A].
+SCREEN = {"width": 384, "hold": [96, 288], "centre": 192, "step": [5, 1], "body": 24, "floor": 40, "above": 96, "top": 16, "beyond": 64, "stage": 768, "stages": {22: 960}}
 EDGE_STOP = 0x200F7A                 # [ROM] the record she turns round with (0x0495D8 animation 56): from here the screen no longer moves her
 EDGE_TICKS = 32                      # [ROM] 0x0494BE: Q-Bee's Delta-A, speed = (edge of the screen behind her - x) / 32
 TO_EDGE = {("qbee", "214+K")}        # (character, input)

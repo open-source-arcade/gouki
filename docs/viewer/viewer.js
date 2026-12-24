@@ -342,7 +342,7 @@ const SpriteViewer = (() => {
     const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = began(r);
   }
   const compareLink = V => "#" + S.game.id + "/compare?" + V.sides.map((s, i) => "ab"[i] + "=" + [s.ch.id, ...(s.move ? [s.move, s.run + 1] : [])].join("/") + (s.up === null ? "" : "&" + "ab"[i] + "up=" + s.up)).join("&") +
-    "&apart=" + V.apart + (V.blocks ? "&block=1" : "") + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
+    "&apart=" + V.apart + (V.corner ? "&corner=" + V.corner : "") + (V.blocks ? "&block=1" : "") + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
   /* ---- choosing by picture: the roster, then a tile per move. picker.done(character id or null, move id) ---- */
   const picker = { ch: null, right: false, move: "", done: null };
   function sample(ch, r) {                                                 /* the tick that shows a move best: the first with an attack box out, else its middle */
@@ -400,8 +400,10 @@ const SpriteViewer = (() => {
   function judge() {
     const V = S.vs, [a, b] = V.sides, half = V.apart / 2;
     const side = (s, x, start, right) => ({ ch: s.ch, run: runOf(s), still: s.ch.anims.find(q => q.id === s.ch.start).frames[0], x, y: -(s.up || 0), start, right });
+    const at = S.game.screen && (S.game.stages.find(p => p.id === S.backdrop) || {}), wide = at && ((S.game.screen.stages || {})[at.number] || S.game.screen.stage), body = wide && S.game.screen.body;
+    V.ends = !wide ? null : V.corner === "left" ? [-Math.floor(half) - body, wide - Math.floor(half) - body] : V.corner === "right" ? [Math.ceil(half) + body - wide, Math.ceil(half) + body] : [-wide / 2, wide / 2];
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
-    const r = V.r = Matchup.first(...V.at, S.game.screen); V.ready = r.sides;
+    const r = V.r = Matchup.first(...V.at, S.game.screen, V.ends && { walls: V.ends }); V.ready = r.sides;
     V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
     V.after = Matchup.aftermath(r, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
@@ -429,14 +431,14 @@ const SpriteViewer = (() => {
       more.push(m.what === "push" ? "The projectiles meet" + on + (m.by === null ? " and stop each other." : ". " + by + "is the stronger or newer one: it slows down and pushes the other back.") :
         m.what === "break" ? m.by === null ? "The projectiles meet" + on + " and destroy each other." : by + "projectile destroys the other one" + on + "." :
         by + moveOf(V.sides[m.by]) + (m.what === "turn" ? " sends the projectile back" : m.what === "swallow" ? " takes the projectile away" : " erases the projectile") + on + "."); }
-    if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two and leaves out the walls of the stage.");
+    if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two" + (V.corner ? ", as far as the corner allows." : ".") + "");
     $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>";
     $("vmore").innerHTML = more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
     $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
     V.rows = Matchup.strip(r, V.after, (S.game.phases || []).length - 1);
-    $("vblock").checked = V.blocks; $("vfree").textContent = freeText(V);
+    $("vblock").checked = V.blocks; $("vcorner").value = V.corner; $("vfree").textContent = freeText(V);
     $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();
   }
@@ -447,8 +449,9 @@ const SpriteViewer = (() => {
       busy: V.who[r.hits[0] ? 1 : 0] + " cannot block here, in the middle of their own move.",
       unknown: "What follows this " + hit + " was not measured for a contact on tick " + (r.tick - r.sides[r.hits[0] ? 0 : 1].start + 1) + " of the move." }[a.why];
     const sum = l => l.reduce((n, p) => n + p[1], 0), own = sum(a.own), other = sum(a.other), plus = other - own, me = V.who[a.by], it = V.who[1 - a.by];
-    return "After the " + hit + ", " + me + " is free in " + ticksOf(own) + " and " + it + " in " + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
-      " This was measured " + S.game.phasesFrom + ", from " + a.from + " pixels.";
+    return "After the " + hit + ", " + me + (own ? " is free in " + ticksOf(own) + " and " + it + " in " : " is already free and " + it + " is in ") + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
+      (a.from === null ? " This projectile did the same at every distance it was measured at, " + S.game.phasesFrom + "." : " This was measured " + S.game.phasesFrom + ", from " + a.from + " pixels.") +
+      (a.mid ? " Here " + it + " is hit in the middle of a move. That can change how many hits of a move land, and then the numbers are off." : "");
   }
   function drawStrip() {
     const V = S.vs, names = S.game.phases || [], cv = $("vstrip"); $("vstrip").hidden = $("vkey").hidden = !names.length; if (!names.length) return;
@@ -472,17 +475,19 @@ const SpriteViewer = (() => {
     const end = V.r.tick ?? V.r.last, cv = $("vcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth;
     if (!V.still || V.still.back !== S.back) {                             /* the view holds everything that happens up to the end */
       const all = []; for (let t = V.r.begin; t <= end; t++) for (const q of V.ready) all.push(...Matchup.at(q, t));
-      const xs = all.map(p => p.x); let x0 = Math.max(-700, Math.min(...xs) - 90), x1 = Math.min(700, Math.max(...xs) + 90);
+      const xs = all.map(p => p.x); const ends = V.ends || [-700, 700]; let x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90;
       if (x1 - x0 < SCREEN_W) { const mid = Math.round((x0 + x1) / 2); x0 = mid - SCREEN_W / 2; x1 = x0 + SCREEN_W; }
+      if (x0 < ends[0]) { x1 = Math.max(x1, ends[0] + SCREEN_W); x0 = ends[0]; } if (x1 > ends[1]) { x0 = Math.max(ends[0], Math.min(x0, ends[1] - SCREEN_W)); x1 = ends[1]; }      /* nothing to see beyond the walls */
       const y0 = Math.min(-S.game.floor, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas");
       still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0 });
-      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0, still.width, S.game.floor + y0, still.height);
+      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0 - (V.ends ? Math.round((V.ends[0] + V.ends[1]) / 2) : 0), still.width, S.game.floor + y0, still.height);
       V.still = still;
     }
     const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d");
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
+    if (V.ends) for (const e of V.ends) if (e === x0 || e === x1) { cx.fillStyle = css("--accent"); cx.fillRect(e === x0 ? 0 : vw - 4, 0, 4, h * z); }      /* the wall */
     const contact = V.tick === V.r.tick, struck = i => contact && !!V.r.hits[1 - i];
     [0, 1].sort((i, j) => struck(i) - struck(j)).forEach(i => Matchup.at(V.ready[i], V.tick).forEach(p =>
       sprite(cx, V.ready[i].ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true, struck(i) && !p.thing)));
@@ -745,7 +750,7 @@ const SpriteViewer = (() => {
         const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
-        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), blocks: want.get("block") === "1", tick: 0, wait: 0, playing: !calm, speed: 1 };
+        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), corner: ["left", "right"].includes(want.get("corner")) ? want.get("corner") : "", blocks: want.get("block") === "1", tick: 0, wait: 0, playing: !calm, speed: 1 };
         const odd = able.length && !old ? ["a", "b"].filter((n, i) => { const [id, move, version] = (want.get(n) || "").split("/"), s = S.vs.sides[i]; return id && (s.ch.id !== id || (move || "") && !s.ch.moves.some(m => m.id === move && usable(s.ch).includes(m) && (!version || m.performed[version - 1] && fit(m.performed[version - 1])))); }) : [];
         $("gone").hidden = !odd.length; $("gone").textContent = "This link asks for something that is not here, so " + (odd.length > 1 ? "both sides show" : "the " + (odd[0] === "a" ? "left" : "right") + " side shows") + " something else.";
         renderVersus();
@@ -849,10 +854,11 @@ const SpriteViewer = (() => {
     on("vback", "click", () => rest(S.vs.tick - 1)); on("vfore", "click", () => rest(S.vs.tick + 1));
     on("versus", "click", e => { const b = e.target.closest("[data-nudge]"); if (b) { const i = $(b.dataset.nudge); i.value = +i.value + +b.dataset.by; i.dispatchEvent(new Event("input")); } });
     on("vcontact", "click", () => rest(S.vs.r.tick)); on("vtick", "input", e => rest(+e.target.value));
+    on("vcorner", "change", e => { S.vs.corner = e.target.value; judge(); });
     on("vblock", "change", e => { S.vs.blocks = e.target.checked; judge(); });
     const point = e => { const V = S.vs, b = $("vstrip").getBoundingClientRect(); if (V && V.long) rest(Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, V.r.begin + Math.floor((e.clientX - b.left) / b.width * V.long)))); };
     on("vstrip", "pointerdown", e => { point(e); $("vstrip").setPointerCapture(e.pointerId); }); on("vstrip", "pointermove", e => { if (e.buttons) point(e); });
-    on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", compareLink(S.vs)); });
+    on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); judge(); });
     const copy = id => on(id, "click", async () => {
       if (S.anim) remember();
       try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }

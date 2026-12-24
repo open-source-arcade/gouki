@@ -325,6 +325,7 @@ end
 --       said=<"free in N" of nbneo-rr's model that came true>/<all that no new hit upset> A=<what P1 does on every tick from the contact on> D=<P2>     | none
 --     A pass: `done clashes` for every run, and said= nearly all true (all but about one in a hundred on 2026-12-23; the rest are long special stuns)
 --     PROBE_PART=<k>/<n> shares the work between n runs
+--   PROBE_WALL=1 with any other PROBE_CLASH: start at a wall of the stage, and add wall=<the left end of the stage less P1's x>,<the right end less it>
 --   PROBE_AFTER=1 with any other PROBE_CLASH: go on until both are free, and add free=<the first tick P1 can act after the last thing that held them>,<the same for P2>
 --   ph= in the leg lines and A= and D= here are nbneo-rr's words for each tick, see doing().
 -- The prediction made from the leg lines (docs/viewer/compare.js) is scored against these: tests/test_compare.py.
@@ -360,6 +361,7 @@ local function movements()
   end
   say('done ' .. n .. ' movements')
 end
+local walled = 0
 local function clash(A, ab, B, bb, dist, delay, after)
   after = after or os.getenv('PROBE_AFTER') and 'free'
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
@@ -368,6 +370,11 @@ local function clash(A, ab, B, bb, dist, delay, after)
   nb.mem.set_u8(W, SPEED_MENU - BASE, 0); nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
   for _, b in ipairs({ B1, B2 }) do nb.mem.set_u8(W, b - BASE + PLAYER.METER_STOCKS, 3) end
   step({}); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + dist)
+  local L, R = u16(CAM, 0x44) + 24, u16(CAM, 0x46) + 384 - 24                  -- [ROM 0x01F20C] how far the left side of the screen may go; a player stays 24 inside
+  if os.getenv('PROBE_WALL') then                                             -- four starts in turn: her back to the right wall, his to the left, and both again 30 away from it
+    local off = walled % 4 > 1 and 30 or 0; local x = walled % 2 == 0 and R - off - dist or L + off; walled = walled + 1
+    for _ = 1, 70 do vsav.poke(W, B1, 'x_pos', x); vsav.poke(W, B2, 'x_pos', x + dist); step({}) end
+  end
   for _ = 1, 7 do step({}) end
   local rows, sa, sb, ha, hb, xa, xb, up, ra, rb, cam, ga, gb = 0
   local did, idle = {}, 0
@@ -434,7 +441,7 @@ local function clash(A, ab, B, bb, dist, delay, after)
     tail = (' free=%s,%s'):format(f[1], f[2])
   end
   say(('clash %s %s %s %s %s d=%s S=%s,%s hit=%s,%s%s h=%s cam=%s a=%s b=%s'):format(A.slug, A.input:gsub(' ', '_'), #ab > 0 and table.concat(ab, '+') or '-', B and B.input:gsub(' ', '_') or '-',
-    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), (ga or gb) and (' grab=%s,%s'):format(rel(ga), rel(gb)) or '', up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-') .. tail)
+    B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), (ga or gb) and (' grab=%s,%s'):format(rel(ga), rel(gb)) or '', up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-') .. (os.getenv('PROBE_WALL') and (' wall=%s,%s'):format(sa and xa and L - 24 - xa or '-', sa and xa and R + 24 - xa or '-') or '') .. tail)
 end
 local function normal_clashes()
   local function pick(kinds) local t = {}

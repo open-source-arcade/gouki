@@ -182,7 +182,7 @@ def write(game, jobs):
                            "performed": sum(any(not p.touched and p.where in ("ground", "air") for p in m.performed) for m in c.moves)})
         for s, (sid, text, thumb) in zip(game.stages, ex.map(stage_doc, range(len(game.stages)))):
             (out / STAGE_DIR / (sid + ".js")).write_text("SpriteViewer.stage(%s);\n" % text)
-            places.append({"id": sid, "name": s.name, "thumb": thumb})
+            places.append({"id": sid, "name": s.name, "number": s.number, "thumb": thumb})
     doc = {"id": game.id, "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
            "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))

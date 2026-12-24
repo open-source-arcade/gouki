@@ -19,13 +19,14 @@ const Matchup = (() => {
     q.base = -up;
   }
   /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
-     before the first move, { x: its left side, y, at: the tick it was seen on when that is a later one }, or nothing: centred on the two. .screened: a path depended on it */
+     before the first move, { x: its left side, y, at: the tick it was seen on when that is a later one }, or nothing: centred on the two. from.walls: the two ends of the stage, or nothing: it never ends. .screened: a path depended on it */
   function pair(a, b, screen, from) {
     const s = [start(a), start(b)], floor = screen && screen.floor;
     if (!screen || !s.some(q => q.run)) return s;
     s.forEach(q => { q.pushed = []; });
     const ahead = q => q.right ? 1 : -1, first = Math.min(...s.filter(q => q.run).map(q => q.start)), flights = [];
-    let cam = from ? { x: from.x, y: from.y } : { x: Math.round((a.x + b.x) / 2) - screen.width / 2, y: 0 }, was = cam;
+    const walls = from && from.walls, inside = x => walls ? Math.max(walls[0], Math.min(walls[1] - screen.width, x)) : x;
+    let cam = from && from.x !== undefined ? { x: from.x, y: from.y } : { x: inside(Math.round((a.x + b.x) / 2) - screen.width / 2), y: 0 }, was = cam;
     for (const q of s) if (q.run) {
       q.body = q.body.map(p => p.slice()); q.recorded = spots(q.run.path); q.off = 0;
       q.run.things.forEach(([begins, , roam], i) => {
@@ -55,10 +56,10 @@ const Matchup = (() => {
         if ((q.at - stop) * ahead(q) < 0) q.at = stop;
         p[0] = (q.x - Math.floor(q.at)) * ahead(q);
       }
-      press(s, t);
+      press(s, t, cam, screen);
       for (const f of flights) if (t > f.tick) fly(f, cam, floor);
       for (const q of s) if (q.run && q.run.goes) for (const o of at(q, t).slice(1)) if (q.run.goes[o.thing - 1] && (o.x < cam.x - screen.beyond || o.x > cam.x + screen.width + screen.beyond)) (q.gone ||= [])[o.thing - 1] = t;
-      (s.cams ||= [])[t - first] = cam; s.from = first; was = cam; if (!from || t >= (from.at ?? t)) cam = follow(cam, s.map(q => at(q, t)[0]), screen, Math.min(screen.step[0], ...s.flatMap(q => holds(q, t))));
+      (s.cams ||= [])[t - first] = cam; s.from = first; was = cam; if (!from || !(from.at > t)) cam = follow(cam, s.map(q => at(q, t)[0]), screen, Math.min(screen.step[0], ...s.flatMap(q => holds(q, t))), walls);
     }
     if (flights.length) s.screened = true;
     return s;
@@ -66,20 +67,24 @@ const Matchup = (() => {
   /* bodies that overlap are pushed apart [ROM 0x01926A]: half the overlap each, or all of it for the one in the air when the other
      stands. pushed: [tick] -> how far the other side has moved this one sideways since the start */
   const shift = (q, t) => { const w = q.pushed; if (!w || !w.length) return 0; const n = Math.min(t - w.from, w.length - 1); return n < 0 ? 0 : w[n]; };
-  function press(s, t) {
+  function press(s, t, cam, k) {
     const was = s.map(q => { const w = q.pushed; if (!w.length) w.from = t; const v = w.length ? w[w.length - 1] : 0; w.push(v); return v; });
     const o = s.map(q => at(q, t)[0]), [a, b] = s.map((q, i) => boxes(q, o[i], "push")[0]); if (!a || !b) return;
     const deep = a[2] + b[2] - Math.abs(a[0] - b[0]); if (deep <= 0 || Math.abs(a[1] - b[1]) >= a[3] + b[3]) return;
     const up = o.map(p => p.y < 0), share = up[0] === up[1] ? [.5, .5] : up[0] ? [1, 0] : [0, 1];
     const left = share[0] === .5 ? (o[0].x === o[1].x ? b[0] >= a[0] : o[0].x < o[1].x) : b[0] >= a[0];                  /* the even case goes by the positions, the other by the boxes */
-    s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + deep * share[i] * (left === !i ? -1 : 1); });
+    const by = share.map((h, i) => deep * h * (left === !i ? -1 : 1));
+    const held = s.map((q, i) => holds(q, t).includes(0) ? 0 : o[i].x <= cam.x + k.body ? 1 : o[i].x >= cam.x + k.width - k.body ? -1 : 0);       /* who is at the edge of the screen gives no way: the other one takes it all, away from there */
+    if (held[0] || held[1]) { const i = held[0] && !(held[1] && (up[0] || !up[1])) ? 1 : 0; by[i] = deep * held[1 - i]; by[1 - i] = 0; }
+    s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + by[i]; });
   }
   const holds = (q, t) => (q.run && q.run.camera || []).filter(c => t - q.start >= c[0] && t - q.start <= c[1] + (q.longer || 0)).map(c => c[2]);      /* a move can slow or stop the camera */
-  function follow(cam, who, k, most) {
+  function follow(cam, who, k, most, walls) {
     const l = Math.min(...who.map(p => p.x)) - k.body, r = Math.max(...who.map(p => p.x)) + k.body, high = k.floor - Math.min(...who.map(p => p.y));
     const want = r - l >= k.centre ? ((l + r) >> 1) - k.width / 2 - cam.x : r - cam.x > k.hold[1] ? r - cam.x - k.hold[1] : Math.min(0, l - cam.x - k.hold[0]);
     const step = (d, most) => Math.max(-most, Math.min(most, d));
-    return { x: cam.x + step(want, most), y: Math.max(0, Math.min(k.top, cam.y + step(high - k.above - cam.y, k.step[1]))) };
+    const x = cam.x + step(want, most);
+    return { x: walls ? Math.max(walls[0], Math.min(walls[1] - k.width, x)) : x, y: Math.max(0, Math.min(k.top, cam.y + step(high - k.above - cam.y, k.step[1]))) };
   }
   /* a swing that the edge of the screen ends at path index n: one more step of it, then down to the ground, and the landing as recorded */
   function drop(q, n) {
@@ -227,6 +232,14 @@ const Matchup = (() => {
   /* what both do after the first contact, as it was measured: { by: the side that touches, own and other: [[phase, ticks], ...] from that
      tick on, from: the distance it was measured at }, or { why: "nothing" of this can follow, it is "early" (the other one is in the air),
      "height", "busy" (they cannot guard in their own move), or simply "unknown": nobody recorded this contact on this tick of the move } */
+  /* a projectile that did the very same thing at every distance it was measured at (three or more), while its owner just finished the move: so it does at the others */
+  function steady(run, how, tick) {
+    const l = (run.after || {})[how] || [], sum = l => l.reduce((n, p) => n + p[1], 0), rest = t => Math.max(0, sum(run.phases) - t + 1), same = JSON.stringify((l[0] || [])[3]);
+    if (new Set(l.map(e => e[0])).size < 3 || l.some(e => JSON.stringify(e[3]) !== same || sum(e[2]) !== rest(e[0]))) return null;
+    let skip = tick - 1; const own = [];
+    for (const [p, n] of run.phases) { if (n > skip) own.push([p, n - Math.max(0, skip)]); skip -= n; }
+    return [tick, [], own, l[0][3]];
+  }
   function aftermath(r, blocks) {
     if (r.tick === null || r.doubts.length || r.hits[0] && r.hits[1] || r.hits.some(h => h && h.own)) return { why: "nothing" };
     const by = r.hits[0] ? 0 : 1, q = r.sides[by], o = r.sides[1 - by], how = r.hits[by].grab ? "grab" : blocks ? "block" : "hit", x = s => at(s, q.start - 1)[0].x;
@@ -234,7 +247,8 @@ const Matchup = (() => {
     if (how === "block" && o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1) return { why: "busy" };
     if (q.run.where === "air" && Math.abs((q.run.arc ? q.run.arc[1][q.run.arc[0]] : -q.run.path[0][1]) + q.y) > 2) return { why: "height" };
     const seen = ((q.run.after || {})[how] || []).filter(e => e[0] === r.tick - q.start + 1).flatMap(e => e[1].map(d => [Math.abs(d - Math.abs(x(o) - x(q))), d, e])).sort((a, b) => a[0] - b[0])[0];
-    return seen ? { by, how, own: seen[2][2], other: seen[2][3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]), from: seen[1] } : { why: "unknown" };
+    const flown = seen || !r.hits[by].thing ? null : steady(q.run, how, r.tick - q.start + 1), found = seen ? seen[2] : flown;
+    return found ? { by, how, own: found[2], other: found[3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]), from: seen ? seen[1] : null, mid: !!o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1 } : { why: "unknown" };
   }
   /* what each side does on every tick from r.begin on, as indexes into the game's phases (free = the last one): until the contact from the
      recorded move, from then on from aftermath() */
