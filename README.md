@@ -36,7 +36,7 @@ python3 tools/wiki_build.py --game vsav    # writes wiki/vsav-wiki.html; open it
 Anything that reads a game also needs:
 
 - your own ROM zips in one folder, with `GOUKI_ROMS` set to its path (`vsavj.zip` for Vampire Savior, `sfa3.zip` for
-  Street Fighter Alpha 3)
+  Street Fighter Alpha 3, `xmvsf.zip` for X-Men vs. Street Fighter)
 - [mbdcps2](https://github.com/MBDesu/mbdcps2), which decrypts CPS2 ROMs
 - `m68k-linux-gnu-objdump`, for disassembly (`sudo apt install binutils-m68k-linux-gnu`)
 

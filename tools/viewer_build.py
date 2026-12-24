@@ -46,10 +46,10 @@ def verdict(game):
     bad = viewer.problems(game)
     ev = viewer.box_evidence(game)
     if not ev["frames"] or ev["inside"] < 0.9 * ev["frames"] or ev["inside"] < 4 * ev["inside_if_upside_down"]:
-        bad.append("%s: push boxes do not sit on the sprites: %r" % (game.id, ev))
+        bad.append("%s: %s boxes do not sit on the sprites: %r" % (game.id, ev["role"], ev))
     anims = [a for c in game.characters for a in c.anims]
-    return bad, "%d entries, %d animations (%d named), %d frames, %d moves, push boxes on the sprite %d of %d (upside down %d), %d stages" % (
-        len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims), sum(len(c.moves) for c in game.characters),
+    return bad, "%d entries, %d animations (%d named), %d frames, %d moves, %s boxes on the sprite %d of %d (upside down %d), %d stages" % (
+        len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims), sum(len(c.moves) for c in game.characters), ev["role"],
         ev["inside"], ev["frames"], ev["inside_if_upside_down"], len(game.stages))
 
 

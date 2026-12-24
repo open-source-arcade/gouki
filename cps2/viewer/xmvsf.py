@@ -1,0 +1,161 @@
+"""Adapter: X-Men vs. Street Fighter -> the neutral viewer shape (cps2/viewer/__init__.py).
+
+Every address comes from games/xmvsf/game.toml. A character's table is a row of words, one per group, each the distance
+to a row of words, one per animation, each the distance from there to its first frame [ROM 0x01039A]. A row ends with a 0.
+A FRAME is 16 bytes [ROM 0x001AE6]: flags (word), ticks (word), sprite list (long), 4 bytes and a word not decoded, box
+set (word). Bit 15 of the ticks: the long after this frame is the next one, instead of the 16 bytes that follow.
+
+A SPRITE LIST starts with its type (word) [ROM 0x01DDE2..0x01E4FF]:
+    0   +2 pieces, +4 size/flips/palette for all of them, +6 long: where the positions are, +0xA one tile word each
+    4   draws nothing
+    any other: +2 tiles in total, +4 last piece, +6 long: positions, +0xA tile word and size/flips/palette for each
+Positions start with a word that names their form, then the first piece's x and y as words. Every later piece is a STEP
+from the one before it: two words if the form is 0, else two signed bytes. (vsav stores positions, not steps.)
+
+tests/test_xmvsf.py says how this was checked and what a pass is.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from cps2 import gfx, image, roms
+from cps2.viewer import Anim, Box, Character, Frame, Game, Name, Palette, Piece, xmvsf_stages
+
+NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
+
+THROW = 0x8000          # this box is a throw's reach. It is there on standing frames too, so it says nothing about the frame
+RECORD, JUMP, MAX_FRAMES = 0x10, 0x8000, 600
+SHARED_ATTRIBUTE, NOTHING, MAX_PIECES = 0, 4, 256
+SHARED, UNKNOWN = 32, 40            # the page's numbers for the lines everybody shares, and for those nobody knows
+GREYS = "".join("%X" % v * 3 for v in [0] + list(range(15, 0, -1)))
+
+
+class Rom:
+    def __init__(self, pack):
+        self.pack, self.data = pack, image.load(pack, "data")
+        self.table = {k: pack.get("character_tables." + k) for k in ("animations", "pages", "boxes", "box_sets", "palettes")}
+        self.shared = {int(n): a for n, a in pack.get("viewer.shared_lines").items()}
+
+    def span(self, number):
+        """how many palette lines a colour set of this character has"""
+        return self.pack.get("viewer.long_sets").get(str(number), self.pack.get("viewer.palette_lines"))
+
+    def colours(self, a):
+        """a line's 16 colours by pixel value. It is stored as the palette memory holds it: last word first, that one see-through"""
+        return "".join("%03X" % (self.u16(a + 2 * (15 - v)) & 0xFFF) for v in range(16))
+
+    def u8(self, a): return self.data[a]
+    def u16(self, a): return int.from_bytes(self.data[a:a + 2], "big")
+    def s16(self, a): return int.from_bytes(self.data[a:a + 2], "big", signed=True)
+    def u32(self, a): return int.from_bytes(self.data[a:a + 4], "big")
+
+    def row(self, at, stop=None):
+        """the distances in a row of words: up to the first thing they lead to, a 0, or `stop`"""
+        out, end = [], stop if stop is not None else len(self.data)
+        while at + 2 * len(out) < end:
+            v = self.u16(at + 2 * len(out))
+            if v == 0:
+                break
+            out.append(v)
+            end = min(end, at + v)
+        return out
+
+    def groups(self, number):
+        """[[address of every animation] of every group]"""
+        top = self.u32(self.table["animations"] + 4 * number)
+        starts = [top + v for v in self.row(top)]
+        return [[g + v for v in self.row(g, min([o for o in starts if o > g], default=None))] for g in starts]
+
+    def walk(self, at):
+        """([(record, ticks, sprite list, box set)], how it ends)"""
+        out, seen = [], {}
+        while len(out) < MAX_FRAMES:
+            if at in seen:
+                k = seen[at]
+                return out, ("hold",) if k == len(out) - 1 else ("loop", k)
+            sl, ticks = self.u32(at + 4), self.u16(at + 2)
+            if sl & 1 or sl + 10 > len(self.data):
+                return out, ("broken", "record 0x%06X names no sprite list" % at)
+            seen[at] = len(out)
+            out.append((at, ticks & ~JUMP, sl, self.u16(at + 14)))
+            at = self.u32(at + RECORD) if ticks & JUMP else at + RECORD
+            if at & 1 or at + RECORD > len(self.data):
+                return out, ("broken", "the frame after 0x%06X is outside the ROM" % out[-1][0])
+        return out, ("broken", "no end within %d frames" % MAX_FRAMES)
+
+    def boxes(self, number, box_set):
+        """(boxes, what the page prints while an attack box is out)"""
+        ids = self.u32(self.table["box_sets"] + 4 * number) + 16 * box_set
+        base = self.u32(self.table["boxes"] + 4 * number)
+        out, attack = [], []
+        for role in ("hurt", "attack"):
+            for k in self.pack.get("box_set." + role):
+                v = self.u16(ids + 2 * k)
+                if v and not (role == "attack" and v & THROW):
+                    a = base + 8 * (v & 0x1FFF)
+                    out.append(Box(role, self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6)))
+                    if role == "attack":
+                        attack.append("box 0x%02X" % (v & 0x1FFF))
+        return tuple(out), ", ".join(attack) or None
+
+    def pieces(self, number, sl):
+        """(pieces, note)"""
+        got = self.sprite_list(sl)
+        if isinstance(got, str):
+            return (), "sprite list 0x%06X: %s" % (sl, got)
+        page, first, span = (self.u16(self.table["pages"] + 2 * number) << 12 & 0x6000) << 3, self.pack.get("viewer.first_line"), self.span(number)
+        line = lambda n: n - first if 0 <= n - first < span else SHARED + n if n in self.shared else UNKNOWN
+        return tuple(Piece(page + tile, (attr >> 8 & 15) + 1, (attr >> 12) + 1, x, y, attr >> 5 & 3, line(attr & 31)) for tile, attr, x, y in got), None
+
+    def sprite_list(self, sl):
+        """[(tile word, attribute word, x, y)], or a string saying why not"""
+        kind = self.u16(sl)
+        if kind == NOTHING:
+            return []
+        n = self.u16(sl + 2) if kind == SHARED_ATTRIBUTE else self.u16(sl + 4) + 1
+        at, wide = self.u32(sl + 6), 2
+        if not 0 < n <= MAX_PIECES or at & 1 or at + 6 + 4 * n > len(self.data):
+            return "not a sprite list"
+        narrow = self.u16(at) != 0
+        x, y, at = self.s16(at + 2), self.s16(at + 4), at + 6
+        out = []
+        for i in range(n):
+            if i:
+                step = [self.data[at + k] - (self.data[at + k] & 128) * 2 for k in (0, 1)] if narrow else [self.s16(at), self.s16(at + 2)]
+                x, y, at = x + step[0], y + step[1], at + (2 if narrow else 4)
+            out.append((self.u16(sl + 10 + 2 * i), self.u16(sl + 4), x, y) if kind == SHARED_ATTRIBUTE else (self.u16(sl + 10 + 4 * i), self.u16(sl + 12 + 4 * i), x, y))
+        if kind != SHARED_ATTRIBUTE and sum(((a >> 8 & 15) + 1) * ((a >> 12) + 1) for _, a, _, _ in out) != self.u16(sl + 2):
+            return "its pieces do not add up to its own total"
+        return out
+
+    def palettes(self, number):
+        at, span = self.u32(self.table["palettes"] + 4 * self.pack.get("viewer.alternate").get(str(number), number)), self.span(number)
+        return [Palette("Colours %d" % (k + 1), "Colours", {n: self.colours(at + 0x20 * (span * k + n)) for n in range(span)}) for k in range(1 if span > 3 else 2)]
+
+
+def load(pack) -> Game:
+    rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
+    named = json.loads(NAMES.read_text())["characters"]
+    parts = pack.get("viewer.in_parts")
+    for number, name in enumerate(pack.get("viewer.characters")):
+        c = Character(name, [], rom.palettes(number))
+        for g, starts in enumerate(rom.groups(number)):
+            most = max(most, g + 1)
+            for i, at in enumerate(starts):
+                walked, end = rom.walk(at)
+                frames = []
+                for a, ticks, sl, box_set in walked:
+                    pieces, note = rom.pieces(number, sl)
+                    boxes, attack = rom.boxes(number, box_set)
+                    frames.append(Frame(a, ticks, pieces, boxes, attack, note=note))
+                if frames and end == ("hold",):
+                    frames[-1].hold = True
+                names = [Name(n, "MEASURED", "the button was pressed in the emulator, and the game played this") for n in named.get(name, {}).get("%d-%d" % (g, i), [])]
+                c.anims.append(Anim(("part%d" if number in parts else "g%d") % g, i, at, frames, end, names))
+        c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
+        chars.append(c)
+    pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
+    return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)], chars,
+                {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
+                pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256))

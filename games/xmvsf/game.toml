@@ -1,0 +1,102 @@
+# games/xmvsf/game.toml
+# X-Men vs. Street Fighter (CPS2, Euro 961004). Fields present are read from the ROM or measured on 2026-12-24;
+# absent means unmeasured, never zero. THE CONTROL FOR THIS GAME IS VSAV: close relatives, but the frame records and the piece positions differ.
+[game]
+id    = "xmvsf"
+title = "X-Men vs. Street Fighter"
+
+[rom]
+set          = "xmvsf"      # keys into mbdcps2 roms.json
+zip          = "xmvsf.zip"
+program_size = 0x400000     # roms.json xmvsf.maincpu.size; the files fill 0x380000 of it
+
+[encryption]                # [MEASURED] `mbdcps2 -d -z xmvsf.zip -n xmvsf`: "Lower limit = 0x000000 / Upper limit = 0x100000"
+lower = 0x000000
+upper = 0x100000
+
+[gfx]
+zip = "xmvsf.zip"
+set = "xmvsf"
+
+[sprite_list]               # tile, size, flips and palette line are stored as in vsav. POSITIONS ARE NOT: each is a step from the
+last_index         = 0x05   # piece before, in words or in bytes, and there are two kinds of list. cps2/viewer/xmvsf.py reads
+tile_total         = 0x02   # them, from the draw routine at 0x01DDE2.
+arrangement        = 0x06
+pieces             = 0x0A
+piece_stride       = 4
+
+[player]                    # [ROM 0x01002A..0x01008E, the start of a character] offsets into a player's block
+base       = [0xFF4000, 0xFF4400, 0xFF4800, 0xFF4C00]   # P1, P2, P1's partner, P2's partner [MEASURED in a match]
+character  = 0x52           # word: character number * 2
+frame      = 0x34           # long: the frame record it shows [ROM 0x001AE6]
+next_frame = 0x38
+list       = 0x40           # long: its sprite list
+box_sets   = 0x68           # long: this character's box sets, 16 bytes each
+boxes      = 0x6C           # long: its boxes, 8 bytes each
+box_ids    = 0x70           # 8 words, copied from the box set of the frame [ROM 0x001B06]
+
+[character_tables]          # one entry per character number, data view
+animations = 0x08A918       # long: a row of words, one per group, each the way to a row of words, one per animation [ROM 0x01039A]
+pages      = 0x08A964       # word: graphics bank * 2 [ROM 0x01002A, 0x003088]
+boxes      = 0x08A98A       # long [ROM 0x01003A]
+box_sets   = 0x08A9D6       # long [ROM 0x01004C]
+palettes   = 0x07F004       # long: colour sets of 3 lines. [MEASURED] all four fighters' live colours in a match are the first set here
+
+[box_set]                   # index of each id in a box set; an id's low 13 bits count 8-byte boxes: s16 x, radius x, s16 y, radius y
+attack = [0, 1]             # bit 15 of the id: how far a throw reaches, set on standing frames too [ROM: Ryu's sets; OBSERVED: marvel-hitboxes.lua]
+hurt   = [2, 3, 4, 5]
+throwable = 6
+
+[video]                     # FBNeo's CPS2 defaults; [MEASURED] the pictures of all 11 stages come out right with them
+layer_control = 0x66
+layer_enable  = [0x02, 0x04, 0x08]   # scroll1, scroll2, scroll3
+
+[stage]                     # [ROM 0x07F388..0x07F4D8] the number is a byte at 0xFF5113
+count = 11                  # [ROM 0x07F4F8] the test menu goes from 10 back to 0; entry 11 of the tables repeats 1
+gfx_scroll_off = 0x800000   # CPS2-wide, as in games/sfa3/game.toml
+names = ["Apocalypse's arena", "River in the park", "Canyon", "Jungle waterfall", "Temple in the snow", "Giant tree", "City street",
+         "Refinery", "Control room", "TV studio", "Shopping mall"]   # [OBSERVED] what the picture shows. NOT the game's names: it prints none
+# [MEASURED tools/xmvsf_stage_check.py] two layers are not simply their map on screen:
+sheets  = [0]               # its scroll2 map is 3 x 17 blocks; all 310 kinds of tile on screen are in it, but elsewhere
+swapped = [4]               # its scroll1 entry points at stage 1's map; the game puts other tiles there. [OPEN] from where
+sheets_note  = "The 16 px layer is a sheet of parts, not scenery: the game puts them on screen piece by piece. It is switched off here."
+swapped_note = "The ROM's table gives this stage another stage's 8 px layer, and the game then fills it with something else. It is switched off here."
+
+[stage.tables]              # 16 bytes a stage: long map, long blocks, long squares. A map is camera x and y (words), width and
+scroll1 = 0x1F4630          # height in 256 px blocks (bytes), then a byte per block. A block is a row-by-row table of words: square
+scroll2 = 0x1F4868          # numbers. A square is 4x4 (scroll1) or 2x2 tiles, column by column, a tile and an attribute word each.
+scroll3 = 0x1F4A90          # [ROM 0x00277A scroll1, 0x00281C scroll2, 0x002866 scroll3]
+
+[stage.colours]             # a long per stage: 32 lines, copied as they are [ROM 0x009DAC, 0x009DDA, 0x009E08]
+scroll1 = 0x1018BE
+scroll2 = 0x10190E
+scroll3 = 0x10195E
+
+[viewer]
+adapter       = "xmvsf"
+tick_hz       = 59.63
+palette_lines = 3           # [MEASURED] 0x60 bytes from one colour set to the next; a piece's lines count from 12
+first_line    = 12
+long_sets     = { 8 = 9 }   # Apocalypse: one set of 9 lines, and his pieces reach line 20
+alternate     = { 18 = 11 } # number 18 shares Chun-Li's boxes and box sets, and has no colours of its own in the table
+# lines the match loads for everybody [MEASURED: live palette page against the ROM, one match]
+shared_lines  = { 0 = 0x1146DC, 1 = 0x1146FC, 2 = 0x11491C, 3 = 0x11473C, 4 = 0x11475C, 5 = 0x11471C }
+# number / 2 at +0x52, in table order [OBSERVED: each one's sprites]
+characters = ["Wolverine", "Cyclops", "Storm", "Rogue", "Gambit", "Sabretooth", "Juggernaut", "Magneto", "Apocalypse",
+              "Ryu", "Ken", "Chun-Li", "Dhalsim", "Zangief", "M. Bison", "Akuma", "Charlie", "Cammy", "Chun-Li (alternate)"]
+in_parts = [8]              # Apocalypse: his groups hold his head, arms, fists..., not the stances everyone else's hold
+# [MEASURED: tools/xmvsf_normals.py] 0, 1, 3, 8 to 13, for 18 characters, and 19 (the game plays it before a round). The others
+# [OBSERVED] on sheets of Ryu, Cyclops and Magneto. A group that is not here keeps its number.
+groups = [["0", "Standing and walking"], ["1", "Jumping"], ["2", "Dashing"], ["3", "Crouching"], ["4", "Turning round"], ["5", "Blocking"],
+          ["6", "Blocking in the air"], ["7", "Pushing away"], ["8", "Standing punches"], ["9", "Standing kicks"], ["10", "Crouching punches"],
+          ["11", "Crouching kicks"], ["12", "Jumping punches"], ["13", "Jumping kicks"], ["14", "Getting hit"], ["17", "Getting hit or thrown"],
+          ["18", "Rolling and getting up"], ["19", "Before the round"], ["20", "Winning"], ["21", "Own moves"], ["22", "Own moves, more"], ["23", "Own moves, big"]]
+notes = [
+  "A few pieces (under 1 in 200) use colours that are neither the character's nor known here. They are drawn in grey.",
+  "The body's push box is not kept with the frames in this game, so it is not drawn. Neither is the reach of a throw.",
+  "The groups are the ROM's own. Attack names were measured by pressing every button in the emulator; special moves have no names yet.",
+]
+
+[wiki]
+tag   = "XMVSF"
+index = "Gouki"

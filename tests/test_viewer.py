@@ -80,7 +80,17 @@ class TestValidator(unittest.TestCase):
         self.assertTrue(stage(lambda s: setattr(s, "frame", None)))
 
     def test_boxes_upside_down_are_noticed(self):
-        self.assertEqual(viewer.box_evidence(tiny()[0]), {"frames": 1, "inside": 1, "inside_if_upside_down": 0})
+        self.assertEqual(viewer.box_evidence(tiny()[0]), {"role": "push", "frames": 1, "inside": 1, "inside_if_upside_down": 0})
+
+    def test_without_push_boxes_the_largest_hurt_box_is_judged(self):
+        g, a, f = tiny()
+        push = next(b for b in f.boxes if b.role == "push")
+        small = viewer.Box("hurt", 0, push.cy + 5000, 1, 1)                      # nowhere near the sprite, but small
+        body = viewer.Box("hurt", push.cx, push.cy, push.rx, push.ry)
+        f.boxes = (small, body)
+        self.assertEqual(viewer.box_evidence(g), {"role": "hurt", "frames": 1, "inside": 1, "inside_if_upside_down": 0})
+        f.boxes = (small,)
+        self.assertEqual(viewer.box_evidence(g)["inside"], 0)
 
 
 class TestRom(unittest.TestCase):

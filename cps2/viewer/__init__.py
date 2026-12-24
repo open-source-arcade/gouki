@@ -270,16 +270,18 @@ def problems(game: Game) -> list[str]:
 
 def box_evidence(game: Game) -> dict:
     """Do the boxes sit on the sprites? The push box is the body, so it must lie within the drawn pieces' height, and
-    the same boxes turned upside down mostly must not. {frames, inside, inside_if_upside_down}."""
+    the same boxes turned upside down mostly must not. {role, frames, inside, inside_if_upside_down}. A game that keeps
+    its push boxes away from its frames is judged by the largest hurt box of a frame instead: the body again."""
+    role = "push" if any(b.role == "push" for c in game.characters for a in c.anims for f in a.frames for b in f.boxes) else "hurt"
     n = good = flipped = 0
     for c in game.characters:
         for a in c.anims:
             for f in a.frames:
-                push = next((b for b in f.boxes if b.role == "push"), None)
+                push = max((b for b in f.boxes if b.role == role), key=lambda b: b.rx * b.ry, default=None)
                 if push is None or not f.pieces:
                     continue
                 top, bottom = min(p.y for p in f.pieces) - 12, max(p.y + 16 * p.h for p in f.pieces) + 12
                 n += 1
                 good += top <= push.cy - push.ry and push.cy + push.ry <= bottom
                 flipped += top <= -push.cy - push.ry and -push.cy + push.ry <= bottom
-    return {"frames": n, "inside": good, "inside_if_upside_down": flipped}
+    return {"role": role, "frames": n, "inside": good, "inside_if_upside_down": flipped}

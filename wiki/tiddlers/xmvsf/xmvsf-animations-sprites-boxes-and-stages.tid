@@ -1,0 +1,40 @@
+title: XvSF: Animations, Sprites, Boxes and Stages
+tags: XMVSF CPS2 reference animation-records palette OPEN
+type: text/vnd.tiddlywiki
+created: 20261224000000000
+modified: 20261224000000000
+
+X-Men vs. Street Fighter (set `xmvsf`, Euro 961004), as the sprite viewer reads it. Every address is in `games/xmvsf/game.toml`; the readers
+are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
+
+!! What is known, and how
+
+|!Thing |!Where |!Evidence |
+|Characters |19 numbers: 18 fighters and Apocalypse. Number 18 is Chun-Li's alternate, with number 11's boxes |[MEASURED] on the select screen, but for 8 and 18 |
+|Animations |`0x08A918`: character, group, animation. A group is a kind of thing (8 to 13 are the attacks), the same for all but Apocalypse |[ROM 0x01039A] |
+|A frame |16 bytes: flags, ticks, sprite list, 6 bytes not decoded, box set. Bit 15 of the ticks: the next long is the next frame |[ROM 0x001AE6] |
+|Sprite lists |VSAV's tile and attribute words, but ''positions are steps from the piece before'', in words or in bytes |[ROM 0x01DDE2], and `tools/xmvsf_sprite_check.py`: 1,967 of 1,968 fighters in a match had every piece where this says |
+|Colours |`0x07F004`: sets of 3 lines, stored as palette memory holds them (SFA3's are one word further on) |[MEASURED] against palette RAM |
+|Boxes |sets `0x08A9D6`, boxes `0x08A98A`. Up is negative, unlike VSAV |[ROM 0x001B06], names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
+|Attack names |497 animations |[MEASURED] every button in 9 stances, 18 characters: `tools/xmvsf_normals.py` |
+|Stages |11, three layers each: map of blocks, block of squares, square of tiles |[ROM 0x07F388], and `tools/xmvsf_stage_check.py`: 17,543 of 17,724 tiles and 241 of 241 colour lines as in video memory |
+
+!! Things that would mislead
+
+* ''A throw's reach is stored like an attack box'' (slot 1, bit 15 set) and is there while standing. The viewer leaves it out.
+* ''Dhalsim and Cammy keep their far attacks in the second half of a row'', and close ones in the first. Most others have one version.
+* Animation group and number are kept doubled in RAM (`+0x60`, `+0x61`), and so is the character (`+0x52`).
+* Writing a character number into RAM while a round loads leaves Gambit and Akuma stuck in their entrance. Pick them on the select screen.
+
+!! Open
+
+* [OPEN] Special and super moves have no names. The inputs have not been pressed.
+* [OPEN] Push boxes: they are not kept with the frame. The training script finds them through `+0xA4` and `0x08B022`; not checked, not drawn.
+* [OPEN] The 6 undecoded bytes of a frame. The word at `+0x0A` reads 0x8000 before an attack box and 0x4000 after it on Ryu's normals.
+* [OPEN] Colour lines 0, 4, 8 to 11 and 17 to 20 on 990 pieces: some are lines every match loads (known, drawn), the rest are drawn in grey.
+* [OPEN] All 27,231 frames read, but one animation of the 4,444 has no end.
+* [OPEN] Only the first two colour sets of a character are offered; which buttons pick them, and whether there are more, has not been checked.
+* [OPEN] Temple in the snow: the ROM's table gives its 8 px layer to another stage, and the game fills it from somewhere else.
+* [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
+* [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
+* Recordings of moves on a stage, and Compare, exist only for VSAV.

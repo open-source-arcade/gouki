@@ -1,0 +1,89 @@
+"""X-Men vs. Street Fighter: the readers in cps2/viewer/xmvsf.py and xmvsf_stages.py.
+
+    python3 -m unittest tests.test_xmvsf
+
+PASS: OK, a second or two. Without the ROM the tests that need it are skipped, the others still run. What was held against the
+emulator is in tools/xmvsf_sprite_check.py, tools/xmvsf_stage_check.py and tools/xmvsf_normals.py; the numbers here came from the ROM alone.
+"""
+import json
+import unittest
+from pathlib import Path
+
+from cps2.gamepack import load_pack
+from cps2.viewer import xmvsf, xmvsf_stages
+
+ROOT = Path(__file__).resolve().parent.parent
+WORDS = lambda *w: b"".join((v & 0xFFFF).to_bytes(2, "big") for v in w)
+
+
+class Fake(xmvsf.Rom):
+    def __init__(self, data):
+        self.data = data
+
+
+class TestFormat(unittest.TestCase):
+    """by hand, from the draw routine at 0x01DDE2: no ROM needed"""
+    def test_positions_are_steps(self):
+        lists = WORDS(2, 3, 1, 0, 0x20, 0x100, 0x1000, 0x200, 0x0000)           # two pieces: 1 wide 2 high, then 1 by 1
+        for form in (WORDS(0, 10, 20, -5, 7), WORDS(1, 10, 20) + bytes([256 - 5, 7])):
+            got = Fake(lists.ljust(0x20, b"\0") + form + bytes(64)).sprite_list(0)
+            self.assertEqual(got, [(0x100, 0x1000, 10, 20), (0x200, 0, 5, 27)])
+
+    def test_one_attribute_for_all(self):
+        data = (WORDS(0, 2, 0x002C, 0, 0x20, 5, 6)).ljust(0x20, b"\0") + WORDS(0, 1, 2, 16, 0) + bytes(64)
+        self.assertEqual(Fake(data).sprite_list(0), [(5, 0x2C, 1, 2), (6, 0x2C, 17, 2)])
+
+    def test_a_wrong_total_is_refused(self):
+        data = WORDS(2, 4, 1, 0, 0x20, 0x100, 0x1000, 0x200, 0).ljust(0x20, b"\0") + WORDS(0, 0, 0, 0, 0) + bytes(64)
+        self.assertIsInstance(Fake(data).sprite_list(0), str)
+
+
+class TestRom(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.rom = xmvsf.Rom(load_pack("xmvsf"))
+        except (Exception, SystemExit) as e:
+            raise unittest.SkipTest("no xmvsf ROM here: %s" % e)
+
+    def test_everything_reads(self):
+        ends, lists, bad = {}, 0, 0
+        for n in range(19):
+            for group in self.rom.groups(n):
+                for at in group:
+                    records, end = self.rom.walk(at)
+                    ends[end[0]] = ends.get(end[0], 0) + 1
+                    for r in records:
+                        lists, bad = lists + 1, bad + isinstance(self.rom.sprite_list(r[2]), str)
+        self.assertEqual((ends, lists, bad), ({"loop": 2905, "hold": 1538, "broken": 1}, 27231, 0))
+
+    def test_an_attack_box_is_out_only_while_it_hits(self):
+        ryu, jab = 9, self.rom.groups(9)[8][0]
+        self.assertEqual([bool(self.rom.boxes(ryu, r[3])[1]) for r in self.rom.walk(jab)[0]], [False, True, False])
+        idle = self.rom.walk(self.rom.groups(9)[0][0])[0]
+        self.assertFalse(any(self.rom.boxes(ryu, r[3])[1] for r in idle))      # the throw's reach is there and must not count
+
+    def test_the_names_are_what_the_probe_gave(self):
+        from tools import xmvsf_normals as N
+        got, seen, wrong = N.reduce(N.SOURCE.read_text(), self.rom)
+        self.assertEqual((len(got), seen, wrong), (18, 1057, []))
+        self.assertEqual(json.loads(N.OUT.read_text())["characters"], got)
+        shifted = N.SOURCE.read_text().replace("press|9|", "press|10|")         # Ryu's frames are not Ken's
+        self.assertGreater(len(N.reduce(shifted, self.rom)[2]), 40)
+
+    def test_stage_maps(self):
+        for name, size in (("scroll1", 32), ("scroll2", 16), ("scroll3", 8)):
+            for stage in range(11):
+                cols, rows, cells, _ = xmvsf_stages.cells(self.rom, name, stage)
+                self.assertEqual((cols % size, rows % size, len(cells)), (0, 0, cols * rows))
+
+
+class TestCaptures(unittest.TestCase):
+    def test_captures_say_what_the_docs_say(self):
+        rows = json.loads((ROOT / "games/xmvsf/stage-captures.json").read_text())["stages"]
+        kept = [r["tiles"][n] for r in rows for n in r["tiles"] if (r["stage"], n) not in ((0, "scroll2"), (4, "scroll1"))]
+        self.assertEqual((len(rows), sum(k[0] for k in kept), sum(k[1] for k in kept)), (11, 17543, 17724))
+
+
+if __name__ == "__main__":
+    unittest.main()

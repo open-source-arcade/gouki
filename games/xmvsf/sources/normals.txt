@@ -1,0 +1,990 @@
+xmvsf| press|0|crouch|1|3-1|10-0:0A158C
+xmvsf| press|0|crouch|2|3-1|10-1:0A1644
+xmvsf| press|0|crouch|3|3-1|10-2:0A16C8
+xmvsf| press|0|crouch|4|3-1|11-0:0A17F0
+xmvsf| press|0|crouch|5|3-1|11-1:0A1844
+xmvsf| press|0|crouch|6|3-1|11-2:0A18A8
+xmvsf| press|0|hold back|1|0-2|8-0:0A107C
+xmvsf| press|0|hold back|2|0-2|8-1:0A1154
+xmvsf| press|0|hold back|3|0-2|8-2:0A11C8
+xmvsf| press|0|hold back|4|0-2|9-0:0A12C0
+xmvsf| press|0|hold back|5|0-2|9-1:0A1334
+xmvsf| press|0|hold back|6|0-2|9-2:0A13E8
+xmvsf| press|0|hold forward|1|0-1|8-0:0A107C
+xmvsf| press|0|hold forward|2|0-1|8-1:0A1154
+xmvsf| press|0|hold forward|3|0-1|8-2:0A11C8
+xmvsf| press|0|hold forward|4|0-1|9-0:0A12C0
+xmvsf| press|0|hold forward|5|0-1|9-1:0A1334
+xmvsf| press|0|hold forward|6|0-1|9-2:0A13E8
+xmvsf| press|0|jump|1|1-0|12-0:0A194C
+xmvsf| press|0|jump|2|1-0|12-1:0A1990
+xmvsf| press|0|jump|3|1-0|12-2:0A1A34
+xmvsf| press|0|jump|4|1-0|13-0:0A1B3C
+xmvsf| press|0|jump|5|1-0|13-1:0A1B80
+xmvsf| press|0|jump|6|1-0|13-2:0A1BD4
+xmvsf| press|0|jump back|1|1-2|12-3:0A194C
+xmvsf| press|0|jump back|2|1-2|12-4:0A1990
+xmvsf| press|0|jump back|3|1-2|12-5:0A1A34
+xmvsf| press|0|jump back|4|1-2|13-3:0A1B3C
+xmvsf| press|0|jump back|5|1-2|13-4:0A1B80
+xmvsf| press|0|jump back|6|1-2|13-2:0A1BD4
+xmvsf| press|0|jump forward|1|1-1|12-3:0A194C
+xmvsf| press|0|jump forward|2|1-1|12-4:0A1990
+xmvsf| press|0|jump forward|3|1-1|12-5:0A1A34
+xmvsf| press|0|jump forward|4|1-1|13-3:0A1B3C
+xmvsf| press|0|jump forward|5|1-1|13-4:0A1B80
+xmvsf| press|0|jump forward|6|1-1|13-2:0A1BD4
+xmvsf| press|0|near|1|0-3|8-0:0A107C
+xmvsf| press|0|near|2|0-3|8-1:0A1154
+xmvsf| press|0|near|3|0-3|8-2:0A11C8
+xmvsf| press|0|near|4|0-3|9-0:0A12C0
+xmvsf| press|0|near|5|0-3|9-1:0A1334
+xmvsf| press|0|near|6|0-3|9-2:0A13E8
+xmvsf| press|0|near crouch|1|3-1|10-0:0A158C
+xmvsf| press|0|near crouch|2|3-1|10-1:0A1644
+xmvsf| press|0|near crouch|3|3-1|10-2:0A16C8
+xmvsf| press|0|near crouch|4|3-1|11-0:0A17F0
+xmvsf| press|0|near crouch|5|3-1|11-1:0A1844
+xmvsf| press|0|near crouch|6|3-1|11-2:0A18A8
+xmvsf| press|0|stand|1|0-0|8-0:0A107C
+xmvsf| press|0|stand|2|0-0|8-1:0A1154
+xmvsf| press|0|stand|3|0-0|8-2:0A11C8
+xmvsf| press|0|stand|4|0-0|9-0:0A12C0
+xmvsf| press|0|stand|5|0-0|9-1:0A1334
+xmvsf| press|0|stand|6|0-0|9-2:0A13E8
+xmvsf| press|10|crouch|1|3-1|10-0:0D4430 3-1:0D3F80
+xmvsf| press|10|crouch|2|3-1|10-1:0D4464
+xmvsf| press|10|crouch|3|3-1|10-2:0D44A8
+xmvsf| press|10|crouch|4|3-1|11-0:0D44EC 3-1:0D3F80
+xmvsf| press|10|crouch|5|3-1|11-1:0D4520
+xmvsf| press|10|crouch|6|3-1|11-2:0D4574
+xmvsf| press|10|hold back|1|0-2|8-0:0D40E8 0-2:0D3AD4
+xmvsf| press|10|hold back|2|0-2|8-1:0D411C
+xmvsf| press|10|hold back|3|0-2|8-2:0D4180
+xmvsf| press|10|hold back|4|0-2|9-0:0D41D4
+xmvsf| press|10|hold back|5|0-2|9-1:0D4228
+xmvsf| press|10|hold back|6|0-2|9-2:0D42BC
+xmvsf| press|10|hold forward|1|0-1|8-0:0D40E8 0-1:0D3A70
+xmvsf| press|10|hold forward|2|0-1|8-1:0D411C
+xmvsf| press|10|hold forward|3|0-1|8-2:0D4180
+xmvsf| press|10|hold forward|4|0-1|9-0:0D41D4
+xmvsf| press|10|hold forward|5|0-1|21-0:0D549C
+xmvsf| press|10|hold forward|6|0-1|9-2:0D42BC
+xmvsf| press|10|jump|1|1-0|12-0:0D45C8
+xmvsf| press|10|jump|2|1-0|12-1:0D45EC
+xmvsf| press|10|jump|3|1-0|12-2:0D4630
+xmvsf| press|10|jump|4|1-0|21-1:0D5540
+xmvsf| press|10|jump|5|1-0|21-2:0D5574
+xmvsf| press|10|jump|6|1-0|21-3:0D55B8
+xmvsf| press|10|jump back|1|1-2|12-0:0D45C8
+xmvsf| press|10|jump back|2|1-2|12-1:0D45EC
+xmvsf| press|10|jump back|3|1-2|12-2:0D4630
+xmvsf| press|10|jump back|4|1-2|21-1:0D5540
+xmvsf| press|10|jump back|5|1-2|21-2:0D5574
+xmvsf| press|10|jump back|6|1-2|21-3:0D55B8
+xmvsf| press|10|jump forward|1|1-1|12-0:0D45C8
+xmvsf| press|10|jump forward|2|1-1|12-1:0D45EC
+xmvsf| press|10|jump forward|3|1-1|12-2:0D4630
+xmvsf| press|10|jump forward|4|1-1|21-1:0D5540
+xmvsf| press|10|jump forward|5|1-1|21-2:0D5574
+xmvsf| press|10|jump forward|6|1-1|21-3:0D55B8
+xmvsf| press|10|near|1|0-3|8-0:0D40E8
+xmvsf| press|10|near|2|0-3|8-1:0D411C
+xmvsf| press|10|near|3|0-3|8-2:0D4180
+xmvsf| press|10|near|4|0-3|9-0:0D41D4
+xmvsf| press|10|near|5|0-3|9-1:0D4228
+xmvsf| press|10|near|6|0-3|9-2:0D42BC
+xmvsf| press|10|near crouch|1|3-1|10-0:0D4430
+xmvsf| press|10|near crouch|2|3-1|10-1:0D4464
+xmvsf| press|10|near crouch|3|3-1|10-2:0D44A8
+xmvsf| press|10|near crouch|4|3-1|11-0:0D44EC
+xmvsf| press|10|near crouch|5|3-1|11-1:0D4520
+xmvsf| press|10|near crouch|6|3-1|11-2:0D4574
+xmvsf| press|10|stand|1|0-0|8-0:0D40E8 0-0:0D39CC
+xmvsf| press|10|stand|2|0-0|8-1:0D411C
+xmvsf| press|10|stand|3|0-0|8-2:0D4180
+xmvsf| press|10|stand|4|0-0|9-0:0D41D4
+xmvsf| press|10|stand|5|0-0|9-1:0D4228
+xmvsf| press|10|stand|6|0-0|9-2:0D42BC
+xmvsf| press|11|crouch|1|3-1|10-0:0D8726 3-1:0D82EE
+xmvsf| press|11|crouch|2|3-1|10-1:0D877A
+xmvsf| press|11|crouch|3|3-1|10-2:0D87CE
+xmvsf| press|11|crouch|4|3-1|11-0:0D8822 3-1:0D82EE
+xmvsf| press|11|crouch|5|3-1|11-1:0D8876
+xmvsf| press|11|crouch|6|3-1|11-2:0D88BA
+xmvsf| press|11|hold back|1|0-2|8-0:0D840E 0-2:0D7BFA
+xmvsf| press|11|hold back|2|0-2|8-1:0D8462
+xmvsf| press|11|hold back|3|0-2|8-2:0D8496
+xmvsf| press|11|hold back|4|0-2|9-0:0D84FA
+xmvsf| press|11|hold back|5|0-2|9-1:0D854E
+xmvsf| press|11|hold back|6|0-2|9-2:0D85B2
+xmvsf| press|11|hold forward|1|0-1|8-0:0D840E 0-1:0D7B36
+xmvsf| press|11|hold forward|2|0-1|8-1:0D8462
+xmvsf| press|11|hold forward|3|0-1|8-2:0D8496
+xmvsf| press|11|hold forward|4|0-1|9-0:0D84FA
+xmvsf| press|11|hold forward|5|0-1|9-1:0D854E
+xmvsf| press|11|hold forward|6|0-1|9-2:0D85B2
+xmvsf| press|11|jump|1|1-0|12-0:0D8A0A 1-9:0D80D6
+xmvsf| press|11|jump|2|1-0|12-1:0D8A5E
+xmvsf| press|11|jump|3|1-0|12-2:0D8AB2
+xmvsf| press|11|jump|4|1-0|13-0:0D8B06 1-9:0D80D6
+xmvsf| press|11|jump|5|1-0|13-1:0D8BAE
+xmvsf| press|11|jump|6|1-0|13-5:0D8E2A
+xmvsf| press|11|jump back|1|1-2|12-0:0D8A0A 1-11:0D80D6
+xmvsf| press|11|jump back|2|1-2|12-1:0D8A5E
+xmvsf| press|11|jump back|3|1-2|12-2:0D8AB2
+xmvsf| press|11|jump back|4|1-2|13-0:0D8B06 1-11:0D80D6
+xmvsf| press|11|jump back|5|1-2|13-1:0D8BAE
+xmvsf| press|11|jump back|6|1-2|13-5:0D8E2A
+xmvsf| press|11|jump forward|1|1-1|12-0:0D8A0A 1-10:0D80D6
+xmvsf| press|11|jump forward|2|1-1|12-1:0D8A5E
+xmvsf| press|11|jump forward|3|1-1|12-2:0D8AB2
+xmvsf| press|11|jump forward|4|1-1|13-0:0D8B06 1-10:0D80D6
+xmvsf| press|11|jump forward|5|1-1|13-1:0D8BAE
+xmvsf| press|11|jump forward|6|1-1|13-5:0D8E2A
+xmvsf| press|11|near|1|0-3|8-0:0D840E
+xmvsf| press|11|near|2|0-3|8-1:0D8462
+xmvsf| press|11|near|3|0-3|8-2:0D8496
+xmvsf| press|11|near|4|0-3|9-0:0D84FA
+xmvsf| press|11|near|5|0-3|9-1:0D854E
+xmvsf| press|11|near|6|0-3|9-2:0D85B2
+xmvsf| press|11|near crouch|1|3-1|10-0:0D8726
+xmvsf| press|11|near crouch|2|3-1|10-1:0D877A
+xmvsf| press|11|near crouch|3|3-1|10-2:0D87CE
+xmvsf| press|11|near crouch|4|3-1|11-0:0D8822
+xmvsf| press|11|near crouch|5|3-1|11-1:0D8876
+xmvsf| press|11|near crouch|6|3-1|11-2:0D88BA
+xmvsf| press|11|stand|1|0-0|8-0:0D840E 0-0:0D7A12
+xmvsf| press|11|stand|2|0-0|8-1:0D8462
+xmvsf| press|11|stand|3|0-0|8-2:0D8496
+xmvsf| press|11|stand|4|0-0|9-0:0D84FA
+xmvsf| press|11|stand|5|0-0|9-1:0D854E
+xmvsf| press|11|stand|6|0-0|9-2:0D85B2
+xmvsf| press|12|crouch|1|3-1|10-3:0DD6CC
+xmvsf| press|12|crouch|2|3-1|10-4:0DD794
+xmvsf| press|12|crouch|3|3-1|10-5:0DD85C
+xmvsf| press|12|crouch|4|3-1|11-3:0DD944
+xmvsf| press|12|crouch|5|3-1|11-4:0DDA58
+xmvsf| press|12|crouch|6|3-1|11-5:0DDB00
+xmvsf| press|12|hold back|1|0-2|8-3:0DCFCC 0-2:0DC8C8
+xmvsf| press|12|hold back|2|0-2|8-4:0DD084
+xmvsf| press|12|hold back|3|0-2|8-5:0DD18C
+xmvsf| press|12|hold back|4|0-2|9-3:0DD2A4
+xmvsf| press|12|hold back|5|0-2|9-4:0DD37C
+xmvsf| press|12|hold back|6|0-2|9-5:0DD4D4
+xmvsf| press|12|hold forward|1|0-1|8-3:0DCFCC 0-1:0DC844
+xmvsf| press|12|hold forward|2|0-1|8-4:0DD084
+xmvsf| press|12|hold forward|3|0-1|8-5:0DD18C
+xmvsf| press|12|hold forward|4|0-1|9-3:0DD2A4
+xmvsf| press|12|hold forward|5|0-1|9-4:0DD37C
+xmvsf| press|12|hold forward|6|0-1|9-5:0DD4D4
+xmvsf| press|12|jump|1|1-0|12-6:0DDB98 1-9:0DCBD8
+xmvsf| press|12|jump|2|1-0|12-7:0DDC60
+xmvsf| press|12|jump|3|1-0|12-8:0DDD28
+xmvsf| press|12|jump|4|1-0|13-6:0DDE58
+xmvsf| press|12|jump|5|1-0|13-7:0DDF88
+xmvsf| press|12|jump|6|1-0|13-8:0DE0D8
+xmvsf| press|12|jump back|1|1-2|12-6:0DDB98 1-11:0DCBD8
+xmvsf| press|12|jump back|2|1-2|12-7:0DDC60
+xmvsf| press|12|jump back|3|1-2|12-8:0DDD28
+xmvsf| press|12|jump back|4|1-2|13-6:0DDE58
+xmvsf| press|12|jump back|5|1-2|13-7:0DDF88
+xmvsf| press|12|jump back|6|1-2|13-8:0DE0D8
+xmvsf| press|12|jump forward|1|1-1|12-6:0DDB98 1-10:0DCBD8
+xmvsf| press|12|jump forward|2|1-1|12-7:0DDC60
+xmvsf| press|12|jump forward|3|1-1|12-8:0DDD28
+xmvsf| press|12|jump forward|4|1-1|13-6:0DDE58
+xmvsf| press|12|jump forward|5|1-1|13-7:0DDF88
+xmvsf| press|12|jump forward|6|1-1|13-8:0DE0D8
+xmvsf| press|12|near|1|0-3|8-0:0DCF78
+xmvsf| press|12|near|2|0-3|8-1:0DD030
+xmvsf| press|12|near|3|0-3|8-2:0DD138
+xmvsf| press|12|near|4|0-3|9-0:0DD240
+xmvsf| press|12|near|5|0-3|9-1:0DD318
+xmvsf| press|12|near|6|0-3|9-2:0DD430
+xmvsf| press|12|near crouch|1|3-1|10-0:0DD688
+xmvsf| press|12|near crouch|2|3-1|10-1:0DD750
+xmvsf| press|12|near crouch|3|3-1|10-2:0DD818
+xmvsf| press|12|near crouch|4|3-1|11-0:0DD8E0
+xmvsf| press|12|near crouch|5|3-1|11-1:0DD9F4
+xmvsf| press|12|near crouch|6|3-1|11-2:0DDA9C
+xmvsf| press|12|stand|1|0-0|8-3:0DCFCC 0-0:0DC7C0
+xmvsf| press|12|stand|2|0-0|8-4:0DD084
+xmvsf| press|12|stand|3|0-0|8-5:0DD18C
+xmvsf| press|12|stand|4|0-0|9-3:0DD2A4
+xmvsf| press|12|stand|5|0-0|9-4:0DD37C
+xmvsf| press|12|stand|6|0-0|9-5:0DD4D4
+xmvsf| press|13|crouch|1|3-1|10-0:0E1CC0 3-1:0E16E4
+xmvsf| press|13|crouch|2|3-1|10-1:0E1D14
+xmvsf| press|13|crouch|3|3-1|10-2:0E1D78
+xmvsf| press|13|crouch|4|3-1|11-0:0E1DDC
+xmvsf| press|13|crouch|5|3-1|11-1:0E1E30
+xmvsf| press|13|crouch|6|3-1|11-2:0E1EC4
+xmvsf| press|13|hold back|1|0-2|8-0:0E18E4 0-2:0E1394
+xmvsf| press|13|hold back|2|0-2|8-1:0E1948
+xmvsf| press|13|hold back|3|0-2|8-2:0E19CC
+xmvsf| press|13|hold back|4|0-2|9-0:0E1B24
+xmvsf| press|13|hold back|5|0-2|9-1:0E1B98
+xmvsf| press|13|hold back|6|0-2|9-2:0E1C0C
+xmvsf| press|13|hold forward|1|0-1|8-0:0E18E4 0-1:0E12F0
+xmvsf| press|13|hold forward|2|0-1|8-3:0E1A40
+xmvsf| press|13|hold forward|3|0-1|8-2:0E19CC
+xmvsf| press|13|hold forward|4|0-1|9-0:0E1B24
+xmvsf| press|13|hold forward|5|0-1|9-1:0E1B98
+xmvsf| press|13|hold forward|6|0-1|9-2:0E1C0C
+xmvsf| press|13|jump|1|1-0|12-0:0E1F48
+xmvsf| press|13|jump|2|1-0|12-1:0E1FCC
+xmvsf| press|13|jump|3|1-0|12-2:0E2060
+xmvsf| press|13|jump|4|1-0|13-0:0E22E8
+xmvsf| press|13|jump|5|1-0|13-1:0E234C
+xmvsf| press|13|jump|6|1-0|13-2:0E23B0
+xmvsf| press|13|jump back|1|1-2|12-0:0E1F48
+xmvsf| press|13|jump back|2|1-2|12-1:0E1FCC
+xmvsf| press|13|jump back|3|1-2|12-2:0E2060
+xmvsf| press|13|jump back|4|1-2|13-0:0E22E8
+xmvsf| press|13|jump back|5|1-2|13-1:0E234C
+xmvsf| press|13|jump back|6|1-2|13-2:0E23B0
+xmvsf| press|13|jump forward|1|1-1|12-0:0E1F48
+xmvsf| press|13|jump forward|2|1-1|12-1:0E1FCC
+xmvsf| press|13|jump forward|3|1-1|12-2:0E2060
+xmvsf| press|13|jump forward|4|1-1|13-0:0E22E8
+xmvsf| press|13|jump forward|5|1-1|13-1:0E234C
+xmvsf| press|13|jump forward|6|1-1|13-2:0E23B0
+xmvsf| press|13|near|1|0-3|8-0:0E18E4
+xmvsf| press|13|near|2|0-3|8-1:0E1948
+xmvsf| press|13|near|3|0-3|8-2:0E19CC
+xmvsf| press|13|near|4|0-3|9-0:0E1B24
+xmvsf| press|13|near|5|0-3|9-1:0E1B98
+xmvsf| press|13|near|6|0-3|9-2:0E1C0C
+xmvsf| press|13|near crouch|1|3-1|10-0:0E1CC0
+xmvsf| press|13|near crouch|2|3-1|10-1:0E1D14
+xmvsf| press|13|near crouch|3|3-1|10-2:0E1D78
+xmvsf| press|13|near crouch|4|3-1|11-0:0E1DDC
+xmvsf| press|13|near crouch|5|3-1|11-1:0E1E30
+xmvsf| press|13|near crouch|6|3-1|11-2:0E1EC4
+xmvsf| press|13|stand|1|0-0|8-0:0E18E4 0-0:0E106C
+xmvsf| press|13|stand|2|0-0|8-1:0E1948
+xmvsf| press|13|stand|3|0-0|8-2:0E19CC
+xmvsf| press|13|stand|4|0-0|9-0:0E1B24
+xmvsf| press|13|stand|5|0-0|9-1:0E1B98
+xmvsf| press|13|stand|6|0-0|9-2:0E1C0C
+xmvsf| press|14|crouch|1|3-1|10-0:0E5710 3-1:0E52C8
+xmvsf| press|14|crouch|2|3-1|10-1:0E5754
+xmvsf| press|14|crouch|3|3-1|10-2:0E57A8
+xmvsf| press|14|crouch|4|3-1|11-0:0E582C
+xmvsf| press|14|crouch|5|3-1|11-1:0E5870
+xmvsf| press|14|crouch|6|3-1|11-2:0E58B4
+xmvsf| press|14|hold back|1|0-2|8-0:0E53E8 0-2:0E50B8
+xmvsf| press|14|hold back|2|0-2|8-1:0E543C
+xmvsf| press|14|hold back|3|0-2|8-2:0E54A0
+xmvsf| press|14|hold back|4|0-2|9-0:0E5524
+xmvsf| press|14|hold back|5|0-2|9-1:0E5568
+xmvsf| press|14|hold back|6|0-2|9-2:0E55CC
+xmvsf| press|14|hold forward|1|0-1|8-0:0E53E8 0-1:0E5094
+xmvsf| press|14|hold forward|2|0-1|8-1:0E543C
+xmvsf| press|14|hold forward|3|0-1|8-2:0E54A0
+xmvsf| press|14|hold forward|4|0-1|9-0:0E5524
+xmvsf| press|14|hold forward|5|0-1|9-1:0E5568
+xmvsf| press|14|hold forward|6|0-1|9-2:0E55CC
+xmvsf| press|14|jump|1|1-0|12-0:0E5908
+xmvsf| press|14|jump|2|1-0|12-1:0E595C
+xmvsf| press|14|jump|3|1-0|12-2:0E59C0
+xmvsf| press|14|jump|4|1-0|13-0:0E5A14
+xmvsf| press|14|jump|5|1-0|13-1:0E5A78
+xmvsf| press|14|jump|6|1-0|13-2:0E5ABC
+xmvsf| press|14|jump back|1|1-2|12-0:0E5908
+xmvsf| press|14|jump back|2|1-2|12-1:0E595C
+xmvsf| press|14|jump back|3|1-2|12-2:0E59C0
+xmvsf| press|14|jump back|4|1-2|13-0:0E5A14
+xmvsf| press|14|jump back|5|1-2|13-1:0E5A78
+xmvsf| press|14|jump back|6|1-2|13-2:0E5ABC
+xmvsf| press|14|jump forward|1|1-1|12-0:0E5908
+xmvsf| press|14|jump forward|2|1-1|12-1:0E595C
+xmvsf| press|14|jump forward|3|1-1|12-2:0E59C0
+xmvsf| press|14|jump forward|4|1-1|13-0:0E5A14
+xmvsf| press|14|jump forward|5|1-1|13-1:0E5A78
+xmvsf| press|14|jump forward|6|1-1|13-2:0E5ABC
+xmvsf| press|14|near|1|0-3|8-0:0E53E8
+xmvsf| press|14|near|2|0-3|8-1:0E543C
+xmvsf| press|14|near|3|0-3|8-2:0E54A0
+xmvsf| press|14|near|4|0-3|9-0:0E5524
+xmvsf| press|14|near|5|0-3|9-1:0E5568
+xmvsf| press|14|near|6|0-3|9-2:0E55CC
+xmvsf| press|14|near crouch|1|3-1|10-0:0E5710
+xmvsf| press|14|near crouch|2|3-1|10-1:0E5754
+xmvsf| press|14|near crouch|3|3-1|10-2:0E57A8
+xmvsf| press|14|near crouch|4|3-1|11-0:0E582C
+xmvsf| press|14|near crouch|5|3-1|11-1:0E5870
+xmvsf| press|14|near crouch|6|3-1|11-2:0E58B4
+xmvsf| press|14|stand|1|0-0|8-0:0E53E8 0-0:0E4FD0
+xmvsf| press|14|stand|2|0-0|8-1:0E543C
+xmvsf| press|14|stand|3|0-0|8-2:0E54A0
+xmvsf| press|14|stand|4|0-0|9-0:0E5524
+xmvsf| press|14|stand|5|0-0|9-1:0E5568
+xmvsf| press|14|stand|6|0-0|9-2:0E55CC
+xmvsf| press|15|crouch|1|3-1|10-0:0E8974 3-1:0E8554
+xmvsf| press|15|crouch|2|3-1|10-1:0E89A8
+xmvsf| press|15|crouch|3|3-1|10-2:0E89EC
+xmvsf| press|15|crouch|4|3-1|11-0:0E8A30 3-1:0E8554
+xmvsf| press|15|crouch|5|3-1|11-1:0E8A64
+xmvsf| press|15|crouch|6|3-1|11-2:0E8AB8
+xmvsf| press|15|hold back|1|0-2|8-0:0E86BC 0-2:0E811C
+xmvsf| press|15|hold back|2|0-2|8-1:0E86F0
+xmvsf| press|15|hold back|3|0-2|8-2:0E8754
+xmvsf| press|15|hold back|4|0-2|9-0:0E87A8
+xmvsf| press|15|hold back|5|0-2|9-1:0E87FC
+xmvsf| press|15|hold back|6|0-2|9-2:0E8840
+xmvsf| press|15|hold forward|1|0-1|8-0:0E86BC 0-1:0E80B8
+xmvsf| press|15|hold forward|2|0-1|21-0:0E9A24
+xmvsf| press|15|hold forward|3|0-1|8-2:0E8754
+xmvsf| press|15|hold forward|4|0-1|9-0:0E87A8
+xmvsf| press|15|hold forward|5|0-1|21-1:0E9AA8
+xmvsf| press|15|hold forward|6|0-1|9-2:0E8840
+xmvsf| press|15|jump|1|1-0|12-0:0E8B0C
+xmvsf| press|15|jump|2|1-0|12-1:0E8B30
+xmvsf| press|15|jump|3|1-0|12-2:0E8B74
+xmvsf| press|15|jump|4|1-0|21-3:0E9B2C
+xmvsf| press|15|jump|5|1-0|21-4:0E9B60
+xmvsf| press|15|jump|6|1-0|21-5:0E9BA4
+xmvsf| press|15|jump back|1|1-2|12-0:0E8B0C
+xmvsf| press|15|jump back|2|1-2|12-1:0E8B30
+xmvsf| press|15|jump back|3|1-2|12-2:0E8B74
+xmvsf| press|15|jump back|4|1-2|21-3:0E9B2C
+xmvsf| press|15|jump back|5|1-2|21-4:0E9B60
+xmvsf| press|15|jump back|6|1-2|21-5:0E9BA4
+xmvsf| press|15|jump forward|1|1-1|12-0:0E8B0C
+xmvsf| press|15|jump forward|2|1-1|12-1:0E8B30
+xmvsf| press|15|jump forward|3|1-1|12-2:0E8B74
+xmvsf| press|15|jump forward|4|1-1|21-3:0E9B2C
+xmvsf| press|15|jump forward|5|1-1|21-4:0E9B60
+xmvsf| press|15|jump forward|6|1-1|21-5:0E9BA4
+xmvsf| press|15|near|1|0-3|8-0:0E86BC
+xmvsf| press|15|near|2|0-3|8-1:0E86F0
+xmvsf| press|15|near|3|0-3|8-2:0E8754
+xmvsf| press|15|near|4|0-3|9-0:0E87A8
+xmvsf| press|15|near|5|0-3|9-1:0E87FC
+xmvsf| press|15|near|6|0-3|9-2:0E8840
+xmvsf| press|15|near crouch|1|3-1|10-0:0E8974
+xmvsf| press|15|near crouch|2|3-1|10-1:0E89A8
+xmvsf| press|15|near crouch|3|3-1|10-2:0E89EC
+xmvsf| press|15|near crouch|4|3-1|11-0:0E8A30
+xmvsf| press|15|near crouch|5|3-1|11-1:0E8A64
+xmvsf| press|15|near crouch|6|3-1|11-2:0E8AB8
+xmvsf| press|15|stand|1|0-0|8-0:0E86BC 0-0:0E8014
+xmvsf| press|15|stand|2|0-0|8-1:0E86F0
+xmvsf| press|15|stand|3|0-0|8-2:0E8754
+xmvsf| press|15|stand|4|0-0|9-0:0E87A8
+xmvsf| press|15|stand|5|0-0|9-1:0E87FC
+xmvsf| press|15|stand|6|0-0|9-2:0E8840
+xmvsf| press|16|crouch|1|3-1|10-0:0ED57E 3-1:0ECFEE
+xmvsf| press|16|crouch|2|3-1|10-1:0ED5B2
+xmvsf| press|16|crouch|3|3-1|10-2:0ED606
+xmvsf| press|16|crouch|4|3-1|11-0:0ED67A 3-1:0ECFEE
+xmvsf| press|16|crouch|5|3-1|11-1:0ED6BE
+xmvsf| press|16|crouch|6|3-1|11-2:0ED712
+xmvsf| press|16|hold back|1|0-2|8-0:0ED146 0-2:0ECA4E
+xmvsf| press|16|hold back|2|0-2|8-1:0ED17A
+xmvsf| press|16|hold back|3|0-2|8-2:0ED1CE
+xmvsf| press|16|hold back|4|0-2|9-0:0ED286
+xmvsf| press|16|hold back|5|0-2|9-3:0ED32E
+xmvsf| press|16|hold back|6|0-2|9-4:0ED446
+xmvsf| press|16|hold forward|1|0-1|8-0:0ED146 0-1:0EC9EA
+xmvsf| press|16|hold forward|2|0-1|8-1:0ED17A
+xmvsf| press|16|hold forward|3|0-1|8-3:0ED222
+xmvsf| press|16|hold forward|4|0-1|9-0:0ED286
+xmvsf| press|16|hold forward|5|0-1|9-3:0ED32E
+xmvsf| press|16|hold forward|6|0-1|9-4:0ED446
+xmvsf| press|16|jump|1|1-0|12-0:0ED776
+xmvsf| press|16|jump|2|1-0|12-1:0ED7AA
+xmvsf| press|16|jump|3|1-0|12-2:0ED7EE
+xmvsf| press|16|jump|4|1-0|13-3:0ED866
+xmvsf| press|16|jump|5|1-0|13-1:0ED89A
+xmvsf| press|16|jump|6|1-0|13-2:0ED8EE
+xmvsf| press|16|jump back|1|1-2|12-0:0ED776
+xmvsf| press|16|jump back|2|1-2|12-1:0ED7AA
+xmvsf| press|16|jump back|3|1-2|12-2:0ED7EE
+xmvsf| press|16|jump back|4|1-2|13-3:0ED866
+xmvsf| press|16|jump back|5|1-2|13-1:0ED89A
+xmvsf| press|16|jump back|6|1-2|13-2:0ED8EE
+xmvsf| press|16|jump forward|1|1-1|12-0:0ED776
+xmvsf| press|16|jump forward|2|1-1|12-1:0ED7AA
+xmvsf| press|16|jump forward|3|1-1|12-2:0ED7EE
+xmvsf| press|16|jump forward|4|1-1|13-3:0ED866
+xmvsf| press|16|jump forward|5|1-1|13-1:0ED89A
+xmvsf| press|16|jump forward|6|1-1|13-2:0ED8EE
+xmvsf| press|16|near|1|0-3|8-0:0ED146
+xmvsf| press|16|near|2|0-3|8-1:0ED17A
+xmvsf| press|16|near|3|0-3|8-2:0ED1CE
+xmvsf| press|16|near|4|0-3|9-0:0ED286
+xmvsf| press|16|near|5|0-3|9-1:0ED2DA
+xmvsf| press|16|near|6|0-3|9-2:0ED3B2
+xmvsf| press|16|near crouch|1|3-1|10-0:0ED57E
+xmvsf| press|16|near crouch|2|3-1|10-1:0ED5B2
+xmvsf| press|16|near crouch|3|3-1|10-2:0ED606
+xmvsf| press|16|near crouch|4|3-1|11-0:0ED67A
+xmvsf| press|16|near crouch|5|3-1|11-1:0ED6BE
+xmvsf| press|16|near crouch|6|3-1|11-2:0ED712
+xmvsf| press|16|stand|1|0-0|8-0:0ED146 0-0:0EC8C6
+xmvsf| press|16|stand|2|0-0|8-1:0ED17A
+xmvsf| press|16|stand|3|0-0|8-2:0ED1CE
+xmvsf| press|16|stand|4|0-0|9-0:0ED286
+xmvsf| press|16|stand|5|0-0|9-1:0ED2DA
+xmvsf| press|16|stand|6|0-0|9-2:0ED3B2
+xmvsf| press|17|crouch|1|3-1|10-0:0F1738 3-1:0F0E6C
+xmvsf| press|17|crouch|2|3-1|10-1:0F177C
+xmvsf| press|17|crouch|3|3-1|10-2:0F17D0
+xmvsf| press|17|crouch|4|3-1|11-0:0F1874 3-1:0F0E6C
+xmvsf| press|17|crouch|5|3-1|11-1:0F18B8
+xmvsf| press|17|crouch|6|3-1|11-2:0F191C
+xmvsf| press|17|hold back|1|0-2|8-3:0F10AC 0-2:0F0888
+xmvsf| press|17|hold back|2|0-2|8-4:0F1194
+xmvsf| press|17|hold back|3|0-2|8-5:0F12EC
+xmvsf| press|17|hold back|4|0-2|9-3:0F1424
+xmvsf| press|17|hold back|5|0-2|9-4:0F14CC
+xmvsf| press|17|hold back|6|0-2|9-5:0F1674
+xmvsf| press|17|hold forward|1|0-1|8-3:0F10AC 0-1:0F07C4
+xmvsf| press|17|hold forward|2|0-1|8-4:0F1194
+xmvsf| press|17|hold forward|3|0-1|8-5:0F12EC
+xmvsf| press|17|hold forward|4|0-1|9-3:0F1424
+xmvsf| press|17|hold forward|5|0-1|9-4:0F14CC
+xmvsf| press|17|hold forward|6|0-1|9-5:0F1674
+xmvsf| press|17|jump|1|1-0|12-0:0F19A0
+xmvsf| press|17|jump|2|1-0|12-1:0F1A28
+xmvsf| press|17|jump|3|1-0|12-2:0F1AD0
+xmvsf| press|17|jump|4|1-0|13-0:0F1B78
+xmvsf| press|17|jump|5|1-0|13-1:0F1C00
+xmvsf| press|17|jump|6|1-0|13-2:0F1CE8
+xmvsf| press|17|jump back|1|1-2|12-3:0F19F4
+xmvsf| press|17|jump back|2|1-2|12-4:0F1A8C
+xmvsf| press|17|jump back|3|1-2|12-5:0F1B34
+xmvsf| press|17|jump back|4|1-2|13-3:0F1BCC
+xmvsf| press|17|jump back|5|1-2|13-4:0F1C84
+xmvsf| press|17|jump back|6|1-2|13-5:0F1D5C
+xmvsf| press|17|jump forward|1|1-1|12-3:0F19F4
+xmvsf| press|17|jump forward|2|1-1|12-4:0F1A8C
+xmvsf| press|17|jump forward|3|1-1|12-5:0F1B34
+xmvsf| press|17|jump forward|4|1-1|13-3:0F1BCC
+xmvsf| press|17|jump forward|5|1-1|13-4:0F1C84
+xmvsf| press|17|jump forward|6|1-1|13-5:0F1D5C
+xmvsf| press|17|near|1|0-3|8-0:0F1068
+xmvsf| press|17|near|2|0-3|8-1:0F1110
+xmvsf| press|17|near|3|0-3|8-2:0F11F8
+xmvsf| press|17|near|4|0-3|9-3:0F1424
+xmvsf| press|17|near|5|0-3|9-1:0F1478
+xmvsf| press|17|near|6|0-3|9-2:0F1530
+xmvsf| press|17|near crouch|1|3-1|10-0:0F1738
+xmvsf| press|17|near crouch|2|3-1|10-1:0F177C
+xmvsf| press|17|near crouch|3|3-1|10-2:0F17D0
+xmvsf| press|17|near crouch|4|3-1|11-0:0F1874
+xmvsf| press|17|near crouch|5|3-1|11-1:0F18B8
+xmvsf| press|17|near crouch|6|3-1|11-2:0F191C
+xmvsf| press|17|stand|1|0-0|8-3:0F10AC 0-0:0F0740
+xmvsf| press|17|stand|2|0-0|8-4:0F1194
+xmvsf| press|17|stand|3|0-0|8-5:0F12EC
+xmvsf| press|17|stand|4|0-0|9-3:0F1424
+xmvsf| press|17|stand|5|0-0|9-4:0F14CC
+xmvsf| press|17|stand|6|0-0|9-5:0F1674
+xmvsf| press|18|crouch|1|3-1|10-0:0F5A8C 3-1:0F5654
+xmvsf| press|18|crouch|2|3-1|10-1:0F5AE0
+xmvsf| press|18|crouch|3|3-1|10-2:0F5B34
+xmvsf| press|18|crouch|4|3-1|11-0:0F5B88 3-1:0F5654
+xmvsf| press|18|crouch|5|3-1|11-1:0F5BDC
+xmvsf| press|18|crouch|6|3-1|11-2:0F5C20
+xmvsf| press|18|hold back|1|0-2|8-0:0F5774 0-2:0F4F60
+xmvsf| press|18|hold back|2|0-2|8-1:0F57C8
+xmvsf| press|18|hold back|3|0-2|8-2:0F57FC
+xmvsf| press|18|hold back|4|0-2|9-0:0F5860 0-2:0F4F60
+xmvsf| press|18|hold back|5|0-2|9-1:0F58B4
+xmvsf| press|18|hold back|6|0-2|9-2:0F5918
+xmvsf| press|18|hold forward|1|0-1|8-0:0F5774 0-1:0F4E9C
+xmvsf| press|18|hold forward|2|0-1|8-1:0F57C8
+xmvsf| press|18|hold forward|3|0-1|8-2:0F57FC
+xmvsf| press|18|hold forward|4|0-1|9-0:0F5860 0-1:0F4E9C
+xmvsf| press|18|hold forward|5|0-1|9-1:0F58B4
+xmvsf| press|18|hold forward|6|0-1|9-2:0F5918
+xmvsf| press|18|jump|1|1-0|12-0:0F5D70 1-9:0F543C
+xmvsf| press|18|jump|2|1-0|12-1:0F5DC4
+xmvsf| press|18|jump|3|1-0|12-2:0F5E18
+xmvsf| press|18|jump|4|1-0|13-0:0F5E6C 1-9:0F543C
+xmvsf| press|18|jump|5|1-0|13-1:0F5F14
+xmvsf| press|18|jump|6|1-0|13-5:0F6190
+xmvsf| press|18|jump back|1|1-2|12-0:0F5D70 1-11:0F543C
+xmvsf| press|18|jump back|2|1-2|12-1:0F5DC4
+xmvsf| press|18|jump back|3|1-2|12-2:0F5E18
+xmvsf| press|18|jump back|4|1-2|13-0:0F5E6C 1-11:0F543C
+xmvsf| press|18|jump back|5|1-2|13-1:0F5F14
+xmvsf| press|18|jump back|6|1-2|13-5:0F6190
+xmvsf| press|18|jump forward|1|1-1|12-0:0F5D70 1-10:0F543C
+xmvsf| press|18|jump forward|2|1-1|12-1:0F5DC4
+xmvsf| press|18|jump forward|3|1-1|12-2:0F5E18
+xmvsf| press|18|jump forward|4|1-1|13-0:0F5E6C 1-10:0F543C
+xmvsf| press|18|jump forward|5|1-1|13-1:0F5F14
+xmvsf| press|18|jump forward|6|1-1|13-5:0F6190
+xmvsf| press|18|near|1|0-3|8-0:0F5774
+xmvsf| press|18|near|2|0-3|8-1:0F57C8
+xmvsf| press|18|near|3|0-3|8-2:0F57FC
+xmvsf| press|18|near|4|0-3|9-0:0F5860
+xmvsf| press|18|near|5|0-3|9-1:0F58B4
+xmvsf| press|18|near|6|0-3|9-2:0F5918
+xmvsf| press|18|near crouch|1|3-1|10-0:0F5A8C
+xmvsf| press|18|near crouch|2|3-1|10-1:0F5AE0
+xmvsf| press|18|near crouch|3|3-1|10-2:0F5B34
+xmvsf| press|18|near crouch|4|3-1|11-0:0F5B88
+xmvsf| press|18|near crouch|5|3-1|11-1:0F5BDC
+xmvsf| press|18|near crouch|6|3-1|11-2:0F5C20
+xmvsf| press|18|stand|1|0-0|8-0:0F5774 0-0:0F4D78
+xmvsf| press|18|stand|2|0-0|8-1:0F57C8
+xmvsf| press|18|stand|3|0-0|8-2:0F57FC
+xmvsf| press|18|stand|4|0-0|9-0:0F5860 0-0:0F4D78
+xmvsf| press|18|stand|5|0-0|9-1:0F58B4
+xmvsf| press|18|stand|6|0-0|9-2:0F5918
+xmvsf| press|1|crouch|1|3-1|10-0:0A6D20 3-1:0A63A4
+xmvsf| press|1|crouch|2|3-1|10-1:0A6D84
+xmvsf| press|1|crouch|3|3-1|10-2:0A6DF8
+xmvsf| press|1|crouch|4|3-1|11-0:0A6F4C
+xmvsf| press|1|crouch|5|3-1|11-1:0A6FA0
+xmvsf| press|1|crouch|6|3-1|11-2:0A7024
+xmvsf| press|1|hold back|1|0-2|8-0:0A672C 0-2:0A5B54
+xmvsf| press|1|hold back|2|0-2|8-1:0A6804
+xmvsf| press|1|hold back|3|0-2|8-2:0A68A8
+xmvsf| press|1|hold back|4|0-2|9-0:0A69EC
+xmvsf| press|1|hold back|5|0-2|9-1:0A6AF4
+xmvsf| press|1|hold back|6|0-2|9-2:0A6B98
+xmvsf| press|1|hold forward|1|0-1|8-0:0A672C 0-1:0A5A10
+xmvsf| press|1|hold forward|2|0-1|8-1:0A6804
+xmvsf| press|1|hold forward|3|0-1|8-2:0A68A8
+xmvsf| press|1|hold forward|4|0-1|9-0:0A69EC
+xmvsf| press|1|hold forward|5|0-1|9-1:0A6AF4
+xmvsf| press|1|hold forward|6|0-1|9-2:0A6B98
+xmvsf| press|1|jump|1|1-0|12-0:0A70B8
+xmvsf| press|1|jump|2|1-0|12-1:0A712C
+xmvsf| press|1|jump|3|1-0|12-2:0A71A0
+xmvsf| press|1|jump|4|1-0|13-0:0A731C
+xmvsf| press|1|jump|5|1-0|13-1:0A7390
+xmvsf| press|1|jump|6|1-0|13-2:0A7424
+xmvsf| press|1|jump back|1|1-2|12-0:0A70B8
+xmvsf| press|1|jump back|2|1-2|12-1:0A712C
+xmvsf| press|1|jump back|3|1-2|12-2:0A71A0
+xmvsf| press|1|jump back|4|1-2|13-0:0A731C
+xmvsf| press|1|jump back|5|1-2|13-1:0A7390
+xmvsf| press|1|jump back|6|1-2|13-2:0A7424
+xmvsf| press|1|jump forward|1|1-1|12-0:0A70B8
+xmvsf| press|1|jump forward|2|1-1|12-1:0A712C
+xmvsf| press|1|jump forward|3|1-1|12-2:0A71A0
+xmvsf| press|1|jump forward|4|1-1|13-0:0A731C
+xmvsf| press|1|jump forward|5|1-1|13-1:0A7390
+xmvsf| press|1|jump forward|6|1-1|13-2:0A7424
+xmvsf| press|1|near|1|0-3|8-0:0A672C
+xmvsf| press|1|near|2|0-3|8-1:0A6804
+xmvsf| press|1|near|3|0-3|8-2:0A68A8
+xmvsf| press|1|near|4|0-3|9-0:0A69EC
+xmvsf| press|1|near|5|0-3|9-1:0A6AF4
+xmvsf| press|1|near|6|0-3|9-2:0A6B98
+xmvsf| press|1|near crouch|1|3-1|10-0:0A6D20
+xmvsf| press|1|near crouch|2|3-1|10-1:0A6D84
+xmvsf| press|1|near crouch|3|3-1|10-2:0A6DF8
+xmvsf| press|1|near crouch|4|3-1|11-0:0A6F4C
+xmvsf| press|1|near crouch|5|3-1|11-1:0A6FA0
+xmvsf| press|1|near crouch|6|3-1|11-2:0A7024
+xmvsf| press|1|stand|1|0-0|8-0:0A672C 0-0:0A590C
+xmvsf| press|1|stand|2|0-0|8-1:0A6804
+xmvsf| press|1|stand|3|0-0|8-2:0A68A8
+xmvsf| press|1|stand|4|0-0|9-0:0A69EC
+xmvsf| press|1|stand|5|0-0|9-1:0A6AF4
+xmvsf| press|1|stand|6|0-0|9-2:0A6B98
+xmvsf| press|2|crouch|1|3-1|10-0:0ACCA2 3-1:0AC40E
+xmvsf| press|2|crouch|2|3-1|10-1:0ACD0A
+xmvsf| press|2|crouch|3|3-1|10-2:0ACE1A
+xmvsf| press|2|crouch|4|3-1|11-0:0ACEC2 3-1:0AC40E
+xmvsf| press|2|crouch|5|3-1|11-1:0ACF2A
+xmvsf| press|2|crouch|6|3-1|11-2:0ACFEA
+xmvsf| press|2|hold back|1|0-2|8-0:0AC8CA 0-2:0AB5DE
+xmvsf| press|2|hold back|2|0-2|8-1:0AC932
+xmvsf| press|2|hold back|3|0-2|8-2:0AC9D2
+xmvsf| press|2|hold back|4|0-2|9-0:0ACAB2
+xmvsf| press|2|hold back|5|0-2|9-1:0ACB12
+xmvsf| press|2|hold back|6|0-2|9-2:0ACBB2
+xmvsf| press|2|hold forward|1|0-1|8-0:0AC8CA 0-1:0AB516
+xmvsf| press|2|hold forward|2|0-1|8-1:0AC932
+xmvsf| press|2|hold forward|3|0-1|8-2:0AC9D2
+xmvsf| press|2|hold forward|4|0-1|9-0:0ACAB2
+xmvsf| press|2|hold forward|5|0-1|9-1:0ACB12
+xmvsf| press|2|hold forward|6|0-1|9-2:0ACBB2
+xmvsf| press|2|jump|1|1-0|12-0:0AD08A 1-9:0ABA6A
+xmvsf| press|2|jump|2|1-0|12-1:0AD38A
+xmvsf| press|2|jump|3|1-0|12-2:0AD122
+xmvsf| press|2|jump|4|1-0|13-0:0AD63A
+xmvsf| press|2|jump|5|1-0|13-1:0AD6AA
+xmvsf| press|2|jump|6|1-0|13-2:0AD71E
+xmvsf| press|2|jump back|1|1-2|12-0:0AD08A 1-11:0AC06A
+xmvsf| press|2|jump back|2|1-2|12-1:0AD38A
+xmvsf| press|2|jump back|3|1-2|12-2:0AD122
+xmvsf| press|2|jump back|4|1-2|13-0:0AD63A
+xmvsf| press|2|jump back|5|1-2|13-1:0AD6AA
+xmvsf| press|2|jump back|6|1-2|13-2:0AD71E
+xmvsf| press|2|jump forward|1|1-1|12-0:0AD08A 1-10:0ABD92
+xmvsf| press|2|jump forward|2|1-1|12-1:0AD38A
+xmvsf| press|2|jump forward|3|1-1|12-2:0AD122
+xmvsf| press|2|jump forward|4|1-1|13-0:0AD63A
+xmvsf| press|2|jump forward|5|1-1|13-1:0AD6AA
+xmvsf| press|2|jump forward|6|1-1|13-2:0AD71E
+xmvsf| press|2|near|1|0-3|8-0:0AC8CA
+xmvsf| press|2|near|2|0-3|8-1:0AC932
+xmvsf| press|2|near|3|0-3|8-2:0AC9D2
+xmvsf| press|2|near|4|0-3|9-0:0ACAB2
+xmvsf| press|2|near|5|0-3|9-1:0ACB12
+xmvsf| press|2|near|6|0-3|9-2:0ACBB2
+xmvsf| press|2|near crouch|1|3-1|10-0:0ACCA2
+xmvsf| press|2|near crouch|2|3-1|10-1:0ACD0A
+xmvsf| press|2|near crouch|3|3-1|10-2:0ACE1A
+xmvsf| press|2|near crouch|4|3-1|11-0:0ACEC2
+xmvsf| press|2|near crouch|5|3-1|11-1:0ACF2A
+xmvsf| press|2|near crouch|6|3-1|11-2:0ACFEA
+xmvsf| press|2|stand|1|0-0|8-0:0AC8CA 0-0:0AB482
+xmvsf| press|2|stand|2|0-0|8-1:0AC932
+xmvsf| press|2|stand|3|0-0|8-2:0AC9D2
+xmvsf| press|2|stand|4|0-0|9-0:0ACAB2
+xmvsf| press|2|stand|5|0-0|9-1:0ACB12
+xmvsf| press|2|stand|6|0-0|9-2:0ACBB2
+xmvsf| press|3|crouch|1|3-1|10-0:0B301A 3-1:0B28B6
+xmvsf| press|3|crouch|2|3-1|10-1:0B306E
+xmvsf| press|3|crouch|3|3-1|10-2:0B30E2
+xmvsf| press|3|crouch|4|3-1|11-0:0B31C6
+xmvsf| press|3|crouch|5|3-1|11-1:0B323A
+xmvsf| press|3|crouch|6|3-1|11-2:0B32CE
+xmvsf| press|3|hold back|1|0-2|8-0:0B2BAE 0-2:0B2052
+xmvsf| press|3|hold back|2|0-2|8-1:0B2C12
+xmvsf| press|3|hold back|3|0-2|8-2:0B2C96
+xmvsf| press|3|hold back|4|0-2|9-0:0B2D5A 0-2:0B2052
+xmvsf| press|3|hold back|5|0-2|9-1:0B2DCE
+xmvsf| press|3|hold back|6|0-2|9-2:0B2E82
+xmvsf| press|3|hold forward|1|0-1|8-0:0B2BAE 0-1:0B1F0E
+xmvsf| press|3|hold forward|2|0-1|8-1:0B2C12
+xmvsf| press|3|hold forward|3|0-1|8-2:0B2C96
+xmvsf| press|3|hold forward|4|0-1|9-0:0B2D5A 0-1:0B1F0E
+xmvsf| press|3|hold forward|5|0-1|9-1:0B2DCE
+xmvsf| press|3|hold forward|6|0-1|9-2:0B2E82
+xmvsf| press|3|jump|1|1-0|12-0:0B3362
+xmvsf| press|3|jump|2|1-0|12-1:0B33A6
+xmvsf| press|3|jump|3|1-0|12-2:0B33FA
+xmvsf| press|3|jump|4|1-0|13-0:0B347E
+xmvsf| press|3|jump|5|1-0|13-1:0B34C2
+xmvsf| press|3|jump|6|1-0|13-2:0B3526
+xmvsf| press|3|jump back|1|1-2|12-0:0B3362
+xmvsf| press|3|jump back|2|1-2|12-1:0B33A6
+xmvsf| press|3|jump back|3|1-2|12-2:0B33FA
+xmvsf| press|3|jump back|4|1-2|13-0:0B347E
+xmvsf| press|3|jump back|5|1-2|13-1:0B34C2
+xmvsf| press|3|jump back|6|1-2|13-2:0B3526
+xmvsf| press|3|jump forward|1|1-1|12-0:0B3362
+xmvsf| press|3|jump forward|2|1-1|12-1:0B33A6
+xmvsf| press|3|jump forward|3|1-1|12-2:0B33FA
+xmvsf| press|3|jump forward|4|1-1|13-0:0B347E
+xmvsf| press|3|jump forward|5|1-1|13-1:0B34C2
+xmvsf| press|3|jump forward|6|1-1|13-2:0B3526
+xmvsf| press|3|near|1|0-3|8-0:0B2BAE
+xmvsf| press|3|near|2|0-3|8-1:0B2C12
+xmvsf| press|3|near|3|0-3|8-2:0B2C96
+xmvsf| press|3|near|4|0-3|9-0:0B2D5A
+xmvsf| press|3|near|5|0-3|9-1:0B2DCE
+xmvsf| press|3|near|6|0-3|9-2:0B2E82
+xmvsf| press|3|near crouch|1|3-1|10-0:0B301A
+xmvsf| press|3|near crouch|2|3-1|10-1:0B306E
+xmvsf| press|3|near crouch|3|3-1|10-2:0B30E2
+xmvsf| press|3|near crouch|4|3-1|11-0:0B31C6
+xmvsf| press|3|near crouch|5|3-1|11-1:0B323A
+xmvsf| press|3|near crouch|6|3-1|11-2:0B32CE
+xmvsf| press|3|stand|1|0-7|8-0:0B2BAE 0-0:0B1C82
+xmvsf| press|3|stand|2|0-7|8-1:0B2C12
+xmvsf| press|3|stand|3|0-7|8-2:0B2C96
+xmvsf| press|3|stand|4|0-7|9-0:0B2D5A 0-0:0B1C82
+xmvsf| press|3|stand|5|0-7|9-1:0B2DCE
+xmvsf| press|3|stand|6|0-7|9-2:0B2E82
+xmvsf| press|4|crouch|1|3-1|10-0:0B905C 3-1:0B8B18
+xmvsf| press|4|crouch|2|3-1|10-1:0B90A0
+xmvsf| press|4|crouch|3|3-1|10-2:0B9124
+xmvsf| press|4|crouch|4|3-1|11-0:0B91B8
+xmvsf| press|4|crouch|5|3-1|11-1:0B91FC
+xmvsf| press|4|crouch|6|3-1|11-2:0B9260
+xmvsf| press|4|hold back|1|0-2|8-0:0B8CA0
+xmvsf| press|4|hold back|2|0-2|8-1:0B8CE4
+xmvsf| press|4|hold back|3|0-2|8-2:0B8D78
+xmvsf| press|4|hold back|4|0-2|9-0:0B8E3C
+xmvsf| press|4|hold back|5|0-2|9-1:0B8E90
+xmvsf| press|4|hold back|6|0-2|9-2:0B8EF4
+xmvsf| press|4|hold forward|1|0-1|8-0:0B8CA0
+xmvsf| press|4|hold forward|2|0-1|8-1:0B8CE4
+xmvsf| press|4|hold forward|3|0-1|8-2:0B8D78
+xmvsf| press|4|hold forward|4|0-1|9-0:0B8E3C
+xmvsf| press|4|hold forward|5|0-1|9-1:0B8E90
+xmvsf| press|4|hold forward|6|0-1|9-2:0B8EF4
+xmvsf| press|4|jump|1|1-0|12-0:0B92F4
+xmvsf| press|4|jump|2|1-0|12-1:0B9338
+xmvsf| press|4|jump|3|1-0|12-2:0B93BC
+xmvsf| press|4|jump|4|1-0|13-0:0B9450
+xmvsf| press|4|jump|5|1-0|13-1:0B9494
+xmvsf| press|4|jump|6|1-0|13-2:0B94F8
+xmvsf| press|4|jump back|1|1-2|12-0:0B92F4
+xmvsf| press|4|jump back|2|1-2|12-1:0B9338
+xmvsf| press|4|jump back|3|1-2|12-2:0B93BC
+xmvsf| press|4|jump back|4|1-2|13-0:0B9450
+xmvsf| press|4|jump back|5|1-2|13-1:0B9494
+xmvsf| press|4|jump back|6|1-2|13-2:0B94F8
+xmvsf| press|4|jump forward|1|1-1|12-0:0B92F4
+xmvsf| press|4|jump forward|2|1-1|12-1:0B9338
+xmvsf| press|4|jump forward|3|1-1|12-2:0B93BC
+xmvsf| press|4|jump forward|4|1-1|13-0:0B9450
+xmvsf| press|4|jump forward|5|1-1|13-1:0B9494
+xmvsf| press|4|jump forward|6|1-1|13-2:0B94F8
+xmvsf| press|4|near|1|0-3|8-0:0B8CA0
+xmvsf| press|4|near|2|0-3|8-1:0B8CE4
+xmvsf| press|4|near|3|0-3|8-2:0B8D78
+xmvsf| press|4|near|4|0-3|9-0:0B8E3C
+xmvsf| press|4|near|5|0-3|9-1:0B8E90
+xmvsf| press|4|near|6|0-3|9-2:0B8EF4
+xmvsf| press|4|near crouch|1|3-1|10-0:0B905C
+xmvsf| press|4|near crouch|2|3-1|10-1:0B90A0
+xmvsf| press|4|near crouch|3|3-1|10-2:0B9124
+xmvsf| press|4|near crouch|4|3-1|11-0:0B91B8
+xmvsf| press|4|near crouch|5|3-1|11-1:0B91FC
+xmvsf| press|4|near crouch|6|3-1|11-2:0B9260
+xmvsf| press|4|stand|1|0-0|8-0:0B8CA0
+xmvsf| press|4|stand|2|0-0|8-1:0B8CE4
+xmvsf| press|4|stand|3|0-0|8-2:0B8D78
+xmvsf| press|4|stand|4|0-0|9-0:0B8E3C
+xmvsf| press|4|stand|5|0-0|9-1:0B8E90
+xmvsf| press|4|stand|6|0-0|9-2:0B8EF4
+xmvsf| press|5|crouch|1|3-1|10-0:0BE770
+xmvsf| press|5|crouch|2|3-1|10-1:0BE7C4
+xmvsf| press|5|crouch|3|3-1|10-2:0BE848
+xmvsf| press|5|crouch|4|3-1|11-0:0BE8BC
+xmvsf| press|5|crouch|5|3-1|11-1:0BE910
+xmvsf| press|5|crouch|6|3-1|11-2:0BE994
+xmvsf| press|5|hold back|1|0-2|8-0:0BE214
+xmvsf| press|5|hold back|2|0-2|8-1:0BE278
+xmvsf| press|5|hold back|3|0-2|8-2:0BE2FC
+xmvsf| press|5|hold back|4|0-2|9-0:0BE440
+xmvsf| press|5|hold back|5|0-2|9-1:0BE4F4
+xmvsf| press|5|hold back|6|0-2|9-2:0BE5A8
+xmvsf| press|5|hold forward|1|0-1|8-0:0BE214
+xmvsf| press|5|hold forward|2|0-1|8-1:0BE278
+xmvsf| press|5|hold forward|3|0-1|8-2:0BE2FC
+xmvsf| press|5|hold forward|4|0-1|9-0:0BE440
+xmvsf| press|5|hold forward|5|0-1|9-1:0BE4F4
+xmvsf| press|5|hold forward|6|0-1|9-2:0BE5A8
+xmvsf| press|5|jump|1|1-0|12-0:0BEA28
+xmvsf| press|5|jump|2|1-0|12-1:0BEA7C
+xmvsf| press|5|jump|3|1-0|12-2:0BEAF0
+xmvsf| press|5|jump|4|1-0|13-0:0BEB84
+xmvsf| press|5|jump|5|1-0|13-1:0BEBC8
+xmvsf| press|5|jump|6|1-0|13-2:0BEC2C
+xmvsf| press|5|jump back|1|1-2|12-0:0BEA28
+xmvsf| press|5|jump back|2|1-2|12-1:0BEA7C
+xmvsf| press|5|jump back|3|1-2|12-2:0BEAF0
+xmvsf| press|5|jump back|4|1-2|13-0:0BEB84
+xmvsf| press|5|jump back|5|1-2|13-1:0BEBC8
+xmvsf| press|5|jump back|6|1-2|13-2:0BEC2C
+xmvsf| press|5|jump forward|1|1-1|12-0:0BEA28
+xmvsf| press|5|jump forward|2|1-1|12-1:0BEA7C
+xmvsf| press|5|jump forward|3|1-1|12-2:0BEAF0
+xmvsf| press|5|jump forward|4|1-1|13-0:0BEB84
+xmvsf| press|5|jump forward|5|1-1|13-1:0BEBC8
+xmvsf| press|5|jump forward|6|1-1|13-2:0BEC2C
+xmvsf| press|5|near|1|0-3|8-0:0BE214
+xmvsf| press|5|near|2|0-3|8-1:0BE278
+xmvsf| press|5|near|3|0-3|8-2:0BE2FC
+xmvsf| press|5|near|4|0-3|9-0:0BE440
+xmvsf| press|5|near|5|0-3|9-1:0BE4F4
+xmvsf| press|5|near|6|0-3|9-2:0BE5A8
+xmvsf| press|5|near crouch|1|3-1|10-0:0BE770
+xmvsf| press|5|near crouch|2|3-1|10-1:0BE7C4
+xmvsf| press|5|near crouch|3|3-1|10-2:0BE848
+xmvsf| press|5|near crouch|4|3-1|11-0:0BE8BC
+xmvsf| press|5|near crouch|5|3-1|11-1:0BE910
+xmvsf| press|5|near crouch|6|3-1|11-2:0BE994
+xmvsf| press|5|stand|1|0-0|8-0:0BE214
+xmvsf| press|5|stand|2|0-0|8-1:0BE278
+xmvsf| press|5|stand|3|0-0|8-2:0BE2FC
+xmvsf| press|5|stand|4|0-0|9-0:0BE440
+xmvsf| press|5|stand|5|0-0|9-1:0BE4F4
+xmvsf| press|5|stand|6|0-0|9-2:0BE5A8
+xmvsf| press|6|crouch|1|3-1|10-0:0C34AC
+xmvsf| press|6|crouch|2|3-1|10-1:0C3500
+xmvsf| press|6|crouch|3|3-1|10-2:0C3624
+xmvsf| press|6|crouch|4|3-1|11-0:0C36A8
+xmvsf| press|6|crouch|5|3-1|11-1:0C371C
+xmvsf| press|6|crouch|6|3-1|11-2:0C3780
+xmvsf| press|6|hold back|1|0-2|8-0:0C30BC
+xmvsf| press|6|hold back|2|0-2|8-1:0C3164
+xmvsf| press|6|hold back|3|0-2|8-2:0C31F8
+xmvsf| press|6|hold back|4|0-2|9-0:0C326C
+xmvsf| press|6|hold back|5|0-2|9-1:0C3304
+xmvsf| press|6|hold back|6|0-2|9-2:0C3448
+xmvsf| press|6|hold forward|1|0-1|8-0:0C30BC
+xmvsf| press|6|hold forward|2|0-1|8-1:0C3164
+xmvsf| press|6|hold forward|3|0-1|21-1:0C3D20
+xmvsf| press|6|hold forward|4|0-1|9-0:0C326C
+xmvsf| press|6|hold forward|5|0-1|9-1:0C3304
+xmvsf| press|6|hold forward|6|0-1|9-2:0C3448
+xmvsf| press|6|jump|1|1-0|12-0:0C3804
+xmvsf| press|6|jump|2|1-0|12-1:0C3858
+xmvsf| press|6|jump|3|1-0|12-2:0C38DC
+xmvsf| press|6|jump|4|1-0|13-0:0C3990
+xmvsf| press|6|jump|5|1-0|13-1:0C39E4
+xmvsf| press|6|jump|6|1-0|13-2:0C3A58
+xmvsf| press|6|jump back|1|1-2|12-3:0C3804
+xmvsf| press|6|jump back|2|1-2|12-4:0C3858
+xmvsf| press|6|jump back|3|1-2|12-5:0C38DC
+xmvsf| press|6|jump back|4|1-2|13-3:0C3990
+xmvsf| press|6|jump back|5|1-2|13-4:0C39E4
+xmvsf| press|6|jump back|6|1-2|13-5:0C3A58
+xmvsf| press|6|jump forward|1|1-1|12-3:0C3804
+xmvsf| press|6|jump forward|2|1-1|12-4:0C3858
+xmvsf| press|6|jump forward|3|1-1|12-5:0C38DC
+xmvsf| press|6|jump forward|4|1-1|13-3:0C3990
+xmvsf| press|6|jump forward|5|1-1|13-4:0C39E4
+xmvsf| press|6|jump forward|6|1-1|13-5:0C3A58
+xmvsf| press|6|near|1|0-3|8-0:0C30BC
+xmvsf| press|6|near|2|0-3|8-1:0C3164
+xmvsf| press|6|near|3|0-3|8-2:0C31F8
+xmvsf| press|6|near|4|0-3|9-0:0C326C
+xmvsf| press|6|near|5|0-3|9-1:0C3304
+xmvsf| press|6|near|6|0-3|9-2:0C3448
+xmvsf| press|6|near crouch|1|3-1|10-0:0C34AC
+xmvsf| press|6|near crouch|2|3-1|10-1:0C3500
+xmvsf| press|6|near crouch|3|3-1|10-2:0C3624
+xmvsf| press|6|near crouch|4|3-1|11-0:0C36A8
+xmvsf| press|6|near crouch|5|3-1|11-1:0C371C
+xmvsf| press|6|near crouch|6|3-1|11-2:0C3780
+xmvsf| press|6|stand|1|0-0|8-0:0C30BC
+xmvsf| press|6|stand|2|0-0|8-1:0C3164
+xmvsf| press|6|stand|3|0-0|8-2:0C31F8
+xmvsf| press|6|stand|4|0-0|9-0:0C326C
+xmvsf| press|6|stand|5|0-0|9-1:0C3304
+xmvsf| press|6|stand|6|0-0|9-2:0C3448
+xmvsf| press|7|crouch|1|3-1|10-0:0C8B28
+xmvsf| press|7|crouch|2|3-1|10-1:0C8B9C
+xmvsf| press|7|crouch|3|3-1|10-2:0C8C20
+xmvsf| press|7|crouch|4|3-1|11-0:0C8CE4 3-1:0C7FA4
+xmvsf| press|7|crouch|5|3-1|11-1:0C8D58
+xmvsf| press|7|crouch|6|3-1|11-2:0C8DCC
+xmvsf| press|7|hold back|1|0-2|8-0:0C86F0
+xmvsf| press|7|hold back|2|0-2|8-1:0C8774
+xmvsf| press|7|hold back|3|0-2|8-2:0C88B8
+xmvsf| press|7|hold back|4|0-2|9-0:0C893C
+xmvsf| press|7|hold back|5|0-2|9-1:0C89B0
+xmvsf| press|7|hold back|6|0-2|9-2:0C8A54
+xmvsf| press|7|hold forward|1|0-1|8-0:0C86F0
+xmvsf| press|7|hold forward|2|0-1|8-1:0C8774
+xmvsf| press|7|hold forward|3|0-1|8-2:0C88B8
+xmvsf| press|7|hold forward|4|0-1|9-0:0C893C
+xmvsf| press|7|hold forward|5|0-1|9-1:0C89B0
+xmvsf| press|7|hold forward|6|0-1|9-2:0C8A54
+xmvsf| press|7|jump|1|1-0|12-0:0C8ED4
+xmvsf| press|7|jump|2|1-0|12-1:0C8F58
+xmvsf| press|7|jump|3|1-0|12-2:0C901C
+xmvsf| press|7|jump|4|1-0|13-0:0C9120
+xmvsf| press|7|jump|5|1-0|13-1:0C91B4
+xmvsf| press|7|jump|6|1-0|13-2:0C9258
+xmvsf| press|7|jump back|1|1-2|12-3:0C8ED4
+xmvsf| press|7|jump back|2|1-2|12-4:0C8F58
+xmvsf| press|7|jump back|3|1-2|12-5:0C901C
+xmvsf| press|7|jump back|4|1-2|13-0:0C9120
+xmvsf| press|7|jump back|5|1-2|13-1:0C91B4
+xmvsf| press|7|jump back|6|1-2|13-2:0C9258
+xmvsf| press|7|jump forward|1|1-1|12-3:0C8ED4
+xmvsf| press|7|jump forward|2|1-1|12-4:0C8F58
+xmvsf| press|7|jump forward|3|1-1|12-5:0C901C
+xmvsf| press|7|jump forward|4|1-1|13-0:0C9120
+xmvsf| press|7|jump forward|5|1-1|13-1:0C91B4
+xmvsf| press|7|jump forward|6|1-1|13-2:0C9258
+xmvsf| press|7|near|1|0-3|8-0:0C86F0
+xmvsf| press|7|near|2|0-3|8-1:0C8774
+xmvsf| press|7|near|3|0-3|8-2:0C88B8
+xmvsf| press|7|near|4|0-3|9-0:0C893C
+xmvsf| press|7|near|5|0-3|9-1:0C89B0
+xmvsf| press|7|near|6|0-3|9-2:0C8A54
+xmvsf| press|7|near crouch|1|3-1|10-0:0C8B28
+xmvsf| press|7|near crouch|2|3-1|10-1:0C8B9C
+xmvsf| press|7|near crouch|3|3-1|10-2:0C8C20
+xmvsf| press|7|near crouch|4|3-1|11-0:0C8CE4
+xmvsf| press|7|near crouch|5|3-1|11-1:0C8D58
+xmvsf| press|7|near crouch|6|3-1|11-2:0C8DCC
+xmvsf| press|7|stand|1|0-0|8-0:0C86F0
+xmvsf| press|7|stand|2|0-0|8-1:0C8774
+xmvsf| press|7|stand|3|0-0|8-2:0C88B8
+xmvsf| press|7|stand|4|0-0|9-0:0C893C
+xmvsf| press|7|stand|5|0-0|9-1:0C89B0
+xmvsf| press|7|stand|6|0-0|9-2:0C8A54
+xmvsf| press|9|crouch|1|3-1|10-0:0D06A2 3-1:0D0292
+xmvsf| press|9|crouch|2|3-1|10-1:0D06D6
+xmvsf| press|9|crouch|3|3-1|10-2:0D071A
+xmvsf| press|9|crouch|4|3-1|11-0:0D075E 3-1:0D0292
+xmvsf| press|9|crouch|5|3-1|11-1:0D0792
+xmvsf| press|9|crouch|6|3-1|11-2:0D07E6
+xmvsf| press|9|hold back|1|0-2|8-0:0D03FA 0-2:0CFDE2
+xmvsf| press|9|hold back|2|0-2|8-1:0D042E
+xmvsf| press|9|hold back|3|0-2|8-2:0D0492
+xmvsf| press|9|hold back|4|0-2|9-0:0D04E6
+xmvsf| press|9|hold back|5|0-2|9-1:0D052A
+xmvsf| press|9|hold back|6|0-2|9-2:0D056E
+xmvsf| press|9|hold forward|1|0-1|8-0:0D03FA 0-1:0CFD7E
+xmvsf| press|9|hold forward|2|0-1|21-0:0D18D2
+xmvsf| press|9|hold forward|3|0-1|8-2:0D0492
+xmvsf| press|9|hold forward|4|0-1|9-0:0D04E6
+xmvsf| press|9|hold forward|5|0-1|21-1:0D1976
+xmvsf| press|9|hold forward|6|0-1|9-2:0D056E
+xmvsf| press|9|jump|1|1-0|12-0:0D083A
+xmvsf| press|9|jump|2|1-0|21-2:0D19FA
+xmvsf| press|9|jump|3|1-0|12-2:0D08A2
+xmvsf| press|9|jump|4|1-0|21-3:0D1A4E
+xmvsf| press|9|jump|5|1-0|21-4:0D1A82
+xmvsf| press|9|jump|6|1-0|21-5:0D1AC6
+xmvsf| press|9|jump back|1|1-2|12-0:0D083A
+xmvsf| press|9|jump back|2|1-2|21-2:0D19FA
+xmvsf| press|9|jump back|3|1-2|12-2:0D08A2
+xmvsf| press|9|jump back|4|1-2|21-3:0D1A4E
+xmvsf| press|9|jump back|5|1-2|21-4:0D1A82
+xmvsf| press|9|jump back|6|1-2|21-5:0D1AC6
+xmvsf| press|9|jump forward|1|1-1|12-0:0D083A
+xmvsf| press|9|jump forward|2|1-1|21-2:0D19FA
+xmvsf| press|9|jump forward|3|1-1|12-2:0D08A2
+xmvsf| press|9|jump forward|4|1-1|21-3:0D1A4E
+xmvsf| press|9|jump forward|5|1-1|21-4:0D1A82
+xmvsf| press|9|jump forward|6|1-1|21-5:0D1AC6
+xmvsf| press|9|near|1|0-3|8-0:0D03FA
+xmvsf| press|9|near|2|0-3|8-1:0D042E
+xmvsf| press|9|near|3|0-3|8-2:0D0492
+xmvsf| press|9|near|4|0-3|9-0:0D04E6
+xmvsf| press|9|near|5|0-3|9-1:0D052A
+xmvsf| press|9|near|6|0-3|9-2:0D056E
+xmvsf| press|9|near crouch|1|3-1|10-0:0D06A2
+xmvsf| press|9|near crouch|2|3-1|10-1:0D06D6
+xmvsf| press|9|near crouch|3|3-1|10-2:0D071A
+xmvsf| press|9|near crouch|4|3-1|11-0:0D075E
+xmvsf| press|9|near crouch|5|3-1|11-1:0D0792
+xmvsf| press|9|near crouch|6|3-1|11-2:0D07E6
+xmvsf| press|9|stand|1|0-0|8-0:0D03FA 0-0:0CFCDA
+xmvsf| press|9|stand|2|0-0|8-1:0D042E
+xmvsf| press|9|stand|3|0-0|8-2:0D0492
+xmvsf| press|9|stand|4|0-0|9-0:0D04E6
+xmvsf| press|9|stand|5|0-0|9-1:0D052A
+xmvsf| press|9|stand|6|0-0|9-2:0D056E
+xmvsf| ready|0|true
+xmvsf| ready|10|true
+xmvsf| ready|11|true
+xmvsf| ready|12|true
+xmvsf| ready|13|true
+xmvsf| ready|14|true
+xmvsf| ready|15|true
+xmvsf| ready|16|true
+xmvsf| ready|17|true
+xmvsf| ready|18|true
+xmvsf| ready|1|true
+xmvsf| ready|2|true
+xmvsf| ready|3|true
+xmvsf| ready|4|true
+xmvsf| ready|5|true
+xmvsf| ready|6|true
+xmvsf| ready|7|true
+xmvsf| ready|9|true
