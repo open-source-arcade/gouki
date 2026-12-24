@@ -20,9 +20,10 @@ import json
 from pathlib import Path
 
 from cps2 import gfx, image, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Name, Palette, Piece, xmvsf_stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Piece, xmvsf_stages
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
+MOVES = NAMES.with_name("special-anims.json")
 
 THROW = 0x8000          # this box is a throw's reach. It is there on standing frames too, so it says nothing about the frame
 RECORD, JUMP, MAX_FRAMES = 0x10, 0x8000, 600
@@ -134,9 +135,30 @@ class Rom:
         return [Palette("Colours %d" % (k + 1), "Colours", {n: self.colours(at + 0x20 * (span * k + n)) for n in range(span)}) for k in range(1 if span > 3 else 2)]
 
 
+def _moves(c, rows):
+    """give a character its special moves, and name the animations that only one or two of them play"""
+    users = {}
+    for m in rows:
+        facts = [("input", m["input"])] + ([("uses", "one level of the super meter")] if m["kind"] == "super" else [])
+        if m["where"] != "ground":
+            facts.append(("where", "only in the air" if m["where"] == "air" else "on the ground and in the air"))
+        if "published" in m:
+            facts.append(("a published move list says", m["published"]))
+        plays = [("g" + i, when) for i, when in m["anims"] + m["objects"]]
+        c.moves.append(Move(m["name"], plays, facts, group="Super moves" if m["kind"] == "super" else "Special moves"))
+        for kind in ("anims", "objects"):
+            labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
+            for k, (i, _) in enumerate(m[kind]):
+                part = ", part %d" % (labels[:k].count(labels[k]) + 1) if labels.count(labels[k]) > 1 else ""
+                users.setdefault("g" + i, []).append(labels[k] + part)
+    for a in c.anims:
+        if a.id in users and len(users[a.id]) <= 2:
+            a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
+
+
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
-    named = json.loads(NAMES.read_text())["characters"]
+    named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     parts = pack.get("viewer.in_parts")
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
@@ -153,6 +175,7 @@ def load(pack) -> Game:
                     frames[-1].hold = True
                 names = [Name(n, "MEASURED", "the button was pressed in the emulator, and the game played this") for n in named.get(name, {}).get("%d-%d" % (g, i), [])]
                 c.anims.append(Anim(("part%d" if number in parts else "g%d") % g, i, at, frames, end, names))
+        _moves(c, special.get(name, []))
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))

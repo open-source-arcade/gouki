@@ -71,6 +71,33 @@ class TestRom(unittest.TestCase):
         shifted = N.SOURCE.read_text().replace("press|9|", "press|10|")         # Ryu's frames are not Ken's
         self.assertGreater(len(N.reduce(shifted, self.rom)[2]), 40)
 
+    def specials(self, recording=None, names=None):
+        from tools import xmvsf_specials as M
+        rows, seen, wrong = M.recorded(recording or M.SOURCE.read_text(), self.rom)
+        normals = json.loads(M.NORMALS.read_text())["characters"]
+        got, more = M.join(list(M.listed(names or M.LIST.read_text())), rows, normals, self.rom.pack.get("viewer.characters"))
+        return M, got, seen, wrong + more
+
+    def test_the_special_moves_are_what_the_probe_gave(self):
+        M, got, seen, wrong = self.specials()
+        self.assertEqual((len(got), sum(map(len, got.values())), seen, wrong), (18, 118, 28181, []))
+        self.assertEqual(json.loads(M.OUT.read_text())["characters"], got)
+        fire = next(m for m in got["Ryu"] if m["name"] == "Hadouken")
+        self.assertIn(["22-0", "light, from the ground"], fire["anims"])
+        self.assertIn(["22-14", "light, from the ground"], fire["objects"])
+
+    def test_a_wrong_name_list_is_refused(self):
+        from tools import xmvsf_specials as M
+        names = M.LIST.read_text()
+        for good, bad, why in (("7|EM Disruptor|special|both|41236|P|", "7|EM Disruptor|special|both|236|P|", "did not come out"),
+                               ("9|Hadouken|special|", "9|Hadouken|super|", "used [0] levels"),
+                               ("17|Spin Knuckle|special|ground|236|P|", "17|Spin Knuckle|special|ground|63214|P|", "play the same animations")):
+            self.assertIn(good, names)
+            wrong = self.specials(names=names.replace(good, bad))[3]
+            self.assertTrue(any(why in w for w in wrong), (bad, wrong))
+        shifted = self.specials(M.SOURCE.read_text().replace("special|9|", "special|10|"))[3]
+        self.assertGreater(len(shifted), 100)
+
     def test_stage_maps(self):
         for name, size in (("scroll1", 32), ("scroll2", 16), ("scroll3", 8)):
             for stage in range(11):

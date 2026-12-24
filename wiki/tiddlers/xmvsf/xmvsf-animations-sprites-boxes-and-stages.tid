@@ -17,6 +17,8 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 |Colours |`0x07F004`: sets of 3 lines, stored as palette memory holds them (SFA3's are one word further on) |[MEASURED] against palette RAM |
 |Boxes |sets `0x08A9D6`, boxes `0x08A98A`. Up is negative, unlike VSAV |[ROM 0x001B06], names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
 |Attack names |497 animations |[MEASURED] every button in 9 stances, 18 characters: `tools/xmvsf_normals.py` |
+|Special and super moves |118 moves, 630 more animations named, projectiles and effects among them |[MEASURED] every motion with every button, on the ground, in the air and up close: `tools/xmvsf_specials.py`. The ''names'' are a fan page's word (rq87.flyingomelette.com), the inputs are what the game answered to |
+|Things a character makes |RAM slots of 0xC0 bytes, the last at `0xFFDBC0`: `+0x34` frame, `+0x52` character doubled, `+0x54` who made it |[MEASURED] |
 |Stages |11, three layers each: map of blocks, block of squares, square of tiles |[ROM 0x07F388], and `tools/xmvsf_stage_check.py`: 17,543 of 17,724 tiles and 241 of 241 colour lines as in video memory |
 
 !! Things that would mislead
@@ -24,11 +26,15 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 * ''A throw's reach is stored like an attack box'' (slot 1, bit 15 set) and is there while standing. The viewer leaves it out.
 * ''Dhalsim and Cammy keep their far attacks in the second half of a row'', and close ones in the first. Most others have one version.
 * Animation group and number are kept doubled in RAM (`+0x60`, `+0x61`), and so is the character (`+0x52`).
+* ''Published inputs are wrong for this version in places.'' EM Disruptor is a half circle (41236 + P). Banishing Flat is 623 + P. Hazan Tenshoukyaku is 214 + KK. Yoga Teleport wants three buttons. The viewer shows both.
+* After a tag, player one's slot is the partner, and the animation number is out of date for a moment.
+* A charge move wants forward held a tick before the button.
 * Writing a character number into RAM while a round loads leaves Gambit and Akuma stuck in their entrance. Pick them on the select screen.
 
 !! Open
 
-* [OPEN] Special and super moves have no names. The inputs have not been pressed.
+* [OPEN] Of 2,924 animations in groups 14 and up, 653 belong to a move or a normal. The rest are not all moves: thrown and hit poses, tags, wins, and what only follows a hit, a grab or a counter. `python3 tools/xmvsf_specials.py --left` lists the likely ones. Flying attacks (group 27) are among them.
+* [OPEN] Siberian Suplex, and Cannonball Assault beside Hooligan Combination, have the same input as another move on the fan page. They are not told apart.
 * [OPEN] Push boxes: they are not kept with the frame. The training script finds them through `+0xA4` and `0x08B022`; not checked, not drawn.
 * [OPEN] The 6 undecoded bytes of a frame. The word at `+0x0A` reads 0x8000 before an attack box and 0x4000 after it on Ryu's normals.
 * [OPEN] Colour lines 0, 4, 8 to 11 and 17 to 20 on 990 pieces: some are lines every match loads (known, drawn), the rest are drawn in grey.

@@ -1,0 +1,115 @@
+# Names of special moves, and the input each one came out with in the emulator (games/xmvsf/sources/specials.txt).
+# Names and inputs: https://rq87.flyingomelette.com/RQ/Marvel/XSF/ read 2026-12-24. The last column is what that page says, where the
+# game answered to something else, or to more. The inputs in front of it are measured; the names are that page's word alone.
+# number|name|special or super|ground, air or both|motion|buttons (P = each punch, K = each kick, PP = two punches ..)|published
+0|Berserker Barrage|special|ground|236|P|
+0|Tornado Claw|special|ground|623|P|
+0|Drill Claw|special|both|5|MP+LK|
+0|Berserker Barrage X|super|ground|236|PP|
+0|Weapon X|super|ground|623|PP|
+1|Optic Blast|special|both|236|P|
+1|Rebound Optic Blast|special|ground|63214|P|
+1|Gene Splice|special|ground|623|P|
+1|Dashing Tackle|special|ground|656|HP+HK|
+1|Dashing Combo|special|ground|656|LP+LK|
+1|Cyclone Kick|special|ground|214|K|
+1|Mega Optic Blast|super|ground|236|PP|
+1|Optic Array|super|both|63214|PP|
+2|Typhoon|special|both|236|P|
+2|Double Typhoon|special|both|214|P|
+2|Lightning Attack|special|both|5|MP+LK|
+2|Flight|special|both|214|KK|ground only
+2|Lightning Storm|super|both|236|PP|
+2|Hail Storm|super|ground|214|PP|in the air too, where Double Typhoon came out
+3|Multiple Punches|special|both|236|P|
+3|Upward Multiple Punches|special|ground|623|P|
+3|Kamikaze Drop|special|ground|623|K|
+3|Power Drain|special|both|214|K|
+3|Super Power Drain|super|ground|236|PP|
+4|Kinetic Card|special|both|236|P|
+4|Trick Card|special|ground|214|P|
+4|Cajun Strike|special|ground|[2]8|K|
+4|Cajun Escape|special|ground|[2]8|P|
+4|Cajun Slash|special|ground|623|P|
+4|Royal Flush|super|ground|236|PP|
+5|Berserker Claw|special|ground|236|P|
+5|Birdy|special|ground|63214|K|
+5|Wild Fang|special|ground|63214|P|
+5|Berserker Claw X|super|ground|236|PP|
+5|Wild Fang X|super|ground|623|PP|
+5|Mega Birdy|super|ground|63214|KK|
+6|Juggernaut Punch|special|ground|41236|P|
+6|Earthquake|special|ground|632|P|
+6|Body Splash|special|both|41236|K|ground only
+6|Cyttorak Power-Up|special|ground|623|PP|
+6|Lift Up Throw|special|ground|63214|K|
+6|Juggernaut Headcrush|super|ground|236|PP|
+7|EM Disruptor|special|both|41236|P|236+P, which did nothing
+7|Hyper Graviton|special|both|63214|K|
+7|Magnetic Blast|special|air|896|P|
+7|Flight|special|both|214|KK|
+7|Magnetic Counter|special|ground|41236|K|
+7|Magnetic Shockwave|super|ground|236|PP|
+7|Magnetic Tempest|super|both|236|KK|
+9|Hadouken|special|both|236|P|
+9|Shoryuken|special|ground|623|P|
+9|Tatsumaki Senpukyaku|special|both|214|K|
+9|Shinkuu Hadouken|super|both|236|PP|
+9|Shinkuu Tatsumaki Senpukyaku|super|ground|214|KK|
+10|Hadouken|special|both|236|P|
+10|Shoryuken|special|both|623|P|
+10|Tatsumaki Senpukyaku|special|both|214|K|
+10|Shoryureppa|super|ground|236|PP|
+10|Shinryuken|super|ground|236|KK|
+11|Kikouken|special|ground|41236|P|
+11|Tenshoukyaku|special|ground|[2]8|K|
+11|Hazanshu|special|ground|63214|K|
+11|Hyakuretsukyaku|special|both|x5|K|
+11|Kikoushou|super|ground|236|PP|
+11|Senretsukyaku|super|ground|236|KK|
+11|Hazan Tenshoukyaku|super|ground|214|KK|623+KK, which did nothing
+12|Yoga Fire|special|both|236|P|
+12|Yoga Flame|special|ground|63214|P|
+12|Yoga Blast|special|ground|63214|K|
+12|Yoga Teleport|special|both|623 421|PPP KKK|two buttons, which did nothing
+12|Yoga Inferno|super|ground|236|PP|
+12|Yoga Strike|super|ground|236|KK|
+13|Spinning Piledriver|special|both|360|P|
+13|Banishing Flat|special|ground|623|P|632+P, which did nothing
+13|Spinning Clothesline|special|both|5|PPP|
+13|Turbo Spinning Clothesline|special|both|5|KKK|
+13|Siberian Bear Crusher|special|ground|41236|K|a Siberian Suplex has the same input there
+13|Aerial Russian Slam|special|ground|63214|K|
+13|Final Atomic Buster|super|ground|360|PP|
+14|Psycho Shot|special|ground|41236|P|
+14|Scissors Kick|special|both|41236|K|
+14|Psycho Blast|special|ground|63214|P|
+14|Head Stomp|special|ground|[2]8|K|
+14|Devil's Reverse|special|ground|[2]8|P|
+14|Teleport|special|both|623|P K|two buttons, one is enough
+14|Flight|special|both|214|KK|
+14|Psycho Crusher|super|both|236|PP|
+14|Scissors Kick Nightmare|super|ground|236|KK|
+15|Gou Hadouken|special|both|236|P|
+15|Gou Shoryuken|special|ground|623|P|
+15|Tatsumaki Zankukyaku|special|both|214|K|
+15|Tenma Kujinkyaku|special|air|236|K|
+15|Ashura Senkuu|special|ground|623 421|PPP KKK|in the air too, not seen
+15|Messatsu Gou Shoryu|super|ground|236|PP|
+15|Messatsu Gou Hadou|super|ground|214|PP|
+15|Tenma Gou Zankuu|super|air|236|PP|
+15|Shun Goku Satsu|super|ground|LP LP 6 LK HP|-|
+16|Sonic Boom|special|ground|[4]6|P|
+16|Somersault|special|ground|[2]8|K|
+16|Blade Slice|special|air|896|K|
+16|Sonic Blade|super|ground|236|PP|
+16|Somersault Justice|super|ground|214|KK|
+16|Crossfire Blitz|super|ground|236|KK|
+17|Cannon Drill|special|both|236|K|
+17|Cannon Spike|special|ground|623|K|
+17|Spin Knuckle|special|ground|236|P|41236+P, which works too
+17|CQC|special|ground|63214|P|
+17|Cannon Strike|special|air|214|K|
+17|Hooligan Combination|special|ground|214|K|63214+K, which works too; a Cannonball Assault has the same input there
+17|Spin Drive Smasher|super|ground|236|KK|
+17|Killer Bee Assault|super|both|214|KK|
