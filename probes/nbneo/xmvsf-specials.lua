@@ -18,7 +18,8 @@
 --
 -- PROBE_TRAVEL=<gouki>/games/xmvsf/sources/move-names.txt: only the moves of that list and the plain attacks, tick by tick:
 --   grep -h travel part?.txt | sort -t'|' -k2,2 -k3,3 > games/xmvsf/sources/travel.txt; python3 tools/xmvsf_travel.py --stances part?.txt <the
---   part files of a run without PROBE_TRAVEL> gathers the stance lines of both; python3 tools/xmvsf_travel.py checks it all
+--   part files of a run without PROBE_TRAVEL> gathers the stance lines of both, --objects part?.txt the object lines (object|character|frame|sprite list:page:colours:box
+--   table:8 box numbers|ticks); python3 tools/xmvsf_travel.py checks it all
 --   PASS: 18 "ready ... true" lines and one "travel" line per move, button and stance, no "none", no ERR.
 -- travel|character|name|ground or air|motion|button|F=ticks until standing again, - = not within 400|gap=smallest,largest[,touched: the opponent was caught]|hits=first-last tick:attack
 --   number[p],...|path|things; attack number = +0x80, a row of the table at 0x08AA22, while an attack box is out; p = a projectile's
@@ -71,6 +72,16 @@ local function strikes(a)                                  -- the attack record 
   if u8(a + 0x82) == 0 or u16(a + 0x70) == 0 and s16(a + 0x72) <= 0 then return end
   local n = u8(a + 0x80) % 128; local l = trip.hits; if l[#l] and l[#l][2] == n and l[#l][4] == a then l[#l][3] = trip.t - trip.start + 1 else l[#l + 1] = {trip.t - trip.start + 1, n, trip.t - trip.start + 1, a} end
 end
+local parts = {}                                           -- what an object had at every record: its sprite list, page, colours and boxes
+local function part_of(a)
+  local r, ids = u32(a + 0x34), {}; for k = 0, 7 do ids[#ids + 1] = ('%04X'):format(u16(a + 0x70 + 2 * k)) end
+  local s = ('%06X:%02X:%02X%02X:%06X:%s'):format(u32(a + 0x40), u8(a + 0x47), u8(a + 0x48), u8(a + 0x4A), u32(a + 0x6C), table.concat(ids, ','))
+  parts[r] = parts[r] or {}; parts[r][s] = (parts[r][s] or 0) + 1
+end
+local function say_parts(id)
+  local l = {}; for r, ss in pairs(parts) do for s, n in pairs(ss) do l[#l + 1] = ('object|%d|%06X|%s|%d'):format(id, r, s, n) end end
+  table.sort(l); for _, s in ipairs(l) do say(s) end
+end
 local states = {}                                          -- frame record -> {stance byte +0xA4 -> ticks}, for the push boxes
 local function stance_of() local r, s = u32(P1 + 0x34), u8(P1 + 0xA4); states[r] = states[r] or {}; states[r][s] = (states[r][s] or 0) + 1 end
 local function say_states(id)
@@ -100,7 +111,7 @@ local function step()
       local up = a; for _ = 1, 20 do up = u32(up + 0x54); if up <= 0xFF5000 or up >= 0xFFE000 then break end end
       if up == P1 then local o = trip.live[a]
         if not o then o = {first = trip.t - trip.start + 1}; trip.live[a] = o; trip.things[#trip.things + 1] = o end
-        add(o, a, u8(a + 0x82) == 0, trip.face); strikes(a); trip.alive = true
+        add(o, a, u8(a + 0x82) == 0, trip.face); strikes(a); part_of(a); trip.alive = true
       end
     else trip.old[a] = (rec > 0 and trip.old[a]) or nil; trip.live[a] = nil end
   end
@@ -201,7 +212,7 @@ local function measure(id, dir)
         end end
       end
     end
-    return say_states(id)
+    say_parts(id); return say_states(id)
   end
   for _, stance in ipairs({'ground', 'air', 'near'}) do for _, plan in ipairs(PLANS[stance]) do for _, b in ipairs(plan[2]) do
     assert(nb.state.load(dir .. '/fight.nbs'))

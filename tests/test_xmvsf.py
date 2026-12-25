@@ -100,6 +100,17 @@ class TestRom(unittest.TestCase):
             xmvsf.travels = real
         self.assertLess(right, 0.9 * whole)
 
+    def test_objects(self):
+        """sprite lists and boxes of what the characters made, frames of 8 bytes among them, are what the ROM says"""
+        from tools import xmvsf_travel as T
+        text = xmvsf.OBJECTS.read_text()
+        self.assertEqual(T.objects(text, self.rom), (1280, 1279, 1280))
+        self.assertLess(T.objects(text.replace("|0AB1F", "|0AB1E"), self.rom)[1], 1279)
+        made = xmvsf.objects(text)
+        self.assertEqual([r for r, (_, page, _) in sorted(made[14].items()) if page], list(range(0x0E6CA0, 0x0E6D20, 16)))
+        walked, end = self.rom.walk(0x0AB1F0, xmvsf.SHORT)
+        self.assertEqual(([r[:2] for r in walked], end), ([(0x0AB1F0, 3), (0x0AB1F8, 3), (0x0AB200, 3), (0x0AB208, 1)], ("loop", 0)))
+
     def test_attack_records_say_what_was_measured(self):
         ryu = [self.rom.attack(9, n) for n in range(12)]
         self.assertEqual([r["block"] for r in ryu], [None] * 9 + ["crouching"] * 3)
