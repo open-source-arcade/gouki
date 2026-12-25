@@ -264,6 +264,7 @@ const Matchup = (() => {
   }
   /* what both do after the first contact, as it was measured: { by: the side that touches, own and other: [[phase, ticks], ...] from that
      tick on, from: the distance it was measured at }, or { why: "nothing" of this can follow, it is "early" (the other one is in the air),
+     "armour": which hit goes through it depends on more than is known, held: an armour takes the hits up to this one, 0 = all of them,
      "height", "busy" (they cannot guard in their own move), or simply "unknown": nobody recorded this contact on this tick of the move } */
   /* a projectile that did the very same thing at every distance it was measured at (three or more), while its owner just finished the move: so it does at the others */
   function steady(run, how, tick) {
@@ -273,6 +274,31 @@ const Matchup = (() => {
     for (const [p, n] of run.phases) { if (n > skip) own.push([p, n - Math.max(0, skip)]); skip -= n; }
     return [tick, [], own, l[0][3]];
   }
+  /* the armour of side i on the tick it is hit, or null: { holds: does it hold this hit (null = the weight of the hit is not known), breaks: which hit of
+     the same move goes through it, as [at the earliest, at the latest], counted from 1, freeze: the ticks one hit freezes both, longer: so many more for the one with the armour, more: how often it
+     attacks again after this } */
+  function armour(r, i) {
+    const h = r.hits[1 - i], s = r.sides[i], q = r.sides[1 - i], n = r.tick - s.start; if (!h || h.grab) return null;
+    const [limit, longer] = (s.run && s.run.armour && n >= 0 && n < solo(s).length ? s.run.armour : at(s, r.tick)[0].y >= 0 && !(s.run && s.run.bare || []).includes(n + 1) ? s.ch.armour : null) || []; if (!limit) return null;
+    const k = r.tick - q.start + 1, all = h.own || !q.run ? [] : (q.run.weighs || []).filter(w => w[4] === (h.thing ? 1 : 0)), now = all.filter(w => w[0] <= k).pop() || all[0]; if (!now) return { holds: null };
+    const next = q.run.weighs.filter(w => w[1] > k).map(w => w[2]).concat(now[2]), when = by => now[2] >= limit ? 1 : by ? 1 + Math.ceil((limit - now[2]) / by) : Infinity;
+    const hot = p => p && q.ch.boxes[p[3]].some(b => b[0] === "attack"), more = q.body.filter((p, m) => m >= k && hot(p) && !hot(q.body[m - 1])).length + q.things.filter(([begins]) => begins > k).length;
+    return { holds: now[2] < limit, breaks: [when(Math.max(...next)), when(Math.min(...next))], freeze: now[3], longer, more };
+  }
+  /* what the one with the armour does from the contact on, when somebody without one does `other` then: its own move goes on between the freezes, until
+     a hit goes through (hits: which one, 0 = none does). A phase of null is being free. null: which ones land is not known */
+  function through(r, i, guard, other) {
+    const s = r.sides[i], l = other.flatMap(([p, n]) => Array(n).fill(p)), n = r.tick - s.start, mine = n < 0 ? [] : solo(s).slice(n + 1), out = [], last = l.lastIndexOf(l[0]);
+    let hits = 0, run = 0, frozen = 0;
+    for (let t = 0; t <= last || frozen; t++) {
+      if (t > last || l[t] !== l[0]) run = 0; else if (run++ % guard.freeze === 0) {
+        if (++hits >= guard.breaks[0]) return hits >= guard.breaks[1] ? { list: out.concat(l.slice(t)), hits } : null;
+        frozen = guard.freeze + (frozen ? 0 : guard.longer);
+      }
+      out.push(frozen ? l[0] : mine.length ? mine.shift() : null); if (frozen) frozen--;
+    }
+    return hits <= guard.more ? null : { list: out.concat(mine), hits: 0 };       /* who was measured got knocked out of the way of the rest, this one stands in it */
+  }
   function aftermath(r, blocks) {
     if (r.tick === null || r.doubts.length || r.hits[0] && r.hits[1] || r.hits.some(h => h && h.own)) return { why: "nothing" };
     const by = r.hits[0] ? 0 : 1, q = r.sides[by], o = r.sides[1 - by], how = r.hits[by].grab ? "grab" : blocks ? "block" : "hit", x = s => at(s, q.start - 1)[0].x;
@@ -281,18 +307,22 @@ const Matchup = (() => {
     if (q.run.where === "air" && Math.abs((q.run.arc ? q.run.arc[1][q.run.arc[0]] : -q.run.path[0][1]) + q.y) > 2) return { why: "height" };
     const seen = ((q.run.after || {})[how] || []).filter(e => e[0] === r.tick - q.start + 1).flatMap(e => e[1].map(d => [Math.abs(d - Math.abs(x(o) - x(q))), d, e])).sort((a, b) => a[0] - b[0])[0];
     const flown = seen || !r.hits[by].thing ? null : steady(q.run, how, r.tick - q.start + 1), found = seen ? seen[2] : flown;
-    return found ? { by, how, own: found[2], other: found[3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]), from: seen ? seen[1] : null, mid: !!o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1 } : { why: "unknown" };
+    if (!found) return { why: "unknown" };
+    let other = found[3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]); const guard = how === "hit" ? armour(r, 1 - by) : null, held = guard && guard.holds !== false ? guard.holds && through(r, 1 - by, guard, other) : undefined;
+    if (held === null) return { why: "armour" };
+    if (held) other = held.list.map(p => [p, 1]);
+    return { by, how, own: found[2], other, ...(held ? { held: held.hits } : {}), from: seen ? seen[1] : null, mid: !!o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1 };
   }
   /* what each side does on every tick from r.begin on, as indexes into the game's phases (free = the last one): until the contact from the
      recorded move, from then on from aftermath() */
   function strip(r, after, free) {
-    const long = list => list.flatMap(([p, n]) => Array(n).fill(p)), stop = r.tick ?? r.last;
+    const long = list => list.flatMap(([p, n]) => Array(n).fill(p ?? free)), stop = r.tick ?? r.last;
     return r.sides.map((q, i) => {
       const mine = solo(q), out = [], grew = q.run && !q.solo ? q.body.length - q.whole : 0;
       for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; out.push(n < 0 || n >= mine.length + grew ? free : mine[Math.min(n, mine.length - 1)]); }
       return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
     });
   }
-  return { first, at, aftermath, strip };
+  return { first, at, aftermath, strip, armour };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

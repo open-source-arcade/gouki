@@ -76,7 +76,11 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * ''A block holds for 13 ticks'' after the standstill, whatever was blocked. `+0x11C` is set until then [MEASURED in all but a few of the blocks].
 * ''A button works'' on the first tick after that. Somebody hit into the air can act one tick later, still in the air. The new move of the attacker shows on the second tick after their last one, for some special moves on the first [MEASURED].
 * ''Everybody takes a hit alike'', but Chun-Li gets up 2 ticks sooner (`games/xmvsf/sources/victims.txt`) [MEASURED].
-* ''Juggernaut is not stunned while attacking'': they lose health and stand still with the attacker, and the move goes on [MEASURED in the matchups with Ryu].
+* ''Juggernaut has armour on the ground'', standing still or in the middle of a move. Byte 17 of the attack record (the table at `0x08AA22`) is the weight of a hit, and `+0x15A` adds the weights up. Below 60 a hit takes health and does not stun; the one that reaches 60 stuns as usual. The sum is cleared 50 ticks after the last hit (`+0x159`) [ROM `0x02DAD6`, `0x02DB08`, `0x02D9AA`; MEASURED with every move of Ryu].
+* ''What a hit weighs'': mostly 20 for a light normal, 40 for a medium one, 50 or 60 for a heavy one, and 100 for one that knocks down, as Ryu's Shoryuken and crouching heavy kick [ROM].
+* ''Where the armour does not work'': in the air, from the first tick of the leap to the last one of the landing, and against grabs [ROM `0x02DAE0`; MEASURED].
+* ''Zangief has the same armour'' in two moves only, Siberian Bear Crusher and Final Atomic Buster [ROM `0x03B014`; MEASURED with every attack of Ryu in the middle of every special move, `probes/nbneo/xmvsf-armour.lua`].
+* ''An armoured hit freezes longer'': the one with the armour stands still for 6 ticks more than the attacker, and then the move goes on [ROM `0x02D9C4`, `0x03AF9A`; MEASURED].
 
 !! Speed
 
@@ -120,8 +124,9 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * [OPEN] Moves in the air that aim (Double Typhoon, Hyper Graviton, Magnetic Tempest, Killer Bee Assault, the teleports) were recorded with the opponent 200 pixels away; the page says "Uncertain". The throws in the air (Power Drain, Spinning Piledriver) and the flights have only the one jump straight up.
 * [OPEN] Compare: two who jump over each other, or begin on top of each other. Nearly all of the 11 wrong or late answers of 746 with jumping attacks are of these (`games/xmvsf/sources/jump-matchups.txt`): the page never turns anybody round.
 * [OPEN] Compare: one hit in the middle of a move is free on the tick it says in four cases of five (on a standing one 78 of 79). They can take more or fewer hits of the same move.
-* [OPEN] Compare: Juggernaut's armour is not in it. The page stuns them, and it does not know how many hits, or which moves, the armour holds against.
+* [OPEN] Compare: the armour is right in 275 of 276 matchups against Juggernaut (all moves) and Zangief (hit outside of those two moves) (`games/xmvsf/sources/armour-matchups.txt`). Not in it: that a move which goes on can hit back, and what the later hits of a move do that throws everybody else out of its way. The page says so.
+* [OPEN] Whether `+0xA0` = 0x18 (no armour then [ROM `0x02DAF4`]) is being dizzy. Nobody was seen in it.
 * [OPEN] Compare: a projectile that meets one of a super. Who is left is not worked out, so the page says "Uncertain". The same for the moves in `varies.txt`: how they aim is not decoded.
-* [OPEN] Compare: 13 of 2,401 plain answers are wrong. Ryu's super against somebody in the air is hit 25 to 30 ticks later than it says (3 cases), Kinetic Card against Hadouken does not hit where it says so (3), and Juggernaut's armour (2, see above).
+* [OPEN] Compare: 13 of 2,401 plain answers are wrong. Ryu's super against somebody in the air is hit 25 to 30 ticks later than it says (3 cases), Kinetic Card against Hadouken does not hit where it says so (3), and in 2 Juggernaut is hit by Hadouken 4 ticks sooner, or by Tatsumaki Senpukyaku where the page has a miss. That is not the armour: it changes what follows, not whether they touch.
 * [OPEN] Compare: in about one matchup in ten somebody stands a pixel or two off on the tick before the contact.
 * [OPEN] Whether the other 7 stages end at the same place. Two of them round the screen's movement differently [ROM 0x0702AE].

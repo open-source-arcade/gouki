@@ -191,9 +191,12 @@ local function perform(motion, keys, air)
   local out = run; run = nil; return out
 end
 
+local OTHER = tonumber(os.getenv('PROBE_OTHER') or '')      -- a character number: only save fight.nbs, with that one picked by player two instead of Ryu. Writing the number
+                                                            -- into +0x52 is not enough: +0xAA, +0xB4, +0x252 and others stay Ryu's, and hits miss
 local function measure(id, dir)
   assert(nb.state.load(dir .. '/select.nbs')); nb.step(60)
   for k in WALK[id]:gmatch('%S+') do tap('p1 ' .. k) end
+  if OTHER then for k in ('left ' .. WALK[OTHER]):gmatch('%S+') do tap('p2 ' .. k) end end      -- player two begins on Ryu, one to the right of where player one begins
   tap('p1 fire 1')
   local ready, f = false, 0
   while not ready and f < 4000 do
@@ -210,6 +213,7 @@ local function measure(id, dir)
   say(('ready|%d|%s'):format(id, tostring(ready and u8(P1 + 0x53) / 2 == id)))
   if not ready then return end
   nb.mem.set_u8(W, P1 + METER - B, LEVELS); nb.step(20); nb.state.save(dir .. '/fight.nbs'); local id2 = u16(P1 + 0x52); states = {id2 = id2}
+  if OTHER then say(('against|%d|%d'):format(id, u16(P2 + 0x52) / 2)); return end
   if TRAVEL then
     local list = {}; for line in io.lines(TRAVEL) do list[#list + 1] = line end
     for _, l in ipairs(os.getenv('PROBE_NORMALS') == '0' and {} or {'Standing|ground|5', 'Crouching|ground|2', 'Jumping|air|5'}) do local n, w, m = l:match('(.*)|(.*)|(.*)')

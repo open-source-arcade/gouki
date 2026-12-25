@@ -406,14 +406,15 @@ const SpriteViewer = (() => {
     const r = V.r = Matchup.first(...V.at, S.game.screen, V.ends && { walls: V.ends }); V.ready = r.sides;
     V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
     V.after = Matchup.aftermath(r, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
+    V.armour = [0, 1].map(i => r.tick === null || V.guards ? null : Matchup.armour(r, i));
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
     V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
     const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
-      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + ".";
+      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + (V.armour.some(g => g && g.holds) ? ", but their armour holds." : ".");
     document.querySelectorAll("#versus [data-side]").forEach((card, i) => {
       const struck = !!r.hits[1 - i], lands = !!r.hits[i];
       card.classList.toggle("hurt", struck);
-      card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : V.guards ? "Blocks" : maybe ? "May get hit" : "Gets hit") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : V.guards ? "Is blocked" : maybe ? "May land the hit" : "Lands the hit") : "";
+      card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : V.guards ? "Blocks" : maybe ? "May get hit" : "Gets hit") + (V.armour[i] && V.armour[i].holds ? ", armour holds" : "") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : V.guards ? "Is blocked" : maybe ? "May land the hit" : "Lands the hit") : "";
     });
     const more = [];
     r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push((h.own ? up(who[other]) + "'s own projectile" : up(who[i]) + "'s " + moveOf(V.sides[i]) + (h.thing ? " projectile" : "")) + (h.grab ? " grabs " : V.guards ? " touches " : " hits ") + who[other] + " on tick " + (r.tick - V.at[i].start + 1) + " of " + (h.own ? who[i] + "'s " + moveOf(V.sides[i]) : "the move") + (runOf(V.sides[other]) ? late < 1 ? ", before " + who[other] + "'s " + moveOf(V.sides[other]) + " starts" : ", which is tick " + late + " of " + who[other] + "'s " + moveOf(V.sides[other]) : "") + "."); } });
@@ -422,6 +423,7 @@ const SpriteViewer = (() => {
       const gap = Math.abs(Matchup.at(V.ready[1 - i], t)[0].x - Matchup.at(V.ready[i], t)[0].x);
       if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
     });
+    V.armour.forEach((g, i) => { if (g) more.push("The game holds back stun for " + who[i] + " here until the hits add up. " + (g.holds === null ? "How much this one counts is not known." : g.holds ? "This hit takes health but does not stun" + (r.sides[i].run && r.tick >= V.at[i].start ? ", and their move goes on. It can still hit back." : ".") : "This hit is strong enough to stun on its own.")); });
     const why = { grab: "This grab is put where the opponent stands. How it aims at one who moves is not known, so the real result can differ.",
       varies: "Where one of these moves goes depends on where the opponent is, or on chance. This shows one time it was made, so the real result can differ.", super: "A projectile meets a super here. Which one is left is not known, so the real result can differ.",
       unseen: "One of these moves has no attack box in what was recorded, but may still hit. The real result can differ.", projectiles: "A projectile is sent back here, and how this one flies afterwards is not known, so the real result can differ.",
@@ -449,12 +451,14 @@ const SpriteViewer = (() => {
   function freeText(V) {
     const r = V.r, a = V.after, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null) return "";
     if (a.why) return { nothing: "", early: "What follows is not known here: it was only measured on an opponent who stands on the ground.", height: "What follows is not known here: this jump was measured from another height.",
+      armour: "What follows is not known here: later hits of this move may still land, and enough of them get through the armour.",
       busy: V.who[r.hits[0] ? 1 : 0] + " cannot block here, in the middle of their own move.",
       unknown: "What follows this " + hit + " was not measured for a contact on tick " + (r.tick - r.sides[r.hits[0] ? 0 : 1].start + 1) + " of the move." }[a.why];
     const sum = l => l.reduce((n, p) => n + p[1], 0), own = sum(a.own), other = sum(a.other), plus = other - own, me = V.who[a.by], it = V.who[1 - a.by];
     return "After the " + hit + ", " + me + (own ? " is free in " + ticksOf(own) + " and " + it + " in " : " is already free and " + it + " is in ") + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
       (a.from === null ? " This projectile did the same at every distance it was measured at, " + S.game.phasesFrom + "." : " This was measured " + S.game.phasesFrom + ", from " + a.from + " pixels.") +
-      (a.mid ? " Here " + it + " is hit in the middle of a move. That can change how many hits of a move land, and then the numbers are off." : "");
+      (a.held ? " Hit " + a.held + " gets through the armour." : a.held === 0 ? " The armour takes this without stun: that part follows from the game's rule." : "") +
+      (a.held === 0 && a.mid ? " " + it + "'s own move goes on meanwhile, and what it hits is not shown." : a.mid ? " Here " + it + " is hit in the middle of a move. That can change how many hits of a move land, and then the numbers are off." : "");
   }
   function drawStrip() {
     const V = S.vs, names = S.game.phases || [], cv = $("vstrip"); $("vstrip").hidden = $("vkey").hidden = !names.length; if (!names.length) return;

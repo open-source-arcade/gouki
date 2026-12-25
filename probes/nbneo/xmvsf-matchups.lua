@@ -9,6 +9,9 @@
 --   before=where each stood on the tick before that, and the left edge of the screen
 -- PROBE_ON=1: it goes on until both can act again, and two more fields say what each did from the contact on, as in xmvsf-contacts.lua.
 -- PROBE_WALLS=1: one of the two at the end of the stage, or 30 pixels from it, instead of both around its middle.
+-- The first field is 5/6 when player two is not Ryu but character 6 (xmvsf-specials.lua with PROBE_OTHER=6).
+--   games/xmvsf/sources/armour-matchups.txt is everybody against 6 and 13 with PROBE_ON=1 PROBE_COUNT=30 PROBE_SEED=733.
+--   PASS: in over 50 lines the one hit goes on without 36, 2E or 22. Zangief's own grabs count as being caught here: their armour is in xmvsf-armour.lua.
 -- "Standing still" is a move that is never made. One tick a frame (0xFF5118 = 0). Player one is on the left. Stops at the first contact.
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')
 local W, B, P, FLOOR, say, u8, u16, s16, objects, moves, script, hold, step, busy = X.W, X.B, X.P, X.FLOOR, X.say, X.u8, X.u16, X.s16, X.objects, X.moves, X.script, X.hold, X.step, X.busy
@@ -50,14 +53,14 @@ local function clash(id, a, b, apart, late)
   end
   for i = 1, 2 do x[i] = x[i] or was[i][1]; y[i] = y[i] or 0 end
   local still = {'Standing still', 'ground', '', '-'}; a, b = a or still, b or still
-  say(('clash|%d|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|before=%s'):format(id, a[1], a[2], a[4], b[1], b[2], b[4], S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', before or '-') .. (after and os.getenv('PROBE_ON') and '|' .. X.runs(after[1]) .. '|' .. X.runs(after[2]) or ''))
+  say(('clash|%s|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|before=%s'):format(id, a[1], a[2], a[4], b[1], b[2], b[4], S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', before or '-') .. (after and os.getenv('PROBE_ON') and '|' .. X.runs(after[1]) .. '|' .. X.runs(after[2]) or ''))
 end
 
 nb.task(function()
   local ok, e = pcall(function()
     nb.step(60); assert(nb.state.load(os.getenv('PROBE_TMP') .. '/fight.nbs')); nb.step(2)
     local id = u16(P[1] + 0x52) / 2; seed = seed * 7919 + id * 104729
-    local mine, ryus = moves(id), moves(9)
+    local other = u16(P[2] + 0x52) / 2; local mine, ryus = moves(id), moves(other); if other ~= 9 then id = ('%d/%d'):format(id, other) end
     local only = os.getenv('PROBE_ONLY')                     -- names of moves, |A|B|: both sides make one of these
     if only then for _, l in ipairs({mine, ryus}) do for i = #l, 1, -1 do if not only:find('|' .. l[i][1] .. '|', 1, true) then table.remove(l, i) end end end end
     if #mine > 0 then for _ = 1, tonumber(os.getenv('PROBE_COUNT') or 60) do

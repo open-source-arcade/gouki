@@ -104,6 +104,10 @@ class Performance:
     camera: list[list[int]] = field(default_factory=list)      # [first path index, last one, pixels a tick the camera moves at most across meanwhile]
     phases: list[list[int]] = field(default_factory=list)       # what it is doing up to the tick it is free: [[index into Game.phases, ticks], ...]
     after: dict[str, list] = field(default_factory=dict)        # {"hit", "block" or "grab": [[tick of the first contact, the distances this was seen at, its phases from then on, the other one's]]}, measured
+    # [[first tick, last one, weight, its freeze in ticks, 1 = something it throws], ...] of its attacks, for a game in which an armour holds up to a sum of weights
+    weighs: list[list[int]] = field(default_factory=list)
+    armour: list[int] | None = None      # [sum, ticks]: while it is made, hits do not stun until their weights add up to the sum, but freeze so many ticks longer
+    bare: list[int] = field(default_factory=list)        # ticks at floor height on which the game has it in the air already or still, so Character.armour does not work
     stops: list[list[int]] = field(default_factory=list)        # [first tick, ticks] in which it holds the other side still, as the flash of a super does
     varies: bool = False            # where it goes depends on the opponent, or on chance: this is one time it was made
     unseen: bool = False            # it has neither attack box nor grab, and nobody looked further: what it does is not known
@@ -146,6 +150,7 @@ class Character:
     pixels: bytes | None = None     # this character's own graphics ROM, None = the game's
     moves: list[Move] = field(default_factory=list)
     lasts: dict[int, int] = field(default_factory=dict)      # {index into Game.phases: ticks}: phases that take this character their own time, whoever they were measured on
+    armour: list[int] | None = None      # the same as Performance.armour, for this character at all times on the ground
     section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
 
     @property

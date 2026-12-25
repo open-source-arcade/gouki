@@ -24,6 +24,10 @@ for (const q of JSON.parse(fs.readFileSync(0))) {
     const d = Math.max(...at.map((x, i) => Math.abs(x - q.before[i]))), c = Math.abs(cam - q.before[2]);
     add("place | " + (d < 1 ? "same" : d <= 2 ? "near" : "off")); add("screen | " + (c < 1 ? "same" : c <= 2 ? "near" : "off")); if (d > 2 || c > 2) late.push(q.line + " -> " + at + "," + cam + " on " + r.tick);
   }
+  if (q.stunned && res === "right" && kind !== "doubt") {               // does an armour hold the first hit?
+    const i = hitA !== null ? 0 : 1, g = Matchup.armour(r, i), ok = g && g.holds === null ? "unknown" : (!g || !g.holds) === q.stunned[0] ? "right" : "wrong";
+    add("armour, " + (q.stunned[0] ? "goes through" : "holds") + " | " + ok); if (ok === "wrong") late.push("armour " + JSON.stringify(g) + " " + r.tick + ": " + q.line);
+  }
   const f = q.free && res === "right" && off === 0 ? Matchup.aftermath(r, false) : { why: "not asked" };                            // when is each free again? A projectile can land on somebody whose owner was free long before: that counts as free at the contact
   if (!f.why) {
     const end = l => r.tick + l.reduce((n, p) => n + p[1], 0), i = f.by, o = 1 - i, other = r.sides[o], d = [end(f.own) - Math.max(q.free[i], r.tick), end(f.other) - q.free[o]];

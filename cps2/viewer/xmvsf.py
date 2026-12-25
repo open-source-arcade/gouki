@@ -123,9 +123,10 @@ class Rom:
         return Box("push", self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6))
 
     def attack(self, number, n):
-        """an attack record, the parts whose meaning is known [ROM 0x014BD6 on]: damage before the game's adjustments, how to block it"""
+        """an attack record, the parts whose meaning is known [ROM 0x014BD6 on]: damage before the game's adjustments, how to block it, ticks both freeze,
+        and what it adds to the meter of an armour [ROM 0x02DB08]"""
         a = self.u32(self.table["attacks"] + 4 * number) + 32 * n
-        return {"damage": self.data[a], "block": GUARD.get(self.data[a + 4] & 15)}
+        return {"damage": self.data[a], "block": GUARD.get(self.data[a + 4] & 15), "freeze": self.data[a + 7], "weight": self.data[a + 17]}
 
     def pieces(self, number, sl, page=None):
         """(pieces, note). page: the byte at +0x47, when it is not the character's own"""
@@ -331,6 +332,13 @@ def objects(text):
     return out
 
 
+# Hits do not stun these until the weights of the hits, none more than 50 ticks after the one before, add up to 60: Juggernaut at any time on the
+# ground [ROM 0x02DAD6], Zangief in two moves [ROM 0x03B014: +0xA0 is 0x2A and +0xD6 is 8 or 10; which moves those are is MEASURED]. Such a
+# hit freezes them for 6 ticks more than the attacker [ROM 0x02D9C4, 0x03AF9A]
+ARMOUR = [60, 6]
+ARMOURED = {6: (), 13: ("Siberian Bear Crusher", "Final Atomic Buster")}
+
+
 def _spans(ticks):
     """[3, 4, 5, 9] -> "3 to 5, 9"""
     out = []
@@ -410,7 +418,9 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
         if tests and tests[0] in (1, 2, 3):
             wait = tests[0]
         out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
-                               phases=_solo(path, hits, free, wait), after=after))
+                               phases=_solo(path, hits, free, wait), after=after,
+                               weighs=[[a, b, row["weight"], row["freeze"], int(thing)] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
+                               armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
     labels = [p.label for p in out]
     for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -508,6 +518,10 @@ def load(pack) -> Game:
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
         _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts)
+        if number in ARMOURED and not ARMOURED[number]:
+            c.armour = ARMOUR
+            for p in (p for m in c.moves for p in m.performed):
+                p.bare = [k + 1 for k, q in enumerate(p.path) if q[1] >= 0 and stance_of.get(number, {}).get(q[2]) == 4]
         if number in up:
             c.lasts = {PHASE["getting up"]: up[number]}
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)

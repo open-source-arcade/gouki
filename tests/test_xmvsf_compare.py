@@ -23,7 +23,7 @@ from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import slug, xmvsf  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, WALLS, ON, JUMPS, AIR = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt", "air-matchups.txt"))
+CENSUS, WALLS, ON, JUMPS, AIR, ARMOUR = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt", "air-matchups.txt", "armour-matchups.txt"))
 
 
 def special(names, both, number, name, stance, button):
@@ -45,6 +45,7 @@ def questions(text):
     out = []
     for line in text.splitlines():
         _, who, *w = line.split("|")
+        who, other = (int(n) for n in (who.split("/") + ["9"])[:2])
         on = w[-2:] if not w[-1].startswith("before=") else None          # PROBE_ON: what each did from the contact on
         w = w[:-2] if on else w
         kv = {k: [num(v) for v in vs.split(",")] for k, vs in (x.split("=") for x in w[6:-1])}
@@ -63,15 +64,19 @@ def questions(text):
             return special(names, both, number, name, stance, button)
         t = s[0] - 1
         start = 0 if still else s[1] - t
-        free = None
+        free = stunned = None
         if on and (hit[0] is None) != (hit[1] is None):
             by = 0 if hit[0] is None else 1
-            key = (int(who) if by == 0 else 9, *w[3 * by:3 * by + 3], "hit")
+            key = (who if by == 0 else other, *w[3 * by:3 * by + 3], "hit")
             ends = [0, 0]
             ends[by], ends[1 - by] = contacts.free(key, on[by]), contacts.other_free(on[1 - by])
+            words = [xmvsf._code(w) for w, _ in xmvsf.tokens(on[1 - by])]
+            stunned = [words[0] in xmvsf.HELD, any(c in xmvsf.HELD for c in words)]
+            if not stunned[1]:                         # an armour held: free once the last freeze is over
+                ends[1 - by] = max(1 + xmvsf.stuck(on[1 - by], False), 1 + max((k + 1 for k, w in enumerate(w for w, n in xmvsf.tokens(on[1 - by]) for _ in range(n)) if "f" in w), default=0))
             free = [hit[1 - by] - t + n - 1 for n in ends]
-        out.append({"a": side(int(who), *w[:3]), "b": [slug(names[9]), None, ""] if still else side(9, *w[3:6]), "apart": x[1] - x[0], "start": start, "at": 1 if still else min(1, start),
-                    "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [kv["cam"][0] - x[0], 0], "walls": [-x[0], 768 - x[0]], "line": line, "free": free,
+        out.append({"a": side(who, *w[:3]), "b": [slug(names[other]), None, ""] if still else side(other, *w[3:6]), "apart": x[1] - x[0], "start": start, "at": 1 if still else min(1, start),
+                    "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [kv["cam"][0] - x[0], 0], "walls": [-x[0], 768 - x[0]], "line": line, "free": free, "stunned": stunned,
                     "before": None if w[-1] == "before=-" else [int(v) - x[0] for v in w[-1][7:].split(",")]})
     return out
 
@@ -110,8 +115,13 @@ RULES = ((CENSUS, "edge = screen && screen.strict ? 1 : 0;", "edge = 0;", "answe
          (CENSUS, "if (k.push) return part(s, was, o, a, b, deep, cam, k);", "", "places", 5),
          (WALLS, "if (i >= 0) {", "if (false) {", "places", 1),
          (CENSUS, "if (k.ease) {", "if (false) {", "screens", 50),
-         (WALLS, "const walls = from && from.walls,", "const walls = null,", "screens", 50))
-WORSE = {"answers": ("still | wrong", "still | late", "both move | wrong", "both move | late"), "places": ("place | near", "place | off"), "screens": ("screen | near", "screen | off")}
+         (WALLS, "const walls = from && from.walls,", "const walls = null,", "screens", 50),
+         (ARMOUR, "? s.ch.armour : null) || [];", "? null : null) || [];", "armour", 30),
+         (ARMOUR, "&& !(s.run && s.run.bare || []).includes(n + 1)", "", "armour", 3),
+         (ARMOUR, "holds: now[2] < limit,", "holds: true,", "armour", 40),
+         (ARMOUR, "(frozen ? 0 : guard.longer)", "0", "free", 15))
+WORSE = {"answers": ("still | wrong", "still | late", "both move | wrong", "both move | late"), "places": ("place | near", "place | off"), "screens": ("screen | near", "screen | off"),
+         "armour": ("armour, holds | wrong", "armour, goes through | wrong"), "free": ("free, the one hit standing | off", "free, the one hit in a move | off")}
 
 
 def without(old, new, census):
@@ -200,6 +210,28 @@ class TestCompare(unittest.TestCase):
         r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(PAGE), "xmvsf"], input=json.dumps(late), capture_output=True, text=True, check=True, timeout=60)
         self.assertLess(json.loads(r.stdout).get("free, the one hit standing | right", 0), 3)
 
+    def test_armour(self):
+        """everybody against Juggernaut and Zangief: does the first hit stun?"""
+        s = score(text=ARMOUR.read_text())
+        self.assertGreater(s["armour, holds | right"], 50)
+        self.assertGreater(s["armour, goes through | right"], 200)
+        self.assertLess(bad(s, "armour"), 3, "\n".join(s["late"]))
+        self.assertLess(bad(s) / sum(v for k, v in s.items() if k.startswith(("still |", "both move |"))), .02, "\n".join(s["wrong"]))
+
+    def test_whose_moves_have_armour(self):
+        """Zangief hit by every attack of Ryu in the middle of every special move: the page's data says who is stunned"""
+        rom, seen, others = xmvsf.Rom(load_pack("xmvsf")), {"holds": 0, "stuns": 0}, 0
+        for line in (ROOT / "games/xmvsf/sources/armour.txt").read_text().splitlines():
+            _, who, move, stance, *_, state, _, n, result, total = line.split("|")
+            made = {"6": "Spinning Piledriver", "8": "Siberian Bear Crusher", "10": "Final Atomic Buster"}.get(state.split(":")[1], move)      # begun in a jump, another move can come out
+            others += made != move
+            weight, own = rom.attack(9, int(n))["weight"], made in xmvsf.ARMOURED[int(who)]
+            self.assertEqual(result, "holds" if own and weight < xmvsf.ARMOUR[0] else "stuns", line)
+            self.assertEqual(int(total), weight if result == "holds" else 0, line)
+            seen[result] += 1
+        self.assertGreater(min(seen.values()), 100)
+        self.assertLess(others, 5)
+
     def test_what_follows_a_contact(self):
         from tools import xmvsf_contacts as C
         sides, blocks, ends = C.check(xmvsf.CONTACTS.read_text())
@@ -212,7 +244,7 @@ class TestCompare(unittest.TestCase):
         self.assertEqual((xmvsf.stuck("36f*4 36*3 0*2", True), xmvsf.stuck("2A*41 8*3 0*7", False), xmvsf.landed("2A^*4 6^*2 8*6 0")), (7, 41, 12))
 
     def test_every_rule_matters(self):
-        usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS)}
+        usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS, ARMOUR)}
         for census, old, new, what, least in RULES:
             with self.subTest(old, new=new):
                 self.assertGreaterEqual(bad(without(old, new, census), what) - bad(usual[census], what), least)
