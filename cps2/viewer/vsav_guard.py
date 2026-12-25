@@ -17,7 +17,7 @@ CENSUS, CORNER = SOURCES / "guard-census.txt", SOURCES / "guard-corner-census.tx
 JUMPS = SOURCES / "guard-jump-census.txt"      # every other way to jump, attacks and specials in the air, and guarding in the air (PROBE_GUARD=jumps)
 SPECIAL, SPECIAL_CORNER = SOURCES / "guard-special-census.txt", SOURCES / "guard-special-corner-census.txt"      # the same for specials, supers and throws
 WORDS = {"lp": "light", "lk": "light", "mp": "medium", "mk": "medium", "hp": "heavy", "hk": "heavy", "es": "ES"}
-KINDS = {"jump-early": "early", "jump-up": "up", "jump-over": "over", "jump-dash": "dash", "jump-twice": "twice", "jump-float": "float", "jump-super": "super", "jump-special": "airspecial"}      # the recorder's words -> stances here, without hyphens
+KINDS = {"jump-early": "early", "jump-up": "up", "jump-over": "over", "jump-dash": "dash", "jump-twice": "twice", "jump-float": "float", "jump-super": "super", "jump-special": "airspecial", "jump-superspecial": "superspecial"}      # the recorder's words -> stances here, without hyphens
 WITH = "morrigan"                       # one side of every recording
 ART = "hit-sparks-fire-dust"             # the entry of the viewer that has the pictures of sparks and flashes
 FIRST = "demitri"                       # who the page opens with
@@ -34,7 +34,7 @@ class Exchange:
     stance: str
     button: str
     apart: int
-    act: str                            # what the defender does: crouch, stand, push-l, push-m, push-h, cancel, strike; stay = does not change direction when jumped over; air = jumps too, and guards there; air-push = and taps for a push block
+    act: str                            # what the defender does: crouch, stand, push-l, push-m, push-h, cancel, strike; stay = does not change direction when jumped over; air = jumps too, and guards there; air-super = the same out of a super jump; air-push = and taps for a push block
     again: bool                         # the attacker keeps pressing the same button
     at: int                             # tick of the first contact; tick 1 = the first of the attack
     press: tuple | None                 # (presses it took, tick) of a push block
@@ -197,7 +197,7 @@ def docs(ids, names):
         for attacks, pair in ((1, (slug, WITH)), (0, (WITH, slug))):
             if slug == WITH and not attacks:
                 continue
-            special = {st: specials([e for e in both.get(pair, ()) if e.stance == st], named.get(pair[0], {})) for st in ("special", "airspecial")}
+            special = {st: specials([e for e in both.get(pair, ()) if e.stance == st], named.get(pair[0], {})) for st in ("special", "airspecial", "superspecial")}
             for e in both.get(pair, ()):
                 about = special[e.stance].get((e.button, e.corner)) if e.move else {"button": e.button}
                 if about is None:

@@ -521,10 +521,10 @@ def _performed(c, runs, m, plays, box):
             holds.setdefault(f.addr, []).append((a, k))
     known, out, extra, met = dict(plays), [], {}, set()
     for r in runs:
-        if r.move != m["id"] or (r.strength, r.where, r.close) in met:
+        if r.move != m["id"] or (r.strength, r.where, r.close, r.leap) in met:
             continue                                                   # two inputs can give the same performance
-        met.add((r.strength, r.where, r.close))
-        where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where]
+        met.add((r.strength, r.where, r.close, r.leap))
+        where = {"ground": "from the ground", "air": "from the air", "guard": "out of a block", "down": "opponent down"}[r.where] if not r.leap else "super jump " + {"up": "straight up"}.get(r.leap, r.leap)
         out.append(_performance(r, holds, "%s, %s%s" % (r.strength, where, ", opponent in reach" if r.close and r.where != "guard" else "")))
         out[-1].grabs = _grabs(r, box)
         out[-1].harmless = not r.asks and not any(p[3] for path in [r.path] + [o.path for o in r.things] for p in path)

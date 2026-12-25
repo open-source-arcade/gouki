@@ -21,7 +21,7 @@ SLIDES = {"l": (13, 30), "m": (18, 51), "h": (22, 80)}      # ticks stuck after 
 
 
 OTHER = set(vsav_guard.KINDS.values())                  # the ways to jump besides the plain one, and the specials in a jump
-IN_THE_AIR = OTHER - {"airspecial"} | {"jump"}
+IN_THE_AIR = OTHER - {"airspecial", "superspecial"} | {"jump"}
 
 
 def every(act=None, again=False, jump=False, corner=False, special=False):
@@ -42,7 +42,7 @@ def jumped(stances, act="stand"):
 def everything():
     """each exchange, the button of a special spelled as on the page"""
     for pair, es in vsav_guard.exchanges()[0].items():
-        special = {st: vsav_guard.specials([e for e in es if e.stance == st], collections.defaultdict(str)) for st in ("special", "airspecial")}
+        special = {st: vsav_guard.specials([e for e in es if e.stance == st], collections.defaultdict(str)) for st in ("special", "airspecial", "superspecial")}
         for e in es:
             if not e.move:
                 yield e
@@ -280,6 +280,32 @@ class TestGuard(unittest.TestCase):
         self.assertGreater(len(tried), 20)
         self.assertEqual({e.press for e in tried}, {None})
 
+    def test_guarding_in_a_super_jump(self):
+        """as in a plain one: from the air every touch is blocked at every tick of the way that was touched, as long as back is still back; from the ground none"""
+        seen = {"plain": collections.Counter(), "super": collections.Counter()}
+        ticks = set()
+        for line in (ROOT / "games/vsav/sources/air-guard-census.txt").read_text().splitlines():
+            if line.startswith("airguard "):
+                _, _, _, jump, _, touches = line.split()
+                for how, tick, crossed in re.findall(r"(\w+)@(\d+)/\d+(?:up|down)(crossed)?", touches):
+                    seen[jump][how, bool(crossed)] += 1
+                    if jump == "super":
+                        ticks.add(int(tick))
+                    self.assertGreaterEqual(int(tick), {"plain": 6, "super": 8}[jump])
+        self.assertEqual(ticks, set(range(8, 54)))                # she lands on 55
+        self.assertGreater(min(sum(c.values()) for c in seen.values()), 1000)
+        self.assertEqual([c["hit", False] for c in seen.values()], [0, 0])
+        self.assertEqual(seen["super"]["hit", True], 3)
+        self.assertEqual({e.met[0][2] for e in jumped({"jump"}, "air-super")}, {"block"})
+        self.assertEqual({e.met[0][2] for e in jumped({"stand"}, "air-super")}, {"hit"})
+        self.assertEqual({n for e in jumped({"jump"}, "air-super") for n, y in zip(e.window[e.at - 1:], e.sides[1]["y"][e.at - 1:]) if y > 0}, {0})
+
+    def test_specials_out_of_a_super_jump(self):
+        got = {(e.button, e.act): e.met[0][2] for e in jumped({"superspecial"})}
+        self.assertEqual(len({b for b, _ in got}), 5)
+        self.assertEqual({how for (_, act), how in got.items() if act == "stand"}, {"block"})
+        self.assertNotIn("crouch", {act for _, act in got})      # they pass over a low guard
+
     def test_in_the_corner_the_attacker_slides_instead(self):
         open_ = {(e.attacker, e.defender, e.stance, e.button): e for e in every("crouch")}
         same = other = 0
@@ -316,7 +342,7 @@ class TestGuard(unittest.TestCase):
             self.assertEqual("-".join((r["stance"], r["button"])).split("-"), [r["stance"], r["button"]])
         names = collections.defaultdict(set)
         for r in rows:
-            if r["stance"] in ("special", "airspecial"):
+            if r["stance"] in ("special", "airspecial", "superspecial"):
                 names[r["id"], r["attacks"], r["stance"], r["button"]].add(r["name"])
         self.assertEqual({len(n) for n in names.values()}, {1})
 

@@ -50,6 +50,8 @@ class Run:
 
     doing: list = field(default_factory=list)     # what nbneo-rr's phase model calls each tick, as recorded: startup, active, recovery, free, ?pending ...
 
+    leap: str = ""                  # from the air, out of a super jump: up, forward or back
+
     def timing(self):
         """(startup, active, recovery) in ticks, None where the character's own body has no attack box.
         active counts first to last attack tick; recovery runs to the tick the character is free."""
@@ -80,6 +82,7 @@ def parse(text, base=10):
         if not w or w[0] != "leg":
             continue
         where, _, close = w[4].partition("-")
+        where, _, leap = where.partition("+")
         if w[5] == "none":
             none.append(w[1:5])
             continue
@@ -87,7 +90,7 @@ def parse(text, base=10):
         ids = [x.split("*")[0].split("/") for x in kv["move"].split(",")]
         num = lambda k: None if kv[k] == "-" else int(kv[k])
         r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0], base), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
-                kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]), doing=_words(kv["ph"]))
+                kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]), doing=_words(kv["ph"]), leap=leap)
         for x in filter(None, kv.get("g", "").split(",")):
             tick, kind, box, dx, dy, n = re.fullmatch(r"(\d+):([a-z])(\d+)(?:@~?(-?\d+)/(-?\d+))?(?:\*(\d+))?", x).groups()
             r.asks.append((int(tick), int(n or 1), kind, int(box), None if dx is None else (int(dx), int(dy))))

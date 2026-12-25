@@ -273,7 +273,7 @@ local function leg(C, btn, mode, close)
   end
   nb.dbg.off_exec(hook); nb.dbg.off_exec(pass); for _, h in ipairs(asks) do nb.dbg.off_exec(h) end
   if #rows ~= n then error(('NOT NORMAL SPEED %s: %d ticks over %d frames'):format(C.slug, #rows, n)) end
-  local head = ('leg %s %s %s %s'):format(C.slug, C.input:gsub(' ', '_'), #btn > 0 and table.concat(btn, '+') or '-', mode .. (close and not guard and not down and '-close' or ''))
+  local head = ('leg %s %s %s %s'):format(C.slug, C.input:gsub(' ', '_'), #btn > 0 and table.concat(btn, '+') or '-', mode .. (C.super and not normal and '+' .. C.super or '') .. (close and not guard and not down and '-close' or ''))
   if not S then return say(head .. ' none') end
   local s0 = rows[S - 1] or rows[S]
   local sign = s0.face == 1 and 1 or -1
@@ -421,6 +421,16 @@ local function press(C, v, b, at, near)
   nb.dbg.off_exec(hook)
   if n ~= frames_ then error('NOT NORMAL SPEED ' .. C.slug) end
   return land, came, box, hit
+end
+local function super_specials()                            -- PROBE_SUPER=1: the specials out of Lilith's super jump, `leg` lines with air+up, air+forward or air+back
+  local n = 0
+  for _, C in ipairs(CASES) do if C.slug == 'lilith' and (STANCES[C.slug .. ' ' .. C.input] or ''):find('air', 1, true) then
+    for _, v in ipairs({ { 'up', '8' }, { 'forward', '9' }, { 'back', '7' } }) do for _, b in ipairs(C.kind == 'seq' and { {} } or PRESS[C.btn or ''] or { {} }) do
+      local D = {}; for k, w in pairs(C) do D[k] = w end; D.super, D.jump = v[1], v[2]
+      leg(D, b, 'air', false); n = n + 1
+    end end
+  end end
+  say('done ' .. n .. ' legs')
 end
 local function presses()
   local seen = {}
@@ -584,7 +594,7 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
       if sp.armed and (sp.throw and r[1].ph ~= 'free' or u8(BA, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)) then S = k; sp.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) end
     elseif not S and u8(BA, 5) == 0 and u8(BA, 6) == (way.super and 0x0E or jump and 6 or 0x0A) then S = k end
     if way.sub and S and not way.came and r[1].sub == way.sub[1] and (not way.sub[2] or u8(BA, 7) == way.sub[2]) then way.came = k end
-    if jump and S and not go_at then local s = r[1].sub; if way.list and (s == 0x0E or s == 0x10 or s == 0x12) then go_at = k; way.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) elseif way.super and press_at and k > press_at + 2 and r[1].sub == 6 and rows[k - 1][1].sub == 6 and cut(rows[k - 1][1].a, r[1].a) then go_at = k elseif not way.list and not way.super and u8(BA, 0x105) ~= 0 and (not way.route or k >= (press_at or 0)) then go_at = k end end
+    if jump and S and not go_at then local s = r[1].sub; if way.list and (not way.super or press_at and k > press_at) and (s == 0x0E or s == 0x10 or s == 0x12) then go_at = k; way.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) elseif way.super and press_at and k > press_at + 2 and r[1].sub == 6 and rows[k - 1][1].sub == 6 and cut(rows[k - 1][1].a, r[1].a) then go_at = k elseif not way.list and not way.super and u8(BA, 0x105) ~= 0 and (not way.route or k >= (press_at or 0)) then go_at = k end end
     if jump and S and not landed and k > S + 8 and r[1].y == 0 then landed = k end
     if sp and S and u8(BD, 5) == 6 and not r.held then r[2].held = true; if not rows[k - 1][2].held then met[#met + 1] = (k - S + 1) .. ':d:grab'; if not at then at = k; how = 'grab' end end end
     if S and not at and u8(BD, 5) == 2 then at = k; how = r[2].kind == 0xFF and 'block' or 'hit' end
@@ -611,15 +621,17 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
   local back, low = TD:sticks((act == 'stand' or high and act ~= 'crouch') and '4' or '1'), TD:sticks('1')
   if jump then                                              -- the one who guards holds back from the press on: before it, that would be walking away
     local up, their, list = TA:sticks(way.up or '9'), way.air and TD:sticks(way.air), way.list and way.list(TA)
+    local function theirs(f) f = f - way.air_at; return f < 0 and {} or way.deep and f < 2 and TD:sticks('2') or f < (way.deep and 6 or 4) and their or TD:sticks('4') end
+    for f = way.air_at or 1, 0 do go({}, theirs(f)) end      -- her jump begins first
     if way.super then for _ = 1, 2 do go(TA:sticks('2'), {}) end end
     for f = 1, (press_at or 200) - 1 do
       local a = f <= 4 and up or way.route and way.route[f] and way.route[f](TA) or {}
       if list and press_at - f < #list then a = list[#list - (press_at - f)] end
-      go(a, their and f >= way.air_at and (f < way.air_at + 4 and their or TD:sticks('4')) or {}); if not press_at and landed then break end
+      go(a, their and theirs(f) or {}); if not press_at and landed then break end
     end
     if not press_at then nb.dbg.off_exec(hook); return landed and landed - S, landed and math.abs(rows[landed][1].x - rows[S][1].x) end
   end
-  if way.air and not jump then for f = 1, press_at - 1 do go({}, f <= 4 and TD:sticks(way.air) or TD:sticks('4')) end end
+  if way.air and not jump then for f = 1, press_at - 1 do go({}, way.deep and f <= 2 and TD:sticks('2') or f <= (way.deep and 6 or 4) and TD:sticks(way.air) or TD:sticks('4')) end end
   if sp then                                                -- the one who guards stands still through the motion, and holds back from its last input on
     local list = frames(sp.C, sp.b, TA); sp.armed = false
     for i = 1, #list - 1 do go(list[i], {}) end
@@ -660,6 +672,9 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
   if quiet and sp then return S and at and (how == 'grab' or not sp.throw and rows[S][2].ph == 'free') and how end
   if quiet == 'land' then for k = way.list and go_at or at or 1e9, #rows do if at and go_at and k > go_at + 1 and not rows[k][1].air then return k end end; return end
   if quiet == 'way' then return way.came end
+  if quiet == 'when' then                                   -- where in their own jump the one who guards was touched
+    local from; for k = 1, at or 0 do if not from and (rows[k][2].sub == 6 or rows[k][2].sub == 0x0E) then from = k end end
+    if at and from and rows[at][2].y > 0 and go_at and rows[at][1].y > 0 then return how, rows[at][2].y, at - from + 1, (rows[at][2].y >= rows[at - 1][2].y and 'up' or 'down') .. ((rows[at][1].x < rows[at][2].x) ~= (rows[S][1].x < rows[S][2].x) and 'crossed' or '') end; return end
   if quiet and way.list then return S and at and go_at and at > go_at and how end
   if quiet and way.air then return S and at and rows[at][2].y > 0 and (not jump or go_at and rows[at][1].y > 0) and how, at and rows[at][2].y end
   if quiet and way.over then return S and at and go_at and rows[at][1].y > 0 and (rows[at][1].x < rows[at][2].x) ~= (rows[S][1].x < rows[S][2].x) and how, at and rows[at][1].y end
@@ -751,7 +766,7 @@ local function special_guards()
   end end
 end
 -- PROBE_GUARD=jumps: everything about jumping that a plain forward jump does not show. PROBE_INPUT: only jump-early, jump-up, jump-over,
--- jump-dash, jump-twice, jump-float, jump-super, jump-special or air; PROBE_MOVE: of jump-special only this input. games/vsav/sources/guard-jump-census.txt is all of it, a file
+-- jump-dash, jump-twice, jump-float, jump-super, jump-superspecial, jump-special, airguard (PROBE_BUTTON: one of the six), air-super or air; PROBE_MOVE: of jump-special only this input. games/vsav/sources/guard-jump-census.txt is all of it, a file
 -- per part and character, in 10 minutes with 9 at a time. PASS: each ends `done clashes`, and a second time gives the same text.
 local function jump_guards()
   local BTN = { 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }
@@ -834,6 +849,42 @@ local function jump_guards()
             if d then rows('jump-special', key, d, p, { 'stand', 'crouch', 'cancel', 'strike' }, way) else none('jump-special', key) end
           end
         end end
+      end
+      if want('jump-superspecial') and who == 'lilith' then      -- the specials out of that jump
+        local jump = { up = '9', super = true }; local l, a = arc(jump)
+        for _, C in ipairs(CASES) do if C.slug == who and (C.kind == 'seq' or C.kind == 'motion' and C.input == '236+P') and (STANCES[C.slug .. ' ' .. C.input] or ''):find('air', 1, true) then
+          for _, b in ipairs(C.kind == 'seq' and { {} } or PRESS[C.btn]) do
+            local key = C.input:gsub(' ', '_') .. '/' .. (C.kind == 'seq' and '-' or #b == 2 and 'es' or b[1])
+            local way = { up = C.kind == 'seq' and '8' or '9', super = true, list = function(TA) return frames(C, b, TA) end }       -- forward, the first punch of the long input touches before the super does
+            local n, d, p = #way.list(TR), nil, nil
+            for _, dd in ipairs(C.kind == 'seq' and { 150, 130, 110, 170 } or { a + 40, a + 90, a - 20, a - 70 }) do for t = l, n + 12, -2 do
+              if guarding(X.slug, attacks, 'jump-superspecial', key, dd, 'stand', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+            if d then rows('jump-superspecial', key, d, p, { 'stand', 'crouch', 'cancel', 'strike' }, way) else none('jump-superspecial', key) end
+          end
+        end end
+      end
+      -- when in a jump a guard works: Morrigan's jumping attacks against Lilith's plain jump and her super jump, in as many places as they touch. PROBE_FIRST=1: she jumps before the attacker does, for the way down. One line each:
+      --   airguard <attacker> <defender> <plain|super> <button> <how>@<tick of the jump>/<height><up|down>[crossed: the attacker was past them],...
+      if want('airguard') and X.slug == 'lilith' and not attacks then
+        for _, deep in ipairs({ false, true }) do for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do if not os.getenv('PROBE_BUTTON') or os.getenv('PROBE_BUTTON') == b then
+          local got = {}
+          for _, late in ipairs(os.getenv('PROBE_FIRST') and { -28, -20, -12, -4 } or { 1, 9, 17, 25 }) do for _, dd in ipairs({ far - 20, far - 50, far - 80 }) do for t = 6, 40, 2 do
+            local how, y, tick, going = guarding(X.slug, attacks, 'jump', b, dd, 'air', false, t, 'when', nil, { air = '8', air_at = late, deep = deep })
+            if how then got[#got + 1] = ('%s@%d/%d%s'):format(how, tick, y, going) end
+          end end end
+          say(('airguard morrigan lilith %s %s %s'):format(deep and 'super' or 'plain', b, #got > 0 and table.concat(got, ',') or '-'))
+        end end end
+      end
+      if want('air-super') and X.slug == 'lilith' and not attacks then       -- her guard in the super jump, as `air` below
+        local way = { air = '8', air_at = 1, deep = true }
+        for _, b in ipairs(BTN) do
+          local d, p
+          for _, dd in ipairs({ 45, 30, 65 }) do for t = 40, 10, -2 do if guarding(X.slug, attacks, 'stand', b, dd, 'air-super', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+          if d then guarding(X.slug, attacks, 'stand', b, d, 'air-super', false, p, false, nil, way) else none('stand', b, 'air-super') end
+          d = nil
+          for _, dd in ipairs({ far - 20, far - 60, far + 20, far - 90 }) do for t = land or 40, 8, -2 do if guarding(X.slug, attacks, 'jump', b, dd, 'air-super', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+          if d then jumping(X.slug, attacks, 'jump', b, d, 'air-super', false, p, way) else none('jump', b, 'air-super') end
+        end
       end
       -- the one who guards is in the air: against a ground normal, and against a jumping one
       if want('air') and not (attacks == false and X.slug == 'anakaris') then
@@ -977,6 +1028,7 @@ nb.task(function()
     local art = os.getenv('PROBE_ART') == '1' and dofile(DIR .. '/object-art.lua')      -- what the loose objects of the same run look like
     if os.getenv('PROBE_NORMALS') then normals(); return end
     if os.getenv('PROBE_MOVES') then movements(); return end
+    if os.getenv('PROBE_SUPER') then super_specials(); return end
     if os.getenv('PROBE_PRESS') then presses(); return end
     if CLASH then (({ normals = normal_clashes, moves = movement_clashes, super = super_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
     local seen, legs = {}, 0
