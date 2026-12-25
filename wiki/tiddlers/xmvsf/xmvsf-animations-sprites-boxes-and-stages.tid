@@ -75,6 +75,8 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''A dash in the air'', the direction tapped twice: Rogue and Chun-Li, and only forward. It carries them 250 to 300 pixels in all [MEASURED].
 * ''Storm can be steered'': a direction held in the air moves the jump by about 2 pixels a tick, and up or down changes when it lands [MEASURED]. [OPEN] How far that goes when held all the way.
 * Two punches in the air are a plain attack for all of them, with every direction [MEASURED].
+* ''An attack can be pressed on any tick in the air'', up to the last one before the landing. What limits it is its own startup: a press has to come early enough for its box to be out before the ground. For Ryu's jump, which lands on tick 49, that is tick 44 for LP and 40 for MP and MK. The viewer shows it for every jumping attack, as "can be pressed" (`probes/nbneo/xmvsf-jump-timing.lua`, 18 fighters, three jumps, six buttons, twice with the same result; `games/xmvsf/sources/jump-timing.txt`) [MEASURED].
+* ''A late attack puts the landing off'' by 2 to 5 ticks (Ryu 2 or 3), and one of Juggernaut's by 15: while one is out the ground counts as lower [ROM `0x01252A`; MEASURED].
 * [OPEN] Of the flights (a special move) only the start is recorded, straight up. Attacks out of a super jump, a second jump or a dash, and jumping off a wall are not recorded.
 
 !! Guarding in the air
@@ -86,11 +88,13 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''After a super jump there is no limit'': guard, attack and guard again [ROM: `+0xAA` skips the counting; MEASURED].
 * ''The first guard lasts while you hold it'': with the direction held and the attacks going on it blocks one after the other, in a plain jump too [MEASURED].
 * ''In a dash in the air nobody can guard'': all 46 touches there hit [MEASURED on Rogue and Chun-Li].
-* ''A block in the air is as long as one on the ground'', 13 ticks after the standstill, 23 in all for a normal. It takes the speed out of the jump, and you drop from there [ROM `0x015A12`; MEASURED].
+* ''A block in the air is as long as one on the ground'', 13 ticks after the standstill, 23 in all for a normal. It takes the speed out of the jump: a fall starts again from nothing, a rise goes on at a sixteenth, and the pull down stays that of the jump [ROM `0x015A12`]. For 12 ticks you are pushed back at twice the character's own top speed in the air (Ryu 10 pixels a tick), then at once that speed [ROM `0x00D15A`, `0x01636A`; MEASURED].
 * ''Grabs cannot be blocked'', in the air or from the ground: Spinning Piledriver, Aerial Russian Slam, Power Drain, Lift Up Throw, Yoga Strike, and the throws in the air [MEASURED].
 * ''A shot can get through on the tick it appears.'' Between the throwing and the shot there is one tick on which nothing threatens, and in the air the guard drops at once. Touched right then you are hit, unless the pose came up less than 8 ticks ago [MEASURED on Ken's Hadouken; ROM `0x0123AC`]. Seen with the Hadouken of Ryu, Ken and Akuma.
 * ''Crossing over beats it'', as on the ground: whoever passes over or under on the tick of the touch hits. Seen from within 5 pixels with Tatsumaki Senpukyaku, Lightning Attack, Multiple Punches, Berserker Claw, Body Splash and Juggernaut Punch [MEASURED]. In the very same place, away is to the right for both [ROM `0x01232E`].
-* [OPEN] Why Cammy's Spin Knuckle got through 3 of 16 times, from 28 pixels. Moves that never touched Ryu in the air are not listed as anything: 112 of 676, crouching kicks and teleports among them. Compare does not let anybody guard in the air yet.
+* [OPEN] Why Cammy's Spin Knuckle got through 3 of 16 times, from 28 pixels. Moves that never touched Ryu in the air are not listed as anything: 112 of 676, crouching kicks and teleports among them. Compare says "Uncertain" for a projectile that touches as it appears: 26 of 30 such touches were blocked.
+* ''Compare lets the one in a jump block'' with "The one who is hit blocks" ticked. Checked against `games/xmvsf/sources/air-guard-matchups.txt` (`probes/nbneo/xmvsf-air-matchups.lua`, 2,110 matchups, half of them played after the rules were written). In normal jumps the first touch is right in 262 of 276; of all touches found, 299 of 305 blocks come out as blocks, but only 14 of 21 hits as hits. The landing is right in 212 of 218 and the tick to act again in 215 of 217.
+* [OPEN] Compare: a direction held early in a super jump steers the fall [ROM `0x010B36`], and the page has it held only at the touch. That makes 35 of 77 first touches after a super jump wrong. It also leaves out attacks that go on hitting with one projectile after the first block, and attackers who turn round once somebody jumped over them.
 
 !! After a hit or a block
 

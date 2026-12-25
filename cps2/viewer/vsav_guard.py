@@ -22,6 +22,7 @@ WITH = "morrigan"                       # one side of every recording
 ART = "hit-sparks-fire-dust"             # the entry of the viewer that has the pictures of sparks and flashes
 FIRST = "demitri"                       # who the page opens with
 WINDOW, ODDS, PUSHES = 0x023960, 0x028D50, 0x02871C      # code; 8 masks of 32 bits; 3 curves
+SOONEST = 4                            # ticks after the first touch a push block came at the earliest [MEASURED: 3 to 6 presses, one a tick, 4,773 push blocks]
 SURE = 6                                # presses
 FALLS = {"airborne": "in the air", "falling": "in the air", "downtime": "down", "getup": "getting up", "roll_slide": "getting up", "roll_recovery": "getting up", "reversal": "getting up", "thrown": "held"}
 
@@ -145,7 +146,7 @@ def _runs(values):
 
 
 def rules(pack):
-    """{"window": ticks after the contact in which a push block or guard cancel is possible, "odds": chance of the nth press in 32nds, "push": pixels for a
+    """{"soonest": SOONEST, "window": ticks after the contact in which a push block or guard cancel is possible, "odds": chance of the nth press in 32nds, "push": pixels for a
     light, medium and heavy press}"""
     code, data = image.load(pack, "code"), image.load(pack, "data")
     if code[WINDOW:WINDOW + 2] != b"\x1d\x7c":
@@ -157,7 +158,7 @@ def rules(pack):
         while data[a] < 0x80:
             n, a = n + data[a], a + 1
         push.append(n)
-    return {"window": code[WINDOW + 3], "odds": [bin(int.from_bytes(data[ODDS + 4 * n:ODDS + 4 * n + 4], "big")).count("1") for n in range(1, SURE + 1)], "push": push}
+    return {"window": code[WINDOW + 3], "soonest": SOONEST, "odds": [bin(int.from_bytes(data[ODDS + 4 * n:ODDS + 4 * n + 4], "big")).count("1") for n in range(1, SURE + 1)], "push": push}
 
 
 def specials(pair, names):

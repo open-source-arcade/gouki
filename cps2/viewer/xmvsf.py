@@ -25,7 +25,7 @@ from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, 
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
-TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING, MOVING, AIR_GUARD = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt", "air-moves.txt", "air-guard.txt"))
+TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING, MOVING, AIR_GUARD, PRESSES = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt", "air-moves.txt", "air-guard.txt", "jump-timing.txt"))
 JUMPS = {"Jumping" + way + late: "jump " + (way.strip() or "straight up") + late for way in ("", " forward", " back") for late in ("", ", late")}      # the versions of a jumping attack
 SECOND, AGAIN = 24, 60                                 # the input a second jump or a dash in the air was begun with; pixels it has to go further to be one: steering and the landing of a dash move 10 at most
 MOVEMENTS = {"Dash": {"ground-dash-forward": "forward", "ground-dash-back": "back"}, "Jump": {"up": "straight up", "forward": "forward", "back": "back"},
@@ -39,6 +39,9 @@ SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 SCREEN = {"width": 384, "body": 21, "hold": [80, 303], "centre": 192, "ease": [3, 7], "push": [32, 16], "strict": True, "stage": 768, "step": [0, 0], "floor": 0, "beyond": 64,
           # who takes a hit with the armour on slides for 5 ticks once the freeze is over [ROM 0x016296]: "by" the attack's push plus lighter[weight - the
           # other's weight + 7] it begins at 5 + that many pixels a tick and loses "slow" before each one, 19 at most. The speed of the attacker is added [ROM 0x0160A6]
+          # who blocks in the air is pushed away as fast as that at first, without getting slower: twice a tick for 12 ticks after the freeze [ROM 0x00D15A,
+          # 0x00D176], then once; a rise goes on at 1/16 [ROM 0x015A1C]. The phases: standing still, stuck, falling, landing, free. "early": the guard is not up yet that many ticks after leaving the ground
+          "air": {"ticks": 12, "early": 2, "phases": [PHASE[n] for n in ("freeze", "block stun", "in the air", "landing", "free")]},
           "slide": {"ticks": 5, "least": 5, "slow": 304 / 256, "most": 19, "lighter": [3, 3, 2, 2, 1, 1, 0, 0, 0, -1, -1, -2, -2, -3, -3, -3]}}
 LEVEL = {"L": "light", "M": "medium", "H": "heavy"}
 GUARD = {2: "standing", 4: "crouching"}          # [ROM 0x0158AC] the low 4 bits of an attack record's byte 4: how it has to be blocked; 0 = either way
@@ -391,6 +394,19 @@ def version(stance, button, several):
     return ", ".join(x for x in (strength, ("in the air" if stance == "air" else "from the ground") if several else None) if x) or button
 
 
+def presses(text, boxes_of):
+    """{(character number, jump, button): (first press, last one whose attack box is out before the landing, or None, tick of the landing when nothing is pressed)}
+    of games/xmvsf/sources/jump-timing.txt (probes/nbneo/xmvsf-jump-timing.lua). The first is None when what came out was no jumping attack: Ryu's and Akuma's
+    MK with forward held hops off the ground by itself."""
+    out = {}
+    for line in text.splitlines():
+        _, who, jump, button, *w = line.split("|")
+        land, early, late, last = (x.split("=")[1] for x in w)
+        seen = [int(late) - k for k, x in enumerate(last.split()) if any(b.role == "attack" for b in boxes_of(int(who), int(x.split(":")[1], 16)))]
+        out[int(who), jump, button] = (int(early) if int(early) > 1 else None, max(seen, default=None), int(land))
+    return out
+
+
 def in_jump(label, late):
     """'heavy, in the air' and ', jump forward, late' -> 'heavy, jump forward, late'"""
     return (label.removesuffix("in the air").removesuffix(", ") + late).removeprefix(", ") if "jump" in late else label + late
@@ -435,6 +451,8 @@ def _spread(values):
     return "%+d" % lo if lo == hi else "%+d to %+d" % (lo, hi)
 
 
+SPEED, HIGH_SPEED, HIGH_FALL, FALL = 0x08C590, 0x08C7A4, 0x08C7F0, 0x08C3CA      # words in 1/256 pixel: speeds in the air per character (forward, back), after a super jump; what a fall gains a tick
+GUARDS = "g6-2"                                        # the picture of a block in the air [ROM 0x015A4C]
 CROSSING = 5                                           # pixels: somebody this near may be on the other side a tick later
 
 
@@ -490,7 +508,7 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
         out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
                                phases=_solo(path, hits, free, wait), after=after,
                                wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
-                               loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
+                               grips=not held and not through and outside > 3, loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
     labels = [p.label for p in out]
     for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -498,7 +516,15 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
     return out
 
 
-def _movements(c, number, runs):
+def _leap(rom, c, number, what, turn):
+    """Performance.leap [ROM 0x010BA2: speeds, 0x010B1E: gravity after a super jump]"""
+    high = what.startswith("super")
+    pose = next(a for a in c.anims if a.id == GUARDS).frames[0].addr
+    out = {"fall": (rom.u16(HIGH_FALL + 2 * number) if high else rom.u16(FALL + 24 * number)) / 256, "back": rom.u16((HIGH_SPEED if high else SPEED) + 4 * number + 2) / 256, "guard": pose}
+    return {**out, **({"again": True} if high else {}), **({"dash": turn} if what.startswith("dash") else {})}
+
+
+def _movements(c, number, runs, rom):
     """the dashes and jumps, with the frames the game showed"""
     holds = {f.addr: a for a in reversed(c.anims) for f in a.frames}
     rest = {f.addr for a in c.anims if a.id.startswith("g0-") for f in a.frames}
@@ -514,13 +540,13 @@ def _movements(c, number, runs):
             facts = [("highest", "%d pixels" % max(t[1] for t in ticks))] if name[:4] != "Dash" or "air" in name else []
             facts += [("goes", "%d pixels" % abs(ticks[-1][0]))] if label != "straight up" else []
             facts += [("it begins", "on tick %d here, which was chosen" % turn)] if turn else []
-            shown.append(Performance(label, [(x, -max(y, 0), r if r in holds else None, 0, False) for x, y, r in ticks], [], facts, harmless=True, phases=[[PHASE["moving"], len(ticks) - 1]]))
+            shown.append(Performance(label, [(-x, -max(y, 0), r if r in holds else None, 0, False) for x, y, r in ticks], [], facts, harmless=True, leap=None if name == "Dash" else _leap(rom, c, number, what, turn), phases=[[PHASE["moving"], len(ticks) - 1]]))
             plays += [holds[t[2]].id for t in ticks if t[2] in holds]
         if shown:
             c.moves.append(Move(name, [(i, "") for i in dict.fromkeys(plays)], [], shown, "Movement"))
 
 
-def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
+def _moves(c, rows, normals, rom, number, runs, near, varying, contacts, pressed):
     """give a character its special moves, and name the animations that only one or two of them play"""
     sparks = {f.addr: a.id for a in c.anims if a.group == SPARKS for f in a.frames}
     users, all_runs = {}, [r for (who, _), rs in runs.items() if who == number for r in rs]
@@ -567,6 +593,10 @@ def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
                             p.apart = apart
                             if not apart[0]:
                                 p.label = "up close" if move == "Standing" else p.label + ", up close"
+                    timing = pressed.get((number, JUMPS.get(move, "").removeprefix("jump ").replace("straight up", "up"), run[1]))
+                    if timing and timing[1]:
+                        for p in pair:
+                            p.facts.insert(2, ("can be pressed", "%stick %d of the jump to still hit: %d tick%s before the landing on tick %d" % ("from tick %d to " % timing[0] if timing[0] else "up to ", timing[1], timing[2] - timing[1], "s" * (timing[2] - timing[1] > 1), timing[2])))
                     shown += pair
                     plays += [by_record[p[2]] for r in (run, close) if r for p in r[5] if p[2] in by_record]
             c.moves.append(Move("%s %s" % (stance, first[1]), [(i, "") for i in dict.fromkeys(plays)], [], shown, "Normals"))
@@ -583,6 +613,7 @@ def load(pack) -> Game:
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
     moving = movements(MOVING.read_text())
     contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
+    pressed = presses(PRESSES.read_text(), rom.boxes_of)
     contacts.airborne = air_guards(AIR_GUARD.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
@@ -611,8 +642,8 @@ def load(pack) -> Game:
                     frames[-1].hold = True
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
-        _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts)
-        _movements(c, number, moving)
+        _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts, pressed)
+        _movements(c, number, moving, rom)
         c.weight = rom.u16(WEIGHTS + 2 * number)
         if number in ARMOURED and not ARMOURED[number]:
             c.armour = ARMOUR

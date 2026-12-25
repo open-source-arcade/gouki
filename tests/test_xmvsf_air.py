@@ -2,6 +2,7 @@
 import collections
 import unittest
 
+from cps2.gamepack import load_pack
 from cps2.viewer import xmvsf
 
 CYCLOPS, ROGUE, CHUN_LI, CAMMY, CHUN_LI_TOO = 1, 3, 11, 17, 18
@@ -42,6 +43,22 @@ class TestAir(unittest.TestCase):
                 old, new = plain[n, way], [t[:2] for t in runs[n, what][1]]
                 k = min(len(old), len(new), xmvsf.top_and_landing(old)[1])
                 self.assertEqual(max(abs(a[1] - b[1]) for a, b in zip(old[4:k], new[4:k])), 0, (n, what))
+
+    def test_how_late_an_attack_can_be_pressed(self):
+        """as many ticks before the landing as the attack takes to come out, less the 2 to 15 the landing waits for it: never later than the last tick in the air"""
+        rom = xmvsf.Rom(load_pack("xmvsf"))
+        text = xmvsf.PRESSES.read_text()
+        got = xmvsf.presses(text, rom.boxes_of)
+        self.assertEqual(len(got), 18 * 18)
+        self.assertEqual({k: got[9, "up", k] for k in ("LP", "MP", "MK")}, {"LP": (4, 44, 49), "MP": (4, 40, 49), "MK": (4, 40, 49)})
+        lands = {k: xmvsf.top_and_landing([t[:2] for t in ticks])[1] for k, (_, ticks) in xmvsf.movements(xmvsf.MOVING.read_text()).items() if k[1] in ("up", "forward", "back")}
+        self.assertGreater(sum(last is not None for _, last, _ in got.values()), 300)
+        for (who, jump, _), (first, last, land) in got.items():
+            self.assertTrue(last is None or 20 < last < land, (who, jump, last, land))
+            self.assertIn(first, (None, 2, 4, 6))
+            self.assertLessEqual(abs(lands[who, jump] + 1 - land), 1, (who, jump))
+        blind = xmvsf.presses(text, lambda number, record: ())                          # the control: without the boxes nothing is said
+        self.assertEqual({v[1] for v in blind.values()}, {None})
 
     def test_a_jump_taken_away_is_noticed(self):
         """the control: with somebody's second jump replaced by their plain one, it is gone from the list"""

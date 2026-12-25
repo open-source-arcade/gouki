@@ -8,7 +8,7 @@ modified: 20261225110000000
 
 * ''A blocked attack freezes both sides, then the one who guarded slides back, stuck.'' How long depends on the attack's strength alone, not on who attacks or guards.
 * ''A clock of 14 ticks starts at the touch'', and only while it runs can the block become a push block or a guard cancel. It does not wait for the freeze, which eats up 12 of them. So the answer is entered during the freeze.
-* ''A push block needs 3 to 6 presses.'' It throws the attacker back, ends the freeze of the one who guards, and frees them 12 ticks later, whatever they blocked.
+* ''A push block never comes out right away.'' It needs 3 to 6 presses, all after the touch, so 4 ticks after it was the earliest in 4,773 push blocks. Presses from before the touch do not count, but those between two hits of one attack do. It throws the attacker back, ends the freeze of the one who guards, and frees them 12 ticks later, whatever they blocked.
 
 * ''An attack from the air is high and holds like a light one'', whatever the button, so the attacker usually moves first after a late jump-in.
 * ''In the corner the attacker slides back instead'', by the same distance.

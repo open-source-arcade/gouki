@@ -8,6 +8,7 @@ the matchups (seed 77) were played after they were written, and came out right a
 played-on-matchups.txt (PROBE_ON=1, seed 31) goes on until both can act again.
 jump-matchups.txt: PROBE_ON=1, seed 77, 80 for each character, PROBE_TRAVEL=move-names.txt and jump-names.txt in one file; the lines with a jumping attack.
 air-matchups.txt: seed 501, 80 for each, PROBE_NORMALS=0 and the special moves of the same two files; the lines with one in another jump than the usual.
+air-guard-matchups.txt: probes/nbneo/xmvsf-air-matchups.lua, seeds 2 and 5, 60 for each. Seed 5 was played after the rules were written.
 """
 import json
 import shutil
@@ -23,7 +24,7 @@ from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import slug, xmvsf  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, WALLS, ON, JUMPS, AIR, ARMOUR, GOES_ON = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt", "air-matchups.txt", "armour-matchups.txt", "goes-on-matchups.txt"))
+CENSUS, WALLS, ON, JUMPS, AIR, ARMOUR, GOES_ON, GUARDED = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt", "air-matchups.txt", "armour-matchups.txt", "goes-on-matchups.txt", "air-guard-matchups.txt"))
 
 
 def special(names, both, number, name, stance, button):
@@ -103,8 +104,43 @@ def touches():
     return out
 
 
+def guards(text):
+    """air-guard-matchups.txt as questions: somebody jumps and holds away. A super jump leaves the ground a tick earlier there than in air-moves.txt"""
+    names, both = load_pack("xmvsf").get("viewer.characters"), {}
+    for line in (ROOT / "games/xmvsf/sources/move-names.txt").read_text().splitlines():
+        if line[:1].isdigit():
+            who, name, _, where = line.split("|")[:4]
+            both[int(who), name] = where == "both"
+    both.update({(18, n): b for (who, n), b in list(both.items()) if who == 11})
+    close, kinds, out = xmvsf.near(xmvsf.NEAR.read_text()), {k: (slug(n), v[k]) for n, v in xmvsf.MOVEMENTS.items() for k in v}, []
+    num = lambda t: None if t == "-" else int(t)
+    for line in text.splitlines():
+        w = line.split("|")
+        if len(w) < 15:
+            continue
+        who, by, (name, stance, button), jump = int(w[1]), int(w[2]), w[3:6], w[6]
+        kv = {k: v for k, v in (x.split("=") for x in w[7:11] + w[12:])}
+        (s, begins), (x, o), y = map(int, kv["S"].split(",")), map(int, kv["x"].split(",")), int(kv["y"])
+        apart, me = abs(o - x), who if by == 1 else 9
+        touches = [] if w[11] == "-" else [[int(t[0]), t[1], *map(int, t[2:])] for t in (x.split(":") for x in w[11].split())]
+        if not o or stance == "air" and not y or touches and touches[0][0] <= begins:
+            continue                                                    # over before it began
+        if (me, name, button) in close and apart <= close[me, name, button][0]:
+            continue
+        if name == "Jumping":
+            move = [slug("Jumping " + button), xmvsf.JUMPS["Jumping"]]
+        elif name in ("Standing", "Crouching"):
+            move = [slug("%s %s" % (name, button)), {"Standing": "at a", "Crouching": "crouching"}[name]]
+        else:
+            move = special(names, both, me, name, stance, button)[1:]
+        attack, leap = {"who": slug(names[me]), "move": move, "x": 0, "y": -y, "start": s}, {"who": slug(names[9 if by == 1 else who]), "move": list(kinds[jump]), "x": o - x, "y": 0, "start": begins - jump.startswith("super")}
+        out.append({"parry": True, "high": jump.startswith("super"), "by": by - 1, "sides": [attack, leap] if by == 1 else [leap, attack], "cam": [int(kv["cam"]) - x, 0], "at": s, "walls": [-x, 768 - x], "held": begins + {"twice": 29, "dash-forward": 31}.get(jump, 7 if jump.startswith("super") else 5),
+                    "touches": [[t, how, a - x, b - x, h] for t, how, a, b, h in touches], "land": num(kv["land"]), "free": num(kv["free"]), "path": [] if kv["path"] == "-" else [[int(p.split(",")[0]) - x, int(p.split(",")[1])] for p in kv["path"].split()], "line": "|".join(w[:14])})
+    return out
+
+
 def score(page=PAGE, text=None):
-    r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(page), "xmvsf"], input=json.dumps(questions(text or CENSUS.read_text())), capture_output=True, text=True, check=True, timeout=60)
+    r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(page), "xmvsf"], input=json.dumps(guards(text) if text and text.startswith("airclash|") else questions(text or CENSUS.read_text())), capture_output=True, text=True, check=True, timeout=60)
     return json.loads(r.stdout)
 
 
@@ -125,8 +161,15 @@ RULES = ((CENSUS, "edge = screen && screen.strict ? 1 : 0;", "edge = 0;", "answe
          (GOES_ON, "< (s[i].again || 0)", "< 0", "next", 30),
          (GOES_ON, "kind(k) === 0) while", "false) while", "next", 1),
          (GOES_ON, "speed -= w.slow; if (speed <= 0) break;", "break;", "next", 5),
-         (GOES_ON, "next > 0 ? old", "false ? old", "next", 3))
+         (GOES_ON, "next > 0 ? old", "false ? old", "next", 3),
+         (GUARDED, "if (n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no(\"early\");", "", "guard", 2),
+         (GUARDED, "far += push;", "far += push / 2;", "guard path", 20),
+         (GUARDED, "if (n <= w.ticks) o.slides", "if (false) o.slides", "guard path", 50),
+         (GUARDED, "let v = up > 0 ? -up / 16 : 0,", "let v = -up,", "guard path", 50),
+         (GUARDED, "v += l.fall;", "v += .3;", "guard path", 20),
+         (GUARDED, "l.again ? Math.min(o.guarded, o.start + o.body.length) : ", "", "guard path", 10))
 WORSE = {"answers": ("still | wrong", "still | late", "both move | wrong", "both move | late"), "places": ("place | near", "place | off"), "screens": ("screen | near", "screen | off"),
+         "guard": ("blocked | wrong", "not blocked | wrong"), "guard path": ("path | off", "landing | wrong", "free | wrong"),
          "armour": ("armour, holds | wrong", "armour, goes through | wrong"), "next": ("next, back | wrong", "next, again | wrong", "next, nothing | wrong", "next place | off")}
 
 
@@ -224,6 +267,24 @@ class TestCompare(unittest.TestCase):
         self.assertLess(bad(s, "armour"), 3, "\n".join(s["late"]))
         self.assertLess(bad(s) / sum(v for k, v in s.items() if k.startswith(("still |", "both move |"))), .02, "\n".join(s["wrong"]))
 
+    def test_blocking_in_the_air(self):
+        s = score(text=GUARDED.read_text())
+        share = lambda k, *no: s[k + " | right"] / (s[k + " | right"] + sum(s.get(k + " | " + n, 0) for n in no or ("wrong",)))
+        for k, least, of in (("plain, first touch", 250, .94), ("plain, no touch", 600, .97), ("blocked", 290, .97), ("landing", 180, .95), ("free", 200, .98), ("plain, landing", 170, .97)):
+            self.assertGreater(s[k + " | right"], least, (k, s))
+            self.assertGreater(share(k), of, (k, s["late"]))
+        self.assertGreater(s["plain, path | same"] / sum(s.get("plain, path | " + n, 0) for n in ("same", "near", "off")), .8, s["late"])
+        self.assertGreater(s["not blocked | right"], 10, s)
+
+    def test_a_dash_goes_the_way_it_says(self):
+        for f in sorted((PAGE / "data/xmvsf").glob("*.js")):
+            text = f.read_text()
+            doc = json.loads(text[text.index("(") + 1:text.rindex(")")]) if '"moves":' in text else {"moves": []}
+            for m in doc["moves"]:
+                for p in m["performed"]:
+                    if p.get("harmless") and p["label"] != "straight up":
+                        self.assertEqual(p["path"][-1][0] < 0, p["label"] == "forward", (f.stem, m["name"], p["label"]))       # facing left, as everything here
+
     def test_what_an_armour_leads_to(self):
         """everybody against Juggernaut: what hits next after the armour held, who is hit back, and who is free first when nothing does"""
         s = score(text=GOES_ON.read_text())
@@ -258,7 +319,7 @@ class TestCompare(unittest.TestCase):
         self.assertEqual((xmvsf.stuck("36f*4 36*3 0*2", True), xmvsf.stuck("2A*41 8*3 0*7", False), xmvsf.landed("2A^*4 6^*2 8*6 0")), (7, 41, 12))
 
     def test_every_rule_matters(self):
-        usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS, ARMOUR, GOES_ON)}
+        usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS, ARMOUR, GOES_ON, GUARDED)}
         for census, old, new, what, least in RULES:
             with self.subTest(old, new=new):
                 self.assertGreaterEqual(bad(without(old, new, census), what) - bad(usual[census], what), least)

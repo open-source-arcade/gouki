@@ -403,24 +403,26 @@ const SpriteViewer = (() => {
     const at = S.game.screen && (S.game.stages.find(p => p.id === S.backdrop) || {}), wide = at && ((S.game.screen.stages || {})[at.number] || S.game.screen.stage), body = wide && S.game.screen.body;
     V.ends = !wide ? null : V.corner === "left" ? [-Math.floor(half) - body, wide - Math.floor(half) - body] : V.corner === "right" ? [Math.ceil(half) + body - wide, Math.ceil(half) + body] : [-wide / 2, wide / 2];
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
-    const play = [...V.at, S.game.screen, V.ends && { walls: V.ends }]; V.steps = V.blocks ? [Matchup.first(...play)] : Matchup.going(...play);      /* every contact up to the one that stuns; texts are about the first, the picture and the rows go on to the last */
+    const play = [...V.at, S.game.screen, V.ends && { walls: V.ends }]; V.steps = Matchup.going(play[0], play[1], play[2], play[3], V.blocks);      /* every contact up to the one that stuns; texts are about the first, the picture and the rows go on to the last */
     const r = V.steps[0], z = V.r = V.steps[V.steps.length - 1]; V.ready = z.sides;
     V.still = null; V.tick = Math.min(V.tick, z.tick ?? z.last);
-    V.after = Matchup.aftermath(z, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
+    V.after = Matchup.aftermath(z, V.blocks); V.parry = q => q.tick === null ? null : Matchup.parry(q, q.hits[0] ? 1 : 0, S.game.screen);      /* null: on the ground, or a game without blocking in the air */
+    V.stops = q => { if (!V.blocks || q.tick === null) return false; const p = V.parry(q); if (p) return !p.why; const f = Matchup.aftermath(q, true); return !["busy", "early", "nothing"].includes(f.why) && f.how !== "grab"; };      /* is this contact blocked? */
+    V.guards = V.stops(r); const high = q => V.stops(q) && V.parry(q) ? " in the air" : "";
     V.armour = [0, 1].map(i => r.tick === null || V.guards ? null : Matchup.armour(r, i));
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
     V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
     const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
-      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + (V.armour.some(g => g && g.holds) ? ", but their armour holds." : ".");
+      r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + high(r) + (V.armour.some(g => g && g.holds) ? ", but their armour holds." : ".");
     /* the later contacts, in words */
-    const landed = q => q.hits[0] && q.hits[1] ? "both get hit at once" : (i => who[1 - i] + (q.hits[i].grab ? " gets grabbed by " : " gets hit by ") + who[i] + "'s " + moveOf(V.sides[i]) + (Matchup.armour(q, 1 - i)?.holds ? " and the armour holds" : ""))(q.hits[0] ? 0 : 1);
-    const later = V.steps.slice(1).filter(q => q.tick !== null), hurts = later.filter((q, n) => n === later.length - 1 || !(Matchup.armour(q, q.hits[0] ? 1 : 0) || {}).holds), end = hurts[hurts.length - 1];
-    const then = V.steps.length < 2 ? "" : !end ? " Nothing else hits after that." : " " + (later.length > 1 ? "After " + later.length + " more hits: " : "Then ") + landed(end) + (end.doubts.length ? ", probably." : ".");
+    const landed = q => q.hits[0] && q.hits[1] ? "both get hit at once" : (i => who[1 - i] + (q.hits[i].grab ? " gets grabbed by " : V.stops(q) ? " blocks " : " gets hit by ") + who[i] + "'s " + moveOf(V.sides[i]) + high(q) + (!V.blocks && Matchup.armour(q, 1 - i)?.holds ? " and the armour holds" : ""))(q.hits[0] ? 0 : 1);
+    const later = V.steps.slice(1).filter(q => q.tick !== null), hurts = later.filter((q, n) => n === later.length - 1 || !V.blocks && !(Matchup.armour(q, q.hits[0] ? 1 : 0) || {}).holds), end = hurts[hurts.length - 1];
+    const then = V.steps.length < 2 ? "" : !end ? V.blocks ? " Nothing else touches after that." : " Nothing else hits after that." : V.stops(end) ? " Then " + who[end.hits[0] ? 1 : 0] + " blocks " + (later.length > 1 ? later.length + " more hits" : "another hit") + " of it." : " " + (later.length > 1 ? "After " + later.length + " more hits: " : "Then ") + landed(end) + (end.doubts.length ? ", probably." : ".");
     document.querySelectorAll("#versus [data-side]").forEach((card, i) => {
       const struck = !!r.hits[1 - i], lands = !!r.hits[i];
       card.classList.toggle("hurt", struck);
       card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : V.guards ? "Blocks" : maybe ? "May get hit" : "Gets hit") + (V.armour[i] && V.armour[i].holds ? ", armour holds" : "") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : V.guards ? "Is blocked" : maybe ? "May land the hit" : "Lands the hit") : "";
-      if (end && end !== r && end.hits[1 - i] && lands) card.querySelector(".outcome").textContent += ", then gets hit";
+      if (end && end !== r && end.hits[1 - i] && lands || end && end !== r && V.guards && struck && !V.stops(end) && end.hits[1 - i]) card.querySelector(".outcome").textContent += ", then gets " + (end.hits[1 - i].grab ? "grabbed" : "hit");
     });
     const more = [];
     V.steps.forEach((q, n) => { if (n && q.tick !== null) more.push("On tick " + (q.tick - r.begin + 1) + " from the start, " + landed(q) + "."); });
@@ -431,6 +433,14 @@ const SpriteViewer = (() => {
       if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
     });
     V.armour.forEach((g, i) => { if (g) more.push("The game holds back stun for " + who[i] + " here until the hits add up. " + (g.holds === null ? "How much this one counts is not known." : g.holds ? "This hit takes health but does not stun" + (r.sides[i].run && r.tick >= V.at[i].start ? ", and their move goes on." : ".") : "This hit is strong enough to stun on its own.")); });
+    if (V.blocks) for (const q of [r, end].filter((q, n, l) => q && q.tick !== null && l.indexOf(q) === n)) {      /* why a guard in the air fails */
+      const p = V.parry(q), it = who[q.hits[0] ? 1 : 0]; if (!p) continue;
+      if (p.why) more.push({ grab: "A grab like this cannot be blocked, in the air either.", busy: up(it) + " cannot block here, in the middle of their own move. After an attack in a normal jump there is no blocking until the landing.", dash: up(it) + " cannot block during a dash in the air.",
+        early: up(it) + " has only just left the ground, so the guard is not up yet.", spent: up(it) + " has already blocked once in this jump and is out of block stun: in a normal jump that is all until the landing. After a super jump it works any number of times.",
+        crossed: "The attacker crosses over to the other side on this very tick, so the guard faces the wrong way.", unknown: "What this move does to a guard in the air is not known." }[p.why]);
+      else if (p.maybe) more.push("This projectile touches on the tick it appears. In the running game that got through a guard in the air now and then, and why is not known.");
+    }
+    if (V.blocks && z.open) more.push("How it goes on after that block is not known.");
     const why = { grab: "This grab is put where the opponent stands. How it aims at one who moves is not known, so the real result can differ.",
       varies: "Where one of these moves goes depends on where the opponent is, or on chance. This shows one time it was made, so the real result can differ.", super: "A projectile meets a super here. Which one is left is not known, so the real result can differ.",
       unseen: "One of these moves has no attack box in what was recorded, but may still hit. The real result can differ.", projectiles: "A projectile is sent back here, and how this one flies afterwards is not known, so the real result can differ.",
@@ -442,7 +452,7 @@ const SpriteViewer = (() => {
         m.what === "break" ? m.by === null ? "The projectiles meet" + on + " and destroy each other." : by + "projectile destroys the other one" + on + "." :
         by + moveOf(V.sides[m.by]) + (m.what === "turn" ? " sends the projectile back" : m.what === "swallow" ? " takes the projectile away" : " erases the projectile") + on + "."); }
     if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two" + (V.corner ? ", as far as the corner allows." : ".") + "");
-    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say + then) + "</b>";
+    $("verdict").innerHTML = "<b>" + esc(((r.doubts.length || V.guards && (V.parry(r) || {}).maybe) && r.winner !== "none" ? "Uncertain: " : "") + say + then) + "</b>";
     $("vmore").innerHTML = more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
@@ -457,6 +467,11 @@ const SpriteViewer = (() => {
   /* ---- the strip: a row of coloured ticks per side, what each does up to the contact and, where it was measured, until both are free ---- */
   function freeText(V) {
     const r = V.r, a = V.after, name = r.done.length ? "last hit" : null, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null && !r.done.length) return "";
+    const air = V.blocks && r.done.length ? r.done[r.done.length - 1] : null;
+    if (air && (r.tick === null || a.why)) {                               /* after a block in the air: when can they act again */
+      const i = 1 - air.by, q = r.sides[i], n = q.frees - air.tick, f = Matchup.free(V.steps); if (r.tick !== null && r.tick < q.frees) return "";
+      return V.who[i] + " can act again " + ticksOf(n) + " after the " + (r.done.length > 1 ? "last " : "") + "block" + (q.run.leap.again ? ", even in the air after a super jump. " : ", once back on the ground. ") + (r.tick === null && f ? (d => d ? V.who[d > 0 ? air.by : i] + " can act " + ticksOf(Math.abs(d)) + " sooner. " : "Both can act on the same tick. ")(f[i] - f[air.by]) : "") + "This is worked out from the game's rules.";
+    }
     if (r.tick === null) {
       const f = Matchup.free(V.steps), d = f && f[1] - f[0]; return r.done.length && f ? "After the last hit " + (d ? V.who[d > 0 ? 0 : 1] + " can act " + ticksOf(Math.abs(d)) + " sooner. " : "both can act on the same tick. ") + "This is worked out from the game's rules and from what was measured on others." : "";
     }
@@ -513,7 +528,7 @@ const SpriteViewer = (() => {
       cx.fillStyle = css("--attack"); cx.globalAlpha = .55; cx.fillRect((l - x0) * z, (t - y0) * z, Math.max(2, (r - l) * z), Math.max(2, (u - t) * z)); cx.globalAlpha = 1;
     }
     const tags = V.ready.map((q, i) => {                                   /* a name over each side, and HIT over whoever was hit */
-      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (now.hits[1 - i].grab ? ": GRABBED" : V.guards ? ": BLOCKS" : ": HIT") + (now.doubts.length ? "?" : "") : "");
+      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (now.hits[1 - i].grab ? ": GRABBED" : V.stops(now) ? ": BLOCKS" : ": HIT") + (now.doubts.length ? "?" : "") : "");
       cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: cx.measureText(text).width + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
     });
     for (const g of tags) { g.x = Math.max(g.w / 2 + 4, Math.min(vw - g.w / 2 - 4, g.x)); g.y = Math.max(g.h + 4, g.y); }
@@ -521,7 +536,7 @@ const SpriteViewer = (() => {
     for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - g.h / 2); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
     $("vtick").value = V.tick; drawStrip();
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
-    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (now.hits[0] && now.hits[1] ? " get hit" : now.hits.some(h => h && h.grab) ? " gets grabbed" : V.guards ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (now.hits[0] && now.hits[1] ? " get hit" : now.hits.some(h => h && h.grab) ? " gets grabbed" : V.stops(now) ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
   }
   async function person(G, id) {                                           /* a character's data, loaded and decoded once */
     const key = G.id + "/" + id;
@@ -792,7 +807,8 @@ const SpriteViewer = (() => {
     const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
     V.story.p.forEach((row, i) => { const y = 18 + i * 36; label(V.names[i], y);
       for (let k = 0, n; k < row.length; k += n) { for (n = 1; row[k + n] === row[k];) n++; if (row[k] === free) continue; cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); count(k, n, y); } });
-    label("Push block or guard cancel possible", 90); for (const [a, b] of V.story.window) { cx.fillStyle = css("--violet"); cx.fillRect((a - 1) * z, 90, (b - a + 1) * z - 1, 18); count(a - 1, b - a + 1, 90); }
+    label("Time to answer. Pale: too early for a push block to come out yet", 90);
+    V.story.window.forEach(([a, b], k) => { const early = k ? 0 : Math.min(b - a + 1, S.game.guards.soonest - 1); cx.fillStyle = css("--violet"); cx.globalAlpha = .4; cx.fillRect((a - 1) * z, 90, early * z - 1, 18); cx.globalAlpha = 1; cx.fillRect((a - 1 + early) * z, 90, (b - a + 1 - early) * z - 1, 18); count(a - 1, b - a + 1, 90); });
     const line = (t, colour) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - 2, (t - 1) * z), 8, 2, H - 8); };
     for (const m of V.row.met) line(m[0], css("--attack"));
     line(V.tick, css("--text"));

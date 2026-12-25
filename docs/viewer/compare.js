@@ -43,18 +43,35 @@ const Matchup = (() => {
     (q.frozen ||= []).push([k + q.start, n]); if (!q.run || k < 0) return n;
     q.solo = stay(solo(q)); q.body = stay(q.body); q.things = q.things.map(([begins, path]) => [begins - 1 > k ? begins + n : begins, path]); (q.held ||= []).push([k, n]); return n;
   }
+  /* side o blocks in the air on tick d.tick (screen.air): it stands still, then it is pushed away and falls, stuck for a while, and lands. After a jump
+     of the kind that can do anything again (leap.again) it is free before it lands */
+  function parried(o, d, way, screen) {
+    const w = screen.air, l = o.run.leap, k = d.tick - o.start, p = o.body[k], m = Math.min(4, k), up = (o.body[k - m][1] - p[1]) / m - l.fall * (m - 1) / 2, face = (o.right ? -1 : 1) * way;
+    const push = Math.min(l.back, screen.slide.most, screen.slide.least + Math.min(15, Math.max(0, d.push + (d.thing ? 0 : screen.slide.lighter[o.ch.weight - d.weight + 7])))), look = [...l.guard, 1, 0, p[6] || 0];
+    const body = Array(d.freeze).fill([p[0], p[1], ...look]), phase = Array(d.freeze).fill(w.phases[0]), fall = [p[0], p[2], p[3], 1, 0, p[6] || 0];
+    o.slides = Object.fromEntries(Object.entries(o.slides || {}).filter(([t]) => t <= d.tick));
+    let v = up > 0 ? -up / 16 : 0, y = p[1] - .5, far = 0, n = 0;
+    while (y < 0 && n < 400) {
+      v += l.fall; y += v; far += push; const stuck = n++ <= w.ticks;
+      if (n <= w.ticks) o.slides[d.tick + d.freeze + n] = Math.floor(way * push * n) - Math.floor(way * push * (n - 1));      /* the second half of the push goes to the other side when this one is at the edge */
+      body.push([p[0] + face * far, Math.min(0, Math.ceil(y)), ...(stuck ? look : [fall[1], fall[2], ...look.slice(2)])]); phase.push(w.phases[stuck ? 1 : l.again ? 4 : 2]);
+    }
+    phase.push(w.phases[3]); o.solo = [...solo(o).slice(0, k), ...phase]; o.body = [...o.body.slice(0, k + 1), ...body];
+    o.guarded = d.tick + d.freeze + w.ticks + 1; o.frees = l.again ? Math.min(o.guarded, o.start + o.body.length) : o.start + o.body.length;
+  }
   /* a hit an armour took, one of going()'s: both stand still, the attack that hit is spent, and the one who was hit slides back */
   function took(s, d, screen) {
-    const q = s[d.by], o = s[1 - d.by], k = d.tick - q.start, way = Math.sign(at(o, d.tick)[0].x - at(q, d.tick)[0].x) || (q.right ? 1 : -1), w = screen.slide;
+    const q = s[d.by], o = s[1 - d.by], k = d.tick - q.start, way = d.way || (q.right ? 1 : -1), w = screen.slide;
     let speed = Math.min(15, Math.max(0, d.push + w.lighter[o.ch.weight - q.ch.weight + 7])) + w.least; const own = q.body[k] && q.body[k - 1] ? (q.body[k - 1][0] - q.body[k][0]) * (q.right ? 1 : -1) * way : 0;
     if (own > -1) speed = Math.min(w.most, speed + own);
     if (d.thing) { (q.spent ||= []).push(d.thing); if (rule(q, d.thing).as === "once") (q.gone ||= [])[d.thing - 1] = d.tick + d.freeze; }
     else {
       let m = k + 1; while (m < q.body.length && !(hot(q, q.body[m]) && !hot(q, q.body[m - 1])) && !(q.run.wears || []).some(r => !r[4] && r[0] === moved(q, m) + 1)) m++;
-      const n0 = moved(q, k) + 1, seen = ((q.run.after || {}).hit || []).slice().sort((a, b) => (a[0] !== n0) - (b[0] !== n0)).find(e => e[0] === n0 || e[2].filter(p => p[0] === e[2][0][0]).length > 1), l = seen ? seen[2] : [], next = l.findIndex((p, n) => n && p[0] === l[0][0]);      /* one swing can hit twice: as often as it did when it was measured */
+      const n0 = moved(q, k) + 1, seen = ((q.run.after || {})[d.air ? "block" : "hit"] || []).slice().sort((a, b) => (a[0] !== n0) - (b[0] !== n0)).find(e => e[0] === n0 || e[2].filter(p => p[0] === e[2][0][0]).length > 1), l = seen ? seen[2] : [], next = l.findIndex((p, n) => n && p[0] === l[0][0]);      /* one swing can hit twice: as often as it did when it was measured */
       const old = moved(q, k), m0 = moved(q, m), stays = freeze(q, d.tick, d.freeze);
       q.again = Math.min(m0, next > 0 ? old + l.slice(0, next).reduce((n, p) => n + p[1], 0) - stays : 1e9);
     }
+    if (d.air) return parried(o, { ...d, weight: q.ch.weight }, way, screen);
     freeze(o, d.tick, d.freeze + d.longer); o.slides = Object.fromEntries(Object.entries(o.slides || {}).filter(([t]) => t <= d.tick));
     for (let n = 1, far = 0; n <= w.ticks; n++) { const was = far; speed -= w.slow; if (speed <= 0) break; far += speed; o.slides[d.tick + d.freeze + d.longer + n] = Math.floor(way * far) - Math.floor(way * was); }
   }
@@ -295,6 +312,24 @@ const Matchup = (() => {
     s.forEach((q, i) => { if (q.run && q.run.touched && q.run.grabs && !(out.hits[i] && out.hits[i].grab) && (out.tick === null || out.tick >= q.start - 1 + q.run.grabs[0].at)) out.doubts.push("reach"); });
     return out;
   }
+  /* the last hit data of its move that side i has touched with, as in run.wears, or nothing */
+  const force = (r, i) => { const q = r.sides[i], h = r.hits[i], k = moved(q, r.tick - q.start) + 1, all = !q.run || h.own ? [] : (q.run.wears || []).filter(w => w[4] === (h.thing ? 1 : 0)); return all.filter(w => w[0] <= k).pop() || all[0]; };
+  /* can side i, in the air, block what touches it (screen.air)? null: it is not in the air, or the game has no such thing. Otherwise why not, or why: null:
+     "grab", "busy" (in a move of its own), "dash", "early" (only just off the ground), "spent" (it blocked before in this jump), "crossed" (the
+     other one gets past it on that very tick), "unknown". maybe: a projectile touches as it appears, and gets through now and then: there was nothing to guard against before */
+  function parry(r, i, screen) {
+    const h = r.hits[1 - i]; if (!screen || !screen.air || r.tick === null || !h || r.hits[i] || at(r.sides[i], r.tick)[0].y >= 0) return null;
+    const s = r.sides[i], q = r.sides[1 - i], n = r.tick - s.start, l = s.run && s.run.leap, no = why => ({ why }), side = t => Math.sign(at(q, t)[0].x - at(s, t)[0].x);
+    if (h.grab || q.run.grips) return no("grab");
+    if (!l || n < 1) return no("busy");
+    if (l.dash !== undefined && n >= l.dash && !s.guarded) return no("dash");
+    let maybe = false; if (s.guarded) { if (r.tick >= s.guarded && !l.again) return no("spent"); } else {
+      if (n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no("early");
+      if (h.thing && !h.own) { const f = q.things[h.thing - 1], age = r.tick - q.start + 1 - f[0]; const k = f[1].findIndex(p => !(p[5] || p[7])); maybe = age <= k && k < 2 && !hot(q, q.body[r.tick - q.start - 1]); }
+    }
+    if (!h.thing && side(r.tick) && side(r.tick - 1) && side(r.tick) !== side(r.tick - 1)) return no("crossed");
+    const w = force(r, 1 - i); return w ? { why: null, maybe, freeze: w[3], push: w[5] } : no("unknown");
+  }
   /* what both do after the first contact, as it was measured: { by: the side that touches, own and other: [[phase, ticks], ...] from that
      tick on, from: the distance it was measured at }, or { why: "nothing" of this can follow, it is "early" (the other one is in the air),
      "armour": which hit goes through it depends on more than is known, held: an armour takes the hits up to this one, 0 = all of them,
@@ -349,21 +384,22 @@ const Matchup = (() => {
     return { by, how, own: found[2], other, ...(held ? { held: held.hits } : {}), from: seen ? seen[1] : null, mid: !!o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1 };
   }
   /* every contact until one stuns somebody: first()'s answers, one after the other. A hit that an armour takes stops both for a moment, and then both go on.
-     The last one has no tick when nothing touches after that. open: it is not known how it goes on from here */
-  function going(a, b, screen, from) {
+     The same for hits that are blocked in the air, when the one who is hit blocks. The last one has no tick when nothing touches after that. open: it is not known how it goes on from here */
+  function going(a, b, screen, from, blocks) {
     const steps = [first(a, b, screen, from)];
     while (steps.length < 12) {
       const r = steps[steps.length - 1], by = r.hits[0] ? 0 : 1, h = r.hits[by]; if (r.tick === null || r.doubts.length || !h || h.own || r.hits[1 - by] || !screen || !screen.slide) break;
-      const g = armour(r, 1 - by), q = r.sides[by], o = r.sides[1 - by]; if (!g || !g.holds) break;
+      const air = blocks ? parry(r, 1 - by, screen) : null, g = blocks ? air && !air.why ? { ...air, longer: 0, damage: 0 } : null : armour(r, 1 - by), q = r.sides[by], o = r.sides[1 - by]; if (!g || !blocks && !g.holds) break;
+      if (air) r.air = air;
       if (h.thing && rule(q, h.thing).unsure || r.sides.some(s => s.run && (s.run.stops || []).some(x => s.start + x[0] - 1 > r.tick)) || o.run && o.start > r.tick && o.start <= r.tick + g.freeze + g.longer) { r.open = true; break; }
-      steps.push(first(a, b, screen, from, [...r.done, { by, tick: r.tick, thing: h.thing, freeze: g.freeze, longer: g.longer, damage: g.damage, push: g.push }]));
+      steps.push(first(a, b, screen, from, [...r.done, { by, tick: r.tick, thing: h.thing, freeze: g.freeze, longer: g.longer, damage: g.damage, push: g.push, air: !!air, way: Math.sign(at(o, r.tick)[0].x - at(q, r.tick)[0].x) }]));
     }
     return steps;
   }
   /* the first tick on which each side is free, when nothing touches after the hits that an armour took (steps: going()'s): for the attacker as it was
      measured after one hit, otherwise by the rules. null: a side lands from a jump, and when it can act then was not measured */
   function free(steps) {
-    const r = steps[steps.length - 1], out = r.sides.map(q => Math.max(q.start + (q.run ? solo(q).length : 0), ...(q.frozen || []).map(([t, n]) => t + n))), a = steps.length === 2 ? aftermath(steps[0], false) : { why: "more" };
+    const r = steps[steps.length - 1], out = r.sides.map(q => q.frees ?? Math.max(q.start + (q.run ? solo(q).length : 0), ...(q.frozen || []).map(([t, n]) => t + n))), a = steps.length === 2 ? aftermath(steps[0], false) : { why: "more" };
     if (!a.why) out[a.by] = steps[0].tick + a.own.reduce((n, p) => n + p[1], 0);
     return r.sides.some((q, i) => q.run && q.run.where === "air" && !(i === a.by && !a.why)) ? null : out;
   }
@@ -377,6 +413,6 @@ const Matchup = (() => {
       return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
     });
   }
-  return { first, going, free, at, aftermath, strip, armour };
+  return { first, going, free, at, aftermath, strip, armour, parry };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

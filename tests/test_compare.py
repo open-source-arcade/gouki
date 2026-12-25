@@ -161,9 +161,9 @@ class TestCompare(unittest.TestCase):
         """Q-Bee's 214+K and 623+PP go by the edges of the screen: every one of their matchups is right, and is not when the camera is ignored."""
         with tempfile.TemporaryDirectory() as t:
             text = (PAGE / "compare.js").read_text()
-            old = "if (!screen ||"
+            old = "if (!screen || !s.some("
             self.assertEqual(text.count(old), 1)
-            Path(t, "compare.js").write_text(text.replace(old, "if (true ||"))
+            Path(t, "compare.js").write_text(text.replace(old, "if (true || !s.some("))
             Path(t, "data").symlink_to(PAGE / "data")
             hers = lambda s: [w for w in s["wrong"] if w.startswith("clash qbee")]
             self.assertEqual(hers(score()), [])

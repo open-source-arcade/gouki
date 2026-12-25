@@ -130,7 +130,7 @@ class TestGuard(unittest.TestCase):
         self.assertGreater(sum(map(len, both.values())), 8000)
 
     def test_the_numbers_of_the_rom(self):
-        self.assertEqual(vsav_guard.rules(load_pack("vsav")), {"window": 14, "odds": [0, 0, 8, 16, 24, 32], "push": [91, 115, 157]})
+        self.assertEqual(vsav_guard.rules(load_pack("vsav")), {"window": 14, "soonest": 4, "odds": [0, 0, 8, 16, 24, 32], "push": [91, 115, 157]})
 
     def test_the_clock_of_14_ticks(self):
         n = 0
@@ -170,6 +170,28 @@ class TestGuard(unittest.TestCase):
         self.assertLess(far["more"] / sum(far.values()), .03, far)
         self.assertGreater(n["12 ticks later"], 2550)
         self.assertLess(n["other"], 60, n)
+
+    def test_a_push_block_never_comes_right_away(self):
+        """three presses after the first touch, one a tick: 4 ticks after it at the earliest"""
+        soon = collections.Counter(e.press[1] - next(m[0] for m in e.met if m[1] == "d") for e in everything() if e.press)
+        self.assertGreater(sum(soon.values()), 4000)
+        self.assertEqual(min(soon), vsav_guard.SOONEST)
+
+    def test_late_jump_ins_begin_on_the_last_tick_that_can_hit(self):
+        """the viewer's "has to begin", worked out from the jump and the startup, against jump-ins whose latest touching tick was found by trying"""
+        last, page = {}, PAGE / "data" / "vsav"
+        for f in page.glob("*.js"):
+            text = f.read_text()
+            doc = json.loads(text[text.index("(") + 1:text.rindex(")")]) if '"moves":' in text else {"moves": []}
+            for m in doc["moves"]:
+                for p in m["performed"]:
+                    for name, value in p["facts"]:
+                        if name == "has to begin" and p["label"].endswith("forward"):
+                            last[f.stem.replace("-", ""), m["name"][-2:].lower()] = int(re.findall(r"by tick (\d+)", value)[0])
+        off = [e.go - last[e.attacker, e.button] for e in everything() if e.stance == "jump" and e.act in ("stand", "stay") and not e.corner and (e.attacker, e.button) in last]
+        self.assertGreater(off.count(0), 300)
+        self.assertGreater(off.count(0) / len(off), .97)
+        self.assertLessEqual(max(off), 0)
 
     def test_anakaris_has_no_push_block(self):              # [ROM 0x0275CE]
         self.assertEqual({e.defender for e in every("push") if not e.press and e.met[0][2] == "block"}, {"anakaris"})

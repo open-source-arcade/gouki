@@ -474,6 +474,9 @@ def _normals(c, runs, rows, jumps):
             for p, (k, _, r) in zip(shown, got):
                 p.unseen = not any(q[3] for path in [r.path] + [o.path for o in r.things] for q in path)
                 p.arc = _arc(r, jumps[k]) if k in jumps else None
+                if p.arc and r.timing():                              # it follows the jump to the pixel, so the landing does not wait for it
+                    lands, needs = len(p.arc[1]), r.timing()[0]
+                    p.facts.insert(1, ("has to begin", "at least %d ticks before the landing to be able to hit: by tick %d of the jump, which lands on tick %d" % (needs, lands - needs, lands)))
             c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
                                 shown, "Normals"))
 
