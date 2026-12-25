@@ -25,7 +25,7 @@ from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, 
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
-TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING, MOVING = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt", "air-moves.txt"))
+TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING, MOVING, AIR_GUARD = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt", "air-moves.txt", "air-guard.txt"))
 JUMPS = {"Jumping" + way + late: "jump " + (way.strip() or "straight up") + late for way in ("", " forward", " back") for late in ("", ", late")}      # the versions of a jumping attack
 SECOND, AGAIN = 24, 60                                 # the input a second jump or a dash in the air was begun with; pixels it has to go further to be one: steering and the landing of a dash move 10 at most
 MOVEMENTS = {"Dash": {"ground-dash-forward": "forward", "ground-dash-back": "back"}, "Jump": {"up": "straight up", "forward": "forward", "back": "back"},
@@ -234,6 +234,8 @@ def landed(s):
 class Contacts:
     """contacts.txt. contacts: {(character number, move, stance, button, "hit" or "block"): [(tick of the move, [distances], the attacker's ticks, the
     other one's)]}; presses: {the same: [((the attacker's last stuck tick, the first one a new move showed on), the same of the other one)]}"""
+    airborne = {}                                            # air_guards()
+
     def __init__(self, text):
         self.contacts, self.presses = {}, {}
         num = lambda t: None if t == "-" else int(t)
@@ -433,6 +435,24 @@ def _spread(values):
     return "%+d" % lo if lo == hi else "%+d to %+d" % (lo, hi)
 
 
+CROSSING = 5                                           # pixels: somebody this near may be on the other side a tick later
+
+
+def air_guards(text):
+    """{(character number, move, stance, button): (touches blocked, hits through the guard pose, hits outside of it, whether those
+    through it were from right above or below)} against somebody who jumps straight up and holds away"""
+    out = {}
+    for line in text.splitlines():
+        what, who, *w = *line.split("|"), "", "done"
+        if what == "airguard" and w[0] not in ("rule", "press", "again", "done"):
+            key = (int(who), w[0], w[1], w[3])
+            *old, crossed = out.get(key, (0, 0, 0, True))
+            if int(w[5]):                                    # "height pose apart: ticks"
+                crossed = crossed and abs(int(w[8].split(":")[0].split()[-1])) <= CROSSING
+            out[key] = (*(a + int(b) for a, b in zip(old, w[4:7])), crossed)
+    return out
+
+
 def _performed(rom, number, runs, several, common, strong=False, varying=(), move=None, contacts=None, limit=None):
     runs = sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1]))         # what is done most first
     out = []
@@ -461,6 +481,9 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
             if how in after:
                 gains = [sum(n for _, n in b) - sum(n for _, n in a) for _, _, a, b in after[how]]
                 facts.append(("free before the other one, when it hits" if how == "hit" else "the same, when it is blocked", "%s ticks" % _spread(gains)))
+        held, through, outside, crossed = contacts.airborne.get((number, move, stance, button), (0, 0, 0, True)) if contacts else (0, 0, 0, True)
+        if held or through or outside > 3:                    # a few outside of the pose are only touches before it was up
+            facts.append(("against a guard in the air", "hits anyway" if not held else "blocked" if not through else "blocked, unless it crosses over right then" if crossed else "blocked, but it gets through on one tick"))
         tests = [s - l for how in ("hit", "block") for (l, s), _ in (contacts.presses.get((number, move, stance, button, how), ()) if contacts else ()) if s is not None]
         if tests and tests[0] in (1, 2, 3):
             wait = tests[0]
@@ -560,6 +583,7 @@ def load(pack) -> Game:
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
     moving = movements(MOVING.read_text())
     contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
+    contacts.airborne = air_guards(AIR_GUARD.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
         for g, starts in enumerate(rom.groups(number)):

@@ -75,7 +75,22 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''A dash in the air'', the direction tapped twice: Rogue and Chun-Li, and only forward. It carries them 250 to 300 pixels in all [MEASURED].
 * ''Storm can be steered'': a direction held in the air moves the jump by about 2 pixels a tick, and up or down changes when it lands [MEASURED]. [OPEN] How far that goes when held all the way.
 * Two punches in the air are a plain attack for all of them, with every direction [MEASURED].
-* [OPEN] Of the flights (a special move) only the start is recorded, straight up. Attacks out of a super jump, a second jump or a dash, guarding in the air against each kind of attack, and jumping off a wall are not recorded.
+* [OPEN] Of the flights (a special move) only the start is recorded, straight up. Attacks out of a super jump, a second jump or a dash, and jumping off a wall are not recorded.
+
+!! Guarding in the air
+
+`probes/nbneo/xmvsf-air-guard.lua`: every move against a Ryu who jumps and holds away, and all 18 fighters in seven kinds of jump while Ryu attacks at random. Twice with the same result; `games/xmvsf/sources/air-guard.txt`, checked by `python3 -m unittest tests.test_xmvsf_air_guard`.
+
+* ''Hold away from the other one'' and the guard pose (`+0xA0` = 0x26) comes up as soon as something threatens, for as long as it does. ''Whoever is in it blocks high, low and in between'': attacks from the ground too, and nothing is asked about up or down [ROM `0x01588E`; MEASURED: 2,305 of 2,306 touches of Ryu's normals blocked; he crossed over on the tick of the other].
+* ''In a plain jump there is one guard, and nothing after it'': no second guard and no attack until the landing. After an attack of your own there is no guard either. [ROM `0x0121D4`, counted in `+0x145` and `+0x102`; MEASURED].
+* ''After a super jump there is no limit'': guard, attack and guard again [ROM: `+0xAA` skips the counting; MEASURED].
+* ''The first guard lasts while you hold it'': with the direction held and the attacks going on it blocks one after the other, in a plain jump too [MEASURED].
+* ''In a dash in the air nobody can guard'': all 46 touches there hit [MEASURED on Rogue and Chun-Li].
+* ''A block in the air is as long as one on the ground'', 13 ticks after the standstill, 23 in all for a normal. It takes the speed out of the jump, and you drop from there [ROM `0x015A12`; MEASURED].
+* ''Grabs cannot be blocked'', in the air or from the ground: Spinning Piledriver, Aerial Russian Slam, Power Drain, Lift Up Throw, Yoga Strike, and the throws in the air [MEASURED].
+* ''A shot can get through on the tick it appears.'' Between the throwing and the shot there is one tick on which nothing threatens, and in the air the guard drops at once. Touched right then you are hit, unless the pose came up less than 8 ticks ago [MEASURED on Ken's Hadouken; ROM `0x0123AC`]. Seen with the Hadouken of Ryu, Ken and Akuma.
+* ''Crossing over beats it'', as on the ground: whoever passes over or under on the tick of the touch hits. Seen from within 5 pixels with Tatsumaki Senpukyaku, Lightning Attack, Multiple Punches, Berserker Claw, Body Splash and Juggernaut Punch [MEASURED]. In the very same place, away is to the right for both [ROM `0x01232E`].
+* [OPEN] Why Cammy's Spin Knuckle got through 3 of 16 times, from 28 pixels. Moves that never touched Ryu in the air are not listed as anything: 112 of 676, crouching kicks and teleports among them. Compare does not let anybody guard in the air yet.
 
 !! After a hit or a block
 
