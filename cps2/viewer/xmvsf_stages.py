@@ -15,8 +15,8 @@ BLOCK_PX = 256
 SHAPE = {"scroll1": (8, 4), "scroll2": (8, 2), "scroll3": (4, 2)}       # squares across a block, tiles across a square
 
 
-def captures() -> dict:
-    p = gamepack.repo_root() / "games/xmvsf/stage-captures.json"
+def captures(game="xmvsf") -> dict:
+    p = gamepack.repo_root() / "games" / game / "stage-captures.json"
     return {s["stage"]: s for s in json.loads(p.read_text())["stages"]} if p.exists() else {}
 
 
@@ -26,20 +26,21 @@ def cells(rom, name: str, stage: int):
     where, blocks, squares = rom.u32(at), rom.u32(at + 4), rom.u32(at + 8)
     wide, high = rom.u8(where + 4), rom.u8(where + 5)
     across, side = SHAPE[name]
-    per, bits = across * side, 6 if side == 4 else 4                    # tiles across a block; a square is 1 << bits bytes
+    per, turned, bits = across * side, name in rom.pack.get("stage.by_column"), 6 if side == 4 else 4                    # tiles across a block; a square is 1 << bits bytes
     out = {}
     for n in range(wide * high):
         block = blocks + 2 * across * across * rom.u8(where + 6 + n)
         for k in range(across * across):
             square = squares + (rom.u16(block + 2 * k) << bits & 0xFFFF)
-            for t in range(side * side):                                # row by row, whatever the size
-                x, y = (n % wide * across + k % across) * side + t % side, (n // wide * across + k // across) * side + t // side
+            for t in range(side * side):                                # row by row, or column by column [stage] by_column
+                i, j = (t // side, t % side) if turned else (t % side, t // side)
+                x, y = (n % wide * across + k % across) * side + i, (n // wide * across + k // across) * side + j
                 out[x, y] = (rom.u16(square + 4 * t), rom.u16(square + 4 * t + 2))
     return wide * per, high * per, out, (rom.u16(where), rom.u16(where + 2))
 
 
 def load(rom, tile_pixels, tiles: int) -> list[Stage]:
-    read, caps, names, out = scroll.tile_reader(tile_pixels, rom.pack.get("stage.gfx_scroll_off"), tiles), captures(), rom.pack.get("stage.names"), []
+    read, caps, names, out = scroll.tile_reader(tile_pixels, rom.pack.get("stage.gfx_scroll_off"), tiles), captures(rom.pack.id), rom.pack.get("stage.names"), []
     for i in range(rom.pack.get("stage.count")):
         layers, cap = [], caps.get(i)
         apart = {n: rom.pack.get("stage.%s_note" % kind) for kind, n in (("sheets", "scroll2"), ("swapped", "scroll1")) if i in rom.pack.get("stage." + kind)}

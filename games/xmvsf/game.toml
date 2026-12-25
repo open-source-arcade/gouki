@@ -59,6 +59,9 @@ gfx_scroll_off = 0x800000   # CPS2-wide, as in games/sfa3/game.toml
 names = ["Apocalypse's arena", "River in the park", "Canyon", "Jungle waterfall", "Temple in the snow", "Giant tree", "City street",
          "Refinery", "Control room", "TV studio", "Shopping mall"]   # [OBSERVED] what the picture shows. NOT the game's names: it prints none
 # [MEASURED tools/xmvsf_stage_check.py] two layers are not simply their map on screen:
+by_column = []               # layers whose squares go column by column [MEASURED tools/xmvsf_stage_check.py]
+not_captured = []
+work = { scroll1 = 0x51C0, scroll2 = 0x5240, scroll3 = 0x52C0 }   # work RAM: each layer's camera at +0x0C and +0x10
 sheets  = [0]               # its scroll2 map is 3 x 17 blocks; all 310 kinds of tile on screen are in it, but elsewhere
 swapped = [4]               # its scroll1 entry points at stage 1's map; the game puts other tiles there. [OPEN] from where
 sheets_note  = "The 16 px layer is a sheet of parts, not scenery: the game puts them on screen piece by piece. It is switched off here."

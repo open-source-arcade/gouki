@@ -476,13 +476,14 @@ local function clash(A, ab, B, bb, dist, delay, after)
   local rows, sa, sb, ha, hb, xa, xb, up, ra, rb, cam, ga, gb = 0
   local did, idle = {}, 0
   local floor, was = s16(B1, 0x14), {}
-  local pic, armed                                          -- for an attack out of the super jump: the picture before, and whether the button went down
+  local pic, armed, went                                          -- for an attack out of the super jump: the picture before, and whether the button went down
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); rows = rows + 1
     local function started(b, C)
       local s = u8(b, 6)
       if C and C.move then return u8(b, 5) == 0 and (C.move == 'dash' and u8(b, DASHING) ~= 0 or C.move == 'jump' and s == 6 or C.move == 'super' and s == 0x0E) end
       if C and C.super and C.normal then local a, r = pic, u32(b, 0x1C); pic = r; return u8(b, 5) == 0 and s == 6 and a and cut(a, r) and armed end
+      if C and C.jump and not C.normal and not went then return false end                       -- the super jump itself is a special move too
       if C and C.normal then return u8(b, 5) == 0 and (C.jump and u8(b, 0x105) ~= 0 or not C.jump and s == 0x0A) end
       return u8(b, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)
     end
@@ -499,7 +500,7 @@ local function clash(A, ab, B, bb, dist, delay, after)
     end
   end)
   local la, lb = frames(A, ab, TR), B and frames(B, bb, TR2) or {}
-  local press = math.max(#la, #lb - delay) + (A.super and 0 or 1)               -- the frame A presses on; out of the super jump the very tick leg() does
+  local press = math.max(#la, #lb - delay) + ((A.super or A.jump and not A.normal) and 0 or 1)               -- the frame A presses on; for a special in the air and out of the super jump the very tick leg() does
   local n, last, up_once = 0, press + (after and 600 or 200), false
   if A.jump then                                                              -- the same jump and height as in leg()
     local y = floor
@@ -513,7 +514,7 @@ local function clash(A, ab, B, bb, dist, delay, after)
     if f == press + 1 or f > press and (A.move == 'jump' or A.move == 'super') and u8(B1, 0x38) == 0 and not up_once then ka = la[#la] end
     if u8(B1, 0x38) ~= 0 then up_once = true end
     if B and f == press + delay + 1 then kb = lb[#lb] end
-    armed = f == press or f == press + 1
+    armed = f == press or f == press + 1; went = went or armed
     step(cat(ka, kb)); n = n + 1
     if after then local met = hb or gb or after == 'free' and (ha or ga); if met and idle >= 3 or not met and f > press + 200 then break end elseif (ha or hb) and n > math.max(ha or 0, hb or 0) + 3 then break end
   end
@@ -965,6 +966,21 @@ local function super_clashes()                             -- PROBE_CLASH=super:
     for _ = 1, 40 do local h = hers[rnd(#hers)]; clash({ slug = 'lilith', input = v[1], kind = 'motion', motion = '2' .. v[2], move = 'super' }, {}, h[1], h[2], 30 + 10 * rnd(14), rnd(50) - 6) end
   end
 end
+local function air_clashes()                               -- PROBE_CLASH=air: Lilith's specials out of a jump and out of the super jump. PROBE_JUMP=air, air+up, air+forward or air+back: only those
+  local b6, seed = { 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }, tonumber(os.getenv('PROBE_SEED') or 7)
+  local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
+  for _, v in ipairs({ { 'air', '8' }, { 'air+up', '8' }, { 'air+forward', '9' }, { 'air+back', '7' } }) do if not os.getenv('PROBE_JUMP') or os.getenv('PROBE_JUMP') == v[1] then
+    for _, C in ipairs(CASES) do if C.slug == 'lilith' and (STANCES[C.slug .. ' ' .. C.input] or ''):find('air', 1, true) then
+      for _, b in ipairs(C.kind == 'seq' and { {} } or PRESS[C.btn or ''] or { {} }) do
+        local D = {}; for k, w in pairs(C) do D[k] = w end; D.jump, D.super, D.input = v[2], v[1] ~= 'air' and v[1]:sub(5) or nil, v[1] .. '/' .. C.input
+        local far = v[1] == 'air+forward' and 110 or 0                          -- so that she does not land behind her
+        for _, d in ipairs({ 40, 70, 100, 130, 160 }) do clash(D, b, nil, nil, far + d, 0) end
+        for _ = 1, 12 do local k = rnd(2) == 1 and { 'stand', '5' } or { 'crouch', '2' }
+          clash(D, b, { slug = 'morrigan', input = k[1], kind = 'motion', motion = k[2], normal = k[1] }, { b6[rnd(6)] }, far + 30 + 10 * rnd(14), rnd(45) - 1) end
+      end
+    end end
+  end end
+end
 local function movement_clashes()                          -- dashes and jumps against Morrigan's normals and specials
   local seen, seed, hers = {}, 7, {}
   local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
@@ -1030,7 +1046,7 @@ nb.task(function()
     if os.getenv('PROBE_MOVES') then movements(); return end
     if os.getenv('PROBE_SUPER') then super_specials(); return end
     if os.getenv('PROBE_PRESS') then presses(); return end
-    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, super = super_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
+    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, super = super_clashes, air = air_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input

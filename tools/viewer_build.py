@@ -48,6 +48,9 @@ def verdict(game):
     if not ev["frames"] or ev["inside"] < 0.9 * ev["frames"] or ev["inside"] < 4 * ev["inside_if_upside_down"]:
         bad.append("%s: %s boxes do not sit on the sprites: %r" % (game.id, ev["role"], ev))
     anims = [a for c in game.characters for a in c.anims]
+    frames = [f for a in anims for f in a.frames]        # a list nobody can read is a note, not a problem; most of a game being one is
+    if 10 * sum(bool(f.note) for f in frames) > len(frames):
+        bad.append("%s: over a tenth of the frames could not be read, such as: %s" % (game.id, next(f.note for f in frames if f.note)))
     return bad, "%d entries, %d animations (%d named), %d frames, %d moves, %s boxes on the sprite %d of %d (upside down %d), %d stages" % (
         len(game.characters), len(anims), sum(bool(a.names) for a in anims), sum(len(a.frames) for a in anims), sum(len(c.moves) for c in game.characters), ev["role"],
         ev["inside"], ev["frames"], ev["inside_if_upside_down"], len(game.stages))

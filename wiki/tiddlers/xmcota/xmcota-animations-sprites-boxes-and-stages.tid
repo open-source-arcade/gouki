@@ -1,0 +1,30 @@
+title: COTA: Animations, Sprites, Boxes and Stages
+tags: XMCOTA CPS2 reference animation-records palette OPEN
+type: text/vnd.tiddlywiki
+created: 20261225000000000
+modified: 20261225000000000
+
+X-Men: Children of the Atom (set `xmcota`, Euro 950331), as the sprite viewer reads it. Every address is in `games/xmcota/game.toml`; the reader
+is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: Animations, Sprites, Boxes and Stages]]; this lists what was found here and where the two differ.
+
+!! What is known, and how
+
+|!Thing |!Where |!Evidence |
+|Characters |13 numbers, doubled at `+0x50`: Wolverine, Psylocke, Colossus, Cyclops, Storm, Iceman, Spiral, Silver Samurai, Omega Red, Sentinel, Juggernaut, Magneto, Akuma |[ROM 0x009D46], names [OBSERVED] from the sprites |
+|Animations |`0x0C14EA`: character, group, animation. The distances are ''signed'', so a group can name an animation that lies before it |[ROM 0x009EE0 to 0x009EFA] |
+|A frame |8 bytes: picture record (low 24 bits of a long), flags, ticks. Bit 15 of the ticks: the next long is the next frame |[ROM 0x001806] |
+|A picture record |sprite list, 12 bytes not decoded, 8 box ids. The ids number the boxes directly, there are no box sets |[ROM 0x001830], and in a match `+0x40` went through the records of the standing animation |
+|Sprite lists |as in the successor, but the tiles in total come first and the type second |[ROM 0x0139D8, 0x0139F0]; the pieces of all 37,596 frames add up |
+|Graphics bank |`0x0C151E`: a word, already where sprite memory wants it |[ROM 0x009D40] |
+|Colours |`0x003362`: two sets of 4 lines a character. Player one has lines 12 to 15, player two 16 to 19 |[ROM 0x003152], [MEASURED] against palette RAM |
+|Boxes |`0x0C1538`. Up is negative |[ROM 0x009D50]; 28,696 of 29,053 hurt boxes compared sit on the sprite. Names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
+|Push boxes |`0x0C1618`: by stance, then character. Not drawn yet |[ROM 0x00A048] |
+|Attack records |`0x0C156C`: character, then 32 bytes for the number at `+0x80`. Fields not read yet |[ROM 0x0152BC] |
+|Stages |12, three layers each. The squares go column by column on every layer |[ROM 0x06E9A0], and `tools/xmvsf_stage_check.py --game xmcota`: 19,026 of 19,068 tiles and 193 of 197 colour lines as in video memory, 11 stages |
+
+!! Open
+
+* <<ev OPEN>> What the groups hold, the names of the animations and moves, and every timing: no button was pressed yet. The way to do it is that of the successor (`tools/xmvsf_normals.py`, `tools/xmvsf_specials.py`).
+* <<ev OPEN>> Stage 11: asking for it on the select screen starts no round, so its layer order and camera are unknown.
+* <<ev OPEN>> Stage 3's 16 px layer: other tiles are on screen than its map has.
+* <<ev OPEN>> No sprite was held against sprite memory piece by piece yet, as `tools/xmvsf_sprite_check.py` does for the successor.

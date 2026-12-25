@@ -1,0 +1,91 @@
+# games/xmcota/game.toml
+# X-Men: Children of the Atom (CPS2, Euro 950331). Fields present are read from the ROM or measured on 2026-12-25;
+# absent means unmeasured, never zero. THE CONTROL FOR THIS GAME IS XMVSF, its successor.
+[game]
+id    = "xmcota"
+title = "X-Men: Children of the Atom"
+
+[rom]
+set          = "xmcota"     # keys into mbdcps2 roms.json
+zip          = "xmcota.zip"
+program_size = 0x400000     # roms.json xmcota.maincpu.size
+
+[encryption]                # [MEASURED] `mbdcps2 -d -z xmcota.zip -n xmcota`: "Lower limit = 0x000000 / Upper limit = 0x100000"
+lower = 0x000000
+upper = 0x100000
+
+[gfx]
+zip = "xmcota.zip"
+set = "xmcota"
+
+[player]                    # offsets into a player's block
+base       = [0xFF4000, 0xFF4400]   # P1, P2 [MEASURED in a match]
+character  = 0x50           # word: character number * 2 [ROM 0x009D46]
+frame      = 0x34           # long: the frame record it shows
+next_frame = 0x38           # [ROM 0x00182C]
+picture    = 0x40           # long: the picture record of the frame [ROM 0x00180C]
+page       = 0x48           # word: graphics bank * 0x2000 [ROM 0x009D4A]
+boxes      = 0x88           # long: this character's boxes, 8 bytes each [ROM 0x009D5C]
+box_ids    = 0x70           # 8 words, copied with the picture record [ROM 0x00183E]
+
+[character_tables]          # one entry per character number, data view
+animations = 0x0C14EA       # long: a row of words, one per group, each the way to a row of words, one per animation [ROM 0x009EE0]
+pages      = 0x0C151E       # word [ROM 0x009D40]
+boxes      = 0x0C1538       # long [ROM 0x009D50]
+attacks    = 0x0C156C       # long: attack records of 32 bytes; the number is the byte at +0x80 [ROM 0x0152BC]
+push       = 0x0C1618       # NOT by character: a long per stance, each to 4 words a character [ROM 0x00A048]
+palettes   = 0x003362       # long: two colour sets of 4 lines [ROM 0x003152: 128 bytes further for the second]
+
+[box_set]                   # index of each id among the 8; an id's low 13 bits count 8-byte boxes: s16 x, radius x, s16 y, radius y
+attack = [0, 1]             # as in xmvsf [OBSERVED: marvel-hitboxes.lua gives this game the same places]
+hurt   = [2, 3, 4, 5]
+throwable = 6
+
+[video]                     # FBNeo's CPS2 defaults
+layer_control = 0x66
+layer_enable  = [0x02, 0x04, 0x08]   # scroll1, scroll2, scroll3
+
+[stage]                     # the number is a byte at 0xFF488F [ROM 0x0030A8]
+count = 12                  # [ROM] entries 12 to 15 of the tables repeat parts of the others
+work  = { scroll1 = 0x4980, scroll2 = 0x4A00, scroll3 = 0x4A80 }   # work RAM: each layer's camera at +0x0C and +0x10 [ROM 0x06E9A0]
+gfx_scroll_off = 0x800000
+names = ["Jungle", "Steel shutter", "Car wrecks on a road", "Space station", "Metal hull at sunset", "Frozen beach", "Vines above the clouds", "Temple hall",
+         "Goods lift", "Machine hall", "Girders", "Stage 11"]   # [OBSERVED] what the picture shows. NOT the game's names
+sheets  = [3]               # its scroll2 map is 5 x 2 blocks, and none of its tiles are on screen when a round begins [OPEN] where those come from
+sheets_note  = "The game does not show this stage's 16 px layer as the ROM lists it: other tiles are there when a round begins. It is switched off here."
+swapped_note = ""
+by_column = ["scroll1", "scroll2", "scroll3"]   # squares go column by column [MEASURED tools/xmvsf_stage_check.py: exact this way]
+swapped = []
+not_captured = [11]         # no round begins there when it is asked for on the select screen [OPEN]
+
+[stage.tables]              # as in xmvsf [ROM 0x06E9A4..0x06E9DE, 0x06EAC0]
+scroll1 = 0x0B622C
+scroll2 = 0x0B6432
+scroll3 = 0x0B66D4
+
+[stage.colours]             # a long per stage: 32 lines, copied as they are [ROM 0x0030A6, 0x0030D8, 0x00310A]
+scroll1 = 0x12DEAC
+scroll2 = 0x132FF0
+scroll3 = 0x137F34
+
+[viewer]
+adapter       = "xmcota"
+tick_hz       = 59.63
+palette_lines = 4
+first_line    = 12          # [MEASURED] player one's colours are lines 12 to 15 in a match
+long_sets     = {}
+alternate     = {}
+# lines the match loads for everybody [ROM 0x00324C: 0 to 3, 0x00328A: 4 to 11]
+shared_lines  = { 0 = 0x129C9E, 1 = 0x129CBE, 2 = 0x129CDE, 3 = 0x129CFE, 4 = 0x12DB4A, 5 = 0x12DB6A, 6 = 0x12DB8A, 7 = 0x12DBAA, 8 = 0x12DBCA, 9 = 0x12DBEA, 10 = 0x12DC0A, 11 = 0x12DC2A }
+# in table order [OBSERVED: each one's sprites]
+characters = ["Wolverine", "Psylocke", "Colossus", "Cyclops", "Storm", "Iceman", "Spiral", "Silver Samurai", "Omega Red", "Sentinel",
+              "Juggernaut", "Magneto", "Akuma"]
+groups = []
+notes = [
+  "The groups are the ROM's own, and most have no name yet. Moves are not recorded yet.",
+  "A few pieces may use colours that are neither the character's nor known here. They are drawn in grey.",
+]
+
+[wiki]
+tag   = "XMCOTA"
+index = "Gouki"

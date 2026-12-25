@@ -31,6 +31,7 @@ def questions(census="matchup-census.txt"):
     doc = json.loads((ROOT / "games/vsav/special-anims.json").read_text())["characters"]
     place = {(c.lower().replace("-", ""), m["id"]): k for c, v in doc.items() for k, m in enumerate([m for m in v["moves"] if m["name"]])}
     of = {(r.slug, r.input, r.button): place.get((r.slug, r.move)) for r in vsav_travel.load()[0] if r.where == "ground" and not r.close}
+    air = {(r.slug, r.input, r.button, r.leap): r for r in vsav_travel.load()[0] if r.where == "air"}
     opens = {(r.slug, r.input, r.button): r.path[0][2] for r in vsav_travel.load_normals()}
     num = lambda t: None if t == "-" else int(t)
 
@@ -50,6 +51,10 @@ def questions(census="matchup-census.txt"):
         if what == "stand":                                 # near or far: the record it began with says which
             near, far = opens[slug, "near", button], opens[slug, "far", button]
             return [page, "standing-" + button, "any" if near == far else {near: "near", far: "far"}[record]] if record in (near, far) else None
+        mode, _, move = what.rpartition("/")
+        if mode:                                            # a special in the air: air/236+P, air+up/236+P ...
+            r = air.get((slug, move.replace("_", " "), button, mode[4:]))
+            return r and [page, place[slug, r.move], r.strength + (", super jump " + {"up": "straight up"}.get(r.leap, r.leap) if r.leap else ", from the air")]
         k = of.get((slug, what.replace("_", " "), button))
         return None if k is None else [page, k, "ES" if "+" in button else STRENGTH.get(button[0], "ES")]
     out = []
@@ -172,6 +177,20 @@ class TestCompare(unittest.TestCase):
                 Path(t, "compare.js").write_text(text.replace(old, new))
                 Path(t, "data").symlink_to(PAGE / "data")
                 self.assertGreaterEqual(len(score(t, census)["wrong"]) - len(s["wrong"]), least, old)
+
+    def test_the_game_agrees_on_her_specials_in_the_air(self):
+        """out of a plain jump and out of the super jump, 1,224 matchups. Few touch: from the recorded height most of them pass over."""
+        s = score(census="air-special-matchup-census.txt")
+        self.assertEqual(s["still | right"] + s["both move | right"], 1222, s["wrong"])
+        self.assertEqual(len(s["wrong"]), 2)
+        touch = [q for q in questions("air-special-matchup-census.txt") if q["hit"] != [None, None]]
+        self.assertGreaterEqual(len(touch), 50)
+        real = questions                                         # it can fail: her 12 pixels lower at the start
+        try:
+            globals()["questions"] = lambda census: [{**q, "up": q["up"] - 12} for q in real(census)]
+            self.assertGreater(len(score(census="air-special-matchup-census.txt")["wrong"]), 20)
+        finally:
+            globals()["questions"] = real
 
     def test_without_the_camera_the_screen_moves_go_wrong(self):
         """Q-Bee's 214+K and 623+PP go by the edges of the screen: every one of their matchups is right, and is not when the camera is ignored."""

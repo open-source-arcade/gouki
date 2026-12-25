@@ -54,9 +54,11 @@ GREYS = "".join("%X" % v * 3 for v in [0] + list(range(15, 0, -1)))
 
 
 class Rom:
+    TABLES = ("animations", "pages", "boxes", "box_sets", "palettes", "push", "attacks")
+
     def __init__(self, pack):
         self.pack, self.data, self.sets = pack, image.load(pack, "data"), {}
-        self.table = {k: pack.get("character_tables." + k) for k in ("animations", "pages", "boxes", "box_sets", "palettes", "push", "attacks")}
+        self.table = {k: pack.get("character_tables." + k) for k in self.TABLES}
         self.shared = {int(n): a for n, a in pack.get("viewer.shared_lines").items()}
 
     def span(self, number):
@@ -147,12 +149,14 @@ class Rom:
         line = lambda n: n - first if 0 <= n - first < span else SHARED + n if n in self.shared else UNKNOWN
         return tuple(Piece(page + tile, (attr >> 8 & 15) + 1, (attr >> 12) + 1, x, y, attr >> 5 & 3, line(attr & 31)) for tile, attr, x, y in got), None
 
+    KIND, TOTAL = 0, 2                                    # where a sprite list has its type and its tiles in total
+
     def sprite_list(self, sl):
         """[(tile word, attribute word, x, y)], or a string saying why not"""
-        kind = self.u16(sl)
-        if kind == NOTHING:
+        kind, total = self.u16(sl + self.KIND), self.u16(sl + self.TOTAL)
+        if kind == NOTHING and self.KIND == 0:
             return []
-        n = self.u16(sl + 2) if kind == SHARED_ATTRIBUTE else self.u16(sl + 4) + 1
+        n = total if kind == SHARED_ATTRIBUTE else self.u16(sl + 4) + 1
         at, wide = self.u32(sl + 6), 2
         if not 0 < n <= MAX_PIECES or at & 1 or at + 6 + 4 * n > len(self.data):
             return "not a sprite list"
@@ -164,7 +168,7 @@ class Rom:
                 step = [self.data[at + k] - (self.data[at + k] & 128) * 2 for k in (0, 1)] if narrow else [self.s16(at), self.s16(at + 2)]
                 x, y, at = x + step[0], y + step[1], at + (2 if narrow else 4)
             out.append((self.u16(sl + 10 + 2 * i), self.u16(sl + 4), x, y) if kind == SHARED_ATTRIBUTE else (self.u16(sl + 10 + 4 * i), self.u16(sl + 12 + 4 * i), x, y))
-        if kind != SHARED_ATTRIBUTE and sum(((a >> 8 & 15) + 1) * ((a >> 12) + 1) for _, a, _, _ in out) != self.u16(sl + 2):
+        if kind != SHARED_ATTRIBUTE and sum(((a >> 8 & 15) + 1) * ((a >> 12) + 1) for _, a, _, _ in out) != total:
             return "its pieces do not add up to its own total"
         return out
 
