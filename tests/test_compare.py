@@ -143,7 +143,7 @@ class TestCompare(unittest.TestCase):
                 self.assertGreaterEqual(len(score(t, "wall-matchup-census.txt")["wrong"]), least, old)
 
     def test_the_free_ticks_can_fail(self):
-        for old, new in (("(o.ch.lasts || {})[p] ?? n", "n"), ("e[0] === r.tick - q.start + 1", "e[0] <= r.tick - q.start + 1")):
+        for old, new in (("(o.ch.lasts || {})[p] ?? n", "n"), ("e[0] === moved(q, r.tick - q.start) + 1", "e[0] <= r.tick - q.start + 1")):
             with tempfile.TemporaryDirectory() as t:
                 text = (PAGE / "compare.js").read_text()
                 self.assertEqual(text.count(old), 1)

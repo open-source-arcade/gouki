@@ -1,0 +1,38 @@
+title: Guarding — What Happens Tick by Tick: the Freeze, the 14 Tick Clock, Push Block and Guard Cancel
+tags: VSAV CPS2 finding ROM MEASURED guard OPEN
+type: text/vnd.tiddlywiki
+created: 20261225110000000
+modified: 20261225110000000
+
+!! In one minute
+
+* ''A blocked attack freezes both sides, then the one who guarded slides back, stuck.'' How long depends on the attack's strength alone, not on who attacks or guards.
+* ''A clock of 14 ticks starts at the touch'', and only while it runs can the block become a push block or a guard cancel. It does not wait for the freeze, which eats up 12 of them. So the answer is entered during the freeze.
+* ''A push block needs 3 to 6 presses.'' It throws the attacker back, ends the freeze of the one who guards, and frees them 12 ticks later, whatever they blocked.
+
+See it: <a href="../docs/viewer/index.html#vsav/guard">Guarding, recorded and explained step by step</a> <<ev MEASURED>>. Whether an attack can be blocked at all: [[phobos: Guardability — when a player can block, and when they cannot]].
+
+!! The numbers
+
+All from 2,691 exchanges, every character with the 12 grounded normals against a guarding Morrigan and the other way round, at normal speed (`games/vsav/sources/guard-census.txt`, recorded twice with the same result; `tests/test_guard.py`).
+
+|! blocked attack |! freeze: attacker, guarding side |! stuck after the freeze |! slides back |
+|light |11, 12 ticks |13 ticks |30 pixels |
+|medium |11, 12 ticks |18 ticks |51 pixels |
+|heavy |11, 12 ticks (a few differ) |22 ticks |80 pixels |
+
+* The slides are three curves of 11, 16 and 20 steps [ROM `0x0285DE`, stepped by `0x027DE4`; MEASURED].
+* ''The clock'': the ground block writes 14 to `+0x158` and `+0x1AB` [ROM `0x023960`, `0x023966`], and both count down every tick, freeze or not [ROM `0x02248C`]. A second block writes 14 again. A guard cancel asks `+0x158`, a push block `+0x1AB`.
+* ''Push block'' [ROM `0x0275CE`]: in a ground block, with the clock running, each tick with a new attack button counts one more press (`+0x170`) and rolls once. The chance is 0 for the first and second, then 8, 16, 24 and 32 of 32 for the third to sixth [ROM: masks at `0x028D50`, read through the data view]. Buttons pressed on the same tick are one press.
+* ''How far it pushes'' is the strength of the press that worked: 91, 115 or 157 pixels for light, medium and heavy [ROM `0x02871C`; MEASURED]. The one who guards stays put.
+* ''Anakaris has no push block'' [ROM `0x0275CE`: `cmpi.b #6,0x382(a6)`; MEASURED].
+* ''A guard cancel'' came 6 ticks after the touch with the motion entered at once, and ended the freeze of both sides [MEASURED, 14 characters]. Anakaris only has one that costs more, and it was not tried.
+* ''The guard pose comes up before the touch'', on the attack's second tick, from these distances [MEASURED].
+* ''A gap can be too short to use.'' Pressing a button in a gap of one tick only lets go of the guard, and the next attack hits [MEASURED, 21 strings].
+* ''Low attacks'': nearly all crouching kicks hit a standing guard. The only standing or crouching normal that beat a low guard is Jedah's standing HK [MEASURED].
+
+!! Not known
+
+* [OPEN] Not recorded: special moves, jumping attacks, blocking in the air, the corner (where the attacker cannot be pushed away), more than 50 pixels, and a guarding side who lets go early.
+* [OPEN] A push block whose attacker is still active: whether the rest of the attack can touch again. It did not in these recordings.
+* [OPEN] The byte `+0x3B4` turns push blocks off [ROM `0x0275F8`] and picks another block routine [ROM `0x02396C`]. It looks like the computer player's; not checked.

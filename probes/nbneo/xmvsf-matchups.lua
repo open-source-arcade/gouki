@@ -8,10 +8,12 @@
 --   y=height on that first tick|cam=left edge of the screen on that first tick|hit=first tick each lost health or was caught, - = never|
 --   before=where each stood on the tick before that, and the left edge of the screen
 -- PROBE_ON=1: it goes on until both can act again, and two more fields say what each did from the contact on, as in xmvsf-contacts.lua.
+--   A last one, then=, has the later hits (six at most): tick:who lost health, 1 or 2:where each stood on the tick before.
 -- PROBE_WALLS=1: one of the two at the end of the stage, or 30 pixels from it, instead of both around its middle.
 -- The first field is 5/6 when player two is not Ryu but character 6 (xmvsf-specials.lua with PROBE_OTHER=6).
 --   games/xmvsf/sources/armour-matchups.txt is everybody against 6 and 13 with PROBE_ON=1 PROBE_COUNT=30 PROBE_SEED=733.
 --   PASS: in over 50 lines the one hit goes on without 36, 2E or 22. Zangief's own grabs count as being caught here: their armour is in xmvsf-armour.lua.
+--   games/xmvsf/sources/goes-on-matchups.txt is everybody against 6 alone, PROBE_COUNT=110 PROBE_SEED=904. PASS: in over 30 lines then= names player 1 (hit back).
 -- "Standing still" is a move that is never made. One tick a frame (0xFF5118 = 0). Player one is on the left. Stops at the first contact.
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')
 local W, B, P, FLOOR, say, u8, u16, s16, objects, moves, script, hold, step, busy = X.W, X.B, X.P, X.FLOOR, X.say, X.u8, X.u16, X.s16, X.objects, X.moves, X.script, X.hold, X.step, X.busy
@@ -25,7 +27,7 @@ local function clash(id, a, b, apart, late)
   for _ = 1, wall and 130 or 1 do nb.mem.set_u16(W, P[1] + 0x0C - B, x1); nb.mem.set_u16(W, P[2] + 0x0C - B, x1 + apart); if wall then step() end end
   for _ = 1, 40 do step() end
   local s = {script(1, a, math.max(0, -late)), script(2, b, math.max(0, late))}; local mv, S, x, y, hit, was, cam = {a, b}, {}, {}, {}, {}, {}, nil
-  local last, before, after
+  local last, before, after; local later = {}
   local idle, health = 0, {u8(P[1] + 0x211), u8(P[2] + 0x211)}
   for i = 1, 2 do was[i] = {s16(P[i] + 0x0C), s16(P[i] + 0x10)} end
   for t = 1, 520 do
@@ -45,15 +47,17 @@ local function clash(id, a, b, apart, late)
     if idle > 20 then break end
   end
   if after and os.getenv('PROBE_ON') then                  -- on until both can act again
-    local quiet, t = 0, math.max(hit[1] or 0, hit[2] or 0)
+    local quiet, t = 0, math.max(hit[1] or 0, hit[2] or 0); for i, p in ipairs(P) do health[i] = u8(p + 0x211) end
     for k = 1, 400 do hold(s[1][t + k] or {}, s[2][t + k] or {}); step()
-      for i = 1, 2 do after[i][k + 1] = X.word(P[i]) end
+      for i, p in ipairs(P) do after[i][k + 1] = X.word(p); local h = u8(p + 0x211)
+        if h < health[i] and t + k > math.max(hit[1] or 0, hit[2] or 0) and #later < 6 then later[#later + 1] = ('%d:%d:%d:%d'):format(t + k, i, was[1][1], was[2][1]) end; health[i] = h end
+      for i, p in ipairs(P) do was[i] = {s16(p + 0x0C), s16(p + 0x10)} end
       quiet = u8(P[1] + 0xA0) == 0 and u8(P[2] + 0xA0) == 0 and k + t > math.max(#s[1], #s[2]) and not busy() and quiet + 1 or 0; if quiet > 6 then break end
     end
   end
   for i = 1, 2 do x[i] = x[i] or was[i][1]; y[i] = y[i] or 0 end
   local still = {'Standing still', 'ground', '', '-'}; a, b = a or still, b or still
-  say(('clash|%s|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|before=%s'):format(id, a[1], a[2], a[4], b[1], b[2], b[4], S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', before or '-') .. (after and os.getenv('PROBE_ON') and '|' .. X.runs(after[1]) .. '|' .. X.runs(after[2]) or ''))
+  say(('clash|%s|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|before=%s'):format(id, a[1], a[2], a[4], b[1], b[2], b[4], S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', before or '-') .. (after and os.getenv('PROBE_ON') and '|' .. X.runs(after[1]) .. '|' .. X.runs(after[2]) .. '|then=' .. (#later > 0 and table.concat(later, ' ') or '-') or ''))
 end
 
 nb.task(function()

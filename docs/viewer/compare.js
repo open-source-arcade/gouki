@@ -32,10 +32,37 @@ const Matchup = (() => {
     q.body = [...Array(lands).keys()].map(n => [across(n), -high[k + 1 + n], ...old[Math.min(n, landed - 1)].slice(2)]).concat(old.slice(landed).map(p => [p[0] + by, ...p.slice(1)]));
     q.base = -up;
   }
+  /* a move that was frozen is behind its recording: the index in it of the n-th tick since it began */
+  const moved = (q, n) => (q.held || []).slice().reverse().reduce((n, [k, m]) => n > k ? Math.max(k, n - m) : n, n);
+  const hot = (q, p) => !!p && q.ch.boxes[p[3]].some(b => b[0] === "attack");
+  /* side q stays n ticks more on what it does on tick t. A frame can be loose: it runs on while the freeze counts, or for one tick. -> the ticks it really stays */
+  function freeze(q, t, n) {
+    const kind = k => ((q.run && q.run.loose || []).find(l => moved(q, k) + 1 >= l[0] && moved(q, k) + 1 <= l[1]) || [])[2];
+    let k = t - q.start; if (k >= 0) { if (kind(k) === 0) while (kind(k) === 0 && n > 0) { k++; n--; } else if (kind(k) === 1) n--; }
+    const stay = l => k < l.length ? [...l.slice(0, k + 1), ...Array(n).fill(l[k]), ...l.slice(k + 1)] : l;
+    (q.frozen ||= []).push([k + q.start, n]); if (!q.run || k < 0) return n;
+    q.solo = stay(solo(q)); q.body = stay(q.body); q.things = q.things.map(([begins, path]) => [begins - 1 > k ? begins + n : begins, path]); (q.held ||= []).push([k, n]); return n;
+  }
+  /* a hit an armour took, one of going()'s: both stand still, the attack that hit is spent, and the one who was hit slides back */
+  function took(s, d, screen) {
+    const q = s[d.by], o = s[1 - d.by], k = d.tick - q.start, way = Math.sign(at(o, d.tick)[0].x - at(q, d.tick)[0].x) || (q.right ? 1 : -1), w = screen.slide;
+    let speed = Math.min(15, Math.max(0, d.push + w.lighter[o.ch.weight - q.ch.weight + 7])) + w.least; const own = q.body[k] && q.body[k - 1] ? (q.body[k - 1][0] - q.body[k][0]) * (q.right ? 1 : -1) * way : 0;
+    if (own > -1) speed = Math.min(w.most, speed + own);
+    if (d.thing) { (q.spent ||= []).push(d.thing); if (rule(q, d.thing).as === "once") (q.gone ||= [])[d.thing - 1] = d.tick + d.freeze; }
+    else {
+      let m = k + 1; while (m < q.body.length && !(hot(q, q.body[m]) && !hot(q, q.body[m - 1])) && !(q.run.wears || []).some(r => !r[4] && r[0] === moved(q, m) + 1)) m++;
+      const n0 = moved(q, k) + 1, seen = ((q.run.after || {}).hit || []).slice().sort((a, b) => (a[0] !== n0) - (b[0] !== n0)).find(e => e[0] === n0 || e[2].filter(p => p[0] === e[2][0][0]).length > 1), l = seen ? seen[2] : [], next = l.findIndex((p, n) => n && p[0] === l[0][0]);      /* one swing can hit twice: as often as it did when it was measured */
+      const old = moved(q, k), m0 = moved(q, m), stays = freeze(q, d.tick, d.freeze);
+      q.again = Math.min(m0, next > 0 ? old + l.slice(0, next).reduce((n, p) => n + p[1], 0) - stays : 1e9);
+    }
+    freeze(o, d.tick, d.freeze + d.longer); o.slides = Object.fromEntries(Object.entries(o.slides || {}).filter(([t]) => t <= d.tick));
+    for (let n = 1, far = 0; n <= w.ticks; n++) { const was = far; speed -= w.slow; if (speed <= 0) break; far += speed; o.slides[d.tick + d.freeze + d.longer + n] = Math.floor(way * far) - Math.floor(way * was); }
+  }
   /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
      before the first move, { x: its left side, y, at: the tick it was seen on when that is a later one }, or nothing: centred on the two. from.walls: the two ends of the stage, or nothing: it never ends. .screened: a path depended on it */
-  function pair(a, b, screen, from) {
+  function pair(a, b, screen, from, done) {
     const s = halt([start(a), start(b)]), floor = screen && screen.floor;
+    for (const d of done || []) took(s, d, screen);
     if (!screen || !s.some(q => q.run)) return s;
     s.forEach(q => { q.pushed = []; });
     const ahead = q => q.right ? 1 : -1, first = Math.min(...s.filter(q => q.run).map(q => q.start)), flights = [];
@@ -83,6 +110,10 @@ const Matchup = (() => {
   const shift = (q, t) => { const w = q.pushed; if (!w || !w.length) return 0; const n = Math.min(t - w.from, w.length - 1); return n < 0 ? 0 : w[n]; };
   function press(s, t, cam, k) {
     const was = s.map(q => { const w = q.pushed; if (!w.length) w.from = t; const v = w.length ? w[w.length - 1] : 0; w.push(v); return v; });
+    s.forEach((q, i) => {                                                  /* at the edge of the screen the other one slides, the other way */
+      const by = q.slides && q.slides[t]; if (!by) return; const x = at(q, t)[0].x, k2 = by < 0 ? x <= cam.x + k.body : x >= cam.x + k.width - k.body, j = k2 ? 1 - i : i;
+      was[j] += k2 ? -by : by; s[j].pushed[s[j].pushed.length - 1] = was[j];
+    });
     const o = s.map(q => at(q, t)[0]), [a, b] = s.map((q, i) => boxes(q, o[i], "push")[0]); if (!a || !b) return;
     const deep = a[2] + b[2] - Math.abs(a[0] - b[0]); if (k.push) return part(s, was, o, a, b, deep, cam, k); if (deep <= 0 || Math.abs(a[1] - b[1]) >= a[3] + b[3]) return;
     const up = o.map(p => p.y < 0), share = up[0] === up[1] ? [.5, .5] : up[0] ? [1, 0] : [0, 1];
@@ -232,10 +263,10 @@ const Matchup = (() => {
           hits: [first side hits second, second hits first] { thing, boxes, grab, own: it was hit by its own thing, sent back },
           push: first tick the bodies press on each other, clash: first tick two projectiles meet, met: [{ what, by: the side that wins, lost: the sides whose thing ends, tick }],
           begin and last: the ticks looked at }; tick null = never */
-  function first(a, b, screen, from) {
+  function first(a, b, screen, from, done = []) {
     edge = screen && screen.strict ? 1 : 0;
-    const s = pair(a, b, screen, from), ends = () => Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f - 1 + p.length))), 1);
-    const begin = Math.min(...s.filter(q => q.run).map(q => q.start), 1), out = { tick: null, winner: "none", doubts: [], hits: [null, null], push: null, clash: null, met: [], begin, last: ends(), sides: s };
+    const s = pair(a, b, screen, from, done), over = done.length ? done[done.length - 1].tick : -1e9, ends = () => Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f - 1 + p.length))), ...s.flatMap(q => (q.frozen || []).map(([t, n]) => t + n)), 1);
+    const begin = Math.min(...s.filter(q => q.run).map(q => q.start), 1), out = { tick: null, winner: "none", doubts: [], hits: [null, null], push: null, clash: null, met: [], begin, last: ends(), sides: s, done };
     const there = (i, o) => !(s[i].gone && t >= s[i].gone[o.thing - 1]); let t = begin;
     for (; t <= out.last; t++) {
       for (const q of s) for (const k of q.moved || []) if (s.cams) {      /* one that met something leaves the screen on another tick than pair() found */
@@ -246,10 +277,12 @@ const Matchup = (() => {
       const free = o => o.thing && !o.fresh && !o.turned;
       for (const p of now[0].filter(free)) for (const q of now[1].filter(free)) if (there(0, p) && there(1, q) && touch(s, p, q)) meeting(s, t, 0, 1, p, q, out);
       if (out.clash !== null) { now = s.map(q => at(q, t)); out.last = ends(); }
+      if (t <= over) continue;
       for (const i of [0, 1]) { const g = grab(s, i, t, now); if (g) { out.hits[i] = g; if (!g.sure) out.doubts.push("grab"); break; } }
       if (!out.hits[0] && !out.hits[1]) [[0, 1], [1, 0]].forEach(([i, j]) => {
         if (now[j][0].safe) return;
         for (const [k, o] of [...now[i].map(o => [i, o]), ...now[j].map(o => [j, o])]) {
+          if (k === i && (o.thing ? (s[i].spent || []).includes(o.thing) : moved(s[i], t - s[i].start) < (s[i].again || 0))) continue;
           if (o.fresh || o.turned === (k === i) || k === j && !o.turned) continue;
           const m = any(boxes(s[k], o, "attack"), boxes(s[j], now[j][0], "hurt")); if (m) { if (now[j][0].waiting && now[j][0].y < 0) out.doubts.push("waiting"); out.hits[i] = { thing: o.thing, boxes: m, own: k === j }; break; }
         }
@@ -274,16 +307,17 @@ const Matchup = (() => {
     for (const [p, n] of run.phases) { if (n > skip) own.push([p, n - Math.max(0, skip)]); skip -= n; }
     return [tick, [], own, l[0][3]];
   }
-  /* the armour of side i on the tick it is hit, or null: { holds: does it hold this hit (null = the weight of the hit is not known), breaks: which hit of
+  /* the armour of side i on the tick it is hit, or null: { holds: does it hold this hit (null = the armour damage of the hit is not known), breaks: which hit of
      the same move goes through it, as [at the earliest, at the latest], counted from 1, freeze: the ticks one hit freezes both, longer: so many more for the one with the armour, more: how often it
      attacks again after this } */
   function armour(r, i) {
-    const h = r.hits[1 - i], s = r.sides[i], q = r.sides[1 - i], n = r.tick - s.start; if (!h || h.grab) return null;
-    const [limit, longer] = (s.run && s.run.armour && n >= 0 && n < solo(s).length ? s.run.armour : at(s, r.tick)[0].y >= 0 && !(s.run && s.run.bare || []).includes(n + 1) ? s.ch.armour : null) || []; if (!limit) return null;
-    const k = r.tick - q.start + 1, all = h.own || !q.run ? [] : (q.run.weighs || []).filter(w => w[4] === (h.thing ? 1 : 0)), now = all.filter(w => w[0] <= k).pop() || all[0]; if (!now) return { holds: null };
-    const next = q.run.weighs.filter(w => w[1] > k).map(w => w[2]).concat(now[2]), when = by => now[2] >= limit ? 1 : by ? 1 + Math.ceil((limit - now[2]) / by) : Infinity;
-    const hot = p => p && q.ch.boxes[p[3]].some(b => b[0] === "attack"), more = q.body.filter((p, m) => m >= k && hot(p) && !hot(q.body[m - 1])).length + q.things.filter(([begins]) => begins > k).length;
-    return { holds: now[2] < limit, breaks: [when(Math.max(...next)), when(Math.min(...next))], freeze: now[3], longer, more };
+    const h = r.hits[1 - i], s = r.sides[i], q = r.sides[1 - i], n = moved(s, r.tick - s.start); if (!h || h.grab) return null;
+    const [limit, longer] = (s.run && s.run.armour && n >= 0 && r.tick - s.start < solo(s).length ? s.run.armour : at(s, r.tick)[0].y >= 0 && !(s.run && s.run.bare || []).includes(n + 1) ? s.ch.armour : null) || []; if (!limit) return null;
+    const k = moved(q, r.tick - q.start) + 1, all = h.own || !q.run ? [] : (q.run.wears || []).filter(w => w[4] === (h.thing ? 1 : 0)), now = all.filter(w => w[0] <= k).pop() || all[0]; if (!now) return { holds: null };
+    const mine = (r.done || []).filter(d => d.by === 1 - i), sum = mine.reduce((n, d, k) => (k && d.tick - mine[k - 1].tick > mine[k - 1].freeze + longer + 50 ? 0 : n) + d.damage, 0), before = mine.length && r.tick - mine[mine.length - 1].tick <= mine[mine.length - 1].freeze + longer + 50 ? sum : 0;
+    const next = q.run.wears.filter(w => w[1] > k).map(w => w[2]).concat(now[2]), when = by => before + now[2] >= limit ? 1 : by ? 1 + Math.ceil((limit - before - now[2]) / by) : Infinity;
+    const more = q.body.filter((p, m) => m > r.tick - q.start && hot(q, p) && !hot(q, q.body[m - 1])).length + q.things.filter(([begins]) => begins > k).length;
+    return { holds: before + now[2] < limit, damage: now[2], sum: before + now[2], limit, push: now[5], breaks: [when(Math.max(...next)), when(Math.min(...next))], freeze: now[3], longer, more };
   }
   /* what the one with the armour does from the contact on, when somebody without one does `other` then: its own move goes on between the freezes, until
      a hit goes through (hits: which one, 0 = none does). A phase of null is being free. null: which ones land is not known */
@@ -305,24 +339,44 @@ const Matchup = (() => {
     if (at(o, r.tick)[0].y < 0) return { why: "early" };
     if (how === "block" && o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1) return { why: "busy" };
     if (q.run.where === "air" && Math.abs((q.run.arc ? q.run.arc[1][q.run.arc[0]] : -q.run.path[0][1]) + q.y) > 2) return { why: "height" };
-    const seen = ((q.run.after || {})[how] || []).filter(e => e[0] === r.tick - q.start + 1).flatMap(e => e[1].map(d => [Math.abs(d - Math.abs(x(o) - x(q))), d, e])).sort((a, b) => a[0] - b[0])[0];
-    const flown = seen || !r.hits[by].thing ? null : steady(q.run, how, r.tick - q.start + 1), found = seen ? seen[2] : flown;
+    const seen = ((q.run.after || {})[how] || []).filter(e => e[0] === moved(q, r.tick - q.start) + 1).flatMap(e => e[1].map(d => [Math.abs(d - Math.abs(x(o) - x(q))), d, e])).sort((a, b) => a[0] - b[0])[0];
+    const flown = seen || !r.hits[by].thing ? null : steady(q.run, how, moved(q, r.tick - q.start) + 1), found = seen ? seen[2] : flown;
     if (!found) return { why: "unknown" };
     let other = found[3].map(([p, n]) => [p, (o.ch.lasts || {})[p] ?? n]); const guard = how === "hit" ? armour(r, 1 - by) : null, held = guard && guard.holds !== false ? guard.holds && through(r, 1 - by, guard, other) : undefined;
+    if (held === null && !r.open) return { by, how, own: found[2], other: [], from: seen ? seen[1] : null };
     if (held === null) return { why: "armour" };
     if (held) other = held.list.map(p => [p, 1]);
     return { by, how, own: found[2], other, ...(held ? { held: held.hits } : {}), from: seen ? seen[1] : null, mid: !!o.run && r.tick >= o.start && r.tick < o.start + o.body.length - 1 };
   }
+  /* every contact until one stuns somebody: first()'s answers, one after the other. A hit that an armour takes stops both for a moment, and then both go on.
+     The last one has no tick when nothing touches after that. open: it is not known how it goes on from here */
+  function going(a, b, screen, from) {
+    const steps = [first(a, b, screen, from)];
+    while (steps.length < 12) {
+      const r = steps[steps.length - 1], by = r.hits[0] ? 0 : 1, h = r.hits[by]; if (r.tick === null || r.doubts.length || !h || h.own || r.hits[1 - by] || !screen || !screen.slide) break;
+      const g = armour(r, 1 - by), q = r.sides[by], o = r.sides[1 - by]; if (!g || !g.holds) break;
+      if (h.thing && rule(q, h.thing).unsure || r.sides.some(s => s.run && (s.run.stops || []).some(x => s.start + x[0] - 1 > r.tick)) || o.run && o.start > r.tick && o.start <= r.tick + g.freeze + g.longer) { r.open = true; break; }
+      steps.push(first(a, b, screen, from, [...r.done, { by, tick: r.tick, thing: h.thing, freeze: g.freeze, longer: g.longer, damage: g.damage, push: g.push }]));
+    }
+    return steps;
+  }
+  /* the first tick on which each side is free, when nothing touches after the hits that an armour took (steps: going()'s): for the attacker as it was
+     measured after one hit, otherwise by the rules. null: a side lands from a jump, and when it can act then was not measured */
+  function free(steps) {
+    const r = steps[steps.length - 1], out = r.sides.map(q => Math.max(q.start + (q.run ? solo(q).length : 0), ...(q.frozen || []).map(([t, n]) => t + n))), a = steps.length === 2 ? aftermath(steps[0], false) : { why: "more" };
+    if (!a.why) out[a.by] = steps[0].tick + a.own.reduce((n, p) => n + p[1], 0);
+    return r.sides.some((q, i) => q.run && q.run.where === "air" && !(i === a.by && !a.why)) ? null : out;
+  }
   /* what each side does on every tick from r.begin on, as indexes into the game's phases (free = the last one): until the contact from the
-     recorded move, from then on from aftermath() */
-  function strip(r, after, free) {
+     recorded move, from then on from aftermath(). frozen: the index for standing still after a hit that an armour took */
+  function strip(r, after, free, frozen) {
     const long = list => list.flatMap(([p, n]) => Array(n).fill(p ?? free)), stop = r.tick ?? r.last;
     return r.sides.map((q, i) => {
       const mine = solo(q), out = [], grew = q.run && !q.solo ? q.body.length - q.whole : 0;
-      for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; out.push(n < 0 || n >= mine.length + grew ? free : mine[Math.min(n, mine.length - 1)]); }
+      for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; if ((q.frozen || []).some(([a, m]) => t >= a && t < a + m)) out.push(frozen); else out.push(n < 0 || n >= mine.length + grew ? free : mine[Math.min(n, mine.length - 1)]); }
       return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
     });
   }
-  return { first, at, aftermath, strip, armour };
+  return { first, going, free, at, aftermath, strip, armour };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

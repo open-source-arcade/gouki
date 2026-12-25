@@ -139,3 +139,25 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
 .support[hidden] { display: none; }
 .support .btn { padding: 0; min-width: 32px; min-height: 32px; line-height: 1; font-size: 16px; }
 @media (pointer: coarse) { .support .btn { min-width: 44px; min-height: 44px; } }
+
+/* guarding */
+.dot.answer { background: var(--violet); }
+#guard .card { margin-top: 12px; }
+#glesson { margin: 8px 0 0; }
+.gwho { display: flex; gap: 14px; align-items: flex-start; }
+.gwho > div { min-width: 0; flex: 1; }
+.gmoves { display: grid; grid-template-columns: max-content repeat(6, minmax(40px, 64px)); gap: 6px; align-items: center; margin: 10px 0; }
+.gmoves .btn { padding: 6px 2px; }
+#guard .btn:disabled { opacity: .35; cursor: default; border-color: var(--strong); }
+#gset .row { margin-top: 6px; }
+#gextra { min-height: 32px; }
+#gstrip { border-radius: 4px; background: none; cursor: pointer; touch-action: pan-y; }
+#gkey span { white-space: nowrap; }
+.gsteps { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px; }
+.gsteps button { width: 100%; height: 100%; text-align: left; font: 14px/1.45 var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.gsteps button:hover { border-color: var(--strong); }
+.gsteps button.on { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); background: var(--raised); }
+.gsteps small { font: 11px var(--mono); color: var(--faint); }
+@media (max-width: 860px) { .gwho { flex-direction: column; } .gwho .face { width: 100%; display: flex; align-items: center; gap: 10px; } .gwho .face img { width: 44px; height: 44px; flex: none; } .gwho > div { width: 100%; }
+  .gmoves { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gmoves .faint { grid-column: 1 / -1; } #guard h1 { font-size: 18px; }
+  #guard:not([hidden]) { display: flex; flex-direction: column; } #gset { order: 1; } #guard > .fold { order: 2; } }

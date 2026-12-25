@@ -32,7 +32,10 @@ SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 # [ROM 0x0702BE] once a tick: with somebody left of 80, or right of 303, the screen goes an eighth of the way (rounded away from where it is for
 # "right"); to the middle of the two when both are true. [ROM 0x01080A] it holds them 21 pixels inside. [ROM 0x01059A] bodies. [ROM 0x07CD0E] boxes that only
 # touch do not meet. The stage is 768 wide [MEASURED on 3 of the 11, in their own limits: -64 to 320]. How it follows upwards is left out: nothing in a comparison needs it.
-SCREEN = {"width": 384, "body": 21, "hold": [80, 303], "centre": 192, "ease": [3, 7], "push": [32, 16], "strict": True, "stage": 768, "step": [0, 0], "floor": 0, "beyond": 64}
+SCREEN = {"width": 384, "body": 21, "hold": [80, 303], "centre": 192, "ease": [3, 7], "push": [32, 16], "strict": True, "stage": 768, "step": [0, 0], "floor": 0, "beyond": 64,
+          # who takes a hit with the armour on slides for 5 ticks once the freeze is over [ROM 0x016296]: "by" the attack's push plus lighter[weight - the
+          # other's weight + 7] it begins at 5 + that many pixels a tick and loses "slow" before each one, 19 at most. The speed of the attacker is added [ROM 0x0160A6]
+          "slide": {"ticks": 5, "least": 5, "slow": 304 / 256, "most": 19, "lighter": [3, 3, 2, 2, 1, 1, 0, 0, 0, -1, -1, -2, -2, -3, -3, -3]}}
 LEVEL = {"L": "light", "M": "medium", "H": "heavy"}
 GUARD = {2: "standing", 4: "crouching"}          # [ROM 0x0158AC] the low 4 bits of an attack record's byte 4: how it has to be blocked; 0 = either way
 
@@ -126,7 +129,7 @@ class Rom:
         """an attack record, the parts whose meaning is known [ROM 0x014BD6 on]: damage before the game's adjustments, how to block it, ticks both freeze,
         and what it adds to the meter of an armour [ROM 0x02DB08]"""
         a = self.u32(self.table["attacks"] + 4 * number) + 32 * n
-        return {"damage": self.data[a], "block": GUARD.get(self.data[a + 4] & 15), "freeze": self.data[a + 7], "weight": self.data[a + 17]}
+        return {"damage": self.data[a], "block": GUARD.get(self.data[a + 4] & 15), "freeze": self.data[a + 7], "armour damage": self.data[a + 17], "push": self.data[a + 11]}
 
     def pieces(self, number, sl, page=None):
         """(pieces, note). page: the byte at +0x47, when it is not the character's own"""
@@ -332,10 +335,11 @@ def objects(text):
     return out
 
 
-# Hits do not stun these until the weights of the hits, none more than 50 ticks after the one before, add up to 60: Juggernaut at any time on the
+# Hits do not stun these until the armour damage of the hits, none more than 50 ticks after the one before, adds up to 60: Juggernaut at any time on the
 # ground [ROM 0x02DAD6], Zangief in two moves [ROM 0x03B014: +0xA0 is 0x2A and +0xD6 is 8 or 10; which moves those are is MEASURED]. Such a
 # hit freezes them for 6 ticks more than the attacker [ROM 0x02D9C4, 0x03AF9A]
 ARMOUR = [60, 6]
+WEIGHTS = 0x08AFEC          # a word per character, copied to +0xAB [ROM 0x01005E]
 ARMOURED = {6: (), 13: ("Siberian Bear Crusher", "Final Atomic Buster")}
 
 
@@ -381,6 +385,20 @@ def _solo(path, hits, free, wait):
     return _runs("active" if x else "startup" if any(out[k:]) or begins and k + 1 < begins else "recovery" for k, x in enumerate(out))
 
 
+def _loose(rom, path):
+    """the ticks whose frame has bit 7 of its second byte set: a freeze does not hold them like others; with bit 0 it only starts a tick late [MEASURED on five
+    normals of Juggernaut, hit on every tick]"""
+    out = []
+    for k, p in enumerate(path):
+        flag = rom.data[p[2] + 1] if p[2] else 0
+        if flag & 0x80:
+            if out and out[-1][1] == k and out[-1][2] == (flag & 1):
+                out[-1][1] = k + 1
+            else:
+                out.append([k + 1, k + 1, flag & 1])
+    return out
+
+
 def _spread(values):
     lo, hi = min(values), max(values)
     return "%+d" % lo if lo == hi else "%+d to %+d" % (lo, hi)
@@ -419,8 +437,8 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
             wait = tests[0]
         out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
                                phases=_solo(path, hits, free, wait), after=after,
-                               weighs=[[a, b, row["weight"], row["freeze"], int(thing)] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
-                               armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
+                               wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
+                               loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
     labels = [p.label for p in out]
     for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -518,6 +536,7 @@ def load(pack) -> Game:
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
         _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts)
+        c.weight = rom.u16(WEIGHTS + 2 * number)
         if number in ARMOURED and not ARMOURED[number]:
             c.armour = ARMOUR
             for p in (p for m in c.moves for p in m.performed):

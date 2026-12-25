@@ -115,6 +115,40 @@
       <li>Moves used on a fallen opponent or out of a block are left out, because their timing includes a freeze.</li>
     </ul></details>
 </div>
+<div class="main" id="guard" hidden>
+  <div class="head">
+    <div><h1 id="gtitle"></h1><div class="faint">Every tick here was recorded in the running game, at normal speed</div></div>
+    <button id="gcopy" class="btn">Copy link</button>
+  </div>
+  <section class="card lessons"><h2>Start here</h2><div class="row" id="glessons" role="group" aria-label="Lessons"></div><p id="glesson" aria-live="polite"></p></section>
+  <section class="card" id="gset">
+    <div class="gwho"><button class="face" id="gface" title="Choose a character"></button>
+      <div><div class="row" role="group" aria-label="Who attacks" id="groles"></div>
+        <div class="gmoves" id="gmoves"></div></div></div>
+    <div class="row" id="ganswers" role="group" aria-label="What the guarding side does"></div>
+    <div class="row" id="gextra"></div>
+  </section>
+  <div class="verdict" id="gsay" aria-live="polite"></div>
+  <section class="card travel">
+    <canvas id="gcanvas" role="img" aria-label="Both sides on a stage"></canvas>
+    <div class="nudge"><button id="gback" class="btn" aria-label="One tick back">&#9664;</button><input id="gtick" type="range" min="1" value="1" aria-label="Tick"><button id="gfore" class="btn" aria-label="One tick on">&#9654;</button></div>
+    <div id="gnow" class="faint"></div>
+    <canvas id="gstrip" role="img" aria-label="What both sides do on every tick"></canvas>
+    <div id="gkey" class="faint legend"></div>
+    <div class="row controls"><button id="gplay" class="btn" title="Space">Pause</button>
+      <label>Speed <select id="gspeed"><option value="0.1">0.1x</option><option value="0.25" selected>0.25x</option><option value="0.5">0.5x</option><option value="1">1x</option></select></label></div>
+  </section>
+  <ol id="gsteps" class="gsteps" aria-label="Step by step"></ol>
+  <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain">
+    <li>One side is always the same character, because that is how it was recorded. How long a block lasts depends on the attack, not on who guards.</li>
+    <li>The two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.</li>
+    <li>Only standing and crouching normal attacks are here. Special moves, jumping attacks, blocking in the air and corners are not recorded yet.</li>
+    <li>The attacker does one attack and then stands still, or keeps pressing the same button. In a match they would mix it with throws and other attacks.</li>
+    <li>Push blocks press one new button every tick, faster than most people can. How many presses it took is luck, and is what happened in that recording.</li>
+    <li>The game can skip ticks at its usual speed, so on a real machine all this goes by a little faster.</li>
+    <li>Fire, sparks and other loose objects are not drawn.</li>
+  </ul></details>
+</div>
 <div class="app" id="app">
   <aside class="side">
     <input id="search" type="search" placeholder="Search name, number or address" aria-label="Search animations">
@@ -204,6 +238,7 @@
 </div>
 <script src="gif.js"></script>
 <script src="compare.js"></script>
+<script src="guard.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

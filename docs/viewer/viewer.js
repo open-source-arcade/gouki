@@ -5,13 +5,13 @@
 const SpriteViewer = (() => {
   const $ = id => document.getElementById(id);
   const TILE = 16, FLIP_X = 1, FLIP_Y = 2;
-  const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages", COMPARE = "Compare";
+  const SCREEN_W = 384, SCREEN_H = 224, STAGES = "Stages", COMPARE = "Compare", GUARD = "Guarding";
   const games = {}, chars = {}, places = {}, waiting = {};
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;     /* then nothing plays until asked */
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: !calm, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
-    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null };
+    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -259,10 +259,10 @@ const SpriteViewer = (() => {
   }
   async function backdrop(id) {
     const at = S.game.id + "/stages/" + id;
-    S.backdrop = id; S.back = null; drawTravel(); drawVersus(); if (!id) return;
+    S.backdrop = id; S.back = null; drawTravel(); drawVersus(); drawGuard(); if (!id) return;
     try {
       waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
-      if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); }
+      if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); drawGuard(); }
     } catch (e) { fail("This stage could not be shown: " + e.message); }
   }
   function drawBackdrop(cx, p, left, width, top, height) {                 /* the layers where the captured screen had them, continued sideways */
@@ -293,7 +293,7 @@ const SpriteViewer = (() => {
       cx.drawImage(pic.red, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z);
     }
     if (boxes) for (const [role, bx, by, rx, ry] of ch.boxes[setNo]) {
-      if (!S.roles[role]) continue;
+      if (boxes === "attack" ? role !== boxes : !S.roles[role]) continue;
       cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(px + ((flip ? -bx : bx) - rx) * z, py + (by - ry) * z, 2 * rx * z, 2 * ry * z);
     }
   }
@@ -403,27 +403,34 @@ const SpriteViewer = (() => {
     const at = S.game.screen && (S.game.stages.find(p => p.id === S.backdrop) || {}), wide = at && ((S.game.screen.stages || {})[at.number] || S.game.screen.stage), body = wide && S.game.screen.body;
     V.ends = !wide ? null : V.corner === "left" ? [-Math.floor(half) - body, wide - Math.floor(half) - body] : V.corner === "right" ? [Math.ceil(half) + body - wide, Math.ceil(half) + body] : [-wide / 2, wide / 2];
     V.at = [side(a, -Math.floor(half), 1 + Math.max(0, -V.late), true), side(b, Math.ceil(half), 1 + Math.max(0, V.late), false)];
-    const r = V.r = Matchup.first(...V.at, S.game.screen, V.ends && { walls: V.ends }); V.ready = r.sides;
-    V.still = null; V.tick = Math.min(V.tick, r.tick ?? r.last);
-    V.after = Matchup.aftermath(r, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
+    const play = [...V.at, S.game.screen, V.ends && { walls: V.ends }]; V.steps = V.blocks ? [Matchup.first(...play)] : Matchup.going(...play);      /* every contact up to the one that stuns; texts are about the first, the picture and the rows go on to the last */
+    const r = V.steps[0], z = V.r = V.steps[V.steps.length - 1]; V.ready = z.sides;
+    V.still = null; V.tick = Math.min(V.tick, z.tick ?? z.last);
+    V.after = Matchup.aftermath(z, V.blocks); V.guards = V.blocks && r.tick !== null && !["busy", "early", "nothing"].includes(V.after.why) && V.after.how !== "grab";
     V.armour = [0, 1].map(i => r.tick === null || V.guards ? null : Matchup.armour(r, i));
     const names = V.sides.map(titleOf), mirror = a.ch === b.ch, who = V.sides.map((s, i) => (mirror ? (i ? "the right " : "the left ") : "") + s.ch.name), moveOf = s => s.ch.moves.find(m => m.id === s.move).name, up = t => t[0].toUpperCase() + t.slice(1);
     V.who = V.sides.map((s, i) => (mirror ? (i ? "Right " : "Left ") : "") + s.ch.name); const maybe = r.doubts.length > 0;
     const say = !runOf(a) && !runOf(b) ? "Pick a move for at least one side." : r.winner === "none" ? "They never touch." :
       r.winner === "both" ? "Both get hit on the same tick: a trade." : up(who[r.winner === "first" ? 1 : 0]) + (r.hits.some(h => h && h.own) ? " gets hit by their own projectile, sent back by " : r.hits.some(h => h && h.grab) ? " gets grabbed by " : V.guards ? " blocks " : " gets hit by ") + who[r.winner === "first" ? 0 : 1] + "'s " + moveOf(V.sides[r.winner === "first" ? 0 : 1]) + (V.armour.some(g => g && g.holds) ? ", but their armour holds." : ".");
+    /* the later contacts, in words */
+    const landed = q => q.hits[0] && q.hits[1] ? "both get hit at once" : (i => who[1 - i] + (q.hits[i].grab ? " gets grabbed by " : " gets hit by ") + who[i] + "'s " + moveOf(V.sides[i]) + (Matchup.armour(q, 1 - i)?.holds ? " and the armour holds" : ""))(q.hits[0] ? 0 : 1);
+    const later = V.steps.slice(1).filter(q => q.tick !== null), hurts = later.filter((q, n) => n === later.length - 1 || !(Matchup.armour(q, q.hits[0] ? 1 : 0) || {}).holds), end = hurts[hurts.length - 1];
+    const then = V.steps.length < 2 ? "" : !end ? " Nothing else hits after that." : " " + (later.length > 1 ? "After " + later.length + " more hits: " : "Then ") + landed(end) + (end.doubts.length ? ", probably." : ".");
     document.querySelectorAll("#versus [data-side]").forEach((card, i) => {
       const struck = !!r.hits[1 - i], lands = !!r.hits[i];
       card.classList.toggle("hurt", struck);
       card.querySelector(".outcome").textContent = struck ? (r.hits[1 - i].grab ? maybe ? "May get grabbed" : "Gets grabbed" : V.guards ? "Blocks" : maybe ? "May get hit" : "Gets hit") + (V.armour[i] && V.armour[i].holds ? ", armour holds" : "") + (lands ? ", and hits too" : "") : lands ? (r.hits[i].grab ? maybe ? "May land the grab" : "Lands the grab" : V.guards ? "Is blocked" : maybe ? "May land the hit" : "Lands the hit") : "";
+      if (end && end !== r && end.hits[1 - i] && lands) card.querySelector(".outcome").textContent += ", then gets hit";
     });
     const more = [];
+    V.steps.forEach((q, n) => { if (n && q.tick !== null) more.push("On tick " + (q.tick - r.begin + 1) + " from the start, " + landed(q) + "."); });
     r.hits.forEach((h, i) => { if (h) { const other = 1 - i, late = r.tick - V.at[other].start + 1; more.push((h.own ? up(who[other]) + "'s own projectile" : up(who[i]) + "'s " + moveOf(V.sides[i]) + (h.thing ? " projectile" : "")) + (h.grab ? " grabs " : V.guards ? " touches " : " hits ") + who[other] + " on tick " + (r.tick - V.at[i].start + 1) + " of " + (h.own ? who[i] + "'s " + moveOf(V.sides[i]) : "the move") + (runOf(V.sides[other]) ? late < 1 ? ", before " + who[other] + "'s " + moveOf(V.sides[other]) + " starts" : ", which is tick " + late + " of " + who[other] + "'s " + moveOf(V.sides[other]) : "") + "."); } });
     V.sides.forEach((s, i) => {                                            /* the game picks some versions by distance */
       const q = runOf(s), t = V.at[i].start - 1; if (!q || !q.apart || (r.tick !== null && t >= r.tick)) return;
       const gap = Math.abs(Matchup.at(V.ready[1 - i], t)[0].x - Matchup.at(V.ready[i], t)[0].x);
       if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
     });
-    V.armour.forEach((g, i) => { if (g) more.push("The game holds back stun for " + who[i] + " here until the hits add up. " + (g.holds === null ? "How much this one counts is not known." : g.holds ? "This hit takes health but does not stun" + (r.sides[i].run && r.tick >= V.at[i].start ? ", and their move goes on. It can still hit back." : ".") : "This hit is strong enough to stun on its own.")); });
+    V.armour.forEach((g, i) => { if (g) more.push("The game holds back stun for " + who[i] + " here until the hits add up. " + (g.holds === null ? "How much this one counts is not known." : g.holds ? "This hit takes health but does not stun" + (r.sides[i].run && r.tick >= V.at[i].start ? ", and their move goes on." : ".") : "This hit is strong enough to stun on its own.")); });
     const why = { grab: "This grab is put where the opponent stands. How it aims at one who moves is not known, so the real result can differ.",
       varies: "Where one of these moves goes depends on where the opponent is, or on chance. This shows one time it was made, so the real result can differ.", super: "A projectile meets a super here. Which one is left is not known, so the real result can differ.",
       unseen: "One of these moves has no attack box in what was recorded, but may still hit. The real result can differ.", projectiles: "A projectile is sent back here, and how this one flies afterwards is not known, so the real result can differ.",
@@ -435,12 +442,12 @@ const SpriteViewer = (() => {
         m.what === "break" ? m.by === null ? "The projectiles meet" + on + " and destroy each other." : by + "projectile destroys the other one" + on + "." :
         by + moveOf(V.sides[m.by]) + (m.what === "turn" ? " sends the projectile back" : m.what === "swallow" ? " takes the projectile away" : " erases the projectile") + on + "."); }
     if (r.sides.screened) more.push("The edge of the screen matters here. This starts with the screen centred between the two" + (V.corner ? ", as far as the corner allows." : ".") + "");
-    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say) + "</b>";
+    $("verdict").innerHTML = "<b>" + esc((r.doubts.length && r.winner !== "none" ? "Uncertain: " : "") + say + then) + "</b>";
     $("vmore").innerHTML = more.concat(r.doubts.map(d => why[d])).map(t => "<p>" + esc(t) + "</p>").join("");
     $("vapart").value = V.apart; $("vapartnow").textContent = V.apart + " pixels"; $("vlate").value = V.late;
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
-    $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
-    V.rows = Matchup.strip(r, V.after, (S.game.phases || []).length - 1);
+    $("vtick").min = r.begin; $("vtick").max = z.tick ?? z.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
+    V.rows = Matchup.strip(z, V.after, (S.game.phases || []).length - 1, (S.game.phases || []).findIndex(p => p[0] === "freeze"));
     for (const e of document.querySelectorAll("#versus [data-after]")) e.hidden = (e.dataset.after === "1") !== !!(S.game.phases || []).length;
     for (const e of document.querySelectorAll("#versus [data-strict]")) e.hidden = (e.dataset.strict === "1") !== !!S.game.screen.strict;      /* texts for games with and without what follows a contact */
     $("vblock").checked = V.blocks; $("vcorner").value = V.corner; $("vfree").textContent = freeText(V);
@@ -449,16 +456,19 @@ const SpriteViewer = (() => {
   }
   /* ---- the strip: a row of coloured ticks per side, what each does up to the contact and, where it was measured, until both are free ---- */
   function freeText(V) {
-    const r = V.r, a = V.after, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null) return "";
+    const r = V.r, a = V.after, name = r.done.length ? "last hit" : null, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null && !r.done.length) return "";
+    if (r.tick === null) {
+      const f = Matchup.free(V.steps), d = f && f[1] - f[0]; return r.done.length && f ? "After the last hit " + (d ? V.who[d > 0 ? 0 : 1] + " can act " + ticksOf(Math.abs(d)) + " sooner. " : "both can act on the same tick. ") + "This is worked out from the game's rules and from what was measured on others." : "";
+    }
     if (a.why) return { nothing: "", early: "What follows is not known here: it was only measured on an opponent who stands on the ground.", height: "What follows is not known here: this jump was measured from another height.",
       armour: "What follows is not known here: later hits of this move may still land, and enough of them get through the armour.",
       busy: V.who[r.hits[0] ? 1 : 0] + " cannot block here, in the middle of their own move.",
       unknown: "What follows this " + hit + " was not measured for a contact on tick " + (r.tick - r.sides[r.hits[0] ? 0 : 1].start + 1) + " of the move." }[a.why];
     const sum = l => l.reduce((n, p) => n + p[1], 0), own = sum(a.own), other = sum(a.other), plus = other - own, me = V.who[a.by], it = V.who[1 - a.by];
-    return "After the " + hit + ", " + me + (own ? " is free in " + ticksOf(own) + " and " + it + " in " : " is already free and " + it + " is in ") + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
+    return "After the " + (name || hit) + ", " + me + (own ? " is free in " + ticksOf(own) + " and " + it + " in " : " is already free and " + it + " is in ") + ticksOf(other) + ": " + (plus ? (plus > 0 ? me : it) + " can act " + ticksOf(Math.abs(plus)) + " sooner." : "both can act on the same tick.") +
       (a.from === null ? " This projectile did the same at every distance it was measured at, " + S.game.phasesFrom + "." : " This was measured " + S.game.phasesFrom + ", from " + a.from + " pixels.") +
       (a.held ? " Hit " + a.held + " gets through the armour." : a.held === 0 ? " The armour takes this without stun: that part follows from the game's rule." : "") +
-      (a.held === 0 && a.mid ? " " + it + "'s own move goes on meanwhile, and what it hits is not shown." : a.mid ? " Here " + it + " is hit in the middle of a move. That can change how many hits of a move land, and then the numbers are off." : "");
+      (a.held === 0 && a.mid ? " " + it + "'s own move goes on meanwhile, and what it hits is not known here." : a.mid ? " Here " + it + " is hit in the middle of a move. That can change how many hits of a move land, and then the numbers are off." : "");
   }
   function drawStrip() {
     const V = S.vs, names = S.game.phases || [], cv = $("vstrip"); $("vstrip").hidden = $("vkey").hidden = !names.length; if (!names.length) return;
@@ -474,7 +484,7 @@ const SpriteViewer = (() => {
       }
     });
     const line = (t, colour, w) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - w, (t - V.r.begin) * z), 8, w, H - 8); };
-    if (V.r.tick !== null) line(V.r.tick, css("--attack"), 2);
+    for (const q of V.steps) if (q.tick !== null) line(q.tick, css("--attack"), 2);
     line(V.tick, css("--text"), 2);
   }
   function drawVersus() {
@@ -495,15 +505,15 @@ const SpriteViewer = (() => {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
     if (V.ends) for (const e of V.ends) if (e === x0 || e === x1) { cx.fillStyle = css("--accent"); cx.fillRect(e === x0 ? 0 : vw - 4, 0, 4, h * z); }      /* the wall */
-    const contact = V.tick === V.r.tick, struck = i => contact && !!V.r.hits[1 - i];
+    const now = V.steps.find(q => q.tick === V.tick), contact = !!now, struck = i => contact && !!now.hits[1 - i];
     [0, 1].sort((i, j) => struck(i) - struck(j)).forEach(i => Matchup.at(V.ready[i], V.tick).forEach(p =>
       sprite(cx, V.ready[i].ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true, struck(i) && !p.thing)));
-    if (contact) for (const hit of V.r.hits) if (hit) {        /* where the two boxes overlap */
+    if (contact) for (const hit of now.hits) if (hit) {        /* where the two boxes overlap */
       const [a, b] = hit.boxes, l = Math.max(a[0] - a[2], b[0] - b[2]), r = Math.min(a[0] + a[2], b[0] + b[2]), t = Math.max(a[1] - a[3], b[1] - b[3]), u = Math.min(a[1] + a[3], b[1] + b[3]);
       cx.fillStyle = css("--attack"); cx.globalAlpha = .55; cx.fillRect((l - x0) * z, (t - y0) * z, Math.max(2, (r - l) * z), Math.max(2, (u - t) * z)); cx.globalAlpha = 1;
     }
     const tags = V.ready.map((q, i) => {                                   /* a name over each side, and HIT over whoever was hit */
-      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (V.r.hits[1 - i].grab ? ": GRABBED" : V.guards ? ": BLOCKS" : ": HIT") + (V.r.doubts.length ? "?" : "") : "");
+      const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (now.hits[1 - i].grab ? ": GRABBED" : V.guards ? ": BLOCKS" : ": HIT") + (now.doubts.length ? "?" : "") : "");
       cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: cx.measureText(text).width + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
     });
     for (const g of tags) { g.x = Math.max(g.w / 2 + 4, Math.min(vw - g.w / 2 - 4, g.x)); g.y = Math.max(g.h + 4, g.y); }
@@ -511,7 +521,7 @@ const SpriteViewer = (() => {
     for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - g.h / 2); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
     $("vtick").value = V.tick; drawStrip();
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
-    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (V.r.hits[0] && V.r.hits[1] ? " get hit" : V.r.hits.some(h => h && h.grab) ? " gets grabbed" : V.guards ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+    $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (now.hits[0] && now.hits[1] ? " get hit" : now.hits.some(h => h && h.grab) ? " gets grabbed" : V.guards ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
   }
   async function person(G, id) {                                           /* a character's data, loaded and decoded once */
     const key = G.id + "/" + id;
@@ -692,6 +702,75 @@ const SpriteViewer = (() => {
     if (!S.loop) return setPlaying(false);
     setFrame(a.end[0] === "loop" ? a.end[1] : 0);
   }
+  /* ---- guarding: recorded exchanges, explained by guard.js.
+     G: { doc: the rows of one character, other: the character on the other side, want: { attacks, stance, button, act, again }, row, story, tick, wait, playing, speed, lesson } ---- */
+  const guards = {}, phaseOf = name => S.game.phases.findIndex(p => p[0] === name), BUTTONS = ["lp", "mp", "hp", "lk", "mk", "hk"];
+  const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}) });
+  const rowOf = (V, w) => V.doc.rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && r.again === (w.again || 0));
+  function renderGuard() {
+    const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
+    if (!V.doc.rows.some(r => r.attacks === w.attacks)) w.attacks = V.doc.rows[0].attacks;
+    if (w.again && !rowOf(V, w)) w.again = 0;
+    V.row = rowOf(V, w) || rowOf(V, { ...w, act: "crouch", again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
+    Object.assign(w, { stance: V.row.stance, button: V.row.button, act: V.row.act, again: V.row.again });
+    const me = V.ch, it = V.other, mirror = me === it; V.chs = w.attacks ? [me, it] : [it, me];
+    V.names = V.chs.map((c, i) => mirror ? (i ? "The guarding " : "The attacking ") + c.name : c.name);
+    const attack = (w.stance === "stand" ? "Standing " : "Crouching ") + w.button.toUpperCase();
+    V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: "crouch", again: 0 }));
+    V.sides = V.row.sides.map((s, i) => { const shows = V.chs[i].shows ||= new Map(V.chs[i].anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]]))); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
+      return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
+    V.pics = V.chs.map(cache); V.pals = V.chs.map((c, i) => colours(c, i && mirror && c.palettes.length > 1 ? 1 : 0)); V.still = null; V.tick = Math.min(V.tick, V.story.length);
+    $("gtitle").textContent = V.names[1] + " guards against " + V.chs[0].name + "'s " + attack; document.title = $("gtitle").textContent + " - Gouki viewer";
+    const thumb = S.game.characters.find(c => c.id === me.id).thumb; $("gface").innerHTML = '<img alt="" src="' + thumb + '"><span>' + esc(me.name) + "</span>";
+    $("groles").innerHTML = btn("role", 1, me.name + " attacks", !!w.attacks, true) + btn("role", 0, me.name + " guards", !w.attacks, V.doc.rows.some(r => !r.attacks)) + '<span class="faint">against ' + esc(it.name) + "</span>";
+    $("gmoves").innerHTML = [["stand", "Standing"], ["crouch", "Crouching"]].map(([st, label]) => '<span class="faint">' + label + "</span>" + BUTTONS.map(b => { const can = V.doc.rows.some(r => r.attacks === w.attacks && r.stance === st && r.button === b);
+      return btn("attack", st + "-" + b, b.toUpperCase(), st === w.stance && b === w.button, can, can ? label + " " + b.toUpperCase() : "Does not reach at any distance that was recorded"); }).join("")).join("");
+    const kind = w.act.split("-")[0], has = act => V.doc.rows.some(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === act);
+    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, text, kind === id, can, can ? "" : "Did not come out in the recordings"); }).join("");
+    $("gextra").innerHTML = kind === "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
+      kind === "crouch" || kind === "strike" ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> The attacker keeps pressing " + w.button.toUpperCase() + "</label>" : "";
+    $("glessons").innerHTML = Guarding.LESSONS.map((l, i) => btn("lesson", i, l.title, V.lesson === i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
+    $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : Guarding.LESSONS[V.lesson].text;
+    $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
+    $("gsteps").innerHTML = V.story.steps.map((s, i) => '<li><button data-step="' + i + '"><small>' + (s.from === s.to ? "tick " + s.from : "ticks " + s.from + " to " + s.to) + "</small><b>" + esc(s.title) + "</b><span>" + esc(s.text) + "</span></button></li>").join("");
+    const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + ' <span><i class="dot answer"></i>answer possible</span>';
+    $("gtick").max = V.story.length; $("gplay").textContent = V.playing ? "Pause" : "Play";
+    history.replaceState(null, "", guardLink(V)); drawGuard();
+  }
+  function drawGuard() {
+    const V = S.guard; if (!V || !V.row || $("guard").hidden) return;
+    const cv = $("gcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, all = V.sides.flat(), k = V.tick - 1;
+    if (!V.still || V.still.back !== S.back || V.still.near !== vw < 600) {
+      const near = vw < 600, room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { const mid = Math.round((x0 + x1) / 2); x0 = mid - least / 2; x1 = x0 + least; }
+      const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0, near });
+      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0, still.width, S.game.floor + y0, still.height);
+      V.still = still;
+    }
+    const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d"), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
+    if (S.grid) ruler(cx, x0, x1, y0, h, z);
+    [1, 0].forEach(i => { const p = V.sides[i][k]; if (p.show) sprite(cx, V.chs[i], V.pics[i], V.pals[i], (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, "attack", struck(i)); });
+    const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
+    const tall = (i, p) => { const l = p.show && V.chs[i].lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
+    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = V.chs[i].name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = cx.measureText(text).width + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
+    if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
+    for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - 12); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
+    const open = V.story.window.find(([a, b]) => V.tick >= a && V.tick <= b);
+    $("gtick").value = V.tick; $("gnow").textContent = "Tick " + V.tick + " of " + V.story.length + ", " + (n => n + (n === 1 ? " pixel" : " pixels"))(Math.abs(V.sides[1][k].x - V.sides[0][k].x)) + " apart" + (open ? ", " + ticksOf(open[1] - V.tick + 1) + " left to answer" : "");
+    document.querySelectorAll("#gsteps button").forEach((b, i) => { const s = V.story.steps[i], on = V.tick >= s.from && V.tick <= s.to; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    drawGuardStrip();
+  }
+  function drawGuardStrip() {
+    const V = S.guard, cv = $("gstrip"), W = cv.clientWidth, H = 110, dpr = window.devicePixelRatio || 1, long = V.story.length, z = W / long, cx = cv.getContext("2d"), names = S.game.phases, free = names.length - 1;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
+    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
+    V.story.p.forEach((row, i) => { const y = 18 + i * 36; label(V.names[i], y);
+      for (let k = 0, n; k < row.length; k += n) { for (n = 1; row[k + n] === row[k];) n++; if (row[k] === free) continue; cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); count(k, n, y); } });
+    label("Push block or guard cancel possible", 90); for (const [a, b] of V.story.window) { cx.fillStyle = css("--violet"); cx.fillRect((a - 1) * z, 90, (b - a + 1) * z - 1, 18); count(a - 1, b - a + 1, 90); }
+    const line = (t, colour) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - 2, (t - 1) * z), 8, 2, H - 8); };
+    for (const m of V.row.met) line(m[0], css("--attack"));
+    line(V.tick, css("--text"));
+  }
   let then = 0, owed = 0, late = 0;
   function clock(now) {
     const dt = Math.min(100, now - then); then = now;
@@ -709,14 +788,19 @@ const SpriteViewer = (() => {
       late += dt / 1000 * S.game.tickHz * V.speed;
       if (late >= 1) {                                                     /* stay on the contact for a moment, then start over */
         const end = V.r.tick ?? V.r.last, n = Math.floor(late); late %= 1;
-        if (V.tick >= end) { V.wait += n; if (V.wait > 60 * V.speed) { V.wait = 0; V.tick = V.r.begin; drawVersus(); } } else { V.tick = Math.min(end, V.tick + n); drawVersus(); }
+        if (V.tick >= end) { V.wait += n; if (V.wait > 60 * V.speed) { V.wait = 0; V.tick = V.r.begin; drawVersus(); } } else { const to = V.tick + n, hit = V.steps.find(q => q.tick !== null && q.tick > V.tick && q.tick <= to); V.tick = Math.min(end, hit ? hit.tick : to); drawVersus(); }
       }
+    }
+    const Q = S.section === GUARD && S.guard;
+    if (Q && Q.playing && Q.row) {
+      late += dt / 1000 * S.game.tickHz * Q.speed;
+      if (late >= 1) { const n = Math.floor(late); late %= 1; if (Q.tick >= Q.story.length) { Q.wait += n; if (Q.wait > 60 * Q.speed) { Q.wait = 0; Q.tick = 1; drawGuard(); } } else { const next = Q.row.met.find(m => m[0] > Q.tick && m[0] <= Q.tick + n); Q.tick = Math.min(Q.story.length, next ? next[0] : Q.tick + n); drawGuard(); } }
     }
     requestAnimationFrame(clock);
   }
 
   /* ---- sections: characters, art nobody owns, stages ---- */
-  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : [])];
+  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : []), ...(G.guards ? [GUARD] : [])];
   function renderRoster(G, section, id) {
     document.querySelectorAll("#games .btn").forEach(b => b.classList.toggle("on", b.dataset.g === G.id));
     $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");
@@ -725,9 +809,9 @@ const SpriteViewer = (() => {
     $("roster").innerHTML = section === STAGES ? G.stages.map(x => face(x, " place", x.name)).join("") :
       G.characters.filter(x => x.section === section).map(x => face(x, section === G.characters[0].section ? "" : " place", x.name + ": " + x.anims + " animations, " + x.named + " named")).join("");
     const on = $("roster").querySelector('[data-c="' + id + '"]'); if (on) { on.classList.add("on"); reveal($("roster"), on); }
-    S.section = section; $("roster").hidden = section === COMPARE; $("app").hidden = section === STAGES || section === COMPARE; $("scene").hidden = section !== STAGES; $("versus").hidden = section !== COMPARE;
+    S.section = section; $("roster").hidden = section === COMPARE || section === GUARD; $("app").hidden = [STAGES, COMPARE, GUARD].includes(section); $("guard").hidden = section !== GUARD; $("scene").hidden = section !== STAGES; $("versus").hidden = section !== COMPARE;
   }
-  const home = (G, s) => "#" + G.id + "/" + (s === COMPARE ? "compare" : s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
+  const home = (G, s) => "#" + G.id + "/" + (s === COMPARE ? "compare" : s === GUARD ? "guard" : s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
 
   let ticket = 0;
   async function go(hash) {
@@ -746,6 +830,17 @@ const SpriteViewer = (() => {
         renderRoster(G, STAGES, pid); showPlace(+want.get("colours") || 0);
         history.replaceState(null, "", placeLink());
         return;
+      }
+      if (c === "guard" && games[gid].guards) {
+        const G = games[gid], want = new URLSearchParams(query || ""), old = S.guard && S.guard.game === G && !query ? S.guard : null, ids = G.guards.with, id = old ? old.doc.id : ids.includes(want.get("who")) ? want.get("who") : G.guards.first, at = gid + "/guard/" + id;
+        const [, me] = await Promise.all([waiting[at] ||= load("data/" + at + ".js"), person(G, id)]), other = await person(G, guards[at].with);
+        if (mine !== ticket) return;
+        if (S.game !== G) S.backdrop = S.back = null;
+        S.game = G; S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, GUARD, "");
+        const [stance, button] = (want.get("attack") || "stand-hp").split("-");
+        S.guard = old || { game: G, doc: guards[at], ch: me, other, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, lesson: query ? null : 0, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0 } };
+        if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
+        renderGuard(); return;
       }
       if (c === "compare" && sections(games[gid]).includes(COMPARE)) {
         const G = games[gid], want = new URLSearchParams(query || ""), able = G.characters.filter(x => x.performed), old = S.vs && S.vs.game === G && !query ? S.vs : null;
@@ -842,11 +937,29 @@ const SpriteViewer = (() => {
         s.run = 0; s.up = null; S.vs.tick = 0; renderVersus(); return s.move;
       });
     });
+    const hold = tick => { const V = S.guard; V.playing = false; V.tick = Math.max(1, Math.min(V.story.length, tick)); $("gplay").textContent = "Play"; drawGuard(); };
+    const guarded = (change, focus) => { const V = S.guard; Object.assign(V.want, change); V.lesson = "lesson" in change ? V.lesson : null; V.tick = 1; V.wait = 0; renderGuard(); const b = document.querySelector(focus); if (b) b.focus({ preventScroll: true }); };
+    on("guard", "click", e => {
+      const b = e.target.closest("button"), V = S.guard; if (!b || !V) return; const d = b.dataset;
+      if (d.role) guarded({ attacks: +d.role }, '#groles .on');
+      else if (d.attack) { const [stance, button] = d.attack.split("-"); guarded({ stance, button }, "#gmoves .on"); }
+      else if (d.act) guarded({ act: d.act === "push" ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
+      else if (d.step) hold(V.story.steps[d.step].from);
+      else if (d.lesson) { const l = Guarding.LESSONS[d.lesson], r = Guarding.find(V.doc.rows, { ...l.want, attacks: V.want.attacks }); V.lesson = +d.lesson; V.playing = !calm; guarded({ stance: r.stance, button: r.button, act: r.act, again: r.again, lesson: 1 }, "#glessons .on"); delete V.want.lesson; if (innerWidth <= 860) $("glesson").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }
+    });
+    on("guard", "change", e => { if (e.target.id === "gagain") guarded({ again: e.target.checked ? 1 : 0 }, "#gagain"); });
+    on("gplay", "click", () => { const V = S.guard; V.playing = !V.playing; $("gplay").textContent = V.playing ? "Pause" : "Play"; });
+    on("gback", "click", () => hold(S.guard.tick - 1)); on("gfore", "click", () => hold(S.guard.tick + 1)); on("gtick", "input", e => hold(+e.target.value)); on("gspeed", "change", e => { S.guard.speed = +e.target.value; });
+    const touch = e => { const b = $("gstrip").getBoundingClientRect(); hold(1 + Math.floor((e.clientX - b.left) / b.width * S.guard.story.length)); };
+    on("gstrip", "pointerdown", e => { touch(e); $("gstrip").setPointerCapture(e.pointerId); }); on("gstrip", "pointermove", e => { if (e.buttons) touch(e); });
+    on("gface", "click", () => { $("ptitle").textContent = "Character"; picker.done = null; picker.faces = "guard"; $("pmoves").innerHTML = ""; $("pfaces").hidden = false;
+      $("pfaces").innerHTML = S.game.characters.filter(c => S.game.guards.with.includes(c.id)).map(c => '<button class="face' + (c.id === S.guard.doc.id ? " on" : "") + '" data-guard="' + c.id + '"><img alt="" src="' + c.thumb + '"><span>' + esc(c.name) + "</span></button>").join(""); $("picker").showModal(); });
     on("tpick", "click", () => openPicker(S.ch.name, S.ch, theMove().id, S.flip, false, "moves", (_, move) => { $("tmove").value = move; $("tmove").dispatchEvent(new Event("change")); }));
     on("pclose", "click", () => $("picker").close());
-    on("picker", "close", () => { const b = picker.faces ? document.querySelector('[data-side="' + (picker.right ? 0 : 1) + '"] [data-open="' + picker.part + '"]') : $("tpick"); if (b) b.focus({ preventScroll: true }); });   /* its button was drawn anew */
+    on("picker", "close", () => { const b = picker.faces === "guard" ? $("gface") : picker.faces ? document.querySelector('[data-side="' + (picker.right ? 0 : 1) + '"] [data-open="' + picker.part + '"]') : $("tpick"); if (b) b.focus({ preventScroll: true }); });   /* its button was drawn anew */
     on("picker", "click", async e => {
       if (e.target === $("picker")) return $("picker").close();            /* outside the panel */
+      const g = e.target.closest("[data-guard]"); if (g) { const w = new URLSearchParams(guardLink(S.guard).split("?")[1]), lesson = S.guard.lesson; w.set("who", g.dataset.guard); $("picker").close(); await go("#" + S.game.id + "/guard?" + w); S.guard.lesson = lesson; return renderGuard(); }
       const c = e.target.closest("[data-ch]"), m = e.target.closest("[data-move]");
       if (m) { picker.done(null, m.dataset.move); $("picker").close(); }
       else if (c) {
@@ -860,7 +973,7 @@ const SpriteViewer = (() => {
     on("vplay", "click", () => { S.vs.playing = !S.vs.playing; $("vplay").textContent = S.vs.playing ? "Pause" : "Play"; });
     on("vback", "click", () => rest(S.vs.tick - 1)); on("vfore", "click", () => rest(S.vs.tick + 1));
     on("versus", "click", e => { const b = e.target.closest("[data-nudge]"); if (b) { const i = $(b.dataset.nudge); i.value = +i.value + +b.dataset.by; i.dispatchEvent(new Event("input")); } });
-    on("vcontact", "click", () => rest(S.vs.r.tick)); on("vtick", "input", e => rest(+e.target.value));
+    on("vcontact", "click", () => { const l = S.vs.steps.map(q => q.tick).filter(t => t !== null); rest(l.find(t => t > S.vs.tick) ?? l[0]); });      /* the next one, and from the last back to the first */ on("vtick", "input", e => rest(+e.target.value));
     on("vcorner", "change", e => { S.vs.corner = e.target.value; judge(); });
     on("vblock", "change", e => { S.vs.blocks = e.target.checked; judge(); });
     const point = e => { const V = S.vs, b = $("vstrip").getBoundingClientRect(); if (V && V.long) rest(Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, V.r.begin + Math.floor((e.clientX - b.left) / b.width * V.long)))); };
@@ -871,13 +984,15 @@ const SpriteViewer = (() => {
       try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }
       setTimeout(() => { $(id).textContent = "Copy link"; }, 1600);
     });
-    copy("copy"); copy("scenecopy"); copy("vcopy");
-    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : draw(); });
-    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.anim && (draw(), drawTravel()));
+    copy("copy"); copy("scenecopy"); copy("vcopy"); copy("gcopy");
+    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : draw(); });
+    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
       if ($("picker").open || e.target.tagName === "BUTTON" && e.key === " ") return;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
       const duel = S.section === COMPARE && S.vs && { " ": () => $("vplay").click(), ArrowLeft: () => rest(S.vs.tick - 1), ArrowRight: () => rest(S.vs.tick + 1) }[e.key];
+      const guard = S.section === GUARD && S.guard && { " ": () => $("gplay").click(), ArrowLeft: () => hold(S.guard.tick - 1), ArrowRight: () => hold(S.guard.tick + 1) }[e.key];
+      if (guard) { e.preventDefault(); return guard(); }
       if (duel) { e.preventDefault(); return duel(); }
       if (!S.anim) return;
       const near = d => { const l = shown(), i = l.indexOf(S.anim); if (l.length) setAnim(l[(i + d + l.length) % l.length].id); };
@@ -889,7 +1004,7 @@ const SpriteViewer = (() => {
 
   return {
     known: [],
-    games(list) { this.known = list; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
+    games(list) { this.known = list; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
     state: S,
     async start() {
       try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }

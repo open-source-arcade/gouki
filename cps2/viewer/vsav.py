@@ -24,7 +24,7 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
-from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, slug, stages, vsav_travel
+from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
 from cps2.viewer.vsav_rom import Tables
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
@@ -644,5 +644,7 @@ def load(pack) -> Game:
                 sum(any(p.line != GREY for f in x.frames for p in f.pieces) for x in anims), len(anims)))))
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
-    return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, "against a Morrigan who stood still or guarded")
+    game = Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, phases_from="against a Morrigan who stood still or guarded")
+    game.guards = {"first": vsav_guard.FIRST, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars])}
+    return game
