@@ -21,11 +21,13 @@
 --   part files of a run without PROBE_TRAVEL> gathers the stance lines of both, --objects part?.txt the object lines (object|character|frame|sprite list:page:colours:box
 --   table:8 box numbers|ticks); python3 tools/xmvsf_travel.py checks it all
 --   PASS: 18 "ready ... true" lines and one "travel" line per move, button and stance, no "none", no ERR.
--- travel|character|name|ground or air|motion|button|F=ticks until standing again, - = not within 400|gap=smallest,largest[,touched: the opponent was caught]|hits=first-last tick:attack
+-- travel|character|name|ground or air|motion|button|F=ticks until standing again, - = not within 400|gap=smallest,largest[,touched: the opponent was caught][,halt=ticks in which the opponent stood still, as in the
+--   flash of a super]|hits=first-last tick:attack
 --   number[p],...|path|things; attack number = +0x80, a row of the table at 0x08AA22, while an attack box is out; p = a projectile's
 --   path = runs of dx:dy:record[s][~]*ticks: dx forward and dy down from where it stood (the ground below, in the air), counted from the
 --   first tick of the move's own animation. s = the game takes no hits for it on that tick (+0x83 is 0 [ROM 0x07C7F2]). ~ = it faces the other way.
---   things = each tick:path of the same kind, but s = it touches nothing (+0x82 is 0 [ROM 0x07C7D6])
+--   things = each tick:path of the same kind, but s = it touches nothing (+0x82 is 0 [ROM 0x07C7D6],
+--   or it is not in the list the hit pass goes through, 0xFFE274, where a new one is a tick or two late)
 -- The game runs at normal speed for this, one tick a frame (0xFF5118 = 0 [ROM 0x00A50A]); its default is 11 ticks in 10 frames. The
 -- opponent stays GAP pixels ahead, takes no hits (its +0x83 is cleared as the hit pass starts, 0x07C600) and does not push (0xFF4105, 0xFF4505
 -- hold the push pass off [ROM 0x0104D0]): these are misses, with nothing in the way.
@@ -72,6 +74,17 @@ local function strikes(a)                                  -- the attack record 
   if u8(a + 0x82) == 0 or u16(a + 0x70) == 0 and s16(a + 0x72) <= 0 then return end
   local n = u8(a + 0x80) % 128; local l = trip.hits; if l[#l] and l[#l][2] == n and l[#l][4] == a then l[#l][3] = trip.t - trip.start + 1 else l[#l + 1] = {trip.t - trip.start + 1, n, trip.t - trip.start + 1, a} end
 end
+-- the objects in use, by the game's own two lists of them [ROM 0x003974, 0x0037C0]: newest first, each naming the one before it at +0x2C.
+-- Nothing in a slot says that it is free: it keeps the frame, owner and place of what was there last
+local function objects()
+  local out = {}
+  for _, l in ipairs({{0xFFDF14, 0xFFDF1C}, {0xFFDF00, 0xFFDF08}}) do
+    local a = u32(l[1]); for _ = 1, math.min(u16(l[2]), 80) do if a < 0xFF7080 or a > 0xFFDBC0 then break end; out[#out + 1] = a; a = u32(a + 0x2C) end
+  end
+  table.sort(out, function(x, y) return x > y end); return out
+end
+local function mine(a) local up = a; for _ = 1, 20 do up = u32(up + 0x54); if up <= 0xFF5000 or up >= 0xFFE000 then break end end; return up == P1 end
+local idle = {}                                            -- frames of what comes off somebody who only stands, crouches or jumps, as Cyclops's glints: no part of a move
 local parts = {}                                           -- what an object had at every record: its sprite list, page, colours and boxes
 local function part_of(a)
   local r, ids = u32(a + 0x34), {}; for k = 0, 7 do ids[#ids + 1] = ('%04X'):format(u16(a + 0x70 + 2 * k)) end
@@ -84,6 +97,7 @@ local function say_parts(id)
 end
 local states = {}                                          -- frame record -> {stance byte +0xA4 -> ticks}, for the push boxes
 local function stance_of() local r, s = u32(P1 + 0x34), u8(P1 + 0xA4); states[r] = states[r] or {}; states[r][s] = (states[r][s] or 0) + 1 end
+local function idles() for _, a in ipairs(objects()) do if mine(a) and u16(a + 2) ~= 0 then local r = u32(a + 0x34); idle[r] = true; if u16(a + 0x52) == states.id2 and r > 0 and r < 0x380000 and (r < 0x0FA000 or r >= 0x0FC000) then part_of(a) end end end end
 local function say_states(id)
   local by = {}; for r, ss in pairs(states) do if r ~= 'id2' then for s, n in pairs(ss) do by[s] = by[s] or {}; by[s][#by[s] + 1] = ('%06X+%d'):format(r, n) end end end
   for s, l in pairs(by) do table.sort(l); say(('stance|%d|%d|%s'):format(id, s, table.concat(l, ' '))) end
@@ -100,21 +114,25 @@ local function step()
   local g = anim(P1)
   if not trip.start and trip.armed and (g >= 14 or trip.normal and g >= 8) then trip.start = trip.t; trip.x = trip.was or s16(P1 + 0x0C); trip.face = u8(P1 + 0x4B) end
   trip.was = s16(P1 + 0x0C); local other = anim(P2); if other >= 14 and other <= 18 then trip.touched = true end
+  local rest = u32(P2 + 0x34) * 256 + u16(P2 + 0x3E); local stands = rest == trip.rest; trip.rest = rest
   if not trip.start then return end
+  if stands and other < 14 then local l, n = trip.halts, trip.t - trip.start + 1; if l[#l] and l[#l][2] == n - 1 then l[#l][2] = n else l[#l + 1] = {n, n} end end
   local gap = (s16(P2 + 0x0C) - s16(P1 + 0x0C)) * side; trip.low, trip.high = math.min(trip.low, gap), math.max(trip.high, gap)
   if not trip.free then
     if g == 0 and trip.t - trip.start > 3 then trip.free = trip.t - trip.start else add(trip.path, P1, u8(P1 + 0x83) == 0, trip.face); strikes(P1) end
   end
   trip.alive = false
-  for k = 0, SLOTS do local a = LAST - 0xC0 * k; local rec = u32(a + 0x34)
+  local used = {}
+  for _, a in ipairs(objects()) do local rec = u32(a + 0x34); used[a] = true
     if rec > 0 and rec < 0x380000 and u16(a + 2) ~= 0 and u16(a + 0x52) == trip.id2 and not trip.old[a] and (rec < 0x0FA000 or rec >= 0x0FC000) then  -- not the sparks and flashes everybody shares
-      local up = a; for _ = 1, 20 do up = u32(up + 0x54); if up <= 0xFF5000 or up >= 0xFFE000 then break end end
-      if up == P1 then local o = trip.live[a]
+      if mine(a) and (trip.live[a] or not idle[rec]) then local o = trip.live[a]
         if not o then o = {first = trip.t - trip.start + 1}; trip.live[a] = o; trip.things[#trip.things + 1] = o end
-        add(o, a, u8(a + 0x82) == 0, trip.face); strikes(a); part_of(a); trip.alive = true
+        add(o, a, u8(a + 0x82) == 0 or not (trip.live_now or {})[a], trip.face); if (trip.live_now or {})[a] then strikes(a) end; part_of(a); trip.alive = true
       end
-    else trip.old[a] = (rec > 0 and trip.old[a]) or nil; trip.live[a] = nil end
+    else trip.old[a] = rec > 0 and u16(a + 2) ~= 0 and trip.old[a] or nil; trip.live[a] = nil end   -- one that is always there, as Ken's flame, begins again when it had nothing to show
   end
+  for a in pairs(trip.old) do if not used[a] then trip.old[a] = nil end end
+  for a in pairs(trip.live) do if not used[a] then trip.live[a] = nil end end
 end
 local function tick()
   if trip then return step() end
@@ -125,15 +143,16 @@ local function tick()
   if key ~= run.key then run.key = key; run.own[#run.own + 1] = {key, r, 0} end
   run.own[#run.own][3] = run.own[#run.own][3] + 1
   run.low = math.min(run.low, u8(P1 + METER))
-  for k = 0, SLOTS do local a = LAST - 0xC0 * k; local rec = u32(a + 0x34)
+  local used = {}
+  for _, a in ipairs(objects()) do local rec = u32(a + 0x34); used[a] = true
     if rec > 0 and rec < 0x380000 and u16(a + 2) ~= 0 and u16(a + 0x52) == run.id2 then
-      local up = a; for _ = 1, 20 do up = u32(up + 0x54); if up <= 0xFF5000 or up >= 0xFFE000 then break end end
-      if up == P1 then
+      if mine(a) then
         local was = run.live[a]; run.live[a] = rec
         if was ~= rec and not run.seen[rec] and (not was or rec ~= was + 16) then run.seen[rec] = true; run.things[#run.things + 1] = rec end
       end
     end
   end
+  for a in pairs(run.live) do if not used[a] then run.live[a] = nil end end
   run.t = run.t + 1
 end
 local function wait(n) for _ = 1, n do tick() end end
@@ -191,6 +210,8 @@ local function measure(id, dir)
     local list = {}; for line in io.lines(TRAVEL) do list[#list + 1] = line end
     for _, l in ipairs({'Standing|ground|5', 'Crouching|ground|2', 'Jumping|air|5'}) do local n, w, m = l:match('(.*)|(.*)|(.*)')
       list[#list + 1] = ('%d|%s|normal|%s|%s|P K|'):format(id, n, w, m) end
+    for _, dir8 in ipairs({'5', '2', '8'}) do assert(nb.state.load(dir .. '/fight.nbs')); hold(pad(dir8))
+      for _ = 1, 240 do nb.mem.set_u8(W, 0xFF5118 - B, 0); nb.step(1); idles() end; release(); nb.input.commit() end
     for _, line in ipairs(list) do
       local n, name, kind, where, motions, bs = line:match('^(%d+)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|')
       if n and (tonumber(n) == id or id == 18 and n == '11') then
@@ -200,13 +221,14 @@ local function measure(id, dir)
           for _, c in ipairs(list) do
             assert(nb.state.load(dir .. '/fight.nbs'))
             local side = u16(P1 + 0x0C) < u16(P2 + 0x0C) and 1 or -1
-            trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), id2 = u16(P1 + 0x52), path = {}, things = {}, live = {}, old = {}, hits = {}, normal = kind == 'normal', low = 9999, high = -9999}
-            for k = 0, SLOTS do local a = LAST - 0xC0 * k; if u32(a + 0x34) > 0 then trip.old[a] = true end end
-            for _ = 1, 40 do step() end                                 -- the camera settles between the two
+            trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), id2 = u16(P1 + 0x52), path = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, normal = kind == 'normal', low = 9999, high = -9999}
+            for _, a in ipairs(objects()) do if u32(a + 0x34) > 0 and u16(a + 2) ~= 0 then trip.old[a] = true end end
+            for _ = 1, tonumber(os.getenv('PROBE_WAIT') or 40) do step() end                                 -- the camera settles between the two
             perform(c[1], buttons(c[2]), stance == 'air')
             local things = {}; for _, o in ipairs(trip.things) do things[#things + 1] = ('%d;%s'):format(o.first, finish(o)) end
             local hits = {}; for _, h in ipairs(trip.hits) do hits[#hits + 1] = ('%d-%d:%d%s'):format(h[1], h[3], h[2], h[4] == P1 and '' or 'p') end
-            say(('travel|%d|%s|%s|%s|%s|F=%s|gap=%d,%d%s|hits=%s|%s|%s'):format(id, name, stance, c[1], c[2], trip.free or '-', trip.low, trip.high, trip.touched and ',touched' or '', table.concat(hits, ','), trip.start and finish(trip.path) or 'none', table.concat(things, ',')))
+            local halts = ''; for _, h in ipairs(trip.halts) do halts = halts .. (',halt=%d-%d'):format(h[1], h[2]) end
+            say(('travel|%d|%s|%s|%s|%s|F=%s|gap=%d,%d%s|hits=%s|%s|%s'):format(id, name, stance, c[1], c[2], trip.free or '-', trip.low, trip.high, (trip.touched and ',touched' or '') .. halts, table.concat(hits, ','), trip.start and finish(trip.path) or 'none', table.concat(things, ',')))
             trip = nil; release(); nb.input.commit()
           end
         end end
@@ -230,7 +252,9 @@ end
 nb.task(function() local ok, err = pcall(function()
   local part, parts = (os.getenv('PROBE_PART') or '0/1'):match('(%d+)/(%d+)'); local dir = assert(os.getenv('PROBE_TMP'), 'PROBE_TMP: a new directory')
   local only = tonumber(os.getenv('PROBE_ONLY') or '')
-  if TRAVEL then nb.dbg.on_exec(HIT_PASS, function() if trip then nb.mem.set_u8(W, P2 + 0x83 - B, 0) end end) end
+  if TRAVEL then nb.dbg.on_exec(HIT_PASS, function() if trip then nb.mem.set_u8(W, P2 + 0x83 - B, 0)
+    trip.live_now = {}                                       -- everything of the first side that this tick's hit pass looks at
+    for i = 0, math.min(u16(0xFFE270), 80) - 1 do trip.live_now[u32(u32(0xFFE274) + 4 * i)] = true end end end) end
   nb.step(700); for _ = 1, 2 do tap('p1 coin', 5); nb.step(20); tap('p2 coin', 5); nb.step(20) end
   tap('p1 start'); nb.step(10); tap('p2 start'); nb.step(60); nb.state.save(dir .. '/select.nbs')
   for id = 0, 18 do if WALK[id] and (only and id == only or not only and id % parts == part % parts) then measure(id, dir) end end

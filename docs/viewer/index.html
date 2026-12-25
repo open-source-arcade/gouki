@@ -88,7 +88,7 @@
       <button id="vplay" class="btn" title="Space">Pause</button>
       <button id="vcontact" class="btn">Show the hit</button>
       <button id="vswap" class="btn">Swap sides</button>
-      <label><input id="vblock" type="checkbox"> The one who is hit blocks</label>
+      <label data-after="1"><input id="vblock" type="checkbox"> The one who is hit blocks</label>
       <label>Speed <select id="vspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select></label>
       <label>Place <select id="vcorner"><option value="">Middle</option><option value="left">Left side cornered</option><option value="right">Right side cornered</option></select></label>
       <label>Stage <select id="vstage"></select></label>
@@ -98,14 +98,17 @@
   <div id="vmore" class="faint"></div>
   <details class="card fold"><summary><h2>What this can and cannot tell</h2></summary>
     <ul class="plain">
-      <li>The stage stops at the first contact. The two coloured rows go on from there, with what was measured in the running game for the same move touching on the same tick. Where nobody measured it, they stop too. One exception: a projectile that did exactly the same at every distance it was measured at is taken to do so at the others.</li>
-      <li>Those measurements were made on one opponent, who stood still or guarded. Stun is the same for every character, and each gets up from the ground in their own time, which is counted in. Other falls and grabs can differ.</li>
-      <li>A move with several parts is one row until the character is free. Cancelling into another move is not shown, so a side may act earlier than the row says. After some special moves the first tick or two of being free may still be held.</li>
-      <li>A side gets hit when an attack box touches its hurt box while it can be hit. Tick the box to see it blocked instead; whether a move can be blocked high or low is not checked.</li>
+      <li data-after="1">The stage stops at the first contact. The two coloured rows go on from there, with what was measured in the running game for the same move touching on the same tick. Where nobody measured it, they stop too. One exception: a projectile that did exactly the same at every distance it was measured at is taken to do so at the others.</li>
+      <li data-after="1">Those measurements were made on one opponent, who stood still or guarded. Stun is the same for every character, and each gets up from the ground in their own time, which is counted in. Other falls and grabs can differ.</li>
+      <li data-after="1">A move with several parts is one row until the character is free. Cancelling into another move is not shown, so a side may act earlier than the row says. After some special moves the first tick or two of being free may still be held.</li>
+      <li>A side gets hit when an attack box touches its hurt box while it can be hit.<span data-after="1"> Tick the box to see it blocked instead; whether a move can be blocked high or low is not checked.</span></li>
+      <li data-after="0">It stops at the first contact. How long each side is stuck after a hit or a block has not been measured for this game yet, so blocking is not shown.</li>
+      <li data-after="0">A projectile that meets another is used up, and so is the other one. When one of them belongs to a super, who is left is not known, and it says "Uncertain". It says so too for moves that aim at the opponent or differ by chance.</li>
+      <li data-after="0">The super flash stops the other side, as in the game.</li>
       <li>Until its move starts, a side stands still. In a real match it would be entering the input, often crouching.</li>
       <li>The edges of the screen stop a move, with the screen centred between the two at the start. A stage ends at its walls: put either side in the corner to see it. There the background is moved as one picture, while in the game its layers move at different speeds.</li>
       <li>Characters that press against each other are pushed apart, by the game's own rules.</li>
-      <li>Projectiles that meet follow the game's rules too: they push, break, erase, swallow or turn each other round. A grab counts as the first contact.</li>
+      <li data-after="1">Projectiles that meet follow the game's rules too: they push, break, erase, swallow or turn each other round. A grab counts as the first contact.</li>
       <li>It says "Uncertain" for the few moves whose way of hitting is not known yet.</li>
       <li>Distance is between the two characters' positions.</li>
       <li>Moves used on a fallen opponent or out of a block are left out, because their timing includes a freeze.</li>

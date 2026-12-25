@@ -9,6 +9,19 @@
    Data faces left as stored, so a side that faces right is mirrored. Positions and boxes: cps2/viewer/__init__.py. */
 const Matchup = (() => {
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
+  let edge = 0;                                                            /* boxes that only touch count, or not (Game.screen.strict) */
+  /* a super stops the other side for a while: run.stops = [[its first tick, ticks], ...] */
+  function halt(s) {
+    const left = s.map(q => (q.run && q.run.stops || []).map(x => x.slice()));                 /* one that is itself held on the way there comes later */
+    for (;;) {
+      const next = [0, 1].filter(i => left[i].length).sort((i, j) => s[i].start + left[i][0][0] - s[j].start - left[j][0][0])[0]; if (next === undefined) return s;
+      const [at, n] = left[next].shift(), o = s[1 - next], T = s[next].start + at - 1, k = T - o.start; if (!o.run) continue;
+      if (k <= 0) { o.start += n; continue; }
+      const hold = (path, k) => k >= 1 && k < path.length ? [...path.slice(0, k), ...Array(n).fill(path[k - 1]), ...path.slice(k)] : path;
+      o.body = hold(o.body, k); o.things = o.things.map(([begins, path]) => k + 1 - begins < 1 ? [begins + n, path] : [begins, hold(path, k + 1 - begins)]);
+      for (const x of left[1 - next]) if (x[0] > k) x[0] += n;
+    }
+  }
   const start = side => { const q = ready(side); q.base = q.body.length ? q.body[0][1] : 0; if (q.run && q.run.arc) jump(q); return q; };
   /* a move that follows a jump, begun at another height on the way up: the rest of that jump, and a landing that comes earlier or later */
   function jump(q) {
@@ -21,7 +34,7 @@ const Matchup = (() => {
   /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
      before the first move, { x: its left side, y, at: the tick it was seen on when that is a later one }, or nothing: centred on the two. from.walls: the two ends of the stage, or nothing: it never ends. .screened: a path depended on it */
   function pair(a, b, screen, from) {
-    const s = [start(a), start(b)], floor = screen && screen.floor;
+    const s = halt([start(a), start(b)]), floor = screen && screen.floor;
     if (!screen || !s.some(q => q.run)) return s;
     s.forEach(q => { q.pushed = []; });
     const ahead = q => q.right ? 1 : -1, first = Math.min(...s.filter(q => q.run).map(q => q.start)), flights = [];
@@ -70,7 +83,7 @@ const Matchup = (() => {
   function press(s, t, cam, k) {
     const was = s.map(q => { const w = q.pushed; if (!w.length) w.from = t; const v = w.length ? w[w.length - 1] : 0; w.push(v); return v; });
     const o = s.map(q => at(q, t)[0]), [a, b] = s.map((q, i) => boxes(q, o[i], "push")[0]); if (!a || !b) return;
-    const deep = a[2] + b[2] - Math.abs(a[0] - b[0]); if (deep <= 0 || Math.abs(a[1] - b[1]) >= a[3] + b[3]) return;
+    const deep = a[2] + b[2] - Math.abs(a[0] - b[0]); if (k.push) return part(s, was, o, a, b, deep, cam, k); if (deep <= 0 || Math.abs(a[1] - b[1]) >= a[3] + b[3]) return;
     const up = o.map(p => p.y < 0), share = up[0] === up[1] ? [.5, .5] : up[0] ? [1, 0] : [0, 1];
     const left = share[0] === .5 ? (o[0].x === o[1].x ? b[0] >= a[0] : o[0].x < o[1].x) : b[0] >= a[0];                  /* the even case goes by the positions, the other by the boxes */
     const by = share.map((h, i) => deep * h * (left === !i ? -1 : 1));
@@ -78,8 +91,22 @@ const Matchup = (() => {
     if (held[0] || held[1]) { const i = held[0] && !(held[1] && (up[0] || !up[1])) ? 1 : 0; by[i] = deep * held[1 - i]; by[1 - i] = 0; }
     s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + by[i]; });
   }
+  /* the other rule (screen.push): half each whoever is in the air, k.push[0] pixels a tick at most. Who is at the edge of
+     the screen gives no way, and the other one k.push[1] at most, unless both are in the air */
+  function part(s, was, o, a, b, deep, cam, k) {
+    if (deep <= 0 || Math.abs(a[1] - b[1]) > a[3] + b[3]) return;
+    const both = o[0].y < 0 && o[1].y < 0, far = o.map(p => p.x <= cam.x + k.body ? 1 : p.x >= cam.x + k.width - k.body ? -1 : 0), i = both ? -1 : far.findIndex(f => f);
+    const half = Math.min(deep, k.push[0]) + 1 >> 1, by = a[0] > b[0] ? [half, -half] : [-half, half];
+    if (i >= 0) { by[i] = 0; by[1 - i] = far[i] * Math.min(deep, k.push[1]); }
+    s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + by[i]; });
+  }
   const holds = (q, t) => (q.run && q.run.camera || []).filter(c => t - q.start >= c[0] && t - q.start <= c[1] + (q.longer || 0)).map(c => c[2]);      /* a move can slow or stop the camera */
   function follow(cam, who, k, most, walls) {
+    if (k.ease) {                                                          /* a part of the way each tick, once somebody leaves the middle (screen.ease) */
+      const lo = Math.min(...who.map(p => p.x)) - cam.x, hi = Math.max(...who.map(p => p.x)) - cam.x, [shift, up] = k.ease;
+      const d = lo > k.hold[0] ? Math.max(0, hi - k.hold[1]) : hi > k.hold[1] ? ((lo + hi) >> 1) - k.centre : lo - k.hold[0], x = cam.x + (d > 0 ? d + up >> shift : d >> shift);
+      return { x: walls ? Math.max(walls[0], Math.min(walls[1] - k.width, x)) : x, y: cam.y };
+    }
     const l = Math.min(...who.map(p => p.x)) - k.body, r = Math.max(...who.map(p => p.x)) + k.body, high = k.floor - Math.min(...who.map(p => p.y));
     const want = r - l >= k.centre ? ((l + r) >> 1) - k.width / 2 - cam.x : r - cam.x > k.hold[1] ? r - cam.x - k.hold[1] : Math.min(0, l - cam.x - k.hold[0]);
     const step = (d, most) => Math.max(-most, Math.min(most, d));
@@ -144,8 +171,10 @@ const Matchup = (() => {
   }
   const rule = (s, thing) => s.run && s.run.meets && s.run.meets[thing - 1] || {};
   const boxes = (s, o, role) => s.ch.boxes[o.set].filter(b => b[0] === role).map(b => [o.x + (o.right ? -b[1] : b[1]), o.y + b[2], b[3], b[4]]);
-  const meet = (a, b) => Math.abs(a[0] - b[0]) <= a[2] + b[2] && Math.abs(a[1] - b[1]) <= a[3] + b[3];      /* touching edges count */
+  const meet = (a, b) => Math.abs(a[0] - b[0]) <= a[2] + b[2] - edge && Math.abs(a[1] - b[1]) <= a[3] + b[3] - edge;
   const any = (as, bs) => { for (const a of as) for (const b of bs) if (meet(a, b)) return [a, b]; return null; };
+  /* two things meet: their first hurt boxes, or (screen.strict) an attack box of one and a hurt box of the other */
+  const touch = (s, p, q) => edge ? any(boxes(s[0], p, "attack"), boxes(s[1], q, "hurt")) || any(boxes(s[0], p, "hurt"), boxes(s[1], q, "attack")) : any(boxes(s[0], p, "hurt").slice(0, 1), boxes(s[1], q, "hurt").slice(0, 1));
   const strikes = s => [s.body, ...s.things.map(t => t[1])].some(path => path.some(p => s.ch.boxes[p[3]].some(b => b[0] === "attack")));
   /* What two things do that meet on tick t: Performance.meets says what each is. i, j: the sides, p, q: the things as at() gives them */
   function meeting(s, t, i, j, p, q, out) {
@@ -180,6 +209,7 @@ const Matchup = (() => {
       const [x, y] = [boxes(s[i], p, "hurt")[0], boxes(s[j], q, "hurt")[0]], half = x[2] + y[2] - Math.abs(x[0] - y[0]) >> 1;
       slide(i, p, p.x >= q.x ? half : -half); slide(j, q, p.x >= q.x ? -half : half); note("push", loses < 0 ? j : loses > 0 ? i : null, []); return;
     }
+    if (a.unsure || b.unsure) out.doubts.includes("super") || out.doubts.push("super");
     const ends = [a.as === "once" || loses <= 0, b.as === "once" || loses >= 0];
     [[i, p], [j, q]].forEach(([k, o], n) => { if (ends[n]) vanish(k, o, t + 1); halt(k, o); });
     note("break", ends[0] ? ends[1] ? null : j : i, [i, j].filter((k, n) => ends[n]));
@@ -196,12 +226,13 @@ const Matchup = (() => {
     return null;
   }
   /* -> { winner: "first", "second", "both" or "none", tick, doubts: why this does not settle it:
-          "grab" where it grabs is not known, "unseen" nobody knows what that move does, "reach" this version needs the other one closer,
+          "grab" where it grabs is not known, "unseen" nobody knows what that move does, "varies" where that one goes depends on the opponent or on chance, "super" a projectile meets that of a super, "reach" this version needs the other one closer,
           "projectiles" one is sent back in a way not known, "waiting" someone was touched in the air before their move began,
           hits: [first side hits second, second hits first] { thing, boxes, grab, own: it was hit by its own thing, sent back },
           push: first tick the bodies press on each other, clash: first tick two projectiles meet, met: [{ what, by: the side that wins, lost: the sides whose thing ends, tick }],
           begin and last: the ticks looked at }; tick null = never */
   function first(a, b, screen, from) {
+    edge = screen && screen.strict ? 1 : 0;
     const s = pair(a, b, screen, from), ends = () => Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f - 1 + p.length))), 1);
     const begin = Math.min(...s.filter(q => q.run).map(q => q.start), 1), out = { tick: null, winner: "none", doubts: [], hits: [null, null], push: null, clash: null, met: [], begin, last: ends(), sides: s };
     const there = (i, o) => !(s[i].gone && t >= s[i].gone[o.thing - 1]); let t = begin;
@@ -212,7 +243,7 @@ const Matchup = (() => {
       let now = s.map(q => at(q, t));
       if (out.push === null && any(boxes(s[0], now[0][0], "push"), boxes(s[1], now[1][0], "push"))) out.push = t;
       const free = o => o.thing && !o.fresh && !o.turned;
-      for (const p of now[0].filter(free)) for (const q of now[1].filter(free)) if (there(0, p) && there(1, q) && any(boxes(s[0], p, "hurt").slice(0, 1), boxes(s[1], q, "hurt").slice(0, 1))) meeting(s, t, 0, 1, p, q, out);
+      for (const p of now[0].filter(free)) for (const q of now[1].filter(free)) if (there(0, p) && there(1, q) && touch(s, p, q)) meeting(s, t, 0, 1, p, q, out);
       if (out.clash !== null) { now = s.map(q => at(q, t)); out.last = ends(); }
       for (const i of [0, 1]) { const g = grab(s, i, t, now); if (g) { out.hits[i] = g; if (!g.sure) out.doubts.push("grab"); break; } }
       if (!out.hits[0] && !out.hits[1]) [[0, 1], [1, 0]].forEach(([i, j]) => {
@@ -226,6 +257,7 @@ const Matchup = (() => {
     }
     if (out.tick !== null) out.winner = !out.hits[1] ? "first" : !out.hits[0] ? "second" : "both";
     if (s.some(q => q.run && q.run.unseen)) out.doubts.push("unseen");
+    if (s.some(q => q.run && q.run.varies && (out.tick === null || out.tick >= q.start))) out.doubts.push("varies");
     s.forEach((q, i) => { if (q.run && q.run.touched && q.run.grabs && !(out.hits[i] && out.hits[i].grab) && (out.tick === null || out.tick >= q.start - 1 + q.run.grabs[0].at)) out.doubts.push("reach"); });
     return out;
   }

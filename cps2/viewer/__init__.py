@@ -104,6 +104,8 @@ class Performance:
     camera: list[list[int]] = field(default_factory=list)      # [first path index, last one, pixels a tick the camera moves at most across meanwhile]
     phases: list[list[int]] = field(default_factory=list)       # what it is doing up to the tick it is free: [[index into Game.phases, ticks], ...]
     after: dict[str, list] = field(default_factory=dict)        # {"hit", "block" or "grab": [[tick of the first contact, the distances this was seen at, its phases from then on, the other one's]]}, measured
+    stops: list[list[int]] = field(default_factory=list)        # [first tick, ticks] in which it holds the other side still, as the flash of a super does
+    varies: bool = False            # where it goes depends on the opponent, or on chance: this is one time it was made
     unseen: bool = False            # it has neither attack box nor grab, and nobody looked further: what it does is not known
     # what of this depends on where the screen was, so that a comparison can work it out again for another place:
     to_edge: tuple[int, int, int] | None = None     # path indexes (a, b) between which it flies to the edge behind it, planned over so many ticks

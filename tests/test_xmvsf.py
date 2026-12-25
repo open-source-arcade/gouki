@@ -104,8 +104,8 @@ class TestRom(unittest.TestCase):
         """sprite lists and boxes of what the characters made, frames of 8 bytes among them, are what the ROM says"""
         from tools import xmvsf_travel as T
         text = xmvsf.OBJECTS.read_text()
-        self.assertEqual(T.objects(text, self.rom), (1280, 1279, 1280))
-        self.assertLess(T.objects(text.replace("|0AB1F", "|0AB1E"), self.rom)[1], 1279)
+        self.assertEqual(T.objects(text, self.rom), (1486, 1485, 1486))
+        self.assertLess(T.objects(text.replace("|0AB1F", "|0AB1E"), self.rom)[1], 1485)
         made = xmvsf.objects(text)
         self.assertEqual([r for r, (_, page, _) in sorted(made[14].items()) if page], list(range(0x0E6CA0, 0x0E6D20, 16)))
         walked, end = self.rom.walk(0x0AB1F0, xmvsf.SHORT)

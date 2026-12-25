@@ -21,7 +21,7 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 |Moves on a stage |676 performances, tick by tick: 118 moves and 18 normals a character, with each button, on the ground and in the air |[MEASURED] `probes/nbneo/xmvsf-specials.lua` with PROBE_TRAVEL; `tools/xmvsf_travel.py` checks them: every record is a frame of that character, and 8,589 of 8,721 frames lasted as long as the ROM says |
 |Push boxes |`0x08B022`: by stance (`+0xA4`: 0 standing, 2 crouching, 4 in the air, 6 held or falling), then character. Two that overlap each give way by half, 32 pixels a tick at most |[ROM 0x0104D0]. Drawn on the 11,688 frames whose stance was seen in play |
 |Attack records |`0x08AA22`: character, then 32 bytes for the number at `+0x80` |[ROM 0x07CA7C]; below |
-|Things a character makes |RAM slots of 0xC0 bytes, the last at `0xFFDBC0`: `+0x34` frame, `+0x52` character doubled, `+0x54` who made it |[MEASURED] |
+|Things a character makes |RAM slots of 0xC0 bytes, 80 up to `0xFFDBC0` and 64 up to `0xFF9FC0`: `+0x34` frame, `+0x52` character doubled, `+0x54` who made it, `+0x28` and `+0x2C` its neighbours in the list of those in use. Two such lists: first `0xFFDF14`, count `0xFFDF1C`; first `0xFFDF00`, count `0xFFDF08` |[ROM 0x003974, 0x0037C0, 0x003866] |
 |Stages |11, three layers each: map of blocks, block of squares, square of tiles |[ROM 0x07F388], and `tools/xmvsf_stage_check.py`: 17,543 of 17,724 tiles and 241 of 241 colour lines as in video memory |
 
 !! What an attack does
@@ -41,6 +41,19 @@ Fields of the 32 byte record whose use was read [ROM 0x014BD6 to 0x016610]:
 * ''22/32 of the damage is lost for good'', for every character (`0x08BEE0`). The rest can come back: 1 point every 50 ticks, to the partner who waits [ROM 0x016934, 0x016954].
 * ''An attack box is tried against hurt slots 2, 3, 4 and 5, and the one it overlaps most is the one hit'' [ROM 0x07C600 to 0x07CB52]. The attacker's `+0x82` has to be set and `+0x84` clear, the defender's `+0x83` set: 0 there means that nothing can hit.
 
+!! Two characters on one screen
+
+What the viewer's Compare page goes by. In 2,550 matchups played in the emulator (`probes/nbneo/xmvsf-matchups.lua`: any move against Ryu's, any distance and time) and 900 at the walls, 99 in 100 of its plain answers are right: who is hit first, and on which tick, give or take one. Ryu was always one of the two. `python3 -m unittest tests.test_xmvsf_compare` repeats it, and takes the rules out one by one.
+
+* ''Boxes that only touch do not hit'', unlike in VSAV [ROM 0x07CD0E].
+* ''The screen'' shows 384 pixels. Once somebody is left of 80 or right of 303 on it, it goes an eighth of the way there each tick; when both are true, an eighth of the way to the middle of the two [ROM 0x0702BE]. It holds everybody 21 pixels inside its edges [ROM 0x01080A].
+* ''A stage'' is 768 wide: they stop at 21 and 747 [MEASURED on 4 of the 11].
+* ''Bodies'' that overlap go apart by half each, 32 pixels a tick at most. Somebody at the edge of the screen gives no way, and the other one goes 16 at most [ROM 0x01059A]. Only a few matchups depend on this, so it is read rather than well measured.
+* ''A super stops the other side for about 62 ticks'', projectiles included, and a super of the other side that has begun is held as well [MEASURED].
+* ''A projectile is used up by the first one it meets'', and so is the other [MEASURED in 390 matchups]. The super ones are many projectiles in a row.
+* ''Dhalsim and Cammy have other normals up close'': Dhalsim up to 64, 80, 88 or 96 pixels, Cammy up to 48 to 72, depending on the attack [MEASURED pixel by pixel, `games/xmvsf/sources/near.txt`]. The other 16 have the same ones from 40 pixels on.
+* ''Some moves do not go the same way each time'' (`games/xmvsf/sources/varies.txt`, 23 moves): they aim at the opponent, as Cajun Strike and Hyper Graviton, begin at the edge of the screen, as Birdy, or differ by chance, as the storms.
+
 !! Speed
 
 * ''The game runs 11 ticks in 10 frames at its default speed.'' `0xFF5118` is how many frames apart the extra ticks are, and 0 means none [ROM 0x00A4CA] [MEASURED]. The recordings are at one tick a frame.
@@ -56,6 +69,7 @@ Fields of the 32 byte record whose use was read [ROM 0x014BD6 to 0x016610]:
 * ''Dhalsim and Cammy keep their far attacks in the second half of a row'', and close ones in the first. Most others have one version.
 * Animation group and number are kept doubled in RAM (`+0x60`, `+0x61`), and so is the character (`+0x52`).
 * ''Published inputs are wrong for this version in places.'' EM Disruptor is a half circle (41236 + P). Banishing Flat is 623 + P. Hazan Tenshoukyaku is 214 + KK. Yoga Teleport wants three buttons. The viewer shows both.
+* ''A slot that is free looks like one in use'': its frame, owner and place stay what they were. Only the two lists say which ones are in use. Until 2026-12-24 the recordings here went by the slots, so 227 of the 676 had things that were long gone (a card that stood still for 200 ticks) or missed some (two of Gambit's five cards).
 * After a tag, player one's slot is the partner, and the animation number is out of date for a moment.
 * A charge move wants forward held a tick before the button.
 * Writing a character number into RAM while a round loads leaves Gambit and Akuma stuck in their entrance. Pick them on the select screen.
@@ -77,4 +91,8 @@ Fields of the 32 byte record whose use was read [ROM 0x014BD6 to 0x016610]:
 * [OPEN] Temple in the snow: the ROM's table gives its 8 px layer to another stage, and the game fills it from somewhere else.
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
-* [OPEN] Compare exists only for VSAV. For this game it would need the way the camera follows two characters, stun and pushback.
+* [OPEN] Compare ends at the first contact: stun, pushback and blocking are not measured for this game.
+* [OPEN] Compare: a projectile that meets one of a super. Who is left is not worked out, so the page says "Uncertain". The same for the moves in `varies.txt`: how they aim is not decoded.
+* [OPEN] Compare: 13 of 2,401 plain answers are wrong. Ryu's super against somebody in the air is hit 25 to 30 ticks later than it says (3 cases), Kinetic Card against Hadouken does not hit where it says so (3), Juggernaut's crouching and jumping attacks against Ryu's moves (2).
+* [OPEN] Compare: in about one matchup in ten somebody stands a pixel or two off on the tick before the contact.
+* [OPEN] Whether the other 7 stages end at the same place. Two of them round the screen's movement differently [ROM 0x0702AE].

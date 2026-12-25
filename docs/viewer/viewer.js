@@ -423,6 +423,7 @@ const SpriteViewer = (() => {
       if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
     });
     const why = { grab: "This grab is put where the opponent stands. How it aims at one who moves is not known, so the real result can differ.",
+      varies: "Where one of these moves goes depends on where the opponent is, or on chance. This shows one time it was made, so the real result can differ.", super: "A projectile meets a super here. Which one is left is not known, so the real result can differ.",
       unseen: "One of these moves has no attack box in what was recorded, but may still hit. The real result can differ.", projectiles: "A projectile is sent back here, and how this one flies afterwards is not known, so the real result can differ.",
       reach: "The game only uses this version of the move when the opponent is close enough to grab. Here they are not, so it would do something else.",
       waiting: "A side is touched in the air before its move starts, while this holds it there." };
@@ -438,6 +439,7 @@ const SpriteViewer = (() => {
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
     $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
     V.rows = Matchup.strip(r, V.after, (S.game.phases || []).length - 1);
+    for (const e of document.querySelectorAll("#versus [data-after]")) e.hidden = (e.dataset.after === "1") !== !!(S.game.phases || []).length;      /* texts for games with and without what follows a contact */
     $("vblock").checked = V.blocks; $("vcorner").value = V.corner; $("vfree").textContent = freeText(V);
     $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();
@@ -750,7 +752,7 @@ const SpriteViewer = (() => {
         const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
-        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), corner: ["left", "right"].includes(want.get("corner")) ? want.get("corner") : "", blocks: want.get("block") === "1", tick: 0, wait: 0, playing: !calm, speed: 1 };
+        S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), corner: ["left", "right"].includes(want.get("corner")) ? want.get("corner") : "", blocks: want.get("block") === "1" && !!(G.phases || []).length, tick: 0, wait: 0, playing: !calm, speed: 1 };
         const odd = able.length && !old ? ["a", "b"].filter((n, i) => { const [id, move, version] = (want.get(n) || "").split("/"), s = S.vs.sides[i]; return id && (s.ch.id !== id || (move || "") && !s.ch.moves.some(m => m.id === move && usable(s.ch).includes(m) && (!version || m.performed[version - 1] && fit(m.performed[version - 1])))); }) : [];
         $("gone").hidden = !odd.length; $("gone").textContent = "This link asks for something that is not here, so " + (odd.length > 1 ? "both sides show" : "the " + (odd[0] === "a" ? "left" : "right") + " side shows") + " something else.";
         renderVersus();
