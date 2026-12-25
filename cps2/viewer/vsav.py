@@ -646,5 +646,5 @@ def load(pack) -> Game:
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     game = Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
                 chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, phases_from="against a Morrigan who stood still or guarded")
-    game.guards = {"first": vsav_guard.FIRST, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars])}
+    game.guards = {"first": vsav_guard.FIRST, "art": vsav_guard.ART, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars])}
     return game

@@ -332,6 +332,9 @@ end
 --       ax= dx= position, forward for the attacker, ay= dy= height, ar= dr= animation record (~ = turned round), aw= dw= doing()'s words, w= ticks the push block and guard cancel stay possible
 --     do= crouch, stand: hold back, low or high. push-l/m/h: and press lights, mediums or heavies, one a tick, until the push comes. cancel: the guard cancel, begun right after the contact.
 --       strike: crouching light kick on the first free tick
+--     fx= the loose objects that came up since the attack began, | between them: <first tick>:<type>.<kind>:<x runs>;<height runs>;<animation record runs>, ~ = turned the other way than the attacker began
+--     stance jump: a forward jump, go=<the first tick of the attack>. The one who guards does it standing, except with do=crouch; with again=1 the attacker lands into a crouching light kick
+--       and the other one guards low by then. With PROBE_WALL=1 the back of the one who guards is to the wall, and wall=1 is added. PROBE_INPUT='jump' or 'stand hp' does only these.
 --     A pass: 14-tick windows (w= starts at 13 or 14 on the contact), and push-* with press= 3 to 6
 --   PROBE_WALL=1 with any other PROBE_CLASH: start at a wall of the stage, and add wall=<the left end of the stage less P1's x>,<the right end less it>
 --   PROBE_AFTER=1 with any other PROBE_CLASH: go on until both are free, and add free=<the first tick P1 can act after the last thing that held them>,<the same for P2>
@@ -452,8 +455,16 @@ local function clash(A, ab, B, bb, dist, delay, after)
     B and #bb > 0 and table.concat(bb, '+') or '-', xa and xb and tostring(xb - xa) or '-', rel(sa), rel(sb), rel(ha), rel(hb), (ga or gb) and (' grab=%s,%s'):format(rel(ga), rel(gb)) or '', up or '-', cam and ('%d,%d'):format(cam[1] - xa, cam[2]) or '-', ra and ('%X'):format(ra) or '-', rb and ('%X'):format(rb) or '-') .. (os.getenv('PROBE_WALL') and (' wall=%s,%s'):format(sa and xa and L - 24 - xa or '-', sa and xa and R + 24 - xa or '-') or '') .. tail)
 end
 -- guarding: see PROBE_CLASH=guard above
-local FREE_AT = {}
-local function guarding(slug, attacks, stance, btn, dist, act, again)
+local FREE_AT, NEXT_AT = {}, {}                             -- first free tick of the defender, and of the attacker, in the exchange that is only guarded
+local WALL = os.getenv('PROBE_WALL')
+-- The loose objects: projectiles in the pool of 32 above, and sparks, flashes and dust in the one behind it [MEASURED: 40 slots of 0x80 from 0xFFB400]. +0 in use, +1 shown,
+-- +2 type (2 = the spark of a touch, made at 0x018F38), +3 kind. Types 1, 3 and 0x20 are left out: writing on the screen, shadows, and small bats Morrigan has standing by.
+local LOOSE, ASIDE = {}, { [1] = true, [3] = true, [0x20] = true }
+for i = 0, SLOTS - 1 do LOOSE[#LOOSE + 1] = POOL + i * 0x100 end
+for i = 0, 39 do LOOSE[#LOOSE + 1] = 0xFFB400 + i * 0x80 end
+-- press: for stance 'jump', the input of the jump on which the button goes down; quiet: only try whether it touches
+local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, quiet)
+  local jump = stance == 'jump'; local plain = jump and 'stand' or 'crouch'
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
   nb.input.commit()
   assert(nb.state.load(('fixtures/vsavj/vsavj_p1_%s.nbs'):format(slug)))
@@ -462,10 +473,16 @@ local function guarding(slug, attacks, stance, btn, dist, act, again)
   local BA, BD, TA, TD = B1, B2, TR, TR2; if not attacks then BA, BD, TA, TD = B2, B1, TR2, TR end
   local down = stance == 'crouch' and TA:sticks('2') or {}
   step({}); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + dist)
+  if WALL then                                              -- the back of the one who guards to the wall
+    local L, R = u16(CAM, 0x44) + 24, u16(CAM, 0x46) + 384 - 24; local x = attacks and R - dist or L
+    for _ = 1, 70 do vsav.poke(W, B1, 'x_pos', x); vsav.poke(W, B2, 'x_pos', x + dist); step({}) end
+  end
   for _ = 1, 7 do step(down) end
+  local go_at, landed
   local rows, S, at, how, n = {}, nil, nil, nil, 0
   local floor, pushed, count, cancelled = s16(B1, 0x14)
   local met = {}
+  local loose, now = {}, {}                                 -- loose: what came up since the attack began; now: slot -> its entry, or false for what was there before
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
     local r, k = { w = u8(BD, 0x1AB), s = u8(BD, 0x158) }, #rows + 1
@@ -475,14 +492,35 @@ local function guarding(slug, attacks, stance, btn, dist, act, again)
       if S and u8(b, 5) == 2 and still > rows[k - 1][i].still then met[#met + 1] = (k - S + 1) .. (i == 1 and ':a:' or ':d:') .. (kind == 0xFF and 'block' or 'hit') end
     end
     rows[k] = r
-    if not S and u8(BA, 5) == 0 and u8(BA, 6) == 0x0A then S = k end
+    if not S and u8(BA, 5) == 0 and u8(BA, 6) == (jump and 6 or 0x0A) then S = k end
+    if jump and S and not go_at and u8(BA, 0x105) ~= 0 then go_at = k end
+    if jump and S and not landed and k > S + 8 and r[1].y == 0 then landed = k end
     if S and not at and u8(BD, 5) == 2 then at = k; how = r[2].kind == 0xFF and 'block' or 'hit' end
+    if not quiet then for _, b in ipairs(LOOSE) do
+      local ty = u8(b, 2)
+      if u8(b, 0) == 0 or ASIDE[ty] then now[b] = nil
+      elseif not S or k == S and now[b] == false then now[b] = false
+      elseif now[b] ~= false then
+        local o, a = now[b], u32(b, 0x1C)
+        if o and o.ty ~= ty then o = nil end
+        if u8(b, 1) == 0 or not Rom.is_data_ptr(a) then if o then now[b] = nil end
+        else
+          if not o then o = { from = k, ty = ty, kind = u8(b, 3), x = {}, y = {}, r = {} }; now[b] = o; loose[#loose + 1] = o end
+          local n = #o.r + 1; o.x[n], o.y[n], o.r[n] = u16(b, 0x10), s16(b, 0x14) - floor, { a, u8(b, 0x0B) }
+        end
+      end
+    end end
     if at and not pushed and u8(BD, 0x184) ~= 0 then pushed = k; count = u8(BD, 0x170) end
     if at and not cancelled and u8(BD, 0x3B5) == 6 and u8(BD, 5) == 0 then cancelled = k end
   end)
   local function go(a, d) step(cat(a, d)); n = n + 1 end
   local press = cat(down, { TA.S[btn] })
-  local back = TD:sticks(act == 'stand' and '4' or '1')
+  local back, low = TD:sticks((act == 'stand' or jump and act ~= 'crouch') and '4' or '1'), TD:sticks('1')
+  if jump then                                              -- the one who guards holds back from the press on: before it, that would be walking away
+    local up = TA:sticks('9')
+    for f = 1, (press_at or 200) - 1 do go(f <= 4 and up or {}, {}); if not press_at and landed then break end end
+    if not press_at then nb.dbg.off_exec(hook); return landed and landed - S, landed and math.abs(rows[landed][1].x - rows[S][1].x) end
+  end
   go(press, back); go(press, back)
   local list, id = nil, table.concat({ slug, tostring(attacks), stance, btn, dist, again and 'again' or 'once' }, ' ')
   if act == 'cancel' then
@@ -496,7 +534,8 @@ local function guarding(slug, attacks, stance, btn, dist, act, again)
     local a, d = down, back
     if at then
       local since = #rows - at + 1                         -- 1 = the input right after the contact
-      if again and not second then a = since % 2 == 1 and press or down; for k = at + 2, #rows do if rows[k][2].ph:sub(1, 1) == '+' and rows[k - 1][2].ph:sub(1, 1) ~= '+' then second = true end end; if since > 70 then second = true end end
+      if again and jump then back = low; d = low end          -- high for the jump, low for what follows
+      if again and not second then a = since % 2 == 1 and press or down; if jump then a = NEXT_AT[id] and (#rows == NEXT_AT[id] - 1 or #rows == NEXT_AT[id]) and cat(TA:sticks('2'), { TA.S.lk }) or TA:sticks('2') end; for k = at + 2, #rows do if rows[k][2].ph:sub(1, 1) == '+' and rows[k - 1][2].ph:sub(1, 1) ~= '+' then second = true end end; if since > 70 then second = true end end
       if pair and not pushed and since <= 16 then d = cat(back, { TD.S[pair .. (since % 2 == 1 and 'p' or 'k')] }) end
       if list and list[since] then d = list[since] elseif list and since == #list + 1 then d = list[#list] end
       if act == 'strike' and FREE_AT[id] and (#rows == FREE_AT[id] - 1 or #rows == FREE_AT[id]) then d = cat(TD:sticks('1'), { TD.S.lk }) end
@@ -507,9 +546,16 @@ local function guarding(slug, attacks, stance, btn, dist, act, again)
   end
   nb.dbg.off_exec(hook)
   if #rows ~= n then error('NOT NORMAL SPEED ' .. slug) end
-  local head = ('guard %s %s %s %s d=%d do=%s again=%d'):format(attacks and slug or 'morrigan', attacks and 'morrigan' or slug, stance, btn, dist, act, again and 1 or 0)
-  if not S or not at then return act ~= 'crouch' and say(head .. ' none') end
-  if act == 'crouch' then local k = at; while rows[k] and rows[k][2].ph ~= 'free' do k = k + 1 end; FREE_AT[id] = k end
+  local head = ('guard %s %s %s %s d=%d do=%s again=%d' .. (WALL and ' wall=1' or '')):format(attacks and slug or 'morrigan', attacks and 'morrigan' or slug, stance, btn, dist, act, again and 1 or 0)
+  if quiet then return S and at and go_at and rows[at][1].y > 0 end
+  if not S or not at then return act ~= plain and say(head .. ' none') end
+  if act == plain then                                      -- when each is free: the string has its own answer for the one who guards, after its last block
+    for i, t in ipairs({ NEXT_AT, FREE_AT }) do
+      local k = at; while rows[k] and rows[k][i].ph ~= 'free' do k = k + 1 end
+      if i == 2 or not again then t[id] = k end
+      if i == 1 and not again then t[id:gsub('once$', 'again')] = k end
+    end
+  end
   local ch, sign, x0, last = { {}, {}, {}, {}, {}, {}, {}, {}, {} }, rows[S][1].x < rows[S][2].x and 1 or -1, rows[S - 1][1].x, #rows
   while last > at and rows[last][1].ph == 'free' and rows[last][2].ph == 'free' do last = last - 1 end
   for k = S, math.min(#rows, last + 1) do
@@ -520,16 +566,39 @@ local function guarding(slug, attacks, stance, btn, dist, act, again)
     end
     ch[9][#ch[9] + 1] = rows[k].w == rows[k].s and tostring(rows[k].w) or rows[k].w .. '/' .. rows[k].s
   end
+  if go_at then head = head .. ' go=' .. (go_at - S + 1) end
   local t = { head, 'at=' .. (at - S + 1), 'how=' .. how, 'press=' .. (pushed and count .. '/' .. (pushed - S + 1) or '-'), 'cancel=' .. (cancelled and cancelled - S + 1 or '-'), 'met=' .. table.concat(met, ',') }
   for i, name in ipairs({ 'ax', 'ay', 'ar', 'aw', 'dx', 'dy', 'dr', 'dw', 'w' }) do t[#t + 1] = name .. '=' .. runs(ch[i]) end
+  local fx = {}
+  for _, o in ipairs(loose) do
+    local x, y, a = {}, {}, {}
+    for n = 1, math.min(#o.r, math.min(#rows, last + 1) - o.from + 1) do x[n] = ('%d'):format((o.x[n] - x0) * sign); y[n] = tostring(o.y[n]); a[n] = (o.r[n][2] ~= rows[S][1].f and '~' or '') .. ('%X'):format(o.r[n][1]) end
+    if #x > 0 then fx[#fx + 1] = ('%d:%02X.%02X:%s;%s;%s'):format(o.from - S + 1, o.ty, o.kind, runs(x), runs(y), runs(a)) end
+  end
+  t[#t + 1] = 'fx=' .. (#fx > 0 and table.concat(fx, '|') or '-')
   say(table.concat(t, ' ')); return true
 end
 local function guards()
-  local seen, dists = {}, { 50, 40, 30, 20 }
+  local seen, dists, arc = {}, { 50, 40, 30, 20 }, {}
   for _, X in ipairs(CASES) do if not seen[X.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. X.slug .. ',', 1, true)) then
-    seen[X.slug] = true
-    for _, attacks in ipairs(X.slug == 'morrigan' and { true } or { true, false }) do for _, stance in ipairs({ 'stand', 'crouch' }) do for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do
-      if not INPUT or INPUT == stance .. ' ' .. b then for _, d in ipairs(dists) do
+    seen[X.slug], arc = true, {}
+    for _, attacks in ipairs(X.slug == 'morrigan' and { true } or { true, false }) do for _, stance in ipairs({ 'stand', 'crouch', 'jump' }) do for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do
+      if stance == 'jump' and (not INPUT or INPUT == stance or INPUT == stance .. ' ' .. b) then
+        -- a forward jump that comes down 40 pixels short of the one who guards, or nearer, and the latest press that still touches in the air, both a standing and a crouching guard; if there is none, a standing one
+        local a = arc[attacks]; if not a then a = { guarding(X.slug, attacks, stance, b, 250, 'stand', false) }; arc[attacks] = a end
+        local d, p, high, hd
+        if a[1] then for _, short in ipairs({ 40, 25, 10 }) do for t = a[1] + 2, 8, -1 do
+          if guarding(X.slug, attacks, stance, b, a[2] + short, 'stand', false, t, true) then
+            if not high then high, hd = t, a[2] + short end
+            if guarding(X.slug, attacks, stance, b, a[2] + short, 'crouch', false, t, true) then d, p = a[2] + short, t; break end
+          end end
+          if d then break end end end
+        if not d then d, p = hd, high end
+        if d then
+          for _, act in ipairs({ 'stand', 'crouch', 'push-l', 'push-m', 'push-h', 'cancel', 'strike' }) do guarding(X.slug, attacks, stance, b, d, act, false, p) end
+          for _, act in ipairs({ 'stand', 'strike' }) do guarding(X.slug, attacks, stance, b, d, act, true, p) end
+        else say(('guard %s %s none'):format(attacks and X.slug .. ' morrigan' or 'morrigan ' .. X.slug, stance .. ' ' .. b)) end
+      elseif stance ~= 'jump' and (not INPUT or INPUT == stance or INPUT == stance .. ' ' .. b) then for _, d in ipairs(dists) do
         local ok = guarding(X.slug, attacks, stance, b, d, 'crouch', false)      -- does it reach at all?
         if ok then
           for _, act in ipairs({ 'stand', 'push-l', 'push-m', 'push-h', 'cancel', 'strike' }) do guarding(X.slug, attacks, stance, b, d, act, false) end

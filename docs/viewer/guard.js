@@ -1,6 +1,6 @@
 /* Guarding, explained on recordings: nothing here is predicted, every tick was played by the game. This file turns one recorded exchange into the steps
    and sentences of the page (story), and knows the lessons. The view is in viewer.js. It must never learn which game it shows.
-   A row: { attacks, stance, button, apart, act, again, at, press: [presses, tick], cancel: tick, met: [[tick, "a" or "d", "block" or "hit"]], sides: [attacker, defender] },
+   A row: { attacks, stance (stand, crouch, jump), button, apart, go: the first tick of the attack when a jump comes before it, corner: 1 = the back of the one who guards is to the wall, act, again, at, press: [presses, tick], cancel: tick, met: [[tick, "a" or "d", "block" or "hit"]], sides: [attacker, defender] },
    a side: { x, y, r, p } runs of [value, ticks]; r = the animation record, negative = turned round; p = index into Game.phases. */
 "use strict";
 const Guarding = (() => {
@@ -10,15 +10,19 @@ const Guarding = (() => {
   const PUSH = [["push-l", "light"], ["push-m", "medium"], ["push-h", "heavy"]];
   const LESSONS = [
     { title: "What a block is", text: "Hold back when an attack arrives and you block it. Both sides freeze for a moment, then you slide back, stuck. Watch who gets to move first.", want: { button: "hp", stance: "stand", act: "crouch" } },
-    { title: "High and low", text: "A low attack goes under a standing guard. Guarding crouching stops nearly everything that comes along the ground, which is why most people do that. A few attacks are high and beat it.", want: { button: "mk", stance: "crouch", act: "stand" } },
+    { title: "High and low", text: "A low attack goes under a standing guard. Guarding crouching stops nearly everything that comes along the ground, which is why most people do that. A few attacks are high and beat it, and so does nearly everything from the air.", want: { button: "mk", stance: "crouch", act: "stand" } },
+    { title: "Jumping in", text: "An attack from the air beats a low guard, so guard it standing. It holds you only as long as a light attack, but the attacker lands while you are still stuck, and usually moves first. Here a low kick follows, so you guard high, then low.", want: { button: "hk", stance: "jump", act: "stand", again: 1 } },
     { title: "Is it my turn yet?", text: "The attacker presses again as fast as they can. An empty stretch between your two blocks is a gap: you were free there and could have acted. No gap means you have to keep guarding. Switch to Hit back to see who wins when you press into it.", want: { button: "lk", stance: "crouch", act: "crouch", again: 1 } },
     { title: "Hitting back", text: "The moment you are free you press a quick kick. It is only a sure hit when the attacker is still recovering, and only when it reaches: every block pushes you away.", want: { button: "hk", stance: "stand", act: "strike" } },
+    { title: "In the corner", text: "With your back to the wall you cannot slide away. The attacker slides instead, by the same distance, so you are stuck for just as long but gain no ground.", want: { button: "hp", stance: "stand", act: "crouch", corner: 1 } },
     { title: "Push block", text: "Tap attack buttons one after the other right after the touch. It throws the attacker back and ends your stun early. The first two presses never work, the sixth always does.", want: { button: "mp", stance: "stand", act: "push-h" } },
     { title: "Guard cancel", text: "Enter your character's guard cancel right after the touch, and a special move comes out in the middle of the block, often while the attacker is still stuck.", want: { button: "hp", stance: "stand", act: "cancel" } },
   ];
   /* the row that shows a lesson: the attack asked for, or the first of the others that reaches */
+  /* the plain guard against it, the one that works: standing against an attack from the air */
+  const plainly = stance => stance === "jump" ? "stand" : "crouch";
   function find(rows, w) {
-    const fits = rows.filter(r => r.attacks === w.attacks && r.act === w.act && r.again === (w.again || 0));
+    const fits = rows.filter(r => r.attacks === w.attacks && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (r.stance === "jump") === (w.stance === "jump"));
     return fits.find(r => r.button === w.button && r.stance === w.stance) || fits.find(r => r.stance === w.stance && r.button[1] === w.button[1]) || fits.find(r => r.button[1] === w.button[1]) || fits[0] || null;
   }
 
@@ -31,18 +35,20 @@ const Guarding = (() => {
     const free = [freed(0, at), freed(1, at)], far = t => Math.abs(x[1][t - 1] - x[0][t - 1]), sooner = (a, b) => a === b ? "Both can act on the same tick." : (a < b ? A : D) + " can act " + ticks(Math.abs(a - b)) + " sooner.";
     const mine = row.met.filter(m => m[1] === "d"), once = at + still(1, at), second = mine.find(m => m[0] >= once), twice = mine.filter(m => m[0] < once).length, onA = row.met.find(m => m[1] === "a"), clean = !row.press && !row.cancel;
     let say;
-    add(1, at - 1, "It comes", A + "'s " + attack + " needs " + ticks(at - 1) + " before it can touch. " + D + " holds back" + (row.act === "stand" ? "" : " and down") + ", and takes the guard pose before anything has touched them.");
+    const go = row.go || 1, jump = row.stance === "jump";
+    if (go > 1) add(1, go - 1, "The jump", A + " jumps forward and waits " + ticks(go - 1) + " before attacking, " + "about as late as possible: any later and it would not touch.");
+    add(go, at - 1, "It comes", A + "'s " + attack + " needs " + ticks(at - go) + " before it can touch. " + D + " holds back" + (row.act === "stand" || jump && row.act !== "crouch" ? "" : " and down") + ", and takes the guard pose before anything has touched them.");
     const f = [still(0, at), still(1, at)];
     if (how === "hit") {
       say = D + " guards " + (row.act === "stand" ? "standing" : "low") + ", but " + A + "'s " + attack + " hits anyway.";
-      add(at, free[1] - 1, "It hits", row.act === "stand" ? "This attack is low, so it has to be guarded crouching." : "This attack is high, so it has to be guarded standing.");
+      add(at, free[1] - 1, "It hits", jump ? "This attack comes from the air, so it has to be guarded standing." : row.act === "stand" ? "This attack is low, so it has to be guarded crouching." : "This attack is high, so it has to be guarded standing.");
       return { say, steps, free, length, gap: null, p, window: [] };
     }
-    add(at, at + Math.max(...f) - 1, "The freeze", "Both stand still: " + A + " for " + ticks(f[0]) + ", " + D + " for " + ticks(f[1]) + ". The clock for an answer is already running." + (twice > 1 ? " It touches " + twice + " times in a row, and the freeze and the clock start over each time." : ""));
+    add(at, at + Math.max(...f) - 1, "The freeze", (f[0] ? "Both stand still: " + A + " for " + ticks(f[0]) + ", " + D + " for " + ticks(f[1]) : D + " stands still for " + ticks(f[1]) + ". " + A + " does not, because it was not their body that touched") + ". The clock for an answer is already running." + (twice > 1 ? " It touches " + twice + " times in a row, and the freeze and the clock start over each time." : ""));
     const last = Math.min(at + rules.window, row.press ? row.press[1] : 1e9, row.cancel || 1e9), left = at + rules.window - (at + f[1] - 1);
     add(at + 1, last, "The chance to answer", "For " + ticks(rules.window) + " after the touch " + D + " can still turn the block into a push block or a guard cancel. " + (clean ? (left > 0 ? "Only " + ticks(left) + " of that are left when the freeze ends" : "It is over before the freeze ends") + ", so the answer has to be entered during the freeze." : "It is used here."));
     if (row.press) {
-      const [n, t] = row.press, k = PUSH.findIndex(q => q[0] === row.act), was = plain ? story(plain, names, attack, phase, rules).free : null, moved = Math.abs(Math.min(...x[0].slice(t - 1)) - x[0][at - 1]);
+      const [n, t] = row.press, k = PUSH.findIndex(q => q[0] === row.act), was = plain ? story(plain, names, attack, phase, rules).free : null, moved = Math.abs(Math.min(...x[0].slice(t - 1)) - x[0][t - 2]);
       let until = t; while (until < length && x[0][until] !== x[0][length - 1]) until++;
       add(t, Math.max(until, free[1] - 1), "The push", "The " + nth(n) + " press worked. Each new press gets its own try: " + rules.odds.map((o, i) => (o === 32 ? "the " + nth(i + 1) + " always works" : o ? "the " + nth(i + 1) + " works " + Math.round(100 * o / 32) + "% of the time" : i ? "" : "the first " + rules.odds.filter(o => !o).length + " never work")).filter(Boolean).join(", ") + ". A " + PUSH[k][1] + " press pushes the attacker " + rules.push[k] + " pixels, whatever they attacked with" + (moved < rules.push[k] - 6 ? " (here " + moved + ")" : "") + ". " +
         D + " stays where they are, and is busy for " + ticks(free[1] - t) + " more.");
@@ -56,8 +62,8 @@ const Guarding = (() => {
       say = D + " cancels the block of " + A + "'s " + attack + " into a special move. " + (hit ? sure ? "It hits, and " + A + " could do nothing about it." : "It hits, but only because " + A + " just stands there." : caught ? "It grabs." : "It does not hit " + A + " here" + (ready < gone ? ", who can act " + ticks(gone - ready) + " sooner." : "."));
       free[1] = gone; if (hit) free[0] = freed(0, onA[0]);
     } else {
-      const until = Math.min(free[1], second ? second[0] : 1e9), slid = Math.abs(x[1][until - 2] - x[1][at - 1]);
-      add(at + f[1], until - 1, "Stuck in the block", D + " slides back " + slid + " pixels and can do nothing for " + ticks(until - at - f[1]) + ". More attacks now are blocked without holding anything.");
+      const until = Math.min(free[1], second ? second[0] : 1e9), slid = Math.abs(x[1][until - 2] - x[1][at - 1]), back = Math.max(0, x[0][at - 1] - Math.min(...x[0].slice(at - 1, until - 1)));
+      add(at + f[1], until - 1, "Stuck in the block", (slid < 2 ? (row.corner ? D + " cannot slide into the wall" + (back > 5 ? ", so " + A + " slides back " + back + " pixels instead. " : ". ") : "") + D + " can do nothing" : D + " slides back " + slid + " pixels and can do nothing") + " for " + ticks(until - at - f[1]) + ". More attacks now are blocked without holding anything.");
       say = D + " blocks " + A + "'s " + attack + ". " + sooner(...free);
     }
     let gap = null;
@@ -67,8 +73,8 @@ const Guarding = (() => {
       const caught = row.act === "strike" && !own && gap > 0;
       if (own) add(free[1], swing - 1, "The race", D + " starts to kick on tick " + (p[1].indexOf(phase("startup"), at) + 1) + ". The next attack touches on tick " + swing + ".");
       else if (gap) add(free[1], swing - 1, "The gap", D + " is free for " + ticks(gap) + " before the next attack touches." + (caught ? " That is too short to kick: pressing only lets go of the guard." : ""));
-      add(swing, freed(1, swing) - 1, second[2] === "block" ? "Blocked again" : "Hit", second[2] === "block" ? "The freeze, the slide and the clock all start over." : D + " was " + (own ? "in the middle of their own kick." : "not guarding any more."));
-      say = D + " blocks " + A + "'s " + attack + ", and " + A + " presses again. " + (own ? (onA && onA[0] <= swing ? D + "'s kick " + (onA[0] === swing ? "and the attack hit at once." : "wins.") : "The next attack beats " + D + "'s kick.") :
+      add(swing, freed(1, swing) - 1, second[2] === "block" ? "Blocked again" : "Hit", second[2] === "block" ? "The freeze, the slide and the clock all start over." + (jump ? " The kick is low, so " + D + " had to change to a low guard in time." : "") : D + " was " + (own ? "in the middle of their own kick." : "not guarding any more."));
+      say = D + " blocks " + A + "'s " + attack + ", and " + A + (jump ? " lands into a low kick. " : " presses again. ") + (own ? (onA && onA[0] <= swing ? D + "'s kick " + (onA[0] === swing ? "and the attack hit at once." : "wins.") : "The next attack beats " + D + "'s kick.") :
         caught ? "The gap is only " + ticks(gap) + ", so trying to kick gets " + D + " hit." : gap ? "There is a gap of " + ticks(gap) + ": " + D + " could have acted." : "There is no gap: " + D + " has to keep guarding.");
     }
     if (row.act === "strike" && !(second && !onA)) {
@@ -83,8 +89,8 @@ const Guarding = (() => {
       }
     }
     const end = Math.max(...free); if (clean && !row.again && row.act !== "strike" || row.press) add(Math.min(...free), end, "Free again", A + " can act on tick " + free[0] + ", " + D + " on tick " + free[1] + ". " + sooner(...free));
-    return { say, steps, free, length, gap, p, window: mine.filter(m => m[2] === "block" && (!row.press || m[0] < row.press[1])).map(m => [m[0] + 1, Math.min((mine.find(q => q[0] > m[0]) || [1e9])[0], m[0] + rules.window, length, row.press ? row.press[1] : 1e9, row.cancel && m[0] === at ? row.cancel : 1e9)]) };
+    return { say, steps, free, length, gap, p, window: mine.filter(m => m[2] === "block" && (!row.press || m[0] < row.press[1])).map(m => [m[0] + 1, Math.min((mine.find(q => q[0] > m[0]) || [1e9])[0], m[0] + rules.window, freed(1, m[0]) - 1, length, row.press ? row.press[1] : 1e9, row.cancel && m[0] === at ? row.cancel : 1e9)]) };
   }
-  return { ANSWERS, PUSH, LESSONS, find, story, spread };
+  return { ANSWERS, PUSH, LESSONS, plainly, find, story, spread };
 })();
 if (typeof module !== "undefined") module.exports = Guarding;

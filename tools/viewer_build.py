@@ -189,7 +189,7 @@ def write(game, jobs):
             old.unlink()
         for cid, one in game.guards["docs"].items():
             (out / "guard" / (cid + ".js")).write_text("SpriteViewer.guard(%s);\n" % json.dumps({"game": game.id, **one}, separators=(",", ":")))
-    doc = {"id": game.id, **({"guards": {**game.guards["rules"], "first": game.guards["first"], "with": sorted(game.guards["docs"])}} if game.guards else {}), "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
+    doc = {"id": game.id, **({"guards": {**game.guards["rules"], "first": game.guards["first"], "art": game.guards["art"], "with": sorted(game.guards["docs"])}} if game.guards else {}), "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
            "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
 

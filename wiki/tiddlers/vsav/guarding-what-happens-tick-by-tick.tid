@@ -10,16 +10,20 @@ modified: 20261225110000000
 * ''A clock of 14 ticks starts at the touch'', and only while it runs can the block become a push block or a guard cancel. It does not wait for the freeze, which eats up 12 of them. So the answer is entered during the freeze.
 * ''A push block needs 3 to 6 presses.'' It throws the attacker back, ends the freeze of the one who guards, and frees them 12 ticks later, whatever they blocked.
 
+* ''An attack from the air is high and holds like a light one'', whatever the button, so the attacker usually moves first after a late jump-in.
+* ''In the corner the attacker slides back instead'', by the same distance.
+
 See it: <a href="../docs/viewer/index.html#vsav/guard">Guarding, recorded and explained step by step</a> <<ev MEASURED>>. Whether an attack can be blocked at all: [[phobos: Guardability — when a player can block, and when they cannot]].
 
 !! The numbers
 
-All from 2,691 exchanges, every character with the 12 grounded normals against a guarding Morrigan and the other way round, at normal speed (`games/vsav/sources/guard-census.txt`, recorded twice with the same result; `tests/test_guard.py`).
+From more than 8,000 exchanges: every character with the 12 grounded normals and the 6 of a forward jump against a guarding Morrigan, and the other way round, in the open and with the back to the wall, at normal speed (`games/vsav/sources/guard-census.txt`, `guard-corner-census.txt`, recorded twice with the same result; `tests/test_guard.py`).
 
 |! blocked attack |! freeze: attacker, guarding side |! stuck after the freeze |! slides back |
 |light |11, 12 ticks |13 ticks |30 pixels |
 |medium |11, 12 ticks |18 ticks |51 pixels |
 |heavy |11, 12 ticks (a few differ) |22 ticks |80 pixels |
+|jumping, any button |11, 12 ticks (a few differ) |13 ticks |30 pixels |
 
 * The slides are three curves of 11, 16 and 20 steps [ROM `0x0285DE`, stepped by `0x027DE4`; MEASURED].
 * ''The clock'': the ground block writes 14 to `+0x158` and `+0x1AB` [ROM `0x023960`, `0x023966`], and both count down every tick, freeze or not [ROM `0x02248C`]. A second block writes 14 again. A guard cancel asks `+0x158`, a push block `+0x1AB`.
@@ -31,8 +35,30 @@ All from 2,691 exchanges, every character with the 12 grounded normals against a
 * ''A gap can be too short to use.'' Pressing a button in a gap of one tick only lets go of the guard, and the next attack hits [MEASURED, 21 strings].
 * ''Low attacks'': nearly all crouching kicks hit a standing guard. The only standing or crouching normal that beat a low guard is Jedah's standing HK [MEASURED].
 
+!! Jumping attacks
+
+A forward jump that comes down 40 pixels short or nearer, with the latest press that touches in the air [MEASURED].
+
+* All 174 can be blocked standing. ''A low guard is hit'' by every one that touches it but three: Bulleta's HK, Aulbath's HP and Anakaris' LK can be guarded low as well.
+* 20 pressed this late pass over a crouching guard.
+* The attacker is free first in most of them, usually by 6 ticks. A crouching light kick on landing then leaves no gap in most.
+
+!! The corner
+
+* ''The attacker slides back what the other one cannot'', 30, 51 or 80 pixels, and nothing else changes: the stun lasts as long as in the open [MEASURED].
+* ''A shot pushes nobody'' there (Bulleta's standing HK) [MEASURED].
+
+!! The spark tells what happened
+
+* ''One spark on the tick after the touch'', where the attack box and the hurt box meet: kind 0 for a block, 1, 2 and 3 for a light, medium and heavy hit [ROM `0x018F1E`: record byte 18 looks the kind up in a table, a block in one of its own (`0x01A6A0`); MEASURED]. The block's has six pictures and lasts 14 ticks.
+* ''A guard cancel has a flash'' (type `0x52`, kind 8) on the tick it comes out, nine ticks long [MEASURED].
+* The sparks are objects of their own, 40 slots of `0x80` bytes from `0xFFB400`: `+0` in use, `+1` shown, `+2` type (2 = spark), `+3` kind, position and animation record as in a character [MEASURED].
+
 !! Not known
 
-* [OPEN] Not recorded: special moves, jumping attacks, blocking in the air, the corner (where the attacker cannot be pushed away), more than 50 pixels, and a guarding side who lets go early.
+* [OPEN] Not recorded: special moves, jumps straight up and back, earlier presses in a jump, blocking in the air, more than 50 pixels, and a guarding side who lets go early.
+* [OPEN] The pictures of a few loose objects of guard cancels are not decoded, so the page leaves them out.
+* [OPEN] Which routine hands the slide to the attacker at a wall. The slide itself is `0x027DE4`, which marks it in `+0x118`; who reads that was not found.
+* [OPEN] Why all jumping attacks hold like light ones: the strength is `+0x59`, and where a jumping attack gets it was not traced.
 * [OPEN] A push block whose attacker is still active: whether the rest of the attack can touch again. It did not in these recordings.
 * [OPEN] The byte `+0x3B4` turns push blocks off [ROM `0x0275F8`] and picks another block routine [ROM `0x02396C`]. It looks like the computer player's; not checked.

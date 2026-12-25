@@ -293,7 +293,7 @@ const SpriteViewer = (() => {
       cx.drawImage(pic.red, px + pic.b[0] * z, py + pic.b[1] * z, pic.cv.width * z, pic.cv.height * z);
     }
     if (boxes) for (const [role, bx, by, rx, ry] of ch.boxes[setNo]) {
-      if (boxes === "attack" ? role !== boxes : !S.roles[role]) continue;
+      if (boxes === "attack" ? role !== boxes : !(boxes.push === undefined ? S.roles : boxes)[role]) continue;
       cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(px + ((flip ? -bx : bx) - rx) * z, py + (by - ry) * z, 2 * rx * z, 2 * ry * z);
     }
   }
@@ -704,52 +704,67 @@ const SpriteViewer = (() => {
   }
   /* ---- guarding: recorded exchanges, explained by guard.js.
      G: { doc: the rows of one character, other: the character on the other side, want: { attacks, stance, button, act, again }, row, story, tick, wait, playing, speed, lesson } ---- */
+  const SHOWN = ["hurt", "push", "attack", "sparks", "ruler"], showing = { hurt: false, push: false, attack: true, sparks: true, ruler: true }, usual = "attack.sparks.ruler";
   const guards = {}, phaseOf = name => S.game.phases.findIndex(p => p[0] === name), BUTTONS = ["lp", "mp", "hp", "lk", "mk", "hk"];
-  const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}) });
-  const rowOf = (V, w) => V.doc.rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && r.again === (w.again || 0));
+  const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}), ...(V.want.corner ? { corner: 1 } : {}), ...((s => s === usual ? {} : { show: s || "none" })(SHOWN.filter(n => showing[n]).join("."))), ...(S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? { stage: S.backdrop || "none" } : {}) });
+  const rowOf = (V, w) => V.doc.rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0));
   function renderGuard() {
     const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
     if (!V.doc.rows.some(r => r.attacks === w.attacks)) w.attacks = V.doc.rows[0].attacks;
     if (w.again && !rowOf(V, w)) w.again = 0;
-    V.row = rowOf(V, w) || rowOf(V, { ...w, act: "crouch", again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
+    V.row = rowOf(V, w) || rowOf(V, { ...w, act: Guarding.plainly(w.stance), again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
     Object.assign(w, { stance: V.row.stance, button: V.row.button, act: V.row.act, again: V.row.again });
     const me = V.ch, it = V.other, mirror = me === it; V.chs = w.attacks ? [me, it] : [it, me];
     V.names = V.chs.map((c, i) => mirror ? (i ? "The guarding " : "The attacking ") + c.name : c.name);
-    const attack = (w.stance === "stand" ? "Standing " : "Crouching ") + w.button.toUpperCase();
-    V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: "crouch", again: 0 }));
-    V.sides = V.row.sides.map((s, i) => { const shows = V.chs[i].shows ||= new Map(V.chs[i].anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]]))); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
+    const attack = { stand: "Standing ", crouch: "Crouching ", jump: "Jumping " }[w.stance] + w.button.toUpperCase();
+    V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w.stance), again: 0 }));
+    const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
+    V.sides = V.row.sides.map((s, i) => { const shows = pictures(V.chs[i]); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
       return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
-    V.pics = V.chs.map(cache); V.pals = V.chs.map((c, i) => colours(c, i && mirror && c.palettes.length > 1 ? 1 : 0)); V.still = null; V.tick = Math.min(V.tick, V.story.length);
-    $("gtitle").textContent = V.names[1] + " guards against " + V.chs[0].name + "'s " + attack; document.title = $("gtitle").textContent + " - Gouki viewer";
+    V.pics = V.chs.map(cache); V.pals = V.chs.map((c, i) => colours(c, i && mirror && c.palettes.length > 1 ? 1 : 0));  V.still = null;
+    /* sparks and shots: each looks like something in the shared art, or like something of one of the two */
+    const from = [V.art, ...V.chs].filter(Boolean); V.loose = (V.row.fx || []).map(([first, xs, ys, rs]) => { const x = Guarding.spread(xs), y = Guarding.spread(ys);
+      return { first, at: Guarding.spread(rs).map((r, k) => { const c = from.find(c => pictures(c).has(Math.abs(r))); return c && { c, x: x[k], y: -y[k], turned: r < 0, show: c.shows.get(Math.abs(r)) }; }) }; });
+    V.tick = Math.min(V.tick, V.story.length);
+    $("gtitle").textContent = V.names[1] + " guards against " + V.chs[0].name + "'s " + attack + (w.corner ? ", back to the wall" : ""); document.title = $("gtitle").textContent + " - Gouki viewer";
     const thumb = S.game.characters.find(c => c.id === me.id).thumb; $("gface").innerHTML = '<img alt="" src="' + thumb + '"><span>' + esc(me.name) + "</span>";
     $("groles").innerHTML = btn("role", 1, me.name + " attacks", !!w.attacks, true) + btn("role", 0, me.name + " guards", !w.attacks, V.doc.rows.some(r => !r.attacks)) + '<span class="faint">against ' + esc(it.name) + "</span>";
-    $("gmoves").innerHTML = [["stand", "Standing"], ["crouch", "Crouching"]].map(([st, label]) => '<span class="faint">' + label + "</span>" + BUTTONS.map(b => { const can = V.doc.rows.some(r => r.attacks === w.attacks && r.stance === st && r.button === b);
+    $("gmoves").innerHTML = [["stand", "Standing"], ["crouch", "Crouching"], ["jump", "Jumping"]].map(([st, label]) => '<span class="faint">' + label + "</span>" + BUTTONS.map(b => { const can = V.doc.rows.some(r => r.attacks === w.attacks && r.stance === st && r.button === b);
       return btn("attack", st + "-" + b, b.toUpperCase(), st === w.stance && b === w.button, can, can ? label + " " + b.toUpperCase() : "Does not reach at any distance that was recorded"); }).join("")).join("");
     const kind = w.act.split("-")[0], has = act => V.doc.rows.some(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === act);
-    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, text, kind === id, can, can ? "" : "Did not come out in the recordings"); }).join("");
+    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, text, kind === id, can, can ? "" : w.stance === "jump" && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
+    $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner));
     $("gextra").innerHTML = kind === "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
-      kind === "crouch" || kind === "strike" ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> The attacker keeps pressing " + w.button.toUpperCase() + "</label>" : "";
+      kind === Guarding.plainly(w.stance) || kind === "strike" ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (w.stance === "jump" ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
     $("glessons").innerHTML = Guarding.LESSONS.map((l, i) => btn("lesson", i, l.title, V.lesson === i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
     $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : Guarding.LESSONS[V.lesson].text;
     $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
     $("gsteps").innerHTML = V.story.steps.map((s, i) => '<li><button data-step="' + i + '"><small>' + (s.from === s.to ? "tick " + s.from : "ticks " + s.from + " to " + s.to) + "</small><b>" + esc(s.title) + "</b><span>" + esc(s.text) + "</span></button></li>").join("");
     const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + ' <span><i class="dot answer"></i>answer possible</span>';
     $("gtick").max = V.story.length; $("gplay").textContent = V.playing ? "Pause" : "Play";
-    history.replaceState(null, "", guardLink(V)); drawGuard();
+    $("gstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("gstage").value = S.backdrop || "";
+    guardShow(); drawGuard();
+  }
+  function guardShow() {
+    document.querySelectorAll("#gshow [data-show]").forEach(b => { const on = showing[b.dataset.show]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    history.replaceState(null, "", guardLink(S.guard));
   }
   function drawGuard() {
     const V = S.guard; if (!V || !V.row || $("guard").hidden) return;
     const cv = $("gcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, all = V.sides.flat(), k = V.tick - 1;
     if (!V.still || V.still.back !== S.back || V.still.near !== vw < 600) {
       const near = vw < 600, room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { const mid = Math.round((x0 + x1) / 2); x0 = mid - least / 2; x1 = x0 + least; }
-      const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0, near });
+      const wall = V.row.corner ? V.sides[1][0].x + 24 : null; if (wall !== null) { x0 = Math.min(x0, wall - least); x1 = wall; }                  /* nothing to see beyond the wall */
+      const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0, near, wall });
       if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0, still.width, S.game.floor + y0, still.height);
       V.still = still;
     }
     const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d"), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
-    if (S.grid) ruler(cx, x0, x1, y0, h, z);
-    [1, 0].forEach(i => { const p = V.sides[i][k]; if (p.show) sprite(cx, V.chs[i], V.pics[i], V.pals[i], (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, "attack", struck(i)); });
+    if (showing.ruler) ruler(cx, x0, x1, y0, h, z);
+    if (V.still.wall !== null) { cx.fillStyle = css("--accent"); cx.fillRect(vw - 4, 0, 4, h * z); }
+    [1, 0].forEach(i => { const p = V.sides[i][k]; if (p.show) sprite(cx, V.chs[i], V.pics[i], V.pals[i], (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, showing, struck(i)); });
+    if (showing.sparks) for (const o of V.loose) { const p = o.at[V.tick - o.first]; if (p) sprite(cx, p.c, p.c.loosePics ||= cache(), colours(p.c, 0), !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, p.c === V.art ? null : showing); }
     const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
     const tall = (i, p) => { const l = p.show && V.chs[i].lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
     const tags = [0, 1].map(i => { const p = V.sides[i][k], text = V.chs[i].name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = cx.measureText(text).width + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
@@ -833,13 +848,14 @@ const SpriteViewer = (() => {
       }
       if (c === "guard" && games[gid].guards) {
         const G = games[gid], want = new URLSearchParams(query || ""), old = S.guard && S.guard.game === G && !query ? S.guard : null, ids = G.guards.with, id = old ? old.doc.id : ids.includes(want.get("who")) ? want.get("who") : G.guards.first, at = gid + "/guard/" + id;
-        const [, me] = await Promise.all([waiting[at] ||= load("data/" + at + ".js"), person(G, id)]), other = await person(G, guards[at].with);
+        const [, me, art] = await Promise.all([waiting[at] ||= load("data/" + at + ".js"), person(G, id), person(G, G.guards.art)]), other = await person(G, guards[at].with);
         if (mine !== ticket) return;
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, GUARD, "");
         const [stance, button] = (want.get("attack") || "stand-hp").split("-");
-        S.guard = old || { game: G, doc: guards[at], ch: me, other, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, lesson: query ? null : 0, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0 } };
-        if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
+        S.guard = old || { game: G, doc: guards[at], ch: me, other, art, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, lesson: query ? null : 0, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0, corner: want.get("corner") === "1" ? 1 : 0 } };
+        if (want.get("show")) { const s = want.get("show").split("."); for (const n of SHOWN) showing[n] = s.includes(n); } else if (query) for (const n of SHOWN) showing[n] = usual.split(".").includes(n);
+        const place = want.get("stage"); if (place === "none" || G.stages.some(p => p.id === place)) backdrop(place === "none" ? "" : place); else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
         renderGuard(); return;
       }
       if (c === "compare" && sections(games[gid]).includes(COMPARE)) {
@@ -942,12 +958,15 @@ const SpriteViewer = (() => {
     on("guard", "click", e => {
       const b = e.target.closest("button"), V = S.guard; if (!b || !V) return; const d = b.dataset;
       if (d.role) guarded({ attacks: +d.role }, '#groles .on');
-      else if (d.attack) { const [stance, button] = d.attack.split("-"); guarded({ stance, button }, "#gmoves .on"); }
+      else if (d.attack) { const [stance, button] = d.attack.split("-"); guarded({ stance, button, ...((stance === "jump") !== (V.want.stance === "jump") && V.want.act === Guarding.plainly(V.want.stance) ? { act: Guarding.plainly(stance) } : {}) }, "#gmoves .on"); }
+      else if (d.place) guarded({ corner: +d.place }, "#gplace .on");
       else if (d.act) guarded({ act: d.act === "push" ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
       else if (d.step) hold(V.story.steps[d.step].from);
-      else if (d.lesson) { const l = Guarding.LESSONS[d.lesson], r = Guarding.find(V.doc.rows, { ...l.want, attacks: V.want.attacks }); V.lesson = +d.lesson; V.playing = !calm; guarded({ stance: r.stance, button: r.button, act: r.act, again: r.again, lesson: 1 }, "#glessons .on"); delete V.want.lesson; if (innerWidth <= 860) $("glesson").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }
+      else if (d.lesson) { const l = Guarding.LESSONS[d.lesson], r = Guarding.find(V.doc.rows, { ...l.want, attacks: V.want.attacks }); V.lesson = +d.lesson; V.playing = !calm; guarded({ stance: r.stance, button: r.button, act: r.act, again: r.again, corner: r.corner || 0, lesson: 1 }, "#glessons .on"); delete V.want.lesson; if (innerWidth <= 860) $("glesson").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }
     });
     on("guard", "change", e => { if (e.target.id === "gagain") guarded({ again: e.target.checked ? 1 : 0 }, "#gagain"); });
+    on("gshow", "click", e => { const b = e.target.closest("[data-show]"); if (b) { showing[b.dataset.show] = !showing[b.dataset.show]; guardShow(); drawGuard(); } });
+    on("gstage", "change", e => { backdrop(e.target.value); guardShow(); });
     on("gplay", "click", () => { const V = S.guard; V.playing = !V.playing; $("gplay").textContent = V.playing ? "Pause" : "Play"; });
     on("gback", "click", () => hold(S.guard.tick - 1)); on("gfore", "click", () => hold(S.guard.tick + 1)); on("gtick", "input", e => hold(+e.target.value)); on("gspeed", "change", e => { S.guard.speed = +e.target.value; });
     const touch = e => { const b = $("gstrip").getBoundingClientRect(); hold(1 + Math.floor((e.clientX - b.left) / b.width * S.guard.story.length)); };

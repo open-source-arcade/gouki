@@ -12,8 +12,10 @@ from pathlib import Path
 from cps2 import image
 from cps2.viewer import PHASE
 
-CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "guard-census.txt"
+SOURCES = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources"
+CENSUS, CORNER = SOURCES / "guard-census.txt", SOURCES / "guard-corner-census.txt"      # in the open, and with the back of the one who guards to the wall
 WITH = "morrigan"                       # one side of every recording
+ART = "hit-sparks-fire-dust"             # the entry of the viewer that has the pictures of sparks and flashes
 FIRST = "demitri"                       # who the page opens with
 WINDOW, ODDS, PUSHES = 0x023960, 0x028D50, 0x02871C      # code; 8 masks of 32 bits; 3 curves
 SURE = 6                                # presses
@@ -34,6 +36,9 @@ class Exchange:
     cancel: int | None                  # tick a guard cancel came
     met: list                           # [(tick, "a" or "d": who was touched, "block" or "hit")]
     sides: list = field(default_factory=list)       # attacker, defender: {"x", "y", "r": [(record, turned round)], "w": words}, one entry a tick
+    go: int = 1                         # first tick of the attack itself: later than 1 when a jump comes first
+    corner: bool = False
+    loose: list = field(default_factory=list)       # sparks, flashes, shots: (first tick, type, kind, [x], [height], [(record, turned round)])
     window: list = field(default_factory=list)      # ticks left to answer with a push block or a guard cancel
 
 
@@ -45,36 +50,52 @@ def _spread(text, make=str):
     return out
 
 
+def _record(v):
+    return int(v.lstrip("~"), 16), v[0] == "~"
+
+
 @functools.cache
 def exchanges():
-    """({(attacker, defender): [Exchange]}, [(attacker, defender, stance, button) that does not reach])"""
+    """({(attacker, defender): [Exchange]}, [(attacker, defender, stance, button, corner) that does not reach])"""
     out, short = {}, []
-    for line in CENSUS.read_text().splitlines():
+    for corner, line in ((path == CORNER, line) for path in (CENSUS, CORNER) for line in path.read_text().splitlines()):
         w = line.split()
         if w[0] != "guard":
             continue
         if w[5] == "none":
-            short.append(tuple(w[1:5]))
+            short.append((*w[1:5], corner))
+            continue
+        if w[-1] == "none":                              # this answer only: a jumping attack that passes over a crouching guard
             continue
         kv = dict(p.split("=", 1) for p in w[5:])
-        sides = [{"x": _spread(kv[s + "x"], int), "y": _spread(kv[s + "y"], int), "r": _spread(kv[s + "r"], lambda v: (int(v.lstrip("~"), 16), v[0] == "~")), "w": _spread(kv[s + "w"])} for s in "ad"]
+        sides = [{"x": _spread(kv[s + "x"], int), "y": _spread(kv[s + "y"], int), "r": _spread(kv[s + "r"], _record), "w": _spread(kv[s + "w"])} for s in "ad"]
         n = [int(v) for v in kv["press"].split("/")] if kv["press"] != "-" else None
         met = [(int(t), who, how) for t, who, how in (m.split(":") for m in kv["met"].split(","))]
+        clock = _spread(kv["w"], lambda v: int(v.split("/")[0]))
+        # a touch while the last one still freezes them is not in met=: the clock starts over at 14 on the tick after it
+        met = sorted(met + [(k, "d", "block") for k in range(1, len(clock)) if clock[k] > clock[k - 1] > 0 and not any(t == k and who == "d" for t, who, _ in met)])
+        loose = []
+        for part in kv["fx"].split("|") if kv.get("fx", "-") != "-" else ():
+            first, kind, runs = part.split(":")
+            x, y, r = runs.split(";")
+            loose.append((int(first), *(int(v, 16) for v in kind.split(".")), _spread(x, int), _spread(y, int), _spread(r, _record)))
         out.setdefault((w[1], w[2]), []).append(Exchange(w[1], w[2], w[3], w[4], int(kv["d"]), kv["do"], kv["again"] == "1", int(kv["at"]), tuple(n) if n else None,
-                                                         None if kv["cancel"] == "-" else int(kv["cancel"]), met, sides, _spread(kv["w"], lambda v: int(v.split("/")[0]))))
+                                                         None if kv["cancel"] == "-" else int(kv["cancel"]), met, sides, int(kv.get("go", 1)), corner, loose, clock))
     return out, short
 
 
-def phases(words, met, touches=0):
+def phases(words, met, touches=0, go=1):
     """the recorder's words of one side -> indexes into PHASES. met: {tick: "block" or "hit"} of the contacts it took. touches: the first tick it
-    touches the other one; until then it starts up, also when the words know no attack box, as when something it throws or carries does the touching."""
+    touches the other one; until then it starts up, also when the words know no attack box, as when something it throws or carries does the touching. go: the first tick of its attack, after a jump."""
     out, last = [], "hit"
     active = [w == "active" for w in words]
     fighting = [w.lstrip("+") in ("startup", "active", "recovery", "busy") or w == "+active" for w in words]
     for k, w in enumerate(words):
         last = met.get(k + 1, last)
         word = w.lstrip("+")
-        if word == "free":
+        if k + 1 < go:
+            name = "in the air"
+        elif word == "free":
             name = "free"
         elif w[0] == "+":
             name = "freeze"
@@ -138,8 +159,8 @@ def docs(ids):
                 if e.act.startswith("push") and not e.press or e.act == "cancel" and not e.cancel:
                     continue                             # it never came: a character who has none, or the guard was beaten
                 met = [{t: how for t, who, how in e.met if who == s} for s in "ad"]
-                rows.append({"attacks": attacks, "stance": e.stance, "button": e.button, "apart": e.apart, "act": e.act, "again": int(e.again), "at": e.at, "press": e.press, "cancel": e.cancel, "met": e.met,
-                             "sides": [{"x": _runs(s["x"]), "y": _runs(s["y"]), "r": _runs([-a if t else a for a, t in s["r"]]), "p": _runs(phases(s["w"], m, touches))} for s, m, touches in zip(e.sides, met, (e.at, 0))]})
+                rows.append({"attacks": attacks, "stance": e.stance, "button": e.button, "apart": e.apart, **({"go": e.go} if e.go > 1 else {}), **({"corner": 1} if e.corner else {}), "act": e.act, "again": int(e.again), "at": e.at, "press": e.press, "cancel": e.cancel, "met": e.met, "fx": [[first, _runs(x), _runs(y), _runs([-a if t else a for a, t in r])] for first, _, _, x, y, r in e.loose],
+                             "sides": [{"x": _runs(s["x"]), "y": _runs(s["y"]), "r": _runs([-a if t else a for a, t in s["r"]]), "p": _runs(phases(s["w"], m, touches, go))} for s, m, touches, go in zip(e.sides, met, (e.at, 0), (e.go, 1))]})
         if rows:
             out[cid] = {"id": cid, "with": WITH, "rows": rows}
     return out
