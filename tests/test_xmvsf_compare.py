@@ -5,6 +5,7 @@
 games/xmvsf/sources/matchups.txt is what probes/nbneo/xmvsf-matchups.lua printed: 18 characters against Ryu, moves, distances and times at
 random, with the projectiles against each other a second time; wall-matchups.txt with PROBE_WALLS=1. The rules were read in the game's code. 1,080 of
 the matchups (seed 77) were played after they were written, and came out right as often as the rest, 99 in 100.
+played-on-matchups.txt (PROBE_ON=1, seed 31) goes on until both can act again.
 """
 import json
 import shutil
@@ -20,7 +21,7 @@ from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import slug, xmvsf  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, WALLS = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt"))
+CENSUS, WALLS, ON = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt"))
 
 
 def questions(text):
@@ -30,11 +31,14 @@ def questions(text):
             who, name, _, where = line.split("|")[:4]
             both[int(who), name] = where == "both"
     both.update({(18, n): b for (who, n), b in list(both.items()) if who == 11})
+    contacts = xmvsf.Contacts(xmvsf.CONTACTS.read_text())
     close = xmvsf.near(xmvsf.NEAR.read_text())
     num = lambda t: None if t == "-" else int(t)
     out = []
     for line in text.splitlines():
         _, who, *w = line.split("|")
+        on = w[-2:] if not w[-1].startswith("before=") else None          # PROBE_ON: what each did from the contact on
+        w = w[:-2] if on else w
         kv = {k: [num(v) for v in vs.split(",")] for k, vs in (x.split("=") for x in w[6:-1])}
         s, x, y, hit = (kv[k] for k in ("S", "x", "y", "hit"))
         still = w[3] == "Standing still"
@@ -49,8 +53,15 @@ def questions(text):
             return [slug(names[number]), slug(name), xmvsf.version(stance, button, both[number, name])]
         t = s[0] - 1
         start = 0 if still else s[1] - t
+        free = None
+        if on and (hit[0] is None) != (hit[1] is None):
+            by = 0 if hit[0] is None else 1
+            key = (int(who) if by == 0 else 9, *w[3 * by:3 * by + 3], "hit")
+            ends = [0, 0]
+            ends[by], ends[1 - by] = contacts.free(key, on[by]), contacts.other_free(on[1 - by])
+            free = [hit[1 - by] - t + n - 1 for n in ends]
         out.append({"a": side(int(who), *w[:3]), "b": [slug(names[9]), None, ""] if still else side(9, *w[3:6]), "apart": x[1] - x[0], "start": start, "at": 1 if still else min(1, start),
-                    "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [kv["cam"][0] - x[0], 0], "walls": [-x[0], 768 - x[0]], "line": line,
+                    "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [kv["cam"][0] - x[0], 0], "walls": [-x[0], 768 - x[0]], "line": line, "free": free,
                     "before": None if w[-1] == "before=-" else [int(v) - x[0] for v in w[-1][7:].split(",")]})
     return out
 
@@ -113,6 +124,28 @@ class TestCompare(unittest.TestCase):
                 self.assertGreater(same, 180)
                 self.assertGreater(same / (same + near + off), .8, "\n".join(s["late"]))
                 self.assertGreater((same + near) / (same + near + off), .97, "\n".join(s["late"]))
+
+    def test_when_each_side_is_free_again(self):
+        """on a standing opponent to the tick; one hit in the middle of a move can take more or fewer hits of it: four in five are exact"""
+        s = score(text=ON.read_text())
+        for who, least, share in (("standing", 70, .97), ("in a move", 75, .78)):
+            right, off = (s.get("free, the one hit %s | %s" % (who, k), 0) for k in ("right", "off"))
+            self.assertGreater(right, least, s)
+            self.assertGreater(right / (right + off), share, "\n".join(s["late"]))
+        late = [dict(q, free=q["free"] and [q["free"][0], q["free"][1] + 1]) for q in questions(ON.read_text())]      # the control: a tick later, none is
+        r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(PAGE), "xmvsf"], input=json.dumps(late), capture_output=True, text=True, check=True, timeout=60)
+        self.assertLess(json.loads(r.stdout).get("free, the one hit standing | right", 0), 3)
+
+    def test_what_follows_a_contact(self):
+        from tools import xmvsf_contacts as C
+        sides, blocks, ends = C.check(xmvsf.CONTACTS.read_text())
+        for n, exact, near in sides.values():
+            self.assertGreater(exact / n, .94)
+            self.assertGreater(near / n, .98)
+        self.assertGreater(ends / blocks, .99)
+        self.assertLess(max(exact / n for n, exact, _ in C.check(xmvsf.CONTACTS.read_text(), 1)[0].values()), .1)
+        self.assertEqual(xmvsf.gets_up(xmvsf.VICTIMS.read_text()), {11: 28, 18: 28})
+        self.assertEqual((xmvsf.stuck("36f*4 36*3 0*2", True), xmvsf.stuck("2A*41 8*3 0*7", False), xmvsf.landed("2A^*4 6^*2 8*6 0")), (7, 41, 12))
 
     def test_every_rule_matters(self):
         usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS)}

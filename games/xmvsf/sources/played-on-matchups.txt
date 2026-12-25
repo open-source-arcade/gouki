@@ -1,0 +1,1080 @@
+clash|0|Drill Claw|air|MP+LK|Standing still|ground|-|S=25,-|x=347,422|y=119,0|cam=192|hit=-,-|before=-
+clash|0|Tornado Claw|ground|MP|Crouching|ground|HP|S=22,4|x=326,449|y=0,0|cam=192|hit=-,27|before=331,449,192|2Afa*6 2Aa*8 2Aa^*3 2Afa^*6 2Aa^*12 2A^*18 2A*10 0*7|36f*6 36 36^*10 36f^*6 36^*23 1E^*10 1C^ 8*6 0*7
+clash|0|Crouching|ground|HK|Standing still|ground|-|S=4,-|x=324,444|y=0,0|cam=192|hit=-,18|before=356,444,192|28fa*12 28a*8 28*22 0*12|36f*12 36 36^*24 1E^*4 8*6 0*7
+clash|0|Tornado Claw|ground|MP|Jumping|air|HK|S=8,-|x=319,456|y=0,0|cam=192|hit=-,26|before=369,456,192|2Afa^*6 2Aa^*10 2A^*18 2A*10 0*12|36f^*6 36^*23 1E^*10 1C^*4 8*6 0*7
+clash|0|Weapon X|ground|PP|Shinkuu Hadouken|air|PP|S=24,29|x=288,486|y=0,102|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|HK|Hadouken|air|LP|S=33,29|x=253,515|y=0,102|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|HK|Standing|ground|HP|S=17,4|x=265,503|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|HP|Hadouken|air|HP|S=4,-|x=304,464|y=0,0|cam=192|hit=-,12|before=304,464,192|28fa*10 28a*8 28*30 0*58 36f*4 36*24 0*7|36f*10 36 36^*23 1E 1E^*9 1C^*3 2A^*17 2A*33 1C 8*6 0*37
+clash|0|Crouching|ground|LK|Standing still|ground|-|S=33,-|x=271,498|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|MP|Hadouken|ground|MP|S=25,8|x=246,519|y=0,0|cam=190|hit=37,-|before=246,519,190|36f*4 36*24 0*7|2A*20 0*15
+clash|0|Tornado Claw|ground|LP|Jumping|air|HP|S=8,-|x=332,442|y=0,0|cam=192|hit=-,13|before=337,442,192|2Afa*6 2Aa*4 2Afa*6 2Aa*4 2Aa^*14 2A^*16 2A*7 0*7|36f*6 36 36^*3 36f^*6 36^*24 1E^*10 1C 8*6 0*7
+clash|0|Berserker Barrage|ground|HP|Standing still|ground|-|S=21,-|x=274,497|y=0,0|cam=194|hit=-,-|before=-
+clash|0|Berserker Barrage|ground|MP|Standing still|ground|-|S=8,-|x=318,461|y=0,0|cam=192|hit=-,29|before=398,458,192|2A*34 0*12|36f*10 36 36^*19 1E^*3 8*6 0*7
+clash|0|Crouching|ground|LK|Standing|ground|LP|S=30,4|x=254,514|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|LK|Standing|ground|HP|S=-,4|x=337,432|y=0,0|cam=192|hit=9,-|before=337,432,192|36f*10 36*24 0*7|28fa*10 28a*8 28*16 0*7
+clash|0|Jumping|air|HK|Standing still|ground|-|S=45,-|x=241,527|y=119,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|HK|Standing|ground|HK|S=28,4|x=269,499|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|LK|Standing still|ground|-|S=34,-|x=272,496|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|LP|Standing|ground|LP|S=5,4|x=259,509|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|MK|Standing|ground|LK|S=21,4|x=245,523|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Tornado Claw|ground|MP|Standing still|ground|-|S=8,-|x=301,473|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Drill Claw|ground|MP+LK|Shoryuken|ground|HP|S=18,8|x=252,508|y=0,0|cam=188|hit=-,-|before=-
+clash|0|Crouching|ground|MK|Crouching|ground|MK|S=24,4|x=285,484|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|HK|Tatsumaki Senpukyaku|ground|MK|S=-,8|x=345,427|y=0,0|cam=192|hit=19,-|before=345,395,192|36f*10 36 36^*28 1E 1E^*16 8*16 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*29
+clash|0|Drill Claw|ground|MP+LK|Standing still|ground|-|S=22,-|x=313,455|y=0,0|cam=192|hit=-,38|before=338,455,192|2Afa*10 2Aa 2A 2A^*14 6^*30 8*16 0*7|36f*10 36 36^*22 1E^*6 8*6 0*34
+clash|0|Crouching|ground|HK|Standing still|ground|-|S=13,-|x=318,450|y=0,0|cam=192|hit=-,27|before=350,450,192|28fa*12 28a*8 28*22 0*12|36f*12 36 36^*24 1E^*4 8*6 0*7
+clash|0|Jumping|air|LP|Crouching|ground|MK|S=-,4|x=344,424|y=0,0|cam=192|hit=9,-|before=344,424,192|36f*10 36*18 0*4 28*2 28a*6 28*9 0*7|28fa*10 28a*6 28*8 0*32
+clash|0|Crouching|ground|LP|Standing|ground|HK|S=4,18|x=251,517|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|LP|Hadouken|air|MP|S=-,29|x=346,423|y=0,102|cam=192|hit=40,-|before=346,423,192|36f^*4 36^*21 1E^*2 8*16 0*29|2A^*38 6^*21 8*6 0*7
+clash|0|Crouching|ground|LP|Hadouken|ground|LP|S=8,8|x=284,480|y=0,0|cam=192|hit=20,-|before=284,480,192|36f*4 36*24 0*15|2A*36 0*7
+clash|0|Jumping|air|HP|Shinkuu Hadouken|air|PP|S=25,38|x=240,528|y=119,102|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|LK|Standing|ground|MK|S=25,23|x=271,497|y=119,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|HP|Standing still|ground|-|S=4,-|x=331,437|y=0,0|cam=192|hit=-,12|before=331,437,192|28fa*10 28a*8 28*30 0*14|36f*10 36 36^*23 1E 1E^*9 1C^*5 8*6 0*7
+clash|0|Tornado Claw|ground|HP|Standing still|ground|-|S=8,-|x=318,464|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|MP|Jumping|air|HK|S=4,-|x=339,429|y=0,0|cam=192|hit=-,8|before=339,429,192|28fa*10 28a*4 28*12 0*9|36f*10 36*18 0*7
+clash|0|Crouching|ground|MP|Jumping|air|HP|S=32,25|x=355,414|y=0,102|cam=192|hit=-,-|before=-
+clash|0|Standing|ground|LP|Jumping|air|HP|S=7,25|x=312,456|y=0,102|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|MP|Tatsumaki Senpukyaku|ground|LK|S=13,8|x=306,466|y=0,0|cam=192|hit=-,19|before=306,441,192|28fa*12 28a*2 28*21 0*13|36f^*12 36^*18 1E^*5 8*6 0*7
+clash|0|Berserker Barrage|ground|HP|Standing|ground|MK|S=8,-|x=323,448|y=0,0|cam=192|hit=-,24|before=355,448,192|2A*49 0*7|36f*19 36 36^*19 1E^*3 8*6 0*8
+clash|0|Berserker Barrage X|ground|PP|Shinkuu Hadouken|air|PP|S=9,-|x=356,415|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|MK|Hadouken|air|HP|S=25,-|x=354,415|y=119,0|cam=192|hit=-,31|before=354,415,192|28fa^*10 28a^*4 28^*16 6^*2 8*16 0*7|36f^*10 36^*20 1E^*10 1C^*2 8*6 0*7
+clash|0|Berserker Barrage X|ground|PP|Tatsumaki Senpukyaku|ground|MK|S=8,-|x=292,479|y=0,0|cam=192|hit=-,85|before=387,479,192|2A*20 2Afa*10 2Aa*4 2A*34 0*64|36f*30 36 36^*52 36*12 22*30 0*7
+clash|0|Tornado Claw|ground|HP|Shinkuu Hadouken|ground|PP|S=8,-|x=340,435|y=0,0|cam=192|hit=-,13|before=345,435,192|2Afa*6 2Aa*4 2Afa*6 2Aa*4 2Aa^*3 2Afa^*6 2Aa^*14 2A^*22 2A*15 0*7|36f*6 36 36^*3 36f^*6 36^*7 36f^*6 36^*22 1E^*10 1C^ 8*6 0*19
+clash|0|Berserker Barrage|ground|LP|Jumping|air|MK|S=17,25|x=358,414|y=0,102|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|HP|Crouching|ground|MP|S=4,11|x=329,439|y=0,0|cam=192|hit=15,-|before=359,439,192|36f*10 36*18 0*7|28fa*10 28a*4 28*8 0*13
+clash|0|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=320,449|y=0,0|cam=192|hit=-,10|before=320,449,192|28fa*12 28a*2 28*21 0*10|36f*12 36 36^*17 1E^*2 8*6 0*7
+clash|0|Jumping|air|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=299,472|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Crouching|ground|MK|Crouching|ground|MK|S=4,27|x=237,531|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|MP|Standing still|ground|-|S=25,-|x=290,478|y=119,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|LP|Jumping|air|HK|S=25,-|x=324,445|y=119,0|cam=192|hit=-,34|before=324,445,192|28fa^*6 28f^*4 28^*2 6^*17 8*16 0*7|36f^*10 36^*16 1E^*9 8*6 0*11
+clash|0|Standing|ground|MK|Hadouken|ground|HP|S=8,8|x=313,452|y=0,0|cam=192|hit=16,-|before=313,452,192|36f*4 36*24 0*21|2A*42 0*7
+clash|0|Tornado Claw|ground|MP|Tatsumaki Senpukyaku|air|LK|S=36,29|x=349,425|y=0,102|cam=192|hit=-,45|before=358,402,192|2Afa*6 2Aa*4 2Aa^*3 2Afa^*6 2Aa^*12 2A^*18 2A*10 0*11|36f^*6 36^*7 36f^*6 36^*23 1E^*10 1C^*5 8*6 0*7
+clash|0|Weapon X|ground|PP|Crouching|ground|HK|S=26,4|x=277,497|y=0,0|cam=192|hit=-,114|before=373,497,194|2Afa*8 2Aa 2Afa 2Aa*2 2A*10 2Afa 2Aa*2 2A*10 2Afa 2Aa*2 2A*10 2Afa 2Aa*2 2A*6 2Afa 2Aa*2 2A*4 2Afa 2Aa*2 2A*6 2Afa 2Aa*2 2A*10 2Afa 2Aa*2 2A*12 2Afa 2Aa*2 2A*10 2Afa*4 2Aa*2 2A*15 2A^*86 2A*25 10*11 0*17|36f*9 36f^ 36^*12 36f^ 36^*12 36f^ 36^*12 36f^ 36^*8 36f^ 36^*6 36f^ 36^*8 36f^ 36^*12 36f^ 36^*14 36f^ 36^*12 36f^*4 36^*3 36 36^*13 36f^*50 36^*35 36*12 22*30 10*5 0*7
+clash|0|Jumping|air|HK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=240,532|y=0,0|cam=194|hit=-,-|before=-
+clash|0|Standing|ground|LP|Standing|ground|HP|S=4,5|x=344,424|y=0,0|cam=192|hit=-,6|before=344,424,192|28fa*10 28a*4 28*9 0*8|36f*10 36*14 0*7
+clash|0|Crouching|ground|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=4,-|x=342,426|y=0,0|cam=192|hit=-,7|before=342,426,192|28fa*10 28a*6 28*4 0*11|36f*10 36*14 0*7
+clash|0|Standing|ground|LK|Crouching|ground|LP|S=4,-|x=329,439|y=0,0|cam=192|hit=-,8|before=329,439,192|28fa*10 28a*3 28*8 0*10|36f*10 36*14 0*7
+clash|0|Standing|ground|HP|Standing still|ground|-|S=4,-|x=261,508|y=0,0|cam=192|hit=-,-|before=-
+clash|0|Jumping|air|MP|Jumping|air|HP|S=-,25|x=347,421|y=0,102|cam=192|hit=37,-|before=347,421,192|36f^*10 36^*6 1E 1E^ 28^*3 28a^*4 28^*5 28*4 8*16 0*7|28fa^*10 28a^*2 28^*4 6^*7 8*6 0*28
+clash|0|Jumping|air|MK|Jumping|air|HK|S=-,25|x=331,437|y=0,102|cam=192|hit=32,-|before=331,437,192|36f^*10 36^*6 1E 1E^ 28^*6 28a^*4 28^*2 28*8 8*16 0*7|28fa^*10 28a^*6 28^*8 6^*4 8*6 0*27
+clash|1|Crouching|ground|HP|Hadouken|ground|MP|S=-,8|x=323,442|y=0,0|cam=192|hit=15,-|before=323,442,192|36f*4 36*24 0*21|2A*42 0*7
+clash|1|Standing|ground|MP|Crouching|ground|MK|S=4,4|x=324,445|y=0,0|cam=192|hit=9,-|before=324,445,192|36f*10 36*18 0*7|28fa*10 28a*6 28*8 0*11
+clash|1|Optic Blast|air|MP|Tatsumaki Senpukyaku|air|MK|S=-,29|x=343,426|y=0,102|cam=192|hit=35,-|before=343,416,192|36f^*12 36^*7 1E 1E^*4 36f^*12 36^*3 1E 1E^*23 1C 8*16 0*7|2Afa^*12 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Afa^*12 2Aa^*3 8*6 0*42
+clash|1|Jumping|air|HK|Jumping|air|HP|S=25,-|x=336,433|y=102,0|cam=192|hit=-,31|before=336,433,192|28fa^*10 28a^*3 28^*15 6^ 8*16 0*18|36f^*10 36^*18 1E 1E^*9 1C^*12 8*6 0*7
+clash|1|Rebound Optic Blast|ground|LP|Shinkuu Hadouken|air|PP|S=28,29|x=274,499|y=0,102|cam=194|hit=-,-|before=-
+clash|1|Optic Blast|air|HP|Shinkuu Hadouken|air|PP|S=29,-|x=350,418|y=102,0|cam=192|hit=-,50|before=350,418,192|2A^*33 6^*20 8*16 0*7|36f^*4 36^*21 1E 8*6 0*44
+clash|1|Optic Blast|ground|LP|Shoryuken|ground|LP|S=8,12|x=257,508|y=0,0|cam=190|hit=-,-|before=-
+clash|1|Jumping|air|LP|Jumping|air|MP|S=25,-|x=344,425|y=102,0|cam=192|hit=-,39|before=344,425,192|28fa^*10 28a^ 28^*6 6^*4 8*16 0*10|36f^*10 36^*17 1E^*7 8*6 0*7
+clash|1|Gene Splice|ground|MP|Crouching|ground|MK|S=-,4|x=335,434|y=0,0|cam=192|hit=9,-|before=335,434,192|36f*10 36*18 0*7|28fa*10 28a*6 28*8 0*11
+clash|1|Jumping|air|MP|Jumping|air|LP|S=25,52|x=258,511|y=102,102|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|HK|Standing still|ground|-|S=38,-|x=347,421|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Optic Blast|ground|MP|Standing still|ground|-|S=14,-|x=293,480|y=0,0|cam=192|hit=-,31|before=293,480,192|2A*43 0*7|36f*4 36*24 0*22
+clash|1|Gene Splice|ground|LP|Shoryuken|ground|LP|S=32,8|x=300,469|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|HP|Standing still|ground|-|S=30,-|x=320,449|y=0,0|cam=192|hit=-,46|before=320,449,192|28*35 0*7|36f*4 36*14 0*24
+clash|1|Crouching|ground|LK|Standing still|ground|-|S=30,-|x=292,477|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|HP|Hadouken|ground|MP|S=4,8|x=242,522|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|MK|Standing|ground|MP|S=54,4|x=302,467|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|HK|Standing still|ground|-|S=25,-|x=307,462|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|MK|Hadouken|ground|LP|S=11,8|x=258,507|y=0,0|cam=190|hit=57,-|before=258,507,190|36f*4 36*24 0*7|0*35
+clash|1|Optic Array|ground|PP|Standing|ground|LP|S=-,4|x=344,425|y=0,0|cam=192|hit=6,-|before=344,425,192|36f*10 36*14 0*7|28fa*10 28a*3 28*3 0*15
+clash|1|Mega Optic Blast|ground|PP|Crouching|ground|LK|S=16,4|x=311,462|y=0,0|cam=192|hit=-,98|before=311,462,192|2A*82 0*15|36f*66 36*24 0*7
+clash|1|Cyclone Kick|ground|LK|Standing still|ground|-|S=8,-|x=267,499|y=0,0|cam=191|hit=-,31|before=339,499,196|2Afa*10 2Aa*6 2A*26 0*7|36f*10 36*24 0*15
+clash|1|Standing|ground|LK|Hadouken|air|HP|S=4,44|x=284,485|y=0,102|cam=192|hit=-,-|before=-
+clash|1|Standing|ground|LK|Jumping|air|HP|S=25,25|x=235,533|y=0,102|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|HP|Standing still|ground|-|S=47,-|x=244,524|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|MK|Standing still|ground|-|S=25,-|x=349,420|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Dashing Combo|ground|LP+LK|Crouching|ground|LP|S=8,14|x=341,435|y=0,0|cam=192|hit=17,17|before=381,436,192|36f*6 36*14 0*7|36f*6 36*14 0*7
+clash|1|Optic Blast|air|MP|Standing still|ground|-|S=29,-|x=263,506|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Standing|ground|LP|Standing still|ground|-|S=4,-|x=275,494|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Cyclone Kick|ground|HK|Standing still|ground|-|S=8,-|x=285,481|y=0,0|cam=192|hit=-,31|before=357,481,192|2Afa*10 2Aa*6 2A*26 0*7|36f*10 36*24 0*15
+clash|1|Cyclone Kick|ground|MK|Standing|ground|LK|S=8,-|x=344,426|y=0,0|cam=192|hit=-,17|before=378,424,192|2Afa^*10 2Aa^*5 2A^*2 2A*7 2Afa*10 2Aa*6 2A*26 0*7|36f*10 36*14 36f*10 36*24 0*15
+clash|1|Standing|ground|LK|Tatsumaki Senpukyaku|air|LK|S=26,29|x=327,442|y=0,102|cam=192|hit=-,-|before=-
+clash|1|Gene Splice|ground|MP|Jumping|air|HK|S=8,41|x=309,467|y=0,102|cam=192|hit=50,-|before=377,467,192|36f*10 36*18 0*22|28fa^*10 28a^*4 28^*8 6^*4 8*6 0*18
+clash|1|Gene Splice|ground|LP|Standing still|ground|-|S=24,-|x=342,434|y=0,0|cam=192|hit=-,29|before=342,434,192|2Afa^*10 2Aa^*7 2Afa^*10 2Aa^*13 2A^*6 2A*20 0*41|36f*10 36 36^*6 36f^*10 36^*27 1E^*10 1C^*6 8*6 0*31
+clash|1|Cyclone Kick|ground|LK|Jumping|air|MK|S=8,27|x=237,528|y=0,102|cam=190|hit=-,-|before=-
+clash|1|Optic Array|air|PP|Hadouken|air|HP|S=33,-|x=339,429|y=95,0|cam=192|hit=-,110|before=339,429,192|2A^*58 6^*12 8*16 0*7|36f^*7 36^ 36f^*4 36^*2 36f^*6 36^*4 36f^*5 36^*27 1E^*10 1C^*14 8*6 0*7
+clash|1|Crouching|ground|HK|Hadouken|air|MP|S=4,41|x=285,483|y=0,102|cam=192|hit=-,-|before=-
+clash|1|Jumping|air|MK|Jumping|air|HK|S=28,25|x=281,487|y=102,102|cam=192|hit=-,-|before=-
+clash|1|Optic Array|ground|PP|Standing still|ground|-|S=12,-|x=276,497|y=0,0|cam=194|hit=-,93|before=276,497,194|2A*73 0*7|36f*4 36*5 36f*4 36*5 36f*4 36*5 36f*4 36*4 36f*4 36*5 36f*4 36*24 0*8
+clash|1|Jumping|air|LP|Crouching|ground|HP|S=25,18|x=258,510|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Dashing Tackle|ground|HP+HK|Standing still|ground|-|S=-,-|x=352,425|y=0,0|cam=-|hit=34,-|before=352,425,192|2A*24 32f*10 32*6 32^*30 32 32f*4 32*24 0*80|0*24 34^*47 34f^*4 34^*42 34*12 2E*14 22*29 0*7
+clash|1|Crouching|ground|LK|Shoryuken|ground|LP|S=4,14|x=238,522|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|HP|Standing still|ground|-|S=13,-|x=280,488|y=0,0|cam=192|hit=-,39|before=280,488,192|28*25 0*7|36f*4 36*14 0*14
+clash|1|Jumping|air|HK|Hadouken|ground|HP|S=38,8|x=271,493|y=102,0|cam=191|hit=-,-|before=-
+clash|1|Dashing Tackle|ground|HP+HK|Jumping|air|LP|S=-,-|x=275,501|y=0,0|cam=-|hit=8,-|before=275,501,196|2A*62 10*11 0*12|0*24 4*3 6^*20 28^*5 28a^*10 6^*10 8*6 0*7
+clash|1|Crouching|ground|HK|Standing|ground|MK|S=4,-|x=316,452|y=0,0|cam=192|hit=-,10|before=316,452,192|28fa*10 28a*2 28*29 0*43|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|1|Standing|ground|HK|Shoryuken|ground|MP|S=4,33|x=278,482|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Standing|ground|HP|Crouching|ground|HK|S=34,4|x=303,466|y=0,0|cam=192|hit=-,54|before=303,466,192|28*28 0*7|36f*4 36*14 0*17
+clash|1|Jumping|air|MP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=25,18|x=300,471|y=102,0|cam=192|hit=-,-|before=-
+clash|1|Mega Optic Blast|ground|PP|Tatsumaki Senpukyaku|air|MK|S=8,-|x=336,437|y=0,0|cam=192|hit=-,90|before=336,437,192|2A*82 0*43|36f^*70 36^*27 1E^*10 1C^*5 8*6 0*7
+clash|1|Standing|ground|HK|Crouching|ground|MK|S=24,4|x=252,516|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Gene Splice|ground|HP|Standing still|ground|-|S=32,-|x=300,491|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|LK|Standing still|ground|-|S=28,-|x=297,471|y=0,0|cam=192|hit=-,-|before=-
+clash|1|Crouching|ground|LP|Jumping|air|HP|S=19,25|x=355,414|y=0,102|cam=192|hit=37,-|before=355,414,192|36f*10 36*24 0*7|28fa^*10 28a^*2 28^*4 6^*7 8*6 0*12
+clash|1|Rebound Optic Blast|ground|HP|Standing still|ground|-|S=12,-|x=338,436|y=0,0|cam=192|hit=-,37|before=338,436,192|2A*43 0*35|36f*4 36 36^*16 36*13 2E*8 22*29 0*7
+clash|1|Rebound Optic Blast|ground|LP|Tatsumaki Senpukyaku|ground|HK|S=-,8|x=343,431|y=0,0|cam=192|hit=19,-|before=340,393,192|36f*10 36 36^*28 1E 1E^*16 8*16 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*17
+clash|1|Rebound Optic Blast|ground|HP|Hadouken|air|LP|S=23,29|x=256,518|y=0,102|cam=195|hit=-,-|before=-
+clash|1|Jumping|air|MP|Tatsumaki Senpukyaku|air|HK|S=25,43|x=252,516|y=102,102|cam=192|hit=-,-|before=-
+clash|1|Rebound Optic Blast|ground|LP|Standing still|ground|-|S=12,-|x=324,450|y=0,0|cam=192|hit=-,35|before=324,450,192|2A*45 0*33|36f*4 36 36^*16 36*13 2E*8 22*29 0*7
+clash|1|Standing|ground|MP|Standing|ground|LK|S=4,18|x=284,484|y=0,0|cam=192|hit=-,-|before=-
+clash|2|Typhoon|air|MP|Hadouken|ground|MP|S=50,8|x=274,498|y=112,0|cam=190|hit=-,-|before=-
+clash|2|Lightning Storm|air|PP|Shoryuken|ground|MP|S=29,9|x=283,485|y=112,0|cam=192|hit=-,118|before=283,407,192|2A^*106 6^*24 8*12 0*7|36f^*4 36^*7 36f^*4 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*3 36^*8 36f^*4 36^*23 36*12 2E*15 22*29 0*19
+clash|2|Jumping|air|HP|Standing still|ground|-|S=27,-|x=294,474|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Flight|ground|KK|Tatsumaki Senpukyaku|ground|MK|S=18,8|x=333,439|y=0,0|cam=192|hit=-,-|before=-
+clash|2|Crouching|ground|MK|Tatsumaki Senpukyaku|air|LK|S=4,37|x=275,494|y=0,102|cam=192|hit=-,-|before=-
+clash|2|Lightning Attack|ground|MP+LK|Jumping|air|MK|S=14,25|x=294,475|y=6,102|cam=192|hit=37,37|before=424,475,192|36f^*16 36^*2 1E 1E^*7 8*12 0*40 0^*38 0*24|36f^*16 36^*62 36*12 2E*14 22*29 0*7
+clash|2|Jumping|air|HP|Crouching|ground|LP|S=25,17|x=294,474|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Lightning Storm|air|PP|Standing|ground|LP|S=29,19|x=259,518|y=112,0|cam=192|hit=-,132|before=259,518,196|2A^*90 6^*24 8*12 0*9|36f*4 36 36^*8 36f^*7 36^*11 36f^*6 36^*8 36f^*4 36^*23 36*12 2E*15 22*29 0*7
+clash|2|Double Typhoon|air|MP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=29,28|x=229,535|y=112,0|cam=190|hit=-,159|before=229,535,190|2A^*19 6^*23 8*12 0*40 0^*36|36f^*11 36^*4 36f^*10 36^*12 36f^*10 36^*32 1E^*10 1C^*28 8*6 0*7
+clash|2|Crouching|ground|MK|Shoryuken|ground|HP|S=4,30|x=242,518|y=0,0|cam=192|hit=-,-|before=-
+clash|2|Hail Storm|ground|PP|Standing|ground|HK|S=33,4|x=239,525|y=0,0|cam=192|hit=-,145|before=183,525,162|2A^*36 6^*27 8*12 0*40|36f*3 36*12 36f*4 36 36^*4 36f^*6 36^*7 36f^*4 36^*4 36f^*3 36^ 36f*7 36 36^*22 22*29 0*7
+clash|2|Standing|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=24,8|x=234,537|y=5,0|cam=193|hit=-,-|before=-
+clash|2|Jumping|air|LP|Standing still|ground|-|S=30,-|x=253,516|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Crouching|ground|MP|Shinkuu Hadouken|ground|PP|S=4,-|x=326,443|y=0,0|cam=192|hit=-,8|before=326,443,192|28fa*10 28a*6 28*16 0*7|36f*10 36*18 0*11
+clash|2|Lightning Storm|ground|PP|Standing still|ground|-|S=8,-|x=337,435|y=0,0|cam=192|hit=-,97|before=337,435,192|2A*108 0*16|36f*12 36 36f*3 36 36f*4 36 36f*4 36 36f*4 36 36f*9 36 36f*4 36 36^*14 36*12 2E*15 22*29 0*7
+clash|2|Lightning Attack|air|MP+LK|Tatsumaki Senpukyaku|ground|MK|S=54,8|x=235,537|y=111,0|cam=194|hit=-,-|before=-
+clash|2|Typhoon|ground|MP|Standing still|ground|-|S=8,-|x=322,451|y=0,0|cam=192|hit=-,34|before=322,451,192|2A*67 0*21|36f*26 36*24 0*38
+clash|2|Crouching|ground|LP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=256,515|y=0,0|cam=193|hit=-,-|before=-
+clash|2|Double Typhoon|air|LP|Shoryuken|ground|HP|S=29,18|x=305,455|y=112,0|cam=192|hit=38,-|before=305,369,192|36f^*8 36^*38 1E^*24 1C^*2 8*12 0*7|2Afa^*8 2Aa^*6 2A^*38 2A*11 0*28
+clash|2|Jumping|air|MP|Standing still|ground|-|S=54,-|x=276,492|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Lightning Storm|ground|PP|Crouching|ground|MP|S=8,26|x=360,413|y=0,0|cam=192|hit=30,-|before=360,413,192|36f*10 36*18 0*7|28fa*10 28a*4 28*8 0*13
+clash|2|Crouching|ground|MP|Standing|ground|HP|S=21,4|x=304,465|y=0,0|cam=192|hit=-,-|before=-
+clash|2|Standing|ground|LK|Standing still|ground|-|S=32,-|x=307,462|y=3,0|cam=192|hit=-,-|before=-
+clash|2|Jumping|air|MP|Shinkuu Hadouken|ground|PP|S=26,8|x=330,434|y=111,0|cam=192|hit=109,-|before=330,434,192|36f^*8 36^*10 36f^*6 36^*10 36f^*6 36^*9 36f^*4 36^*16 36*12 22*30 0*7|2A*89 0*29
+clash|2|Standing|ground|MK|Crouching|ground|HP|S=-,4|x=344,424|y=0,0|cam=192|hit=8,-|before=344,424,192|36f*10 36 36^*32 1E^*15 8*12 0*7|28fa*10 28a*12 28*11 0*44
+clash|2|Typhoon|air|HP|Crouching|ground|HP|S=29,12|x=353,424|y=112,0|cam=192|hit=-,-|before=-
+clash|2|Standing|ground|HK|Standing|ground|MK|S=-,4|x=356,413|y=0,0|cam=192|hit=9,-|before=356,413,192|36f*10 36*10 36f*10 36*18 0*7|28fa*10 28a*10 28fa*10 28a*6 28*8 0*11
+clash|2|Typhoon|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=8,35|x=252,521|y=0,0|cam=194|hit=-,-|before=-
+clash|2|Typhoon|ground|MP|Standing still|ground|-|S=8,-|x=317,456|y=0,0|cam=192|hit=-,34|before=317,456,192|2A*67 0*21|36f*26 36*24 0*38
+clash|2|Typhoon|air|LP|Standing still|ground|-|S=59,-|x=315,461|y=112,0|cam=192|hit=-,-|before=-
+clash|2|Crouching|ground|MK|Jumping|air|HP|S=31,25|x=328,441|y=0,102|cam=192|hit=-,-|before=-
+clash|2|Hail Storm|ground|PP|Jumping|air|LP|S=35,25|x=323,445|y=0,102|cam=192|hit=-,141|before=163,445,112|2A^*43 6^*27 8*12 0*16|36f*4 36*5 36f*7 36*2 36^ 36f^*26 36^*4 36*12 22*30 0*7
+clash|2|Jumping|air|MP|Hadouken|ground|LP|S=25,29|x=300,464|y=111,0|cam=192|hit=52,-|before=300,464,192|36f*4 36*6 1E 1E^ 8*12 0*34|2A*25 0*33
+clash|2|Lightning Attack|air|MP+LK|Hadouken|air|LP|S=25,29|x=278,490|y=111,102|cam=192|hit=-,42|before=348,490,192|2Afa^*4 36f^*4 36^*21 1E^*5 8*12 0*40 0^*38 0*17|36f^*16 36^*63 36*12 2E*14 22*29 0*7
+clash|2|Standing|ground|HK|Tatsumaki Senpukyaku|ground|HK|S=4,18|x=246,523|y=3,0|cam=192|hit=-,-|before=-
+clash|2|Standing|ground|MK|Standing still|ground|-|S=33,-|x=346,422|y=3,0|cam=192|hit=-,40|before=346,422,192|28fa*10 28a*6 28*7 0*21|36f*10 36 36^*18 1E^*2 8*6 0*7
+clash|2|Hail Storm|ground|PP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=8,28|x=308,457|y=0,0|cam=192|hit=-,179|before=148,457,110|2A^*40 6^*26 8*12 0*12|36f^*4 36^*8 36 36f*8 36 36^*4 36f^*8 36^*7 36*12 22*30 0*7
+clash|2|Typhoon|ground|MP|Hadouken|air|LP|S=20,29|x=294,479|y=0,102|cam=192|hit=-,-|before=-
+clash|2|Standing|ground|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=15,8|x=325,446|y=6,0|cam=192|hit=87,-|before=325,446,192|36f 36*18 0*40 0^*38 0*31|2Afa^ 2Aa^*108 2A^*8 2A*4 0*7
+clash|2|Standing|ground|MP|Standing still|ground|-|S=4,-|x=272,496|y=3,0|cam=192|hit=-,-|before=-
+clash|2|Double Typhoon|air|LP|Crouching|ground|MP|S=-,4|x=340,428|y=0,0|cam=192|hit=8,-|before=340,428,192|36f*10 36*18 0*5 A*4 2*2 2A*87 0*40 0^*38 0*2|28fa*10 28a*4 28*8 0*86 36f*12 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|2|Double Typhoon|air|MP|Crouching|ground|HP|S=29,6|x=310,450|y=112,0|cam=192|hit=-,98|before=310,450,192|2A^*18 6^*23 8*12 0*40 0^*4|36f*11 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|2|Lightning Attack|air|MP+LK|Crouching|ground|MK|S=25,14|x=298,471|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Jumping|air|LP|Standing still|ground|-|S=31,-|x=234,534|y=111,0|cam=192|hit=-,-|before=-
+clash|2|Double Typhoon|air|MP|Standing still|ground|-|S=29,-|x=285,476|y=112,0|cam=192|hit=-,97|before=285,476,192|2A^*19 6^*23 8*12 0*40 0^*3|36f*11 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|2|Typhoon|ground|MP|Standing|ground|MK|S=8,5|x=288,485|y=0,0|cam=192|hit=-,42|before=288,485,192|2A*59 0*21|36f*26 36*24 0*30
+clash|2|Crouching|ground|LP|Hadouken|ground|HP|S=4,14|x=312,452|y=0,0|cam=192|hit=28,-|before=312,452,192|36f*4 36*24 0*15|2A*36 0*7
+clash|2|Lightning Storm|air|PP|Crouching|ground|MK|S=53,4|x=297,479|y=112,0|cam=192|hit=-,153|before=297,479,192|2A^*96 6^*24 8*12 0*7|36f*8 36 36f*4 36 36f*4 36 36f*3 36*2 36^*4 36f^*8 36^*4 36f^*4 36^*20 36*12 2E*15 22*29 0*19
+clash|2|Lightning Attack|ground|MP+LK|Jumping|air|MK|S=28,25|x=330,438|y=4,102|cam=192|hit=37,-|before=330,438,192|36f^*10 36^*2 1E 1E^*7 8*12 0*7|28fa^*10 28a^*4 28^*9 8*6 0*10
+clash|2|Lightning Attack|ground|MP+LK|Standing still|ground|-|S=4,-|x=285,484|y=3,0|cam=192|hit=-,25|before=395,484,192|2Afa^*16 2Aa^*52 2A^*27 6^*4 8*12 0*31|36f*16 36 36^*58 36*12 2E*14 22*29 10*5 0*7
+clash|2|Crouching|ground|LP|Tatsumaki Senpukyaku|air|MK|S=4,32|x=318,450|y=0,102|cam=192|hit=50,-|before=318,416,192|36f*12 36 1E 1E^*21 8*12 0*7|2Afa^*12 2Aa^*3 8*6 0*33
+clash|2|Crouching|ground|MP|Jumping|air|MK|S=9,25|x=322,447|y=0,102|cam=192|hit=-,-|before=-
+clash|2|Double Typhoon|ground|LP|Standing still|ground|-|S=8,-|x=272,492|y=0,0|cam=192|hit=-,76|before=272,492,192|2A*19 0*40 0^*38 0*2|36f*13 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|2|Typhoon|air|MP|Standing|ground|LK|S=46,4|x=302,475|y=112,0|cam=192|hit=-,-|before=-
+clash|2|Jumping|air|HK|Jumping|air|MK|S=-,25|x=335,434|y=0,102|cam=192|hit=34,-|before=335,434,192|36f^*10 36^*14 1E 1E^*19 8*12 0*7|28fa^*10 28a^*7 28^*9 8*6 0*31
+clash|2|Lightning Storm|ground|PP|Hadouken|air|HP|S=27,29|x=340,433|y=0,102|cam=192|hit=-,116|before=340,433,192|2A*107 0*32|36f^*4 36^ 36f^*3 36^ 36f^*3 36^ 36f^*7 36^*2 36f^*3 36^*6 36f^*7 36^*3 36f^*7 36^*28 36*12 2E*15 22*29 0*7
+clash|2|Typhoon|air|LP|Crouching|ground|LP|S=29,14|x=267,509|y=112,0|cam=192|hit=-,-|before=-
+clash|2|Double Typhoon|air|LP|Standing still|ground|-|S=33,-|x=298,462|y=112,0|cam=192|hit=-,104|before=298,462,192|2A^*16 6^*23 8*12 0*40 0^*6|36f*11 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|2|Lightning Storm|air|PP|Jumping|air|MP|S=41,25|x=258,518|y=112,102|cam=192|hit=-,144|before=258,518,196|2A^*90 6^*24 8*12 0*7|36f*4 36 36^*7 36f^*3 36^ 36f^*4 36^*11 36f^*6 36^*21 36*12 2E*15 22*29 0*19
+clash|2|Double Typhoon|air|MP|Jumping|air|MP|S=29,42|x=272,489|y=112,102|cam=192|hit=-,97|before=272,489,192|2A^*19 6^*23 8*12 0*40 0^*3|36f*11 36 36^*5 36f^*10 36^*32 1E^*10 1C^*15 8*6 0*7
+clash|3|Standing|ground|MP|Standing still|ground|-|S=4,-|x=309,459|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|MP|Tatsumaki Senpukyaku|air|HK|S=10,29|x=315,453|y=0,102|cam=192|hit=47,-|before=315,410,192|36f*10 36 36^*28 1E 1E^*16 8*6 0*7|2Afa^*10 2Aa^*3 8*6 0*50
+clash|3|Jumping|air|MP|Standing|ground|HP|S=28,4|x=263,506|y=122,0|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=5,8|x=270,499|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|LP|Standing still|ground|-|S=28,-|x=284,484|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|MK|Standing still|ground|-|S=30,-|x=347,427|y=0,0|cam=192|hit=-,40|before=374,427,192|28fa*10 28a*2 28*14 0*9|36f*10 36*18 0*7
+clash|3|Crouching|ground|MK|Standing|ground|LK|S=4,30|x=267,501|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Jumping|air|LK|Tatsumaki Senpukyaku|air|LK|S=25,49|x=260,508|y=122,102|cam=192|hit=-,-|before=-
+clash|3|Upward Multiple Punches|ground|MP|Tatsumaki Senpukyaku|ground|LK|S=8,-|x=347,427|y=0,0|cam=192|hit=-,16|before=347,427,192|2Afa*6 2Aa*5 2Aa^*6 2A^*4 2Afa^*6 2Aa^*8 2A^*8 2Afa^*12 2Aa^*4 2A^*32 0*22|36f*6 36 36^*14 36f^*6 36^*16 36f^*12 36^*9 36*12 22*30 0*7
+clash|3|Power Drain|air|HK|Standing still|ground|-|S=29,-|x=238,530|y=124,0|cam=192|hit=-,-|before=-
+clash|3|Multiple Punches|air|HP|Shoryuken|ground|MP|S=43,8|x=243,518|y=124,0|cam=188|hit=-,-|before=-
+clash|3|Standing|ground|LP|Crouching|ground|MK|S=4,-|x=337,432|y=0,0|cam=192|hit=-,6|before=337,432,192|28fa*10 28a*4 28*6 0*11|36f*10 36*14 0*7
+clash|3|Standing|ground|LP|Hadouken|air|HP|S=4,49|x=273,496|y=0,102|cam=193|hit=-,-|before=-
+clash|3|Multiple Punches|ground|HP|Hadouken|air|MP|S=25,29|x=353,418|y=0,102|cam=192|hit=-,-|before=-
+clash|3|Multiple Punches|air|HP|Shoryuken|ground|LP|S=37,8|x=246,515|y=124,0|cam=188|hit=-,-|before=-
+clash|3|Upward Multiple Punches|ground|LP|Jumping|air|LK|S=8,-|x=348,427|y=0,0|cam=192|hit=-,14|before=348,427,192|2Afa*6 2Aa*5 2Aa^*6 2A^*4 2Afa^*6 2Aa^*8 2A^*8 2Afa^*12 2Aa^*4 2A^*32 0*22|36f*6 36 36^*14 36f^*6 36^*16 36f^*12 36^*9 36*12 22*30 0*7
+clash|3|Power Drain|air|HK|Standing still|ground|-|S=53,-|x=336,426|y=124,0|cam=192|hit=-,-|before=-
+clash|3|Power Drain|ground|LK|Tatsumaki Senpukyaku|ground|MK|S=8,17|x=316,452|y=0,0|cam=192|hit=28,-|before=389,430,192|36f*10 36 36^*28 1E 1E^*16 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*19
+clash|3|Upward Multiple Punches|ground|MP|Hadouken|air|MP|S=20,29|x=254,521|y=0,102|cam=195|hit=48,-|before=358,521,217|36f^*4 36^*21 1E^*2 8*6 0*31|2A^*30 6^*21 8*6 0*7
+clash|3|Multiple Punches|air|LP|Standing still|ground|-|S=29,-|x=251,518|y=124,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|LK|Standing still|ground|-|S=14,-|x=272,497|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Kamikaze Drop|ground|HK|Jumping|air|MK|S=8,33|x=293,482|y=0,102|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|LK|Standing still|ground|-|S=4,-|x=241,528|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Jumping|air|MK|Tatsumaki Senpukyaku|ground|MK|S=54,8|x=274,497|y=122,0|cam=194|hit=-,-|before=-
+clash|3|Standing|ground|HP|Standing|ground|HK|S=23,4|x=301,468|y=0,0|cam=192|hit=-,35|before=301,468,192|28fa*2 28f*8 28*26 0*20|36f*10 36 36^*24 1E^*8 8*6 0*7
+clash|3|Jumping|air|HP|Hadouken|air|MP|S=25,46|x=297,471|y=122,102|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|HK|Shinkuu Hadouken|ground|PP|S=4,24|x=306,458|y=0,0|cam=192|hit=105,-|before=306,458,192|36f*4 36 36^ 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*6 36^*10 36f^*6 36^*11 36f^*6 36^*14 36*12 22*30 0*7|2A*109 0*27
+clash|3|Multiple Punches|air|MP|Tatsumaki Senpukyaku|ground|LK|S=29,37|x=239,529|y=124,0|cam=192|hit=-,-|before=-
+clash|3|Upward Multiple Punches|ground|LP|Tatsumaki Senpukyaku|ground|MK|S=8,20|x=279,496|y=0,0|cam=193|hit=-,46|before=416,417,193|2Afa^*12 2Aa^*4 2A^*33 0*14|36f^*12 36^*2 36*12 22*30 0*7
+clash|3|Upward Multiple Punches|ground|MP|Crouching|ground|MP|S=21,4|x=299,476|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Upward Multiple Punches|ground|MP|Standing|ground|HK|S=8,31|x=314,461|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Multiple Punches|air|HP|Jumping|air|LP|S=29,44|x=247,522|y=124,102|cam=192|hit=52,-|before=400,522,219|36f^*10 36^*20 1E^*13 8*6 0*7|28fa^*10 28a^*7 6^*10 8*6 0*23
+clash|3|Crouching|ground|HK|Shoryuken|ground|MP|S=4,-|x=355,413|y=0,0|cam=192|hit=-,12|before=355,413,192|28fa*3 28f*7 28*35 0*39|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|3|Kamikaze Drop|ground|HK|Standing|ground|MP|S=21,4|x=330,444|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|LK|Tatsumaki Senpukyaku|air|MK|S=17,29|x=241,527|y=0,102|cam=192|hit=-,-|before=-
+clash|3|Multiple Punches|ground|HP|Hadouken|ground|HP|S=8,8|x=240,527|y=0,0|cam=191|hit=23,-|before=325,527,213|36f*4 36*24 0*14|2A*35 0*7
+clash|3|Standing|ground|MK|Jumping|air|MP|S=4,37|x=286,483|y=0,102|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|HK|Standing still|ground|-|S=4,-|x=283,485|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|HP|Shoryuken|ground|HP|S=4,17|x=329,431|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Super Power Drain|ground|PP|Standing|ground|LP|S=35,4|x=297,475|y=0,0|cam=192|hit=-,111|before=403,475,192|2Afa*12 2Aa 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*3 2A*2 2Afa*2 2A*6 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*3 2Aa 2Afa 2Af 2A*3 2Aa 2Afa*2 2Aa*3 2Afa*2 2Aa*5 2A*8 2Afa*2 2Af*6 2A*11 2A^*17 32f^*10 32^*133 32*8 0*58|36f*12 36*3 36f*2 36*6 36f*2 36*6 36f*2 36*5 36f*2 36*6 36f*2 36*6 36f*2 36*8 36f*2 36*4 36f*2 36*3 36f*2 36*13 36f*8 36 36^*27 34^*109 34f^*4 34^*47 34*12 22*30 0*7
+clash|3|Standing|ground|HK|Shoryuken|ground|HP|S=4,34|x=313,448|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Power Drain|ground|HK|Standing|ground|HK|S=34,4|x=254,511|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Power Drain|air|MK|Standing|ground|LK|S=-,4|x=324,444|y=0,0|cam=192|hit=7,-|before=324,444,192|36f*10 36*14 0*13 A*4 2*2 2A*21 32f*10 32*4 32^*8 32*89 0*80|28fa*10 28a*10 28*6 0*38 34^*109 34f^*4 34^*29 34*12 22*30 0*7
+clash|3|Upward Multiple Punches|ground|LP|Jumping|air|MK|S=21,25|x=359,416|y=0,102|cam=192|hit=-,30|before=359,416,192|2Afa*6 2Aa*2 2Aa^*6 2A^*4 2Aa^*4 2Afa^*6 2Aa^*5 2A^*8 2Aa^*4 2A^*33 0*7|36f^*6 36^*16 36f^*6 36^*31 1E^*8 8*6 0*12
+clash|3|Multiple Punches|air|LP|Hadouken|ground|MP|S=29,34|x=297,467|y=124,0|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|HP|Standing still|ground|-|S=28,-|x=268,501|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|LP|Tatsumaki Senpukyaku|ground|MK|S=4,30|x=305,466|y=0,0|cam=192|hit=53,-|before=305,397,192|36f*10 36 36^*28 1E 1E^*16 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*31
+clash|3|Crouching|ground|HP|Standing|ground|HK|S=4,17|x=270,499|y=0,0|cam=192|hit=-,-|before=-
+clash|3|Standing|ground|HP|Shoryuken|ground|LP|S=4,16|x=350,410|y=0,0|cam=192|hit=19,-|before=350,410,192|36f*10 36 36^*32 1E^*17 8*6 0*7|2Afa*10 2Aa*5 2Aa^*9 2A^*19 2A*11 0*19
+clash|3|Upward Multiple Punches|ground|HP|Jumping|air|MP|S=8,31|x=294,480|y=0,102|cam=192|hit=-,37|before=376,480,192|2Afa^*6 2Aa^*7 2A^*8 2Afa^*12 2Aa^*4 2A^*33 0*23|36f^*6 36^*15 36f^*12 36^*11 36*12 22*30 0*7
+clash|3|Multiple Punches|ground|LP|Standing still|ground|-|S=34,-|x=327,444|y=0,0|cam=192|hit=-,51|before=386,444,192|2Afa*4 2Aa*2 2A*8 2Afa*10 2Aa*2 2Aa^*16 2A^*16 2A*12 0*20|36f*4 36*10 36f*10 36 36^*33 1E^*10 1C^*9 8*6 0*7
+clash|3|Kamikaze Drop|ground|LK|Standing still|ground|-|S=8,-|x=255,520|y=0,0|cam=195|hit=-,95|before=399,520,215|2Afa^*10 2Aa^*6 2A*28 0*34|36f*10 36 36^*18 36*12 22*30 0*7
+clash|3|Upward Multiple Punches|ground|MP|Standing still|ground|-|S=15,-|x=251,523|y=0,0|cam=195|hit=-,-|before=-
+clash|3|Jumping|air|MP|Tatsumaki Senpukyaku|ground|MK|S=31,8|x=236,536|y=122,0|cam=194|hit=-,-|before=-
+clash|3|Jumping|air|LP|Crouching|ground|HK|S=25,26|x=358,411|y=122,0|cam=192|hit=-,-|before=-
+clash|3|Crouching|ground|MK|Standing still|ground|-|S=22,-|x=348,421|y=0,0|cam=192|hit=-,27|before=348,421,192|28fa*4 28f*6 28*14 0*11|36f*10 36*18 0*7
+clash|3|Jumping|air|MP|Hadouken|ground|LP|S=25,29|x=317,447|y=122,0|cam=192|hit=50,-|before=317,447,192|36f^*4 36^*16 1E 1E^*11 8*6 0*7|2A*27 0*18
+clash|3|Crouching|ground|LP|Hadouken|ground|HP|S=4,18|x=244,520|y=0,0|cam=192|hit=60,-|before=244,520,190|36f*4 36*24 0*7|2A*8 0*27
+clash|3|Multiple Punches|ground|LP|Shoryuken|ground|LP|S=30,8|x=315,449|y=0,0|cam=192|hit=-,38|before=326,404,192|2Afa*4 2Aa*2 2A*7 2Aa*2 2A*8 2Afa*10 2Aa*2 2Aa^*16 2A^*16 2A*12 0*21|36f^*4 36^*18 1E 36f^*10 36^*34 1E^*10 1C^*10 8*6 0*7
+clash|3|Standing|ground|MP|Standing|ground|HP|S=4,9|x=331,437|y=0,0|cam=192|hit=-,10|before=331,437,192|28fa*3 28f*7 28*6 0*19|36f*10 36*18 0*7
+clash|4|Cajun Slash|ground|HP|Standing|ground|HK|S=8,-|x=355,451|y=0,0|cam=192|hit=-,20|before=399,451,192|2Afa*4 2A*16 2Afa*4 2A*12 2Afa*8 2Af*2 2A*32 0*34|36f*4 36*16 36f*4 36*12 36f*10 36 36^*16 36*12 22*30 0*7
+clash|4|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=323,446|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|air|MP|Crouching|ground|LP|S=29,4|x=249,520|y=142,0|cam=192|hit=-,64|before=249,520,192|2A^*34 6^*26 8*6 0*29|36f*2 36*25 36^*19 36*12 22*30 0*7
+clash|4|Standing|ground|LP|Jumping|air|MK|S=25,25|x=282,486|y=0,102|cam=192|hit=-,-|before=-
+clash|4|Jumping|air|LP|Hadouken|ground|HP|S=-,8|x=333,432|y=0,0|cam=192|hit=15,-|before=333,432,192|36f*4 36*24 0*6 28*4 28a*5 28*6 0*7|2A*43 0*13
+clash|4|Royal Flush|ground|PP|Standing still|ground|-|S=8,-|x=245,526|y=0,0|cam=193|hit=-,97|before=245,526,193|2A*144 0*29|36*104 36^*20 36*12 22*30 0*7
+clash|4|Cajun Slash|ground|LP|Standing still|ground|-|S=14,-|x=290,485|y=0,0|cam=192|hit=-,18|before=314,485,192|2Afa*10 2Aa*2 2A*28 0*32|36f*10 36 36^*12 36*12 22*30 0*7
+clash|4|Trick Card|ground|LP|Standing still|ground|-|S=8,-|x=342,423|y=0,0|cam=192|hit=-,44|before=342,423,192|2A*34 0*54|36*19 36^*20 36*12 22*30 0*7
+clash|4|Cajun Escape|ground|MP|Shoryuken|ground|HP|S=-,32|x=340,420|y=0,0|cam=192|hit=36,-|before=340,420,192|36f*10 36 36^*45 1E^*24 1C^*12 8*6 0*7|2Afa*10 2Aa*5 2Aa^*17 2A^*38 2A*11 0*24
+clash|4|Crouching|ground|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=16,8|x=347,424|y=0,0|cam=192|hit=-,86|before=347,424,192|28fa*7 28f*3 28*24 0*57|36f^*10 36^*38 1E^*10 1C^*20 8*6 0*7
+clash|4|Jumping|air|MK|Shoryuken|ground|MP|S=25,8|x=249,512|y=136,0|cam=188|hit=-,-|before=-
+clash|4|Kinetic Card|ground|HP|Shoryuken|ground|LP|S=23,8|x=276,488|y=0,0|cam=193|hit=-,57|before=276,443,193|2A*25 0*77|36f*2 36*31 36^*20 36*12 22*30 0*7
+clash|4|Cajun Slash|ground|LP|Jumping|air|HK|S=8,40|x=270,505|y=0,102|cam=195|hit=-,-|before=-
+clash|4|Standing|ground|LK|Standing|ground|MK|S=16,4|x=291,477|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=338,433|y=0,0|cam=192|hit=87,-|before=338,433,192|36f 36 36f 36*5 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*7 36f*10 36 36^*28 36*12 22*30 0*7|2Afa^ 2Aa^ 2Afa^ 2Aa^*5 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*7 2Afa^*10 2Aa^*11 2A^*8 2A*4 10*5 0*50
+clash|4|Cajun Strike|ground|MK|Standing still|ground|-|S=100,-|x=350,418|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|MP|Shoryuken|ground|HP|S=-,8|x=342,418|y=0,0|cam=192|hit=12,-|before=342,418,192|36f*10 36 36^*45 1E^*24 1C^*12 8*6 0*7|2Afa*10 2Aa*5 2Aa^*17 2A^*38 2A*11 0*24
+clash|4|Cajun Escape|ground|MP|Standing|ground|LK|S=-,4|x=334,435|y=0,0|cam=192|hit=7,-|before=334,435,192|36f*10 36*14 A*11 C*58 2A*5 2A^*72 2A*14 10*11 0*7|28fa*10 28a*10 28*6 0*83 10*5 0*56 10*5 0*27
+clash|4|Kinetic Card|air|HP|Jumping|air|MK|S=29,42|x=263,506|y=142,102|cam=192|hit=-,67|before=263,506,192|2A^*35 6^*26 8*6 0*34|36f*2 36*31 36^*19 36*12 22*30 0*7
+clash|4|Kinetic Card|air|LP|Crouching|ground|HP|S=29,26|x=316,452|y=142,0|cam=192|hit=-,-|before=-
+clash|4|Cajun Escape|ground|LP|Crouching|ground|MK|S=-,13|x=339,429|y=0,0|cam=192|hit=18,-|before=339,429,192|36f*10 36*18 C*26 2A*5 2A^*72 2A*14 10*11 0*7|28fa*10 28a*6 28*8 0*46 10*5 0*56 10*5 0*27
+clash|4|Standing|ground|LP|Crouching|ground|LK|S=6,4|x=339,430|y=0,0|cam=192|hit=8,-|before=339,430,192|36f*10 36*14 0*7|28fa*10 28a*6 28*4 0*11
+clash|4|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=346,422|y=0,0|cam=192|hit=-,10|before=346,422,192|28fa*4 28f*6 28*21 0*7|36f*10 36*18 0*10
+clash|4|Cajun Escape|ground|HP|Crouching|ground|MK|S=85,4|x=319,450|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Jumping|air|LP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=277,495|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|LP|Standing still|ground|-|S=29,-|x=240,529|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|LK|Standing still|ground|-|S=4,-|x=351,417|y=0,0|cam=192|hit=-,8|before=351,417,192|28fa*10 28a*4 28*6 0*11|36f*10 36*14 0*7
+clash|4|Cajun Strike|ground|MK|Tatsumaki Senpukyaku|ground|MK|S=94,8|x=288,458|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Cajun Escape|ground|LP|Standing still|ground|-|S=72,-|x=243,550|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|ground|HP|Standing|ground|MK|S=8,23|x=319,453|y=0,0|cam=192|hit=39,39|before=319,453,192|36f*10 36*18 0*74|36f*2 36*31 36^*20 36*12 22*30 0*7
+clash|4|Jumping|air|MP|Shinkuu Hadouken|air|PP|S=-,29|x=274,494|y=0,102|cam=192|hit=104,-|before=274,494,192|36f^*5 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*3 36f^*8 36^*28 36*12 22*30 0*7|2A^*103 6^*23 8*6 0*10
+clash|4|Jumping|air|HP|Crouching|ground|LK|S=25,13|x=286,483|y=136,0|cam=192|hit=-,-|before=-
+clash|4|Cajun Slash|ground|HP|Shoryuken|ground|HP|S=8,20|x=296,471|y=0,0|cam=192|hit=30,-|before=388,461,192|36f*8 36 36^*44 1E^*24 1C^*8 8*6 0*7|2Afa^*8 2Aa^*16 2A^*38 2A*11 0*25
+clash|4|Jumping|air|MP|Standing still|ground|-|S=44,-|x=258,511|y=136,0|cam=192|hit=-,-|before=-
+clash|4|Trick Card|ground|LP|Tatsumaki Senpukyaku|air|LK|S=8,42|x=336,430|y=0,102|cam=192|hit=-,45|before=336,427,192|2A*33 0*64|36^*48 36*12 22*30 0*7
+clash|4|Cajun Strike|ground|LK|Hadouken|ground|LP|S=72,20|x=236,528|y=0,0|cam=190|hit=78,-|before=253,528,191|36f^*4 36^*16 1E 1E^*11 8*6 0*7|0*45
+clash|4|Cajun Slash|ground|MP|Standing still|ground|-|S=8,-|x=283,491|y=0,0|cam=192|hit=-,59|before=432,491,192|2Afa*10 2Aa*8 2A*18 0*36|36f*10 36 36^*12 36*12 22*30 0*7
+clash|4|Kinetic Card|air|HP|Shoryuken|ground|HP|S=-,8|x=350,411|y=0,0|cam=192|hit=16,-|before=350,411,192|36f^*8 36^*46 1E^*24 1C^*21 8*6 0*7|2Afa*8 2Aa 2Aa^*17 2A^*38 2A*11 0*37
+clash|4|Cajun Strike|ground|LK|Jumping|air|LP|S=77,25|x=288,481|y=0,102|cam=192|hit=-,116|before=548,481,246|2Afa^*10 2Aa^*2 2A*14 0*34|36f*10 36*13 22*30 0*7
+clash|4|Crouching|ground|LP|Shoryuken|ground|LP|S=4,25|x=246,515|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|HP|Crouching|ground|HP|S=26,4|x=282,486|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|air|LP|Shoryuken|ground|LP|S=-,8|x=347,413|y=0,0|cam=192|hit=11,-|before=347,413,192|36f*10 36 36^*32 1E^*17 8*6 0*7|2Afa*10 2Aa*5 2Aa^*9 2A^*19 2A*11 0*19
+clash|4|Royal Flush|ground|PP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=333,439|y=0,0|cam=192|hit=87,-|before=333,439,192|36f 36*18 0*109|2Afa^ 2Aa^*108 2A^*8 2A*4 0*7
+clash|4|Jumping|air|HP|Crouching|ground|MK|S=43,4|x=242,527|y=136,0|cam=192|hit=-,-|before=-
+clash|4|Cajun Strike|ground|HK|Shoryuken|ground|MP|S=72,21|x=242,519|y=0,0|cam=188|hit=-,111|before=484,441,209|2Afa^*10 2Aa^*5 2A*14 10*11 0*25|36f*10 36*13 22*30 10*5 0*7
+clash|4|Kinetic Card|ground|HP|Crouching|ground|HP|S=8,33|x=295,476|y=0,0|cam=192|hit=-,41|before=295,476,192|2A*26 0*76|36f*2 36*31 36^*20 36*12 22*30 0*7
+clash|4|Standing|ground|HP|Jumping|air|LP|S=28,25|x=330,438|y=0,102|cam=192|hit=-,43|before=330,438,192|28fa*3 28f*7 28*32 0*10|36f^*10 36^*25 1E^*4 8*6 0*7
+clash|4|Cajun Escape|ground|HP|Jumping|air|MP|S=99,25|x=293,475|y=0,102|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=283,486|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|HK|Hadouken|ground|HP|S=4,13|x=352,412|y=0,0|cam=192|hit=-,15|before=352,412,192|28fa*10 28a*8 28*28 0*38|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|4|Trick Card|ground|HP|Shoryuken|ground|MP|S=23,8|x=243,518|y=0,0|cam=188|hit=-,-|before=-
+clash|4|Crouching|ground|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=4,24|x=242,529|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|air|LP|Standing|ground|HP|S=48,4|x=285,483|y=142,0|cam=192|hit=-,75|before=285,483,192|2A^*36 6^*27 8*6 0*18|36*19 36^*19 36*12 22*30 0*7
+clash|4|Crouching|ground|LK|Standing still|ground|-|S=13,-|x=318,450|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|air|HP|Tatsumaki Senpukyaku|ground|LK|S=29,20|x=302,470|y=142,0|cam=192|hit=-,-|before=-
+clash|4|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=266,502|y=0,0|cam=192|hit=-,-|before=-
+clash|4|Kinetic Card|air|LP|Crouching|ground|MP|S=29,4|x=252,517|y=142,0|cam=192|hit=-,58|before=252,517,192|2A^*34 6^*27 8*6 0*20|36*19 36^*19 36*12 22*30 0*7
+clash|4|Cajun Escape|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=84,8|x=244,527|y=0,0|cam=193|hit=-,-|before=-
+clash|4|Cajun Escape|ground|HP|Hadouken|air|LP|S=72,46|x=295,473|y=0,102|cam=192|hit=-,-|before=-
+clash|4|Cajun Slash|ground|MP|Crouching|ground|LK|S=-,4|x=353,416|y=0,0|cam=192|hit=8,-|before=353,416,192|36f*10 36*14 0*7|28fa*10 28a*6 28*4 0*11
+clash|5|Jumping|air|MK|Crouching|ground|MP|S=25,6|x=292,476|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|HP|Tatsumaki Senpukyaku|air|HK|S=6,29|x=313,456|y=0,102|cam=192|hit=-,34|before=313,446,192|28fa*3 28f*7 28*19 0*67|36f^*10 36^*38 1E^*10 1C^*25 8*6 0*7
+clash|5|Berserker Claw X|ground|PP|Standing still|ground|-|S=8,-|x=317,453|y=0,0|cam=192|hit=-,85|before=360,453,192|2Aa*25 2A*16 2Aa*32 2A*16 2Aa*32 2A*16 2Aa*2 2A*73 10*11 0*53|36*139 36f^*48 36^*22 36*12 2E*14 22*29 10*5 0*7
+clash|5|Berserker Claw|ground|HP|Standing|ground|HP|S=8,-|x=258,513|y=0,0|cam=193|hit=-,32|before=426,513,205|2Afa*10 2Aa*24 2A*26 10*11 0*27|36f*10 36 36^*20 36*12 2E*14 22*29 10*5 0*7
+clash|5|Wild Fang|ground|MP|Hadouken|air|MP|S=24,29|x=285,485|y=0,102|cam=192|hit=40,-|before=360,485,192|36f^*4 36^*21 1E^*5 8*16 0*26|2A^*38 6^*21 8*6 0*7
+clash|5|Wild Fang|ground|MP|Jumping|air|MK|S=12,36|x=327,469|y=0,102|cam=192|hit=45,-|before=440,491,192|36f^*10 36^*12 1E 1E^*16 8*16 0*7|28fa^*10 28a^*7 28^*9 8*6 0*30
+clash|5|Standing|ground|LP|Standing|ground|HK|S=30,4|x=236,533|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|HK|Jumping|air|MK|S=15,25|x=303,465|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|LK|Shoryuken|ground|LP|S=22,8|x=279,482|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|HP|Jumping|air|HK|S=12,-|x=340,429|y=0,0|cam=192|hit=-,18|before=340,429,192|28fa*10 28a*2 28*23 0*46|36f^*10 36^*33 1E^*10 1C^*15 8*6 0*7
+clash|5|Birdy|ground|LK|Tatsumaki Senpukyaku|air|MK|S=12,52|x=238,533|y=0,102|cam=193|hit=-,85|before=238,491,172|0*53|36f 36*14 0 36f 36*14 36f 36*14 0*7
+clash|5|Berserker Claw X|ground|PP|Standing still|ground|-|S=8,-|x=244,527|y=0,0|cam=193|hit=-,93|before=426,527,193|2Aa*25 2A*16 2Aa*32 2A*16 2Aa*32 2A*16 2Aa 2A*73 10*11 0*53|36*138 36f*47 36 36^*22 36*12 2E*14 22*29 10*5 0*7
+clash|5|Mega Birdy|ground|KK|Hadouken|ground|LP|S=-,8|x=351,414|y=0,0|cam=192|hit=15,-|before=351,414,192|36f*4 36*24 0*20|2A*41 0*7
+clash|5|Berserker Claw X|ground|PP|Standing still|ground|-|S=8,-|x=301,470|y=0,0|cam=192|hit=-,87|before=370,470,192|2Aa*25 2A*16 2Aa*32 2A*16 2Aa*32 2A*16 2Aa*2 2A*73 10*11 0*53|36*139 36f^*48 36^*22 36*12 2E*14 22*29 10*5 0*7
+clash|5|Standing|ground|HK|Standing|ground|MP|S=4,19|x=283,486|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|MP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=9,8|x=322,449|y=0,0|cam=192|hit=-,18|before=322,449,192|28fa*6 28f*4 28*24 0*45|36f*10 36 36^*19 36*12 22*30 0*7
+clash|5|Jumping|air|MK|Standing still|ground|-|S=25,-|x=350,418|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|MK|Standing still|ground|-|S=4,-|x=296,473|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|MK|Shoryuken|ground|MP|S=4,-|x=352,416|y=0,0|cam=192|hit=-,10|before=352,416,192|28fa*4 28f*6 28*2 28a*4 28*17 0*14|36f*10 36 36^*19 1E^*4 8*6 0*7
+clash|5|Birdy|ground|LK|Hadouken|ground|LP|S=12,13|x=318,448|y=0,0|cam=192|hit=22,-|before=318,448,192|36f*4 36*24 0*18|2A*39 0*7
+clash|5|Crouching|ground|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=9,8|x=332,439|y=0,0|cam=192|hit=-,15|before=332,439,192|28fa*10 28a*2 28*23 0*38|36f*10 36 36^*32 1E^*10 1C^*7 8*6 0*7
+clash|5|Berserker Claw|ground|MP|Jumping|air|LK|S=8,44|x=243,527|y=0,102|cam=193|hit=-,-|before=-
+clash|5|Crouching|ground|MP|Shoryuken|ground|HP|S=4,18|x=236,524|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|MK|Standing still|ground|-|S=25,-|x=352,416|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Birdy|ground|MK|Tatsumaki Senpukyaku|ground|MK|S=32,8|x=254,523|y=0,0|cam=194|hit=-,94|before=254,379,174|2A*11 0*42|36f 36*14 36f 36*14 0 36f 36*14 0*7
+clash|5|Jumping|air|MP|Tatsumaki Senpukyaku|air|HK|S=47,29|x=298,471|y=136,102|cam=192|hit=-,-|before=-
+clash|5|Birdy|ground|MK|Standing still|ground|-|S=12,-|x=274,497|y=0,0|cam=194|hit=-,86|before=274,497,194|0*53|36f 36*14 0 36f 36*14 36f 36*14 0*7
+clash|5|Standing|ground|LK|Crouching|ground|LP|S=25,4|x=290,479|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Wild Fang|ground|HP|Crouching|ground|HK|S=12,29|x=316,454|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|MK|Standing still|ground|-|S=25,-|x=316,453|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Wild Fang|ground|LP|Standing still|ground|-|S=13,-|x=263,507|y=0,0|cam=193|hit=-,-|before=-
+clash|5|Crouching|ground|HK|Standing still|ground|-|S=32,-|x=329,439|y=0,0|cam=192|hit=-,42|before=329,439,192|28fa*10 28a*4 28*30 0*40|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|5|Birdy|ground|HK|Shoryuken|ground|LP|S=12,36|x=300,463|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|MP|Standing still|ground|-|S=29,-|x=348,420|y=0,0|cam=192|hit=-,36|before=348,420,192|28fa*2 28f*8 28*22 0*7|36f*10 36*18 0*11
+clash|5|Crouching|ground|LK|Standing|ground|HP|S=4,-|x=352,417|y=0,0|cam=192|hit=-,8|before=352,417,192|28fa*10 28a*2 28*10 0*9|36f*10 36*14 0*7
+clash|5|Jumping|air|HK|Standing still|ground|-|S=25,-|x=287,482|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|LP|Jumping|air|MP|S=25,46|x=352,416|y=136,102|cam=192|hit=64,-|before=352,416,192|36f*10 36*18 0*7|28fa^*10 28a^*2 6^*5 8*6 0*12
+clash|5|Birdy|ground|LK|Tatsumaki Senpukyaku|ground|LK|S=12,14|x=348,426|y=0,0|cam=192|hit=25,-|before=348,401,192|36f*10 36 36^*25 1E 1E^*14 8*16 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*36
+clash|5|Standing|ground|MK|Tatsumaki Senpukyaku|air|LK|S=4,39|x=269,499|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Wild Fang|ground|LP|Shoryuken|ground|MP|S=12,34|x=332,431|y=0,0|cam=192|hit=42,-|before=419,431,192|36f^*8 36^*37 1E^*24 8*16 0*7|2Afa^*8 2Aa^*13 2A^*28 2A*11 10*5 0*27
+clash|5|Berserker Claw|ground|MP|Standing|ground|HP|S=8,24|x=269,502|y=0,0|cam=193|hit=30,-|before=335,502,198|36f*10 36*24 0*7|28fa*10 28a*7 28*16 0*8
+clash|5|Wild Fang|ground|MP|Shoryuken|ground|HP|S=12,13|x=260,502|y=0,0|cam=189|hit=29,-|before=340,441,198|36f^*8 36^*41 1E^*28 8*16 0*7|2Afa^*8 2Aa^*10 2A^*38 2A*11 0*33
+clash|5|Crouching|ground|HK|Standing still|ground|-|S=15,-|x=259,509|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|HP|Crouching|ground|MP|S=4,9|x=299,469|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|MK|Jumping|air|MP|S=4,40|x=280,489|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Wild Fang X|ground|PP|Crouching|ground|MP|S=-,4|x=341,428|y=0,0|cam=192|hit=8,-|before=341,428,192|36f*10 36*18 0*7|28fa*10 28a*4 28*8 0*13
+clash|5|Birdy|ground|LK|Jumping|air|MP|S=42,25|x=252,522|y=0,102|cam=192|hit=-,119|before=252,522,195|0*53|36f 36*14 36f 36*14 0 36f 36*14 0*7
+clash|5|Jumping|air|MP|Standing still|ground|-|S=25,-|x=248,521|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=352,419|y=0,0|cam=192|hit=87,-|before=352,419,192|36f^ 36^ 36f^ 36^*5 36f^ 36^*7 36f^ 36^*9 36f^ 36^*9 36f^ 36^*10 36f^ 36^*9 36f^ 36^*9 36f^ 36^*9 36f^ 36^*9 36f^ 36^*10 36f^ 36^*8 36f^ 36^*10 36f^*10 36^*32 36*12 22*30 0*7|2Afa^ 2Aa^ 2Afa^ 2Aa^*5 2Afa^ 2Aa^*7 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^ 2Aa^*10 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^ 2Aa^*10 2Afa^ 2Aa^*8 2Afa^ 2Aa^*10 2Afa^*10 2Aa^*3 2A^*8 2A*4 0*66
+clash|5|Crouching|ground|HK|Standing still|ground|-|S=14,-|x=264,504|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|MK|Hadouken|air|MP|S=4,59|x=306,463|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|LP|Standing|ground|MP|S=25,23|x=296,472|y=136,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|HK|Standing still|ground|-|S=24,-|x=269,500|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Crouching|ground|HK|Jumping|air|HK|S=25,25|x=270,498|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Jumping|air|MK|Shoryuken|ground|HP|S=-,8|x=325,436|y=0,0|cam=192|hit=19,-|before=325,416,192|36f*8 36 36^*43 1E^*28 8*16 0*7|2Afa^*8 2Aa^*15 2A^*38 2A*11 0*31
+clash|5|Standing|ground|MK|Standing still|ground|-|S=4,-|x=253,515|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|LP|Tatsumaki Senpukyaku|air|LK|S=4,32|x=283,486|y=0,102|cam=192|hit=-,-|before=-
+clash|5|Standing|ground|LK|Crouching|ground|LK|S=32,4|x=256,513|y=0,0|cam=192|hit=-,-|before=-
+clash|5|Berserker Claw|ground|MP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=265,506|y=0,0|cam=193|hit=-,-|before=-
+clash|5|Berserker Claw|ground|MP|Standing still|ground|-|S=37,-|x=238,533|y=0,0|cam=193|hit=-,72|before=442,533,230|2Afa*10 2Aa*5 2A*26 10*11 0*46|36f*10 36 36^*20 36*12 2E*14 22*29 10*5 0*7
+clash|6|Juggernaut Punch|ground|MP|Crouching|ground|MP|S=-,4|x=345,424|y=0,0|cam=192|hit=8,-|before=345,424,192|0f*16 2A*20 2Aa*5 2Afa*10 2Aa*4 2A*45 14*64 0*7|28fa*10 28a*4 28*8 0*19 36f*10 36 36^*36 36*12 2E*14 22*29 0*28
+clash|6|Standing|ground|HP|Hadouken|ground|LP|S=6,8|x=264,500|y=0,0|cam=192|hit=15,-|before=264,500,190|28fa*11 28a*7 28*41 0*7|2A 36f*10 36*24 0*31
+clash|6|Lift Up Throw|ground|HK|Crouching|ground|HP|S=41,4|x=312,459|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Crouching|ground|MP|Shinkuu Hadouken|ground|PP|S=-,8|x=234,530|y=0,0|cam=190|hit=95,-|before=234,530,190|36f*5 36 36f^*10 36^*2 36f^*10 36^*2 36f^*10 36^*10 36f^*11 36^*2 36f^*4 36^*13 36*12 22*30 0*7|2A*103 0*26
+clash|6|Crouching|ground|LP|Crouching|ground|LK|S=14,4|x=237,532|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Crouching|ground|HP|Standing|ground|MK|S=13,4|x=272,497|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Juggernaut Headcrush|ground|PP|Standing|ground|MK|S=8,-|x=331,440|y=0,0|cam=192|hit=-,65|before=331,440,192|2Afa*6 2Aa 2Afa*6 2Aa*9 2Afa*6 2Aa*9 2Afa*10 2Aa*20 2A*44 10*11 0*57|36f*6 36 36f*6 36*9 36f*6 36*9 36f*10 36 36^*69 36*12 2E*9 22*29 10*5 0*7
+clash|6|Lift Up Throw|ground|HK|Standing still|ground|-|S=38,-|x=246,524|y=0,0|cam=193|hit=-,-|before=-
+clash|6|Crouching|ground|MP|Jumping|air|LP|S=4,-|x=333,436|y=0,0|cam=192|hit=-,17|before=333,436,192|28fa*10 28a*2 28fa*10 28a*4 28*32 0*7|36f*10 36*2 36f*10 36*18 0*25
+clash|6|Lift Up Throw|ground|LK|Hadouken|air|MP|S=36,29|x=281,492|y=0,102|cam=192|hit=-,-|before=-
+clash|6|Earthquake|ground|MP|Jumping|air|HK|S=8,41|x=287,486|y=0,102|cam=192|hit=-,65|before=287,486,192|2A*15 0*29|36f^*8 36^*2 36f*8 36 1E 1E^ 8*6 0*17
+clash|6|Earthquake|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=16,8|x=344,427|y=0,0|cam=192|hit=19,-|before=339,405,192|2Af*16 2A*6 36f*10 36 36^*25 1E 1E^*14 8*4 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*24
+clash|6|Jumping|air|HP|Tatsumaki Senpukyaku|air|MK|S=25,38|x=311,457|y=62,102|cam=192|hit=-,39|before=311,457,192|28fa^*10 28a^ 28^*2 8*4 0*61|36f^*10 36^*31 1E^*10 1C^*14 8*6 0*7
+clash|6|Standing|ground|MP|Standing still|ground|-|S=4,-|x=247,521|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Body Splash|air|MK|Standing still|ground|-|S=33,-|x=312,457|y=44,0|cam=192|hit=-,72|before=428,457,192|2Afa^*10 2Aa^ 2Aa*3 2A*36 0*35|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Standing|ground|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=268,503|y=0,0|cam=193|hit=-,-|before=-
+clash|6|Jumping|air|HK|Standing still|ground|-|S=25,-|x=268,501|y=62,0|cam=192|hit=-,-|before=-
+clash|6|Standing|ground|LP|Standing still|ground|-|S=4,-|x=327,441|y=0,0|cam=192|hit=-,13|before=327,441,192|28fa*10 28a*2 28*20 0*7|36f*10 36*14 0*15
+clash|6|Standing|ground|HK|Tatsumaki Senpukyaku|air|HK|S=4,29|x=253,516|y=0,102|cam=192|hit=35,-|before=253,503,187|28f*16 28*26 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 8*6 0*18
+clash|6|Earthquake|ground|LP|Standing|ground|LP|S=8,19|x=305,468|y=0,0|cam=192|hit=21,21|before=305,468,192|2Afa*16 2Aa*8 2A*42 0*38|36f*10 36*24 0*31 36f*8 36*24 0*7
+clash|6|Jumping|air|MP|Standing|ground|MK|S=25,21|x=345,424|y=62,0|cam=192|hit=37,-|before=345,424,192|36f^*10 36^*15 1E 1E^*11 8*4 0*7|28fa*10 28a*5 28*8 0*25
+clash|6|Body Splash|air|LK|Tatsumaki Senpukyaku|air|MK|S=33,45|x=345,424|y=44,102|cam=192|hit=-,62|before=395,392,192|2Afa^*10 2Aa^*5 2Aa*4 2A*32 12*11 E*12 0*21|36f^*10 36^*18 36*12 2E*14 22*29 10*5 0*7
+clash|6|Standing|ground|HP|Crouching|ground|LP|S=12,4|x=267,501|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Standing|ground|MK|Tatsumaki Senpukyaku|ground|HK|S=-,8|x=320,451|y=0,0|cam=192|hit=19,-|before=320,413,192|0f*16 0*6 36f*10 36 36^*25 1E 1E^*14 8*4 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*12
+clash|6|Body Splash|air|HK|Standing still|ground|-|S=33,-|x=324,444|y=44,0|cam=192|hit=-,-|before=-
+clash|6|Body Splash|ground|MK|Standing still|ground|-|S=12,-|x=334,405|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Body Splash|air|LK|Tatsumaki Senpukyaku|air|HK|S=33,30|x=281,487|y=44,102|cam=192|hit=-,67|before=341,434,192|2Afa*10 2Aa*4 2A*32 0*39|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Standing|ground|MK|Tatsumaki Senpukyaku|air|MK|S=4,-|x=342,426|y=0,0|cam=192|hit=-,18|before=342,426,192|28fa*10 28a*16 28*22 0*7|36f*10 36*18 0*27
+clash|6|Body Splash|air|LK|Tatsumaki Senpukyaku|air|HK|S=33,29|x=324,445|y=44,102|cam=192|hit=35,-|before=324,432,192|36f^*10 36^*31 1E^*2 8*4 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 8*6 0*23
+clash|6|Body Splash|ground|HK|Crouching|ground|MK|S=26,4|x=273,488|y=0,0|cam=192|hit=-,68|before=446,488,191|2Afa^*10 2Aa^ 2Aa*4 2A*40 0*30|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Body Splash|ground|LK|Standing still|ground|-|S=21,-|x=338,423|y=0,0|cam=192|hit=-,51|before=391,423,192|2Afa^*10 2Aa^ 2Aa*4 2A*32 0*38|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Body Splash|air|LK|Standing|ground|LP|S=48,4|x=295,473|y=44,0|cam=192|hit=-,82|before=355,473,192|2Afa*10 2Aa*4 2A*32 0*39|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Earthquake|ground|LP|Standing still|ground|-|S=24,-|x=271,502|y=0,0|cam=194|hit=-,70|before=271,502,194|2A*17 0*33|36f*8 36*2 36f*8 36*24 0*8
+clash|6|Standing|ground|MP|Crouching|ground|MP|S=29,4|x=238,531|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Standing|ground|HP|Standing still|ground|-|S=4,-|x=345,423|y=0,0|cam=192|hit=-,12|before=345,423,192|28fa*10 28a*8 28*41 0*7|36f*10 36*24 0*32
+clash|6|Cyttorak Power-Up|ground|PP|Standing|ground|HP|S=8,16|x=258,514|y=0,0|cam=194|hit=-,-|before=-
+clash|6|Lift Up Throw|ground|HK|Standing still|ground|-|S=15,-|x=345,451|y=0,0|cam=192|hit=17,17|before=345,426,192|32 32f*10 32*183 0*80|34^*67 34*90 34^*6 34f^*4 34^*45 34*12 2E*14 22*29 0*7
+clash|6|Crouching|ground|MP|Crouching|ground|LP|S=4,15|x=345,423|y=0,0|cam=192|hit=18,-|before=345,423,192|28fa*16 28a 28fa*10 28a*4 28*32 0*7|28fa*10 28a*4 28*3 36f*10 36*18 0*25
+clash|6|Juggernaut Punch|ground|LP|Jumping|air|LP|S=12,-|x=267,495|y=0,0|cam=189|hit=-,33|before=267,495,189|2Afa*10 2Aa*4 2A 0*44 14*64 0*7|36f*10 36 36^*36 36*12 2E*14 22*29 0*28
+clash|6|Standing|ground|LP|Standing still|ground|-|S=30,-|x=341,427|y=0,0|cam=192|hit=-,39|before=341,427,192|28fa*10 28a*2 28*20 0*7|36f*10 36*14 0*15
+clash|6|Standing|ground|HK|Crouching|ground|MP|S=4,30|x=299,470|y=0,0|cam=192|hit=34,-|before=299,470,192|28f*16 28*27 0*7|28fa*10 28a*4 28*8 0*28
+clash|6|Earthquake|ground|HP|Standing still|ground|-|S=8,-|x=298,474|y=0,0|cam=192|hit=-,27|before=298,474,192|2Afa*10 2Aa*4 2A*56 0*18|36f*15 36*2 36f*8 36*2 36f*8 36*2 36f*8 36*4 36f*8 36*24 0*7
+clash|6|Crouching|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=4,29|x=270,498|y=0,0|cam=192|hit=-,-|before=-
+clash|6|Standing|ground|HK|Jumping|air|LP|S=4,-|x=324,445|y=0,0|cam=192|hit=-,18|before=324,445,192|28fa*10 28a 28*40 0*7|36f*10 36*24 0*3 28*2 28a*3 28*3 0*13
+clash|6|Body Splash|air|HK|Tatsumaki Senpukyaku|air|LK|S=46,29|x=296,472|y=44,102|cam=192|hit=-,-|before=-
+clash|6|Body Splash|ground|MK|Standing|ground|MK|S=12,12|x=283,479|y=0,0|cam=192|hit=-,48|before=390,479,192|2Afa^*10 2Aa^ 2Aa*4 2A*36 0*34|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Standing|ground|MP|Hadouken|ground|MP|S=4,-|x=307,461|y=0,0|cam=192|hit=-,14|before=307,461,192|28fa*10 28a*6 28*29 0*7|36f*10 36*18 0*24
+clash|6|Crouching|ground|HK|Jumping|air|HP|S=31,25|x=256,513|y=0,102|cam=192|hit=-,-|before=-
+clash|6|Body Splash|ground|HK|Tatsumaki Senpukyaku|air|LK|S=42,29|x=243,525|y=0,102|cam=192|hit=-,84|before=415,493,190|2Afa^*10 2Aa^ 2Aa*4 2A*40 0*30|36f*10 36 36^*12 36*12 2E*14 22*29 0*7
+clash|6|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=344,424|y=0,0|cam=192|hit=-,17|before=344,424,192|28fa*10 28a*2 28fa*10 28a*4 28*32 0*7|36f*10 36*2 36f*10 36*18 0*25
+clash|6|Body Splash|air|HK|Tatsumaki Senpukyaku|air|HK|S=-,29|x=314,455|y=0,102|cam=192|hit=35,-|before=314,442,192|36f^*10 36^*31 1E 8*4 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 8*6 0*22
+clash|6|Jumping|air|HP|Jumping|air|HP|S=25,-|x=326,443|y=62,0|cam=192|hit=-,35|before=326,443,192|28fa^*10 28a^ 28^*6 8*4 0*56|36f^*10 36^*31 1E^*10 1C^*13 8*6 0*7
+clash|6|Crouching|ground|MP|Hadouken|ground|MP|S=4,11|x=285,480|y=0,0|cam=192|hit=18,-|before=285,480,192|28fa*11 28a*5 28*32 0*7|2A 36f*10 36*18 0*26
+clash|6|Juggernaut Punch|ground|MP|Jumping|air|HK|S=12,-|x=247,515|y=0,0|cam=189|hit=-,36|before=303,515,207|2Afa*10 2Aa*4 2A 0*49 14*64 0*7|36f^*10 36^*41 36*12 2E*14 22*29 0*29
+clash|6|Lift Up Throw|ground|HK|Jumping|air|MK|S=23,25|x=254,517|y=0,102|cam=193|hit=-,-|before=-
+clash|6|Juggernaut Punch|ground|LP|Shoryuken|ground|MP|S=-,8|x=341,420|y=0,0|cam=192|hit=11,-|before=341,420,192|36f*10 36 36^*37 1E^*21 8*4 0*7|2Afa*10 2Aa*5 2Aa^*13 2A^*28 2A*11 0*13
+clash|6|Standing|ground|HK|Jumping|air|LP|S=8,-|x=307,461|y=0,0|cam=192|hit=-,22|before=307,461,192|28fa*10 28a 28*40 0*35|36f^*10 36^*34 1E^*10 1C^*19 8*6 0*7
+clash|6|Body Splash|ground|LK|Crouching|ground|HP|S=12,33|x=308,454|y=0,0|cam=192|hit=41,-|before=359,454,192|36f^*10 36^*33 1E^*17 8*4 0*7|28fa*10 28a*8 28*11 0*42
+clash|6|Lift Up Throw|ground|LK|Tatsumaki Senpukyaku|ground|LK|S=33,8|x=249,526|y=0,0|cam=193|hit=-,-|before=-
+clash|6|Crouching|ground|LP|Standing|ground|HK|S=4,7|x=273,496|y=0,0|cam=193|hit=16,-|before=273,496,193|28f*16 28*11 0*7|28fa*10 28a*8 28*7 0*9
+clash|7|Hyper Graviton|ground|MK|Standing still|ground|-|S=39,-|x=294,478|y=0,0|cam=192|hit=-,83|before=294,478,192|2A*2 0*40 0^*38 0*42 0^*5|36f*2 36f^*8 36^*79 1C^*25 8*6 0*7
+clash|7|Magnetic Blast|air|LP|Standing|ground|MP|S=29,8|x=272,497|y=84,0|cam=192|hit=-,72|before=272,497,192|2A^*8 2A*3 6 8*22 0*7|36f*10 36*24 0*7
+clash|7|Jumping|air|LP|Crouching|ground|HP|S=37,4|x=258,510|y=86,0|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|ground|HK|Tatsumaki Senpukyaku|air|LK|S=12,43|x=259,513|y=0,102|cam=194|hit=-,56|before=259,495,185|2A*2 0*40 0^*38 0*42 0^*5|36f^*10 36^*79 1C^*25 8*6 0*7
+clash|7|Jumping|air|LK|Hadouken|ground|HP|S=42,8|x=259,505|y=86,0|cam=190|hit=61,-|before=259,505,190|36f^*4 36^*14 1E 1E^*9 8*22 0*7|0*57
+clash|7|Magnetic Counter|ground|LK|Jumping|air|HP|S=14,25|x=253,507|y=0,102|cam=188|hit=-,-|before=-
+clash|7|Standing|ground|HK|Hadouken|air|LP|S=4,40|x=240,529|y=3,102|cam=192|hit=-,-|before=-
+clash|7|Magnetic Blast|air|MP|Jumping|air|LP|S=-,25|x=347,421|y=0,102|cam=192|hit=31,-|before=347,421,192|36f^*10 36^*19 1E^*4 8*22 0*7|28fa^*10 28a^*9 6^*10 8*6 0*27
+clash|7|Magnetic Shockwave|ground|PP|Jumping|air|LK|S=8,-|x=251,521|y=0,0|cam=194|hit=-,119|before=251,521,194|2A*7 0*90 14*46 0*7|36f^*8 36^*2 36f^*7 36^*4 36f^*7 36^*7 36f^*8 36^*3 36f^*7 36^*4 36f^*8 36^*19 36*12 2E*14 22*29 0*11
+clash|7|Jumping|air|MK|Standing still|ground|-|S=25,-|x=292,476|y=86,0|cam=192|hit=-,-|before=-
+clash|7|Magnetic Blast|air|HP|Standing|ground|LP|S=45,4|x=284,485|y=84,0|cam=192|hit=-,74|before=284,485,192|2A^*22 2A*3 6 8*22 0*7|36f*10 36*24 0*21
+clash|7|Standing|ground|MK|Standing|ground|MK|S=4,7|x=287,482|y=3,0|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|ground|HK|Tatsumaki Senpukyaku|air|HK|S=12,58|x=302,469|y=0,102|cam=192|hit=-,-|before=-
+clash|7|Jumping|air|HP|Hadouken|air|LP|S=25,41|x=279,489|y=86,102|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|ground|LK|Crouching|ground|LK|S=32,4|x=247,525|y=0,0|cam=192|hit=-,-|before=-
+clash|7|Standing|ground|LK|Hadouken|ground|LP|S=14,8|x=303,461|y=6,0|cam=192|hit=20,-|before=303,461,192|36f*4 36*24 0*15|2A*36 0*7
+clash|7|Jumping|air|LK|Tatsumaki Senpukyaku|ground|MK|S=-,8|x=305,466|y=0,0|cam=192|hit=31,-|before=305,397,192|36f^*10 36^*31 1E 8*22 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*33
+clash|7|Flight|air|KK|Standing|ground|HP|S=39,4|x=315,454|y=84,0|cam=192|hit=-,-|before=-
+clash|7|EM Disruptor|air|LP|Tatsumaki Senpukyaku|air|MK|S=53,29|x=244,524|y=75,102|cam=192|hit=-,-|before=-
+clash|7|Magnetic Blast|air|MP|Shoryuken|ground|HP|S=53,8|x=262,499|y=84,0|cam=188|hit=-,66|before=262,379,182|2A^*38 2A*3 6 8*22 0*7|36f^*10 36^*12 1E 1E^*9 1C^*16 8*6 0*17
+clash|7|Magnetic Shockwave|ground|PP|Hadouken|ground|HP|S=8,19|x=349,419|y=0,0|cam=192|hit=-,83|before=349,419,192|2A*88 0*22 14*46 0*7|36f*8 36 36^*2 36f^*8 36^*5 36f^*8 36^*3 36f^*8 36^*2 36f^*8 36^*4 36f^*7 36^*7 36f^*8 36^*18 36*12 2E*14 22*29 0*11
+clash|7|EM Disruptor|ground|LP|Jumping|air|HK|S=30,25|x=264,497|y=0,102|cam=187|hit=-,44|before=264,497,188|2Af*10 2A*33 0*22|36f^*10 36^*24 1E 1E^*9 1C^*8 8*6 0*7
+clash|7|Standing|ground|LP|Tatsumaki Senpukyaku|ground|HK|S=4,-|x=330,438|y=3,0|cam=192|hit=-,6|before=330,438,192|28fa*10 28a 28*9 0*18 36f*10 36 36^*25 1E 1E^*14 8*22 0*7|36f*10 36*14 C 2*2 2A 2A^*10 2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*18
+clash|7|EM Disruptor|ground|LP|Hadouken|ground|LP|S=12,-|x=325,436|y=0,0|cam=192|hit=-,16|before=325,436,192|2Af*10 2A*43 0*7|36f*10 36 36^*17 1E 1E^*9 1C^ 8*6 0*15
+clash|7|Standing|ground|MP|Standing|ground|MP|S=11,4|x=277,491|y=5,0|cam=192|hit=-,-|before=-
+clash|7|Standing|ground|LK|Crouching|ground|MP|S=-,4|x=340,429|y=0,0|cam=192|hit=8,-|before=340,429,192|36f*10 36*18 0*7|28fa*10 28a*4 28*8 0*13
+clash|7|Magnetic Blast|air|LP|Jumping|air|LP|S=57,25|x=316,452|y=84,102|cam=192|hit=-,86|before=316,452,192|2A^*22 2A*3 6 8*22 0*7|36f*10 36*24 0*21
+clash|7|Jumping|air|MP|Shinkuu Hadouken|ground|PP|S=25,33|x=318,446|y=86,0|cam=192|hit=114,-|before=318,446,192|36f*4 36 36^ 36f^*8 36^*2 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*8 36^*9 36f^*8 36^*14 36*12 22*30 0*7|2A*109 0*25
+clash|7|Crouching|ground|HK|Shoryuken|ground|MP|S=-,8|x=355,405|y=0,0|cam=192|hit=11,-|before=355,405,192|36f*10 36 36^*37 1E^*21 8*22 0*7|2Afa*10 2Aa*5 2Aa^*13 2A^*28 2A*11 0*31
+clash|7|Standing|ground|HP|Hadouken|air|LP|S=4,42|x=270,498|y=3,102|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|ground|LK|Hadouken|ground|LP|S=12,15|x=265,503|y=0,0|cam=194|hit=61,-|before=265,503,192|36f*4 36*24 0*7|2A*2 0*33
+clash|7|Standing|ground|MP|Hadouken|air|HP|S=28,29|x=312,456|y=4,102|cam=192|hit=-,39|before=312,456,192|28fa 36f*4 36*24 0*40 0^*4|36f^*10 36^*29 1E^*10 1C^*11 8*6 0*7
+clash|7|Hyper Graviton|air|MK|Hadouken|ground|LP|S=-,8|x=256,509|y=0,0|cam=190|hit=63,-|before=256,509,190|36f^*4 36^*21 1E^ 8*22 0*7|0*55
+clash|7|Flight|ground|KK|Shinkuu Hadouken|air|PP|S=8,35|x=295,471|y=0,102|cam=192|hit=106,-|before=295,471,192|36f^*4 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*26 36*12 22*30 0*13|2A^*107 6^*23 8*6 0*7
+clash|7|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=344,424|y=0,0|cam=192|hit=-,13|before=344,424,192|28*43 0*10|36f*10 36 36^*23 1E^*6 8*6 0*7
+clash|7|Standing|ground|LP|Hadouken|air|HP|S=4,52|x=257,511|y=3,102|cam=192|hit=-,-|before=-
+clash|7|Magnetic Blast|air|HP|Tatsumaki Senpukyaku|ground|MK|S=29,19|x=254,517|y=84,0|cam=193|hit=-,51|before=254,420,174|2A^*29 2A*3 6 8*22 0*7|36f^*10 36^*4 1E 1E^*9 1C^*5 8*6 0*27
+clash|7|Jumping|air|MP|Standing still|ground|-|S=42,-|x=280,488|y=86,0|cam=192|hit=-,-|before=-
+clash|7|EM Disruptor|ground|HP|Crouching|ground|MK|S=-,4|x=349,419|y=0,0|cam=192|hit=9,-|before=349,419,192|36f*10 36*18 0*7|28fa*10 28a*6 28*8 0*11
+clash|7|Crouching|ground|MK|Hadouken|ground|LP|S=29,8|x=268,496|y=0,0|cam=190|hit=54,-|before=268,496,190|36f*4 36*24 0*7|2A*2 0*33
+clash|7|Jumping|air|MK|Shinkuu Hadouken|ground|PP|S=29,8|x=310,454|y=86,0|cam=192|hit=109,-|before=310,454,192|36f^*6 36^*2 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^*9 36f^*9 36^*14 36*12 22*30 0*7|2A*89 0*23
+clash|7|Jumping|air|HK|Hadouken|ground|LP|S=25,12|x=333,431|y=86,0|cam=192|hit=44,-|before=333,431,192|36f^*4 36^*14 1E 1E^*9 8*22 0*7|2A*16 0*41
+clash|7|Crouching|ground|LP|Tatsumaki Senpukyaku|ground|LK|S=4,12|x=243,525|y=0,0|cam=192|hit=-,-|before=-
+clash|7|Jumping|air|HP|Standing still|ground|-|S=25,-|x=336,432|y=86,0|cam=192|hit=-,38|before=336,432,192|28fa^*10 28a^*7 28^ 8*22 0*7|36f*10 36*18 0*19
+clash|7|Hyper Graviton|ground|HK|Jumping|air|LP|S=34,25|x=245,530|y=0,102|cam=194|hit=-,84|before=245,530,195|2A*2 0*40 0^*38 0*42 0^*6|36f*2 36f^*8 36^*79 1C^*26 8*6 0*7
+clash|7|Crouching|ground|HK|Standing|ground|LP|S=4,5|x=249,519|y=0,0|cam=192|hit=-,-|before=-
+clash|7|Jumping|air|HP|Tatsumaki Senpukyaku|air|HK|S=25,29|x=260,509|y=86,102|cam=192|hit=-,-|before=-
+clash|7|Standing|ground|HK|Standing still|ground|-|S=20,-|x=238,530|y=6,0|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|air|MK|Shinkuu Hadouken|air|PP|S=33,52|x=276,492|y=75,102|cam=192|hit=-,128|before=276,492,192|2A*2 0*40 0^*38 0*42 0^*7|36f^*10 36^*79 1C^*27 8*6 0*7
+clash|7|Jumping|air|MK|Jumping|air|LP|S=25,40|x=307,461|y=86,102|cam=192|hit=-,-|before=-
+clash|7|Flight|ground|KK|Shoryuken|ground|MP|S=22,8|x=274,486|y=0,0|cam=192|hit=-,-|before=-
+clash|7|Jumping|air|LP|Standing|ground|LK|S=-,4|x=349,419|y=0,0|cam=192|hit=7,-|before=349,419,192|36f*10 36*14 0*13 28*2 28fa*10 28a 28*9 0*11|28fa*10 28a*10 28*6 0*13 36f*10 36*14 0*7
+clash|7|Magnetic Counter|ground|MK|Jumping|air|MP|S=12,53|x=280,480|y=0,102|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|air|HK|Crouching|ground|HP|S=33,6|x=263,506|y=75,0|cam=192|hit=-,79|before=263,506,192|2A*2 0*40 0^*38 0*42 0^*6|36f*2 36f^*8 36^*79 1C^*26 8*6 0*7
+clash|7|Jumping|air|LK|Crouching|ground|MP|S=25,20|x=320,448|y=86,0|cam=192|hit=-,-|before=-
+clash|7|Hyper Graviton|ground|HK|Standing still|ground|-|S=16,-|x=340,432|y=0,0|cam=192|hit=-,44|before=340,432,192|2A*2 0*40 0^*38 0*42 0^*11|36f*2 36f^*8 36^*69 36f^*4 36^*10 1C^*27 8*6 0*7
+clash|7|Jumping|air|LK|Crouching|ground|MK|S=25,33|x=306,462|y=86,0|cam=192|hit=-,-|before=-
+clash|7|Jumping|air|MK|Standing still|ground|-|S=25,-|x=304,464|y=86,0|cam=192|hit=-,-|before=-
+clash|7|Standing|ground|HP|Shinkuu Hadouken|air|PP|S=24,29|x=300,469|y=5,102|cam=192|hit=-,-|before=-
+clash|7|Magnetic Tempest|air|KK|Crouching|ground|HP|S=46,4|x=295,473|y=84,0|cam=192|hit=-,155|before=295,473,192|2A^*98 6^*18 8*22 0*18|36f*10 36 36^*7 36f^*20 36^*16 36*3 36f*10 36 36^*9 36f^*10 36^*20 36*12 22*30 0*7
+clash|9|Tatsumaki Senpukyaku|air|LK|Hadouken|ground|LP|S=-,8|x=329,435|y=0,0|cam=192|hit=15,-|before=329,435,192|36f*4 36*24 2*3 2A 2A^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*7|2A*41 0*36
+clash|9|Standing|ground|HK|Standing still|ground|-|S=9,-|x=356,413|y=0,0|cam=192|hit=-,18|before=356,413,192|28fa*10 28a*8 28*7 0*16|36f*10 36*24 0*7
+clash|9|Standing|ground|MK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=4,14|x=317,452|y=0,0|cam=192|hit=-,19|before=317,452,192|28fa*10 28a*6 28*8 0*16|36f*10 36 36^*9 1E 1E^*6 8*6 0*7
+clash|9|Crouching|ground|LP|Shoryuken|ground|HP|S=4,-|x=348,416|y=0,0|cam=192|hit=-,7|before=348,420,192|28fa*10 28a*4 28*4 0*13|36f*10 36*14 0*7
+clash|9|Standing|ground|MK|Shinkuu Hadouken|ground|PP|S=7,8|x=357,410|y=0,0|cam=192|hit=-,12|before=355,410,192|28fa*10 28a*10 28fa*10 28a*6 28*8 0*11|36f*10 36*10 36f*10 36*18 0*7
+clash|9|Shoryuken|ground|MP|Hadouken|ground|LP|S=8,10|x=253,519|y=0,0|cam=196|hit=53,-|before=330,519,216|36f^*4 36^*21 1E 8*6 0*7|2A*5 0*34
+clash|9|Standing|ground|LK|Tatsumaki Senpukyaku|air|HK|S=19,29|x=311,457|y=0,102|cam=192|hit=48,-|before=311,412,192|36f*10 36 36^*28 1E 1E^*9 1C^*7 8*6 0*7|2Afa^*10 2Aa^*2 8*6 0*51
+clash|9|Standing|ground|HP|Standing|ground|MP|S=14,4|x=273,496|y=0,0|cam=193|hit=-,-|before=-
+clash|9|Standing|ground|LP|Tatsumaki Senpukyaku|air|LK|S=4,34|x=238,531|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Jumping|air|MK|Hadouken|ground|MP|S=41,8|x=300,465|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Jumping|air|MP|Shoryuken|ground|LP|S=25,28|x=352,409|y=102,0|cam=192|hit=35,-|before=352,409,192|36f^*8 36^*33 1E^*10 1C^*18 8*6 0*7|2Afa*8 2Aa 2Aa^*9 2A^*19 2A*11 0*34
+clash|9|Shoryuken|ground|MP|Tatsumaki Senpukyaku|ground|MK|S=13,8|x=356,424|y=0,0|cam=192|hit=-,16|before=356,402,192|2Afa*10 2Aa*5 2Aa^*13 2A^*28 2A*11 0*22|36f^*10 36^*38 1E^*10 1C^*18 8*6 0*7
+clash|9|Tatsumaki Senpukyaku|air|MK|Standing still|ground|-|S=50,-|x=282,486|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Shinkuu Hadouken|ground|PP|Hadouken|ground|MP|S=29,8|x=242,526|y=0,0|cam=190|hit=114,-|before=242,526,192|36f*4 36*24 0*7|2A*4 0*31
+clash|9|Hadouken|air|MP|Standing still|ground|-|S=40,-|x=274,495|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Crouching|ground|MK|Tatsumaki Senpukyaku|air|HK|S=4,38|x=250,519|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Jumping|air|LK|Shoryuken|ground|LP|S=25,37|x=238,522|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Tatsumaki Senpukyaku|ground|HK|Hadouken|air|HP|S=23,29|x=322,443|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Crouching|ground|LK|Hadouken|air|MP|S=4,40|x=250,518|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Crouching|ground|HP|Shoryuken|ground|LP|S=34,8|x=250,510|y=0,0|cam=188|hit=-,-|before=-
+clash|9|Hadouken|air|MP|Hadouken|ground|LP|S=50,8|x=259,506|y=102,0|cam=190|hit=-,-|before=-
+clash|9|Shoryuken|ground|LP|Standing still|ground|-|S=29,-|x=318,459|y=0,0|cam=192|hit=-,-|before=-
+clash|9|Standing|ground|LK|Jumping|air|LK|S=4,54|x=308,461|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Hadouken|ground|HP|Jumping|air|MK|S=8,51|x=256,517|y=0,102|cam=194|hit=-,-|before=-
+clash|9|Shinkuu Hadouken|ground|PP|Tatsumaki Senpukyaku|air|LK|S=8,-|x=246,526|y=0,0|cam=194|hit=-,96|before=246,526,194|2A*102 0*25|36f*5 36 36^ 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*6 36^*2 36f^*8 36^*2 36f^*9 36^*16 36*12 22*30 0*7
+clash|9|Jumping|air|LK|Tatsumaki Senpukyaku|ground|HK|S=25,20|x=259,513|y=102,0|cam=194|hit=-,-|before=-
+clash|9|Standing|ground|MK|Jumping|air|LK|S=4,26|x=283,486|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Hadouken|air|LP|Tatsumaki Senpukyaku|ground|HK|S=49,8|x=277,494|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Jumping|air|HP|Hadouken|air|MP|S=25,30|x=253,516|y=102,102|cam=192|hit=-,-|before=-
+clash|9|Crouching|ground|LK|Shinkuu Hadouken|air|PP|S=4,42|x=329,440|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Hadouken|ground|MP|Standing still|ground|-|S=8,-|x=297,476|y=0,0|cam=192|hit=-,33|before=297,476,192|2A*24 0*11|36f*4 36*24 0*7
+clash|9|Tatsumaki Senpukyaku|ground|MK|Crouching|ground|HP|S=21,4|x=325,444|y=0,0|cam=192|hit=-,32|before=356,444,192|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*20|36f*10 36 36^*28 1E 1E^*9 1C^*8 8*6 0*7
+clash|9|Tatsumaki Senpukyaku|ground|LK|Standing still|ground|-|S=19,-|x=325,441|y=0,0|cam=192|hit=-,30|before=350,441,192|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*32|36f*10 36 36^*28 1E 1E^*9 1C^*8 8*6 0*7
+clash|9|Tatsumaki Senpukyaku|ground|HK|Hadouken|air|LP|S=8,-|x=333,433|y=0,0|cam=192|hit=-,19|before=370,433,192|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*10|36f^*10 36^*30 1E 1E^*9 1C^*9 8*6 0*7
+clash|9|Jumping|air|HK|Standing|ground|MP|S=50,4|x=258,511|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Hadouken|air|HP|Crouching|ground|HK|S=59,4|x=289,480|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Shoryuken|ground|LP|Standing|ground|MK|S=8,13|x=326,451|y=0,0|cam=192|hit=-,19|before=342,451,192|2Afa^*8 2Aa^*6 2A^*19 2A*11 0*22|36f*8 36 36^*30 1E^*10 1C^*4 8*6 0*7
+clash|9|Crouching|ground|HP|Jumping|air|MP|S=15,25|x=278,491|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Standing|ground|LK|Hadouken|air|LP|S=8,29|x=312,456|y=0,102|cam=192|hit=-,-|before=-
+clash|9|Shinkuu Hadouken|air|PP|Jumping|air|MP|S=29,29|x=309,459|y=102,102|cam=192|hit=-,100|before=309,459,192|2A^*107 6^*23 8*6 0*9|36f^*4 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^ 36f^*8 36^*25 36*12 22*30 0*7
+clash|9|Hadouken|ground|HP|Crouching|ground|MK|S=8,27|x=288,485|y=0,0|cam=192|hit=-,33|before=288,485,192|2A*25 0*10|36f*4 36*24 0*7
+clash|9|Jumping|air|MK|Standing|ground|LK|S=-,4|x=355,413|y=0,0|cam=192|hit=7,-|before=355,413,192|36f*10 36*14 0*15 28*5 28fa*10 28a*16 28*8 0*7|28fa*10 28a*10 28*6 0*18 36f*10 36*18 0*13
+clash|9|Crouching|ground|HP|Standing|ground|LK|S=-,4|x=324,444|y=0,0|cam=192|hit=7,-|before=324,444,192|36f*10 36*14 0*9|28fa*10 28a*10 28*6 0*7
+clash|9|Hadouken|ground|LP|Standing|ground|HK|S=11,4|x=278,494|y=0,0|cam=192|hit=-,53|before=278,494,192|2A*6 0*29|36f*4 36*24 0*7
+clash|9|Hadouken|air|LP|Crouching|ground|LK|S=35,4|x=340,429|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Hadouken|air|HP|Shoryuken|ground|HP|S=29,30|x=336,425|y=102,0|cam=192|hit=39,-|before=336,425,192|36f^*8 36^*46 1E^*10 1C^*44 8*6 0*7|2Afa^*8 2Aa^*17 2A^*38 2A*11 0*47
+clash|9|Standing|ground|MK|Crouching|ground|LP|S=-,4|x=338,430|y=0,0|cam=192|hit=7,-|before=338,430,192|36f*10 36*14 28*5 28a*10 28fa*10 28a*6 28*8 0*11|28fa*10 28a*4 28*4 0*21 36f*10 36*18 0*7
+clash|9|Jumping|air|HP|Standing|ground|HP|S=39,4|x=264,504|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Hadouken|ground|MP|Tatsumaki Senpukyaku|air|MK|S=12,29|x=343,429|y=0,102|cam=192|hit=47,-|before=343,395,192|36f*12 36 1E 1E^*9 1C^*17 8*6 0*16|2Afa^*12 2Aa^*3 8*6 0*41
+clash|9|Shinkuu Hadouken|ground|PP|Tatsumaki Senpukyaku|ground|LK|S=8,-|x=345,428|y=0,0|cam=192|hit=-,89|before=345,428,192|2A*109 0*30|36f*4 36 36^ 36f^*4 36^ 36f^*4 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^*2 36f^*8 36^*17 36*12 22*30 0*7
+clash|9|Crouching|ground|HK|Standing still|ground|-|S=14,-|x=290,478|y=0,0|cam=192|hit=-,-|before=-
+clash|9|Hadouken|air|LP|Hadouken|air|MP|S=-,29|x=329,439|y=0,102|cam=192|hit=40,-|before=329,439,192|36f^*4 36^*21 1E^*4 8*6 0*37|2A^*38 6^*21 8*6 0*7
+clash|9|Standing|ground|MP|Standing still|ground|-|S=4,-|x=326,442|y=0,0|cam=192|hit=-,-|before=-
+clash|9|Hadouken|air|MP|Jumping|air|HP|S=29,-|x=343,426|y=102,0|cam=192|hit=-,42|before=343,426,192|2A^*36 6^*21 8*6 0*7|36f^*4 36^*21 1E^ 8*6 0*38
+clash|9|Standing|ground|HK|Standing still|ground|-|S=4,-|x=306,462|y=0,0|cam=192|hit=-,-|before=-
+clash|9|Shoryuken|ground|MP|Jumping|air|HP|S=8,55|x=260,516|y=0,102|cam=196|hit=-,-|before=-
+clash|9|Tatsumaki Senpukyaku|ground|HK|Standing still|ground|-|S=9,-|x=336,430|y=0,0|cam=192|hit=-,20|before=373,430,192|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*8|36f*10 36 36^*28 1E 1E^*9 1C^*8 8*6 0*7
+clash|9|Jumping|air|MK|Standing still|ground|-|S=55,-|x=292,477|y=102,0|cam=192|hit=-,-|before=-
+clash|9|Tatsumaki Senpukyaku|air|HK|Hadouken|ground|HP|S=35,8|x=239,525|y=102,0|cam=190|hit=54,-|before=284,525,208|36f^*4 36^*16 1E 1E^*9 1C^*2 8*6 0*7|2A*4 0*41
+clash|9|Crouching|ground|MP|Hadouken|air|MP|S=19,29|x=308,460|y=0,102|cam=192|hit=-,-|before=-
+clash|10|Hadouken|air|HP|Standing still|ground|-|S=51,-|x=340,429|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|LP|Standing|ground|HP|S=25,9|x=289,480|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|LK|Hadouken|air|MP|S=53,29|x=253,515|y=102,102|cam=192|hit=-,-|before=-
+clash|10|Hadouken|ground|LP|Standing|ground|MK|S=20,4|x=314,459|y=0,0|cam=192|hit=-,42|before=314,459,192|2A*31 0*7|36f*4 36*24 0*10
+clash|10|Shoryuken|ground|MP|Hadouken|ground|HP|S=8,20|x=273,500|y=0,0|cam=196|hit=-,-|before=-
+clash|10|Crouching|ground|HK|Standing still|ground|-|S=4,-|x=264,504|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|MK|Shoryuken|ground|HP|S=38,8|x=266,494|y=102,0|cam=188|hit=-,-|before=-
+clash|10|Shoryuken|air|LP|Standing still|ground|-|S=30,-|x=325,445|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Hadouken|ground|HP|Tatsumaki Senpukyaku|air|HK|S=8,33|x=238,534|y=0,102|cam=194|hit=-,53|before=238,486,175|2A*10 0*24|36f^*4 36^*6 1E 1E^*6 8*6 0*11
+clash|10|Tatsumaki Senpukyaku|air|HK|Tatsumaki Senpukyaku|ground|HK|S=-,8|x=295,476|y=0,0|cam=192|hit=31,-|before=295,393,192|36f^*10 36^*31 1E^*2 8*6 0*8|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*7
+clash|10|Standing|ground|MK|Hadouken|ground|MP|S=-,8|x=340,425|y=0,0|cam=192|hit=15,-|before=340,425,192|36f*4 36*24 0*21|2A*42 0*7
+clash|10|Crouching|ground|HP|Crouching|ground|HP|S=4,10|x=270,498|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|HK|Shoryuken|ground|LP|S=29,24|x=349,412|y=102,0|cam=192|hit=31,-|before=351,412,192|36f^*8 36^*33 1E^*10 1C^*19 8*6 0*7|2Afa*8 2Aa 2Aa^*9 2A^*19 2A*11 0*35
+clash|10|Hadouken|ground|HP|Hadouken|ground|MP|S=9,8|x=306,463|y=0,0|cam=192|hit=20,-|before=306,463,192|36f*4 36*24 0*8|2A 36f*4 36*24 0*7
+clash|10|Jumping|air|MK|Tatsumaki Senpukyaku|ground|LK|S=55,8|x=290,482|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|LP|Shoryuken|ground|HP|S=33,8|x=242,518|y=102,0|cam=188|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|ground|LK|Crouching|ground|HP|S=18,4|x=318,450|y=0,0|cam=192|hit=-,37|before=363,450,192|2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*14 2A*4 0*38|36f*6 36 36^*12 36*12 22*30 0*7
+clash|10|Jumping|air|HK|Standing still|ground|-|S=35,-|x=338,431|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|MK|Shoryuken|ground|MP|S=52,8|x=243,518|y=102,0|cam=188|hit=-,-|before=-
+clash|10|Jumping|air|MK|Standing|ground|LK|S=25,7|x=284,484|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|MK|Shinkuu Hadouken|ground|PP|S=-,8|x=336,428|y=0,0|cam=192|hit=89,-|before=336,428,192|36f^*4 36^*2 36f^*10 36^ 36f^*4 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^ 36f^*5 36^*10 36f^*6 36^*17 36*12 22*30 0*7|2A*109 0*30
+clash|10|Tatsumaki Senpukyaku|ground|HK|Tatsumaki Senpukyaku|air|MK|S=26,29|x=322,444|y=0,102|cam=192|hit=-,45|before=386,417,192|2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*14 2A*4 0*47|36f^*6 36^*8 36f^*6 36^*8 36f^*6 36^*22 36*12 22*30 0*7
+clash|10|Jumping|air|LP|Hadouken|air|LP|S=38,29|x=325,444|y=102,102|cam=192|hit=43,43|before=325,444,192|36f^*10 36^*21 1E^*4 8*6 0*14|36f^*10 36^*20 1E^*10 1C^*2 8*6 0*7
+clash|10|Jumping|air|LK|Tatsumaki Senpukyaku|air|HK|S=25,51|x=342,426|y=102,102|cam=192|hit=69,-|before=341,384,192|36f*10 36 36^*28 1E 1E^*9 1C^*7 8*6 0*7|2Afa^*10 2Aa^*3 8*6 0*50
+clash|10|Tatsumaki Senpukyaku|ground|LK|Standing still|ground|-|S=29,-|x=322,444|y=0,0|cam=192|hit=-,48|before=367,444,192|2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*14 2A*4 0*38|36f*6 36 36^*12 36*12 22*30 0*7
+clash|10|Shoryureppa|ground|PP|Tatsumaki Senpukyaku|air|HK|S=8,-|x=355,418|y=0,0|cam=192|hit=-,63|before=355,417,64|2Afa*6 2Aa*4 2Afa*6 2Aa*4 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2A*9 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2A*9 2Afa*10 2Aa*3 2Afa*10 2Aa*4 2Aa^*3 2A^*52 2A*8 0*38|36f*6 36*4 36f*6 36*4 36f*6 36*3 36f*6 36*12 36f*6 36*3 36f*6 36*3 36f*6 36*3 36f*6 36*12 36f*10 36 36^*2 36f^*10 36^*45 1E^*10 1C^*37 8*6 0*7
+clash|10|Shoryuken|ground|LP|Jumping|air|HK|S=38,25|x=359,418|y=0,102|cam=192|hit=-,43|before=359,418,192|2Afa*10 2Aa*4 2Aa^*13 2A^*15 2A*9 0*29|36f^*10 36^*33 1E^*10 1C^*14 8*6 0*7
+clash|10|Hadouken|ground|LP|Hadouken|ground|MP|S=-,8|x=355,410|y=0,0|cam=192|hit=15,-|before=355,410,192|36f*4 36*24 0*21|2A*42 0*7
+clash|10|Shoryuken|ground|HP|Jumping|air|MK|S=19,25|x=304,472|y=0,102|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|LK|Crouching|ground|LK|S=50,4|x=317,452|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Crouching|ground|LK|Standing still|ground|-|S=4,-|x=314,455|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Hadouken|air|LP|Crouching|ground|MK|S=36,4|x=347,422|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|ground|LK|Shoryuken|ground|MP|S=8,-|x=339,427|y=0,0|cam=192|hit=-,19|before=364,427,192|2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*14 2A*4 0*40|36f*6 36 36^*7 36f^*6 36^*15 36*12 22*30 0*7
+clash|10|Jumping|air|LP|Jumping|air|MP|S=25,34|x=318,450|y=102,102|cam=192|hit=-,-|before=-
+clash|10|Shoryuken|air|LP|Jumping|air|LP|S=54,25|x=321,448|y=102,102|cam=192|hit=-,-|before=-
+clash|10|Standing|ground|MK|Jumping|air|MK|S=27,25|x=323,445|y=0,102|cam=192|hit=40,-|before=323,445,192|36f*10 36*18 0*7|28fa^*10 28a^ 28^*9 8*6 0*9
+clash|10|Shoryuken|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=15,8|x=338,442|y=0,0|cam=192|hit=-,19|before=338,410,192|2Afa*10 2Aa*5 2Aa^*5 2Afa^*10 2Aa^*20 2A^*30 2A*9 0*56|36f^*10 36^*10 36f^*10 36^*44 1E^*10 1C^*48 8*6 0*7
+clash|10|Standing|ground|LK|Crouching|ground|MK|S=29,4|x=284,484|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Shoryureppa|ground|PP|Hadouken|ground|LP|S=14,8|x=312,456|y=0,0|cam=192|hit=-,70|before=322,456,192|2Afa*6 2Aa*13 2A*9 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2Afa*6 2Aa*3 2A*9 2Afa*10 2Aa*3 2Afa*10 2Aa*4 2Aa^*3 2A^*52 2A*8 0*38|36f*6 36*18 0*4 36f*6 36*3 36f*6 36*3 36f*6 36*3 36f*6 36*12 36f*10 36 36^*2 36f^*10 36^*45 1E^*10 1C^*37 8*6 0*7
+clash|10|Shoryuken|ground|HP|Crouching|ground|LP|S=8,-|x=350,426|y=0,0|cam=192|hit=-,10|before=350,426,192|2Afa*10 2Aa*2 2Afa*10 2Aa*5 2Aa^*25 2A^*30 2A*9 0*7|36f*10 36 36^ 36f^*10 36^*36 1E^*10 1C^*15 8*6 0*9
+clash|10|Shoryuken|ground|LP|Tatsumaki Senpukyaku|air|HK|S=32,29|x=246,530|y=0,102|cam=196|hit=-,-|before=-
+clash|10|Shoryuken|ground|LP|Standing still|ground|-|S=8,-|x=315,462|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|MK|Standing still|ground|-|S=29,-|x=267,502|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|MK|Jumping|air|MK|S=-,25|x=169,431|y=0,102|cam=192|hit=-,-|before=-
+clash|10|Crouching|ground|MP|Tatsumaki Senpukyaku|ground|HK|S=12,8|x=326,446|y=0,0|cam=192|hit=31,-|before=323,366,192|36f*10 36 36^*28 1E 1E^*9 1C^*8 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*20
+clash|10|Tatsumaki Senpukyaku|ground|HK|Crouching|ground|MK|S=8,10|x=329,436|y=0,0|cam=192|hit=-,35|before=410,452,192|2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Afa^*6 2Aa^*2 2A^*2 2Aa^*2 2A^*14 2A*4 0*40|36f*6 36 36^*7 36f^*6 36^*15 36*12 22*30 0*7
+clash|10|Shoryureppa|ground|PP|Shinkuu Hadouken|air|PP|S=20,-|x=358,415|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Hadouken|ground|LP|Crouching|ground|LK|S=8,9|x=255,517|y=0,0|cam=194|hit=-,69|before=255,517,194|0*35|36f*4 36*24 0*7
+clash|10|Shoryuken|air|LP|Standing|ground|MP|S=29,15|x=357,411|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Standing|ground|MP|Standing still|ground|-|S=9,-|x=283,485|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|HP|Standing still|ground|-|S=25,-|x=273,496|y=102,0|cam=193|hit=-,-|before=-
+clash|10|Standing|ground|MK|Standing still|ground|-|S=4,-|x=280,488|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=317,452|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Jumping|air|MP|Standing still|ground|-|S=25,-|x=304,465|y=102,0|cam=192|hit=-,-|before=-
+clash|10|Crouching|ground|LP|Standing still|ground|-|S=4,-|x=276,493|y=0,0|cam=192|hit=-,-|before=-
+clash|10|Crouching|ground|MK|Hadouken|air|MP|S=7,29|x=344,425|y=0,102|cam=192|hit=-,-|before=-
+clash|10|Tatsumaki Senpukyaku|air|LK|Jumping|air|HP|S=29,-|x=357,412|y=102,0|cam=192|hit=-,35|before=364,412,192|2Afa^*10 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Aa^*2 2A^*2 2Aa^*2 2A^ 8*6 0*24|36f^*10 36^*31 1E^ 8*6 0*7
+clash|10|Shoryuken|air|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=29,19|x=324,447|y=102,0|cam=192|hit=159,-|before=474,447,192|36f^ 36^*12 36f^ 36^*9 36f^ 36^*10 36f^ 36^*10 36f^*10 36^*35 36*12 22*30 0*7|2Afa^ 2Aa^*12 2Afa^ 2Aa^*9 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^*10 2Aa^*6 2A^*8 2A*4 10*5 0*61
+clash|10|Jumping|air|MK|Standing still|ground|-|S=51,-|x=357,412|y=102,0|cam=192|hit=-,68|before=357,412,192|28fa^*10 28a^ 6^*7 8*6 0*11|36f*10 36*18 0*7
+clash|10|Shoryuken|air|LP|Standing still|ground|-|S=29,-|x=305,464|y=102,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|LP|Standing|ground|LK|S=4,34|x=313,455|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|HP|Standing still|ground|-|S=25,-|x=346,423|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Standing|ground|LK|Standing|ground|LK|S=32,4|x=316,452|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MK|Jumping|air|HP|S=4,48|x=248,521|y=0,102|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MK|Shinkuu Hadouken|ground|PP|S=17,8|x=239,526|y=0,0|cam=190|hit=93,-|before=239,526,190|36f*10 36 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*17 36*12 22*28 0*7|2A*105 0*19
+clash|11|Crouching|ground|HK|Standing|ground|MK|S=4,23|x=248,520|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Tenshoukyaku|ground|HK|Standing still|ground|-|S=78,-|x=247,522|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|MK|Standing still|ground|-|S=44,-|x=322,447|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|ground|HK|Jumping|air|LP|S=15,29|x=289,496|y=0,102|cam=193|hit=-,-|before=-
+clash|11|Jumping|air|MK|Tatsumaki Senpukyaku|air|LK|S=25,57|x=337,431|y=115,102|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MK|Crouching|ground|LK|S=4,8|x=302,466|y=0,0|cam=192|hit=12,12|before=302,466,192|36f*10 36*14 0*11|36f*10 36*18 0*7
+clash|11|Standing|ground|MK|Standing still|ground|-|S=4,-|x=335,434|y=0,0|cam=192|hit=-,9|before=335,434,192|28fa*10 28a*4 28*6 0*15|36f*10 36*18 0*7
+clash|11|Jumping|air|HK|Standing still|ground|-|S=25,-|x=307,462|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|MP|Standing still|ground|-|S=43,-|x=318,451|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|LK|Crouching|ground|LP|S=25,30|x=284,485|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|ground|LK|Standing still|ground|-|S=-,-|x=328,441|y=0,0|cam=-|hit=-,6|before=328,441,192|28fa*9 2Afa 2Aa 2A*8 2Aa*3 2A*3 2Aa*3 2A*3 2Afa*6 2Aa*3 2A*3 2Aa*3 2A*8 0*12|36f*10 36*14 0*7 36f*6 36 36^*8 1E 1E^*6 8*6 0*7
+clash|11|Kikouken|ground|HP|Standing still|ground|-|S=26,-|x=323,425|y=0,0|cam=192|hit=-,48|before=323,425,192|2A*37 0*7|36f*4 36*24 0*16
+clash|11|Hyakuretsukyaku|air|LK|Crouching|ground|MP|S=58,4|x=276,493|y=112,0|cam=192|hit=-,-|before=-
+clash|11|Kikouken|ground|HP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=260,511|y=0,0|cam=193|hit=-,-|before=-
+clash|11|Crouching|ground|HP|Jumping|air|LP|S=21,25|x=347,421|y=0,102|cam=192|hit=-,-|before=-
+clash|11|Kikoushou|ground|PP|Shinkuu Hadouken|air|PP|S=8,-|x=279,494|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|LK|Hadouken|air|HP|S=25,34|x=300,468|y=115,102|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|air|LK|Crouching|ground|LP|S=47,4|x=304,464|y=112,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|LK|Tatsumaki Senpukyaku|air|LK|S=5,29|x=281,488|y=0,102|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|LK|Standing still|ground|-|S=35,-|x=273,495|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|HP|Jumping|air|MP|S=25,-|x=348,420|y=115,0|cam=192|hit=-,37|before=348,420,192|28fa^*10 28a^*6 28^*11 8*6 0*20|36f^*10 36^*14 1E 1E^*9 1C^*6 8*6 0*7
+clash|11|Standing|ground|HK|Standing|ground|LK|S=4,13|x=268,500|y=0,0|cam=193|hit=-,-|before=-
+clash|11|Hazanshu|ground|MK|Standing|ground|MK|S=12,17|x=252,522|y=0,0|cam=195|hit=-,-|before=-
+clash|11|Crouching|ground|MK|Standing|ground|HK|S=25,4|x=291,477|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Kikoushou|ground|PP|Tatsumaki Senpukyaku|air|LK|S=8,-|x=351,422|y=0,0|cam=192|hit=-,102|before=351,422,192|2Af*5 2A*6 2Af*4 2A*4 2Af*4 2A*4 2Af*4 2A*4 2Af*4 2A*4 2Af*4 2A*4 2Af*4 2A*8 2Af*12 2A*59 0*56|36f^*5 36^*6 36f^*4 36^*4 36f^*4 36^*4 36f^*4 36^*4 36f^*4 36^*4 36f^*4 36^*4 36f^*4 36^*8 36f^*12 36^*66 36*12 22*30 0*7
+clash|11|Kikoushou|ground|PP|Crouching|ground|LK|S=8,4|x=255,518|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|ground|HK|Tatsumaki Senpukyaku|ground|LK|S=-,8|x=368,416|y=0,0|cam=192|hit=-,12|before=368,408,192|28fa*7 2Afa*3 2Aa 2A*8 2Aa 2A 2Aa 2A 2Aa 2A 2Aa 2A 2Aa 2A 2Aa 2A 2Aa 2A 2Aa 2A*8 0*31|36f^*10 36^*32 1E^*10 1C^*8 8*6 0*7
+clash|11|Standing|ground|HP|Standing still|ground|-|S=25,-|x=295,473|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Standing|ground|HK|Hadouken|ground|HP|S=4,17|x=308,457|y=0,0|cam=192|hit=28,-|before=324,457,192|36f*4 36*24 0*18|2A*39 0*7
+clash|11|Hyakuretsukyaku|ground|LK|Standing still|ground|-|S=35,-|x=242,527|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|LK|Tatsumaki Senpukyaku|ground|LK|S=55,8|x=288,484|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Tenshoukyaku|ground|MK|Standing still|ground|-|S=75,-|x=278,490|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Senretsukyaku|ground|KK|Standing still|ground|-|S=8,-|x=348,425|y=0,0|cam=192|hit=-,70|before=364,425,192|2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa 2A*8 2Afa*12 2Aa*4 2A*40 0*25|36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*4 36f*2 36*9 36f*12 36 36^*19 36*12 22*30 0*7
+clash|11|Standing|ground|MP|Crouching|ground|MK|S=34,4|x=253,515|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|MP|Standing|ground|MK|S=43,4|x=264,504|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|LP|Crouching|ground|LP|S=25,22|x=263,505|y=115,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=309,460|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|ground|LK|Jumping|air|MP|S=19,25|x=254,514|y=0,102|cam=192|hit=-,-|before=-
+clash|11|Senretsukyaku|ground|KK|Jumping|air|LP|S=27,25|x=244,529|y=0,102|cam=192|hit=-,109|before=420,529,226|2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Aa*2 2A*2 2Afa*2 2Aa*2 2A*2 2Aa*2 2A*2 2Afa*2 2Aa 2A*8 2Afa*12 2Aa*4 2A*40 0*27|36f^*2 36^*4 36f^*2 36^*4 36f^*2 36^*8 36f^*2 36^*8 36f^*2 36^*8 36f^*2 36^*9 36f^*12 36^*22 36*12 22*30 0*7
+clash|11|Hyakuretsukyaku|air|LK|Hadouken|ground|LP|S=36,21|x=293,472|y=112,0|cam=192|hit=-,-|before=-
+clash|11|Standing|ground|HP|Crouching|ground|LK|S=-,4|x=331,438|y=0,0|cam=192|hit=8,-|before=331,438,192|36f*10 36*14 0*7|28fa*10 28a*6 28*4 0*11
+clash|11|Tenshoukyaku|ground|HK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=308,479|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MK|Crouching|ground|HP|S=6,4|x=345,424|y=0,0|cam=192|hit=8,-|before=345,424,192|36f*10 36 36^*32 1E^*15 8*6 0*7|28fa*10 28a*12 28*11 0*38
+clash|11|Crouching|ground|HK|Hadouken|ground|LP|S=9,8|x=238,526|y=0,0|cam=190|hit=73,-|before=238,526,190|36f*4 36*24 0*7|0*35
+clash|11|Tenshoukyaku|ground|MK|Standing still|ground|-|S=75,-|x=256,512|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Crouching|ground|MP|Tatsumaki Senpukyaku|ground|HK|S=11,8|x=274,498|y=0,0|cam=194|hit=43,-|before=274,370,194|36f*10 36 36^*30 1E^*3 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*19
+clash|11|Crouching|ground|LP|Crouching|ground|MP|S=4,19|x=243,525|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|air|LK|Shoryuken|ground|HP|S=64,8|x=269,492|y=112,0|cam=189|hit=-,-|before=-
+clash|11|Kikouken|ground|HP|Standing|ground|HK|S=34,4|x=271,477|y=0,0|cam=192|hit=-,70|before=271,477,188|2A*23 0*12|36f*4 36*24 0*7
+clash|11|Hyakuretsukyaku|ground|HK|Crouching|ground|LK|S=15,5|x=301,484|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Tenshoukyaku|ground|HK|Hadouken|ground|LP|S=-,25|x=334,430|y=0,0|cam=192|hit=32,-|before=334,430,192|36f*4 36*24 C*12 2A*2 2Aa*2 2A*2 2Aa^*5 2A^*3 2Aa^*5 2A^*3 2Aa^*5 2A^*3 2Aa^*5 2A^*27 2A*2 0*7|2A*41 0*70
+clash|11|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=319,449|y=0,0|cam=192|hit=-,10|before=319,449,192|28fa*10 28a*6 28*8 0*11|36f*10 36*18 0*7
+clash|11|Standing|ground|LK|Crouching|ground|LP|S=4,28|x=305,464|y=0,0|cam=192|hit=-,-|before=-
+clash|11|Hyakuretsukyaku|ground|LK|Jumping|air|LP|S=15,29|x=258,510|y=0,102|cam=192|hit=-,-|before=-
+clash|11|Jumping|air|HK|Standing still|ground|-|S=25,-|x=271,497|y=115,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Blast|ground|LK|Standing|ground|MK|S=12,30|x=293,476|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Standing|ground|MK|Crouching|ground|LP|S=34,4|x=278,490|y=0,0|cam=192|hit=-,41|before=278,490,192|28fa*10 28a*7 28*16 0*7|36f*10 36*18 0*12
+clash|12|Yoga Teleport|ground|PPP|Crouching|ground|MP|S=16,4|x=294,478|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Fire|ground|HP|Standing|ground|MK|S=8,5|x=333,436|y=0,0|cam=192|hit=20,-|before=333,436,192|36f*10 36*18 0*7|28fa*10 28a*6 28*8 0*11
+clash|12|Crouching|ground|HP|Standing|ground|MK|S=4,-|x=350,419|y=0,0|cam=192|hit=-,10|before=350,419,192|28fa*10 28a*6 28*12 0*13|36f*10 36*24 0*7
+clash|12|Yoga Teleport|ground|KKK|Standing|ground|MK|S=14,4|x=264,504|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|air|PPP|Standing still|ground|-|S=29,-|x=287,481|y=104,0|cam=192|hit=-,-|before=-
+clash|12|Crouching|ground|LP|Standing|ground|MK|S=4,9|x=315,454|y=0,0|cam=192|hit=-,10|before=315,454,192|28fa*10 28a*2 28*8 0*11|36f*10 36*14 0*7
+clash|12|Standing|ground|MP|Crouching|ground|LK|S=4,27|x=237,532|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|ground|PPP|Standing|ground|HK|S=22,4|x=266,503|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=312,457|y=0,0|cam=192|hit=-,12|before=312,457,192|28fa*10 28a*9 28*13 0*9|36f*10 36*24 0*7
+clash|12|Yoga Flame|ground|MP|Crouching|ground|HK|S=12,5|x=299,473|y=0,0|cam=192|hit=-,40|before=299,473,192|2A*75 0*44|36f*4 36 36^*25 36f^*4 36^*36 36*12 22*30 0*7
+clash|12|Yoga Flame|ground|MP|Standing still|ground|-|S=23,-|x=357,413|y=0,0|cam=192|hit=-,49|before=357,413,192|2A*77 0*43|36f*4 36 36^*28 36f^*4 36^*34 36*12 22*30 0*7
+clash|12|Crouching|ground|HK|Jumping|air|LK|S=4,37|x=265,504|y=0,102|cam=192|hit=-,-|before=-
+clash|12|Yoga Flame|ground|MP|Hadouken|ground|MP|S=-,8|x=311,457|y=0,0|cam=192|hit=22,-|before=311,457,192|36f*4 36*24 0*14|2A*35 0*7
+clash|12|Yoga Strike|ground|KK|Hadouken|ground|HP|S=22,8|x=235,530|y=0,0|cam=190|hit=-,-|before=-
+clash|12|Yoga Inferno|ground|PP|Standing|ground|LK|S=12,4|x=251,518|y=0,0|cam=192|hit=-,106|before=251,518,192|2A*110 0*53|36f*103 36 36^*10 36*12 22*30 0*7
+clash|12|Jumping|air|MK|Standing|ground|MP|S=55,4|x=269,500|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Flame|ground|HP|Jumping|air|LK|S=29,25|x=320,451|y=0,102|cam=192|hit=-,55|before=320,451,192|2A*98 0*56|36f*4 36 36^*25 36f^*4 36^*32 36f^*4 36^*35 36*12 22*30 0*7
+clash|12|Yoga Teleport|ground|PPP|Jumping|air|MK|S=8,40|x=341,421|y=0,102|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|air|KKK|Tatsumaki Senpukyaku|air|HK|S=29,39|x=265,504|y=104,102|cam=192|hit=-,-|before=-
+clash|12|Standing|ground|HP|Shoryuken|ground|LP|S=4,-|x=271,490|y=0,0|cam=192|hit=-,15|before=271,490,191|28fa*10 28a*9 28*15 0*7|36f*10 36*24 0*7
+clash|12|Crouching|ground|HP|Standing still|ground|-|S=16,-|x=284,485|y=0,0|cam=192|hit=-,24|before=284,485,192|28fa*10 28a*9 28*13 0*9|36f*10 36*24 0*7
+clash|12|Yoga Fire|ground|MP|Shinkuu Hadouken|ground|PP|S=8,23|x=316,449|y=0,0|cam=192|hit=-,32|before=316,449,192|2A*28 0*7|36f*4 36*18 0*13
+clash|12|Yoga Fire|air|HP|Hadouken|air|MP|S=-,29|x=332,437|y=0,102|cam=192|hit=40,-|before=332,437,192|36f^*4 36^*21 1E^*30 1C^*4 8*6 0*7|2A^*38 6^*21 8*6 0*7
+clash|12|Yoga Fire|air|MP|Tatsumaki Senpukyaku|air|HK|S=29,40|x=338,430|y=104,102|cam=192|hit=46,-|before=338,417,192|36f^*10 36^*31 1E^*30 1C^*8 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 8*6 0*61
+clash|12|Yoga Teleport|air|PPP|Standing still|ground|-|S=43,-|x=343,425|y=104,0|cam=192|hit=-,-|before=-
+clash|12|Crouching|ground|HK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=14,8|x=327,444|y=0,0|cam=192|hit=87,-|before=379,444,192|36f 36 36f 36*5 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*6 36f 36*7 36f*10 36 36^*28 36*12 22*30 0*7|2Afa^ 2Aa^ 2Afa^ 2Aa^*5 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*6 2Afa^ 2Aa^*7 2Afa^*10 2Aa^*11 2A^*8 2A*4 10*5 0*50
+clash|12|Yoga Blast|ground|MK|Crouching|ground|MP|S=-,8|x=358,413|y=0,0|cam=192|hit=12,-|before=358,413,192|36f*10 36*18 0*7|28fa*10 28a*4 28*8 0*13
+clash|12|Standing|ground|HK|Jumping|air|HP|S=4,52|x=245,523|y=0,102|cam=192|hit=-,-|before=-
+clash|12|Jumping|air|MK|Standing still|ground|-|S=29,-|x=324,445|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|air|KKK|Tatsumaki Senpukyaku|ground|LK|S=29,17|x=266,505|y=104,0|cam=193|hit=-,-|before=-
+clash|12|Yoga Blast|ground|MK|Standing still|ground|-|S=21,-|x=293,476|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|ground|PPP|Standing still|ground|-|S=31,-|x=347,425|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Flame|ground|MP|Hadouken|ground|MP|S=12,14|x=247,519|y=0,0|cam=193|hit=-,-|before=-
+clash|12|Yoga Flame|ground|MP|Standing still|ground|-|S=31,-|x=301,469|y=0,0|cam=192|hit=-,59|before=301,469,192|2A*75 0*44|36f*4 36 36^*25 36f^*4 36^*36 36*12 22*30 0*7
+clash|12|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=357,412|y=0,0|cam=192|hit=-,10|before=357,412,192|28fa*10 28a*6 28*12 0*13|36f*10 36*24 0*7
+clash|12|Crouching|ground|MP|Tatsumaki Senpukyaku|air|MK|S=32,29|x=330,439|y=0,102|cam=192|hit=48,-|before=330,403,192|36f*12 36 1E*36 0*7|2Afa^*12 2Aa^*2 8*6 0*36
+clash|12|Standing|ground|HK|Crouching|ground|LP|S=4,12|x=253,516|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Flame|ground|HP|Jumping|air|MP|S=36,25|x=292,479|y=0,102|cam=192|hit=-,67|before=292,479,192|2A*93 0*26|36f*4 36 36^*25 36f^*4 36^*36 36*12 22*30 0*7
+clash|12|Crouching|ground|HK|Jumping|air|MP|S=20,25|x=257,511|y=0,102|cam=192|hit=-,-|before=-
+clash|12|Standing|ground|HP|Shinkuu Hadouken|ground|PP|S=4,-|x=256,512|y=0,0|cam=192|hit=-,15|before=256,512,192|28fa*10 28a*9 28*15 0*7|36f*10 36*24 0*7
+clash|12|Jumping|air|HK|Crouching|ground|LP|S=25,4|x=324,444|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Jumping|air|HP|Standing still|ground|-|S=25,-|x=354,414|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Inferno|ground|PP|Standing still|ground|-|S=8,-|x=329,440|y=0,0|cam=192|hit=-,72|before=329,440,192|2A*140 0*24|36f*104 36 36^*10 36*12 22*30 0*7
+clash|12|Crouching|ground|LP|Jumping|air|MK|S=23,25|x=299,470|y=0,102|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|air|KKK|Standing|ground|MP|S=29,31|x=270,499|y=104,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Fire|ground|MP|Standing|ground|MK|S=8,16|x=267,503|y=0,0|cam=193|hit=-,61|before=267,503,193|0*29|36f*4 36*18 0*7
+clash|12|Yoga Fire|ground|LP|Standing still|ground|-|S=8,-|x=289,481|y=0,0|cam=192|hit=-,53|before=289,481,192|2A*7 0*20|36f*4 36*14 0*9
+clash|12|Yoga Teleport|air|PPP|Shinkuu Hadouken|ground|PP|S=-,8|x=355,410|y=0,0|cam=192|hit=139,-|before=355,410,192|36f^*8 36^ 36f^*4 36^*15 36*12 22*30 0*7|2A*59 0*18
+clash|12|Crouching|ground|HP|Crouching|ground|HP|S=25,4|x=338,431|y=0,0|cam=192|hit=-,33|before=338,431,192|28fa*10 28a*9 28*13 0*9|36f*10 36*24 0*7
+clash|12|Crouching|ground|LP|Standing still|ground|-|S=4,-|x=294,475|y=0,0|cam=192|hit=-,10|before=294,475,192|28fa*10 28a*2 28*8 0*11|36f*10 36*14 0*7
+clash|12|Jumping|air|MK|Standing|ground|LP|S=36,4|x=245,523|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|air|PPP|Shinkuu Hadouken|air|PP|S=-,29|x=287,481|y=0,102|cam=192|hit=102,-|before=287,481,192|36f^*4 36^*2 36f^*8 36^*2 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*9 36^*2 36f^*4 36^*24 36*12 22*30 0*7|2A^*105 6^*23 8*6 0*8
+clash|12|Standing|ground|LK|Shoryuken|ground|MP|S=4,-|x=283,477|y=0,0|cam=192|hit=-,9|before=283,481,192|28fa*10 28a*5 28*8 0*8|36f*10 36*14 0*7
+clash|12|Crouching|ground|LK|Hadouken|ground|HP|S=12,8|x=320,445|y=0,0|cam=192|hit=-,16|before=320,445,192|28fa*10 28a*3 36f*4 36*24 0*7|36f*10 36*14 0*24
+clash|12|Jumping|air|MP|Standing still|ground|-|S=25,-|x=300,469|y=98,0|cam=192|hit=-,-|before=-
+clash|12|Yoga Teleport|ground|PPP|Shoryuken|ground|LP|S=32,8|x=303,461|y=0,0|cam=192|hit=-,-|before=-
+clash|12|Jumping|air|LP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=271,500|y=0,0|cam=193|hit=-,-|before=-
+clash|12|Yoga Fire|air|MP|Hadouken|air|MP|S=29,53|x=284,485|y=104,102|cam=192|hit=-,63|before=284,485,192|2A^*22 6^*2 36f^*4 36^*21 1E^*30 1C^*4 8*6 0*7|36f^*4 36^*21 1E^*5 8*6 0*60
+clash|13|Final Atomic Buster|ground|PP|Standing|ground|MP|S=-,-|x=296,475|y=0,0|cam=-|hit=9,-|before=296,475,192|2A*86 32*100 32^*36 32*66 32^*96 32*17|0*56 0f*10 0*20 34*3 34^*12 34*11 34^*11 34*3 34^*6 34*14 34^*11 34*3 34^*6 34*14 34^*42 34*28 34^*134 34*17
+clash|13|Crouching|ground|HK|Crouching|ground|MP|S=33,4|x=308,461|y=0,0|cam=192|hit=-,44|before=308,461,192|28fa*2 28f*8 28*36 0*38|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|13|Final Atomic Buster|ground|PP|Crouching|ground|HK|S=-,-|x=350,420|y=0,0|cam=-|hit=9,-|before=350,420,192|2A*65 32*100 32^*36 32*66 32^*96 32*23 32f^*4 32^*11|0*56 0f*9 34*3 34^*12 34*11 34^*11 34*3 34^*6 34*14 34^*11 34*3 34^*6 34*14 34^*42 34*28 34^*134 34*23 34f*4 34 34^*10
+clash|13|Spinning Piledriver|ground|LP|Standing still|ground|-|S=-,-|x=251,520|y=0,0|cam=-|hit=17,-|before=251,520,193|2A*46 0*7|0*53
+clash|13|Spinning Piledriver|ground|MP|Crouching|ground|HP|S=-,-|x=268,503|y=0,0|cam=-|hit=9,-|before=268,503,193|2A*46 0*7|0 A*2 28*4 28a*12 28*11 0*23
+clash|13|Aerial Russian Slam|ground|LK|Standing still|ground|-|S=-,-|x=290,480|y=0,0|cam=-|hit=12,-|before=290,480,192|2A*13 2A^*16 6^*25 8 10*9 0*7|0*52 10*5 0*14
+clash|13|Turbo Spinning Clothesline|air|KKK|Jumping|air|HK|S=-,25|x=348,420|y=0,102|cam=192|hit=32,-|before=348,420,192|36f*10 36*18 0*13|28fa^*10 28a^*6 28^*8 6^*4 8*6 0*7
+clash|13|Spinning Piledriver|ground|MP|Jumping|air|HP|S=-,25|x=242,525|y=0,102|cam=192|hit=33,-|before=242,525,191|2A^*38 1C^*27 8*6 0*7|28a^*6 28^*4 6^*7 8*6 0*55
+clash|13|Jumping|air|HP|Standing|ground|HP|S=25,28|x=242,526|y=72,0|cam=192|hit=-,-|before=-
+clash|13|Jumping|air|LP|Standing still|ground|-|S=26,-|x=338,430|y=72,0|cam=192|hit=-,39|before=338,430,192|28fa^*10 28a^*2 8*6 0*13|36f*10 36*14 0*7
+clash|13|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=251,517|y=0,0|cam=192|hit=-,-|before=-
+clash|13|Aerial Russian Slam|ground|MK|Shoryuken|ground|MP|S=-,-|x=247,515|y=0,0|cam=-|hit=12,-|before=247,519,193|2A*13 2A^*24 6^*24 8 10*9 0*7|2 A*4 2A*3 2Aa*5 2Aa^*13 2A^*28 2A*11 10*5 0*8
+clash|13|Standing|ground|MP|Hadouken|ground|LP|S=4,27|x=277,488|y=0,0|cam=192|hit=57,-|before=277,488,192|36f*4 36*24 0*7|2A*18 0*17
+clash|13|Spinning Piledriver|air|MP|Standing still|ground|-|S=-,-|x=348,420|y=0,0|cam=-|hit=56,-|before=348,420,192|2A^*38 6^*15 8*6 0*7|0*66
+clash|13|Siberian Bear Crusher|ground|MK|Jumping|air|MP|S=-,-|x=303,459|y=0,0|cam=-|hit=12,-|before=303,459,192|2A*42 2Af*16 2A 32*22 32^*34 32*6 32f*4 32*3 32^*32 32*18 0*39|4*3 6^*20 28^*9 28a^*10 28fa^*10 28a^ 6^*5 8 34*6 34^*6 34*3 34^*47 34f^*4 34^*30 34*12 2E*14 22*29 0*7
+clash|13|Siberian Bear Crusher|ground|MK|Shoryuken|ground|LP|S=-,11|x=241,513|y=0,0|cam=185|hit=12,-|before=241,513,185|2A*88 0*7|2A*2 2Aa*5 2Aa^*9 2A^*19 2A*11 0*49
+clash|13|Standing|ground|MK|Standing|ground|MP|S=-,4|x=329,439|y=0,0|cam=192|hit=7,-|before=329,439,192|36f*10 36*18 0*10|28fa*10 28a*7 28*14 0*7
+clash|13|Standing|ground|MP|Standing still|ground|-|S=4,-|x=339,430|y=0,0|cam=192|hit=-,11|before=339,430,192|28fa*10 28a*4 28*18 0*7|36f*10 36*18 0*11
+clash|13|Spinning Piledriver|air|LP|Crouching|ground|HP|S=-,23|x=256,512|y=0,0|cam=192|hit=30,-|before=256,512,192|2A^*38 6^*15 8*6 0*7|28a*9 28*11 0*46
+clash|13|Banishing Flat|ground|MP|Tatsumaki Senpukyaku|air|MK|S=35,29|x=262,510|y=0,102|cam=193|hit=-,-|before=-
+clash|13|Crouching|ground|MP|Shoryuken|ground|HP|S=16,8|x=307,454|y=0,0|cam=192|hit=-,-|before=-
+clash|13|Jumping|air|LK|Tatsumaki Senpukyaku|air|HK|S=25,59|x=304,464|y=72,102|cam=192|hit=77,-|before=304,421,192|36f*10 36 36^*28 1E 1E^*16 8*6 0*7|2Afa^*10 2Aa^*3 8*6 0*50
+clash|13|Jumping|air|HP|Hadouken|ground|LP|S=46,8|x=271,494|y=72,0|cam=191|hit=59,-|before=271,494,191|36f^*4 36^*15 1E 1E^*10 8*6 0*7|0*43
+clash|13|Turbo Spinning Clothesline|ground|KKK|Jumping|air|LP|S=4,33|x=263,506|y=0,102|cam=192|hit=-,-|before=-
+clash|13|Jumping|air|LP|Jumping|air|MK|S=25,-|x=349,419|y=72,0|cam=192|hit=-,31|before=349,419,192|28fa^*10 28a^*9 8*6 0*25|36f^*10 36^*19 1E^*8 8*6 0*7
+clash|13|Banishing Flat|ground|LP|Standing still|ground|-|S=30,-|x=351,452|y=0,0|cam=192|hit=-,52|before=381,452,192|2A*30 0*7|36f*10 36*14 0*13
+clash|13|Jumping|air|LK|Hadouken|ground|LP|S=25,12|x=276,488|y=72,0|cam=192|hit=38,-|before=276,488,192|36f^*4 36^*15 1E 1E^*10 8*6 0*7|2A*22 0*21
+clash|13|Standing|ground|LP|Tatsumaki Senpukyaku|air|MK|S=4,53|x=259,510|y=0,102|cam=192|hit=-,-|before=-
+clash|13|Aerial Russian Slam|ground|HK|Jumping|air|HP|S=-,-|x=342,429|y=0,0|cam=-|hit=12,-|before=342,429,192|2A*13 2A^*17 36f^*10 36^*10 1E 1E^*16 8*6 0*7|4*2 6^*20 28^*8 28fa^*10 28a^*6 28^*4 6^*7 8*6 0*17
+clash|13|Siberian Bear Crusher|ground|HK|Standing|ground|LK|S=-,-|x=295,468|y=0,0|cam=-|hit=12,-|before=295,468,192|2A*25 2Af*16 2A*16 32*22 32^*40 32*6 32f*4 32*3 32^*32 32*18 0*39|0*22 28*3 28fa*10 28a*10 28*6 0*6 34*6 34^*6 34*3 34^*53 34f^*4 34^*30 34*12 2E*14 22*29 0*7
+clash|13|Crouching|ground|HK|Jumping|air|LP|S=16,25|x=281,487|y=0,102|cam=192|hit=-,-|before=-
+clash|13|Spinning Clothesline|air|PPP|Standing|ground|HK|S=29,4|x=275,494|y=72,0|cam=192|hit=-,-|before=-
+clash|13|Standing|ground|MK|Jumping|air|MP|S=4,-|x=325,443|y=0,0|cam=192|hit=-,11|before=325,443,192|28fa*10 28a*4 28*18 0*34|36f*10 36*18 0*7 28*3 28a*7 28*14 0*7
+clash|13|Aerial Russian Slam|ground|MK|Shoryuken|ground|MP|S=-,8|x=248,516|y=0,0|cam=188|hit=31,-|before=248,441,168|2A*13 2A^*24 6^*24 8 10*9 0*7|2A^*26 2A*11 0*8 10*5 0*28
+clash|13|Banishing Flat|ground|MP|Standing still|ground|-|S=9,-|x=315,463|y=0,0|cam=192|hit=-,31|before=392,463,192|2A*30 0*7|36f*10 36*14 0*13
+clash|13|Turbo Spinning Clothesline|ground|KKK|Standing still|ground|-|S=4,-|x=302,467|y=0,0|cam=192|hit=-,-|before=-
+clash|13|Banishing Flat|ground|MP|Standing|ground|HP|S=-,4|x=326,447|y=0,0|cam=192|hit=9,-|before=326,447,192|36f*10 36*24 0*7|28fa*10 28a*8 28*16 0*7
+clash|13|Spinning Piledriver|ground|MP|Jumping|air|HP|S=-,25|x=236,437|y=0,102|cam=192|hit=-,-|before=-
+clash|13|Aerial Russian Slam|ground|MK|Hadouken|air|HP|S=-,29|x=279,494|y=0,102|cam=192|hit=30,-|before=279,494,192|2A*13 2A^*6 36f^*4 36^*18 1E 1E^*13 8*6 0*22|2A^*49 6^*21 8*6 0*7
+clash|13|Siberian Bear Crusher|ground|LK|Standing still|ground|-|S=-,-|x=286,477|y=0,0|cam=-|hit=26,-|before=286,477,192|2A*39 32*22 32^*27 32*6 32f*4 32*3 32^*32 32*18 0*39|0*39 34*6 34^*6 34*3 34^*40 34f^*4 34^*30 34*12 2E*14 22*29 0*7
+clash|13|Banishing Flat|ground|MP|Standing|ground|MP|S=8,31|x=246,526|y=0,0|cam=194|hit=-,-|before=-
+clash|13|Aerial Russian Slam|ground|HK|Crouching|ground|MK|S=-,-|x=260,510|y=0,0|cam=-|hit=12,-|before=260,510,193|2A*13 2A^*32 6^*22 8 10*9 0*7|A*2 28*5 28a*6 28*8 0*35 10*5 0*23
+clash|13|Spinning Piledriver|air|HP|Standing|ground|MK|S=-,4|x=260,509|y=0,0|cam=192|hit=42,-|before=260,509,192|2A^*38 6^*15 8*6 0*7|0*66
+clash|13|Crouching|ground|HK|Shoryuken|ground|MP|S=9,8|x=277,484|y=0,0|cam=192|hit=-,-|before=-
+clash|13|Standing|ground|MP|Standing still|ground|-|S=29,-|x=302,466|y=0,0|cam=192|hit=-,-|before=-
+clash|13|Spinning Piledriver|air|HP|Shoryuken|ground|MP|S=-,8|x=326,434|y=0,0|cam=192|hit=11,-|before=326,434,192|36f*10 36 36^*37 1E^*15 1C^*9 8*6 0*7|2Afa*10 2Aa*5 2Aa^*13 2A^*28 2A*11 0*18
+clash|13|Jumping|air|LK|Crouching|ground|LK|S=25,21|x=241,528|y=72,0|cam=192|hit=-,-|before=-
+clash|13|Aerial Russian Slam|ground|LK|Crouching|ground|MK|S=-,4|x=261,510|y=0,0|cam=192|hit=19,-|before=261,510,193|2A*13 2A^*16 6^*25 8*6 0*7|28*4 0*63
+clash|13|Turbo Spinning Clothesline|air|KKK|Hadouken|air|HP|S=39,29|x=237,532|y=72,102|cam=192|hit=-,-|before=-
+clash|13|Siberian Bear Crusher|ground|HK|Hadouken|ground|LP|S=-,-|x=234,529|y=0,0|cam=-|hit=12,-|before=234,529,189|2A*41 2Af*10 2A*55 0*7|0*20 A*4 2*2 2A*48 0*39
+clash|13|Siberian Bear Crusher|ground|MK|Standing still|ground|-|S=-,-|x=268,494|y=0,0|cam=-|hit=12,-|before=268,494,189|2A*50 32*22 32^*34 32*6 32f*4 32*3 32^*32 32*18 0*39|0*50 34*6 34^*6 34*3 34^*47 34f^*4 34^*30 34*12 2E*14 22*29 0*7
+clash|13|Spinning Piledriver|air|HP|Crouching|ground|LP|S=-,28|x=307,461|y=0,0|cam=192|hit=30,-|before=307,461,192|2A^*38 6^*15 8*6 0*7|28 28a*4 28*4 0*57
+clash|13|Aerial Russian Slam|ground|MK|Shoryuken|ground|HP|S=-,8|x=289,475|y=0,0|cam=192|hit=35,-|before=289,361,64|2A*13 2A^*24 6^*24 8*6 0*7|2A^*37 2A*11 10*5 0*21
+clash|13|Spinning Clothesline|air|PPP|Standing still|ground|-|S=30,-|x=327,445|y=72,0|cam=192|hit=-,60|before=382,444,192|2Afa*10 2Aa 8*6 0*38|36f*10 36 36^*23 1E^*8 8*6 0*7
+clash|13|Aerial Russian Slam|ground|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=258,517|y=0,0|cam=195|hit=15,-|before=258,517,195|2A*59 2Af*10 2A*6 2A^*16 6^*17 36f^ 36^*9 36f^ 36^*10 36f^ 36^*8 36f^ 36^*10 36f^ 36^*9 36f^ 36^*9 36f^ 36^*9 36f^*10 36^*33 36*12 22*30 0*7|2A*65 2A^*7 2Aa^*36 2Afa^ 2Aa^*9 2Afa^ 2Aa^*10 2Afa^ 2Aa^*8 2Afa^ 2Aa^*10 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^ 2Aa^*9 2Afa^*10 2Aa^*8 2A^*8 2A*4 0*62
+clash|13|Siberian Bear Crusher|ground|LK|Crouching|ground|HP|S=-,4|x=330,439|y=0,0|cam=192|hit=8,-|before=330,439,192|36f*10 36 36^*32 1E^*15 1C 8*6 0*7|28fa*10 28a*12 28*11 0*39
+clash|13|Crouching|ground|LK|Hadouken|ground|MP|S=4,12|x=259,505|y=0,0|cam=192|hit=47,-|before=259,505,190|36f*4 36*24 0*7|2A*14 0*21
+clash|13|Banishing Flat|ground|LP|Jumping|air|HK|S=8,-|x=329,451|y=0,0|cam=192|hit=-,30|before=381,451,192|2A*30 0*18|36f^*10 36^*21 1E^*4 8*6 0*7
+clash|13|Banishing Flat|ground|LP|Tatsumaki Senpukyaku|ground|MK|S=8,-|x=311,461|y=0,0|cam=192|hit=-,30|before=371,461,192|2A*30 0*7|36f*10 36*14 0*13
+clash|13|Jumping|air|HP|Standing still|ground|-|S=52,-|x=290,479|y=72,0|cam=192|hit=-,-|before=-
+clash|14|Psycho Blast|ground|HP|Standing still|ground|-|S=39,-|x=292,481|y=0,0|cam=192|hit=-,146|before=292,481,192|0*52|36f*21 36*14 0*17
+clash|14|Devil's Reverse|ground|MP|Hadouken|air|MP|S=80,29|x=268,501|y=0,102|cam=192|hit=84,-|before=283,501,194|36f^*4 36^*19 1E 1E^*14 8*6 0*7|6^*15 8*6 0*30
+clash|14|Scissors Kick|air|LK|Standing still|ground|-|S=33,-|x=350,418|y=105,0|cam=192|hit=-,-|before=-
+clash|14|Psycho Shot|ground|HP|Standing still|ground|-|S=12,-|x=238,518|y=0,0|cam=186|hit=-,-|before=-
+clash|14|Psycho Blast|ground|MP|Shinkuu Hadouken|ground|PP|S=12,12|x=240,528|y=0,0|cam=193|hit=99,-|before=240,528,192|36f*5 36 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*15 36*12 22*30 0*7|2A*103 0*15
+clash|14|Teleport|air|MP|Jumping|air|MK|S=29,34|x=312,457|y=114,102|cam=192|hit=-,-|before=-
+clash|14|Crouching|ground|LP|Standing still|ground|-|S=6,-|x=271,498|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Psycho Blast|ground|LP|Hadouken|air|HP|S=12,49|x=356,416|y=0,102|cam=192|hit=-,79|before=356,416,192|2A*7 0*79|36f^*4 36^*16 36f^*11 36^*11 36f^*4 36^*16 1E^*10 1C^ 8*6 0*7
+clash|14|Jumping|air|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=288,483|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Head Stomp|ground|MK|Standing still|ground|-|S=73,-|x=329,440|y=0,0|cam=192|hit=-,104|before=429,440,192|2Afa^ 2A^*78 2A*21 0*7|36f*10 36*14 0*83
+clash|14|Devil's Reverse|ground|LP|Crouching|ground|LP|S=-,10|x=326,442|y=0,0|cam=192|hit=13,-|before=326,442,192|36f*10 36*14 C*35 2A*2 2A^*48 2A*22 12*11 E*12 0*7|28fa*10 28a*4 28*4 0*75 10*5 0*63
+clash|14|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=295,474|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Teleport|ground|MK|Hadouken|ground|LP|S=10,8|x=287,484|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Jumping|air|LK|Crouching|ground|HP|S=38,4|x=289,480|y=115,0|cam=192|hit=-,-|before=-
+clash|14|Teleport|air|LP|Hadouken|air|MP|S=33,29|x=303,466|y=114,102|cam=192|hit=-,-|before=-
+clash|14|Psycho Crusher|air|PP|Shinkuu Hadouken|ground|PP|S=29,15|x=297,468|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Jumping|air|LK|Hadouken|air|HP|S=-,29|x=329,440|y=0,102|cam=192|hit=40,-|before=329,440,192|36f^*4 36^*21 1E^*5 8*6 0*37|2A^*39 6^*21 8*6 0*7
+clash|14|Psycho Crusher|air|PP|Standing|ground|LK|S=-,4|x=330,438|y=0,0|cam=192|hit=7,-|before=330,438,192|36f*10 36*14 0*3 A*4 2*2 2A*66 2Aa 2Afa*8 2Aa*2 2Afa*8 2Aa*2 2Afa*8 2Aa*2 2Afa*8 2Aa*2 2Afa*8 2Aa*2 2Afa*8 2Aa*28 2A*30 10*11 0*7|28fa*10 28a*10 28*6 0*61 0f*10 0*3 36f*8 36 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*14 36*12 22*30 10*5 0*15
+clash|14|Scissors Kick|air|LK|Standing still|ground|-|S=43,-|x=314,454|y=105,0|cam=192|hit=-,60|before=396,454,192|2Afa^*10 2Aa^*3 2Afa^*10 2Aa^*6 2A*28 0*28|36f*10 36*3 36f*10 36 36^*12 36*12 22*30 0*7
+clash|14|Teleport|air|MK|Crouching|ground|LK|S=34,4|x=332,436|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Head Stomp|ground|LK|Crouching|ground|MP|S=-,12|x=340,429|y=0,0|cam=192|hit=16,-|before=340,429,192|36f*10 36*18 C*28 2A*2 2A^*18 2Aa^*11 2Afa^ 2A^*78 2A*21 0*7|28fa*10 28a*4 28*8 0*65 36f*10 36*14 0*83
+clash|14|Crouching|ground|HP|Shoryuken|ground|MP|S=18,8|x=280,481|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Teleport|air|HK|Standing|ground|HP|S=35,4|x=294,474|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Psycho Blast|ground|HP|Standing still|ground|-|S=31,-|x=302,471|y=0,0|cam=192|hit=-,138|before=302,471,192|0*52|36f*21 36*14 0*17
+clash|14|Psycho Crusher|ground|PP|Standing|ground|MK|S=-,4|x=324,445|y=0,0|cam=192|hit=19,-|before=324,445,192|36f*10 36*18 0*7|28fa*10 28a*6 28*8 0*11
+clash|14|Scissors Kick|ground|LK|Standing|ground|MK|S=12,33|x=232,523|y=0,0|cam=185|hit=-,-|before=-
+clash|14|Psycho Shot|ground|MP|Standing still|ground|-|S=21,-|x=290,465|y=0,0|cam=192|hit=-,72|before=290,465,192|0*35|36f*4 36*24 0*7
+clash|14|Flight|air|KK|Standing still|ground|-|S=44,-|x=327,442|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Jumping|air|LK|Tatsumaki Senpukyaku|ground|HK|S=25,20|x=294,477|y=115,0|cam=192|hit=43,-|before=294,394,192|36f^*10 36^*31 1E^*2 8*6 0*8|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*7
+clash|14|Standing|ground|MP|Hadouken|air|HP|S=4,42|x=266,503|y=0,102|cam=192|hit=-,-|before=-
+clash|14|Crouching|ground|MK|Tatsumaki Senpukyaku|air|HK|S=4,58|x=254,514|y=0,102|cam=192|hit=-,-|before=-
+clash|14|Teleport|air|LK|Shinkuu Hadouken|ground|PP|S=29,12|x=311,454|y=114,0|cam=192|hit=129,-|before=311,454,192|36f*8 36 36^ 36f^*8 36^*2 36f^*8 36^ 36f^*8 36^*14 36*12 22*30 0*7|2A*73 0*27
+clash|14|Teleport|air|MK|Crouching|ground|MK|S=29,33|x=315,453|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Standing|ground|MK|Crouching|ground|HK|S=26,4|x=249,519|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Devil's Reverse|ground|LP|Standing|ground|LP|S=72,25|x=301,468|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Teleport|air|LP|Shinkuu Hadouken|air|PP|S=-,29|x=248,520|y=0,102|cam=192|hit=105,-|before=248,520,192|36f^*5 36^*2 36f^*10 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^ 36f^*8 36^*26 36*12 22*30 0*7|2A^*102 6^*23 8*6 0*10
+clash|14|Psycho Blast|ground|MP|Standing still|ground|-|S=29,-|x=338,435|y=0,0|cam=192|hit=-,123|before=338,435,192|0*73|36f*11 36*2 36f*5 36*2 36f*4 36 36f*6 36 36f*4 36*3 36f*4 36*14 0*16
+clash|14|Devil's Reverse|ground|HP|Tatsumaki Senpukyaku|ground|LK|S=94,8|x=254,518|y=0,0|cam=194|hit=-,-|before=-
+clash|14|Psycho Blast|ground|LP|Shinkuu Hadouken|ground|PP|S=25,8|x=306,465|y=0,0|cam=192|hit=89,-|before=306,465,192|36f*4 36 36^ 36f^*9 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*10 36^*2 36f^*8 36^*11 36f^*6 36^*15 36*12 22*30 0*7|2A*109 0*28
+clash|14|Psycho Shot|ground|HP|Standing still|ground|-|S=17,-|x=276,479|y=0,0|cam=192|hit=-,65|before=276,479,192|0*35|36f*4 36*24 0*7
+clash|14|Crouching|ground|HP|Standing still|ground|-|S=16,-|x=318,451|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Standing|ground|MK|Crouching|ground|LK|S=5,4|x=309,459|y=0,0|cam=192|hit=-,9|before=309,459,192|28fa*10 28a*4 28*12 0*9|36f*10 36*18 0*7
+clash|14|Teleport|ground|HP|Standing|ground|HP|S=-,4|x=345,423|y=0,0|cam=192|hit=9,-|before=345,423,192|36f*10 36*24 0*7|28fa*10 28a*8 28*16 0*7
+clash|14|Head Stomp|ground|LK|Hadouken|air|MP|S=72,34|x=329,440|y=0,102|cam=192|hit=-,114|before=467,440,192|2Afa^ 2A^*77 2A*21 0*7|36f*10 36*14 0*82
+clash|14|Devil's Reverse|ground|HP|Shoryuken|ground|MP|S=72,13|x=295,465|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Scissors Kick|ground|HK|Standing|ground|MK|S=29,4|x=307,465|y=0,0|cam=192|hit=-,38|before=365,465,192|2Afa^*10 2Aa^*3 2Afa^*10 2Aa^*8 2Aa 2A*22 0*31|36f*10 36*3 36f*10 36 36^*12 36*12 22*30 0*7
+clash|14|Teleport|ground|MP|Hadouken|ground|MP|S=10,8|x=338,434|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Flight|air|KK|Hadouken|air|MP|S=29,55|x=355,413|y=114,102|cam=192|hit=-,-|before=-
+clash|14|Devil's Reverse|ground|HP|Standing|ground|MK|S=78,4|x=295,473|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Flight|air|KK|Standing|ground|HP|S=29,32|x=286,482|y=114,0|cam=192|hit=-,-|before=-
+clash|14|Head Stomp|ground|HK|Standing still|ground|-|S=72,-|x=289,480|y=0,0|cam=192|hit=-,103|before=462,480,192|2Afa^ 2A^*78 2A*21 0*7|36f*10 36*14 0*83
+clash|14|Psycho Shot|ground|LP|Tatsumaki Senpukyaku|air|LK|S=12,-|x=308,448|y=0,0|cam=192|hit=-,53|before=308,448,192|2A*4 0*35|26f^g*4 26^g*13 6^*9 8*6 0*7
+clash|14|Head Stomp|ground|MK|Hadouken|air|MP|S=101,29|x=282,486|y=0,102|cam=192|hit=-,132|before=466,486,192|2Afa^ 2A^*78 2A*21 0*7|36f*10 36*14 0*83
+clash|14|Scissors Kick|air|LK|Standing still|ground|-|S=60,-|x=353,415|y=105,0|cam=192|hit=-,-|before=-
+clash|14|Teleport|ground|MK|Shoryuken|ground|HP|S=8,18|x=312,455|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Jumping|air|HK|Standing|ground|HP|S=25,9|x=299,469|y=115,0|cam=192|hit=-,-|before=-
+clash|14|Scissors Kick|air|HK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=33,21|x=352,419|y=105,0|cam=192|hit=113,-|before=512,419,195|36f^ 36^*11 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^ 36^*10 36f^*10 36^*34 36*12 22*30 0*7|2Afa^ 2Aa^*11 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^ 2Aa^*10 2Afa^*10 2Aa^*4 2A^*8 2A*4 10*5 0*62
+clash|14|Standing|ground|MP|Standing still|ground|-|S=4,-|x=349,419|y=0,0|cam=192|hit=-,10|before=349,419,192|28fa*2 28f*8 28*13 0*12|36f*10 36*18 0*7
+clash|14|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=248,520|y=0,0|cam=192|hit=-,-|before=-
+clash|14|Head Stomp|ground|HK|Hadouken|air|LP|S=93,29|x=280,488|y=0,102|cam=192|hit=-,127|before=488,488,192|2Afa^ 2A^*77 2A*21 0*7|36f*10 36*14 0*82
+clash|15|Gou Hadouken|ground|HP|Hadouken|air|HP|S=8,-|x=349,423|y=0,0|cam=192|hit=-,20|before=349,423,192|2A*40 0*14 36f*4 36*24 0*7|36f^*4 36^*6 1E 1E^*6 8 A*4 2*2 2A*50 0*15
+clash|15|Crouching|ground|MK|Hadouken|ground|LP|S=4,18|x=267,497|y=0,0|cam=192|hit=64,-|before=267,497,190|36f*4 36*24 0*7|2A*2 0*33
+clash|15|Jumping|air|MK|Hadouken|ground|MP|S=25,14|x=246,519|y=102,0|cam=190|hit=64,-|before=246,519,190|36f*4 36*24 0*7|0*35
+clash|15|Crouching|ground|HK|Shinkuu Hadouken|ground|PP|S=4,-|x=349,420|y=0,0|cam=192|hit=-,10|before=349,420,192|28fa*10 28a*6 28*26 0*42|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|15|Standing|ground|LP|Standing|ground|HP|S=28,4|x=253,515|y=0,0|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|ground|HP|Hadouken|air|MP|S=8,39|x=285,487|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|air|HP|Jumping|air|LP|S=41,25|x=330,438|y=102,102|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|ground|LP|Jumping|air|MP|S=19,25|x=295,478|y=0,102|cam=192|hit=-,49|before=295,478,192|2A*26 0*7|36f^*4 36^*3 1E 1E^*3 8*6 0*16
+clash|15|Gou Shoryuken|ground|MP|Hadouken|air|LP|S=8,38|x=290,487|y=0,102|cam=192|hit=49,-|before=395,487,192|36f^*4 36^*21 1E^*3 8*6 0*37|2A^*37 6^*21 8*6 0*7
+clash|15|Tatsumaki Zankukyaku|ground|HK|Shinkuu Hadouken|air|PP|S=15,29|x=319,446|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Standing|ground|MK|Tatsumaki Senpukyaku|air|LK|S=31,29|x=275,493|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Crouching|ground|HP|Tatsumaki Senpukyaku|air|HK|S=4,52|x=332,437|y=0,102|cam=192|hit=70,-|before=332,394,192|36f*10 36 36^*28 1E 1E^*9 1C^*7 8*6 0*7|2Afa^*10 2Aa^*3 8*6 0*50
+clash|15|Gou Hadouken|ground|MP|Hadouken|ground|HP|S=8,25|x=303,466|y=0,0|cam=192|hit=-,31|before=303,466,192|2A 36f*4 36*24 0*7|36f*4 36*24 0*8
+clash|15|Gou Hadouken|ground|MP|Jumping|air|HP|S=8,52|x=254,519|y=0,102|cam=194|hit=-,73|before=254,519,194|0*38|36f^*4 36^*10 1E 1E^*9 1C^ 8*6 0*7
+clash|15|Gou Hadouken|ground|LP|Standing still|ground|-|S=8,-|x=359,414|y=0,0|cam=192|hit=-,21|before=359,414,192|2A*43 0*7|36f*4 36*24 0*22
+clash|15|Gou Shoryuken|ground|MP|Shinkuu Hadouken|ground|PP|S=17,8|x=329,444|y=0,0|cam=192|hit=135,-|before=418,460,192|36f*4 36 36^ 36f^*4 36^*2 36f^*4 36^ 36f^*4 36^*2 36f^*4 36^*14 36*12 22*30 0*7|2A*63 0*27
+clash|15|Tenma Kujinkyaku|air|LK|Shoryuken|ground|MP|S=58,8|x=267,493|y=102,0|cam=188|hit=-,81|before=339,415,187|2Afa^*10 2Aa^*3 2A*12 0*10|36f*10 36*18 0*7
+clash|15|Tatsumaki Zankukyaku|ground|LK|Shinkuu Hadouken|ground|PP|S=9,8|x=264,498|y=0,0|cam=190|hit=91,-|before=316,498,195|36f^*4 36^*2 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*6 36^*10 36f^*6 36^*9 36f^*6 36^*17 36*12 22*30 0*7|2A*107 0*30
+clash|15|Ashura Senkuu|ground|PPP|Shoryuken|ground|HP|S=18,8|x=330,438|y=0,0|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|ground|LP|Standing still|ground|-|S=8,-|x=250,523|y=0,0|cam=194|hit=-,70|before=250,523,194|0*35|36f*4 36*24 0*7
+clash|15|Ashura Senkuu|ground|KKK|Tatsumaki Senpukyaku|ground|LK|S=15,8|x=272,507|y=0,0|cam=193|hit=-,-|before=-
+clash|15|Crouching|ground|LP|Standing still|ground|-|S=4,-|x=357,412|y=0,0|cam=192|hit=-,7|before=357,412,192|28fa*10 28a*4 28*4 0*13|36f*10 36*14 0*7
+clash|15|Gou Shoryuken|ground|HP|Standing still|ground|-|S=35,-|x=286,490|y=0,0|cam=192|hit=-,-|before=-
+clash|15|Crouching|ground|MK|Tatsumaki Senpukyaku|air|MK|S=33,29|x=324,445|y=0,102|cam=192|hit=49,-|before=324,407,192|36f*12 36 1E 1E^*9 1C^*17 8*6 0*7|2Afa^*12 2Aa^ 8*6 0*34
+clash|15|Gou Hadouken|ground|MP|Jumping|air|MP|S=8,34|x=246,526|y=0,102|cam=194|hit=-,62|before=246,526,194|2A*3 0*32|36f*4 36*24 0*7
+clash|15|Tatsumaki Zankukyaku|ground|MK|Tatsumaki Senpukyaku|ground|LK|S=24,8|x=254,518|y=0,0|cam=194|hit=-,50|before=332,433,177|2Afa^*10 2Aa^*2 2A^*2 2Aa^*2 2A^*12 2A*4 0*40|36f*10 36 36^*12 36*12 22*30 0*7
+clash|15|Crouching|ground|HP|Standing|ground|MP|S=4,-|x=357,412|y=0,0|cam=192|hit=-,8|before=357,412,192|28fa*10 28a*12 28*11 0*40|36f*10 36 36^*32 1E^*10 1C^*7 8*6 0*7
+clash|15|Crouching|ground|HP|Standing|ground|LP|S=9,4|x=334,434|y=0,0|cam=192|hit=-,-|before=-
+clash|15|Tatsumaki Zankukyaku|air|MK|Jumping|air|MK|S=29,27|x=321,447|y=102,102|cam=192|hit=-,36|before=333,447,192|2Afa^*10 2Aa^*2 2A^*3 2Aa^*3 2A^*3 2Aa^*3 8*6 0*25|36f^*10 36^*31 1E^ 8*6 0*7
+clash|15|Crouching|ground|MP|Hadouken|air|LP|S=4,-|x=336,432|y=0,0|cam=192|hit=-,8|before=336,432,192|28fa*10 28a*4 28*8 0*36 36f*4 36*24 0*9|36f*10 36*18 0*6 A*4 2*2 2A*48 0*7
+clash|15|Tenma Gou Zankuu|air|PP|Standing|ground|MP|S=51,4|x=260,509|y=102,0|cam=192|hit=-,164|before=260,509,192|2A^*85 6^*9 8*6 0*25|36f*33 36 36f*29 36 36f^*11 36^ 36*12 22*30 0*7
+clash|15|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=357,412|y=0,0|cam=192|hit=-,9|before=357,412,192|28fa*10 28a*6 28*8 0*11|36f*10 36*18 0*7
+clash|15|Jumping|air|HK|Standing still|ground|-|S=25,-|x=290,478|y=102,0|cam=192|hit=-,-|before=-
+clash|15|Tenma Kujinkyaku|air|HK|Tatsumaki Senpukyaku|ground|LK|S=36,8|x=239,533|y=102,0|cam=194|hit=-,-|before=-
+clash|15|Standing|ground|HP|Hadouken|air|MP|S=24,29|x=236,532|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Tenma Kujinkyaku|air|LK|Crouching|ground|LK|S=29,15|x=349,420|y=102,0|cam=192|hit=-,44|before=357,420,192|2Afa^*10 2Aa^*5 2Afa^*10 2Aa^*6 2A*12 0*7|36f*10 36*5 36f*10 36*18 0*7
+clash|15|Jumping|air|HP|Standing|ground|HP|S=-,4|x=345,423|y=0,0|cam=192|hit=9,-|before=345,423,192|36f^*10 36^*19 1E 1E^*9 1C^*5 8*6 0*7|28fa*10 28a*8 28*16 0*23
+clash|15|Ashura Senkuu|ground|KKK|Standing still|ground|-|S=14,-|x=280,497|y=0,0|cam=194|hit=-,-|before=-
+clash|15|Tatsumaki Zankukyaku|ground|HK|Hadouken|air|LP|S=14,29|x=337,428|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Standing|ground|HP|Jumping|air|HK|S=5,25|x=351,418|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|air|HP|Shinkuu Hadouken|ground|PP|S=-,8|x=291,473|y=0,0|cam=192|hit=117,-|before=291,473,192|36f^*8 36^*2 36f^*6 36^*2 36f^*8 36^*11 36f^*8 36^*16 36*12 22*30 0*7|2A*81 0*29
+clash|15|Standing|ground|LK|Crouching|ground|HK|S=14,4|x=244,524|y=0,0|cam=192|hit=-,-|before=-
+clash|15|Tatsumaki Zankukyaku|ground|LK|Shinkuu Hadouken|air|PP|S=25,29|x=326,439|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Crouching|ground|HP|Tatsumaki Senpukyaku|ground|LK|S=21,8|x=257,515|y=0,0|cam=194|hit=-,-|before=-
+clash|15|Ashura Senkuu|ground|KKK|Tatsumaki Senpukyaku|ground|LK|S=27,8|x=275,504|y=0,0|cam=193|hit=-,-|before=-
+clash|15|Jumping|air|LK|Crouching|ground|LK|S=43,4|x=285,483|y=102,0|cam=192|hit=-,-|before=-
+clash|15|Gou Hadouken|ground|LP|Standing still|ground|-|S=38,-|x=249,523|y=0,0|cam=194|hit=-,101|before=249,523,194|0*35|36f*4 36*24 0*7
+clash|15|Tenma Kujinkyaku|air|LK|Crouching|ground|MK|S=30,4|x=332,436|y=102,0|cam=192|hit=-,48|before=364,436,192|2Afa^*10 2Aa^*2 2Afa^*10 2Aa^*6 2A*12 0*7|36f*10 36*2 36f*10 36*18 0*7
+clash|15|Jumping|air|LK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=25,26|x=271,501|y=102,0|cam=193|hit=-,-|before=-
+clash|15|Standing|ground|LK|Hadouken|ground|MP|S=4,9|x=305,459|y=0,0|cam=192|hit=16,-|before=305,459,192|36f*4 36*24 0*21|2A*42 0*7
+clash|15|Gou Shoryuken|ground|LP|Tatsumaki Senpukyaku|ground|HK|S=8,13|x=248,529|y=0,0|cam=196|hit=48,-|before=316,401,196|36f*10 36 36^*28 1E 1E^*9 1C^*8 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*32
+clash|15|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=344,425|y=0,0|cam=192|hit=-,9|before=344,425,192|28fa*10 28a*6 28*8 0*11|36f*10 36*18 0*7
+clash|15|Jumping|air|LK|Standing|ground|MK|S=25,33|x=244,525|y=102,0|cam=192|hit=-,-|before=-
+clash|15|Tenma Kujinkyaku|air|HK|Shoryuken|ground|MP|S=-,8|x=352,408|y=0,0|cam=192|hit=11,-|before=352,408,192|36f^*10 36^*38 1E^*10 1C^*17 8*6 0*7|2Afa*10 2Aa*5 2Aa^*13 2A^*28 2A*11 0*21
+clash|15|Tenma Gou Zankuu|air|PP|Crouching|ground|MP|S=57,4|x=310,458|y=102,0|cam=192|hit=-,159|before=310,458,192|2A^*96 6^*9 8*6 0*35|36f*66 36*6 36f*15 36 36^*22 22*29 0*7
+clash|15|Jumping|air|LK|Standing still|ground|-|S=36,-|x=313,456|y=102,0|cam=192|hit=-,-|before=-
+clash|15|Tenma Kujinkyaku|air|HK|Jumping|air|MK|S=29,31|x=317,452|y=102,102|cam=192|hit=-,54|before=373,452,192|2Afa^*10 2Aa^*2 2Afa^*10 2Aa^*3 2A*12 0*33|36f^*10 36^*2 36f^*10 36^*24 1E^*10 1C 8*6 0*7
+clash|15|Crouching|ground|MP|Jumping|air|LK|S=32,25|x=245,524|y=0,102|cam=192|hit=-,-|before=-
+clash|15|Tenma Kujinkyaku|air|MK|Standing|ground|HK|S=51,4|x=254,514|y=102,0|cam=192|hit=-,-|before=-
+clash|15|Crouching|ground|LP|Hadouken|ground|MP|S=19,8|x=264,500|y=0,0|cam=190|hit=48,-|before=264,500,190|36f*4 36*24 0*7|2A*9 0*26
+clash|16|Standing|ground|LP|Tatsumaki Senpukyaku|air|HK|S=22,29|x=291,478|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|LP|Shoryuken|ground|LP|S=43,8|x=303,458|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Crossfire Blitz|ground|KK|Standing still|ground|-|S=8,-|x=350,421|y=0,0|cam=192|hit=-,82|before=350,421,64|2Afa*10 2Aa 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*8 2Afa*10 2Aa*6 2Afa*10 2Aa*2 2A*5 2A^ 2Afa^*16 2Aa^*10 2A^*5 2A*6 0*49|36f*10 36*3 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*12 36f*10 36 36^*5 36f^*10 36^*8 36f^*16 36^*21 36*12 22*30 0*7
+clash|16|Sonic Blade|ground|PP|Crouching|ground|HK|S=23,4|x=314,457|y=0,0|cam=192|hit=-,90|before=314,457,192|2A*49 0*88|36f*4 36*21 36f*4 36*14 36f*4 36*16 36f*4 36*3 36f*4 36*7 36f*4 36 36f*5 36*11 36f*4 36*24 0*7
+clash|16|Standing|ground|LK|Jumping|air|MK|S=9,25|x=318,450|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|HP|Tatsumaki Senpukyaku|air|MK|S=23,29|x=267,501|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Crouching|ground|HK|Crouching|ground|MP|S=4,30|x=238,530|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Crouching|ground|HP|Hadouken|air|LP|S=4,57|x=273,496|y=0,102|cam=193|hit=-,-|before=-
+clash|16|Somersault|ground|LK|Standing|ground|LP|S=-,4|x=337,431|y=0,0|cam=192|hit=6,-|before=337,431,192|36f*10 36*14 A*11 C*47 2A*6 2Aa*4 2Aa^*5 2Afa^*10 2Aa^*6 2A^*13 2A*16 0*44|28fa*10 28a*3 28*3 0*75 36f*16 36 36^*25 1E^*9 8*6 0*38
+clash|16|Blade Slice|air|MK|Tatsumaki Senpukyaku|ground|LK|S=30,8|x=262,510|y=102,0|cam=194|hit=-,-|before=-
+clash|16|Standing|ground|MK|Standing|ground|LP|S=4,28|x=280,488|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|HK|Jumping|air|MK|S=25,25|x=359,410|y=0,102|cam=192|hit=38,-|before=359,410,192|36f*10 36*18 0*7|28fa^*10 28a^*3 28^*9 8*6 0*7
+clash|16|Crouching|ground|LP|Jumping|air|MK|S=25,25|x=262,507|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|HK|Jumping|air|LK|S=25,-|x=352,416|y=102,0|cam=192|hit=-,33|before=352,416,192|28fa^*10 28a^*6 28^*8 6^*3 8*6 0*16|36f^*10 36^*14 1E 1E^*9 1C^*2 8*6 0*7
+clash|16|Sonic Boom|ground|LP|Standing|ground|HK|S=75,4|x=177,512|y=0,0|cam=190|hit=-,179|before=177,512,152|0*35|36f*4 36*24 0*7
+clash|16|Somersault Justice|ground|KK|Hadouken|ground|LP|S=12,8|x=251,513|y=0,0|cam=190|hit=-,96|before=311,513,210|2Aa*3 2A*2 2Aa*4 2A*9 2Aa*3 2Aa^*7 2A^*3 2Aa^*21 2A^*33 2A*16 0*7|36f*6 36*24 0*78
+clash|16|Sonic Boom|ground|LP|Jumping|air|HP|S=74,49|x=180,515|y=0,102|cam=152|hit=-,178|before=180,515,155|0*35|36f*4 36*24 0*7
+clash|16|Standing|ground|MK|Crouching|ground|MK|S=4,-|x=323,446|y=0,0|cam=192|hit=-,10|before=323,446,192|28fa*10 28a*5 28*14 0*7|36f*10 36*18 0*8
+clash|16|Jumping|air|MP|Crouching|ground|HP|S=25,13|x=317,451|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Crouching|ground|MP|Crouching|ground|LP|S=4,28|x=283,486|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|HP|Standing still|ground|-|S=31,-|x=277,491|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Crossfire Blitz|ground|KK|Jumping|air|HP|S=11,25|x=277,495|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Blade Slice|air|HK|Hadouken|air|MP|S=29,57|x=296,472|y=102,102|cam=192|hit=-,-|before=-
+clash|16|Crouching|ground|HP|Hadouken|air|MP|S=31,29|x=265,504|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|MK|Standing still|ground|-|S=38,-|x=310,459|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|HP|Tatsumaki Senpukyaku|ground|MK|S=4,-|x=328,441|y=0,0|cam=192|hit=-,10|before=328,441,192|28fa*10 28a*8 28*12 0*11|36f*10 36*24 0*7
+clash|16|Jumping|air|MK|Hadouken|ground|HP|S=-,8|x=318,446|y=0,0|cam=192|hit=18,-|before=318,446,192|36f*4 36*24 0*19|2A*40 0*7
+clash|16|Jumping|air|HP|Standing|ground|HK|S=25,28|x=300,468|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|MP|Hadouken|air|LP|S=28,29|x=326,443|y=102,102|cam=192|hit=-,39|before=326,443,192|28fa^ 36f^*4 36^*21 1E^*3 8*6 0*18|36f^*10 36^*19 1E^*10 1C^ 8*6 0*7
+clash|16|Crouching|ground|HP|Standing still|ground|-|S=4,-|x=292,477|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|HK|Jumping|air|MK|S=-,25|x=340,429|y=0,102|cam=192|hit=34,-|before=340,429,192|36f^*10 36^*8 1E 1E^*13 8*6 0*7|28fa^*10 28a^*7 28^*9 8*6 0*13
+clash|16|Jumping|air|MK|Standing|ground|HK|S=37,4|x=300,469|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Blade Slice|air|HK|Jumping|air|MP|S=29,37|x=300,468|y=102,102|cam=192|hit=46,-|before=316,468,192|36f^*10 36^*24 1E^*15 8*6 0*7|28fa^*10 28a^*11 6^*5 8*6 0*30
+clash|16|Blade Slice|air|MK|Tatsumaki Senpukyaku|ground|HK|S=41,8|x=258,514|y=102,0|cam=194|hit=-,57|before=270,337,178|2Afa^*10 2Aa^*7 2A^*4 6^ 8*6 0*34|36f^*10 36^*3 36*12 22*30 0*7
+clash|16|Standing|ground|HK|Crouching|ground|HP|S=4,26|x=248,521|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Crouching|ground|HK|Shinkuu Hadouken|air|PP|S=4,-|x=357,412|y=0,0|cam=192|hit=-,10|before=357,412,192|28fa*10 28a*8 28*28 0*38|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|16|Standing|ground|HP|Standing|ground|HK|S=12,4|x=287,482|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Sonic Boom|ground|LP|Shinkuu Hadouken|ground|PP|S=-,22|x=257,439|y=0,0|cam=188|hit=105,-|before=257,439,177|24fg*4 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*9 24g*2 24fg*4 24g*13 24*4 0*26|2A*107 0*7
+clash|16|Jumping|air|LK|Standing|ground|HP|S=31,4|x=236,533|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Crossfire Blitz|ground|KK|Crouching|ground|LK|S=-,4|x=332,436|y=0,0|cam=192|hit=8,-|before=332,436,192|36f*10 36*14 A*3 2*2 2A*74 2Aa*4 2Afa*10 2Aa 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*2 2Afa*2 2Aa*4 2A*8 2Afa*10 2Aa*6 2Afa*10 2Aa*2 2A*5 2A^ 2Afa^*16 2Aa^*10 2A^*5 2A*6 0*49|28fa*10 28a*6 28*4 0*82 0f*5 36f*10 36*3 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*6 36f*2 36*12 36f*10 36 36^*5 36f^*10 36^*8 36f^*16 36^*21 36*12 22*30 0*7
+clash|16|Crouching|ground|MK|Jumping|air|HP|S=4,31|x=313,456|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|MP|Standing|ground|MK|S=55,4|x=293,476|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Sonic Blade|ground|PP|Jumping|air|LP|S=31,25|x=287,484|y=0,102|cam=192|hit=-,109|before=287,484,192|2A*38 0*75|36f^*4 36^*18 1E 1E^*9 1C^*3 8*3 36f*5 36*9 36f*4 36*5 36f*5 36*3 36f*4 36*4 36f*5 36*24 0*7
+clash|16|Sonic Boom|ground|LP|Hadouken|air|MP|S=102,29|x=335,434|y=0,102|cam=192|hit=-,111|before=335,434,192|2A*29 0*7|36f*4 36*24 0*8
+clash|16|Jumping|air|HP|Shoryuken|ground|HP|S=25,38|x=342,418|y=102,0|cam=192|hit=45,-|before=342,418,192|36f^*10 36^*46 1E^*20 1C^*24 8*6 0*7|2Afa*10 2Aa*2 2Aa^*17 2A^*38 2A*11 0*35
+clash|16|Blade Slice|air|LK|Standing|ground|LK|S=29,9|x=279,489|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Blade Slice|air|MK|Tatsumaki Senpukyaku|air|HK|S=29,46|x=247,521|y=102,102|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|MP|Jumping|air|LK|S=4,31|x=319,450|y=0,102|cam=192|hit=-,-|before=-
+clash|16|Jumping|air|HP|Hadouken|air|HP|S=34,29|x=285,483|y=102,102|cam=192|hit=47,-|before=285,483,192|36f^*4 36^*21 1E^*2 8*6 0*33|2A^*32 6^*21 8*6 0*7
+clash|16|Jumping|air|HP|Hadouken|ground|LP|S=-,8|x=352,412|y=0,0|cam=192|hit=15,-|before=352,412,192|36f*4 36*24 0*2 28*6 28fa*10 28a*8 28*12 0*11|2A*36 36f*10 36*24 0*7
+clash|16|Sonic Boom|ground|MP|Standing|ground|HP|S=95,4|x=157,492|y=0,0|cam=192|hit=-,171|before=157,492,132|0*35|36f*4 36*24 0*7
+clash|16|Somersault|ground|HK|Crouching|ground|MK|S=-,27|x=350,419|y=0,0|cam=192|hit=32,-|before=350,419,192|36f*10 36*18 C*12 2A*6 2Afa*10 2Aa*4 2Aa^*5 2A^*3 2Aa^*6 2A^*22 2A*16 0*48|28fa*10 28a*6 28*8 0*22 36f*10 36 36^*2 36f^*10 36^*41 1E^*10 1C^*27 8*6 0*7
+clash|16|Standing|ground|HP|Crouching|ground|LP|S=4,28|x=285,484|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Sonic Boom|ground|HP|Standing still|ground|-|S=99,-|x=165,500|y=0,0|cam=140|hit=-,160|before=165,500,140|0*35|36f*4 36*24 0*7
+clash|16|Sonic Boom|ground|MP|Standing|ground|MP|S=74,31|x=172,427|y=0,0|cam=181|hit=-,128|before=172,427,107|0*35|36f*4 36*24 0*7
+clash|16|Blade Slice|air|LK|Standing still|ground|-|S=42,-|x=295,474|y=102,0|cam=192|hit=-,-|before=-
+clash|16|Blade Slice|air|LK|Tatsumaki Senpukyaku|air|HK|S=29,-|x=331,438|y=102,0|cam=192|hit=-,44|before=339,438,192|2Afa^*10 2Aa^*7 2A^*4 6^ 8*6 0*37|36f^*10 36^*6 36*12 22*30 0*7
+clash|16|Crouching|ground|LP|Standing still|ground|-|S=7,-|x=239,530|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|MK|Crouching|ground|HP|S=4,8|x=243,526|y=0,0|cam=192|hit=-,-|before=-
+clash|16|Standing|ground|HK|Crouching|ground|HP|S=33,4|x=273,496|y=0,0|cam=193|hit=-,-|before=-
+clash|17|Standing|ground|HP|Standing still|ground|-|S=4,-|x=284,485|y=0,0|cam=192|hit=-,-|before=-
+clash|17|CQC|ground|HP|Standing still|ground|-|S=13,-|x=331,442|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Standing|ground|LK|Hadouken|ground|HP|S=4,10|x=315,450|y=0,0|cam=192|hit=23,-|before=315,450,192|36f*4 36*24 0*16|2A*37 0*7
+clash|17|Standing|ground|LP|Jumping|air|MK|S=20,25|x=337,431|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Killer Bee Assault|air|KK|Hadouken|ground|MP|S=29,23|x=305,460|y=114,0|cam=192|hit=-,132|before=432,460,192|2Afa^*4 2Aa^*7 2A*3 2Aa^ 2A*2 2A^ 2Aa^*3 2Afa^*4 2Aa^*13 2A^*3 2Afa^*4 2Aa^*9 2A^*3 2Aa^*10 2A^*3 2Aa^*18 2A^*3 2Aa^*8 2Afa^*4 2Aa^ 2A*3 2Aa 2Aa^*10 2A^*3 2Aa^*9 2A*4 2A^*43 2A*16 0*7|36f*4 36 36^*16 36f^*4 36^*16 36f^*4 36^*45 36*9 36f*4 36 36^*22 22*29 0*45
+clash|17|Killer Bee Assault|ground|KK|Tatsumaki Senpukyaku|ground|HK|S=16,8|x=251,521|y=0,0|cam=194|hit=-,111|before=267,348,187|2Afa^*4 2Aa^*10 2A^*3 2Aa^*6 2A^*3 2Aa^*4 2Afa^*4 2Aa^*12 2A^*3 2Aa^ 2A^*3 2Aa^*4 2Afa^*4 2Aa^*12 2A^*3 2Aa^ 2Afa^*4 2Aa^*13 2A^*3 2Aa^*11 2A^*3 2Aa^ 2Afa^*4 2Aa^ 32^*72 32*10 32f*4 32 32^*22 32*6 0*69|36f^*4 36^*26 36f^*4 36^*23 36f^*4 36^*16 36f^*4 36^*31 36f^*4 36^ 34^*71 34*11 34f*4 34 34^*35 34*12 2E*14 22*29 0*7
+clash|17|Cannon Spike|ground|LK|Tatsumaki Senpukyaku|ground|HK|S=8,30|x=254,522|y=0,0|cam=196|hit=-,-|before=-
+clash|17|Cannon Spike|ground|HK|Shoryuken|ground|MP|S=24,8|x=335,432|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Cannon Strike|air|HK|Shoryuken|ground|HP|S=-,8|x=321,439|y=0,0|cam=192|hit=22,-|before=321,393,192|36f^*8 36^*42 1E^*24 1C^*12 8*6 0*7|2Afa^*8 2Aa^*12 2A^*38 2A*11 0*30
+clash|17|Hooligan Combination|ground|HK|Standing still|ground|-|S=8,-|x=306,459|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Cannon Strike|air|HK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=276,496|y=0,0|cam=193|hit=-,-|before=-
+clash|17|Jumping|air|MK|Jumping|air|HP|S=55,25|x=273,495|y=115,102|cam=192|hit=-,-|before=-
+clash|17|Jumping|air|MP|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=-,8|x=242,529|y=0,0|cam=193|hit=-,-|before=-
+clash|17|Standing|ground|LK|Jumping|air|MP|S=12,25|x=279,489|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Jumping|air|MK|Tatsumaki Senpukyaku|air|LK|S=25,46|x=285,484|y=115,102|cam=192|hit=-,-|before=-
+clash|17|Hooligan Combination|ground|MK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=14,8|x=285,486|y=0,0|cam=192|hit=120,-|before=433,486,192|36f^ 36^*18 36f^ 36^*10 36f^ 36^*11 36f^ 36^*12 36f^ 36^*11 36f^ 36^*12 36f^*10 36^*34 36*12 22*30 0*7|2Afa^ 2Aa^*18 2Afa^ 2Aa^*10 2Afa^ 2Aa^*11 2Afa^ 2Aa^*12 2Afa^ 2Aa^*11 2Afa^ 2Aa^*12 2Afa^*10 2Aa^ 2A^*8 2A*4 10*5 0*65
+clash|17|Cannon Drill|ground|HK|Hadouken|ground|HP|S=16,8|x=248,520|y=0,0|cam=190|hit=31,-|before=272,520,195|36f^*4 36^*18 1E 1E^*12 8*6 0*7|2A*27 0*21
+clash|17|Spin Drive Smasher|ground|KK|Crouching|ground|LP|S=8,-|x=353,419|y=0,0|cam=192|hit=-,78|before=353,419,192|2Afa^*4 2Aa^ 2Afa^*4 2Aa^*5 2Afa^*4 2Aa^*6 2Afa^*4 2Aa^*6 2Afa^*4 2Aa^*6 2A*4 2Afa*4 2Aa*5 2Aa^*3 2Afa^*4 2Aa^*4 2Afa^*4 2Aa^*5 2Afa^*4 2Aa^*4 2Afa^*4 2Aa^*5 2Afa^*4 2Aa^*10 2A^*33 2A*18 0*52|36f*4 36 36f*4 36*5 36f*4 36*6 36f*4 36*6 36f*4 36*10 36f*4 36 36^*7 36f^*4 36^*4 36f^*4 36^*5 36f^*4 36^*4 36f^*4 36^*5 36f^*4 36^*64 36*12 22*30 0*7
+clash|17|Cannon Drill|ground|LK|Standing still|ground|-|S=24,-|x=242,530|y=0,0|cam=194|hit=-,-|before=-
+clash|17|Cannon Strike|air|MK|Hadouken|air|MP|S=29,32|x=342,426|y=114,102|cam=192|hit=43,-|before=342,426,192|36f^*4 36^*21 1E^*5 8*6 0*36|2A^*38 6^*21 8*6 0*7
+clash|17|Jumping|air|LP|Standing still|ground|-|S=50,-|x=347,422|y=115,0|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|MP|Jumping|air|HP|S=4,28|x=264,504|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Hooligan Combination|ground|LK|Hadouken|ground|HP|S=-,8|x=327,437|y=0,0|cam=192|hit=15,-|before=327,437,192|36f*4 36*24 0*22|2A*43 0*7
+clash|17|CQC|ground|HP|Crouching|ground|HK|S=12,11|x=293,483|y=0,0|cam=192|hit=-,-|before=-
+clash|17|CQC|ground|LP|Standing|ground|LP|S=12,6|x=253,523|y=0,0|cam=196|hit=-,-|before=-
+clash|17|Cannon Strike|air|LK|Standing still|ground|-|S=53,-|x=299,469|y=114,0|cam=192|hit=-,-|before=-
+clash|17|Spin Knuckle|ground|MP|Standing|ground|MP|S=19,4|x=240,532|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|HK|Standing still|ground|-|S=23,-|x=290,479|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Jumping|air|HK|Standing|ground|LK|S=40,4|x=285,484|y=115,0|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|LK|Tatsumaki Senpukyaku|air|MK|S=4,35|x=243,526|y=0,102|cam=192|hit=-,-|before=-
+clash|17|CQC|ground|LP|Hadouken|air|LP|S=34,29|x=304,471|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Cannon Drill|ground|HK|Standing still|ground|-|S=8,-|x=325,446|y=0,0|cam=192|hit=-,21|before=325,446,192|2Afa^*10 2Aa^*23 2A*31 0*38|36f*10 36 36^*42 36*12 22*30 0*7
+clash|17|Jumping|air|HK|Tatsumaki Senpukyaku|ground|MK|S=-,8|x=306,465|y=0,0|cam=192|hit=31,-|before=306,396,192|36f^*10 36^*31 1E^*7 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*23
+clash|17|Crouching|ground|MK|Standing still|ground|-|S=4,-|x=240,528|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|HP|Standing still|ground|-|S=26,-|x=347,422|y=0,0|cam=192|hit=-,34|before=347,422,192|28fa*10 28a*3 28*20 0*8|36f*10 36*24 0*7
+clash|17|Crouching|ground|LK|Standing still|ground|-|S=4,-|x=301,468|y=0,0|cam=192|hit=-,-|before=-
+clash|17|CQC|ground|LP|Shoryuken|ground|LP|S=12,10|x=267,500|y=0,0|cam=191|hit=-,-|before=-
+clash|17|Cannon Drill|ground|MK|Tatsumaki Senpukyaku|ground|MK|S=12,8|x=322,452|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Spin Knuckle|ground|LP|Standing still|ground|-|S=14,-|x=355,434|y=0,0|cam=192|hit=-,38|before=385,434,192|2Afa*10 2Aa*2 2Afa*10 2Aa*6 2A*12 0*26|36f*10 36 36^ 36f^*10 36^*23 1E^*8 8*6 0*7
+clash|17|Crouching|ground|LK|Jumping|air|LP|S=33,25|x=344,424|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Cannon Strike|air|LK|Jumping|air|HP|S=-,25|x=206,411|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|MP|Crouching|ground|LP|S=14,4|x=261,508|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Killer Bee Assault|air|KK|Tatsumaki Senpukyaku|air|LK|S=50,29|x=310,458|y=114,102|cam=192|hit=-,-|before=-
+clash|17|CQC|ground|MP|Standing still|ground|-|S=12,-|x=292,481|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|HK|Standing still|ground|-|S=4,-|x=359,410|y=0,0|cam=192|hit=-,11|before=359,410,192|28fa*10 28a*6 28*30 0*38|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|17|Killer Bee Assault|ground|KK|Tatsumaki Senpukyaku|air|HK|S=8,-|x=287,478|y=0,0|cam=192|hit=-,106|before=354,478,192|2Afa^*4 2Aa^*9 2A^*3 2Aa^*2 2A^*3 2Aa^ 2Afa^*4 2Aa^*13 2A^*3 2Afa^*4 2Aa^*9 2A^*3 2Aa^*4 2Afa^*4 2Aa^*6 2A^*3 2Aa^*9 2A^*3 2Aa^*6 2Afa^*4 2Aa^ 32^*76 32*10 32f*4 32 32^*22 32*6 0*69|36f^*4 36^*18 36f^*4 36^*16 36f^*4 36^*16 36f^*4 36^*27 36f^*4 36^ 34^*76 34*10 34f*4 34 34^*35 34*12 2E*14 22*29 0*7
+clash|17|Crouching|ground|LK|Standing still|ground|-|S=4,-|x=254,514|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Spin Drive Smasher|ground|KK|Jumping|air|LP|S=26,25|x=293,479|y=0,102|cam=192|hit=-,108|before=425,479,192|2Afa^*4 2Aa^*12 2A*4 2Aa*5 2Aa^*31 2A^*33 2A*18 0*7|36f^*4 36^*27 1E^*10 1C^*2 8*6 0*65
+clash|17|Crouching|ground|LP|Crouching|ground|HK|S=16,4|x=240,529|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Spin Knuckle|ground|LP|Crouching|ground|LK|S=8,5|x=295,477|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Jumping|air|MP|Tatsumaki Senpukyaku|air|MK|S=25,52|x=296,473|y=115,102|cam=192|hit=-,-|before=-
+clash|17|Crouching|ground|HP|Hadouken|ground|MP|S=23,8|x=258,507|y=0,0|cam=190|hit=34,-|before=258,507,190|36f*4 36*24 0*7|2A*23 0*12
+clash|17|Crouching|ground|MP|Jumping|air|HP|S=4,32|x=259,510|y=0,102|cam=192|hit=-,-|before=-
+clash|17|Cannon Strike|air|MK|Standing still|ground|-|S=49,-|x=268,500|y=114,0|cam=192|hit=-,-|before=-
+clash|17|Spin Knuckle|ground|MP|Crouching|ground|HP|S=14,4|x=278,493|y=0,0|cam=192|hit=-,49|before=363,493,192|2Afa*10 2Aa*6 2A*12 0*24|36f*10 36 36^*22 1E^*6 8*6 0*7
+clash|17|Crouching|ground|HK|Standing|ground|LK|S=4,33|x=264,505|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Standing|ground|LP|Shoryuken|ground|MP|S=4,27|x=304,457|y=0,0|cam=192|hit=-,-|before=-
+clash|17|Jumping|air|MP|Jumping|air|HK|S=25,26|x=270,498|y=115,102|cam=192|hit=-,-|before=-
+clash|17|Hooligan Combination|ground|HK|Hadouken|ground|MP|S=8,27|x=240,521|y=0,0|cam=190|hit=-,65|before=504,553,236|2Afa*10 2Aa*12 2A*22 0*40|36f*10 36 36^*16 36*13 2E*8 22*29 0*7
+clash|17|CQC|ground|HP|Standing still|ground|-|S=12,-|x=331,441|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|MK|Shinkuu Hadouken|ground|PP|S=29,8|x=329,435|y=115,0|cam=192|hit=117,-|before=329,435,192|36f^*5 36^ 36f^*5 36^ 36f^*5 36^*11 36f^*6 36^*17 36*12 22*28 0*7|2A*81 0*17
+clash|18|Hyakuretsukyaku|ground|LK|Standing still|ground|-|S=15,-|x=237,532|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|HK|Jumping|air|MK|S=4,27|x=294,475|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Hazan Tenshoukyaku|ground|KK|Crouching|ground|HK|S=8,-|x=231,533|y=0,0|cam=190|hit=-,-|before=-
+clash|18|Standing|ground|MK|Standing|ground|MK|S=30,4|x=239,529|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Kikouken|ground|LP|Standing still|ground|-|S=13,-|x=261,488|y=0,0|cam=182|hit=-,62|before=261,488,182|2A*10 0*25|36f*4 36*24 0*7
+clash|18|Jumping|air|MP|Hadouken|ground|LP|S=25,11|x=257,507|y=115,0|cam=190|hit=63,-|before=257,507,190|36f*4 36*24 0*7|0*35
+clash|18|Hyakuretsukyaku|ground|LK|Standing still|ground|-|S=15,-|x=287,482|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Tenshoukyaku|ground|HK|Shinkuu Hadouken|air|PP|S=-,29|x=325,443|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|MK|Standing still|ground|-|S=30,-|x=274,495|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|LK|Crouching|ground|HK|S=36,14|x=308,460|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|LK|Crouching|ground|LP|S=39,4|x=251,517|y=115,0|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|MK|Shinkuu Tatsumaki Senpukyaku|ground|KK|S=25,38|x=288,480|y=115,0|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|MK|Standing still|ground|-|S=25,-|x=234,534|y=115,0|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|HK|Shoryuken|ground|MP|S=30,8|x=265,506|y=0,0|cam=188|hit=-,54|before=377,428,181|2Afa^ 2Af^*9 2A^*6 2A 2Aa*2 2A*23 0*22|36f^*10 36^*5 36*12 22*30 0*7
+clash|18|Kikouken|ground|MP|Tatsumaki Senpukyaku|ground|MK|S=12,11|x=330,421|y=0,0|cam=192|hit=22,-|before=330,389,192|36f*10 36 36^*30 1E^*3 8*6 0*7|2Afa^*10 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*3 2Aa^*3 2A^*15 2A*4 0*7
+clash|18|Crouching|ground|LP|Standing still|ground|-|S=18,-|x=260,508|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|MK|Tatsumaki Senpukyaku|air|MK|S=57,29|x=280,488|y=112,102|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|LK|Standing|ground|HK|S=36,29|x=340,429|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|MK|Standing still|ground|-|S=12,-|x=282,493|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|MK|Jumping|air|LP|S=12,44|x=286,488|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|LP|Crouching|ground|LK|S=32,4|x=315,454|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|MP|Jumping|air|HK|S=4,33|x=294,475|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Hazan Tenshoukyaku|ground|KK|Crouching|ground|HK|S=20,4|x=293,472|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|MK|Standing|ground|MK|S=36,13|x=255,514|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|MP|Standing still|ground|-|S=4,-|x=297,472|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|MK|Standing|ground|HP|S=12,28|x=308,466|y=0,0|cam=192|hit=-,43|before=392,466,192|2Afa^ 2Af^*9 2A^*3 2A 2Aa*2 2A*21 0*23|36f*10 36*13 22*30 0*7
+clash|18|Hyakuretsukyaku|air|HK|Standing still|ground|-|S=36,-|x=342,426|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|LP|Standing still|ground|-|S=6,-|x=242,526|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Kikouken|ground|MP|Crouching|ground|LK|S=-,4|x=338,430|y=0,0|cam=192|hit=8,-|before=338,430,192|36f*10 36*14 0*7|28fa*10 28a*6 28*4 0*11
+clash|18|Jumping|air|MK|Jumping|air|HK|S=34,25|x=291,477|y=115,102|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|HP|Standing|ground|MP|S=25,28|x=335,433|y=115,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|LP|Standing|ground|HP|S=-,4|x=354,414|y=0,0|cam=192|hit=9,-|before=354,414,192|36f*10 36*24 0*7|28fa*10 28a*8 28*16 0*7
+clash|18|Crouching|ground|LP|Shoryuken|ground|MP|S=4,25|x=261,499|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|HP|Tatsumaki Senpukyaku|air|HK|S=20,29|x=349,420|y=0,102|cam=192|hit=47,-|before=349,377,192|36f*10 36 36^*28 1E 1E^*13 1C^*2 8*6 0*7|2Afa^*10 2Aa^*3 8*6 0*49
+clash|18|Standing|ground|LP|Standing still|ground|-|S=4,-|x=234,534|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Jumping|air|HP|Crouching|ground|LK|S=41,4|x=297,472|y=115,0|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|LP|Standing still|ground|-|S=8,-|x=353,415|y=0,0|cam=192|hit=-,10|before=353,415,192|28fa*10 28a*2 28*6 0*13|36f*10 36*14 0*7
+clash|18|Hazanshu|ground|LK|Standing still|ground|-|S=12,-|x=347,428|y=0,0|cam=192|hit=-,52|before=407,428,192|2Afa^ 2Af^*9 2A^*2 2A 2Aa*2 2A*19 0*26|36f*10 36*13 22*30 0*7
+clash|18|Crouching|ground|LP|Standing|ground|MK|S=4,22|x=239,530|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|ground|MK|Shoryuken|ground|MP|S=15,16|x=320,441|y=0,0|cam=192|hit=23,-|before=320,441,192|36f*8 36 36^*37 1E^*16 1C^*7 8*6 0*7|2Afa*8 2Aa 2Aa^*13 2A^*28 2A*11 0*21
+clash|18|Crouching|ground|HK|Tatsumaki Senpukyaku|air|HK|S=23,29|x=251,517|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|MK|Shinkuu Hadouken|ground|PP|S=12,19|x=345,425|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|MK|Hadouken|ground|MP|S=36,26|x=299,466|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Hazanshu|ground|LK|Jumping|air|MK|S=28,25|x=364,414|y=0,102|cam=192|hit=39,-|before=366,414,192|36f^*10 36^*7 1E 1E^*12 8*6 0*7|28fa^*10 28a^*2 28^*9 8*6 0*16
+clash|18|Hyakuretsukyaku|air|MK|Standing still|ground|-|S=36,-|x=252,516|y=112,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|HP|Tatsumaki Senpukyaku|air|HK|S=4,34|x=245,524|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Hazan Tenshoukyaku|ground|KK|Standing still|ground|-|S=8,-|x=278,486|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Tenshoukyaku|ground|LK|Crouching|ground|MK|S=94,4|x=305,464|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|LP|Hadouken|ground|MP|S=4,37|x=287,478|y=0,0|cam=192|hit=64,-|before=287,478,192|36f*4 36*24 0*7|2A*22 0*13
+clash|18|Jumping|air|HK|Shinkuu Hadouken|air|PP|S=25,56|x=244,524|y=115,102|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|LK|Standing still|ground|-|S=24,-|x=331,437|y=0,0|cam=192|hit=-,28|before=331,437,192|28fa*10 28a*3 28*6 0*12|36f*10 36*14 0*7
+clash|18|Standing|ground|LK|Shinkuu Hadouken|ground|PP|S=16,8|x=308,456|y=0,0|cam=192|hit=89,-|before=308,456,192|36f*4 36 36^ 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*13 36f^*6 36^*16 36*12 22*28 0*7|2A*109 0*27
+clash|18|Standing|ground|LP|Standing still|ground|-|S=4,-|x=315,454|y=0,0|cam=192|hit=-,-|before=-
+clash|18|Crouching|ground|LK|Standing still|ground|-|S=15,-|x=350,419|y=0,0|cam=192|hit=-,18|before=350,419,192|28fa*10 28a*4 28*6 0*11|36f*10 36*14 0*7
+clash|18|Tenshoukyaku|ground|LK|Jumping|air|LK|S=72,52|x=294,475|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Kikouken|ground|HP|Shinkuu Hadouken|air|PP|S=12,-|x=312,437|y=0,0|cam=192|hit=-,34|before=312,437,192|2A*87 2Af*10 2A*2 36f*4 36 36^ 36f^*6 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*8 36^*2 36f^*9 36^*2 36f^*4 36^*19 36*12 22*28 0*7|36f^*4 36^*12 1E 1E^*6 28^*3 2A^*178 1C^*4 8*6 0*20
+clash|18|Crouching|ground|MK|Jumping|air|MP|S=4,41|x=305,464|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Standing|ground|LP|Hadouken|air|LP|S=16,29|x=339,429|y=0,102|cam=192|hit=-,-|before=-
+clash|18|Hyakuretsukyaku|air|LK|Hadouken|air|HP|S=-,29|x=323,446|y=0,102|cam=192|hit=-,39|before=323,446,192|28fa^ 36f^*4 36^*21 1E^*5 8*6 0*20|36f^*10 36^*21 1E^*10 1C^*3 8*6 0*7

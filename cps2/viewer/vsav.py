@@ -24,7 +24,7 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
-from cps2.viewer import FLIP_X, FLIP_Y, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, slug, stages, vsav_travel
+from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, slug, stages, vsav_travel
 from cps2.viewer.vsav_rom import Tables
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
@@ -307,21 +307,8 @@ def _goes_on(o):
     return list(steps.pop()) if len(steps) == 1 else None
 
 
-# What a player does on a tick, as the strips under a comparison show it: (name, CSS colour). The recorder's words are nbneo-rr's (lua/model/phase-model.lua).
-PHASES = [("startup", "#3fae6b"), ("active", "#ff5a5a"), ("recovery", "#4a7dff"), ("moving", "#2f9fb0"), ("freeze", "#8d86a0"), ("hit stun", "#f0a030"),
-          ("block stun", "#d9c23a"), ("in the air", "#c56be8"), ("down", "#7b4fc0"), ("getting up", "#a58be0"), ("held", "#e0559a"), ("free", "")]
-PHASE = {name: k for k, (name, _) in enumerate(PHASES)}
+# the recorder's words for being hit -> names in PHASES
 REACTS = {"airborne": "in the air", "downtime": "down", "getup": "getting up", "roll_slide": "getting up", "roll_recovery": "getting up", "reversal": "getting up", "thrown": "held"}
-
-
-def _runs(names):
-    out = []
-    for name in names:
-        if out and out[-1][0] == PHASE[name]:
-            out[-1][1] += 1
-        else:
-            out.append([PHASE[name], 1])
-    return out
 
 
 def _parts(words, attacks, began=None):

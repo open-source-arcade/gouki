@@ -439,7 +439,8 @@ const SpriteViewer = (() => {
     $("vlatenow").textContent = V.late ? ticksOf(Math.abs(V.late)) + (V.late > 0 ? " later" : " earlier") : "at the same time";
     $("vtick").min = r.begin; $("vtick").max = r.tick ?? r.last; $("vcontact").disabled = r.tick === null; $("vplay").textContent = V.playing ? "Pause" : "Play";
     V.rows = Matchup.strip(r, V.after, (S.game.phases || []).length - 1);
-    for (const e of document.querySelectorAll("#versus [data-after]")) e.hidden = (e.dataset.after === "1") !== !!(S.game.phases || []).length;      /* texts for games with and without what follows a contact */
+    for (const e of document.querySelectorAll("#versus [data-after]")) e.hidden = (e.dataset.after === "1") !== !!(S.game.phases || []).length;
+    for (const e of document.querySelectorAll("#versus [data-strict]")) e.hidden = (e.dataset.strict === "1") !== !!S.game.screen.strict;      /* texts for games with and without what follows a contact */
     $("vblock").checked = V.blocks; $("vcorner").value = V.corner; $("vfree").textContent = freeText(V);
     $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();

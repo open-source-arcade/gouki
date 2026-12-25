@@ -27,7 +27,7 @@ for (const q of JSON.parse(fs.readFileSync(0))) {
   const f = q.free && res === "right" && off === 0 ? Matchup.aftermath(r, false) : { why: "not asked" };                            // when is each free again? A projectile can land on somebody whose owner was free long before: that counts as free at the contact
   if (!f.why) {
     const end = l => r.tick + l.reduce((n, p) => n + p[1], 0), i = f.by, o = 1 - i, other = r.sides[o], d = [end(f.own) - Math.max(q.free[i], r.tick), end(f.other) - q.free[o]];
-    const who = (i ? "the others" : "Morrigan") + (other.run && r.tick >= other.start ? " in a move" : " standing"), good = d[0] || d[1] ? "off" : "right"; add("free, " + who + " | " + good);
+    const who = (game !== "vsav" ? "the one hit" : i ? "the others" : "Morrigan") + (other.run && r.tick >= other.start ? " in a move" : " standing"), good = d[0] || d[1] ? "off" : "right"; add("free, " + who + " | " + good);
     if (good === "off") late.push(who + " by " + d + ": " + q.line);
   } else if (q.free) add("free | " + f.why);
   if (kind !== "doubt" && res !== "right") wrong.push(q.line + " -> " + r.winner + " " + r.tick);

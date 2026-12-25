@@ -21,11 +21,11 @@ import re
 from pathlib import Path
 
 from cps2 import gfx, image, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, xmvsf_stages
+from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, xmvsf_stages
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
-TRAVEL, STANCES, OBJECTS, NEAR, VARIES = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt"))
+TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt"))
 SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 # [ROM 0x0702BE] once a tick: with somebody left of 80, or right of 303, the screen goes an eighth of the way (rounded away from where it is for
 # "right"); to the middle of the two when both are true. [ROM 0x01080A] it holds them 21 pixels inside. [ROM 0x01059A] bodies. [ROM 0x07CD0E] boxes that only
@@ -186,6 +186,109 @@ def travels(text):
     return out
 
 
+# What a character does on a tick, as probes/nbneo/xmvsf-contacts.lua writes it: the byte +0xA0, with f (frozen by the contact), a (an attack box is
+# out), ^ (off the ground), g (guarding for good). [MEASURED with a button on every tick]
+LOOSE = {0x00, 0x02, 0x06, 0x08, 0x0E, 0x10, 0x1C, 0x1E}           # standing, walking, falling, landing, turning, jumping, falling after a hit: on the way to being free
+HELD = {0x36: "hit stun", 0x2E: "down", 0x22: "getting up", 0x30: "held", 0x32: "held", 0x34: "held"}
+
+
+def tokens(s):
+    """'36f*4 36' -> [('36f', 4), ('36', 1)]"""
+    return [(w.split("*")[0], int(w.split("*")[1]) if "*" in w else 1) for w in s.split()]
+
+
+def _code(word):
+    return int(re.match("[0-9A-F]+", word)[0], 16)
+
+
+def _last(s, test):
+    at = last = 0
+    for word, n in tokens(s):
+        at += n
+        last = at if test(word) else last
+    return last
+
+
+def stuck(s, other):
+    """the last tick, counted from 1, on which this side cannot act by itself. other: the one who was touched"""
+    if other:
+        return _last(s, lambda w: _code(w) in HELD or "g" in w)
+    return _last(s, lambda w: _code(w) not in LOOSE)
+
+
+def landed(s):
+    """the last tick before the attacker stands"""
+    return _last(s, lambda w: _code(w) != 0)
+
+
+class Contacts:
+    """contacts.txt. contacts: {(character number, move, stance, button, "hit" or "block"): [(tick of the move, [distances], the attacker's ticks, the
+    other one's)]}; presses: {the same: [((the attacker's last stuck tick, the first one a new move showed on), the same of the other one)]}"""
+    def __init__(self, text):
+        self.contacts, self.presses = {}, {}
+        num = lambda t: None if t == "-" else int(t)
+        for line in text.splitlines():
+            what, who, *key, rest = line.split("|", 6)
+            key = (int(who), *key)
+            if what == "contact":
+                at, ds, own, other = rest.split("|")
+                self.contacts.setdefault(key, []).append((int(at), [int(d) for d in ds.split(",")], own, other))
+            else:
+                self.presses[key] = [tuple(tuple(num(v) for v in side.split(":")) for side in pair.split("/")) for pair in rest.split()]
+
+    def _stands(self, key, last):
+        return next((landed(own) for _, _, own, _ in self.contacts.get(key, ()) if stuck(own, False) == last), None)
+
+    def free(self, key, own, without=None):
+        """the first tick from the contact on, counted from 1, on which a new move of the attacker can show"""
+        last, stands = stuck(own, False), landed(own)
+        if not last and not stands:
+            return 1
+        twin = key[:4] + ("block" if key[4] == "hit" else "hit",)
+        tests = [(k, l, s) for k in (key, twin) for (l, s), _ in self.presses.get(k, ()) if s is not None and (k, l) != without]
+        for k, l, s in sorted(tests, key=lambda t: (t[0] != key, abs(t[1] - last))):
+            if s - l <= 3:                                   # so many ticks after the last one
+                return last + s - l
+            z = self._stands(k, l)                           # not before it stands again
+            if z:
+                return stands + s - z
+        return last + 2 if stands <= last + 1 else stands + 2
+
+    @staticmethod
+    def other_free(other):
+        """the same for the one who was touched: the next tick, or the one after when that is still in the air"""
+        last = stuck(other, True)
+        words = [w for w, n in tokens(other) for _ in range(n)]
+        return last + (2 if last and "^" in words[last - 1] else 1)
+
+
+def _own(own, free):
+    """the attacker's phases from the contact on, until free"""
+    words = [w for w, n in tokens(own) for _ in range(n)][:free - 1]
+    words += ["28"] * (free - 1 - len(words))
+    out = []
+    for k, w in enumerate(words):
+        out.append("freeze" if "f" in w and _code(w) else "active" if "a" in w else "startup" if any("a" in v for v in words[k:]) else "recovery")
+    return _runs(out)
+
+
+def _other(other, free):
+    words = [w for w, n in tokens(other) for _ in range(n)][:free - 1]
+    words += words[-1:] * (free - 1 - len(words))
+    out = []
+    for w in words:
+        c = _code(w)
+        what = "block stun" if "g" in w else "in the air" if c == 0x36 and "^" in w else HELD.get(c, "free")
+        out.append("freeze" if "f" in w and what != "free" else what)
+    return _runs(out)
+
+
+def gets_up(text):
+    """{character number: ticks it takes to get up} of those who take another time than Ryu. The probe has them as player one, who needs one tick less"""
+    ticks = {int(w): sum(n for t, n in tokens(s) if _code(t) == 0x22) for _, w, what, s in (x.split("|") for x in text.splitlines()) if what == "cHK"}
+    return {who: n + 1 for who, n in ticks.items() if n != ticks[9]}
+
+
 def near(text):
     """{(character number, stance, button): (up to how many pixels apart, what comes out then, as travels() has it)}"""
     out = {}
@@ -241,7 +344,22 @@ def _meets(rom, number, things, strong):
     return out
 
 
-def _performed(rom, number, runs, several, common, strong=False, varying=()):
+def _solo(path, hits, free, wait):
+    """the phases of a move that touches nobody: until its attack, while it can hit, and after. Something it throws begins to count when it is out"""
+    end = (free or len(path)) + wait - 1
+    out, body = [False] * end, [(a, b) for a, b, _, thing in hits if not thing]
+    for a, b in body:
+        out[a - 1:b] = [True] * len(out[a - 1:b])
+    begins = None if body else min((a for a, *_ in hits), default=None)
+    return _runs("active" if x else "startup" if any(out[k:]) or begins and k + 1 < begins else "recovery" for k, x in enumerate(out))
+
+
+def _spread(values):
+    lo, hi = min(values), max(values)
+    return "%+d" % lo if lo == hi else "%+d to %+d" % (lo, hi)
+
+
+def _performed(rom, number, runs, several, common, strong=False, varying=(), move=None, contacts=None, limit=None):
     runs = sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1]))         # what is done most first
     out = []
     for stance, button, free, (touched, stops), hits, path, things in runs:
@@ -258,7 +376,22 @@ def _performed(rom, number, runs, several, common, strong=False, varying=()):
         if safe:
             facts.append(("cannot be hit", "ticks " + _spans(safe)))
         mine = [(first, p) for first, p in things if not {q[2] for q in p} & common]
-        out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong)))
+        after, wait = {}, 2
+        for how in ("hit", "block"):
+            key = (number, move, stance, button, how)
+            for at, ds, own, other in contacts.contacts.get(key, ()) if contacts else ():
+                ds = [d for d in ds if limit is None or (d <= limit) == bool(out)]                # `limit`: the second of the two is the one up close
+                if ds:
+                    f, g = contacts.free(key, own), contacts.other_free(other)
+                    after.setdefault(how, []).append([at, ds, _own(own, f), _other(other, g)])
+            if how in after:
+                gains = [sum(n for _, n in b) - sum(n for _, n in a) for _, _, a, b in after[how]]
+                facts.append(("free before the other one, when it hits" if how == "hit" else "the same, when it is blocked", "%s ticks" % _spread(gains)))
+        tests = [s - l for how in ("hit", "block") for (l, s), _ in (contacts.presses.get((number, move, stance, button, how), ()) if contacts else ()) if s is not None]
+        if tests and tests[0] in (1, 2, 3):
+            wait = tests[0]
+        out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
+                               phases=_solo(path, hits, free, wait), after=after))
     labels = [p.label for p in out]
     for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -266,7 +399,7 @@ def _performed(rom, number, runs, several, common, strong=False, varying=()):
     return out
 
 
-def _moves(c, rows, normals, rom, number, runs, near, varying):
+def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
     """give a character its special moves, and name the animations that only one or two of them play"""
     sparks = {f.addr: a.id for a in c.anims if a.group == SPARKS for f in a.frames}
     users, all_runs = {}, [r for (who, _), rs in runs.items() if who == number for r in rs]
@@ -286,7 +419,7 @@ def _moves(c, rows, normals, rom, number, runs, near, varying):
         for i in made:
             users.setdefault(i, []).append(m["name"] + ": spark or trail")
         c.moves.append(Move(m["name"], plays, facts, group="Super moves" if m["kind"] == "super" else "Special moves",
-                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", common, m["kind"] == "super", varying.get((number, m["name"]), ()))))
+                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", common, m["kind"] == "super", varying.get((number, m["name"]), ()), m["name"], contacts)))
         for kind in ("anims", "objects"):
             labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
             for k, (i, _) in enumerate(m[kind]):
@@ -297,7 +430,7 @@ def _moves(c, rows, normals, rom, number, runs, near, varying):
         for run in runs.get((number, stance), []):
             plays = list(dict.fromkeys(by_record[p[2]] for p in run[5] if p[2] in by_record))
             limit, close = near.get((number, stance, run[1]), (0, None))
-            shown = _performed(rom, number, [run] + ([close] if close else []), False, common, varying=varying.get((number, stance), ()))
+            shown = _performed(rom, number, [run] + ([close] if close else []), False, common, varying=varying.get((number, stance), ()), move=stance, contacts=contacts, limit=limit or None)
             for p, apart in zip(shown, ((limit + 1, 9999), (0, limit))):
                 p.label = {"Standing": "at a distance", "Crouching": "crouching", "Jumping": "from a jump straight up"}[stance]
                 if limit:
@@ -318,6 +451,7 @@ def load(pack) -> Game:
     parts = pack.get("viewer.in_parts")
     stance_of, runs, made = stances(STANCES.read_text()), travels(TRAVEL.read_text()), objects(OBJECTS.read_text())
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
+    contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
         for g, starts in enumerate(rom.groups(number)):
@@ -345,11 +479,13 @@ def load(pack) -> Game:
                     frames[-1].hold = True
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
-        _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying)
+        _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts)
+        if number in up:
+            c.lasts = {PHASE["getting up"]: up[number]}
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6)])
+                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")

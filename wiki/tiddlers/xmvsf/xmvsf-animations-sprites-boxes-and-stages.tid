@@ -54,6 +54,18 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''Dhalsim and Cammy have other normals up close'': Dhalsim up to 64, 80, 88 or 96 pixels, Cammy up to 48 to 72, depending on the attack [MEASURED pixel by pixel, `games/xmvsf/sources/near.txt`]. The other 16 have the same ones from 40 pixels on.
 * ''Some moves do not go the same way each time'' (`games/xmvsf/sources/varies.txt`, 23 moves): they aim at the opponent, as Cajun Strike and Hyper Graviton, begin at the edge of the screen, as Birdy, or differ by chance, as the storms.
 
+!! After a hit or a block
+
+The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made every move touch a Ryu who stood still or guarded, from 44 to 284 pixels, and wrote down what both did until they could act again; a button on every tick around that moment says when that is. `python3 tools/xmvsf_contacts.py` repeats the comparison.
+
+* ''The byte `+0xA0` is what a fighter is doing'': 0 nothing, 2 walking, 0x0C crouching, 0x28 a normal, 0x2A a special move, 0x24 guarding, 0x36 hit, 0x2E lying, 0x22 getting up, 0x1E and 0x1C falling after a hit, 0x30 to 0x34 held or holding in a throw [MEASURED].
+* ''Both stand still first'', for as long as `+0x85` counts: 10 ticks after most normals and specials, 4 after most projectiles [MEASURED].
+* ''Then the one who is hit is stuck'' for 14 ticks after a light normal, 18 after a medium one and 24 after a heavy one, by the hits that knock nobody off the ground [MEASURED].
+* ''A block holds for 13 ticks'' after the standstill, whatever was blocked. `+0x11C` is set until then [MEASURED in all but a few of the blocks].
+* ''A button works'' on the first tick after that. Somebody hit into the air can act one tick later, still in the air. The new move of the attacker shows on the second tick after their last one, for some special moves on the first [MEASURED].
+* ''Everybody takes a hit alike'', but Chun-Li gets up 2 ticks sooner (`games/xmvsf/sources/victims.txt`) [MEASURED].
+* ''Juggernaut is not stunned while attacking'': they lose health and stand still with the attacker, and the move goes on [MEASURED in the matchups with Ryu].
+
 !! Speed
 
 * ''The game runs 11 ticks in 10 frames at its default speed.'' `0xFF5118` is how many frames apart the extra ticks are, and 0 means none [ROM 0x00A4CA] [MEASURED]. The recordings are at one tick a frame.
@@ -91,8 +103,11 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * [OPEN] Temple in the snow: the ROM's table gives its 8 px layer to another stage, and the game fills it from somewhere else.
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
-* [OPEN] Compare ends at the first contact: stun, pushback and blocking are not measured for this game.
+* [OPEN] Compare: what follows was measured on somebody who stands on the ground. For one hit in the air, or on a tick of the move that no distance gave, the page says that it is not known.
+* [OPEN] Compare: 156 of the 608 moves that can hit never touched the standing Ryu, most of them jumping attacks: those are made on the way up here, and pass over. An attack on the way down is not recorded.
+* [OPEN] Compare: one hit in the middle of a move is free on the tick it says in four cases of five (on a standing one 78 of 79). They can take more or fewer hits of the same move.
+* [OPEN] Compare: Juggernaut's armour is not in it. The page stuns them, and it does not know how many hits, or which moves, the armour holds against.
 * [OPEN] Compare: a projectile that meets one of a super. Who is left is not worked out, so the page says "Uncertain". The same for the moves in `varies.txt`: how they aim is not decoded.
-* [OPEN] Compare: 13 of 2,401 plain answers are wrong. Ryu's super against somebody in the air is hit 25 to 30 ticks later than it says (3 cases), Kinetic Card against Hadouken does not hit where it says so (3), Juggernaut's crouching and jumping attacks against Ryu's moves (2).
+* [OPEN] Compare: 13 of 2,401 plain answers are wrong. Ryu's super against somebody in the air is hit 25 to 30 ticks later than it says (3 cases), Kinetic Card against Hadouken does not hit where it says so (3), and Juggernaut's armour (2, see above).
 * [OPEN] Compare: in about one matchup in ten somebody stands a pixel or two off on the tick before the contact.
 * [OPEN] Whether the other 7 stages end at the same place. Two of them round the screen's movement differently [ROM 0x0702AE].

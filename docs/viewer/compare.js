@@ -11,6 +11,7 @@ const Matchup = (() => {
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
   let edge = 0;                                                            /* boxes that only touch count, or not (Game.screen.strict) */
   /* a super stops the other side for a while: run.stops = [[its first tick, ticks], ...] */
+  const solo = q => q.solo || (q.run && q.run.phases || []).flatMap(([p, n]) => Array(n).fill(p));       /* what its move does tick by tick while nothing touches it */
   function halt(s) {
     const left = s.map(q => (q.run && q.run.stops || []).map(x => x.slice()));                 /* one that is itself held on the way there comes later */
     for (;;) {
@@ -18,11 +19,11 @@ const Matchup = (() => {
       const [at, n] = left[next].shift(), o = s[1 - next], T = s[next].start + at - 1, k = T - o.start; if (!o.run) continue;
       if (k <= 0) { o.start += n; continue; }
       const hold = (path, k) => k >= 1 && k < path.length ? [...path.slice(0, k), ...Array(n).fill(path[k - 1]), ...path.slice(k)] : path;
-      o.body = hold(o.body, k); o.things = o.things.map(([begins, path]) => k + 1 - begins < 1 ? [begins + n, path] : [begins, hold(path, k + 1 - begins)]);
+      o.solo = hold(solo(o), k); o.body = hold(o.body, k); o.things = o.things.map(([begins, path]) => k + 1 - begins < 1 ? [begins + n, path] : [begins, hold(path, k + 1 - begins)]);
       for (const x of left[1 - next]) if (x[0] > k) x[0] += n;
     }
   }
-  const start = side => { const q = ready(side); q.base = q.body.length ? q.body[0][1] : 0; if (q.run && q.run.arc) jump(q); return q; };
+  const start = side => { const q = ready(side); q.whole = q.body.length; q.base = q.body.length ? q.body[0][1] : 0; if (q.run && q.run.arc) jump(q); return q; };
   /* a move that follows a jump, begun at another height on the way up: the rest of that jump, and a landing that comes earlier or later */
   function jump(q) {
     const [at, high] = q.run.arc, up = -q.y, old = q.body, k = up === high[at] ? at : up > Math.max(...high) ? high.indexOf(Math.max(...high)) : high.findIndex(h => h >= up);
@@ -287,8 +288,8 @@ const Matchup = (() => {
   function strip(r, after, free) {
     const long = list => list.flatMap(([p, n]) => Array(n).fill(p)), stop = r.tick ?? r.last;
     return r.sides.map((q, i) => {
-      const solo = q.run ? long(q.run.phases || []) : [], out = [], grew = q.run ? q.body.length - 1 - solo.length : 0;
-      for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; out.push(n < 0 || n >= solo.length + grew ? free : solo[Math.min(n, solo.length - 1)]); }
+      const mine = solo(q), out = [], grew = q.run && !q.solo ? q.body.length - q.whole : 0;
+      for (let t = r.begin; t < stop + (r.tick === null ? 1 : 0); t++) { const n = t - q.start; out.push(n < 0 || n >= mine.length + grew ? free : mine[Math.min(n, mine.length - 1)]); }
       return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
     });
   }

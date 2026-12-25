@@ -287,3 +287,20 @@ def box_evidence(game: Game) -> dict:
                 good += top <= push.cy - push.ry and push.cy + push.ry <= bottom
                 flipped += top <= -push.cy - push.ry and -push.cy + push.ry <= bottom
     return {"role": role, "frames": n, "inside": good, "inside_if_upside_down": flipped}
+
+
+# What a player does on a tick, as the strips under a comparison show it: (name, CSS colour).
+PHASES = [("startup", "#3fae6b"), ("active", "#ff5a5a"), ("recovery", "#4a7dff"), ("moving", "#2f9fb0"), ("freeze", "#8d86a0"), ("hit stun", "#f0a030"),
+          ("block stun", "#d9c23a"), ("in the air", "#c56be8"), ("down", "#7b4fc0"), ("getting up", "#a58be0"), ("held", "#e0559a"), ("free", "")]
+PHASE = {name: k for k, (name, _) in enumerate(PHASES)}
+
+
+def phase_runs(names):
+    """['freeze', 'freeze', 'active'] -> [[4, 2], [1, 1]], indexes into PHASES"""
+    out = []
+    for name in names:
+        if out and out[-1][0] == PHASE[name]:
+            out[-1][1] += 1
+        else:
+            out.append([PHASE[name], 1])
+    return out
