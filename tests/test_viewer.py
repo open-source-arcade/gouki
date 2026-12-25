@@ -241,6 +241,37 @@ class TestRom(unittest.TestCase):
         self.assertEqual(sum(r.input in ("dash-forward", "dash-back") for r in runs), 30)
         self.assertEqual([r.slug for r in runs if r.touched], [])
 
+    def test_when_in_a_jump_an_attack_comes_out(self):
+        """every button on every tick of every jump (jump-press-census.txt): it starts one tick after the press, from the third tick in the air on (Anakaris later: he only floats up)
+        until just before the landing, and what the page calls "has to begin" is the last start whose attack still comes out. jump-touch-census.txt: that one hits"""
+        from cps2.viewer import vsav, vsav_travel
+        page = {c.name.lower().replace("-", ""): {(m.name[8:].lower(), p.label): dict(p.facts).get("has to begin") for m in c.moves if m.name.startswith("Jumping ") for p in m.performed}
+                for c in vsav.load(load_pack("vsav")).characters}
+        words = {"jump-up": "jumping straight up", "jump-forward": "jumping forward", "jump-back": "jumping back", "super-up": "super jump straight up", "super-forward": "super jump forward", "super-back": "super jump back"}
+        starts, right, wrong, moved = {}, 0, [], set()
+        for line in (ROOT / "games/vsav/sources/jump-press-census.txt").read_text().splitlines():
+            if not line.startswith("press "):
+                continue
+            _, slug, jump, button, land, ticks = line.split()
+            rows = [[int(x) if x != "-" else None for x in re.split("[:/]", t)] for t in ticks.split(",")]
+            came, land = [r for r in rows if r[1]], int(land[5:])
+            self.assertEqual({r[1] - r[0] for r in came}, {1}, (slug, jump, button))
+            self.assertEqual([r[0] for r in came], list(range(came[0][0], came[-1][0] + 1)), (slug, jump, button))
+            starts.setdefault((slug, jump[:4]), set()).add(came[0][0])
+            if any(r[3] != land for r in rows if r[3]):
+                moved.add((slug, button))
+            said = page[slug].get((button, words[jump]))
+            if said:
+                last = max(r[1] for r in came if r[2])
+                (wrong.append((slug, jump, button, last, said)) if "by tick %d of" % last not in said else None)
+                right += "by tick %d of" % last in said
+        self.assertEqual(starts["lilith", "supe"], {8})
+        self.assertEqual({k: v for k, v in starts.items() if not v <= {5, 6}}, {("lilith", "supe"): {8}, ("anakaris", "jump"): {15}})
+        self.assertEqual({s for s, _ in moved}, {"jedah", "qbee"})
+        self.assertEqual((right, wrong), (270, []))
+        hits = {tuple(w[1:4]): w[5].split(",")[0].split(":")[1].split("/") for w in map(str.split, (ROOT / "games/vsav/sources/jump-touch-census.txt").read_text().splitlines()) if w[0] == "touch" and w[5] != "-"}
+        self.assertEqual({k: int(v[0]) for k, v in hits.items() if v[1] != "-"}, {k: last for k, (_, last, _) in vsav_travel.load_presses().items() if last})
+
     def test_a_frame_that_cannot_be_hit_shows_no_hurt_box(self):
         """Demitri vanishes in his dash: record 0x13333C, which no table entry reaches, has hurt set 0 [ROM 0x018078 refuses it]."""
         from cps2.viewer import vsav

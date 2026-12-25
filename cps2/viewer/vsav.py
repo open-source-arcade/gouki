@@ -450,13 +450,14 @@ def _performance(r, holds, label, apart=None):
                        after=_after(_contacts(), r) if r.where in ("ground", "air") else {})
 
 
-def _normals(c, runs, rows, jumps):
+def _normals(c, runs, rows, jumps, presses):
     """the 18 normals as moves, from what the game played. A standing one has a near and a far version when they start with
     different records; `rows` (frame-data-measured.json) knows the closest distance that still gives the far one."""
     holds = {f.addr: a for a in c.anims for f in a.frames}
     by = {(r.input, r.button): r for r in runs}
     for stance, versions in (("Standing", (("near", "near"), ("far", "far"), ("toward", "forward held"))), ("Crouching", (("crouch", "crouching"),)),
-                             ("Jumping", (("jump-up", "jumping straight up"), ("jump-forward", "jumping forward"), ("jump-back", "jumping back")))):
+                             ("Jumping", (("jump-up", "jumping straight up"), ("jump-forward", "jumping forward"), ("jump-back", "jumping back"),
+                                          ("super-up", "super jump straight up"), ("super-forward", "super jump forward"), ("super-back", "super jump back")))):
         for button in ("LP", "MP", "HP", "LK", "MK", "HK"):
             got = [(k, label, by[k, button.lower()]) for k, label in versions if (k, button.lower()) in by]
             if not got:
@@ -474,9 +475,11 @@ def _normals(c, runs, rows, jumps):
             for p, (k, _, r) in zip(shown, got):
                 p.unseen = not any(q[3] for path in [r.path] + [o.path for o in r.things] for q in path)
                 p.arc = _arc(r, jumps[k]) if k in jumps else None
-                if p.arc and r.timing():                              # it follows the jump to the pixel, so the landing does not wait for it
-                    lands, needs = len(p.arc[1]), r.timing()[0]
-                    p.facts.insert(1, ("has to begin", "at least %d ticks before the landing to be able to hit: by tick %d of the jump, which lands on tick %d" % (needs, lands - needs, lands)))
+                if (r.slug, k, r.button) in presses:                  # each press was tried
+                    first, last, lands = presses[r.slug, k, r.button]
+                    p.facts.insert(1, ("can begin", "from tick %d of the jump on" % first))
+                    if last:
+                        p.facts.insert(2, ("has to begin", "by tick %d of the jump to be able to hit; without an attack it lands on tick %d" % (last, lands)))
             c.moves.append(Move("%s %s" % (stance, button), plays, [("near and far", "the near version comes out when closer than about %d pixels" % edge)] if edge and stance == "Standing" else [],
                                 shown, "Normals"))
 
@@ -632,6 +635,7 @@ def load(pack) -> Game:
                 for i, b in enumerate(names)]
 
     chars, specials, runs, normals = [], read("special-anims.json")["characters"], vsav_travel.load()[0], vsav_travel.load_normals()
+    presses = vsav_travel.load_presses()
     moving, getups = vsav_travel.load_movements(), read("getup.json")["rows"]
     rows = read("frame-data-measured.json")["rows"]
     for name, c in known.items():                             # the export stops early on some tables; a move's own code proves the rest
@@ -672,7 +676,7 @@ def load(pack) -> Game:
     for c in chars:
         _moves(c, specials[c.name]["moves"] if c.name in specials else [], [r for r in runs if r.slug == c.name.lower().replace("-", "")], c.name in ids and throw_box(ids[c.name]))
         slug_of = c.name.lower().replace("-", "")
-        _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith("leap")})
+        _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith(("leap", "super"))}, presses)
         _movements(c, [r for r in moving if r.slug == slug_of])
         c.lasts = {PHASE["getting up"]: r["getup_ticks"] for r in getups if r["slug"] == slug_of and r["leg"] == "kd_down"}
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}

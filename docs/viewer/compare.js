@@ -78,6 +78,7 @@ const Matchup = (() => {
   }
   /* both sides, ready for at(). screen: the game's, or nothing: every path stays as recorded. from: the camera on the tick
      before the first move, { x: its left side, y, at: the tick it was seen on when that is a later one }, or nothing: centred on the two. from.walls: the two ends of the stage, or nothing: it never ends. .screened: a path depended on it */
+  const TURNS = 4;                          /* fitted to the matchups in tests/test_compare.py: 3 is too few, 5 is as good */
   function pair(a, b, screen, from, done) {
     const s = halt([start(a), start(b)]), floor = screen && screen.floor;
     for (const d of done || []) took(s, d, screen);
@@ -96,6 +97,10 @@ const Matchup = (() => {
     }
     let end = Math.max(...s.map(q => q.start + Math.max(q.body.length, ...q.things.map(([f, p]) => f + p.length))), ...flights.map(f => f.tick + f.roam.ticks + 100));
     for (let t = first; t <= end; t++) {
+      for (const [i, q] of s.entries()) if (t === q.start && t >= first + TURNS && q.run && q.y === 0 && q.body[0][1] === 0) {      /* on the ground everybody turns to the other one, so whoever was jumped over begins the other way round, unless that was in the last ticks */
+        const gone = at(s[1 - i], t - TURNS)[0].x - at(q, t - TURNS)[0].x; if (gone * ahead(q) >= 0) continue;
+        q.right = !q.right; for (const f of flights) if (f.q === q) { f.x = 2 * q.x - f.x; f.vx = -f.vx; }
+      }
       for (const q of s) if (t === q.start && q.run && q.run.crosses) { end += cross(q, cam, screen); s.screened = true; }
       for (const q of s) {
         const n = t - q.start; if (!q.run || !q.body[n]) continue;

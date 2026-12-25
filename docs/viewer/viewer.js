@@ -731,7 +731,7 @@ const SpriteViewer = (() => {
     Object.assign(w, { stance: V.row.stance, button: V.row.button, act: V.row.act, again: V.row.again });
     const me = V.ch, it = V.other, mirror = me === it; V.chs = w.attacks ? [me, it] : [it, me];
     V.names = V.chs.map((c, i) => mirror ? (i ? "The guarding " : "The attacking ") + c.name : c.name);
-    const special = Guarding.isSpecial(w), jumps = Guarding.isJump(w), attack = special ? V.row.name + (V.row.strength ? " (" + V.row.strength + ")" : "") + (w.stance === "airspecial" && !/\bair\b/i.test(V.row.name) ? " from the air" : "") : ({ stand: "Standing ", crouch: "Crouching ", over: "Cross-up ", dash: "Air dash ", float: "Floating ", twice: "Second jump " }[w.stance] || "Jumping ") + w.button.toUpperCase();
+    const special = Guarding.isSpecial(w), jumps = Guarding.isJump(w), attack = special ? V.row.name + (V.row.strength ? " (" + V.row.strength + ")" : "") + (w.stance === "airspecial" && !/\bair\b/i.test(V.row.name) ? " from the air" : "") : ({ stand: "Standing ", crouch: "Crouching ", over: "Cross-up ", dash: "Air dash ", float: "Floating ", twice: "Second jump ", super: "Super jump " }[w.stance] || "Jumping ") + w.button.toUpperCase();
     if (jumps) V.jump = w.stance; const jump = V.jump || "jump";
     V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }));
     const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));

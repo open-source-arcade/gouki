@@ -13,6 +13,7 @@ from pathlib import Path
 CENSUS = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources" / "special-travel-census.txt"
 NORMALS = CENSUS.with_name("normal-travel-census.txt")     # PROBE_NORMALS=1: `input` is far, near, crouch, toward or jump-*
 CONTACTS = CENSUS.with_name("contact-census.txt")          # PROBE_CLASH=contacts: what follows the first contact
+PRESSES = CENSUS.with_name("jump-press-census.txt")         # PROBE_PRESS=1: every button on every tick of each jump
 MOVEMENTS = CENSUS.with_name("movement-travel-census.txt")  # PROBE_MOVES=1: `input` is dash-forward, dash-forward-held, air-dash-forward, leap-up ...
 STRENGTHS = {0: "light", 2: "medium", 4: "heavy", 6: "ES"}
 
@@ -104,6 +105,17 @@ def load():
 
 def load_normals():
     return parse(NORMALS.read_text())[0]
+
+
+def load_presses():
+    """{(slug, jump-up.. or super-up.., button): (first tick an attack can start on, last one whose attack box still comes out in the air or None, tick the empty jump lands on)}"""
+    out = {}
+    for line in PRESSES.read_text().splitlines():
+        if line.startswith("press "):
+            _, slug, jump, button, land, ticks = line.split()
+            came = [r for r in (t.split(":")[1].split("/") for t in ticks.split(",")) if r[0] != "-"]
+            out[slug, jump, button] = int(came[0][0]), max((int(r[0]) for r in came if r[1] != "-"), default=None), int(land[5:])
+    return out
 
 
 def load_movements():

@@ -7,7 +7,7 @@
 --     --script <gouki>/probes/nbneo/special-travel.lua 2>&1 | grep '^st|'
 --   (NBNEO_RECORD_ON_ARRIVAL=1: without it the game stands still at launch and no script ever runs a frame.)
 --   PROBE_ONLY=<slug>[,<slug>]   PROBE_INPUT='623+P' (one input)
---   PROBE_NORMALS=1  every normal instead: `leg <slug> <far|near|crouch|toward|jump-up|jump-forward|jump-back> <button> ...`, the same fields.
+--   PROBE_NORMALS=1  every normal instead: `leg <slug> <far|near|crouch|toward|jump-up|jump-forward|jump-back|super-up|super-forward|super-back> <button> ...`, the same fields.
 --     S is the tick with +0x06 == 0x0A on the ground and +0x105 set in the air, as in frame-data.lua, whose startup, active and
 --     recovery every line must repeat (tests/test_viewer.py). near = P2 point blank until S, then away; toward = 6 held (Zabel only
 --     has versions for it: normal-variants.json). DOWN stays held through a crouching normal. A jumping one is pressed when the
@@ -154,6 +154,8 @@ local function shield(b, a)
   return f >= 0x80 and f ~= 0xFF and s .. 'f' or s
 end
 local LIST_PASS, LIST, LISTED = 0x01A728, 0xFFF982, 0xFFF9C5
+-- an attack out of the super jump: +0x105 is set by the jump itself, which is a special move, so it starts where the animation goes on somewhere else than at the next record
+local function cut(was, now) return now ~= was and now ~= was + 0x18 end
 local function leg(C, btn, mode, close)
   local go_by = C.move                                    -- 'dash' or 'jump': a movement, not an attack
   local air, guard, ring = mode == 'air', mode == 'guard', C.kind == 'ring'
@@ -202,7 +204,7 @@ local function leg(C, btn, mode, close)
     rows[#rows + 1] = s
     local k = #rows
     if go_by then if pressed and not S and s.st == 0 and (go_by == 'dash' and u8(B1, DASHING) ~= 0 or go_by == 'jump' and s.sub == 6 or go_by == 'super' and s.sub == 0x0E) then S = k end
-    elseif normal then if pressed and not S and s.st == 0 and (air and s.att ~= 0 or not air and s.sub == 0x0A) then S = k end
+    elseif normal then if pressed and not S and s.st == 0 and (C.super and C.normal and cut(rows[k - 1].a, a) or air and not C.super and s.att ~= 0 or not air and s.sub == 0x0A) then S = k end
     elseif pressed and not S and s.st == 0 and (s.sub == 0x0E or s.sub == 0x10 or s.sub == 0x12) then S = k end
     if S and not F and k > S and s.st == 0 and (s.sub == 0 or go_by and s.sub <= 4) then F = k end      -- 2 and 4: a held dash that ends in a walk
     if S and not land and k > S and s.air == 0 and rows[k - 1].air ~= 0 then land = k end
@@ -226,8 +228,10 @@ local function leg(C, btn, mode, close)
   local n = 0
   local function go(k) step(k); n = n + 1 end
   if air then
+    if C.super then for _ = 1, 2 do go(tr:sticks('2')) end end
     local up = tr:sticks(C.jump or C.slug == 'anakaris' and '9' or '8')                  -- his straight up is a float
     for _ = 1, 40 do go(up); if rows[#rows].air ~= 0 then break end end
+    if C.super then local came; for _, r in ipairs(rows) do came = came or r.sub == 0x0E end; if not came then error('no super jump: ' .. C.slug) end end
     for _ = 1, 40 do go({}); local a, b = rows[#rows], rows[#rows - 1]; if a.y - rows[1].y >= HIGH or a.y < b.y then break end end
   elseif guard then                                                            -- P2 attacks, P1 holds back until it is blocking
     local back = tr:sticks('4')
@@ -320,6 +324,7 @@ end
 --   PROBE_SEED=<n>  with PROBE_CLASH=1: 80 other random pairs per character instead, to check a prediction on matchups it was not made with.
 --   PROBE_CLASH=moves: her attacks against P1's tapped dashes and plain jumps.
 --   PROBE_CLASH=normals: the normals, `stand` = whichever version the distance gives; the jumping ones only against a standing P2.
+--   PROBE_CLASH=super: Lilith's super jump and the attacks out of it, against a Morrigan who stands or attacks. PROBE_SEED=<n>: other ones
 --   PROBE_CLASH=contacts: WHAT COMES AFTER THE FIRST CONTACT, against a Morrigan who stands still or who guards. One line each:
 --     contact <slug> <input> <button> <hit|block: what P2 was told> d=<distance> a=<record A started with> h=<how high A was> at=<tick of the contact> how=<hit|block|grab: what it was>
 --       said=<"free in N" of nbneo-rr's model that came true>/<all that no new hit upset> A=<what P1 does on every tick from the contact on> D=<P2>     | none
@@ -345,16 +350,17 @@ end
 --   ph= in the leg lines and A= and D= here are nbneo-rr's words for each tick, see doing().
 -- The prediction made from the leg lines (docs/viewer/compare.js) is scored against these: tests/test_compare.py.
 local CLASH, CAM = os.getenv('PROBE_CLASH'), 0xFF8280                       -- CAM: the camera the players are drawn by [ROM 0x0155AA]
-local NORMALS = { { 'far', '5' }, { 'near', '5' }, { 'crouch', '2' }, { 'toward', '6' }, { 'jump-up', '5', '8' }, { 'jump-forward', '5', '9' }, { 'jump-back', '5', '7' } }
+local NORMALS = { { 'far', '5' }, { 'near', '5' }, { 'crouch', '2' }, { 'toward', '6' }, { 'jump-up', '5', '8' }, { 'jump-forward', '5', '9' }, { 'jump-back', '5', '7' },
+  { 'super-up', '5', '8', 'lilith' }, { 'super-forward', '5', '9', 'lilith' }, { 'super-back', '5', '7', 'lilith' } }   -- the last: only this character has it
 local function normals()
   local n, seen = 0, {}
   for _, C in ipairs(CASES) do
     if not seen[C.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true)) then
       seen[C.slug] = true
       for _, v in ipairs(NORMALS) do
-        if not (v[1] == 'toward' and C.slug ~= 'zabel') and not (v[1] == 'jump-up' and C.slug == 'anakaris') then       -- his straight up is a float
+        if (not v[4] or v[4] == C.slug) and not (v[1] == 'toward' and C.slug ~= 'zabel') and not (v[1] == 'jump-up' and C.slug == 'anakaris') then       -- his straight up is a float
           for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do
-            leg({ slug = C.slug, input = v[1], kind = 'motion', motion = v[2], normal = v[1], jump = v[3] }, { b }, v[3] and 'air' or 'ground', false); n = n + 1
+            leg({ slug = C.slug, input = v[1], kind = 'motion', motion = v[2], normal = v[1], jump = v[3], super = v[4] }, { b }, v[3] and 'air' or 'ground', false); n = n + 1
           end
         end
       end
@@ -377,6 +383,71 @@ local function movements()
   end
   say('done ' .. n .. ' movements')
 end
+-- WHEN IN A JUMP AN ATTACK COMES OUT (PROBE_PRESS=1): every button on every tick of each jump, nobody near. One line each:
+--   press <slug> <jump-up|jump-forward|jump-back|super-..> <button> land=<tick the empty jump lands on> <press>:<tick the attack starts|->/<first tick its box is out before it lands|->/<tick it lands>,...
+--   all ticks counted from the first of the jump (+0x06 == 6, or 0x0E for the super jump) = 1; <press> = the tick the button is first read on
+--   A pass: `done presses`, and early presses all `-`
+--   PROBE_PRESS=touch: does the latest one really hit? The other side is moved right in front of it once the attack began. One line each:
+--   touch <slug> <jump> <button> land=<as above> <press>:<tick the attack starts>/<tick it hits|->/<tick it lands>,...     only the last three presses with the box out in the air
+local function press(C, v, b, at, near)
+  for k in pairs(held) do nb.unhold(k); held[k] = nil end
+  nb.input.commit()
+  assert(nb.state.load(('fixtures/vsavj/vsavj_p1_%s.nbs'):format(C.slug)))
+  nb.mem.set_u8(W, SPEED_MENU - BASE, 0); nb.mem.set_u8(W, SPEED_BYTE - BASE, 0)
+  for _ = 1, 8 do step({}) end
+  local n, first, came, box, land, was, frames_, done, shown, sub, hit = 0, nil, nil, nil, nil, 0, 0, false, 0
+  local hook = nb.dbg.on_exec(TICK, function()
+    n = n + 1; nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); local close = near and came
+    nb.mem.set_u8(W, B2 - BASE + INVULN, close and 0 or 0x7F); vsav.poke(W, B2, 'x_pos', u16(B1, 0x10) + (close and (u8(B1, 0x0B) == 1 and near or -near) or GAP))
+    if near and not hit and u8(B2, 5) == 2 then hit = n - first + 1 end
+    if not first and u8(B1, 5) == 0 and u8(B1, 6) == (v[4] and 0x0E or 6) then first = n end
+    if first then
+      local t, air = n - first + 1, u8(B1, 0x38)
+      local a, x = record(B1)
+      if not came and at and t > at and air ~= 0 and (v[4] and t <= at + 2 and sub == 6 and u8(B1, 6) == 6 and cut(shown, a) or not v[4] and u8(B1, 0x105) ~= 0) then came = t end
+      shown, sub = a, u8(B1, 6)
+      if came and not box and air ~= 0 then if x ~= 0 then box = t end end
+      if not land and air == 0 and was ~= 0 then land = t; done = true end
+      was = air
+    end
+  end)
+  local function go(k) step(k); frames_ = frames_ + 1 end
+  if v[4] then for _ = 1, 2 do go(TR:sticks('2')) end end
+  for _ = 1, 120 do
+    local t = first and n - first + 2 or 1                                     -- the tick the next step makes
+    go(cat(t <= 4 and TR:sticks(v[3]) or {}, at and first and (t == at or t == at + 1) and { TR.S[b] } or {}))
+    if done then break end
+  end
+  nb.dbg.off_exec(hook)
+  if n ~= frames_ then error('NOT NORMAL SPEED ' .. C.slug) end
+  return land, came, box, hit
+end
+local function presses()
+  local seen = {}
+  for _, C in ipairs(CASES) do
+    if not seen[C.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true)) then
+      seen[C.slug] = true
+      for _, v in ipairs(NORMALS) do
+        if v[3] and (not v[4] or v[4] == C.slug) and not (v[1] == 'jump-up' and C.slug == 'anakaris') then
+          local land = press(C, v)
+          for _, b in ipairs({ 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }) do
+            local t = {}
+            if os.getenv('PROBE_PRESS') == 'touch' then
+              for at = land, 2, -1 do local _, came, box = press(C, v, b, at)
+                if came and box then local l, hit; for _, near in ipairs({ 30, 50, 15, 70 }) do local h, _, x; l, _, x, h = press(C, v, b, at, near); hit = hit or h; if hit then break end end
+                  t[#t + 1] = ('%d:%d/%s/%s'):format(at, came, hit or '-', l or '-'); if #t == 3 then break end end end
+              say(('touch %s %s %s land=%d %s'):format(C.slug, v[1], b, land, #t > 0 and table.concat(t, ',') or '-'))
+            else
+            for at = 2, land do local l, came, box = press(C, v, b, at); t[#t + 1] = ('%d:%s/%s/%s'):format(at, came or '-', box or '-', l or '-') end
+            say(('press %s %s %s land=%d %s'):format(C.slug, v[1], b, land, table.concat(t, ',')))
+            end
+          end
+        end
+      end
+    end
+  end
+  say('done presses')
+end
 local walled = 0
 local function clash(A, ab, B, bb, dist, delay, after)
   after = after or os.getenv('PROBE_AFTER') and 'free'
@@ -395,11 +466,13 @@ local function clash(A, ab, B, bb, dist, delay, after)
   local rows, sa, sb, ha, hb, xa, xb, up, ra, rb, cam, ga, gb = 0
   local did, idle = {}, 0
   local floor, was = s16(B1, 0x14), {}
+  local pic, armed                                          -- for an attack out of the super jump: the picture before, and whether the button went down
   local hook = nb.dbg.on_exec(TICK, function()
     nb.mem.set_u8(W, SPEED_BYTE - BASE, 0); rows = rows + 1
     local function started(b, C)
       local s = u8(b, 6)
-      if C and C.move then return u8(b, 5) == 0 and (C.move == 'dash' and u8(b, DASHING) ~= 0 or C.move == 'jump' and s == 6) end
+      if C and C.move then return u8(b, 5) == 0 and (C.move == 'dash' and u8(b, DASHING) ~= 0 or C.move == 'jump' and s == 6 or C.move == 'super' and s == 0x0E) end
+      if C and C.super and C.normal then local a, r = pic, u32(b, 0x1C); pic = r; return u8(b, 5) == 0 and s == 6 and a and cut(a, r) and armed end
       if C and C.normal then return u8(b, 5) == 0 and (C.jump and u8(b, 0x105) ~= 0 or not C.jump and s == 0x0A) end
       return u8(b, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)
     end
@@ -416,19 +489,21 @@ local function clash(A, ab, B, bb, dist, delay, after)
     end
   end)
   local la, lb = frames(A, ab, TR), B and frames(B, bb, TR2) or {}
-  local press = math.max(#la, #lb - delay) + 1                               -- the frame A presses on
+  local press = math.max(#la, #lb - delay) + (A.super and 0 or 1)               -- the frame A presses on; out of the super jump the very tick leg() does
   local n, last, up_once = 0, press + (after and 600 or 200), false
   if A.jump then                                                              -- the same jump and height as in leg()
     local y = floor
+    if A.super then for _ = 1, 2 do step(TR:sticks('2')); n = n + 1 end end
     for _ = 1, 40 do step(TR:sticks(A.jump)); n = n + 1; if u8(B1, 0x38) ~= 0 then break end end
     for _ = 1, 40 do step({}); n = n + 1; local now = s16(B1, 0x14); if now - floor >= HIGH or now < y then break end; y = now end
   end
   for f = 1, last do
     local ka, kb = la[f - press + #la], lb[f - press - delay + #lb]
     if after == 'block' and f >= press then kb = TR2:sticks(A.jump and '4' or '1') end
-    if f == press + 1 or f > press and A.move == 'jump' and u8(B1, 0x38) == 0 and not up_once then ka = la[#la] end
+    if f == press + 1 or f > press and (A.move == 'jump' or A.move == 'super') and u8(B1, 0x38) == 0 and not up_once then ka = la[#la] end
     if u8(B1, 0x38) ~= 0 then up_once = true end
     if B and f == press + delay + 1 then kb = lb[#lb] end
+    armed = f == press or f == press + 1
     step(cat(ka, kb)); n = n + 1
     if after then local met = hb or gb or after == 'free' and (ha or ga); if met and idle >= 3 or not met and f > press + 200 then break end elseif (ha or hb) and n > math.max(ha or 0, hb or 0) + 3 then break end
   end
@@ -507,9 +582,9 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
     if not S and sp then
       local s = u8(BA, 6)
       if sp.armed and (sp.throw and r[1].ph ~= 'free' or u8(BA, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)) then S = k; sp.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) end
-    elseif not S and u8(BA, 5) == 0 and u8(BA, 6) == (jump and 6 or 0x0A) then S = k end
+    elseif not S and u8(BA, 5) == 0 and u8(BA, 6) == (way.super and 0x0E or jump and 6 or 0x0A) then S = k end
     if way.sub and S and not way.came and r[1].sub == way.sub[1] and (not way.sub[2] or u8(BA, 7) == way.sub[2]) then way.came = k end
-    if jump and S and not go_at then local s = r[1].sub; if way.list and (s == 0x0E or s == 0x10 or s == 0x12) then go_at = k; way.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) elseif not way.list and u8(BA, 0x105) ~= 0 and (not way.route or k >= (press_at or 0)) then go_at = k end end
+    if jump and S and not go_at then local s = r[1].sub; if way.list and (s == 0x0E or s == 0x10 or s == 0x12) then go_at = k; way.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) elseif way.super and press_at and k > press_at + 2 and r[1].sub == 6 and rows[k - 1][1].sub == 6 and cut(rows[k - 1][1].a, r[1].a) then go_at = k elseif not way.list and not way.super and u8(BA, 0x105) ~= 0 and (not way.route or k >= (press_at or 0)) then go_at = k end end
     if jump and S and not landed and k > S + 8 and r[1].y == 0 then landed = k end
     if sp and S and u8(BD, 5) == 6 and not r.held then r[2].held = true; if not rows[k - 1][2].held then met[#met + 1] = (k - S + 1) .. ':d:grab'; if not at then at = k; how = 'grab' end end end
     if S and not at and u8(BD, 5) == 2 then at = k; how = r[2].kind == 0xFF and 'block' or 'hit' end
@@ -536,6 +611,7 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
   local back, low = TD:sticks((act == 'stand' or high and act ~= 'crouch') and '4' or '1'), TD:sticks('1')
   if jump then                                              -- the one who guards holds back from the press on: before it, that would be walking away
     local up, their, list = TA:sticks(way.up or '9'), way.air and TD:sticks(way.air), way.list and way.list(TA)
+    if way.super then for _ = 1, 2 do go(TA:sticks('2'), {}) end end
     for f = 1, (press_at or 200) - 1 do
       local a = f <= 4 and up or way.route and way.route[f] and way.route[f](TA) or {}
       if list and press_at - f < #list then a = list[#list - (press_at - f)] end
@@ -675,7 +751,7 @@ local function special_guards()
   end end
 end
 -- PROBE_GUARD=jumps: everything about jumping that a plain forward jump does not show. PROBE_INPUT: only jump-early, jump-up, jump-over,
--- jump-dash, jump-twice, jump-float, jump-special or air; PROBE_MOVE: of jump-special only this input. games/vsav/sources/guard-jump-census.txt is all of it, a file
+-- jump-dash, jump-twice, jump-float, jump-super, jump-special or air; PROBE_MOVE: of jump-special only this input. games/vsav/sources/guard-jump-census.txt is all of it, a file
 -- per part and character, in 10 minutes with 9 at a time. PASS: each ends `done clashes`, and a second time gives the same text.
 local function jump_guards()
   local BTN = { 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }
@@ -736,6 +812,13 @@ local function jump_guards()
           end
         end
       end end
+      if want('jump-super') and who == 'lilith' then             -- down, then the jump: only this character has it
+        local way, stance = { up = '9', super = true }, 'jump-super'; local l, a = arc(way)
+        for _, b in ipairs(BTN) do
+          local d, p = latest(stance, b, { a + 40, a + 20, a, a - 40, a - 80 }, l, 12, way)
+          if d then rows(stance, b, d, p, { 'stand', 'crouch', 'strike' }, way) else none(stance, b) end
+        end
+      end
       if want('jump-special') and land then
         local done = {}
         for _, C in ipairs(CASES) do if C.slug == who and not done[C.input] and (C.kind == 'motion' and #C.motion > 0 and C.btn ~= '' or C.kind == 'split' or C.kind == 'seq') and C.btn ~= 'START' and (STANCES[C.slug .. ' ' .. C.input] or ''):find('air', 1, true) and (not os.getenv('PROBE_MOVE') or os.getenv('PROBE_MOVE') == C.input) then
@@ -818,6 +901,19 @@ local function normal_clashes()
     end
   end
 end
+local function super_clashes()                             -- PROBE_CLASH=super: the super jump and the attacks out of it
+  local b6, seed, hers = { 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }, tonumber(os.getenv('PROBE_SEED') or 7), {}
+  local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
+  local function normal(slug, k, m, j) return { slug = slug, input = k, kind = 'motion', motion = m, normal = k, jump = j, super = j and true } end
+  for _, k in ipairs({ { 'stand', '5' }, { 'crouch', '2' } }) do for _, b in ipairs(b6) do hers[#hers + 1] = { normal('morrigan', k[1], k[2]), { b } } end end
+  for _, v in ipairs({ { 'super-up', '8' }, { 'super-forward', '9' }, { 'super-back', '7' } }) do
+    for _, b in ipairs(b6) do
+      for _, d in ipairs(v[1] == 'super-up' and { 30, 50, 70 } or v[1] == 'super-back' and { 30, 45 } or { 60, 90, 120, 150, 180 }) do clash(normal('lilith', v[1], '5', v[2]), { b }, nil, nil, d, 0) end
+      for _ = 1, 12 do local h = hers[rnd(#hers)]; clash(normal('lilith', v[1], '5', v[2]), { b }, h[1], h[2], (v[1] == 'super-forward' and 50 or 30) + 10 * rnd(v[1] == 'super-forward' and 14 or 6), rnd(35) - 1) end
+    end
+    for _ = 1, 40 do local h = hers[rnd(#hers)]; clash({ slug = 'lilith', input = v[1], kind = 'motion', motion = '2' .. v[2], move = 'super' }, {}, h[1], h[2], 30 + 10 * rnd(14), rnd(50) - 6) end
+  end
+end
 local function movement_clashes()                          -- dashes and jumps against Morrigan's normals and specials
   local seen, seed, hers = {}, 7, {}
   local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
@@ -881,7 +977,8 @@ nb.task(function()
     local art = os.getenv('PROBE_ART') == '1' and dofile(DIR .. '/object-art.lua')      -- what the loose objects of the same run look like
     if os.getenv('PROBE_NORMALS') then normals(); return end
     if os.getenv('PROBE_MOVES') then movements(); return end
-    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
+    if os.getenv('PROBE_PRESS') then presses(); return end
+    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, super = super_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input

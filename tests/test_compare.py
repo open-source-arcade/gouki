@@ -38,11 +38,11 @@ def questions(census="matchup-census.txt"):
         page = PAGE_ID.get(slug, slug)
         if what == "-":
             return [page, None, ""]
-        jump = {"jump-up": "jumping straight up", "jump-forward": "jumping forward"}.get(what)
+        jump = {"jump-up": "jumping straight up", "jump-forward": "jumping forward", **{"super-" + k: "super jump " + v for k, v in (("up", "straight up"), ("forward", "forward"), ("back", "back")) if button != "-"}}.get(what)
         if jump:
             return [page, "jumping-" + button, jump]
         glide = {"dash-forward": ("dash-forward", "from the ground"), "dash-back": ("dash-back", "from the ground"), "leap-up": ("jump", "straight up"),
-                 "leap-forward": ("jump", "forward"), "leap-back": ("jump", "back")}.get(what)
+                 "leap-forward": ("jump", "forward"), "leap-back": ("jump", "back"), "super-up": ("super-jump", "straight up"), "super-forward": ("super-jump", "forward"), "super-back": ("super-jump", "back")}.get(what)
         if glide:
             return [page, *glide]
         if what == "crouch":
@@ -156,6 +156,22 @@ class TestCompare(unittest.TestCase):
         share, n = self.share(s, "both move")
         self.assertGreater(n, 600, s)
         self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
+
+    def test_the_game_agrees_on_the_super_jump(self):
+        """Lilith's super jump and the attacks out of it. Whoever she jumps over turns round before attacking: without that more than 25 more go wrong, and as many as 4 more when the turn takes no time."""
+        census = "super-jump-matchup-census.txt"
+        s = score(census=census)
+        self.assertGreater(s["still | right"], 110)
+        share, n = self.share(s, "both move")
+        self.assertGreater(n, 650, s)
+        self.assertGreaterEqual(share, .995, "\n".join(s["wrong"]))
+        for old, new, least in (("q.right = !q.right; for", "for", 25), ("const TURNS = 4;", "const TURNS = 1;", 4)):
+            with tempfile.TemporaryDirectory() as t:
+                text = (PAGE / "compare.js").read_text()
+                self.assertEqual(text.count(old), 1)
+                Path(t, "compare.js").write_text(text.replace(old, new))
+                Path(t, "data").symlink_to(PAGE / "data")
+                self.assertGreaterEqual(len(score(t, census)["wrong"]) - len(s["wrong"]), least, old)
 
     def test_without_the_camera_the_screen_moves_go_wrong(self):
         """Q-Bee's 214+K and 623+PP go by the edges of the screen: every one of their matchups is right, and is not when the camera is ignored."""

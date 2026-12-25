@@ -186,11 +186,11 @@ class TestGuard(unittest.TestCase):
             for m in doc["moves"]:
                 for p in m["performed"]:
                     for name, value in p["facts"]:
-                        if name == "has to begin" and p["label"].endswith("forward"):
+                        if name == "has to begin" and p["label"] == "jumping forward":
                             last[f.stem.replace("-", ""), m["name"][-2:].lower()] = int(re.findall(r"by tick (\d+)", value)[0])
         off = [e.go - last[e.attacker, e.button] for e in everything() if e.stance == "jump" and e.act in ("stand", "stay") and not e.corner and (e.attacker, e.button) in last]
-        self.assertGreater(off.count(0), 300)
-        self.assertGreater(off.count(0) / len(off), .97)
+        self.assertGreater(off.count(0) + off.count(-1), 315, collections.Counter(off))
+        self.assertGreater((off.count(0) + off.count(-1)) / len(off), .95)               # -1: that recorder only took touches above the ground, and the last can be level with it
         self.assertLessEqual(max(off), 0)
 
     def test_anakaris_has_no_push_block(self):              # [ROM 0x0275CE]

@@ -7,7 +7,7 @@ const Guarding = (() => {
   const spread = runs => runs.flatMap(([v, n]) => Array(n).fill(v));
   const ticks = n => n + (n === 1 ? " tick" : " ticks"), nth = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
   /* the ways to come down on someone: what to call it, and what is said of the way there */
-  const JUMPS = { jump: ["Forward, late", "jumps forward"], early: ["Forward, early", "jumps forward"], up: ["Straight up", "jumps straight up"], over: ["Over their head", "jumps over them"], dash: ["Air dash", "jumps and dashes forward in the air"], twice: ["Second jump", "jumps a second time in the air"], float: ["Float", "jumps, holds up and floats"] };
+  const JUMPS = { jump: ["Forward, late", "jumps forward"], early: ["Forward, early", "jumps forward"], up: ["Straight up", "jumps straight up"], over: ["Over their head", "jumps over them"], dash: ["Air dash", "jumps and dashes forward in the air"], twice: ["Second jump", "jumps a second time in the air"], float: ["Float", "jumps, holds up and floats"], super: ["Super jump", "does a super jump forward"] };
   const isJump = r => r.stance in JUMPS, isSpecial = r => r.stance === "special" || r.stance === "airspecial";
   const ANSWERS = [["stay", "Keep holding"], ["crouch", "Guard low"], ["stand", "Guard high"], ["air", "Guard in the air"], ["push", "Push block"], ["cancel", "Guard cancel"], ["strike", "Hit back"]];
   const PUSH = [["push-l", "light"], ["push-m", "medium"], ["push-h", "heavy"]];

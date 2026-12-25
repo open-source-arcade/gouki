@@ -17,7 +17,7 @@ CENSUS, CORNER = SOURCES / "guard-census.txt", SOURCES / "guard-corner-census.tx
 JUMPS = SOURCES / "guard-jump-census.txt"      # every other way to jump, attacks and specials in the air, and guarding in the air (PROBE_GUARD=jumps)
 SPECIAL, SPECIAL_CORNER = SOURCES / "guard-special-census.txt", SOURCES / "guard-special-corner-census.txt"      # the same for specials, supers and throws
 WORDS = {"lp": "light", "lk": "light", "mp": "medium", "mk": "medium", "hp": "heavy", "hk": "heavy", "es": "ES"}
-KINDS = {"jump-early": "early", "jump-up": "up", "jump-over": "over", "jump-dash": "dash", "jump-twice": "twice", "jump-float": "float", "jump-special": "airspecial"}      # the recorder's words -> stances here, without hyphens
+KINDS = {"jump-early": "early", "jump-up": "up", "jump-over": "over", "jump-dash": "dash", "jump-twice": "twice", "jump-float": "float", "jump-super": "super", "jump-special": "airspecial"}      # the recorder's words -> stances here, without hyphens
 WITH = "morrigan"                       # one side of every recording
 ART = "hit-sparks-fire-dust"             # the entry of the viewer that has the pictures of sparks and flashes
 FIRST = "demitri"                       # who the page opens with
