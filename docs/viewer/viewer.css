@@ -109,7 +109,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
 .nudge{display:flex;align-items:center;gap:8px}.nudge input{flex:1;min-width:0;width:auto!important}.nudge .btn{min-width:36px;padding:6px 0;touch-action:manipulation}
 .dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin-top:10px;font-size:13px;color:var(--muted)}.dial{display:flex;justify-content:space-between}.dial output{font:12px var(--mono);color:var(--text)}
 .legend{margin:12px 0 0!important}.legend .dot{margin:0 4px 0 10px}.legend .dot:first-child{margin-left:0}
-#vmore p{margin:4px 0}#vmore{margin:0 2px 12px}.versions>.faint{align-self:center}.verdict{margin:10px 0}
+#vmore p{margin:4px 0}#vmore{margin:0 2px 12px}.versions>.faint{align-self:center}.versions select{max-width:100%}.verdict{margin:10px 0}
 .pbody{overscroll-behavior:contain}.pfaces .face{font-size:11px;padding:4px 1px}
 @media (max-width:860px){
   .top{flex-wrap:wrap;gap:8px 14px;padding:10px 14px}.brand{flex:1}.top .tabs{order:9;flex:1 0 100%;margin:0;flex-wrap:nowrap}.roster,.sections,.list{scrollbar-width:none}.top .tabs .btn{flex:1;white-space:nowrap}
@@ -120,6 +120,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
   .list .item span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .item small{overflow:hidden;text-overflow:ellipsis}
   .cards.sides{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sides .card{padding:10px}.sides .card h2{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:52px;align-content:flex-start}.sides .outcome{margin:0}
   .sides .row{flex-direction:column;flex-wrap:nowrap;margin:0;gap:8px}.chosen{flex-direction:column;width:100%}
+  .versions{width:100%}.versions label{display:block;width:100%}.versions label>*{width:100%;box-sizing:border-box;margin-top:4px}
   .chosen .face{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;text-align:left}.chosen .face img{flex:none;width:44px;height:44px}.chosen .tile{width:100%}.versions .btn{padding:6px 9px}
   #versus .head{margin-bottom:8px}#versus .head .faint{display:none}#versus h1{font-size:18px}.travel{padding:10px}.travel canvas{margin-top:0}.verdict{padding:10px 12px;min-height:66px}.verdict b{font-size:15px}
   .dials{grid-template-columns:minmax(0,1fr);gap:4px}.sections .btn{padding:6px 8px}select{max-width:100%}.controls label{max-width:100%}.controls select{flex:0 1 auto;min-width:0}

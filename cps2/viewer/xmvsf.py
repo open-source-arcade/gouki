@@ -25,7 +25,8 @@ from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, 
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
-TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt"))
+TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt"))
+JUMPS = {"Jumping" + way + late: "jump " + (way.strip() or "straight up") + late for way in ("", " forward", " back") for late in ("", ", late")}      # the versions of a jumping attack
 SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 # [ROM 0x0702BE] once a tick: with somebody left of 80, or right of 303, the screen goes an eighth of the way (rounded away from where it is for
 # "right"); to the middle of the two when both are true. [ROM 0x01080A] it holds them 21 pixels inside. [ROM 0x01059A] bodies. [ROM 0x07CD0E] boxes that only
@@ -289,6 +290,18 @@ def gets_up(text):
     return {who: n + 1 for who, n in ticks.items() if n != ticks[9]}
 
 
+def jumps(text):
+    """{(character number, direction on the numeric pad): [(pixels across, height) of every tick]} of the plain jumps"""
+    return {(int(w), way): [tuple(int(n) for n in q.split(",")) for q in path.split()] for _, w, way, path in (x.split("|") for x in text.splitlines())}
+
+
+def top_and_landing(path):
+    """the tick a plain jump is highest on and the one it lands on, counted from 1"""
+    high = [y for _, y in path]
+    top = high.index(max(high))
+    return top + 1, next(i for i in range(top, len(high)) if high[i] <= 0) + 1
+
+
 def near(text):
     """{(character number, stance, button): (up to how many pixels apart, what comes out then, as travels() has it)}"""
     out = {}
@@ -427,19 +440,23 @@ def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
                 users.setdefault("g" + i, []).append(labels[k] + part)
     by_record = {f.addr: a.id for a in reversed(c.anims) if a.id[1:] in normals for f in a.frames}
     for stance in ("Standing", "Crouching", "Jumping"):
-        for run in runs.get((number, stance), []):
-            plays = list(dict.fromkeys(by_record[p[2]] for p in run[5] if p[2] in by_record))
-            limit, close = near.get((number, stance, run[1]), (0, None))
-            shown = _performed(rom, number, [run] + ([close] if close else []), False, common, varying=varying.get((number, stance), ()), move=stance, contacts=contacts, limit=limit or None)
-            for p, apart in zip(shown, ((limit + 1, 9999), (0, limit))):
-                p.label = {"Standing": "at a distance", "Crouching": "crouching", "Jumping": "from a jump straight up"}[stance]
-                if limit:
-                    p.apart = apart
-                    if not apart[0]:
-                        p.label = "up close" if stance == "Standing" else p.label + ", up close"
-            if close:
-                plays += [i for i in dict.fromkeys(by_record[p[2]] for p in close[5] if p[2] in by_record) if i not in plays]
-            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in plays], [], shown, "Normals"))
+        for first in runs.get((number, stance), []):
+            shown, plays = [], []
+            for move in JUMPS if stance == "Jumping" else (stance,):
+                for run in runs.get((number, move), ()):
+                    if run[1] != first[1] or move != stance and not run[4]:                              # too late to hit before the landing: no version
+                        continue
+                    limit, close = near.get((number, move, run[1]), (0, None))
+                    pair = _performed(rom, number, [run] + ([close] if close else []), False, common, varying=varying.get((number, move), ()), move=move, contacts=contacts, limit=limit or None)
+                    for p, apart in zip(pair, ((limit + 1, 9999), (0, limit))):
+                        p.label = {"Standing": "at a distance", "Crouching": "crouching"}.get(move) or JUMPS[move]
+                        if limit:
+                            p.apart = apart
+                            if not apart[0]:
+                                p.label = "up close" if move == "Standing" else p.label + ", up close"
+                    shown += pair
+                    plays += [by_record[p[2]] for r in (run, close) if r for p in r[5] if p[2] in by_record]
+            c.moves.append(Move("%s %s" % (stance, first[1]), [(i, "") for i in dict.fromkeys(plays)], [], shown, "Normals"))
     for a in c.anims:
         if a.id in users and len(users[a.id]) <= 2:
             a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
@@ -449,7 +466,7 @@ def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     parts = pack.get("viewer.in_parts")
-    stance_of, runs, made = stances(STANCES.read_text()), travels(TRAVEL.read_text()), objects(OBJECTS.read_text())
+    stance_of, runs, made = stances(STANCES.read_text()), travels(TRAVEL.read_text() + JUMPING.read_text()), objects(OBJECTS.read_text())
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
     contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):

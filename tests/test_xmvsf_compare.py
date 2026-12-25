@@ -6,6 +6,7 @@ games/xmvsf/sources/matchups.txt is what probes/nbneo/xmvsf-matchups.lua printed
 random, with the projectiles against each other a second time; wall-matchups.txt with PROBE_WALLS=1. The rules were read in the game's code. 1,080 of
 the matchups (seed 77) were played after they were written, and came out right as often as the rest, 99 in 100.
 played-on-matchups.txt (PROBE_ON=1, seed 31) goes on until both can act again.
+jump-matchups.txt: PROBE_ON=1, seed 77, 80 for each character, PROBE_TRAVEL=move-names.txt and jump-names.txt in one file; the lines with a jumping attack.
 """
 import json
 import shutil
@@ -21,7 +22,7 @@ from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import slug, xmvsf  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, WALLS, ON = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt"))
+CENSUS, WALLS, ON, JUMPS = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt"))
 
 
 def questions(text):
@@ -42,14 +43,16 @@ def questions(text):
         kv = {k: [num(v) for v in vs.split(",")] for k, vs in (x.split("=") for x in w[6:-1])}
         s, x, y, hit = (kv[k] for k in ("S", "x", "y", "hit"))
         still = w[3] == "Standing still"
-        if s[0] is None or (s[1] is None and not still):
-            continue                                    # hit before it began
+        if s[0] is None or (s[1] is None and not still) or x[1] <= x[0] or any(w[3 * i + 1] == "air" and not y[i] for i in (0, 1)):
+            continue                                    # hit before it began, jumped over the other one, or guarded instead of jumping: back was held
 
         def side(number, name, stance, button):
             if (number, name, button) in close and x[1] - x[0] <= close[number, name, button][0]:
-                return [slug(names[number]), slug("%s %s" % (name, button)), {"Standing": "up close", "Crouching": "crouching, up", "Jumping": "from a jump straight up, up"}[name]]
-            if name in ("Standing", "Crouching", "Jumping"):
-                return [slug(names[number]), slug("%s %s" % (name, button)), {"Standing": "at a", "Crouching": "crouching", "Jumping": "from"}[name]]
+                return [slug(names[number]), slug("%s %s" % (name.split(",")[0].split()[0], button)), {"Standing": "up close", "Crouching": "crouching, up", }.get(name) or xmvsf.JUMPS[name] + ", up close"]
+            if name in xmvsf.JUMPS:
+                return [slug(names[number]), slug("Jumping " + button), xmvsf.JUMPS[name]]
+            if name in ("Standing", "Crouching"):
+                return [slug(names[number]), slug("%s %s" % (name, button)), {"Standing": "at a", "Crouching": "crouching"}[name]]
             return [slug(names[number]), slug(name), xmvsf.version(stance, button, both[number, name])]
         t = s[0] - 1
         start = 0 if still else s[1] - t
@@ -101,19 +104,38 @@ def bad(s, what="answers"):
 @unittest.skipUnless(shutil.which("node"), "no node here")
 @unittest.skipUnless((PAGE / "data/xmvsf/ryu.js").exists(), "docs/viewer/data is not built")
 class TestCompare(unittest.TestCase):
-    def agrees(self, census, least):
+    def agrees(self, census, least, share=.99, without=0):
         s = score(text=census.read_text())
         right = s["still | right"] + s["both move | right"]
         self.assertGreater(right, least, s)
-        self.assertGreaterEqual(right / (right + bad(s)), .99, "\n".join(s["wrong"]))
+        self.assertGreaterEqual(right / (right + bad(s)), share, "\n".join(s["wrong"]))
         self.assertLess(sum(n for k, n in s.items() if k.startswith("doubt")), .2 * right, "a plain answer to most")
-        self.assertNotIn("not recorded", s)
+        self.assertEqual(s.get("not recorded", 0), without)
 
     def test_the_game_agrees(self):
         self.agrees(CENSUS, 1700)
 
     def test_the_game_agrees_at_the_walls(self):
         self.agrees(WALLS, 600)
+
+    def test_the_game_agrees_about_jumping_attacks(self):
+        """the misses are of those who jump over each other or begin on top of each other"""
+        self.agrees(JUMPS, 700, .98, without=1)            # Cammy's late MK lands before it can hit
+
+    def test_the_late_ones_need_their_own_recording(self):
+        """the control: played as the version from the top of the jump, they agree far less"""
+        late = [q for q in questions(JUMPS.read_text()) if q["a"][2].endswith(", late") and q["b"][1] is None]
+        def right(qs):
+            r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(PAGE), "xmvsf"], input=json.dumps(qs), capture_output=True, text=True, check=True, timeout=60)
+            return json.loads(r.stdout).get("still | right", 0)
+        self.assertGreater(right(late), .97 * len(late))
+        self.assertLess(right([dict(q, a=[*q["a"][:2], q["a"][2].replace(", late", "")]) for q in late]), .8 * len(late))
+
+    def test_the_jumping_attacks_follow_the_plain_jump(self):
+        from tools import xmvsf_jumps as J
+        self.assertEqual(J.check(), {True: [342, 342], False: [228, 228]})
+        for shift in (-1, 1):
+            self.assertLess(J.check(shift)[True][1], 114, "the late ones fall fast: a tick more or less shows")
 
     def test_both_stand_where_the_game_has_them(self):
         """on the tick before the contact: nine in ten to the pixel, 49 in 50 within two, the screen as well"""

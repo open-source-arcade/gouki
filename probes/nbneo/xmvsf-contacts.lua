@@ -68,12 +68,12 @@ nb.task(function()
     end
     local only = os.getenv('PROBE_ONLY'); only = only and io.open(only):read('*a')          -- a file of lines character|move|ground or air|button|
     for _, m in ipairs(X.moves(id)) do if not only or only:find(('\n%d|%s|%s|%s|'):format(id, m[1], m[2], m[4]), 1, true) then
-      local late = m[2] == 'air' and 21 or 0; local keys = X.script(1, m, 0)
+      local late = m[2] == 'air' and X.wait(m) or 0; local jumps = m[3]:find('/'); local keys = X.script(1, m, 0)
       local reached, missed = false, 0
-      for _, moment in ipairs(moments) do if missed >= (reached and 2 or 5) then break end    -- out of reach
+      for _, moment in ipairs(moments) do if missed >= (reached and 2 or jumps and 99 or 5) then break end    -- out of reach
         local r, how = play(moment, keys, late), 'hit'; if r.hit then reached, missed = true, 0 else missed = missed + 1 end
         for pass = 1, 2 do
-          if r.hit and r.start and r.hit >= r.start and r.done then
+          if r.hit and r.start and r.hit >= r.start and r.done and r.apart > 0 then
             say(('contact|%d|%s|%s|%s|%s|%s|at=%d|d=%d|%s|%s'):format(id, m[1], m[2], m[3], m[4], how, r.hit - r.start + 1, r.apart, runs(r.own), runs(r.other)))
           end
           if PRESS and r.hit and r.done and r.start then say(('press|%d|%s|%s|%s|%s|%s'):format(id, m[1], m[2], m[4], how, press(moment, keys, late, r.guard, r))) end

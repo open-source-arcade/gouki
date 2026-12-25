@@ -32,9 +32,12 @@ local function moves(id)
       end end
     end
   end
-  for _, b in ipairs({'LP', 'MP', 'HP', 'LK', 'MK', 'HK'}) do out[#out + 1] = {'Standing', 'ground', '5', b}; out[#out + 1] = {'Crouching', 'ground', '2', b}; out[#out + 1] = {'Jumping', 'air', '5', b} end
+  for _, b in ipairs(os.getenv('PROBE_NORMALS') == '0' and {} or {'LP', 'MP', 'HP', 'LK', 'MK', 'HK'}) do out[#out + 1] = {'Standing', 'ground', '5', b}; out[#out + 1] = {'Crouching', 'ground', '2', b}; out[#out + 1] = {'Jumping', 'air', '5', b} end
   return out
 end
+
+-- ticks from the first input of a move to the button, when it is one that follows a jump
+local function wait(move) return tonumber(move[3]:match('^%d/(%d+)$') or 22) - 1 end
 
 -- the inputs of a move as one list of keys per tick, as xmvsf-specials.lua makes them
 local function script(who, move, late)
@@ -47,8 +50,9 @@ local function script(who, move, late)
   end
   local keys = MANY[move[4]] or {}; if #keys == 0 then for n in move[4]:gmatch('%u+') do keys[#keys + 1] = ID[n] end end
   put('5', {}, late)
-  if move[2] == 'air' then put('8', {}, 5); put('5', {}, 16) end
-  local motion = move[3]
+  local motion, way = move[3], move[3]:match('^(%d)/')
+  if move[2] == 'air' then put(way or '8', {}, 5); put('5', {}, wait(move) - 5) end
+  if way then motion = '5' end
   if motion == 'x5' then for _ = 1, 6 do put('5', keys, 2); put('5', {}, 2) end
   elseif motion:find(' ') then for w in motion:gmatch('%S+') do if ID[w] then put('5', {ID[w]}, 3) else put(w, {}, 3) end; put('5', {}, 2) end
   else
@@ -76,4 +80,4 @@ end
 local function runs(l) local o, n = {}, 0
   for i = 1, #l do n = n + 1; if l[i + 1] ~= l[i] then o[#o + 1] = l[i] .. (n > 1 and '*' .. n or ''); n = 0 end end; return table.concat(o, ' ') end
 
-return {word = word, runs = runs, STUCK = STUCK, W = W, B = B, P = P, FLOOR = FLOOR, say = say, u8 = u8, u16 = u16, s16 = s16, u32 = u32, objects = objects, moves = moves, script = script, hold = hold, step = step, busy = busy}
+return {wait = wait, word = word, runs = runs, STUCK = STUCK, W = W, B = B, P = P, FLOOR = FLOOR, say = say, u8 = u8, u16 = u16, s16 = s16, u32 = u32, objects = objects, moves = moves, script = script, hold = hold, step = step, busy = busy}

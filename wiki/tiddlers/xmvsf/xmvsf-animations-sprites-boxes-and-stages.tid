@@ -54,6 +54,16 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''Dhalsim and Cammy have other normals up close'': Dhalsim up to 64, 80, 88 or 96 pixels, Cammy up to 48 to 72, depending on the attack [MEASURED pixel by pixel, `games/xmvsf/sources/near.txt`]. The other 16 have the same ones from 40 pixels on.
 * ''Some moves do not go the same way each time'' (`games/xmvsf/sources/varies.txt`, 23 moves): they aim at the opponent, as Cajun Strike and Hyper Graviton, begin at the edge of the screen, as Birdy, or differ by chance, as the storms.
 
+!! Jumps
+
+`probes/nbneo/xmvsf-jumps.lua` recorded the plain jumps, `probes/nbneo/xmvsf-specials.lua` the attacks in them, pressed near the top and, as "late", so that they hit 5 ticks before the landing; `python3 tools/xmvsf_jumps.py` compares the two.
+
+* ''An attack does not change the jump'': all 570 begin, two ticks after the button, at the height the plain jump has there [MEASURED].
+* ''The attack holds the jump still for a tick'', and it can land a few ticks later than the plain jump, for some because the feet are below the floor before the landing counts [MEASURED].
+* ''The three directions are not one jump'': Ryu's goes 103 pixels high straight up, 106 forward and 114 back. Sabretooth's goes 136 high straight up and 80 forward, which lands 12 ticks sooner [MEASURED].
+* ''Who comes down on somebody is pushed off them only when low'': both are then moved apart at once, by up to 16 pixels each [ROM 0x0104D0; MEASURED].
+* ''Holding up and back guards'' instead of jumping, when the other one is attacking already [MEASURED].
+
 !! After a hit or a block
 
 The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made every move touch a Ryu who stood still or guarded, from 44 to 284 pixels, and wrote down what both did until they could act again; a button on every tick around that moment says when that is. `python3 tools/xmvsf_contacts.py` repeats the comparison.
@@ -104,7 +114,8 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
 * [OPEN] Compare: what follows was measured on somebody who stands on the ground. For one hit in the air, or on a tick of the move that no distance gave, the page says that it is not known.
-* [OPEN] Compare: 156 of the 608 moves that can hit never touched the standing Ryu, most of them jumping attacks: those are made on the way up here, and pass over. An attack on the way down is not recorded.
+* [OPEN] Compare: two who jump over each other, or begin on top of each other. Nearly all of the 11 wrong or late answers of 746 with jumping attacks are of these (`games/xmvsf/sources/jump-matchups.txt`): the page never turns anybody round.
+* [OPEN] The special moves in the air are recorded from the top of a jump straight up only. Most of them pass over a standing opponent, so what follows is not known for them.
 * [OPEN] Compare: one hit in the middle of a move is free on the tick it says in four cases of five (on a standing one 78 of 79). They can take more or fewer hits of the same move.
 * [OPEN] Compare: Juggernaut's armour is not in it. The page stuns them, and it does not know how many hits, or which moves, the armour holds against.
 * [OPEN] Compare: a projectile that meets one of a super. Who is left is not worked out, so the page says "Uncertain". The same for the moves in `varies.txt`: how they aim is not decoded.

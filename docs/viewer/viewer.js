@@ -387,7 +387,7 @@ const SpriteViewer = (() => {
       const card = document.querySelector('[data-side="' + i + '"] .row'), who = able.find(c => c.id === s.ch.id), runs = m ? m.performed.map((p, n) => fit(p) ? n : -1).filter(n => n >= 0) : [], [short, shared] = shorten(runs.map(n => m.performed[n].label));
       card.innerHTML = '<div class="chosen"><button class="face" data-open="faces" title="Choose a character"><img alt="" src="' + who.thumb + '"><span>' + esc(s.ch.name) + "</span></button>" +
         '<button class="tile" data-open="moves" title="Choose a move"><canvas></canvas><span>' + esc(m ? m.name : "Stand still") + "</span></button></div>" +
-        '<div class="versions" role="group" aria-label="Version">' + runs.map((n, k) => '<button class="btn' + (n === s.run ? " on" : "") + '" data-run="' + n + '" aria-pressed="' + (n === s.run) + '">' + esc(short[k]) + "</button>").join("") + (shared ? '<span class="faint">' + esc(shared) + "</span>" : "") +
+        '<div class="versions" role="group" aria-label="Version">' + (runs.length > 4 ? '<label>Version <select data-pick="run">' + runs.map((n, k) => opt(n, short[k], n === s.run)).join("") + "</select></label>" : runs.map((n, k) => '<button class="btn' + (n === s.run ? " on" : "") + '" data-run="' + n + '" aria-pressed="' + (n === s.run) + '">' + esc(short[k]) + "</button>").join("")) + (shared ? '<span class="faint">' + esc(shared) + "</span>" : "") +
         (s.up === null ? "" : '<label>Start height <input data-pick="up" type="number" min="0" max="200" value="' + s.up + '"></label>') + "</div>";
       portrait(card.querySelector("canvas"), s.ch, m && m.performed[s.run], !i, colours(s.ch, 0));
     });
@@ -826,8 +826,8 @@ const SpriteViewer = (() => {
     on("versus", "change", e => {
       const what = e.target.dataset.pick; if (!what) return;
       const s = S.vs.sides[e.target.closest("[data-side]").dataset.side], v = e.target.value;
-      s.up = Math.max(0, Math.min(200, +v || 0));
-      S.vs.tick = 0; renderVersus();
+      if (what === "run") { s.run = +v; s.up = null; } else s.up = Math.max(0, Math.min(200, +v || 0));
+      S.vs.tick = 0; renderVersus(); if (what === "run") document.querySelector('[data-side="' + S.vs.sides.indexOf(s) + '"] [data-pick="run"]').focus();
     });
     on("versus", "click", e => {
       const card = e.target.closest("[data-side]"), b = e.target.closest("[data-open],[data-run]"); if (!card || !b) return;

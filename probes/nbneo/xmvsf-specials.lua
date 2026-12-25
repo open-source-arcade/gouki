@@ -20,6 +20,7 @@
 --   grep -h travel part?.txt | sort -t'|' -k2,2 -k3,3 > games/xmvsf/sources/travel.txt; python3 tools/xmvsf_travel.py --stances part?.txt <the
 --   part files of a run without PROBE_TRAVEL> gathers the stance lines of both, --objects part?.txt the object lines (object|character|frame|sprite list:page:colours:box
 --   table:8 box numbers|ticks); python3 tools/xmvsf_travel.py checks it all
+--   With PROBE_TRAVEL=<gouki>/games/xmvsf/sources/jump-names.txt PROBE_NORMALS=0 its travel lines are games/xmvsf/sources/jump-travel.txt.
 --   PASS: 18 "ready ... true" lines and one "travel" line per move, button and stance, no "none", no ERR.
 -- travel|character|name|ground or air|motion|button|F=ticks until standing again, - = not within 400|gap=smallest,largest[,touched: the opponent was caught][,halt=ticks in which the opponent stood still, as in the
 --   flash of a super]|hits=first-last tick:attack
@@ -158,7 +159,9 @@ end
 local function wait(n) for _ = 1, n do tick() end end
 
 local function perform(motion, keys, air)
-  if air then hold(pad('8')); wait(5); release(); nb.input.commit(); wait(16) end
+  local way, press_on = motion:match('^(%d)/(%d+)$')           -- in a jump that way, the button on that tick of it
+  if way then hold(pad(way)); wait(5); release(); nb.input.commit(); wait(press_on - 6); motion = '5'
+  elseif air then hold(pad('8')); wait(5); release(); nb.input.commit(); wait(16) end
   local idle0 = 0
   local names = {}; for _, b in ipairs(keys) do names[#names + 1] = 'p1 fire ' .. b end
   local function press(dir) local l = pad(dir); for _, k in ipairs(names) do l[#l + 1] = k end; hold(l) end
@@ -208,7 +211,7 @@ local function measure(id, dir)
   nb.mem.set_u8(W, P1 + METER - B, LEVELS); nb.step(20); nb.state.save(dir .. '/fight.nbs'); local id2 = u16(P1 + 0x52); states = {id2 = id2}
   if TRAVEL then
     local list = {}; for line in io.lines(TRAVEL) do list[#list + 1] = line end
-    for _, l in ipairs({'Standing|ground|5', 'Crouching|ground|2', 'Jumping|air|5'}) do local n, w, m = l:match('(.*)|(.*)|(.*)')
+    for _, l in ipairs(os.getenv('PROBE_NORMALS') == '0' and {} or {'Standing|ground|5', 'Crouching|ground|2', 'Jumping|air|5'}) do local n, w, m = l:match('(.*)|(.*)|(.*)')
       list[#list + 1] = ('%d|%s|normal|%s|%s|P K|'):format(id, n, w, m) end
     for _, dir8 in ipairs({'5', '2', '8'}) do assert(nb.state.load(dir .. '/fight.nbs')); hold(pad(dir8))
       for _ = 1, 240 do nb.mem.set_u8(W, 0xFF5118 - B, 0); nb.step(1); idles() end; release(); nb.input.commit() end

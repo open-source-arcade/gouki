@@ -91,6 +91,51 @@ contact|0|Drill Claw|ground|MP+LK|hit|33|272|2Afa*10 2Aa 2A 2A^*14 6^*30 8*16|36
 contact|0|Drill Claw|ground|MP+LK|hit|35|284|2Afa*10 2Aa 2A 2A^*14 6^*30 8*16|36f*10 36 36^*22
 contact|0|Jumping|air|HK|block|23|60,68,80,92,104,116|28fa^*10 28a^*2 28^*3 8*16|24fg*10 24g*13
 contact|0|Jumping|air|HK|hit|23|60,68,80,92,104,116|28fa^*10 28a^*2 28^*3 8*16|36f*10 36*18
+contact|0|Jumping forward|air|HK|block|23|94,106,118,130,142,154,166,178,190|28fa^*10 28a^*2 28^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward|air|HK|block|24|202|28fa^*10 28a^ 28^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward|air|HK|hit|23|94,106,118,130,142,154,166,178,190|28fa^*10 28a^*2 28^*3 8*16|36f*10 36*18
+contact|0|Jumping forward|air|HK|hit|24|202|28fa^*10 28a^ 28^*3 8*16|36f*10 36*18
+contact|0|Jumping forward|air|HK|hit|29|10,22,34,46,58,70,82|28fa*10 28a 8 10*11|36f*10 36*18
+contact|0|Jumping forward, late|air|HK|block|5|24,36,48,60,72,84,96,108,120,132|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|HK|block|7|144|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|HK|hit|5|24,36,48,60,72,84,96,108,120,132|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|HK|hit|7|144|28fa^*10 28a^ 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|HP|block|9|38,50,62,74,86,98,110,122,134|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|HP|block|11|146|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|HP|hit|9|38,50,62,74,86,98,110,122,134|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|HP|hit|11|146|28fa^*10 28a^ 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|LK|block|3|17,29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|LK|block|6|125|28fa*10 28a 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|LK|hit|3|17,29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|0|Jumping forward, late|air|LK|hit|6|125|28fa*10 28a 8*16|36f*10 36*14
+contact|0|Jumping forward, late|air|LP|block|3|17,29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|LP|block|4|125|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|LP|block|7|137|28fa*9 28f 28 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|LP|hit|3|17,29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|0|Jumping forward, late|air|LP|hit|4|125|28fa^*10 28a^*2 8*16|36f*10 36*14
+contact|0|Jumping forward, late|air|LP|hit|7|137|28fa*9 28f 28 8*16|36f*10 36*14
+contact|0|Jumping forward, late|air|MK|block|7|31,43,55,67,79,91,103|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|MK|block|10|115|28fa*10 28a 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|MK|hit|7|31,43,55,67,79,91,103|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|MK|hit|10|115|28fa*10 28a 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|MP|block|4|21,33,45,57,69,81,93,105|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|MP|block|5|117|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|0|Jumping forward, late|air|MP|hit|4|21,33,45,57,69,81,93,105|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping forward, late|air|MP|hit|5|117|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|0|Jumping, late|air|HK|block|5|60,68,80,92,104,116|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|HK|hit|5|60,68,80,92,104,116|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping, late|air|HP|block|9|60,68,80,92,104|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|HP|hit|9|60,68,80,92,104|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping, late|air|LK|block|3|60,68,80,92,104|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|LK|hit|3|60,68,80,92,104|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|0|Jumping, late|air|LP|block|3|60,68,80,92,104|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|LP|block|4|116|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|LP|hit|3|60,68,80,92,104|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|0|Jumping, late|air|LP|hit|4|116|28fa^*10 28a^*2 8*16|36f*10 36*14
+contact|0|Jumping, late|air|MK|block|7|60,68,80|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|MK|hit|7|60,68,80|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|0|Jumping, late|air|MP|block|4|60,68,80,92|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|0|Jumping, late|air|MP|hit|4|60,68,80,92|28fa^*10 28a^*3 8*16|36f*10 36*18
 contact|0|Standing|ground|HK|block|6|60,68,80,92,104|28fa*10 28a*5 28*21|24fg*10 24g*13
 contact|0|Standing|ground|HK|hit|6|60,68,80,92,104|28fa*10 28a*5 28*21|36f*10 36 36^*31
 contact|0|Standing|ground|HP|block|9|60,68,80,92,104,116,128,140,152,164|28fa*10 28a*8 28*30|24fg*10 24g*13
@@ -217,6 +262,44 @@ contact|1|Gene Splice|ground|MP|hit|6|58,60,72,84,96|2Afa^*10 2Aa^*2 2Afa^*10 2A
 contact|1|Gene Splice|ground|MP|hit|7|108|2Afa^*10 2Aa^*3 2Afa^*10 2Aa^*16 2A^*10 2A*20|36f*10 36 36^*2 36f^*10 36^*18 36f^*4 36^*18
 contact|1|Jumping|air|LK|block|22|58,68|28fa^*10 28a^*3 28^ 8*16|24fg*10 24g*13
 contact|1|Jumping|air|LK|hit|22|58,68|28fa^*10 28a^*3 28^ 8*16|36f*10 36*14
+contact|1|Jumping forward|air|LK|block|23|70,82,94,106,118,130|28fa^*10 28a^*2 28^ 8*16|24fg*10 24g*13
+contact|1|Jumping forward|air|LK|hit|23|70,82,94,106,118,130|28fa^*10 28a^*2 28^ 8*16|36f*10 36*14
+contact|1|Jumping forward, late|air|HK|block|7|21,33,45,57,69,81,93,105,117,129,141|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|HK|block|9|153|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|HK|hit|7|21,33,45,57,69,81,93,105,117,129,141|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|HK|hit|9|153|28fa^*10 28a^ 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|HP|block|9|21,33,45,57,69,81,93,105,117,129|28fa^*6 28f^*4 28^ 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|HP|hit|9|21,33,45,57,69,81,93,105,117,129|28fa^*6 28f^*4 28^ 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|LK|block|3|10,22,34,46,58,70|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|LK|block|5|82|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|LK|hit|3|10,22,34,46,58,70|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|1|Jumping forward, late|air|LK|hit|5|82|28fa^*10 28a^ 8*16|36f*10 36*14
+contact|1|Jumping forward, late|air|LP|block|4|13,25,37,49,61,73,85,97|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|LP|block|8|109|28fa*10 28a 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|LP|hit|4|13,25,37,49,61,73,85,97|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|1|Jumping forward, late|air|LP|hit|8|109|28fa*10 28a 8*16|36f*10 36*14
+contact|1|Jumping forward, late|air|MK|block|5|13,25,37,49,61,73|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|MK|block|7|85|28fa*10 28a 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|MK|hit|5|13,25,37,49,61,73|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|MK|hit|7|85|28fa*10 28a 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|MP|block|5|13,25,37,49,61,73|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|MP|block|9|85|28fa*10 28a 8*16|24fg*10 24g*13
+contact|1|Jumping forward, late|air|MP|hit|5|13,25,37,49,61,73|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|1|Jumping forward, late|air|MP|hit|9|85|28fa*10 28a 8*16|36f*10 36*18
+contact|1|Jumping, late|air|HK|block|7|58,68,80,92,104,116,128|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|HK|hit|7|58,68,80,92,104,116,128|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|1|Jumping, late|air|HP|block|8|58,68,80,92,104|28fa^*7 28f^*3 28^*2 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|HP|hit|8|58,68,80,92,104|28fa^*7 28f^*3 28^*2 8*16|36f*10 36*18
+contact|1|Jumping, late|air|LK|block|3|58,68|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|LK|hit|3|58,68|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|1|Jumping, late|air|LP|block|4|58,68,80|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|LP|block|9|92|28fa*10 28a 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|LP|hit|4|58,68,80|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|1|Jumping, late|air|LP|hit|9|92|28fa*10 28a 8*16|36f*10 36*14
+contact|1|Jumping, late|air|MK|block|5|58,68|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|MK|hit|5|58,68|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|1|Jumping, late|air|MP|block|4|58|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|1|Jumping, late|air|MP|hit|4|58|28fa^*10 28a^*3 8*16|36f*10 36*18
 contact|1|Mega Optic Blast|ground|PP|block|85|100|2A*80|24fg*64 24g*13
 contact|1|Mega Optic Blast|ground|PP|block|85|232,244|2A*80|24fg*67 24g*13
 contact|1|Mega Optic Blast|ground|PP|block|86|256,268,280|2A*79|24fg*67 24g*13
@@ -417,6 +500,46 @@ contact|2|Hail Storm|ground|PP|hit|107|108|2A^*44 6^*27 8*12|36f*8 36 36f*4 36*3
 contact|2|Hail Storm|ground|PP|hit|107|96|2A^*44 6^*27 8*12|36f*8 36 36f*4 36*3 36f*30 36 36f^*4 36^*3 36*12 22*30
 contact|2|Hail Storm|ground|PP|hit|107|180|2A^*45 6^*27 8*12|36f*4 36 36f*8 36*5 36f*14 36*2 36^ 36f^*6 36^*5 36 36f*13 36 36^*22 22*29
 contact|2|Hail Storm|ground|PP|hit|107|168|2A^*45 6^*28 8*12|36f*4 36 36f*8 36*4 36f*15 36*2 36^ 36f^*6 36^*5 36 36f*8 36 36f*5 36 36f^*5 36^*2 36*12 22*30
+contact|2|Jumping forward, late|air|HK|block|7|8,20,32,44,56,68,80,92,104|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|HK|block|8|116|28fa^*10 28a^*2 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|HK|hit|7|8,20,32,44,56,68,80,92,104|28fa^*10 28a^*3 8*14|36f*10 36*24
+contact|2|Jumping forward, late|air|HK|hit|8|116|28fa^*10 28a^*2 8*14|36f*10 36*24
+contact|2|Jumping forward, late|air|HP|block|5|16,28,40,52,64,76,88,100|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|HP|block|6|112|28fa^*10 28a^*2 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|HP|block|10|124|28fa*10 28a 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|HP|hit|5|16,28,40,52,64,76,88,100|28fa^*10 28a^*3 8*14|36f*10 36*24
+contact|2|Jumping forward, late|air|HP|hit|6|112|28fa^*10 28a^*2 8*14|36f*10 36*24
+contact|2|Jumping forward, late|air|HP|hit|10|124|28fa*10 28a 8*14|36f*10 36*24
+contact|2|Jumping forward, late|air|LK|block|3|12,24,36,48,60,72,84,96,108|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|LK|block|6|120|28fa*10 28a 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|LK|hit|3|12,24,36,48,60,72,84,96,108|28fa^*10 28a^*3 8*14|36f*10 36*14
+contact|2|Jumping forward, late|air|LK|hit|6|120|28fa*10 28a 8*14|36f*10 36*14
+contact|2|Jumping forward, late|air|LP|block|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|LP|block|7|102|28fa^*10 28a^*2 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|LP|hit|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*14|36f*10 36*14
+contact|2|Jumping forward, late|air|LP|hit|7|102|28fa^*10 28a^*2 8*14|36f*10 36*14
+contact|2|Jumping forward, late|air|MK|block|11|41,53,65,77,89,101|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|MK|block|12|29,113|28fa^*10 28a^*2 8*14|24fg*10 24g*13
+contact|2|Jumping forward, late|air|MK|block|13|17|28fa^*10 28a^ 8 10*11|24fg*10 24g*13
+contact|2|Jumping forward, late|air|MK|hit|11|41,53,65,77,89,101|28fa^*10 28a^*3 8*14|36f*10 36*18
+contact|2|Jumping forward, late|air|MK|hit|12|29,113|28fa^*10 28a^*2 8*14|36f*10 36*18
+contact|2|Jumping forward, late|air|MK|hit|13|5,17|28fa^*10 28a^ 8 10*11|36f*10 36*18
+contact|2|Jumping, late|air|HK|block|7|52,56,68,80,92|28fa^*10 28a^*3 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|HK|hit|7|52,56,68,80,92|28fa^*10 28a^*3 8*12|36f*10 36*24
+contact|2|Jumping, late|air|HP|block|5|52,56,68,80,92|28fa^*10 28a^*3 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|HP|block|6|104|28fa^*10 28a^*2 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|HP|hit|5|52,56,68,80,92|28fa^*10 28a^*3 8*12|36f*10 36*24
+contact|2|Jumping, late|air|HP|hit|6|104|28fa^*10 28a^*2 8*12|36f*10 36*24
+contact|2|Jumping, late|air|LK|block|3|52,56,68,80,92,104|28fa^*10 28a^*3 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|LK|hit|3|52,56,68,80,92,104|28fa^*10 28a^*3 8*12|36f*10 36*14
+contact|2|Jumping, late|air|LP|block|6|52,56,68,80|28fa^*10 28a^*3 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|LP|block|11|92|28fa*10 28a 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|LP|hit|6|52,56,68,80|28fa^*10 28a^*3 8*12|36f*10 36*14
+contact|2|Jumping, late|air|LP|hit|11|92|28fa*10 28a 8*12|36f*10 36*14
+contact|2|Jumping, late|air|MK|block|11|52,56,68,80|28fa^*10 28a^*3 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|MK|block|12|92|28fa^*10 28a^*2 8*12|24fg*10 24g*13
+contact|2|Jumping, late|air|MK|hit|11|52,56,68,80|28fa^*10 28a^*3 8*12|36f*10 36*18
+contact|2|Jumping, late|air|MK|hit|12|92|28fa^*10 28a^*2 8*12|36f*10 36*18
 contact|2|Lightning Attack|ground|MP+LK|block|10|52,56,68,80|2Afa^*16 2Aa^*64 2A^*27 6^*4 8*12|24fg*16 24g*13
 contact|2|Lightning Attack|ground|MP+LK|block|11|92|2Afa^*16 2Aa^*63 2A^*27 6^*4 8*12|24fg*16 24g*13
 contact|2|Lightning Attack|ground|MP+LK|block|12|104|2Afa^*16 2Aa^*62 2A^*27 6^*4 8*12|24fg*16 24g*13
@@ -616,6 +739,42 @@ contact|3|Crouching|ground|MP|hit|17|140|28fa*10 28a*5 28*10|36f*10 36*18
 contact|3|Crouching|ground|MP|hit|18|152|28fa*10 28a*4 28*10|36f*10 36*18
 contact|3|Crouching|ground|MP|hit|19|164|28fa*10 28a*3 28*10|36f*10 36*18
 contact|3|Crouching|ground|MP|hit|21|176|28fa*10 28a 28*10|36f*10 36*18
+contact|3|Jumping forward, late|air|HK|block|10|50,62,74,86,98,110,122,134,146|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|HK|block|11|38,158|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|HK|hit|10|50,62,74,86,98,110,122,134,146|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|3|Jumping forward, late|air|HK|hit|11|38,158|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|3|Jumping forward, late|air|HP|block|9|23,35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|HP|block|10|119|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|HP|hit|9|23,35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|3|Jumping forward, late|air|HP|hit|10|119|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|3|Jumping forward, late|air|LK|block|5|11,23,35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|LK|block|8|119|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|LK|hit|5|11,23,35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|3|Jumping forward, late|air|LK|hit|8|119|28fa*10 28a 8*6|36f*10 36*14
+contact|3|Jumping forward, late|air|LP|block|6|20,32,44,56,68,80,92,104|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|LP|hit|6|20,32,44,56,68,80,92,104|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|3|Jumping forward, late|air|MK|block|10|29,41,53,65,77,89,101|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|MK|block|11|113,125|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|MK|hit|10|29,41,53,65,77,89,101|28fa*10 28a 8*6|36f*10 36*18
+contact|3|Jumping forward, late|air|MK|hit|11|113,125|28fa*10 28a 8*6|36f*10 36*18
+contact|3|Jumping forward, late|air|MP|block|3|17,29,41,53,65,77,89,101|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|MP|block|7|113|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping forward, late|air|MP|hit|3|17,29,41,53,65,77,89,101|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|3|Jumping forward, late|air|MP|hit|7|113|28fa*10 28a 8*6|36f*10 36*18
+contact|3|Jumping, late|air|HK|block|10|54,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|HK|hit|10|54,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|3|Jumping, late|air|HP|block|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|HP|hit|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|3|Jumping, late|air|LK|block|5|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|LK|hit|5|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|3|Jumping, late|air|LP|block|6|54,56,68,80|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|LP|hit|6|54,56,68,80|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|3|Jumping, late|air|MK|block|10|54,56,68|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|MK|block|11|80,92|28fa*10 28a 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|MK|hit|10|54,56,68|28fa*10 28a 8*6|36f*10 36*18
+contact|3|Jumping, late|air|MK|hit|11|80,92|28fa*10 28a 8*6|36f*10 36*18
+contact|3|Jumping, late|air|MP|block|3|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|3|Jumping, late|air|MP|hit|3|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|3|Kamikaze Drop|ground|LK|block|81|74,86,98,110,122,134,146,158,170|2Afa^*10 2Aa^*6 2Afa^*10 2Aa^*6 2Afa^*10 2Aa^ 2A*28|24fg*10 24g*6 24fg*10 24g*6 24fg*10 24g*13
 contact|3|Kamikaze Drop|ground|LK|block|82|182|2Afa^*10 2Aa^*5 2Afa^*10 2Aa^*6 2Afa^*10 2Aa^ 2A*28|24fg*10 24g*5 24fg*10 24g*6 24fg*10 24g*13
 contact|3|Kamikaze Drop|ground|LK|block|83|194|2Afa^*10 2Aa^*4 2Afa^*10 2Aa^*6 2Afa^*10 2Aa^ 2A*28|24fg*10 24g*4 24fg*10 24g*6 24fg*10 24g*13
@@ -772,6 +931,56 @@ contact|4|Crouching|ground|MP|hit|7|52,56,68,80,92,104,116|28fa*4 28f*6 28*21|36
 contact|4|Crouching|ground|MP|hit|9|128,140|28fa*2 28f*8 28*21|36f*10 36*18
 contact|4|Jumping|air|HP|block|20|52,56,68,80,92,104,116|28fa^*3 28f^*7 28^*12 8*6|24fg*10 24g*13
 contact|4|Jumping|air|HP|hit|20|52,56,68,80,92,104,116|28fa^*3 28f^*7 28^*12 8*6|36f*10 36*18
+contact|4|Jumping forward|air|HP|block|17|49,61,73,85,97,109,121,133,145|28fa^*6 28f^*4 28^*14 8*14|24fg*10 24g*13
+contact|4|Jumping forward|air|HP|block|19|157|28fa^*4 28f^*6 28^*12 8*14|24fg*10 24g*13
+contact|4|Jumping forward|air|HP|hit|17|49,61,73,85,97,109,121,133,145|28fa^*6 28f^*4 28^*14 8*14|36f*10 36*18
+contact|4|Jumping forward|air|HP|hit|19|157|28fa^*4 28f^*6 28^*12 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|HK|block|9|6|28fa^*10 28a^*3 8 10*11|24fg*10 24g*13
+contact|4|Jumping forward, late|air|HK|block|9|18,30,42,54,66,78,90,102,114,126,138|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|HK|block|12|150|28fa*10 28a 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|HK|hit|9|6|28fa^*10 28a^*3 8 10*11|36f*10 36*18
+contact|4|Jumping forward, late|air|HK|hit|9|18,30,42,54,66,78,90,102,114,126,138|28fa^*10 28a^*3 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|HK|hit|12|150|28fa*10 28a 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|HP|block|12|24,36,48,60,72,84,96,108,120,132|28fa^*10 28a^ 28^*2 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|HP|block|13|144|28fa^*10 28^*2 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|HP|hit|12|24,36,48,60,72,84,96,108,120,132|28fa^*10 28a^ 28^*2 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|HP|hit|13|144|28fa^*10 28^*2 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|LK|block|4|8,20,32,44,56,68,80,92,104,116|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|LK|block|8|128|28fa*10 28a 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|LK|hit|4|8,20,32,44,56,68,80,92,104,116|28fa^*10 28a^*3 8*14|36f*10 36*14
+contact|4|Jumping forward, late|air|LK|hit|8|128|28fa*10 28a 8*14|36f*10 36*14
+contact|4|Jumping forward, late|air|LP|block|4|8,20,32,44,56,68,80|28fa^*5 28f^*5 28^*3 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|LP|block|5|92|28fa^*4 28f^*6 28^*2 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|LP|hit|4|8,20,32,44,56,68,80|28fa^*5 28f^*5 28^*3 8*14|36f*10 36*14
+contact|4|Jumping forward, late|air|LP|hit|5|92|28fa^*4 28f^*6 28^*2 8*14|36f*10 36*14
+contact|4|Jumping forward, late|air|MK|block|7|2|28fa^*10 28a^*3 8 10*11|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MK|block|7|14,26,38,50,62,74,86,98|28fa^*10 28a^*3 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MK|block|10|110|28fa*10 28a 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MK|hit|7|2|28fa^*10 28a^*3 8 10*11|36f*10 36*18
+contact|4|Jumping forward, late|air|MK|hit|7|14,26,38,50,62,74,86,98|28fa^*10 28a^*3 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|MK|hit|10|110|28fa*10 28a 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|MP|block|7|2|28fa^*8 28f^*2 28^*3 8 10*11|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MP|block|7|14,26,38,50,62,74,86|28fa^*8 28f^*2 28^*3 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MP|block|8|98|28fa^*7 28f^*3 28^*2 8*14|24fg*10 24g*13
+contact|4|Jumping forward, late|air|MP|hit|7|2|28fa^*8 28f^*2 28^*3 8 10*11|36f*10 36*18
+contact|4|Jumping forward, late|air|MP|hit|7|14,26,38,50,62,74,86|28fa^*8 28f^*2 28^*3 8*14|36f*10 36*18
+contact|4|Jumping forward, late|air|MP|hit|8|98|28fa^*7 28f^*3 28^*2 8*14|36f*10 36*18
+contact|4|Jumping, late|air|HK|block|9|52,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|HK|hit|9|52,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|4|Jumping, late|air|HP|block|12|52,56,68,80,92,104,116|28fa^*10 28a^ 28^*2 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|HP|hit|12|52,56,68,80,92,104,116|28fa^*10 28a^ 28^*2 8*6|36f*10 36*18
+contact|4|Jumping, late|air|LK|block|4|52,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|LK|block|8|116|28fa*10 28a 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|LK|hit|4|52,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|4|Jumping, late|air|LK|hit|8|116|28fa*10 28a 8*6|36f*10 36*14
+contact|4|Jumping, late|air|LP|block|5|52,56,68,80|28fa^*4 28f^*6 28^*2 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|LP|hit|5|52,56,68,80|28fa^*4 28f^*6 28^*2 8*6|36f*10 36*14
+contact|4|Jumping, late|air|MK|block|7|52,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|MK|block|11|92|28fa*10 28a 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|MK|hit|7|52,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|4|Jumping, late|air|MK|hit|11|92|28fa*10 28a 8*6|36f*10 36*18
+contact|4|Jumping, late|air|MP|block|7|52,56,68,80|28fa^*8 28f^*2 28^*3 8*6|24fg*10 24g*13
+contact|4|Jumping, late|air|MP|hit|7|52,56,68,80|28fa^*8 28f^*2 28^*3 8*6|36f*10 36*18
 contact|4|Kinetic Card|ground|HP|block|32|51,53,65,77,89,101|2A*28|24fg*2 24g*13
 contact|4|Kinetic Card|ground|HP|block|33|113,125|2A*27|24fg*2 24g*13
 contact|4|Kinetic Card|ground|HP|block|34|137,149,161|2A*26|24fg*2 24g*13
@@ -1046,6 +1255,77 @@ contact|5|Jumping|air|HK|block|17|64,68,80,92|28fa^*10 28a^*3 28^*3 6^ 8*16|24fg
 contact|5|Jumping|air|HK|hit|17|64,68,80,92|28fa^*10 28a^*3 28^*3 6^ 8*16|36f*10 36*18
 contact|5|Jumping|air|HP|block|18|64,68,80,92|28fa^*10 28a^*4 28^*2 8*16|24fg*10 24g*13
 contact|5|Jumping|air|HP|hit|18|64,68,80,92|28fa^*10 28a^*4 28^*2 8*16|36f*10 36*24
+contact|5|Jumping forward|air|HK|block|9|26,38,50,62,74,86,98,110,122|28fa^*10 28a^*4 28^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HK|block|10|134|28fa^*10 28a^*4 28^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HK|block|12|146|28fa^*10 28a^*4 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HK|block|14|158|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HK|block|16|170|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HK|hit|9|26,38,50,62,74,86,98,110,122|28fa^*10 28a^*4 28^*3 8*16|36f*10 36*18
+contact|5|Jumping forward|air|HK|hit|10|134|28fa^*10 28a^*4 28^*2 8*16|36f*10 36*18
+contact|5|Jumping forward|air|HK|hit|12|146|28fa^*10 28a^*4 8*16|36f*10 36*18
+contact|5|Jumping forward|air|HK|hit|14|158|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|5|Jumping forward|air|HK|hit|16|170|28fa*10 28a 8*16|36f*10 36*18
+contact|5|Jumping forward|air|HP|block|10|62,74,86,98,110,122,134|28fa^*10 28a^*6 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HP|block|11|146|28fa^*10 28a^*5 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HP|block|13|158|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HP|block|15|170|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HP|block|17|182|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|HP|hit|10|62,74,86,98,110,122,134|28fa^*10 28a^*6 8*16|36f*10 36*24
+contact|5|Jumping forward|air|HP|hit|11|146|28fa^*10 28a^*5 8*16|36f*10 36*24
+contact|5|Jumping forward|air|HP|hit|13|158|28fa^*10 28a^*3 8*16|36f*10 36*24
+contact|5|Jumping forward|air|HP|hit|15|170|28fa^*10 28a^ 8*16|36f*10 36*24
+contact|5|Jumping forward|air|HP|hit|17|182|28fa*10 28a 8*16|36f*10 36*24
+contact|5|Jumping forward|air|LK|block|15|74,86,98,110,122,134,146,158,170|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|LK|block|17|182|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|LK|hit|15|74,86,98,110,122,134,146,158,170|28fa^*10 28a^ 8*16|36f*10 36*14
+contact|5|Jumping forward|air|LK|hit|17|182|28fa*10 28a 8*16|36f*10 36*14
+contact|5|Jumping forward|air|MK|block|14|74,86,98,110,122,134,146,158,170,182,194|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|MK|hit|14|74,86,98,110,122,134,146,158,170,182,194|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|5|Jumping forward|air|MP|block|10|62,74,86,98,110,122,134,146|28fa^*10 28a^*2 28^*4 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|MP|block|11|158|28fa^*10 28a^ 28^*4 8*16|24fg*10 24g*13
+contact|5|Jumping forward|air|MP|hit|10|62,74,86,98,110,122,134,146|28fa^*10 28a^*2 28^*4 8*16|36f*10 36*18
+contact|5|Jumping forward|air|MP|hit|11|158|28fa^*10 28a^ 28^*4 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|HK|block|9|30,42,54,66,78,90,102,114,126|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HK|block|10|138|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HK|block|12|150|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HK|hit|9|30|28fa^*10 28a^*3 8 10*11|36f*10 36*18
+contact|5|Jumping forward, late|air|HK|hit|9|42,54,66,78,90,102,114,126|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|HK|hit|10|138|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|HK|hit|12|150|28fa*10 28a 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|HP|block|10|59,71,83,95,107,119,131,143|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HP|block|12|155|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HP|block|14|167|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|HP|hit|10|59,71,83,95,107,119,131,143|28fa^*10 28a^*3 8*16|36f*10 36*24
+contact|5|Jumping forward, late|air|HP|hit|12|155|28fa^*10 28a^ 8*16|36f*10 36*24
+contact|5|Jumping forward, late|air|HP|hit|14|167|28fa*10 28a 8*16|36f*10 36*24
+contact|5|Jumping forward, late|air|LK|block|6|29,41,53,65,77,89,101,113,125|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|LK|block|8|137|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|LK|hit|6|29,41,53,65,77,89,101,113,125|28fa^*10 28a^ 8*16|36f*10 36*14
+contact|5|Jumping forward, late|air|LK|hit|8|137|28fa*10 28a 8*16|36f*10 36*14
+contact|5|Jumping forward, late|air|LP|block|4|41,53,65,77,89,101,113,125,137|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|LP|block|6|29,149|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|LP|hit|4|41,53,65,77,89,101,113,125,137|28fa^*10 28a^*3 8*16|36f*10 36*14
+contact|5|Jumping forward, late|air|LP|hit|6|29,149|28fa^*10 28a^ 8*16|36f*10 36*14
+contact|5|Jumping forward, late|air|MK|block|9|49,61,73,85,97,109,121,133,145,157,169|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|MK|hit|9|49,61,73,85,97,109,121,133,145,157,169|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|MP|block|7|44,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|MP|block|8|140|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|MP|block|10|152|28fa*10 28a 8*16|24fg*10 24g*13
+contact|5|Jumping forward, late|air|MP|hit|7|44,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|MP|hit|8|140|28fa^*10 28a^*2 8*16|36f*10 36*18
+contact|5|Jumping forward, late|air|MP|hit|10|152|28fa*10 28a 8*16|36f*10 36*18
+contact|5|Jumping, late|air|HK|block|9|64,68,80,92|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|HK|hit|9|64,68,80,92|28fa^*10 28a^*3 8*16|36f*10 36*18
+contact|5|Jumping, late|air|HP|block|10|64,68,80,92|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|HP|hit|10|64,68,80,92|28fa^*10 28a^*3 8*16|36f*10 36*24
+contact|5|Jumping, late|air|LK|block|6|64,68,80,92|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|LK|hit|6|64,68,80,92|28fa^*10 28a^ 8*16|36f*10 36*14
+contact|5|Jumping, late|air|LP|block|5|64,68,80,92,104,116|28fa^*10 28a^*2 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|LP|hit|5|64,68,80,92,104,116|28fa^*10 28a^*2 8*16|36f*10 36*14
+contact|5|Jumping, late|air|MK|block|10|64,68,80,92,104,116,128|28fa^*10 28a^ 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|MK|hit|10|64,68,80,92,104,116,128|28fa^*10 28a^ 8*16|36f*10 36*18
+contact|5|Jumping, late|air|MP|block|7|64,68,80,92,104|28fa^*10 28a^*3 8*16|24fg*10 24g*13
+contact|5|Jumping, late|air|MP|hit|7|64,68,80,92,104|28fa^*10 28a^*3 8*16|36f*10 36*18
 contact|5|Mega Birdy|ground|KK|block|112|66|2A*107|24fg 24g*4 24fg 24g*4 24fg*2 24g*3 24fg 24g*5 24fg 24g*4 24fg 24g*4 24fg 24g*4 24fg 24g*5 24fg 24g*2 24fg 24g*7 24fg 24g*19 24fg 24g*3 24fg 24g*4 24fg 24g 24fg 24g*12 24fg 24g*13
 contact|5|Mega Birdy|ground|KK|block|112|78|2A*108|24fg 24g*4 24fg 24g*5 24fg*2 24g*2 24fg 24g*5 24fg*2 24g*3 24fg 24g*30 24fg 24g*33 24fg 24g*13 24*12 24fg 24g*13
 contact|5|Mega Birdy|ground|KK|block|113|90|2A*107|24fg 24g*8 24fg*2 24g*3 24fg*2 24g*3 24fg*2 24g*18 24fg 24g*40 24fg 24g*3 24fg 24g*20 24fg*2 24g*13
@@ -1245,6 +1525,59 @@ contact|6|Jumping|air|LP|hit|14|104,116,128,140,152,164,176,188|28fa^*10 28a^*4 
 contact|6|Jumping|air|LP|hit|18|92|28fa*10 28a 8*4|36f*10 36*14
 contact|6|Jumping|air|MP|block|11|78,80,92,104,116,128,140,152|28fa^*10 28a^*2 28^*5 8*4|24fg*10 24g*13
 contact|6|Jumping|air|MP|hit|11|78,80,92,104,116,128,140,152|28fa^*10 28a^*2 28^*5 8*4|36f*10 36*18
+contact|6|Jumping back|air|LK|block|6|132,134,146|28fa^*10 28a^*9 28^*4 8*4|24fg*10 24g*13
+contact|6|Jumping back|air|LK|hit|6|132,134,146|28fa^*10 28a^*9 28^*4 8*4|36f*10 36*14
+contact|6|Jumping back|air|LP|block|15|132,134,146,158|28fa^*10 28a^*4 8*4|24fg*10 24g*13
+contact|6|Jumping back|air|LP|hit|15|132,134,146,158|28fa^*10 28a^*4 8*4|36f*10 36*14
+contact|6|Jumping back|air|MP|block|12|132,134|28fa^*10 28a^ 28^*6 8*4|24fg*10 24g*13
+contact|6|Jumping back|air|MP|hit|12|132,134|28fa^*10 28a^ 28^*6 8*4|36f*10 36*18
+contact|6|Jumping back, late|air|LK|block|5|159|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping back, late|air|LK|hit|5|159|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping back, late|air|LP|block|5|159,161,173,185,197|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping back, late|air|LP|hit|5|159,161,173,185,197|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping back, late|air|MK|block|6|157,159,171,183|28fa^*10 28a^*2 28^ 8*4|24fg*10 24g*13
+contact|6|Jumping back, late|air|MK|hit|6|157,159,171,183|28fa^*10 28a^*2 28^ 8*4|36f*10 36*18
+contact|6|Jumping forward|air|HP|block|12|39,51,63,75,87,99,111,123,135,147|28fa^*10 28a^ 28^*6 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|HP|hit|12|39,51,63,75,87,99,111,123,135,147|28fa^*10 28a^ 28^*6 8*4|36f*10 36*24
+contact|6|Jumping forward|air|LK|block|6|25,27,39,51,63,75,87,99,111,123,135,147,159,171|28fa^*10 28a^*9 28^*4 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|LK|block|7|183|28fa^*10 28a^*9 28^*3 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|LK|block|13|195|28fa^*10 28a^*4 28^*2 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|LK|hit|6|25,27|28fa^*10 28a^*9 28^*4 8 10*11|36f*10 36*14
+contact|6|Jumping forward|air|LK|hit|6|39,51,63,75,87,99,111,123,135,147,159,171|28fa^*10 28a^*9 28^*4 8*4|36f*10 36*14
+contact|6|Jumping forward|air|LK|hit|7|183|28fa^*10 28a^*9 28^*3 8*4|36f*10 36*14
+contact|6|Jumping forward|air|LK|hit|13|195|28fa^*10 28a^*4 28^*2 8*4|36f*10 36*14
+contact|6|Jumping forward|air|LP|block|15|135,147,159,171,183,195,207,219,231|28fa^*10 28a^*4 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|LP|hit|15|135,147,159,171,183,195,207,219,231|28fa^*10 28a^*4 8*4|36f*10 36*14
+contact|6|Jumping forward|air|MP|block|12|87,99,111,123,135,147,159,171,183|28fa^*10 28a^ 28^*6 8*4|24fg*10 24g*13
+contact|6|Jumping forward|air|MP|hit|12|87,99,111,123,135,147,159,171,183|28fa^*10 28a^ 28^*6 8*4|36f*10 36*18
+contact|6|Jumping forward, late|air|HK|block|13|17,19,31,43,55,67,79,91,103,115|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|HK|hit|13|17,19|28fa^*10 28a^*3 8 10*11|36f*10 36*24
+contact|6|Jumping forward, late|air|HK|hit|13|31,43,55,67,79,91,103,115|28fa^*10 28a^*3 8*4|36f*10 36*24
+contact|6|Jumping forward, late|air|HP|block|11|26,38,50,62,74,86,98,110,122,134,146|28fa^*10 28a^ 28^*2 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|HP|hit|11|26,38,50,62,74,86,98,110,122,134,146|28fa^*10 28a^ 28^*2 8*4|36f*10 36*24
+contact|6|Jumping forward, late|air|LK|block|5|12,24,36,48,60,72,84,96,108,120,132,144,156,168,180|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|LK|block|11|192|28fa*10 28a 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|LK|hit|5|12|28fa^*10 28a^*3 8 10*11|36f*10 36*14
+contact|6|Jumping forward, late|air|LK|hit|5|24,36,48,60,72,84,96,108,120,132,144,156,168,180|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping forward, late|air|LK|hit|11|192|28fa*10 28a 8*4|36f*10 36*14
+contact|6|Jumping forward, late|air|LP|block|5|84,96,108,120,132,144,156,168,180,192,204|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|LP|hit|5|84,96,108,120,132,144,156,168,180,192,204|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping forward, late|air|MK|block|6|26,38,50,62,74,86,98,110,122,134,146,158,170,182,194,206|28fa^*10 28a^*2 28^ 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|MK|hit|6|26,38,50,62,74,86,98,110,122,134,146,158,170,182,194,206|28fa^*10 28a^*2 28^ 8*4|36f*10 36*18
+contact|6|Jumping forward, late|air|MP|block|11|55,67,79,91,103,115,127,139,151,163,175,187|28fa*10 28a 8*4|24fg*10 24g*13
+contact|6|Jumping forward, late|air|MP|hit|11|55,67,79,91,103,115,127,139,151,163,175,187|28fa*10 28a 8*4|36f*10 36*18
+contact|6|Jumping, late|air|HK|block|13|78,80,92|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|HK|hit|13|78,80,92|28fa^*10 28a^*3 8*4|36f*10 36*24
+contact|6|Jumping, late|air|HP|block|11|78,80,92,104,116|28fa^*10 28a^ 28^*2 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|HP|hit|11|78,80,92,104,116|28fa^*10 28a^ 28^*2 8*4|36f*10 36*24
+contact|6|Jumping, late|air|LK|block|5|78,80,92,104,116,128,140,152,164|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|LK|hit|5|78,80,92,104,116,128,140,152,164|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping, late|air|LP|block|5|78,80,92,104,116,128,140,152,164,176,188,200|28fa^*10 28a^*3 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|LP|hit|5|78,80,92,104,116,128,140,152,164,176,188,200|28fa^*10 28a^*3 8*4|36f*10 36*14
+contact|6|Jumping, late|air|MK|block|6|78,80,92,104,116,128,140,152,164,176,188|28fa^*10 28a^*2 28^ 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|MK|hit|6|78,80,92,104,116,128,140,152,164,176,188|28fa^*10 28a^*2 28^ 8*4|36f*10 36*18
+contact|6|Jumping, late|air|MP|block|11|78,80,92,104,116,128,140,152,164|28fa*10 28a 8*4|24fg*10 24g*13
+contact|6|Jumping, late|air|MP|hit|11|78,80,92,104,116,128,140,152,164|28fa*10 28a 8*4|36f*10 36*18
 contact|6|Lift Up Throw|ground|HK|hit|3|80,90|32 32f*10 32*183|34^*67 34*90 34^*6 34f^*4 34^*45 34*12 2E*14 22*29
 contact|6|Lift Up Throw|ground|LK|hit|3|80,90|32 32f*10 32*183|34^*67 34*90 34^*6 34f^*4 34^*45 34*12 2E*14 22*29
 contact|6|Lift Up Throw|ground|MK|hit|3|80,90|32 32f*10 32*183|34^*67 34*90 34^*6 34f^*4 34^*45 34*12 2E*14 22*29
@@ -1471,6 +1804,65 @@ contact|7|Jumping|air|HK|block|12|54,56,68,80,92,104|28fa^*10 28a^*3 28^*7 8*22|
 contact|7|Jumping|air|HK|hit|12|54,56,68,80,92,104|28fa^*10 28a^*3 28^*7 8*22|36f*10 36*18
 contact|7|Jumping|air|HP|block|14|54,56,68,80,92,104|28fa^*10 28a^*7 28^ 8*22|24fg*10 24g*13
 contact|7|Jumping|air|HP|hit|14|54,56,68,80,92,104|28fa^*10 28a^*7 28^ 8*22|36f*10 36*18
+contact|7|Jumping forward|air|HK|block|12|26,38,50,62,74,86,98,110,122,134|28fa^*10 28a^*3 28^*7 8*22|24fg*10 24g*13
+contact|7|Jumping forward|air|HK|hit|12|14|28fa^*10 28a^*3 28^*7 8 10*11|36f*10 36*18
+contact|7|Jumping forward|air|HK|hit|12|26,38,50,62,74,86,98,110,122,134|28fa^*10 28a^*3 28^*7 8*22|36f*10 36*18
+contact|7|Jumping forward|air|HP|block|14|62,74,86,98,110,122,134,146|28fa^*10 28a^*7 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward|air|HP|block|17|158|28fa^*10 28a^ 28^*4 8*22|24fg*10 24g*13
+contact|7|Jumping forward|air|HP|block|21|170|28fa^*10 28a^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward|air|HP|hit|14|62,74,86,98,110,122,134,146|28fa^*10 28a^*7 28^ 8*22|36f*10 36*18
+contact|7|Jumping forward|air|HP|hit|17|158|28fa^*10 28a^ 28^*4 8*22|36f*10 36*18
+contact|7|Jumping forward|air|HP|hit|21|170|28fa^*10 28a^ 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HK|block|7|2|28fa^*10 28a^*2 28^ 8 10*11|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HK|block|7|14,26,38,50,62,74,86,98,110,122|28fa^*10 28a^*2 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HK|block|9|134|28fa^*10 28a^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HK|hit|7|2,14|28fa^*10 28a^*2 28^ 8 10*11|36f*10 36*18
+contact|7|Jumping forward, late|air|HK|hit|7|26,38,50,62,74,86,98,110,122|28fa^*10 28a^*2 28^ 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HK|hit|9|134|28fa^*10 28a^ 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HP|block|9|44,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HP|block|10|32|28fa^*10 28a^*2 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HP|block|11|140|28fa^*10 28a^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HP|block|14|152|28fa*10 28a 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|HP|hit|9|44,56,68,80,92,104,116,128|28fa^*10 28a^*3 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HP|hit|10|32|28fa^*10 28a^*2 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HP|hit|11|140|28fa^*10 28a^ 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|HP|hit|14|152|28fa*10 28a 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|LK|block|3|14,26,38,50,62,74,86,98,110,122|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LK|block|6|134|28fa*10 28a 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LK|hit|3|14,26,38,50,62,74,86,98,110,122|28fa^*10 28a^*3 8*22|36f*10 36*14
+contact|7|Jumping forward, late|air|LK|hit|6|134|28fa*10 28a 8*22|36f*10 36*14
+contact|7|Jumping forward, late|air|LP|block|3|2|28fa^*10 28a^*2 28^ 8 10*11|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LP|block|3|14,26,38,50,62,74,86,98|28fa^*10 28a^*2 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LP|block|4|110|28fa^*10 28a^ 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LP|block|8|122|28fa*10 28a 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|LP|hit|3|2|28fa^*10 28a^*2 28^ 8 10*11|36f*10 36*14
+contact|7|Jumping forward, late|air|LP|hit|3|14,26,38,50,62,74,86,98|28fa^*10 28a^*2 28^ 8*22|36f*10 36*14
+contact|7|Jumping forward, late|air|LP|hit|4|110|28fa^*10 28a^ 28^ 8*22|36f*10 36*14
+contact|7|Jumping forward, late|air|LP|hit|8|122|28fa*10 28a 8*22|36f*10 36*14
+contact|7|Jumping forward, late|air|MK|block|3|26,38,50,62,74,86,98,110|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MK|block|4|14|28fa^*10 28a^*2 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MK|block|5|122|28fa^*10 28a^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MK|hit|3|26,38,50,62,74,86,98,110|28fa^*10 28a^*3 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|MK|hit|4|14|28fa^*10 28a^*2 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|MK|hit|5|122|28fa^*10 28a^ 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|MP|block|5|32,44,56,68,80,92,104,116|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MP|block|6|20|28fa^*10 28a^*2 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MP|block|7|128|28fa^*10 28a^ 8*22|24fg*10 24g*13
+contact|7|Jumping forward, late|air|MP|hit|5|32,44,56,68,80,92,104,116|28fa^*10 28a^*3 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|MP|hit|6|20|28fa^*10 28a^*2 8*22|36f*10 36*18
+contact|7|Jumping forward, late|air|MP|hit|7|128|28fa^*10 28a^ 8*22|36f*10 36*18
+contact|7|Jumping, late|air|HK|block|7|54,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|HK|hit|7|54,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*22|36f*10 36*18
+contact|7|Jumping, late|air|HP|block|9|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|HP|hit|9|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|36f*10 36*18
+contact|7|Jumping, late|air|LK|block|3|54,56,68,80,92,104,116|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|LK|hit|3|54,56,68,80,92,104,116|28fa^*10 28a^*3 8*22|36f*10 36*14
+contact|7|Jumping, late|air|LP|block|3|54,56,68,80,92|28fa^*10 28a^*2 28^ 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|LP|hit|3|54,56,68,80,92|28fa^*10 28a^*2 28^ 8*22|36f*10 36*14
+contact|7|Jumping, late|air|MK|block|3|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|MK|hit|3|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|36f*10 36*18
+contact|7|Jumping, late|air|MP|block|5|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|24fg*10 24g*13
+contact|7|Jumping, late|air|MP|hit|5|54,56,68,80,92,104|28fa^*10 28a^*3 8*22|36f*10 36*18
 contact|7|Magnetic Shockwave|ground|PP|block|87|89|2A*77|24fg*8 24g*4 24fg*8 24g*4 24fg*8 24g*2 24fg*8 24g*13
 contact|7|Magnetic Shockwave|ground|PP|block|87|101,113,125,137,149|2A*77|24fg*8 24g*4 24fg*8 24g*4 24fg*8 24g*2 24fg*8 24g*3 24fg*7 24g*13
 contact|7|Magnetic Shockwave|ground|PP|block|99|161,173,185,197,209|2A*65|24fg*8 24g*4 24fg*8 24g*2 24fg*8 24g*3 24fg*7 24g*13
@@ -1697,6 +2089,52 @@ contact|9|Jumping|air|LK|block|16|54,56,68|28fa^*10 28a^*2 6^*8 8*6|24fg*10 24g*
 contact|9|Jumping|air|LK|hit|16|54,56,68|28fa^*10 28a^*2 6^*8 8*6|36f*10 36*14
 contact|9|Jumping|air|MK|block|16|54,56,68,80,92|28fa^*10 28a^ 28^*9 8*6|24fg*10 24g*13
 contact|9|Jumping|air|MK|hit|16|54,56,68,80,92|28fa^*10 28a^ 28^*9 8*6|36f*10 36*18
+contact|9|Jumping forward|air|LK|block|17|34,46,58,70,82,94,106,118|28fa^*10 28a^ 6^*8 8*6|24fg*10 24g*13
+contact|9|Jumping forward|air|LK|hit|17|22,34,46,58,70,82,94,106,118|28fa^*10 28a^ 6^*8 8*6|36f*10 36*14
+contact|9|Jumping forward, late|air|HK|block|8|12|28fa^*10 28a^*3 8 10*5|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HK|block|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HK|block|9|132|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HK|block|12|144|28fa*10 28a 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HK|hit|8|12|28fa^*10 28a^*3 8 10*5|36f*10 36*18
+contact|9|Jumping forward, late|air|HK|hit|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|HK|hit|9|132|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|HK|hit|12|144|28fa*10 28a 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|HP|block|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HP|block|12|123|28fa*10 28a 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|HP|hit|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|9|Jumping forward, late|air|HP|hit|12|123|28fa*10 28a 8*6|36f*10 36*24
+contact|9|Jumping forward, late|air|LK|block|8|24,36,48,60,72,84|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|LK|block|10|96|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|LK|hit|8|24,36,48,60,72,84|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|9|Jumping forward, late|air|LK|hit|10|96|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|9|Jumping forward, late|air|LP|block|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|LP|block|9|102|28fa*10 28a 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|LP|hit|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|9|Jumping forward, late|air|LP|hit|9|102|28fa*10 28a 8*6|36f*10 36*14
+contact|9|Jumping forward, late|air|MK|block|10|30,42,54,66,78,90,102,114,126|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|MK|block|13|138|28fa*10 28a 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|MK|hit|10|30,42,54,66,78,90,102,114,126|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|MK|hit|13|138|28fa*10 28a 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|MP|block|10|30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping forward, late|air|MP|hit|10|114|28fa^*10 28a^*3 28a*2 8*6|36f*10 36*18
+contact|9|Jumping forward, late|air|MP|hit|10|30,42,54,66,78,90,102|28fa^*10 28a^*3 28fa*10 28a 8*6|36f*10 36*3 36f*10 36*18
+contact|9|Jumping, late|air|HK|block|8|54,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|HK|hit|8|54,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|9|Jumping, late|air|HP|block|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|HP|hit|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|9|Jumping, late|air|LK|block|8|54,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|LK|hit|8|54,56,68|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|9|Jumping, late|air|LP|block|6|54,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|LP|block|9|80|28fa*10 28a 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|LP|hit|6|54,56,68|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|9|Jumping, late|air|LP|hit|9|80|28fa*10 28a 8*6|36f*10 36*14
+contact|9|Jumping, late|air|MK|block|10|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|MK|block|12|104|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|MK|hit|10|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|9|Jumping, late|air|MK|hit|12|104|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|9|Jumping, late|air|MP|block|10|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|9|Jumping, late|air|MP|hit|10|80,92|28fa^*10 28a^*3 28a 8*6|36f*10 36*18
+contact|9|Jumping, late|air|MP|hit|10|54,56,68|28fa^*10 28a^*3 28fa*10 28a 8*6|36f*10 36*3 36f*10 36*18
 contact|9|Shinkuu Hadouken|ground|PP|block|86|208|2A*105|24fg*4 24g*2 24fg*6 24g*2 24fg*8 24g*2 24fg*6 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*8 24g 24fg*6 24g*13
 contact|9|Shinkuu Hadouken|ground|PP|block|86|220|2A*105|24fg*4 24g*2 24fg*8 24g*2 24fg*6 24g*2 24fg*8 24g*2 24fg*6 24g*2 24fg*8 24g*2 24fg*6 24g 24fg*8 24g*13
 contact|9|Shinkuu Hadouken|ground|PP|block|86|196|2A*105|24fg*4 24g*2 24fg*8 24g*2 24fg*6 24g*2 24fg*8 24g*2 24fg*8 24g*2 24fg*6 24g*2 24fg*8 24g 24fg*8 24g*13
@@ -1879,6 +2317,51 @@ contact|10|Hadouken|ground|MP|hit|54|268|2A|36f*4 36*24
 contact|10|Hadouken|ground|MP|hit|57|280||36f*4 36*24
 contact|10|Jumping|air|MK|block|18|54,56,68,80|28fa^*10 28a^ 6^*7 8*6|24fg*10 24g*13
 contact|10|Jumping|air|MK|hit|18|54,56,68,80|28fa^*10 28a^ 6^*7 8*6|36f*10 36*18
+contact|10|Jumping forward|air|MK|block|18|34,46,58,70,82,94,106,118,130,142|28fa^*10 28a^ 6^*7 8*6|24fg*10 24g*13
+contact|10|Jumping forward|air|MK|hit|18|10,22,34,46,58,70,82,94,106,118,130,142|28fa^*10 28a^ 6^*7 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|HK|block|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|HK|block|10|132|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|HK|hit|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|HK|hit|10|132|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|HP|block|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|HP|block|12|123|28fa*10 28a 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|HP|hit|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|10|Jumping forward, late|air|HP|hit|12|123|28fa*10 28a 8*6|36f*10 36*24
+contact|10|Jumping forward, late|air|LK|block|8|24,36,48,60,72|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|LK|block|9|84|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|LK|hit|8|24,36,48,60,72|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|LK|hit|9|84|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|LK|hit|12|96|28fa*10 28a 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|LP|block|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|LP|block|9|102|28fa*10 28a 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|LP|hit|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|10|Jumping forward, late|air|LP|hit|9|102|28fa*10 28a 8*6|36f*10 36*14
+contact|10|Jumping forward, late|air|MK|block|9|15|28fa^*10 28a^*3 8 10*5|24fg*10 24g*13
+contact|10|Jumping forward, late|air|MK|block|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|MK|block|12|123|28fa*10 28a 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|MK|hit|9|15|28fa^*10 28a^*3 8 10*5|36f*10 36*18
+contact|10|Jumping forward, late|air|MK|hit|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|MK|hit|12|123|28fa*10 28a 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|MP|block|6|18,30,42,54,66,78,90,102|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|MP|block|10|114|28fa*10 28a 8*6|24fg*10 24g*13
+contact|10|Jumping forward, late|air|MP|hit|6|18,30,42,54,66,78,90,102|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping forward, late|air|MP|hit|10|114|28fa*10 28a 8*6|36f*10 36*18
+contact|10|Jumping, late|air|HK|block|8|54,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|HK|hit|8|54,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping, late|air|HP|block|9|54,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|HP|block|11|92|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|HP|hit|9|54,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|10|Jumping, late|air|HP|hit|11|92|28fa^*10 28a^ 8*6|36f*10 36*24
+contact|10|Jumping, late|air|LK|block|8|54,56|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|LK|hit|8|54,56|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping, late|air|LP|block|6|54,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|LP|block|9|80|28fa*10 28a 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|LP|hit|6|54,56,68|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|10|Jumping, late|air|LP|hit|9|80|28fa*10 28a 8*6|36f*10 36*14
+contact|10|Jumping, late|air|MK|block|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|MK|hit|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|10|Jumping, late|air|MP|block|6|54,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|10|Jumping, late|air|MP|hit|6|54,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|10|Shinryuken|ground|KK|hit|62|54,64,76|2Afa*2 2Aa*4 2Afa*2 2Aa*4 2Afa*2 2Aa 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*3 2Afa^*2 2Aa^*6 2A^*44 2A*6 0*41 14*4 14^*16 14*23|36f*2 36 36^*3 36f^*2 36^*4 36f^*2 36^ 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*3 36f^*2 36^*85 36*12 22*30
 contact|10|Shoryuken|ground|HP|block|3|54,60|2Afa*10 2Aa*2 2Afa*10 2Aa*5 2Aa^*25 2A^*30 2A*9|24fg*10 24g*2 24fg*10 24g*13
 contact|10|Shoryuken|ground|HP|block|3|72|2Afa*10 2Aa*7 2Aa^*25 2A^*30 2A*9|24fg*10 24g*13
@@ -2020,6 +2503,44 @@ contact|11|Hyakuretsukyaku|ground|MK|hit|22|104|2Afa*6 2Aa*2 2A*2 2Afa*6 2Aa*2 2
 contact|11|Hyakuretsukyaku|ground|MK|hit|30|128,140,152|2Afa*6 2Aa*2 2A*2 2Aa*2 2A*2 2Aa*2 2A*2 2Aa*2 2A*8|36f*6 36 36^*9
 contact|11|Jumping|air|HK|block|23|48,56,68,80,92|28fa^*10 28a^*4 28^*3 8*6|24fg*10 24g*13
 contact|11|Jumping|air|HK|hit|23|48,56,68,80,92|28fa^*10 28a^*4 28^*3 8*6|36f*10 36*24
+contact|11|Jumping forward|air|HK|block|23|85,97,109,121,133,145,157|28fa^*10 28a^*4 28^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward|air|HK|block|26|73|28fa^*10 28a^ 28^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward|air|HK|hit|23|85,97,109,121,133,145,157|28fa^*10 28a^*4 28^*3 8*6|36f*10 36*24
+contact|11|Jumping forward|air|HK|hit|26|73|28fa^*10 28a^ 28^*3 8*6|36f*10 36*24
+contact|11|Jumping forward, late|air|HK|block|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|HK|block|8|90|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|HK|hit|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|HK|hit|8|90|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|HP|block|13|35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|HP|block|15|119|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|HP|hit|13|35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|HP|hit|15|119|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|LK|block|5|13,25,37,49,61,73,85,97,109|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|LK|hit|5|13,25,37,49,61,73,85,97,109|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|11|Jumping forward, late|air|LP|block|5|13,25,37,49,61,73,85,97|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|LP|hit|5|13,25,37,49,61,73,85,97|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|11|Jumping forward, late|air|MK|block|7|6|28fa^*10 28a^*3 8 10*5|24fg*10 24g*13
+contact|11|Jumping forward, late|air|MK|block|7|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|MK|block|9|126|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|MK|hit|7|6|28fa^*10 28a^*3 8 10*5|36f*10 36*18
+contact|11|Jumping forward, late|air|MK|hit|7|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|MK|hit|9|126|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|MP|block|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|MP|block|8|90|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|11|Jumping forward, late|air|MP|hit|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping forward, late|air|MP|hit|8|90|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|11|Jumping, late|air|HK|block|7|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|HK|hit|7|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping, late|air|HP|block|13|48,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|HP|hit|13|48,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping, late|air|LK|block|5|48,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|LK|hit|5|48,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|11|Jumping, late|air|LP|block|5|48,56,68,80|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|LP|hit|5|48,56,68,80|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|11|Jumping, late|air|MK|block|7|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|MK|hit|7|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|11|Jumping, late|air|MP|block|7|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|11|Jumping, late|air|MP|hit|7|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|11|Kikouken|ground|HP|block|23|68,76,88,100,112,124|2A*37|24fg*4 24g*13
 contact|11|Kikouken|ground|HP|block|25|136|2A*35|24fg*4 24g*13
 contact|11|Kikouken|ground|HP|block|27|148|2A*33|24fg*4 24g*13
@@ -2240,6 +2761,50 @@ contact|12|Crouching|ground|MP|hit|5|54,56,68,80|28fa*10 28a*4 28*8|36f*10 36*18
 contact|12|Crouching|ground|MP|hit|8|92,104,116,128,140,152,164,176,188,200,212,224,236|28fa*10 28a*7 28*11|36f*10 36*18
 contact|12|Jumping|air|LP|block|5|54,56,68,80,92|28fa^*10 28a^*2 28^*8 6^*19 8*6|24fg*10 24g*13
 contact|12|Jumping|air|LP|hit|5|54,56,68,80,92|28fa^*10 28a^*2 28^*8 6^*19 8*6|36f*10 36*14
+contact|12|Jumping back, late|air|HK|block|12|180,182,194|28fa*10 28a 8*6|24fg*10 24g*13
+contact|12|Jumping back, late|air|HK|hit|12|180,182,194|28fa*10 28a 8*6|36f*10 36*24
+contact|12|Jumping forward|air|LP|block|5|56,68,80,92,104|28fa^*10 28a^*2 28^*8 6^*19 8*6|24fg*10 24g*13
+contact|12|Jumping forward|air|LP|hit|5|56,68,80,92,104|28fa^*10 28a^*2 28^*8 6^*19 8*6|36f*10 36*14
+contact|12|Jumping forward, late|air|HK|block|9|21,33,45,57|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|HK|block|10|69,81,93,105,117,129,141,153,165|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|HK|hit|9|21,33,45,57|28fa^*10 28a^*2 28^ 8*6|36f*10 36*18
+contact|12|Jumping forward, late|air|HK|hit|10|69,81,93,105,117,129,141,153,165|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|12|Jumping forward, late|air|HP|block|13|30,42,54,66,78,90,102,114,126,138,150,162,174|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|HP|hit|13|30,42,54,66,78,90,102,114,126,138,150,162,174|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|12|Jumping forward, late|air|LK|block|4|14,26,38,50,62|28fa^*10 28a^*2 28^*3 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|LK|block|6|74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|LK|hit|4|14,26,38,50,62|28fa^*10 28a^*2 28^*3 8*6|36f*10 36*14
+contact|12|Jumping forward, late|air|LK|hit|6|74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|12|Jumping forward, late|air|LP|block|5|72,84,96,108|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|LP|block|9|12,24,36,48,60|28fa*10 28a 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|LP|hit|5|72,84,96,108|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|12|Jumping forward, late|air|LP|hit|9|12,24,36,48,60|28fa*10 28a 8*6|36f*10 36*14
+contact|12|Jumping forward, late|air|MK|block|6|2|28fa^*10 28a^*3 8 10*8|24fg*10 24g*13
+contact|12|Jumping forward, late|air|MK|block|6|14,26,38,50,62,74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|MK|hit|6|2|28fa^*10 28a^*3 8 10*8|36f*10 36*18
+contact|12|Jumping forward, late|air|MK|hit|6|14,26,38,50,62,74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|12|Jumping forward, late|air|MP|block|10|21,33,45,57,69,81,93,105,117,129,141,153,165|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|12|Jumping forward, late|air|MP|hit|10|21,33,45,57,69,81,93,105,117,129,141,153,165|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|12|Jumping, late|air|HK|block|9|54,56|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|HK|block|10|68,80,92,104,116,128,140|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|HK|block|12|152,164,176,188,200,212|28fa*10 28a 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|HK|hit|9|54,56|28fa^*10 28a^*2 28^ 8*6|36f*10 36*18
+contact|12|Jumping, late|air|HK|hit|10|68,80,92,104,116,128,140|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|12|Jumping, late|air|HK|hit|12|152,164,176,188,200,212|28fa*10 28a 8*6|36f*10 36*24
+contact|12|Jumping, late|air|HP|block|13|54,56,68,80,92,104,116,128,140,152|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|HP|hit|13|54,56,68,80,92,104,116,128,140,152|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|12|Jumping, late|air|LK|block|4|54,56|28fa^*10 28a^*2 28^*3 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|LK|block|6|68,80,92,104,116,128,140,152,164|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|LK|hit|4|54,56|28fa^*10 28a^*2 28^*3 8*6|36f*10 36*14
+contact|12|Jumping, late|air|LK|hit|6|68,80,92,104,116,128,140,152,164|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|12|Jumping, late|air|LP|block|5|68,80,92|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|LP|block|9|54,56|28fa*10 28a 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|LP|hit|5|68,80,92|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|12|Jumping, late|air|LP|hit|9|54,56|28fa*10 28a 8*6|36f*10 36*14
+contact|12|Jumping, late|air|MK|block|6|54,56,68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|MK|hit|6|54,56,68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|12|Jumping, late|air|MP|block|10|54,56,68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|12|Jumping, late|air|MP|hit|10|54,56,68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*2 8*6|36f*10 36*18
 contact|12|Standing|ground|HK|block|7|54,56,68,80,92|28fa*10 28a*6 28*20|24fg*10 24g*13
 contact|12|Standing|ground|HK|block|12|104,116,128,140,152,164,176,188,200,212,224,236,248|28fa*10 28a*9 28*19|24fg*10 24g*13
 contact|12|Standing|ground|HK|hit|7|54,56,68,80,92|28fa*10 28a*6 28*20|36f*10 36 36^*22
@@ -2456,6 +3021,79 @@ contact|13|Jumping|air|MK|block|11|70,80,92,104,116,128|28fa^*10 28a^*2 28^*3 8*
 contact|13|Jumping|air|MK|hit|11|70,80,92,104,116,128|28fa^*10 28a^*2 28^*3 8*6|36f*10 36*18
 contact|13|Jumping|air|MP|block|17|70,80,92,104,116,128|28fa*10 28a 8*6|24fg*10 24g*13
 contact|13|Jumping|air|MP|hit|17|70,80,92,104,116,128|28fa*10 28a 8*6|36f*10 36*18
+contact|13|Jumping forward|air|HK|block|10|41,53,65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*3 28^*4 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HK|hit|10|41,53,65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*3 28^*4 8*6|36f*10 36*24
+contact|13|Jumping forward|air|HP|block|11|65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*6 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HP|block|13|185|28fa^*10 28a^*4 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HP|block|15|53|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HP|block|17|197|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HP|block|20|209|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|HP|hit|11|65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*6 8*6|36f*10 36*24
+contact|13|Jumping forward|air|HP|hit|13|185|28fa^*10 28a^*4 8*6|36f*10 36*24
+contact|13|Jumping forward|air|HP|hit|15|53|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|13|Jumping forward|air|HP|hit|17|197|28fa*10 28a 8*6|36f*10 36*24
+contact|13|Jumping forward|air|HP|hit|20|209|28fa*10 28a 8*6|36f*10 36*24
+contact|13|Jumping forward|air|LK|block|13|65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*3 28^ 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|LK|block|15|53|28fa^*10 28a^ 28^ 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|LK|hit|13|65,77,89,101,113,125,137,149,161,173|28fa^*10 28a^*3 28^ 8*6|36f*10 36*14
+contact|13|Jumping forward|air|LK|hit|15|53|28fa^*10 28a^ 28^ 8*6|36f*10 36*14
+contact|13|Jumping forward|air|LP|hit|15|53,65,77,89,101,113,125,137,149,161,173,185|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|13|Jumping forward|air|LP|hit|17|197|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping forward|air|MK|block|12|65,77,89,101,113,125,137,149,161|28fa^*10 28a^ 28^*4 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|MK|hit|12|65,77,89,101,113,125,137,149,161|28fa^*10 28a^ 28^*4 8*6|36f*10 36*18
+contact|13|Jumping forward|air|MP|block|17|53,65,77,89,101,113,125,137,149,161,173|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|MP|block|18|185|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward|air|MP|hit|17|53,65,77,89,101,113,125,137,149,161,173|28fa*10 28a 8*6|36f*10 36*18
+contact|13|Jumping forward|air|MP|hit|18|185|28fa*10 28a 8*6|36f*10 36*18
+contact|13|Jumping forward, late|air|HK|block|9|38,50,62,74,86,98,110,122,134,146,158,170|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|HK|hit|9|38,50,62,74,86,98,110,122,134,146,158,170|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|13|Jumping forward, late|air|HP|block|11|68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|HP|block|12|44,56|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|HP|block|14|188|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|HP|block|17|200|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|HP|hit|11|68,80,92,104,116,128,140,152,164,176|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|13|Jumping forward, late|air|HP|hit|12|44,56|28fa^*10 28a^*2 8*6|36f*10 36*24
+contact|13|Jumping forward, late|air|HP|hit|14|188|28fa*10 28a 8*6|36f*10 36*24
+contact|13|Jumping forward, late|air|HP|hit|17|200|28fa*10 28a 8*6|36f*10 36*24
+contact|13|Jumping forward, late|air|LK|block|9|50,62,74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LK|block|10|38|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LK|block|12|170|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LK|block|15|182|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LK|hit|9|50,62,74,86,98,110,122,134,146,158|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LK|hit|10|38|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LK|hit|12|170|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LK|hit|15|182|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LP|block|8|32,44,56,68,80,92,104,116,128,140,152,164|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LP|block|10|176|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|LP|hit|8|32,44,56,68,80,92,104,116,128,140,152,164|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LP|hit|10|176|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|LP|hit|13|188|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping forward, late|air|MK|block|9|50,62,74,86,98,110,122,134,146|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|MK|block|10|38,158|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|MK|hit|9|50,62,74,86,98,110,122,134,146|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|13|Jumping forward, late|air|MK|hit|10|38,158|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|13|Jumping forward, late|air|MP|block|17|86,98,110,122,134,146,158,170|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|MP|block|18|62,74,182|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping forward, late|air|MP|hit|17|86,98,110,122,134,146,158,170|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|13|Jumping forward, late|air|MP|hit|18|62,74,182|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|13|Jumping, late|air|HK|block|9|70,80,92,104,116,128,140|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|HK|hit|9|70,80,92,104,116,128,140|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|13|Jumping, late|air|HP|block|11|70,80,92,104,116,128,140|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|HP|block|14|152|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|HP|hit|11|70,80,92,104,116,128,140|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|13|Jumping, late|air|HP|hit|14|152|28fa*10 28a 8*6|36f*10 36*24
+contact|13|Jumping, late|air|LK|block|9|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|LK|block|15|140|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|LK|hit|9|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|13|Jumping, late|air|LK|hit|15|140|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping, late|air|LP|block|8|70,80,92,104,116,128,140|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|LP|block|10|152|28fa*10 28a 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|LP|hit|8|70,80,92,104,116,128,140|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|13|Jumping, late|air|LP|hit|10|152|28fa*10 28a 8*6|36f*10 36*14
+contact|13|Jumping, late|air|MK|block|9|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|MK|hit|9|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|13|Jumping, late|air|MP|block|17|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|13|Jumping, late|air|MP|hit|17|70,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|13|Spinning Clothesline|air|PPP|block|31|70,80,92,104,116,128,140,152,164,176,188|2Afa*10 2Aa 8*6|24fg*10 24g*13
 contact|13|Spinning Clothesline|air|PPP|hit|31|70,80,92,104,116,128,140,152,164,176,188|2Afa*10 2Aa 8*6|36f*10 36 36^*23
 contact|13|Spinning Clothesline|ground|PPP|block|4|70|2Afa*10 2Aa*9 2A*3 2Aa*6 2A*3 2Aa*9 2A*6 2Aa*15 2A*15|24fg*10 24g*13
@@ -2518,6 +3156,54 @@ contact|14|Head Stomp|ground|MK|block|32|58,68,80,92,104,116,128,140,152,164,176
 contact|14|Head Stomp|ground|MK|hit|32|58,68,80,92,104,116,128,140,152,164,176,188,200,212,224,236,248,260,272,284|2Afa^ 2A^*78 2A*21|36f*10 36*14
 contact|14|Jumping|air|HK|block|14|58,68,80,92,104,116|28fa^*10 28a^*2 28^*8 8*6|24fg*10 24g*13
 contact|14|Jumping|air|HK|hit|14|58,68,80,92,104,116|28fa^*10 28a^*2 28^*8 8*6|36f*10 36*24
+contact|14|Jumping forward|air|HK|block|14|70,82,94,106,118,130,142,154,166|28fa^*10 28a^*2 28^*8 8*6|24fg*10 24g*13
+contact|14|Jumping forward|air|HK|hit|14|70,82,94,106,118,130,142,154,166|28fa^*10 28a^*2 28^*8 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HK|block|8|37,49,61,73,85,97,109,121,133,145|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HK|block|10|157|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HK|block|13|169|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HK|hit|8|37,49,61,73,85,97,109,121,133,145|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HK|hit|10|157|28fa^*10 28a^ 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HK|hit|13|169|28fa*10 28a 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HP|block|7|57,69,81,93,105,117,129,141,153|28fa^*6 28f^*4 28^*3 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HP|block|8|33,45|28fa^*5 28f^*5 28^*2 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HP|block|10|165|28fa*3 28f*7 28 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|HP|hit|7|57,69,81,93,105,117,129,141,153|28fa^*6 28f^*4 28^*3 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HP|hit|8|33,45|28fa^*5 28f^*5 28^*2 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|HP|hit|10|165|28fa*3 28f*7 28 8*6|36f*10 36*24
+contact|14|Jumping forward, late|air|LK|block|3|19,31,43,55,67,79,91|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|LK|block|4|103|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|LK|block|7|115|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|LK|hit|3|19,31,43,55,67,79,91|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|14|Jumping forward, late|air|LK|hit|4|103|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|14|Jumping forward, late|air|LK|hit|7|115|28fa*10 28a 8*6|36f*10 36*14
+contact|14|Jumping forward, late|air|LP|block|7|23,35,47,59,71,83,95,107,119,131,143|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|LP|block|8|155|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|LP|hit|7|23,35,47,59,71,83,95,107,119,131,143|28fa*10 28a 8*6|36f*10 36*14
+contact|14|Jumping forward, late|air|LP|hit|8|155|28fa*10 28a 8*6|36f*10 36*14
+contact|14|Jumping forward, late|air|MK|block|7|45,57,69,81,93,105,117,129,141,153|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|MK|block|8|33|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|MK|block|9|165|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|MK|hit|7|45,57,69,81,93,105,117,129,141,153|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|14|Jumping forward, late|air|MK|hit|8|33|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|14|Jumping forward, late|air|MK|hit|9|165|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|14|Jumping forward, late|air|MP|block|7|26,38,50,62,74,86,98,110,122,134,146|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|MP|block|8|158|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping forward, late|air|MP|hit|7|26,38,50,62,74,86,98,110,122,134,146|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|14|Jumping forward, late|air|MP|hit|8|158|28fa*10 28a 8*6|36f*10 36*18
+contact|14|Jumping, late|air|HK|block|8|58,68,80,92,104,116|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|HK|hit|8|58,68,80,92,104,116|28fa^*10 28a^*3 8*6|36f*10 36*24
+contact|14|Jumping, late|air|HP|block|7|58,68,80,92,104,116,128|28fa^*6 28f^*4 28^*3 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|HP|hit|7|58,68,80,92,104,116,128|28fa^*6 28f^*4 28^*3 8*6|36f*10 36*24
+contact|14|Jumping, late|air|LK|block|3|58,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|LK|hit|3|58,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|14|Jumping, late|air|LP|block|7|58,68,80,92,104,116,128|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|LP|hit|7|58,68,80,92,104,116,128|28fa*10 28a 8*6|36f*10 36*14
+contact|14|Jumping, late|air|MK|block|7|58,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|MK|block|12|140|28fa*10 28a 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|MK|hit|7|58,68,80,92,104,116,128|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|14|Jumping, late|air|MK|hit|12|140|28fa*10 28a 8*6|36f*10 36*18
+contact|14|Jumping, late|air|MP|block|7|58,68,80,92,104,116,128|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|14|Jumping, late|air|MP|hit|7|58,68,80,92,104,116,128|28fa^*10 28a^ 8*6|36f*10 36*18
 contact|14|Psycho Blast|ground|LP|block|68|196|2A*7|24fg*13 24g 24fg*6 24g*13
 contact|14|Psycho Blast|ground|LP|block|68|64|2A*7|24fg*14 24g 24fg*9 24g*13
 contact|14|Psycho Blast|ground|LP|block|68|76,88,100,112,124,136,148,160,172,184|2A*7|24fg*21 24g*13
@@ -2843,6 +3529,50 @@ contact|15|Gou Shoryuken|ground|MP|hit|2|54|2Afa*10 2Aa*4 2Afa*10 2Aa 2Aa^*13 2A
 contact|15|Gou Shoryuken|ground|MP|hit|2|72|2Afa*10 2Aa*5 2Aa^*2 2Afa^*10 2Aa^*11 2A^*28 2A*10|36f*10 36 36^*6 36f^*10 36^*38
 contact|15|Gou Shoryuken|ground|MP|hit|2|84|2Afa*10 2Aa*5 2Aa^*4 2Afa^*10 2Aa^*9 2A^*28 2A*10|36f*10 36 36^*8 36f^*10 36^*38
 contact|15|Gou Shoryuken|ground|MP|hit|2|60|2Afa*10 2Aa*5 2Afa^*10 2Aa^*13 2A^*28 2A*10|36f*10 36 36^*4 36f^*10 36^*38
+contact|15|Jumping forward, late|air|HK|block|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|HK|block|11|132|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|HK|hit|8|24,36,48,60,72,84,96,108,120|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|HK|hit|11|132|28fa*10 28a 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|HP|block|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|HP|block|11|123|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|HP|hit|9|27,39,51,63,75,87,99,111|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|HP|hit|11|123|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|LK|block|8|24,36,48,60,72,84|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|LK|block|11|96|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|LK|hit|8|24,36,48,60,72,84|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|15|Jumping forward, late|air|LK|hit|11|96|28fa*10 28a 8*6|36f*10 36*14
+contact|15|Jumping forward, late|air|LP|block|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|LP|block|9|102|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|LP|hit|6|18,30,42,54,66,78,90|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|15|Jumping forward, late|air|LP|hit|9|102|28fa*10 28a 8*6|36f*10 36*14
+contact|15|Jumping forward, late|air|MK|block|10|30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|MK|block|11|126|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|MK|block|14|138|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|MK|hit|10|30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|MK|hit|11|126|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|MK|hit|14|138|28fa*10 28a 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|MP|block|6|18,30,42,54,66,78,90,102|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|MP|block|9|114|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping forward, late|air|MP|hit|6|18,30,42,54,66,78,90,102|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping forward, late|air|MP|hit|9|114|28fa*10 28a 8*6|36f*10 36*18
+contact|15|Jumping, late|air|HK|block|8|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|HK|block|9|104|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|HK|hit|8|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping, late|air|HK|hit|9|104|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|15|Jumping, late|air|HP|block|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|HP|hit|9|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping, late|air|LK|block|8|54,56|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|LK|block|10|68|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|LK|hit|8|54,56|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|15|Jumping, late|air|LK|hit|10|68|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|15|Jumping, late|air|LP|block|6|54,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|LP|hit|6|54,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|15|Jumping, late|air|MK|block|10|54,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|MK|hit|10|54,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping, late|air|MP|block|6|54,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|MP|block|9|92|28fa*10 28a 8*6|24fg*10 24g*13
+contact|15|Jumping, late|air|MP|hit|6|54,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|15|Jumping, late|air|MP|hit|9|92|28fa*10 28a 8*6|36f*10 36*18
 contact|15|Messatsu Gou Hadou|ground|PP|block|88|179|2A*83|24fg*4 24g*2 24fg*13 24g 24fg*6 24g 24fg*11 24g 24fg*6 24g*13
 contact|15|Messatsu Gou Hadou|ground|PP|block|88|167|2A*83|24fg*4 24g*2 24fg*14 24g 24fg*5 24g 24fg*11 24g 24fg*8 24g*13
 contact|15|Messatsu Gou Hadou|ground|PP|block|90|215|2A*81|24fg*4 24g*2 24fg*5 24g 24fg*6 24g 24fg*11 24g 24fg*5 24g 24fg*8 24g*13
@@ -3096,6 +3826,46 @@ contact|16|Crouching|ground|MK|block|5|50,56,68,80,92,104,116,128,140|28fa*10 28
 contact|16|Crouching|ground|MK|hit|5|50,56,68,80,92,104,116,128,140|28fa*10 28a*6 28*14|36f*10 36*18
 contact|16|Crouching|ground|MP|block|6|50,56,68,80,92,104|28fa*10 28a*6 28*9|24fg*10 24g*13
 contact|16|Crouching|ground|MP|hit|6|50,56,68,80,92,104|28fa*10 28a*6 28*9|36f*10 36*18
+contact|16|Jumping forward, late|air|HK|block|9|37,49,61,73,85,97,109,121,133|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|HK|block|10|145|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|HK|block|13|157|28fa*10 28a 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|HK|hit|9|37,49,61,73,85,97,109,121,133|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|HK|hit|10|145|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|HK|hit|13|157|28fa*10 28a 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|HP|block|9|37,49,61,73,85,97,109,121,133|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|HP|block|11|145|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|HP|hit|9|37,49,61,73,85,97,109,121,133|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|HP|hit|11|145|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|LK|block|7|22,34,46,58,70,82,94,106,118,130|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|LK|hit|7|22,34,46,58,70,82,94,106,118,130|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|16|Jumping forward, late|air|LP|block|5|22,34,46,58,70,82,94,106|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|LP|block|8|118|28fa*10 28a 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|LP|hit|5|22,34,46,58,70,82,94,106|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|16|Jumping forward, late|air|LP|hit|8|118|28fa*10 28a 8*6|36f*10 36*14
+contact|16|Jumping forward, late|air|MK|block|7|29,41,53,65,77,89,101,113,125|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MK|block|8|137|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MK|block|11|149|28fa*10 28a 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MK|hit|7|29,41,53,65,77,89,101,113,125|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|MK|hit|8|137|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|MK|hit|11|149|28fa*10 28a 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|MP|block|7|29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MP|block|8|125|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MP|block|11|137|28fa*10 28a 8*6|24fg*10 24g*13
+contact|16|Jumping forward, late|air|MP|hit|7|29,41,53,65,77,89,101,113|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|MP|hit|8|125|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|16|Jumping forward, late|air|MP|hit|11|137|28fa*10 28a 8*6|36f*10 36*18
+contact|16|Jumping, late|air|HK|block|9|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|HK|hit|9|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping, late|air|HP|block|9|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|HP|hit|9|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping, late|air|LK|block|6|50,56,68,80,92,104|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|LK|hit|6|50,56,68,80,92,104|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|16|Jumping, late|air|LP|block|5|50,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|LP|hit|5|50,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|16|Jumping, late|air|MK|block|7|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|MK|hit|7|50,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|16|Jumping, late|air|MP|block|7|50,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|16|Jumping, late|air|MP|hit|7|50,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|16|Somersault|ground|HK|block|7|116,128|2Afa*10 2Aa*4 2Aa^*5 2A^*3 2Aa^*6 2A^*22 2A*16|24fg*10 24g*13
 contact|16|Somersault|ground|HK|block|7|50,56,68,80,92,104|2Afa*10 2Aa*4 2Aa^*5 2A^*3 2Aa^*6 2A^*22 2A*16|24fg*10 24g*3 24fg*10 24g*13
 contact|16|Somersault|ground|HK|block|10|152|2Aa 2Aa^*5 2A^*3 2Aa^*6 2A^*22 2A*16|24fg*10 24g*13
@@ -3414,6 +4184,44 @@ contact|17|Crouching|ground|MK|block|5|48,56,68,80,92,104,116,128,140|28fa*10 28
 contact|17|Crouching|ground|MK|hit|5|48,56,68,80,92,104,116,128,140|28fa*10 28a*8 28*8|36f*10 36*18
 contact|17|Crouching|ground|MP|block|5|48,56,68,80,92|28fa*10 28a*6 28*8|24fg*10 24g*13
 contact|17|Crouching|ground|MP|hit|5|48,56,68,80,92|28fa*10 28a*6 28*8|36f*10 36*18
+contact|17|Jumping forward, late|air|HK|block|5|16,28,40,52,64,76,88,100,112|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|HK|block|7|124|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|HK|hit|5|16,28,40,52,64,76,88,100,112|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping forward, late|air|HK|hit|7|124|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|17|Jumping forward, late|air|HP|block|6|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|HP|block|10|126|28fa*10 28a 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|HP|hit|6|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping forward, late|air|HP|hit|10|126|28fa*10 28a 8*6|36f*10 36*18
+contact|17|Jumping forward, late|air|LK|block|2|7,19,31,43,55,67,79,91,103|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|LK|block|3|115|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|LK|hit|2|7,19,31,43,55,67,79,91,103|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|17|Jumping forward, late|air|LK|hit|3|115|28fa^*10 28a^*2 8*6|36f*10 36*14
+contact|17|Jumping forward, late|air|LP|block|2|7,19,31,43,55,67|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|LP|block|4|79|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|LP|hit|2|7,19,31,43,55,67|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|17|Jumping forward, late|air|LP|hit|4|79|28fa^*10 28a^ 8*6|36f*10 36*14
+contact|17|Jumping forward, late|air|MP|block|4|13,25,37,49,61,73,85|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|MP|block|8|97|28fa*10 28a 8*6|24fg*10 24g*13
+contact|17|Jumping forward, late|air|MP|hit|4|13,25,37,49,61,73,85|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping forward, late|air|MP|hit|8|97|28fa*10 28a 8*6|36f*10 36*18
+contact|17|Jumping, late|air|HK|block|5|48,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|HK|block|9|104|28fa*10 28a 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|HK|hit|5|48,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping, late|air|HK|hit|9|104|28fa*10 28a 8*6|36f*10 36*18
+contact|17|Jumping, late|air|HP|block|6|48,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|HP|hit|6|48,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping, late|air|LK|block|2|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|LK|hit|2|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|17|Jumping, late|air|LP|block|2|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|LP|hit|2|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*14
+contact|17|Jumping, late|air|MK|block|5|48,56,68,80,92|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|MK|block|6|104|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|MK|hit|5|48,56,68,80,92|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping, late|air|MK|hit|6|104|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|17|Jumping, late|air|MP|block|4|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|MP|block|8|80|28fa*10 28a 8*6|24fg*10 24g*13
+contact|17|Jumping, late|air|MP|hit|4|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|17|Jumping, late|air|MP|hit|8|80|28fa*10 28a 8*6|36f*10 36*18
 contact|17|Killer Bee Assault|ground|KK|block|103|167,179,191,203,215,227,239,251,263,275,287|2Afa^*4 2Aa^ 2A^*52 2A*16|24fg*4 24g*13
 contact|17|Killer Bee Assault|ground|KK|hit|100|83,95|2Afa^*4 2Aa^*7 2A*3 2Aa 2Aa^*4 2A^*3 2Aa^ 2Afa^*4 2Aa^*15 2A^*3 2Aa^*2 2Afa^*4 2Aa^*14 2A^*3 2Aa^*4 2Afa^*4 2Aa^*13 2A^*3 2Aa^*2 2Afa^*4 2Aa^ 32^*74 32*10 32f*4 32 32^*22 32*6|36f*4 36 36^*18 36f^*4 36^*20 36f^*4 36^*21 36f^*4 36^*18 36f^*4 36^ 34^*74 34*10 34f*4 34 34^*35 34*12 2E*14 22*29
 contact|17|Killer Bee Assault|ground|KK|hit|100|107|2Afa^*4 2Aa^*7 2A*3 2Aa 2Aa^*4 2A^*3 2Aa^ 2Afa^*4 2Aa^*15 2A^*3 2Aa^*2 2Afa^*4 2Aa^*14 2A^*3 2Aa^*4 2Afa^*4 2Aa^*13 2A^*3 2Aa^*3 2Afa^*4 2Aa^ 32^*74 32*10 32f*4 32 32^*22 32*6|36f*4 36 36^*18 36f^*4 36^*20 36f^*4 36^*21 36f^*4 36^*19 36f^*4 36^ 34^*74 34*10 34f*4 34 34^*35 34*12 2E*14 22*29
@@ -3551,6 +4359,44 @@ contact|18|Hyakuretsukyaku|ground|MK|hit|22|104|2Afa*6 2Aa*2 2A*2 2Afa*6 2Aa*2 2
 contact|18|Hyakuretsukyaku|ground|MK|hit|30|128,140,152|2Afa*6 2Aa*2 2A*2 2Aa*2 2A*2 2Aa*2 2A*2 2Aa*2 2A*8|36f*6 36 36^*9
 contact|18|Jumping|air|HK|block|23|48,56,68,80,92|28fa^*10 28a^*4 28^*3 8*6|24fg*10 24g*13
 contact|18|Jumping|air|HK|hit|23|48,56,68,80,92|28fa^*10 28a^*4 28^*3 8*6|36f*10 36*24
+contact|18|Jumping forward|air|HK|block|23|85,97,109,121,133,145,157|28fa^*10 28a^*4 28^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward|air|HK|block|26|73|28fa^*10 28a^ 28^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward|air|HK|hit|23|85,97,109,121,133,145,157|28fa^*10 28a^*4 28^*3 8*6|36f*10 36*24
+contact|18|Jumping forward|air|HK|hit|26|73|28fa^*10 28a^ 28^*3 8*6|36f*10 36*24
+contact|18|Jumping forward, late|air|HK|block|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|HK|block|8|90|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|HK|hit|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|HK|hit|8|90|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|HP|block|13|35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|HP|block|15|119|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|HP|hit|13|35,47,59,71,83,95,107|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|HP|hit|15|119|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|LK|block|5|13,25,37,49,61,73,85,97,109|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|LK|hit|5|13,25,37,49,61,73,85,97,109|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|18|Jumping forward, late|air|LP|block|5|13,25,37,49,61,73,85,97|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|LP|hit|5|13,25,37,49,61,73,85,97|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|18|Jumping forward, late|air|MK|block|7|6|28fa^*10 28a^*3 8 10*5|24fg*10 24g*13
+contact|18|Jumping forward, late|air|MK|block|7|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|MK|block|9|126|28fa^*10 28a^ 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|MK|hit|7|6|28fa^*10 28a^*3 8 10*5|36f*10 36*18
+contact|18|Jumping forward, late|air|MK|hit|7|18,30,42,54,66,78,90,102,114|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|MK|hit|9|126|28fa^*10 28a^ 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|MP|block|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|MP|block|8|90|28fa^*10 28a^*2 8*6|24fg*10 24g*13
+contact|18|Jumping forward, late|air|MP|hit|7|18,30,42,54,66,78|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping forward, late|air|MP|hit|8|90|28fa^*10 28a^*2 8*6|36f*10 36*18
+contact|18|Jumping, late|air|HK|block|7|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|HK|hit|7|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping, late|air|HP|block|13|48,56,68,80|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|HP|hit|13|48,56,68,80|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping, late|air|LK|block|5|48,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|LK|hit|5|48,56,68,80,92,104|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|18|Jumping, late|air|LP|block|5|48,56,68,80|28fa^*10 28a^*2 28^ 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|LP|hit|5|48,56,68,80|28fa^*10 28a^*2 28^ 8*6|36f*10 36*14
+contact|18|Jumping, late|air|MK|block|7|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|MK|hit|7|48,56,68,80,92,104|28fa^*10 28a^*3 8*6|36f*10 36*18
+contact|18|Jumping, late|air|MP|block|7|48,56,68|28fa^*10 28a^*3 8*6|24fg*10 24g*13
+contact|18|Jumping, late|air|MP|hit|7|48,56,68|28fa^*10 28a^*3 8*6|36f*10 36*18
 contact|18|Kikouken|ground|HP|block|23|68,76,88,100,112,124|2A*37|24fg*4 24g*13
 contact|18|Kikouken|ground|HP|block|25|136|2A*35|24fg*4 24g*13
 contact|18|Kikouken|ground|HP|block|27|148|2A*33|24fg*4 24g*13
@@ -3728,6 +4574,32 @@ press|0|Drill Claw|ground|MP+LK|block|58:60/23:24
 press|0|Drill Claw|ground|MP+LK|hit|26:28/33:35
 press|0|Jumping|air|HK|block|15:17/23:24
 press|0|Jumping|air|HK|hit|15:17/28:29
+press|0|Jumping forward|air|HK|block|15:17/23:24
+press|0|Jumping forward|air|HK|hit|11:13/28:29 15:17/28:29
+press|0|Jumping forward, late|air|HK|block|13:15/23:24
+press|0|Jumping forward, late|air|HK|hit|13:15/28:29
+press|0|Jumping forward, late|air|HP|block|13:15/23:24
+press|0|Jumping forward, late|air|HP|hit|13:15/28:29
+press|0|Jumping forward, late|air|LK|block|13:15/23:24
+press|0|Jumping forward, late|air|LK|hit|13:15/24:25
+press|0|Jumping forward, late|air|LP|block|13:15/23:24
+press|0|Jumping forward, late|air|LP|hit|13:15/24:25
+press|0|Jumping forward, late|air|MK|block|13:15/23:24
+press|0|Jumping forward, late|air|MK|hit|13:15/28:29
+press|0|Jumping forward, late|air|MP|block|13:15/23:24
+press|0|Jumping forward, late|air|MP|hit|13:15/28:29
+press|0|Jumping, late|air|HK|block|13:15/23:24
+press|0|Jumping, late|air|HK|hit|13:15/28:29
+press|0|Jumping, late|air|HP|block|13:15/23:24
+press|0|Jumping, late|air|HP|hit|13:15/28:29
+press|0|Jumping, late|air|LK|block|13:15/23:24
+press|0|Jumping, late|air|LK|hit|13:15/24:25
+press|0|Jumping, late|air|LP|block|13:15/23:24
+press|0|Jumping, late|air|LP|hit|13:15/24:25
+press|0|Jumping, late|air|MK|block|13:15/23:24
+press|0|Jumping, late|air|MK|hit|13:15/28:29
+press|0|Jumping, late|air|MP|block|13:15/23:24
+press|0|Jumping, late|air|MP|hit|13:15/28:29
 press|0|Standing|ground|HK|block|36:38/23:24
 press|0|Standing|ground|HK|hit|36:38/42:44
 press|0|Standing|ground|HP|block|48:50/23:24
@@ -3775,6 +4647,26 @@ press|1|Gene Splice|ground|MP|block|70:71/35:36
 press|1|Gene Splice|ground|MP|hit|70:71/62:64
 press|1|Jumping|air|LK|block|14:16/23:24
 press|1|Jumping|air|LK|hit|14:16/24:25
+press|1|Jumping forward|air|LK|block|13:15/23:24
+press|1|Jumping forward|air|LK|hit|13:15/24:25
+press|1|Jumping forward, late|air|HK|block|13:15/23:24
+press|1|Jumping forward, late|air|HK|hit|13:15/28:29
+press|1|Jumping forward, late|air|HP|block|11:13/23:24
+press|1|Jumping forward, late|air|HP|hit|11:13/28:29
+press|1|Jumping forward, late|air|LK|block|13:15/23:24
+press|1|Jumping forward, late|air|LK|hit|13:15/24:25
+press|1|Jumping forward, late|air|LP|block|13:15/23:24
+press|1|Jumping forward, late|air|LP|hit|13:15/24:25
+press|1|Jumping forward, late|air|MK|block|12:14/23:24
+press|1|Jumping forward, late|air|MK|hit|12:14/28:29
+press|1|Jumping forward, late|air|MP|block|12:14/23:24
+press|1|Jumping forward, late|air|MP|hit|12:14/28:29
+press|1|Jumping, late|air|HK|block|13:15/23:24
+press|1|Jumping, late|air|HK|hit|13:15/28:29
+press|1|Jumping, late|air|HP|block|12:14/23:24
+press|1|Jumping, late|air|HP|hit|12:14/28:29
+press|1|Jumping, late|air|LP|block|13:15/23:24
+press|1|Jumping, late|air|LP|hit|13:15/24:25
 press|1|Mega Optic Blast|ground|PP|hit|82:84/90:91 82:84/94:95
 press|1|Optic Array|ground|PP|block|73:75/62:63
 press|1|Optic Array|ground|PP|hit|73:75/70:71 73:75/72:73
@@ -3826,6 +4718,26 @@ press|2|Double Typhoon|ground|MP|block|19:21/26:27
 press|2|Double Typhoon|ground|MP|hit|19:21/61:63
 press|2|Hail Storm|ground|PP|block|42:71/66:67 45:75/71:72 46:75/75:76
 press|2|Hail Storm|ground|PP|hit|42:71/104:105 44:73/105:106 45:75/108:109
+press|2|Jumping forward, late|air|HK|block|13:15/23:24
+press|2|Jumping forward, late|air|HK|hit|13:15/34:35
+press|2|Jumping forward, late|air|HP|block|13:15/23:24
+press|2|Jumping forward, late|air|HP|hit|13:15/34:35
+press|2|Jumping forward, late|air|LK|block|13:15/23:24
+press|2|Jumping forward, late|air|LK|hit|13:15/24:25
+press|2|Jumping forward, late|air|LP|block|12:14/23:24 13:15/23:24
+press|2|Jumping forward, late|air|LP|hit|12:14/24:25 13:15/24:25
+press|2|Jumping forward, late|air|MK|block|12:14/23:24 13:15/23:24
+press|2|Jumping forward, late|air|MK|hit|11:13/28:29 12:14/28:29 13:15/28:29
+press|2|Jumping, late|air|HK|block|13:15/23:24
+press|2|Jumping, late|air|HK|hit|13:15/34:35
+press|2|Jumping, late|air|HP|block|13:15/23:24
+press|2|Jumping, late|air|HP|hit|13:15/34:35
+press|2|Jumping, late|air|LK|block|13:15/23:24
+press|2|Jumping, late|air|LK|hit|13:15/24:25
+press|2|Jumping, late|air|LP|block|13:15/23:24
+press|2|Jumping, late|air|LP|hit|13:15/24:25
+press|2|Jumping, late|air|MK|block|13:15/23:24
+press|2|Jumping, late|air|MK|hit|13:15/28:29
 press|2|Lightning Attack|ground|MP+LK|block|101:107/29:30 107:113/29:30
 press|2|Lightning Attack|ground|MP+LK|hit|101:107/130:132 107:113/130:132
 press|2|Lightning Storm|air|PP|block|98:100/59:60
@@ -3862,6 +4774,30 @@ press|3|Crouching|ground|MK|block|24:26/23:24
 press|3|Crouching|ground|MK|hit|24:26/28:29
 press|3|Crouching|ground|MP|block|25:27/23:24 30:32/23:24
 press|3|Crouching|ground|MP|hit|25:27/28:29 30:32/28:29
+press|3|Jumping forward, late|air|HK|block|12:14/23:24 13:15/23:24
+press|3|Jumping forward, late|air|HK|hit|12:14/34:35 13:15/34:35
+press|3|Jumping forward, late|air|HP|block|13:15/23:24
+press|3|Jumping forward, late|air|HP|hit|13:15/34:35
+press|3|Jumping forward, late|air|LK|block|13:15/23:24
+press|3|Jumping forward, late|air|LK|hit|13:15/24:25
+press|3|Jumping forward, late|air|LP|block|11:13/23:24
+press|3|Jumping forward, late|air|LP|hit|11:13/24:25
+press|3|Jumping forward, late|air|MK|block|11:13/23:24
+press|3|Jumping forward, late|air|MK|hit|11:13/28:29
+press|3|Jumping forward, late|air|MP|block|13:15/23:24
+press|3|Jumping forward, late|air|MP|hit|13:15/28:29
+press|3|Jumping, late|air|HK|block|13:15/23:24
+press|3|Jumping, late|air|HK|hit|13:15/34:35
+press|3|Jumping, late|air|HP|block|13:15/23:24
+press|3|Jumping, late|air|HP|hit|13:15/34:35
+press|3|Jumping, late|air|LK|block|13:15/23:24
+press|3|Jumping, late|air|LK|hit|13:15/24:25
+press|3|Jumping, late|air|LP|block|11:13/23:24
+press|3|Jumping, late|air|LP|hit|11:13/24:25
+press|3|Jumping, late|air|MK|block|11:13/23:24
+press|3|Jumping, late|air|MK|hit|11:13/28:29
+press|3|Jumping, late|air|MP|block|13:15/23:24
+press|3|Jumping, late|air|MP|hit|13:15/28:29
 press|3|Kamikaze Drop|ground|LK|block|71:72/55:56
 press|3|Kamikaze Drop|ground|LK|hit|61:62/91:92
 press|3|Multiple Punches|ground|HP|block|106:107/73:74 96:97/63:64
@@ -3914,6 +4850,32 @@ press|4|Crouching|ground|MP|block|31:33/23:24
 press|4|Crouching|ground|MP|hit|31:33/28:29
 press|4|Jumping|air|HP|block|22:24/23:24
 press|4|Jumping|air|HP|hit|22:24/28:29
+press|4|Jumping forward|air|HP|block|24:26/23:24
+press|4|Jumping forward|air|HP|hit|24:26/28:29
+press|4|Jumping forward, late|air|HK|block|13:15/23:24
+press|4|Jumping forward, late|air|HK|hit|13:15/28:29
+press|4|Jumping forward, late|air|HP|block|13:15/23:24
+press|4|Jumping forward, late|air|HP|hit|13:15/28:29
+press|4|Jumping forward, late|air|LK|block|13:15/23:24
+press|4|Jumping forward, late|air|LK|hit|13:15/24:25
+press|4|Jumping forward, late|air|LP|block|12:14/23:24 13:15/23:24
+press|4|Jumping forward, late|air|LP|hit|12:14/24:25 13:15/24:25
+press|4|Jumping forward, late|air|MK|block|13:15/23:24
+press|4|Jumping forward, late|air|MK|hit|13:15/28:29
+press|4|Jumping forward, late|air|MP|block|12:14/23:24 13:15/23:24
+press|4|Jumping forward, late|air|MP|hit|12:14/28:29 13:15/28:29
+press|4|Jumping, late|air|HK|block|13:15/23:24
+press|4|Jumping, late|air|HK|hit|13:15/28:29
+press|4|Jumping, late|air|HP|block|13:15/23:24
+press|4|Jumping, late|air|HP|hit|13:15/28:29
+press|4|Jumping, late|air|LK|block|13:15/23:24
+press|4|Jumping, late|air|LK|hit|13:15/24:25
+press|4|Jumping, late|air|LP|block|12:14/23:24
+press|4|Jumping, late|air|LP|hit|12:14/24:25
+press|4|Jumping, late|air|MK|block|13:15/23:24
+press|4|Jumping, late|air|MK|hit|13:15/28:29
+press|4|Jumping, late|air|MP|block|13:15/23:24
+press|4|Jumping, late|air|MP|hit|13:15/28:29
 press|4|Kinetic Card|ground|HP|block|26:28/15:16 28:30/15:16
 press|4|Kinetic Card|ground|HP|hit|26:28/95:96 28:30/95:96
 press|4|Kinetic Card|ground|LP|block|26:28/13:14 28:30/13:14
@@ -3967,6 +4929,40 @@ press|5|Jumping|air|HK|block|16:19/23:24
 press|5|Jumping|air|HK|hit|16:19/28:29
 press|5|Jumping|air|HP|block|16:18/23:24
 press|5|Jumping|air|HP|hit|16:18/34:35
+press|5|Jumping forward|air|HK|block|17:19/23:24
+press|5|Jumping forward|air|HK|hit|17:19/28:29
+press|5|Jumping forward|air|HP|block|16:18/23:24
+press|5|Jumping forward|air|HP|hit|16:18/34:35
+press|5|Jumping forward|air|LK|block|11:13/23:24
+press|5|Jumping forward|air|LK|hit|11:13/24:25
+press|5|Jumping forward|air|MK|block|12:14/23:24
+press|5|Jumping forward|air|MK|hit|12:14/28:29
+press|5|Jumping forward|air|MP|block|16:18/23:24
+press|5|Jumping forward|air|MP|hit|16:18/28:29
+press|5|Jumping forward, late|air|HK|block|13:15/23:24
+press|5|Jumping forward, late|air|HK|hit|13:15/28:29 13:15/28:30
+press|5|Jumping forward, late|air|HP|block|13:15/23:24
+press|5|Jumping forward, late|air|HP|hit|13:15/34:35
+press|5|Jumping forward, late|air|LK|block|11:13/23:24
+press|5|Jumping forward, late|air|LK|hit|11:13/24:25
+press|5|Jumping forward, late|air|LP|block|13:15/23:24
+press|5|Jumping forward, late|air|LP|hit|13:15/24:25
+press|5|Jumping forward, late|air|MK|block|12:14/23:24
+press|5|Jumping forward, late|air|MK|hit|12:14/28:29
+press|5|Jumping forward, late|air|MP|block|13:15/23:24
+press|5|Jumping forward, late|air|MP|hit|13:15/28:29
+press|5|Jumping, late|air|HK|block|13:15/23:24
+press|5|Jumping, late|air|HK|hit|13:15/28:29
+press|5|Jumping, late|air|HP|block|13:15/23:24
+press|5|Jumping, late|air|HP|hit|13:15/34:35
+press|5|Jumping, late|air|LK|block|11:13/23:24
+press|5|Jumping, late|air|LK|hit|11:13/24:25
+press|5|Jumping, late|air|LP|block|12:14/23:24
+press|5|Jumping, late|air|LP|hit|12:14/24:25
+press|5|Jumping, late|air|MK|block|11:13/23:24
+press|5|Jumping, late|air|MK|hit|11:13/28:29
+press|5|Jumping, late|air|MP|block|13:15/23:24
+press|5|Jumping, late|air|MP|hit|13:15/28:29
 press|5|Mega Birdy|ground|KK|block|107:108/111:112 108:109/144:145
 press|5|Mega Birdy|ground|KK|hit|105:106/151:152 106:107/101:102
 press|5|Standing|ground|HK|block|40:42/23:24
@@ -4026,6 +5022,48 @@ press|6|Jumping|air|LP|block|14:16/23:24
 press|6|Jumping|air|LP|hit|14:16/24:25
 press|6|Jumping|air|MP|block|17:19/23:24
 press|6|Jumping|air|MP|hit|17:19/28:29
+press|6|Jumping back|air|LK|block|23:25/23:24
+press|6|Jumping back|air|LK|hit|23:25/24:25
+press|6|Jumping back|air|LP|block|14:16/23:24
+press|6|Jumping back|air|LP|hit|14:16/24:25
+press|6|Jumping back|air|MP|block|17:19/23:24
+press|6|Jumping back|air|MP|hit|17:19/28:29
+press|6|Jumping back, late|air|LP|block|13:15/23:24
+press|6|Jumping back, late|air|LP|hit|13:15/24:25
+press|6|Jumping back, late|air|MK|block|13:15/23:24
+press|6|Jumping back, late|air|MK|hit|13:15/28:29
+press|6|Jumping forward|air|HP|block|17:19/23:24
+press|6|Jumping forward|air|HP|hit|17:19/34:35
+press|6|Jumping forward|air|LK|block|23:25/23:24
+press|6|Jumping forward|air|LK|hit|23:25/24:25 23:25/24:26
+press|6|Jumping forward|air|LP|block|14:16/23:24
+press|6|Jumping forward|air|LP|hit|14:16/24:25
+press|6|Jumping forward|air|MP|block|17:19/23:24
+press|6|Jumping forward|air|MP|hit|17:19/28:29
+press|6|Jumping forward, late|air|HK|block|13:15/23:24
+press|6|Jumping forward, late|air|HK|hit|13:15/34:35 13:15/34:36
+press|6|Jumping forward, late|air|HP|block|13:15/23:24
+press|6|Jumping forward, late|air|HP|hit|13:15/34:35
+press|6|Jumping forward, late|air|LK|block|13:15/23:24
+press|6|Jumping forward, late|air|LK|hit|13:15/24:25 13:15/24:26
+press|6|Jumping forward, late|air|LP|block|13:15/23:24
+press|6|Jumping forward, late|air|LP|hit|13:15/24:25
+press|6|Jumping forward, late|air|MK|block|13:15/23:24
+press|6|Jumping forward, late|air|MK|hit|13:15/28:29
+press|6|Jumping forward, late|air|MP|block|11:13/23:24
+press|6|Jumping forward, late|air|MP|hit|11:13/28:29
+press|6|Jumping, late|air|HK|block|13:15/23:24
+press|6|Jumping, late|air|HK|hit|13:15/34:35
+press|6|Jumping, late|air|HP|block|13:15/23:24
+press|6|Jumping, late|air|HP|hit|13:15/34:35
+press|6|Jumping, late|air|LK|block|13:15/23:24
+press|6|Jumping, late|air|LK|hit|13:15/24:25
+press|6|Jumping, late|air|LP|block|13:15/23:24
+press|6|Jumping, late|air|LP|hit|13:15/24:25
+press|6|Jumping, late|air|MK|block|13:15/23:24
+press|6|Jumping, late|air|MK|hit|13:15/28:29
+press|6|Jumping, late|air|MP|block|11:13/23:24
+press|6|Jumping, late|air|MP|hit|11:13/28:29
 press|6|Lift Up Throw|ground|HK|hit|194:196/267:268
 press|6|Lift Up Throw|ground|LK|hit|194:196/267:268
 press|6|Lift Up Throw|ground|MK|hit|194:196/267:268
@@ -4079,6 +5117,34 @@ press|7|Jumping|air|HK|block|20:22/23:24
 press|7|Jumping|air|HK|hit|20:22/28:29
 press|7|Jumping|air|HP|block|18:20/23:24
 press|7|Jumping|air|HP|hit|18:20/28:29
+press|7|Jumping forward|air|HK|block|20:22/23:24
+press|7|Jumping forward|air|HK|hit|20:22/28:29
+press|7|Jumping forward|air|HP|block|18:20/23:24
+press|7|Jumping forward|air|HP|hit|18:20/28:29
+press|7|Jumping forward, late|air|HK|block|13:15/23:24
+press|7|Jumping forward, late|air|HK|hit|13:15/28:29
+press|7|Jumping forward, late|air|HP|block|13:15/23:24
+press|7|Jumping forward, late|air|HP|hit|13:15/28:29
+press|7|Jumping forward, late|air|LK|block|13:15/23:24
+press|7|Jumping forward, late|air|LK|hit|13:15/24:25
+press|7|Jumping forward, late|air|LP|block|13:15/23:24
+press|7|Jumping forward, late|air|LP|hit|13:15/24:25
+press|7|Jumping forward, late|air|MK|block|13:15/23:24
+press|7|Jumping forward, late|air|MK|hit|13:15/28:29
+press|7|Jumping forward, late|air|MP|block|13:15/23:24
+press|7|Jumping forward, late|air|MP|hit|13:15/28:29
+press|7|Jumping, late|air|HK|block|13:15/23:24
+press|7|Jumping, late|air|HK|hit|13:15/28:29
+press|7|Jumping, late|air|HP|block|13:15/23:24
+press|7|Jumping, late|air|HP|hit|13:15/28:29
+press|7|Jumping, late|air|LK|block|13:15/23:24
+press|7|Jumping, late|air|LK|hit|13:15/24:25
+press|7|Jumping, late|air|LP|block|13:15/23:24
+press|7|Jumping, late|air|LP|hit|13:15/24:25
+press|7|Jumping, late|air|MK|block|13:15/23:24
+press|7|Jumping, late|air|MK|hit|13:15/28:29
+press|7|Jumping, late|air|MP|block|13:15/23:24
+press|7|Jumping, late|air|MP|hit|13:15/28:29
 press|7|Magnetic Blast|air|HP|block|31:34/23:24
 press|7|Magnetic Blast|air|HP|hit|31:34/34:35
 press|7|Magnetic Blast|air|LP|block|25:28/23:24
@@ -4125,6 +5191,30 @@ press|9|Jumping|air|LK|block|12:22/23:24
 press|9|Jumping|air|LK|hit|12:22/24:25
 press|9|Jumping|air|MK|block|20:22/23:24
 press|9|Jumping|air|MK|hit|20:22/28:29
+press|9|Jumping forward|air|LK|block|11:21/23:24
+press|9|Jumping forward|air|LK|hit|11:21/24:25
+press|9|Jumping forward, late|air|HK|block|13:15/23:24
+press|9|Jumping forward, late|air|HK|hit|13:15/28:29
+press|9|Jumping forward, late|air|HP|block|13:15/23:24
+press|9|Jumping forward, late|air|HP|hit|13:15/34:35
+press|9|Jumping forward, late|air|LK|block|13:15/23:24
+press|9|Jumping forward, late|air|LK|hit|13:15/24:25
+press|9|Jumping forward, late|air|LP|block|13:15/23:24
+press|9|Jumping forward, late|air|LP|hit|13:15/24:25
+press|9|Jumping forward, late|air|MK|block|13:15/23:24
+press|9|Jumping forward, late|air|MK|hit|13:15/28:29
+press|9|Jumping forward, late|air|MP|block|13:15/23:24
+press|9|Jumping forward, late|air|MP|hit|24:26/41:42
+press|9|Jumping, late|air|HK|block|13:15/23:24
+press|9|Jumping, late|air|HK|hit|13:15/28:29
+press|9|Jumping, late|air|HP|block|13:15/23:24
+press|9|Jumping, late|air|HP|hit|13:15/34:35
+press|9|Jumping, late|air|LP|block|11:13/23:24
+press|9|Jumping, late|air|LP|hit|11:13/24:25
+press|9|Jumping, late|air|MK|block|13:15/23:24
+press|9|Jumping, late|air|MK|hit|13:15/28:29
+press|9|Jumping, late|air|MP|block|13:15/23:24
+press|9|Jumping, late|air|MP|hit|14:16/28:29
 press|9|Shinkuu Hadouken|ground|PP|hit|109:111/122:123 109:111/128:129 109:111/132:133
 press|9|Shinkuu Tatsumaki Senpukyaku|ground|KK|block|147:149/137:138
 press|9|Shinkuu Tatsumaki Senpukyaku|ground|KK|hit|147:148/195:196 147:149/195:196
@@ -4182,6 +5272,30 @@ press|10|Hadouken|ground|MP|block|36:38/17:18 42:44/17:18
 press|10|Hadouken|ground|MP|hit|36:38/28:29 42:44/28:29
 press|10|Jumping|air|MK|block|11:20/23:24
 press|10|Jumping|air|MK|hit|11:20/28:29
+press|10|Jumping forward|air|MK|block|11:20/23:24
+press|10|Jumping forward|air|MK|hit|11:20/28:29
+press|10|Jumping forward, late|air|HK|block|13:15/23:24
+press|10|Jumping forward, late|air|HK|hit|13:15/28:29
+press|10|Jumping forward, late|air|HP|block|13:15/23:24
+press|10|Jumping forward, late|air|HP|hit|13:15/34:35
+press|10|Jumping forward, late|air|LK|block|12:14/23:24 13:15/23:24
+press|10|Jumping forward, late|air|LK|hit|12:14/28:29 13:15/28:29
+press|10|Jumping forward, late|air|LP|block|13:15/23:24
+press|10|Jumping forward, late|air|LP|hit|13:15/24:25
+press|10|Jumping forward, late|air|MK|block|13:15/23:24
+press|10|Jumping forward, late|air|MK|hit|13:15/28:29
+press|10|Jumping forward, late|air|MP|block|13:15/23:24
+press|10|Jumping forward, late|air|MP|hit|13:15/28:29
+press|10|Jumping, late|air|HK|block|13:15/23:24
+press|10|Jumping, late|air|HK|hit|13:15/28:29
+press|10|Jumping, late|air|HP|block|13:15/23:24
+press|10|Jumping, late|air|HP|hit|13:15/34:35
+press|10|Jumping, late|air|LP|block|11:13/23:24
+press|10|Jumping, late|air|LP|hit|11:13/24:25
+press|10|Jumping, late|air|MK|block|13:15/23:24
+press|10|Jumping, late|air|MK|hit|13:15/28:29
+press|10|Jumping, late|air|MP|block|13:15/23:24
+press|10|Jumping, late|air|MP|hit|13:15/28:29
 press|10|Shinryuken|ground|KK|hit|217:216/204:205
 press|10|Shoryuken|ground|HP|block|91:93/35:36
 press|10|Shoryuken|ground|HP|hit|101:102/86:88
@@ -4235,6 +5349,28 @@ press|11|Hyakuretsukyaku|ground|MK|block|28:30/19:20 59:61/58:59
 press|11|Hyakuretsukyaku|ground|MK|hit|28:30/16:18 53:55/49:51 59:61/58:60
 press|11|Jumping|air|HK|block|17:19/23:24
 press|11|Jumping|air|HK|hit|17:19/34:35
+press|11|Jumping forward|air|HK|block|17:19/23:24
+press|11|Jumping forward|air|HK|hit|17:19/34:35
+press|11|Jumping forward, late|air|HK|block|12:14/23:24 13:15/23:24
+press|11|Jumping forward, late|air|HK|hit|12:14/28:29 13:15/28:29
+press|11|Jumping forward, late|air|HP|block|13:15/23:24
+press|11|Jumping forward, late|air|HP|hit|13:15/28:29
+press|11|Jumping forward, late|air|LK|block|13:15/23:24
+press|11|Jumping forward, late|air|LK|hit|13:15/24:25
+press|11|Jumping forward, late|air|LP|block|13:15/23:24
+press|11|Jumping forward, late|air|LP|hit|13:15/24:25
+press|11|Jumping forward, late|air|MK|block|13:15/23:24
+press|11|Jumping forward, late|air|MK|hit|13:15/28:29
+press|11|Jumping forward, late|air|MP|block|12:14/23:24 13:15/23:24
+press|11|Jumping forward, late|air|MP|hit|12:14/28:29 13:15/28:29
+press|11|Jumping, late|air|HP|block|13:15/23:24
+press|11|Jumping, late|air|HP|hit|13:15/28:29
+press|11|Jumping, late|air|LK|block|13:15/23:24
+press|11|Jumping, late|air|LK|hit|13:15/24:25
+press|11|Jumping, late|air|LP|block|13:15/23:24
+press|11|Jumping, late|air|LP|hit|13:15/24:25
+press|11|Jumping, late|air|MK|block|13:15/23:24
+press|11|Jumping, late|air|MK|hit|13:15/28:29
 press|11|Kikouken|ground|HP|block|31:33/17:18 37:39/17:18
 press|11|Kikouken|ground|HP|hit|31:33/28:29 37:39/28:29
 press|11|Kikouken|ground|LP|block|27:29/17:18 37:39/17:18
@@ -4276,6 +5412,32 @@ press|12|Crouching|ground|MP|block|22:24/23:24 28:30/23:24
 press|12|Crouching|ground|MP|hit|22:24/28:29 28:30/28:29
 press|12|Jumping|air|LP|block|20:41/23:24
 press|12|Jumping|air|LP|hit|20:41/24:25
+press|12|Jumping forward|air|LP|block|20:41/23:24
+press|12|Jumping forward|air|LP|hit|20:41/24:25
+press|12|Jumping forward, late|air|HK|block|12:14/23:24 13:15/23:24
+press|12|Jumping forward, late|air|HK|hit|12:14/34:35 13:15/28:29
+press|12|Jumping forward, late|air|HP|block|13:15/23:24
+press|12|Jumping forward, late|air|HP|hit|13:15/34:35
+press|12|Jumping forward, late|air|LK|block|13:15/23:24 15:17/23:24
+press|12|Jumping forward, late|air|LK|hit|13:15/24:25 15:17/24:25
+press|12|Jumping forward, late|air|LP|block|11:13/23:24 13:15/23:24
+press|12|Jumping forward, late|air|LP|hit|11:13/24:25 13:15/24:25
+press|12|Jumping forward, late|air|MK|block|13:15/23:24
+press|12|Jumping forward, late|air|MK|hit|13:15/28:29
+press|12|Jumping forward, late|air|MP|block|12:14/23:24
+press|12|Jumping forward, late|air|MP|hit|12:14/28:29
+press|12|Jumping, late|air|HK|block|11:13/23:24 12:14/23:24
+press|12|Jumping, late|air|HK|hit|11:13/34:35 12:14/34:35
+press|12|Jumping, late|air|HP|block|13:15/23:24
+press|12|Jumping, late|air|HP|hit|13:15/34:35
+press|12|Jumping, late|air|LK|block|13:15/23:24
+press|12|Jumping, late|air|LK|hit|13:15/24:25
+press|12|Jumping, late|air|LP|block|13:15/23:24
+press|12|Jumping, late|air|LP|hit|13:15/24:25
+press|12|Jumping, late|air|MK|block|13:15/23:24
+press|12|Jumping, late|air|MK|hit|13:15/28:29
+press|12|Jumping, late|air|MP|block|12:14/23:24
+press|12|Jumping, late|air|MP|hit|12:14/28:29
 press|12|Standing|ground|HK|block|36:38/23:24 38:40/23:24
 press|12|Standing|ground|HK|hit|36:38/33:35 38:40/33:35
 press|12|Standing|ground|HP|block|30:32/23:24 34:36/23:24
@@ -4337,6 +5499,41 @@ press|13|Jumping|air|MK|block|15:17/23:24
 press|13|Jumping|air|MK|hit|15:17/28:29
 press|13|Jumping|air|MP|block|11:13/23:24
 press|13|Jumping|air|MP|hit|11:13/28:29
+press|13|Jumping forward|air|HK|block|17:19/23:24
+press|13|Jumping forward|air|HK|hit|17:19/34:35
+press|13|Jumping forward|air|HP|block|16:18/23:24
+press|13|Jumping forward|air|HP|hit|16:18/34:35
+press|13|Jumping forward|air|LK|block|14:16/23:24
+press|13|Jumping forward|air|LK|hit|14:16/24:25
+press|13|Jumping forward|air|LP|hit|12:14/24:25
+press|13|Jumping forward|air|MK|block|15:17/23:24
+press|13|Jumping forward|air|MK|hit|15:17/28:29
+press|13|Jumping forward|air|MP|block|11:13/23:24
+press|13|Jumping forward|air|MP|hit|11:13/28:29
+press|13|Jumping forward, late|air|HK|block|13:15/23:24
+press|13|Jumping forward, late|air|HK|hit|13:15/34:35
+press|13|Jumping forward, late|air|HP|block|13:15/23:24
+press|13|Jumping forward, late|air|HP|hit|13:15/34:35
+press|13|Jumping forward, late|air|LK|block|13:15/23:24
+press|13|Jumping forward, late|air|LK|hit|13:15/24:25
+press|13|Jumping forward, late|air|LP|block|12:14/23:24
+press|13|Jumping forward, late|air|LP|hit|12:14/24:25
+press|13|Jumping forward, late|air|MK|block|13:15/23:24
+press|13|Jumping forward, late|air|MK|hit|13:15/28:29
+press|13|Jumping forward, late|air|MP|block|13:15/23:24
+press|13|Jumping forward, late|air|MP|hit|13:15/28:29
+press|13|Jumping, late|air|HK|block|13:15/23:24
+press|13|Jumping, late|air|HK|hit|13:15/34:35
+press|13|Jumping, late|air|HP|block|13:15/23:24
+press|13|Jumping, late|air|HP|hit|13:15/34:35
+press|13|Jumping, late|air|LK|block|11:13/23:24 13:15/23:24
+press|13|Jumping, late|air|LK|hit|11:13/24:25 13:15/24:25
+press|13|Jumping, late|air|LP|block|12:14/23:24
+press|13|Jumping, late|air|LP|hit|12:14/24:25
+press|13|Jumping, late|air|MK|block|13:15/23:24
+press|13|Jumping, late|air|MK|hit|13:15/28:29
+press|13|Jumping, late|air|MP|block|13:15/23:24
+press|13|Jumping, late|air|MP|hit|13:15/28:29
 press|13|Spinning Clothesline|air|PPP|block|11:13/23:24
 press|13|Spinning Clothesline|air|PPP|hit|11:13/34:36
 press|13|Spinning Clothesline|ground|PPP|block|76:77/23:24
@@ -4377,6 +5574,32 @@ press|14|Head Stomp|ground|MK|block|100:102/23:24
 press|14|Head Stomp|ground|MK|hit|100:102/24:25
 press|14|Jumping|air|HK|block|20:22/23:24
 press|14|Jumping|air|HK|hit|20:22/34:35
+press|14|Jumping forward|air|HK|block|20:22/23:24
+press|14|Jumping forward|air|HK|hit|20:22/34:35
+press|14|Jumping forward, late|air|HK|block|13:15/23:24
+press|14|Jumping forward, late|air|HK|hit|13:15/34:35
+press|14|Jumping forward, late|air|HP|block|13:15/23:24
+press|14|Jumping forward, late|air|HP|hit|13:15/34:35
+press|14|Jumping forward, late|air|LK|block|13:15/23:24
+press|14|Jumping forward, late|air|LK|hit|13:15/24:25
+press|14|Jumping forward, late|air|LP|block|11:13/23:24
+press|14|Jumping forward, late|air|LP|hit|11:13/24:25
+press|14|Jumping forward, late|air|MK|block|13:15/23:24
+press|14|Jumping forward, late|air|MK|hit|13:15/28:29
+press|14|Jumping forward, late|air|MP|block|11:13/23:24
+press|14|Jumping forward, late|air|MP|hit|11:13/28:29
+press|14|Jumping, late|air|HK|block|13:15/23:24
+press|14|Jumping, late|air|HK|hit|13:15/34:35
+press|14|Jumping, late|air|HP|block|13:15/23:24
+press|14|Jumping, late|air|HP|hit|13:15/34:35
+press|14|Jumping, late|air|LK|block|13:15/23:24
+press|14|Jumping, late|air|LK|hit|13:15/24:25
+press|14|Jumping, late|air|LP|block|11:13/23:24
+press|14|Jumping, late|air|LP|hit|11:13/24:25
+press|14|Jumping, late|air|MK|block|11:13/23:24 13:15/23:24
+press|14|Jumping, late|air|MK|hit|11:13/28:29 13:15/28:29
+press|14|Jumping, late|air|MP|block|11:13/23:24
+press|14|Jumping, late|air|MP|hit|11:13/28:29
 press|14|Psycho Blast|ground|HP|block|1:1/58:59
 press|14|Psycho Blast|ground|HP|hit|1:1/53:54
 press|14|Psycho Blast|ground|LP|block|3:5/50:51 7:9/34:35 7:9/37:38
@@ -4443,6 +5666,28 @@ press|15|Gou Shoryuken|ground|LP|block|53:55/23:24
 press|15|Gou Shoryuken|ground|LP|hit|53:54/43:45
 press|15|Gou Shoryuken|ground|MP|block|66:68/23:24
 press|15|Gou Shoryuken|ground|MP|hit|76:77/62:64 76:77/63:65
+press|15|Jumping forward, late|air|HK|block|13:15/23:24
+press|15|Jumping forward, late|air|HK|hit|13:15/28:29
+press|15|Jumping forward, late|air|HP|block|13:15/23:24
+press|15|Jumping forward, late|air|HP|hit|13:15/28:29
+press|15|Jumping forward, late|air|LK|block|13:15/23:24
+press|15|Jumping forward, late|air|LK|hit|13:15/24:25
+press|15|Jumping forward, late|air|LP|block|13:15/23:24
+press|15|Jumping forward, late|air|LP|hit|13:15/24:25
+press|15|Jumping forward, late|air|MK|block|13:15/23:24
+press|15|Jumping forward, late|air|MK|hit|13:15/28:29
+press|15|Jumping forward, late|air|MP|block|13:15/23:24
+press|15|Jumping forward, late|air|MP|hit|13:15/28:29
+press|15|Jumping, late|air|HK|block|13:15/23:24
+press|15|Jumping, late|air|HK|hit|13:15/28:29
+press|15|Jumping, late|air|HP|block|13:15/23:24
+press|15|Jumping, late|air|HP|hit|13:15/28:29
+press|15|Jumping, late|air|LP|block|13:15/23:24
+press|15|Jumping, late|air|LP|hit|13:15/24:25
+press|15|Jumping, late|air|MK|block|13:15/23:24
+press|15|Jumping, late|air|MK|hit|13:15/28:29
+press|15|Jumping, late|air|MP|block|13:15/23:24
+press|15|Jumping, late|air|MP|hit|13:15/28:29
 press|15|Messatsu Gou Hadou|ground|PP|hit|85:87/102:103 85:87/106:107 86:88/105:106
 press|15|Messatsu Gou Shoryu|ground|PP|hit|171:173/149:151 182:184/160:162
 press|15|Shun Goku Satsu|ground|-|block|251:252/329:330
@@ -4498,6 +5743,30 @@ press|16|Crouching|ground|MK|block|30:32/23:24
 press|16|Crouching|ground|MK|hit|30:32/28:29
 press|16|Crouching|ground|MP|block|25:27/23:24
 press|16|Crouching|ground|MP|hit|25:27/28:29
+press|16|Jumping forward, late|air|HK|block|13:15/23:24
+press|16|Jumping forward, late|air|HK|hit|13:15/28:29
+press|16|Jumping forward, late|air|HP|block|13:15/23:24
+press|16|Jumping forward, late|air|HP|hit|13:15/28:29
+press|16|Jumping forward, late|air|LK|block|11:13/23:24
+press|16|Jumping forward, late|air|LK|hit|11:13/24:25
+press|16|Jumping forward, late|air|LP|block|13:15/23:24
+press|16|Jumping forward, late|air|LP|hit|13:15/24:25
+press|16|Jumping forward, late|air|MK|block|13:15/23:24
+press|16|Jumping forward, late|air|MK|hit|13:15/28:29
+press|16|Jumping forward, late|air|MP|block|13:15/23:24
+press|16|Jumping forward, late|air|MP|hit|13:15/28:29
+press|16|Jumping, late|air|HK|block|13:15/23:24
+press|16|Jumping, late|air|HK|hit|13:15/28:29
+press|16|Jumping, late|air|HP|block|13:15/23:24
+press|16|Jumping, late|air|HP|hit|13:15/28:29
+press|16|Jumping, late|air|LK|block|12:14/23:24
+press|16|Jumping, late|air|LK|hit|12:14/24:25
+press|16|Jumping, late|air|LP|block|13:15/23:24
+press|16|Jumping, late|air|LP|hit|13:15/24:25
+press|16|Jumping, late|air|MK|block|13:15/23:24
+press|16|Jumping, late|air|MK|hit|13:15/28:29
+press|16|Jumping, late|air|MP|block|13:15/23:24
+press|16|Jumping, late|air|MP|hit|13:15/28:29
 press|16|Somersault|ground|HK|block|63:65/24:25 66:68/36:37
 press|16|Somersault|ground|HK|hit|63:65/49:51 76:77/64:66
 press|16|Somersault|ground|LK|block|51:52/33:34 54:55/36:37
@@ -4555,6 +5824,26 @@ press|17|Crouching|ground|MK|hit|26:28/28:29
 press|17|Crouching|ground|MP|block|24:26/23:24
 press|17|Crouching|ground|MP|hit|24:26/28:29
 press|17|Hooligan Combination|ground|LK|hit|44:45/77:78
+press|17|Jumping forward, late|air|HK|block|13:15/23:24
+press|17|Jumping forward, late|air|HK|hit|13:15/28:29
+press|17|Jumping forward, late|air|HP|block|13:15/23:24
+press|17|Jumping forward, late|air|HP|hit|13:15/28:29
+press|17|Jumping forward, late|air|LK|block|13:15/23:24
+press|17|Jumping forward, late|air|LK|hit|13:15/24:25
+press|17|Jumping forward, late|air|LP|block|11:13/23:24 13:15/23:24
+press|17|Jumping forward, late|air|LP|hit|11:13/24:25 13:15/24:25
+press|17|Jumping forward, late|air|MP|block|13:15/23:24
+press|17|Jumping forward, late|air|MP|hit|13:15/28:29
+press|17|Jumping, late|air|HK|block|13:15/23:24
+press|17|Jumping, late|air|HK|hit|13:15/28:29
+press|17|Jumping, late|air|HP|block|13:15/23:24
+press|17|Jumping, late|air|HP|hit|13:15/28:29
+press|17|Jumping, late|air|LK|block|13:15/23:24
+press|17|Jumping, late|air|LK|hit|13:15/24:25
+press|17|Jumping, late|air|MK|block|13:15/23:24
+press|17|Jumping, late|air|MK|hit|13:15/28:29
+press|17|Jumping, late|air|MP|block|11:13/23:24
+press|17|Jumping, late|air|MP|hit|11:13/28:29
 press|17|Killer Bee Assault|ground|KK|hit|227:228/289:290 228:229/290:291
 press|17|Spin Drive Smasher|ground|KK|hit|152:154/197:198 159:161/204:205
 press|17|Spin Knuckle|ground|HP|block|40:41/35:36
@@ -4602,6 +5891,28 @@ press|18|Hyakuretsukyaku|ground|MK|block|28:30/19:20 59:61/58:59
 press|18|Hyakuretsukyaku|ground|MK|hit|28:30/16:18 53:55/49:51 59:61/58:60
 press|18|Jumping|air|HK|block|17:19/23:24
 press|18|Jumping|air|HK|hit|17:19/34:35
+press|18|Jumping forward|air|HK|block|17:19/23:24
+press|18|Jumping forward|air|HK|hit|17:19/34:35
+press|18|Jumping forward, late|air|HK|block|12:14/23:24 13:15/23:24
+press|18|Jumping forward, late|air|HK|hit|12:14/28:29 13:15/28:29
+press|18|Jumping forward, late|air|HP|block|13:15/23:24
+press|18|Jumping forward, late|air|HP|hit|13:15/28:29
+press|18|Jumping forward, late|air|LK|block|13:15/23:24
+press|18|Jumping forward, late|air|LK|hit|13:15/24:25
+press|18|Jumping forward, late|air|LP|block|13:15/23:24
+press|18|Jumping forward, late|air|LP|hit|13:15/24:25
+press|18|Jumping forward, late|air|MK|block|13:15/23:24
+press|18|Jumping forward, late|air|MK|hit|13:15/28:29
+press|18|Jumping forward, late|air|MP|block|12:14/23:24 13:15/23:24
+press|18|Jumping forward, late|air|MP|hit|12:14/28:29 13:15/28:29
+press|18|Jumping, late|air|HP|block|13:15/23:24
+press|18|Jumping, late|air|HP|hit|13:15/28:29
+press|18|Jumping, late|air|LK|block|13:15/23:24
+press|18|Jumping, late|air|LK|hit|13:15/24:25
+press|18|Jumping, late|air|LP|block|13:15/23:24
+press|18|Jumping, late|air|LP|hit|13:15/24:25
+press|18|Jumping, late|air|MK|block|13:15/23:24
+press|18|Jumping, late|air|MK|hit|13:15/28:29
 press|18|Kikouken|ground|HP|block|31:33/17:18 37:39/17:18
 press|18|Kikouken|ground|HP|hit|31:33/28:29 37:39/28:29
 press|18|Kikouken|ground|LP|block|27:29/17:18 37:39/17:18
