@@ -719,6 +719,8 @@ const SpriteViewer = (() => {
     const special = w.stance === "special", attack = special ? V.row.name + (V.row.strength ? " (" + V.row.strength + ")" : "") : { stand: "Standing ", crouch: "Crouching ", jump: "Jumping " }[w.stance] + w.button.toUpperCase();
     V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }));
     const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
+    const mid = t => t.replace(/([^.:!?]) The (attacking|guarding) /g, "$1 the $2 ");      /* two of the same character: their names begin with a word */
+    V.story.say = mid(V.story.say); for (const s of V.story.steps) s.text = mid(s.text);
     V.sides = V.row.sides.map((s, i) => { const shows = pictures(V.chs[i]); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
       return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
     V.pics = V.chs.map(cache); V.pals = V.chs.map((c, i) => colours(c, i && mirror && c.palettes.length > 1 ? 1 : 0));  V.still = null;
@@ -857,7 +859,7 @@ const SpriteViewer = (() => {
         if (mine !== ticket) return;
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, GUARD, "");
-        const [stance, button] = (want.get("attack") || "stand-hp").split("-");
+        const [stance, button] = (want.get("attack") || "stand-hp").replace(/\.-$/, "").split("-");
         S.guard = old || { game: G, doc: guards[at], ch: me, other, art, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, lesson: query ? null : 0, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0, corner: want.get("corner") === "1" ? 1 : 0 } };
         if (want.get("show")) { const s = want.get("show").split("."); for (const n of SHOWN) showing[n] = s.includes(n); } else if (query) for (const n of SHOWN) showing[n] = usual.split(".").includes(n);
         const place = want.get("stage"); if (place === "none" || G.stages.some(p => p.id === place)) backdrop(place === "none" ? "" : place); else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");

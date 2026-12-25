@@ -332,6 +332,7 @@ end
 --       ax= dx= position, forward for the attacker, ay= dy= height, ar= dr= animation record (~ = turned round), aw= dw= doing()'s words, w= ticks the push block and guard cancel stay possible
 --     do= crouch, stand: hold back, low or high. push-l/m/h: and press lights, mediums or heavies, one a tick, until the push comes. cancel: the guard cancel, begun right after the contact.
 --       strike: crouching light kick on the first free tick
+--     PROBE_ART=1: also prints what every loose object looks like (object-art.lua beside this file; read by tools/vsav_object_art.py).
 --     PROBE_GUARD=specials: the specials and supers done from the ground instead, stance `special`, button <input>/<lp|mp|hp|lk|mk|hk|es|->, and `Throw/hp`; move=<+0x106>/<+0x102> is the
 --       move that came out. how= and met= can also be grab. Only crouch and stand are played when neither guard blocks it. A place where it only touches a low guard, and hits, is taken when there is no better one. Tried from 50 pixels, then nearer, then further, up to 175; those made of button presses from 80 on, and only where the presses themselves do not touch.
 --       The one who guards holds away from where the attacker is, also after they crossed over.
@@ -748,9 +749,10 @@ end
 
 nb.task(function()
   local ok, err = pcall(function()
+    local art = os.getenv('PROBE_ART') == '1' and dofile(DIR .. '/object-art.lua')      -- what the loose objects of the same run look like
     if os.getenv('PROBE_NORMALS') then normals(); return end
     if os.getenv('PROBE_MOVES') then movements(); return end
-    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); say('done clashes'); return end
+    if CLASH then (({ normals = normal_clashes, moves = movement_clashes, contacts = contacts, guard = guards })[CLASH] or clashes)(); if art then art(say) end; say('done clashes'); return end
     local seen, legs = {}, 0
     for _, C in ipairs(CASES) do
       local k = C.slug .. C.input

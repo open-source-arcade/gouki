@@ -68,4 +68,14 @@ class Tables:
         return out, ("broken", "no end record in %d frames" % MAX_FRAMES)
 
     def pieces(self, sl):
-        return sprites.decode_sprite_list(self.u8, self.u16, self.u32, sl, self.lists)
+        """(pieces, whether it adds up). Format 2 is a list of blocks, format 0 of single tiles that share one attribute, and format 10 draws nothing [ROM 0x01AFBA:
+        the table of the drawing code; 0x01AFC6, 0x01B234, 0x01B7CC]. MEASURED: tools/vsav_object_art.py."""
+        kind = self.u16(sl)
+        if kind == 10:
+            return [], True
+        if kind:
+            return sprites.decode_sprite_list(self.u8, self.u16, self.u32, sl, self.lists)
+        n, attr, at = self.u16(sl + 2), self.u16(sl + 4), self.u32(sl + 6) & 0xFFFFFF
+        if not 0 < n <= 512 or at + 4 * n > len(self.rom):
+            return [], False
+        return [sprites.Piece(self.u16(sl + 10 + 2 * k), 1, 1, self.s16(at + 4 * k), self.s16(at + 4 * k + 2), attr & 0x7F) for k in range(n)], True

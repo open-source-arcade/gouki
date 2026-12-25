@@ -170,7 +170,8 @@ def specials(pair, names):
         needs = "" if low == high == "block" or None in (low, high) and "block" in (low, high) else "crouch" if low == "block" else "stand" if high == "block" else "unknown" if None in (low, high) and "hit" in (low, high) else "nothing"
         key = e.button.rsplit("/", 1)[1]
         out[e.button, e.corner] = {"button": "throw", "name": "Throw", "strength": "", "needs": needs} if thrown else {
-            "button": "%02X.%s" % (e.move[0], key), "name": names[e.move[0]], "strength": WORDS.get(key, "") if len(words[e.move]) == 1 else "", "needs": needs}
+            "button": "%02X.%s" % (e.move[0], key) if key != "-" else "%02X" % e.move[0],      # no hyphen: links and buttons of the page join stance and button with one
+             "name": names[e.move[0]], "strength": WORDS.get(key, "") if len(words[e.move]) == 1 else "", "needs": needs}
     return out
 
 

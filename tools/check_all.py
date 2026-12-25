@@ -104,6 +104,7 @@ CHECKS = [
     ("move_boxes", [sys.executable, "tools/move_boxes.py", "--check"]),
     ("vsav_anim_labels", [sys.executable, "tools/vsav_anim_labels.py", "--check"]),
     ("vsav_unlisted_sprites", [sys.executable, "tools/vsav_unlisted_sprites.py", "--check"]),
+    ("vsav_object_art", [sys.executable, "tools/vsav_object_art.py", "--check"]),
     ("viewer_build", [sys.executable, "tools/viewer_build.py", "--check"]),
     ("vsav_getup", [sys.executable, "tools/vsav_getup.py", "--check"]),
     ("crash_report", [sys.executable, "tools/crash_report.py", "--check"]),

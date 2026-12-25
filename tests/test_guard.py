@@ -13,6 +13,7 @@ from pathlib import Path
 
 from cps2.gamepack import load_pack
 from cps2.viewer import vsav_guard
+from cps2.viewer.vsav_rom import Tables
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "viewer"
@@ -216,6 +217,17 @@ class TestGuard(unittest.TestCase):
         self.assertTrue({("demitri", "10"), ("demitri", "14"), ("aulbath", "0A"), ("zabel", "0A"), ("morrigan", "th")} <= needs["nothing"])
         self.assertEqual({a for a, b in needs["nothing"] if b == "th"}, {a for a, d in vsav_guard.exchanges()[0] if a != "anakaris"})      # every throw, and that one's did not come out
 
+    def test_a_button_says_which_attack(self):
+        """the page writes <stance>-<button> on its buttons and into its links, and splits it again"""
+        rows = told()["rows"]
+        for r in rows:
+            self.assertEqual("-".join((r["stance"], r["button"])).split("-"), [r["stance"], r["button"]])
+        names = collections.defaultdict(set)
+        for r in rows:
+            if r["stance"] == "special":
+                names[r["id"], r["attacks"], r["button"]].add(r["name"])
+        self.assertEqual({len(n) for n in names.values()}, {1})
+
     def test_a_shot_holds_only_the_one_who_guards(self):
         shot = {e.button: e for e in every("crouch", special=True) if e.attacker == "demitri" and e.button.startswith("236+P")}
         body = {e.button: e for e in every("crouch", special=True) if e.attacker == "demitri" and e.button.startswith("623+P")}
@@ -255,6 +267,20 @@ const run = f => (0, eval)(fs.readFileSync(d + f, "utf8")); run("game.js"); run(
                     missing.update("%02X.%02X %X" % (ty, kind, a) for a, _ in set(records) if a not in have)
         self.assertGreater(n, 6000)
         self.assertEqual(missing, {})
+
+    def test_nearly_everything_loose_has_a_picture(self):
+        run = subprocess.run(["node", "-e", """
+const fs = require("fs"), d = process.argv[1] + "/"; let g; const cs = {}, docs = [], miss = {}; let all = 0;
+global.SpriteViewer = { character: c => { cs[c.id] = new Set(c.anims.flatMap(a => a.frames.map(f => f[3]))); }, game: x => { g = x; }, guard: x => docs.push(x) };
+const run = f => (0, eval)(fs.readFileSync(d + f, "utf8")); run("game.js"); for (const f of fs.readdirSync(d + "guard")) run("guard/" + f); for (const id of new Set([g.guards.art, ...docs.map(x => x.id)])) run(id + ".js");
+for (const D of docs) for (const r of D.rows) for (const f of r.fx) for (const [v, n] of f[3]) { all += n; if (![g.guards.art, D.id, D.with].some(c => cs[c].has(Math.abs(v)))) miss[Math.abs(v)] = (miss[Math.abs(v)] || 0) + n; }
+console.log(JSON.stringify([all, miss]));""", str(PAGE / "data" / "vsav")], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr[-500:])
+        t, (total, miss) = Tables(load_pack("vsav")), json.loads(run.stdout)
+        drawn = {int(a): n for a, n in miss.items() if t.u16(t.u32(int(a) + 4) & 0xFFFFFF) != 10}      # format 10 draws nothing [ROM 0x01B7CC]
+        self.assertGreater(total, 1000000)
+        self.assertEqual(set(drawn), {0x18244A, 0x2688E6})       # a first picture the game was never seen to draw, and a caption of the fight text
+        self.assertLess(sum(drawn.values()) / total, .005)
 
     def test_what_the_page_says(self):
         doc = told()

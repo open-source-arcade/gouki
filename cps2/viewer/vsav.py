@@ -25,7 +25,7 @@ from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
 from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
-from cps2.viewer.vsav_rom import Tables
+from cps2.viewer.vsav_rom import END, GOTO, Tables
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
 GREY = 32                               # the line of a piece whose colours are not known; seen ones are numbered on from it
@@ -169,6 +169,36 @@ def _unlisted(t, rows, page, own_lines, extra, group):
         if r["stride"]:
             facts.append(("grouping", "guessed: %s, %d bytes each" % ("one frame record" if len(frames) == 1 else "%d frame records in a row" % len(frames), r["stride"])))
         out.append(Anim(g, i, int(r["addr"], 16), frames, tuple(r["end"]), facts=facts))
+    return out
+
+
+def _objects(t, rows, have, sets, extra, seen_with):
+    """animations of the loose objects of games/vsav/object-art.json that nothing else of the viewer shows: records seen in play, those that follow one another
+    at one distance put together. have: records already shown; sets: a character's colour lines [{line: 15 colours}], a match keeps the line; seen_with:
+    {record: [names of moves]}. The records are 8 bytes or less, too short for the box numbers of a shot: these touch nobody."""
+    left, out = {int(a, 16): r for a, r in rows.items() if int(a, 16) not in have}, []
+    line = lambda at: bytes(v & 15 if i % 2 == 0 else v for i, v in enumerate(t.rom[at:at + 30]))
+    while left:
+        start = min(left)
+        groups = {s: [start] for s in (8, 16, 24, 4)}
+        for s, g in groups.items():
+            while g[-1] + s in left and not (s > 4 and t.u8(g[-1] + 1) & (GOTO | END)):
+                g.append(g[-1] + s)
+        stride, group = max(groups.items(), key=lambda x: len(x[1]))
+        frames = []
+        for a in group:
+            r = left.pop(a)
+            at = {int(n): int(v, 16) for n, v in r["lines"].items() if v}
+            to = {n: next((k for s in sets for k, own in s.items() if own == line(v)), None) for n, v in at.items()}
+            to = {n: extra.setdefault(at[n], GREY + 1 + len(extra)) if k is None else k for n, k in to.items()}
+            frames.append(Frame(a, max(1, t.u8(a)), tuple(Piece(r["page"] + p.tile, p.w, p.h, p.x, p.y, (FLIP_X if p.ctrl & CTRL_FLIP_X else 0)
+                                                               | (FLIP_Y if p.ctrl & CTRL_FLIP_Y else 0), to.get(p.line, GREY)) for p in t.pieces(t.u32(a + 4) & 0xFFFFFF)[0])))
+        end, last = ("hold",), group[-1]
+        if stride > 4 and t.u8(last + 1) & GOTO and t.u32(last + stride) & 0xFFFFFF in group:
+            end = ("loop", group.index(t.u32(last + stride) & 0xFFFFFF))
+        moves = sorted({m for a in group for m in seen_with.get(a, ())})
+        out.append(Anim("seen-effects", len(out), start, frames, end, facts=[("found by", "watching what the game draws; no table entry starts it")] + (
+            [("seen with", ", ".join(moves[:4]) + (" and %d more" % (len(moves) - 4) if len(moves) > 4 else ""))] if moves else [])))
     return out
 
 
@@ -651,6 +681,27 @@ def load(pack) -> Game:
             "Art no character's animation tables lead to, found by scanning the ROM and sorted by where it is stored. "
             "%d of %d entries have colours seen in play; the rest are grey." % (
                 sum(any(p.line != GREY for f in x.frames for p in f.pieces) for x in anims), len(anims)))))
+    things, starts = read("object-art.json")["records"], sorted((home.u32(home.anim["index"] + 4 * cid), n) for n, cid in ids.items())
+    with_move = {}
+    for (who, _), es in vsav_guard.exchanges()[0].items():
+        name = next((n for n in ids if n.lower().replace("-", "") == who), None)
+        named = _named(specials[name]["moves"])
+        for e in es:
+            if e.move and not e.button.startswith("Throw") and e.act in ("crouch", "stand"):
+                for a in {a for o in e.loose for a, _ in o[5]}:
+                    with_move.setdefault(a, set()).add(named.get(e.move[0], "?"))
+    homes = {}                                                # name of an entry -> the records that belong with it
+    for a, r in things.items():                               # inside a character's own data, or by where the picture is stored, as the shared art
+        at, pic = int(a, 16), home.u32(int(a, 16) + 4) & 0xFFFFFF
+        owner = max((s, n) for s, n in starts if s <= max(at, starts[0][0]))[1] if at < art[0]["from"] else max((b["from"], b["name"]) for b in art if b["from"] <= max(pic, art[0]["from"]))[1]
+        homes.setdefault(owner, {})[a] = r
+    by_name.update({c.name: c for c in chars})
+    dull = lambda at: bytes(v & 15 if i % 2 == 0 else v for i, v in enumerate(home.rom[at + 2:at + 32]))
+    for name, rows in homes.items():
+        c = by_name[name]
+        base = home.u32(home.colours + 4 * ids[name]) - 2 if name in ids else None
+        sets = [{n: dull(base + 0x80 * s + 0x20 * n) for n in range(span)} for s in range(len(BUTTONS))] if name in ids else []
+        c.anims += _objects(home, rows, {f.addr for x in c.anims for f in x.frames}, sets + [{int(n): dull(a) for n, a in shared_at.items()}], extra, with_move)
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     game = Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],

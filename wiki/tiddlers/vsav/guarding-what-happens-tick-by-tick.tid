@@ -68,13 +68,22 @@ Every one that can be done from the ground, and one throw a character, from 50 p
 * ''A guard cancel has a flash'' (type `0x52`, kind 8) on the tick it comes out, nine ticks long [MEASURED].
 * The sparks are objects of their own, 40 slots of `0x80` bytes from `0xFFB400`: `+0` in use, `+1` shown, `+2` type (2 = spark), `+3` kind, position and animation record as in a character [MEASURED].
 
+!! The pictures of the loose objects
+
+* ''A sprite list has one of six formats'', the first word of the list, an offset into the table at `0x01AFBA` of the drawing code [ROM]. The loose objects recorded here use three [MEASURED].
+** `0x0002`, handler `0x01B234`: blocks of tiles, the format of the fighters.
+** `0x0000`, handler `0x01AFC6`: number of tiles, one attribute for all of them, pointer to the positions, then one word a tile. Each is 16 by 16.
+** `0x000A`, handler `0x01B7CC`: an `rts`. ''It draws nothing'': an animation with a blank picture.
+* The page is in the object's `+0x18`. The palette line follows `+0x0E`: 0 = the piece's own, negative = the piece's plus `+0x0F`, positive = `+0x0F` alone [ROM; MEASURED].
+* 3,455 animation records were compared with what the game wrote while drawing them: tiles, mirroring and lines agree on all, and every palette was found in the ROM (`tools/vsav_object_art.py`, `games/vsav/object-art.json`) [MEASURED].
+
 !! Not known
 
 * [OPEN] Q-Bee's ES Delta-A hits a low guard; a high one was never touched by it, so what stops it is not measured. The heavy one is stopped standing.
 * [OPEN] These did not touch or did not come out from 20 to 175 pixels: Pit of Blame and Anakaris' throw, Kienzan, Molotov Cocktail except the ES one, Chuukadan, Prova di servo, Valkyrie Turn, Hell Gate, light and medium Trick Fish. Several are not attacks at all; not sorted out.
 
 * [OPEN] Not recorded: specials in the air, those that only come out of a guard, specials from further away than they need, jumps straight up and back, earlier presses in a jump, blocking in the air, more than 50 pixels, and a guarding side who lets go early.
-* [OPEN] With specials, 23% of the loose objects (counted in ticks) have an animation record that no entry of the viewer holds, so the page leaves them out: most of Finishing Shower's and Finale Rosso's, a part of Soul Fist's, Gyro Crush's and others'. Which of them are shots and which only effects is not sorted out.
+* [OPEN] One effect of Finishing Shower starts with a picture (`0x18244A`) that the game was never seen to draw.
 * [OPEN] Which routine hands the slide to the attacker at a wall. The slide itself is `0x027DE4`, which marks it in `+0x118`; who reads that was not found.
 * [OPEN] Why all jumping attacks hold like light ones: the strength is `+0x59`, and where a jumping attack gets it was not traced.
 * [OPEN] A push block whose attacker is still active: whether the rest of the attack can touch again. It did not in these recordings.

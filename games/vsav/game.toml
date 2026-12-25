@@ -313,7 +313,7 @@ tick_hz       = 59.63   # one tick per screen refresh; the game's turbo setting 
 floor         = 200     # [MEASURED] screen row of a standing character's position: sprite list against ROM pieces, Demitri, Morrigan, Bishamon
 palette_lines = 4       # [ROM][MEASURED] a colour set is 0x80 bytes = 4 lines; pieces pick one (tools/piece_attr_check.py)
 groups        = [["index", "Main table"], ["attacks", "Attacks"], ["hurt", "Getting hit"], ["throw", "Throws"], ["projectile", "Projectiles"],
-                 ["anita", "Anita"], ["anita-aura", "Anita with an aura (colours guessed)"], ["cecil", "Cecil"], ["effects", "Effects"], ["effects-2", "More effects"],
+                 ["anita", "Anita"], ["anita-aura", "Anita with an aura (colours guessed)"], ["cecil", "Cecil"], ["effects", "Effects"], ["effects-2", "More effects"], ["seen-effects", "Effects seen in play"],
                  ["played", "Only seen in play"], ["found", "Also stored with this character"], ["found-stills", "Also stored: single pictures"], ["runs", "Animations"], ["stills", "Single pictures"]]
 # attacks 0..29, in table order [MEASURED: every row of frame-data-measured.json, 15 characters, agrees]
 normals = [
@@ -355,8 +355,8 @@ from = 0x28D552
 name = "Small figures"
 from = 0x32BFEE
 [viewer.shared_lines]
-"5" = 0x39A87E          # [ROM] stored directly before line 6's, PalMod: ice effects, guard sparks. Not seen in palette RAM
-"7" = 0x39A8BE          # [ROM] stored directly after line 6's, PalMod: dust. Not seen in palette RAM
+"5" = 0x39A87E          # [ROM] stored directly before line 6's, PalMod: ice effects, guard sparks. [MEASURED] in palette RAM: games/vsav/object-art.json
+"7" = 0x39A8BE          # [ROM] stored directly after line 6's, PalMod: dust. [MEASURED] in palette RAM: games/vsav/object-art.json
 "6" = 0x39A89E          # [MEASURED] palette RAM line 6 held this ROM line on all 15 fixtures: hit sparks, fire, dashes
 [viewer.index_names]    # index -> name where phobos found two characters' own labels agree (anim-index.lua AGREED_NAMES)
 "index-0" = "Idle"
