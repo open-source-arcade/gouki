@@ -125,7 +125,9 @@
     <div class="gwho"><button class="face" id="gface" title="Choose a character"></button>
       <div><div class="row" role="group" aria-label="Who attacks" id="groles"></div>
         <div class="gmoves" id="gmoves"></div>
+        <div class="row" id="gjumps" role="group" aria-label="Kind of jump"></div>
         <div class="row" id="gspecials" role="group" aria-label="Special moves"></div>
+        <div class="row" id="gairs" role="group" aria-label="Special moves from a jump"></div>
         <div class="row" id="gstrength" role="group" aria-label="Version of the move"></div></div></div>
     <div class="row" id="gplace" role="group" aria-label="Where"></div>
     <div class="row" id="ganswers" role="group" aria-label="What the guarding side does"></div>
@@ -151,9 +153,12 @@
   <ol id="gsteps" class="gsteps" aria-label="Step by step"></ol>
   <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain">
     <li>One side is always the same character, because that is how it was recorded. How long a block lasts depends on the attack, not on who guards.</li>
-    <li>A jumping attack is pressed about as late as it can be and still touch. Pressed earlier, the attacker lands later and loses some or all of the head start.</li>
+    <li>A jumping attack is pressed as late as it can be and still touch, or for "Forward, early" as early as that. "Landing" on the strip means that a jumper can already attack or guard, but not walk yet.</li>
+    <li>Missing under a kind of jump: the attack did not touch that way from the distances that were tried. A cross-up is only here when holding the old direction gets you hit.</li>
+    <li>The kinds of jump, special moves from a jump, and guarding in the air were recorded in the open only.</li>
+    <li>Guarding in the air was recorded in a jump straight up, against normal attacks. When you can act again after that was not measured.</li>
     <li>For normal attacks the two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.</li>
-    <li>Normal attacks are here standing, crouching, and from a forward jump. Special moves and supers are here when they can be done from the ground, and one throw for each character. Special moves in the air, moves that only come out of a guard, and blocking in the air are not recorded yet.</li>
+    <li>Special moves and supers are here from the ground and from a forward jump, and one throw for each character. Moves that only come out of a guard, those done by holding a direction first and then jumping, and jumps backward are not recorded yet.</li>
     <li>A special move that is missing does not touch someone who guards from 20 to 175 pixels away, or did not come out.</li>
     <li>Special moves are done from 50 pixels when they touch from there, otherwise from as near to that as they do. A shot from further away gives the attacker more time to recover than you see here.</li>
     <li>The attacker does one attack and then stands still, or keeps pressing the same button. In a match they would mix it with throws and other attacks.</li>

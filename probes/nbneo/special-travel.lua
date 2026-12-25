@@ -468,8 +468,14 @@ for i = 0, SLOTS - 1 do LOOSE[#LOOSE + 1] = POOL + i * 0x100 end
 for i = 0, 39 do LOOSE[#LOOSE + 1] = 0xFFB400 + i * 0x80 end
 -- press: for stance 'jump', the input of the jump on which the button goes down; quiet: only try whether it touches
 -- sp: for stance 'special', { C = the case, b = its buttons, high = it has to be guarded standing }
-local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, quiet, sp)
-  local jump = stance == 'jump'; local high = jump or sp and sp.high; local plain = high and 'stand' or 'crouch'
+-- way, for the jumps: { up = direction of the attacker's jump, route = { [input] = keys } on the way to the attack, list = the frames of a special done in the air
+-- (press_at = its last), air = direction the one who guards jumps in, air_at = input their jump begins with, ready = input to try a ground normal on (returns the tick
+-- it came out on, read at the top of a tick like everything here), known = the tick found that way,
+-- turn = for a jump over the one who guards: the input from which they hold the other direction }
+local AFTER = {}                                           -- ticks from landing to that, per attack
+local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, quiet, sp, way)
+  way = way or {}
+  local jump = stance:sub(1, 4) == 'jump'; local high = jump or sp and sp.high or way.air; local plain = high and 'stand' or 'crouch'
   for k in pairs(held) do nb.unhold(k); held[k] = nil end
   nb.input.commit()
   assert(nb.state.load(('fixtures/vsavj/vsavj_p1_%s.nbs'):format(slug)))
@@ -493,7 +499,7 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
     local r, k = { w = u8(BD, 0x1AB), s = u8(BD, 0x158) }, #rows + 1
     for i, b in ipairs({ BA, BD }) do
       local ph, _, kind, still = doing(b, true)
-      r[i] = { x = u16(b, 0x10), y = s16(b, 0x14) - floor, a = u32(b, 0x1C), f = u8(b, 0x0B), ph = ph, kind = kind, still = still }
+      r[i] = { x = u16(b, 0x10), y = s16(b, 0x14) - floor, a = u32(b, 0x1C), f = u8(b, 0x0B), sub = u8(b, 6), air = u8(b, 0x38) ~= 0, ph = ph, kind = kind, still = still }
       if S and u8(b, 5) == 2 and still > rows[k - 1][i].still then met[#met + 1] = (k - S + 1) .. (i == 1 and ':a:' or ':d:') .. (kind == 0xFF and 'block' or 'hit') end
     end
     rows[k] = r
@@ -501,7 +507,8 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
       local s = u8(BA, 6)
       if sp.armed and (sp.throw and r[1].ph ~= 'free' or u8(BA, 5) == 0 and (s == 0x0E or s == 0x10 or s == 0x12)) then S = k; sp.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) end
     elseif not S and u8(BA, 5) == 0 and u8(BA, 6) == (jump and 6 or 0x0A) then S = k end
-    if jump and S and not go_at and u8(BA, 0x105) ~= 0 then go_at = k end
+    if way.sub and S and not way.came and r[1].sub == way.sub[1] and (not way.sub[2] or u8(BA, 7) == way.sub[2]) then way.came = k end
+    if jump and S and not go_at then local s = r[1].sub; if way.list and (s == 0x0E or s == 0x10 or s == 0x12) then go_at = k; way.id = ('%02X/%d'):format(u8(BA, 0x106), u8(BA, 0x102)) elseif not way.list and u8(BA, 0x105) ~= 0 and (not way.route or k >= (press_at or 0)) then go_at = k end end
     if jump and S and not landed and k > S + 8 and r[1].y == 0 then landed = k end
     if sp and S and u8(BD, 5) == 6 and not r.held then r[2].held = true; if not rows[k - 1][2].held then met[#met + 1] = (k - S + 1) .. ':d:grab'; if not at then at = k; how = 'grab' end end end
     if S and not at and u8(BD, 5) == 2 then at = k; how = r[2].kind == 0xFF and 'block' or 'hit' end
@@ -523,13 +530,19 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
     if at and not cancelled and u8(BD, 0x3B5) == 6 and u8(BD, 5) == 0 then cancelled = k end
   end)
   local function go(a, d) step(cat(a, d)); n = n + 1 end
-  local press = not sp and cat(down, { TA.S[btn] })
+  local press = not sp and not way.list and cat(down, { TA.S[btn] }) or way.list and way.list(TA)
+  if way.list then press = press[#press] end
   local back, low = TD:sticks((act == 'stand' or high and act ~= 'crouch') and '4' or '1'), TD:sticks('1')
   if jump then                                              -- the one who guards holds back from the press on: before it, that would be walking away
-    local up = TA:sticks('9')
-    for f = 1, (press_at or 200) - 1 do go(f <= 4 and up or {}, {}); if not press_at and landed then break end end
+    local up, their, list = TA:sticks(way.up or '9'), way.air and TD:sticks(way.air), way.list and way.list(TA)
+    for f = 1, (press_at or 200) - 1 do
+      local a = f <= 4 and up or way.route and way.route[f] and way.route[f](TA) or {}
+      if list and press_at - f < #list then a = list[#list - (press_at - f)] end
+      go(a, their and f >= way.air_at and (f < way.air_at + 4 and their or TD:sticks('4')) or {}); if not press_at and landed then break end
+    end
     if not press_at then nb.dbg.off_exec(hook); return landed and landed - S, landed and math.abs(rows[landed][1].x - rows[S][1].x) end
   end
+  if way.air and not jump then for f = 1, press_at - 1 do go({}, f <= 4 and TD:sticks(way.air) or TD:sticks('4')) end end
   if sp then                                                -- the one who guards stands still through the motion, and holds back from its last input on
     local list = frames(sp.C, sp.b, TA); sp.armed = false
     for i = 1, #list - 1 do go(list[i], {}) end
@@ -546,7 +559,8 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
   end
   local pair, idle, second = act:match('^push%-(.)$'), 0, false
   for f = 1, 400 do
-    if sp then back = TD:sticks((act == 'stand' or high and act ~= 'crouch') and '4' or '1') end      -- away from where the attacker is now: some cross over
+    if sp or (way.up or way.air) and not way.turn then back = TD:sticks((act == 'stand' or high and act ~= 'crouch') and '4' or '1') end
+    if way.turn then back = { attacks == (#rows >= way.turn) and (attacks and 'p2 left' or 'p1 left') or (attacks and 'p2 right' or 'p1 right') } end      -- away from where the attacker is now: some cross over
     local a, d = down, back
     if at then
       local since = #rows - at + 1                         -- 1 = the input right after the contact
@@ -556,21 +570,29 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
       if list and list[since] then d = list[since] elseif list and since == #list + 1 then d = list[#list] end
       if act == 'strike' and FREE_AT[id] and (#rows == FREE_AT[id] - 1 or #rows == FREE_AT[id]) then d = cat(TD:sticks('1'), { TD.S.lk }) end
     end
+    if way.ready then a = #rows == way.ready - 1 and cat(TA:sticks('2'), { TA.S.lk }) or {} end
     if #rows >= 1 and rows[#rows][1].ph == 'free' and rows[#rows][2].ph == 'free' then idle = idle + 1 else idle = 0 end
-    if S and idle >= (sp and not at and 60 or 4) and (not again or second) or not at and #rows > (sp and pressed + (S and 200 or 20) or 90) then break end
+    if S and idle >= ((sp or way.list) and not at and 60 or 4) and (not again or second) or not at and #rows > (sp and pressed + (S and 200 or 20) or press_at and press_at + 70 or 90) then break end
+    if quiet and jump and landed and not at and not way.list then break end
     go(a, d)
+    if way.ready then local r = rows[#rows]; if #rows >= way.ready and not r[1].air and r[1].sub == 0x0A then nb.dbg.off_exec(hook); return #rows elseif #rows > way.ready + 3 then nb.dbg.off_exec(hook); return end end
   end
   nb.dbg.off_exec(hook)
   if #rows ~= n then error('NOT NORMAL SPEED ' .. slug) end
   local head = ('guard %s %s %s %s d=%d do=%s again=%d' .. (WALL and ' wall=1' or '')):format(attacks and slug or 'morrigan', attacks and 'morrigan' or slug, stance, btn, dist, act, again and 1 or 0)
   if quiet and sp then return S and at and (how == 'grab' or not sp.throw and rows[S][2].ph == 'free') and how end
-  if quiet then return S and at and go_at and rows[at][1].y > 0 end
+  if quiet == 'land' then for k = way.list and go_at or at or 1e9, #rows do if at and go_at and k > go_at + 1 and not rows[k][1].air then return k end end; return end
+  if quiet == 'way' then return way.came end
+  if quiet and way.list then return S and at and go_at and at > go_at and how end
+  if quiet and way.air then return S and at and rows[at][2].y > 0 and (not jump or go_at and rows[at][1].y > 0) and how, at and rows[at][2].y end
+  if quiet and way.over then return S and at and go_at and rows[at][1].y > 0 and (rows[at][1].x < rows[at][2].x) ~= (rows[S][1].x < rows[S][2].x) and how, at and rows[at][1].y end
+  if quiet then return S and at and go_at and rows[at][1].y > 0 and how, at and rows[at][1].y end
   if not S or not at then return act ~= plain and say(head .. ' none') end
   if act == plain then                                      -- when each is free: the string has its own answer for the one who guards, after its last block
     for i, t in ipairs({ NEXT_AT, FREE_AT }) do
       local k = at; while rows[k] and rows[k][i].ph ~= 'free' do k = k + 1 end
       if i == 2 or not again then t[id] = k end
-      if i == 1 and not again then t[id:gsub('once$', 'again')] = k end
+      if i == 1 and not again then t[id:gsub('once$', 'again')] = way.known or k end
     end
   end
   local ch, sign, x0, last = { {}, {}, {}, {}, {}, {}, {}, {}, {} }, rows[S][1].x < rows[S][2].x and 1 or -1, rows[S - 1][1].x, #rows
@@ -583,8 +605,10 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
     end
     ch[9][#ch[9] + 1] = rows[k].w == rows[k].s and tostring(rows[k].w) or rows[k].w .. '/' .. rows[k].s
   end
-  if sp then head = head .. ' move=' .. sp.id end
+  if sp or way.list then head = head .. ' move=' .. (sp or way).id end
   if go_at then head = head .. ' go=' .. (go_at - S + 1) end
+  if way.turn and way.turn < 999 then head = head .. ' turn=' .. (way.turn - S + 1) end
+  if way.known then head = head .. ' ready=' .. (way.known - S + 1) end
   local t = { head, 'at=' .. (at - S + 1), 'how=' .. how, 'press=' .. (pushed and count .. '/' .. (pushed - S + 1) or '-'), 'cancel=' .. (cancelled and cancelled - S + 1 or '-'), 'met=' .. table.concat(met, ',') }
   for i, name in ipairs({ 'ax', 'ay', 'ar', 'aw', 'dx', 'dy', 'dr', 'dw', 'w' }) do t[#t + 1] = name .. '=' .. runs(ch[i]) end
   local fx = {}
@@ -597,6 +621,16 @@ local function guarding(slug, attacks, stance, btn, dist, act, again, press_at, 
   say(table.concat(t, ' ')); return true
 end
 local WANT = os.getenv('PROBE_GUARD') or 'normals'                              -- normals or specials
+-- a row of a jumping attack, with the first tick a ground normal comes out on after it: the game asks for one on the landing tick itself [ROM 0x022C4C]
+local function jumping(slug, attacks, stance, btn, d, act, again, p, way)
+  local w = {}; for k, v in pairs(way or {}) do w[k] = v end
+  local land = guarding(slug, attacks, stance, btn, d, act, false, p, 'land', nil, w)
+  local id = table.concat({ slug, tostring(attacks), stance, btn, p }, ' ')
+  if land and not AFTER[id] then for t = land - 2, land + 40 do w.ready = t; local k = guarding(slug, attacks, stance, btn, d, act, false, p, true, nil, w); if k then AFTER[id] = k - land; break end end end
+  if land and AFTER[id] then w.known = land + AFTER[id] end
+  w.ready = nil
+  return guarding(slug, attacks, stance, btn, d, act, again, p, false, nil, w)
+end
 local function special_guards()
   local list = {}
   for _, C in ipairs(CASES) do
@@ -639,8 +673,102 @@ local function special_guards()
     end end end
   end end
 end
+-- PROBE_GUARD=jumps: everything about jumping that a plain forward jump does not show. PROBE_INPUT: only jump-early, jump-up, jump-over,
+-- jump-dash, jump-twice, jump-float, jump-special or air; PROBE_MOVE: of jump-special only this input. games/vsav/sources/guard-jump-census.txt is all of it, a file
+-- per part and character, in 10 minutes with 9 at a time. PASS: each ends `done clashes`, and a second time gives the same text.
+local function jump_guards()
+  local BTN = { 'lp', 'mp', 'hp', 'lk', 'mk', 'hk' }
+  local function dash(from) return function(TA) return { [from] = TA:sticks('6'), [from + 2] = TA:sticks('6') } end end
+  -- how a character moves again in the air: { its name, sub-state and phase that tell it began, keys by input }
+  local AGAIN = { zabel = { 'dash', { 0x14 }, dash }, leilei = { 'dash', { 0x14 }, dash }, qbee = { 'dash', { 0x14 }, dash }, jedah = { 'dash', { 0x14 }, dash },
+    bulleta = { 'twice', { 6, 0x12 }, function(from) return function(TA) return { [from] = TA:sticks('9'), [from + 1] = TA:sticks('9') } end end } }
+  local FLOAT = { 'float', { 6, 0x10 }, function() return function(TA) local t = {}; for f = 5, 90 do t[f] = TA:sticks('9') end return t end end }
+  local function route(make, from) local t = {}; for f = 1, 95 do t[f] = function(TA) return make(from)(TA)[f] or {} end end return t end
+  local seen = {}
+  for _, X in ipairs(CASES) do if not seen[X.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. X.slug .. ',', 1, true)) then
+    seen[X.slug] = true
+    for _, attacks in ipairs(X.slug == 'morrigan' and { true } or { true, false }) do
+      local who = attacks and X.slug or 'morrigan'
+      local function want(part) return not INPUT or INPUT == part end
+      local function none(stance, b, act) say(('guard %s %s %s%s none'):format(attacks and X.slug .. ' morrigan' or 'morrigan ' .. X.slug, stance, b, act and ' do=' .. act or '')) end
+      local function arc(way) return guarding(X.slug, attacks, 'jump', 'lp', 250, 'stand', false, nil, false, nil, way) end
+      -- the latest press that touches a standing guard from the first of the distances that has one
+      local function latest(stance, b, dists, last, first, way)
+        for _, d in ipairs(dists) do for t = last, first, -1 do if guarding(X.slug, attacks, stance, b, d, 'stand', false, t, true, nil, way) then return d, t end end end
+      end
+      local function rows(stance, b, d, p, acts, way) for _, act in ipairs(acts) do jumping(X.slug, attacks, stance, b, d, act, false, p, way) end end
+      local land, far = arc({ up = '9' })
+      if want('jump-early') and land then for _, b in ipairs(BTN) do
+        local d, p
+        for _, short in ipairs({ 40, 10, 70 }) do for t = 8, land do if guarding(X.slug, attacks, 'jump-early', b, far + short, 'stand', false, t, true) then d, p = far + short, t; break end end; if d then break end end
+        if d then rows('jump-early', b, d, p, { 'stand', 'strike' }) else none('jump-early', b) end
+      end end
+      if want('jump-up') and not (who == 'anakaris') then
+        local up = { up = '8' }; local l = arc(up)
+        for _, b in ipairs(BTN) do
+          local d, p = latest('jump-up', b, { 55, 40, 30 }, l + 2, 8, up)
+          if d then rows('jump-up', b, d, p, { 'stand', 'crouch', 'strike' }, up) else none('jump-up', b) end
+        end
+      end
+      if want('jump-over') and land then for _, b in ipairs(BTN) do
+        local d, p                                         -- a cross-up: who keeps holding the direction from before is hit
+        for _, less in ipairs({ 15, 30, 45, 60, 75, 5 }) do for t = land + 2, 8, -1 do
+          if guarding(X.slug, attacks, 'jump-over', b, far - less, 'stand', false, t, true, nil, { up = '9', over = true, turn = 999 }) == 'hit' then d, p = far - less, t; break end
+        end if d then break end end
+        if d then
+          -- the latest input on which changing the direction still blocks; and the same without changing
+          local function with(turn) return { up = '9', over = true, turn = turn } end
+          local turn, how; for t = land + 8, 20, -1 do if guarding(X.slug, attacks, 'jump-over', b, d, 'stand', false, p, true, nil, with(t)) == 'block' then turn = t; break end end
+          rows('jump-over', b, d, p, { 'stay' }, with(999))
+          if turn then rows('jump-over', b, d, p, { 'stand', 'strike' }, with(turn)) end
+        else none('jump-over', b) end
+      end end
+      local kinds = { AGAIN[who] }; if who == 'qbee' then kinds[#kinds + 1] = FLOAT end
+      for _, K in ipairs(kinds) do local stance = 'jump-' .. K[1]; if want(stance) then
+        local way
+        for from = 6, 30 do local w = { up = '9', sub = K[2], route = route(K[3], from) }; guarding(X.slug, attacks, 'jump', 'lp', 300, 'stand', false, nil, false, nil, w); if w.came then w.came = nil; way = w; break end end
+        if not way then none(stance, '-') else
+          local l, a = arc(way); l, a = l or 90, a or 250
+          for _, b in ipairs(BTN) do
+            local d, p = latest(stance, b, { a + 40, a + 20, a, a - 40, a - 80 }, math.min(l, 92), 12, way)
+            if d then rows(stance, b, d, p, { 'stand', 'crouch', 'strike' }, way) else none(stance, b) end
+          end
+        end
+      end end
+      if want('jump-special') and land then
+        local done = {}
+        for _, C in ipairs(CASES) do if C.slug == who and not done[C.input] and (C.kind == 'motion' and #C.motion > 0 and C.btn ~= '' or C.kind == 'split' or C.kind == 'seq') and C.btn ~= 'START' and (STANCES[C.slug .. ' ' .. C.input] or ''):find('air', 1, true) and (not os.getenv('PROBE_MOVE') or os.getenv('PROBE_MOVE') == C.input) then
+          done[C.input] = true
+          local D = {}; for k, v in pairs(C) do D[k] = v end; if D.btn == 'P/K' then D.btn = 'P' end
+          local presses = D.kind == 'seq' and { {} } or PRESS[D.btn] or {}
+          for _, b in ipairs(presses) do
+            local key = C.input:gsub(' ', '_') .. '/' .. (#presses == 1 and '-' or #b == 2 and 'es' or b[1])
+            local way = { up = '9', list = function(TA) return frames(D, b, TA) end }
+            local n, d, p = #way.list(TR), nil, nil
+            for _, dd in ipairs({ far + 40, far + 90, far - 20, far - 70, far + 150 }) do for t = land, n + 5, -2 do
+              if guarding(X.slug, attacks, 'jump-special', key, dd, 'stand', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+            if d then rows('jump-special', key, d, p, { 'stand', 'crouch', 'cancel', 'strike' }, way) else none('jump-special', key) end
+          end
+        end end
+      end
+      -- the one who guards is in the air: against a ground normal, and against a jumping one
+      if want('air') and not (attacks == false and X.slug == 'anakaris') then
+        local way = { air = '8', air_at = 1 }
+        for _, b in ipairs(BTN) do
+          local d, p
+          for _, dd in ipairs({ 45, 30, 65 }) do for t = 40, 8, -2 do if guarding(X.slug, attacks, 'stand', b, dd, 'air', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+          if d then guarding(X.slug, attacks, 'stand', b, d, 'air', false, p, false, nil, way) else none('stand', b, 'air') end
+          d = nil
+          for _, dd in ipairs({ far - 20, far - 60, far + 20, far - 90 }) do for t = land or 40, 8, -2 do if guarding(X.slug, attacks, 'jump', b, dd, 'air', false, t, true, nil, way) then d, p = dd, t; break end end; if d then break end end
+          if d then jumping(X.slug, attacks, 'jump', b, d, 'air', false, p, way); if b == 'lp' then jumping(X.slug, attacks, 'jump', b, d, 'push-l', false, p, way) end else none('jump', b, 'air') end
+        end
+      end
+    end
+  end end
+end
 local function guards()
   if WANT == 'specials' then return special_guards() end
+  if WANT == 'jumps' then return jump_guards() end
   local seen, dists, arc = {}, { 50, 40, 30, 20 }, {}
   for _, X in ipairs(CASES) do if not seen[X.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. X.slug .. ',', 1, true)) then
     seen[X.slug], arc = true, {}
@@ -657,8 +785,8 @@ local function guards()
           if d then break end end end
         if not d then d, p = hd, high end
         if d then
-          for _, act in ipairs({ 'stand', 'crouch', 'push-l', 'push-m', 'push-h', 'cancel', 'strike' }) do guarding(X.slug, attacks, stance, b, d, act, false, p) end
-          for _, act in ipairs({ 'stand', 'strike' }) do guarding(X.slug, attacks, stance, b, d, act, true, p) end
+          for _, act in ipairs({ 'stand', 'crouch', 'push-l', 'push-m', 'push-h', 'cancel', 'strike' }) do jumping(X.slug, attacks, stance, b, d, act, false, p) end
+          for _, act in ipairs({ 'stand', 'strike' }) do jumping(X.slug, attacks, stance, b, d, act, true, p) end
         else say(('guard %s %s none'):format(attacks and X.slug .. ' morrigan' or 'morrigan ' .. X.slug, stance .. ' ' .. b)) end
       elseif stance ~= 'jump' and (not INPUT or INPUT == stance or INPUT == stance .. ' ' .. b) then for _, d in ipairs(dists) do
         local ok = guarding(X.slug, attacks, stance, b, d, 'crouch', false)      -- does it reach at all?

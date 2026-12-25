@@ -1,17 +1,23 @@
 /* Guarding, explained on recordings: nothing here is predicted, every tick was played by the game. This file turns one recorded exchange into the steps
    and sentences of the page (story), and knows the lessons. The view is in viewer.js. It must never learn which game it shows.
-   A row: { attacks, stance (stand, crouch, jump), button (of a special: its number and button, with name, strength and needs: the guard that stops it, "stand", "crouch", "nothing", "unknown" when only one was touched, or "" for either), apart, go: the first tick of the attack when a jump comes before it, corner: 1 = the back of the one who guards is to the wall, act, again, at, press: [presses, tick], cancel: tick, met: [[tick, "a" or "d", "block", "hit" or "grab"]], sides: [attacker, defender] },
+   A row: { attacks, stance (stand, crouch; jump = forward and pressed late, and the other jumps in JUMPS; special, airspecial), button (of a special: its number and button, with name, strength and needs: the guard that stops it, "stand", "crouch", "nothing", "unknown" when only one was touched, or "" for either), apart, go: the first tick of the attack when a jump comes before it, corner: 1 = the back of the one who guards is to the wall, act, again, at, press: [presses, tick], cancel: tick, turn: jumped over, the last tick to change direction on, met: [[tick, "a" or "d", "block", "hit" or "grab"]], sides: [attacker, defender] },
    a side: { x, y, r, p } runs of [value, ticks]; r = the animation record, negative = turned round; p = index into Game.phases. */
 "use strict";
 const Guarding = (() => {
   const spread = runs => runs.flatMap(([v, n]) => Array(n).fill(v));
   const ticks = n => n + (n === 1 ? " tick" : " ticks"), nth = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
-  const ANSWERS = [["crouch", "Guard low"], ["stand", "Guard high"], ["push", "Push block"], ["cancel", "Guard cancel"], ["strike", "Hit back"]];
+  /* the ways to come down on someone: what to call it, and what is said of the way there */
+  const JUMPS = { jump: ["Forward, late", "jumps forward"], early: ["Forward, early", "jumps forward"], up: ["Straight up", "jumps straight up"], over: ["Over their head", "jumps over them"], dash: ["Air dash", "jumps and dashes forward in the air"], twice: ["Second jump", "jumps a second time in the air"], float: ["Float", "jumps, holds up and floats"] };
+  const isJump = r => r.stance in JUMPS, isSpecial = r => r.stance === "special" || r.stance === "airspecial";
+  const ANSWERS = [["stay", "Keep holding"], ["crouch", "Guard low"], ["stand", "Guard high"], ["air", "Guard in the air"], ["push", "Push block"], ["cancel", "Guard cancel"], ["strike", "Hit back"]];
   const PUSH = [["push-l", "light"], ["push-m", "medium"], ["push-h", "heavy"]];
   const LESSONS = [
     { title: "What a block is", text: "Hold back when an attack arrives and you block it. Both sides freeze for a moment, then you slide back, stuck. Watch who gets to move first.", want: { button: "hp", stance: "stand", act: "crouch" } },
     { title: "High and low", text: "A low attack goes under a standing guard. Guarding crouching stops nearly everything that comes along the ground, which is why most people do that. A few attacks are high and beat it, and so does nearly everything from the air.", want: { button: "mk", stance: "crouch", act: "stand" } },
-    { title: "Jumping in", text: "An attack from the air beats a low guard, so guard it standing. It holds you only as long as a light attack, but the attacker lands while you are still stuck, and usually moves first. Here a low kick follows, so you guard high, then low.", want: { button: "hk", stance: "jump", act: "stand", again: 1 } },
+    { title: "Jumping in", text: "An attack from the air beats a low guard, so guard it standing. It holds you only as long as a light attack, but the attacker can press again on the very tick they land, while you are still stuck. Here a low kick follows, so you guard high, then low.", want: { button: "hk", stance: "jump", act: "stand", again: 1 } },
+    { title: "Early or late", text: "The same jump, with the attack pressed as early as still touches. It holds just as long from the touch on, but the landing is further away, and every tick of that is taken from the attacker's head start. Compare it with Forward, late.", want: { button: "hk", stance: "early", act: "stand" } },
+    { title: "Cross-ups", text: "Some jumping attacks touch from behind, after the jump has passed over you. Back is the other direction by then. Keep holding the old one and you are hit; change too early or too late and you are hit as well.", want: { button: "mk", stance: "over", act: "stay" } },
+    { title: "Guarding in the air", text: "In a jump you can guard too, but only against someone who is in the air as well. Nothing done from the ground can be blocked up there, and while you block there is no push block and no guard cancel.", want: { button: "mp", stance: "stand", act: "air" } },
     { title: "Is it my turn yet?", text: "The attacker presses again as fast as they can. An empty stretch between your two blocks is a gap: you were free there and could have acted. No gap means you have to keep guarding. Switch to Hit back to see who wins when you press into it.", want: { button: "lk", stance: "crouch", act: "crouch", again: 1 } },
     { title: "Hitting back", text: "The moment you are free you press a quick kick. It is only a sure hit when the attacker is still recovering, and only when it reaches: every block pushes you away.", want: { button: "hk", stance: "stand", act: "strike" } },
     { title: "In the corner", text: "With your back to the wall you cannot slide away. The attacker slides instead, by the same distance, so you are stuck for just as long but gain no ground.", want: { button: "hp", stance: "stand", act: "crouch", corner: 1 } },
@@ -24,33 +30,44 @@ const Guarding = (() => {
   const when = (runs, t) => { for (const [v, n] of runs) if ((t -= n) < 1) return v; }, shot = r => r.met[0][2] === "block" && when(r.sides[0].p, r.at) !== when(r.sides[1].p, r.at);
   /* the row that shows a lesson: the attack asked for, or the first of the others that reaches */
   /* the plain guard against it, the one that works: standing against an attack from the air. rows: only needed for a special, which can be of either kind, or touch one of the two only */
-  const plainly = (w, rows) => { if (w.stance !== "special") return w.stance === "jump" ? "stand" : "crouch";
-    const of = act => rows.find(r => r.attacks === w.attacks && r.stance === "special" && r.button === w.button && (r.corner || 0) === (w.corner || 0) && r.act === act), low = of("crouch"), high = of("stand");
+  const plainly = (w, rows) => { if (!isSpecial(w)) return isJump(w) ? "stand" : "crouch";
+    const of = act => rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && (r.corner || 0) === (w.corner || 0) && r.act === act), low = of("crouch"), high = of("stand");
     return !low || low.needs === "stand" ? high ? "stand" : "crouch" : "crouch"; };
   function find(rows, w) {
-    const fits = rows.filter(r => r.attacks === w.attacks && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (r.stance === "jump") === (w.stance === "jump") && (r.stance === "special") === (w.stance === "special") && (!w.grab || r.met[0][2] === "grab" && r.button !== "throw") && (!w.shot || shot(r)));
-    if (w.stance === "special") return fits.find(r => r.button === w.button) || fits[0] || null;
+    const fits = rows.filter(r => r.attacks === w.attacks && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (isJump(w) || isSpecial(w) ? r.stance === w.stance : !isJump(r) && !isSpecial(r)) && (!w.grab || r.met[0][2] === "grab" && r.button !== "throw") && (!w.shot || shot(r)));
+    if (isSpecial(w)) return fits.find(r => r.button === w.button) || fits[0] || null;
     return fits.find(r => r.button === w.button && r.stance === w.stance) || fits.find(r => r.stance === w.stance && r.button[1] === w.button[1]) || fits.find(r => r.button[1] === w.button[1]) || fits[0] || null;
   }
 
   /* names: [attacker, defender]; attack: its name; phase: name -> index; rules: Game.guards; back(row): the same attack only held back against, for comparison.
      -> { say, steps: [{ from, to, title, text }], free: [first free tick of each], length, gap, p: [[], []] } */
   function story(row, names, attack, phase, rules, plain) {
-    const [A, D] = names, p = row.sides.map(s => spread(s.p)), x = row.sides.map(s => spread(s.x)), length = p[0].length, FREE = phase("free"), at = row.at, steps = [];
-    const freed = (i, from) => { let k = from - 1; while (k < length && p[i][k] !== FREE) k++; return k + 1; }, still = (i, from) => { let k = from - 1; while (p[i][k] === phase("freeze")) k++; return k - from + 1; };
+    const [A, D] = names, p = row.sides.map(s => spread(s.p)), x = row.sides.map(s => spread(s.x)), length = p[0].length, FREE = phase("free"), at = row.at, steps = [], able = v => v === FREE || v === phase("landing"), air = row.act === "air";
+    const freed = (i, from) => { let k = from - 1; while (k < length && !able(p[i][k])) k++; return k + 1; }, still = (i, from) => { let k = from - 1; while (p[i][k] === phase("freeze")) k++; return k - from + 1; };
     const how = row.met[0][2], add = (from, to, title, text) => steps.push({ from, to: Math.max(from, Math.min(length, to)), title, text });
-    const special = row.stance === "special", all = row.met.filter(m => m[1] === "d" && (!row.cancel || m[0] < row.cancel)), final = special ? all[all.length - 1][0] : at;      /* a special can touch again after a gap: free is after the last one */
+    const special = isSpecial(row), all = row.met.filter(m => m[1] === "d" && (!row.cancel || m[0] < row.cancel)), final = special ? all[all.length - 1][0] : at;      /* a special can touch again after a gap: free is after the last one */
     const free = [special ? freed(0, 1) : freed(0, at), freed(1, final)], far = t => Math.abs(x[1][t - 1] - x[0][t - 1]), sooner = (a, b) => a === b ? "Both can act on the same tick." : (a < b ? A : D) + " can act " + ticks(Math.abs(a - b)) + " sooner.";
     const mine = row.met.filter(m => m[1] === "d"), once = at + still(1, at), second = mine.find(m => m[0] >= once), twice = mine.filter(m => m[0] < once).length, onA = row.met.find(m => m[1] === "a"), clean = !row.press && !row.cancel;
     let say;
-    const go = row.go || 1, jump = row.stance === "jump";
-    if (go > 1) add(1, go - 1, "The jump", A + " jumps forward and waits " + ticks(go - 1) + " before attacking, " + "about as late as possible: any later and it would not touch.");
+    const go = row.go || 1, jump = isJump(row);
+    if (go > 1) add(1, go - 1, "The jump", A + " " + (JUMPS[row.stance] || JUMPS.jump)[1].replace("them", D) + " and attacks after " + ticks(go - 1) + (air || special ? "." : row.stance === "early" ? ", the earliest that still touches." : row.stance === "over" ? ", so late that it touches from behind." : ", about as late as possible: any later and it would not touch."));
     const walked = Math.round(Math.abs(x[1][at - 1] - x[1][0])), grab = how === "grab", thrown = row.button === "throw";
-    if (at > go) add(go, at - 1, "It comes", A + "'s " + attack + " " + (special ? "touches " + ticks(at - go) + " after it starts. " : "needs " + ticks(at - go) + " before it can touch. ") + D + " holds back" + (row.act === "stand" || jump && row.act !== "crouch" ? "" : " and down") + (special ? (walked > 3 && !row.corner ? ", which moves them " + walked + " pixels in that time." : ".") : ", and takes the guard pose before anything has touched them."));
+    if (at > go) add(go, at - 1, "It comes", A + "'s " + attack + " " + (special ? "touches " + ticks(at - go) + " after it starts. " : "needs " + ticks(at - go) + " before it can touch. ") + D + (air ? " is in the air and holds back" : row.stance === "over" ? row.act === "stay" ? " keeps holding the direction that was back when the jump began" : " holds back, and changes direction on tick " + row.turn + (row.turn < at ? ", " + ticks(at - row.turn) + " before the touch" : "") : " holds back") + (air || row.stance === "over" ? "" : row.act === "stand" || jump && row.act !== "crouch" ? "" : " and down") + (special ? (walked > 3 && !row.corner ? ", which moves them " + walked + " pixels in that time." : ".") : ", and takes the guard pose before anything has touched them."));
     const f = [still(0, at), still(1, at)];
     if (grab) {
       say = D + " guards, but " + A + (thrown ? " grabs and throws them." : "'s " + attack + " grabs them anyway.");
       add(at, free[1] - 1, "It grabs", "Guarding does nothing against a grab, high or low." + (at - go < 3 ? " This one grabs at once, so there is no time to see it coming." : " " + D + " has " + ticks(at - go) + " to see it coming and leave.") + " It has to be avoided: jump, stay out of reach, or hit first.");
+      return { say, steps, free, length, gap: null, p, window: [] };
+    }
+    if (air) {
+      const over = p[1].indexOf(FREE, at) + 1 || length + 1;
+      if (how === "hit") { say = D + " guards in the air, but " + A + "'s " + attack + " hits anyway."; add(at, over - 1, "It hits", jump ? "This attack gets through a guard in the air." : "Nobody can block in the air what comes from someone standing on the ground."); }
+      else { say = D + " blocks " + A + "'s " + attack + " in the air."; add(at, at + Math.max(...f) - 1, "The freeze", "Both hang still: " + A + " for " + ticks(f[0]) + ", " + D + " for " + ticks(f[1]) + ". The clock for an answer does not start in the air: no push block, no guard cancel."); add(at + f[1], over - 1, "Falling", D + " drops from where they were touched."); }
+      return { say, steps, free, length, gap: null, p, window: [] };
+    }
+    if (row.stance === "over" && how === "hit") {
+      say = D + " holds the direction that used to be back, and " + A + "'s " + attack + " hits from behind.";
+      add(at, free[1] - 1, "It hits", A + " is on the other side now, so the old direction is no longer a guard.");
       return { say, steps, free, length, gap: null, p, window: [] };
     }
     if (how === "hit") {
@@ -114,9 +131,9 @@ const Guarding = (() => {
         say = D + " blocks " + A + "'s " + attack + " and kicks back on the first free tick, but is too far away.";
       }
     }
-    const end = Math.max(...free); if (clean && !row.again && row.act !== "strike" || row.press) add(Math.min(...free), end, "Free again", A + " can act on tick " + free[0] + ", " + D + " on tick " + free[1] + ". " + sooner(...free));
+    const end = Math.max(...free); if (clean && !row.again && row.act !== "strike" || row.press) add(Math.min(...free), end, "Free again", A + " can act on tick " + free[0] + ", " + D + " on tick " + free[1] + ". " + sooner(...free) + (p[0].includes(phase("landing")) ? " " + A + " can attack or guard from there on, but not walk until tick " + (p[0].lastIndexOf(phase("landing")) + 2) + "." : ""));
     return { say, steps, free, length, gap, p, window: mine.filter(m => m[2] === "block" && (!row.press || m[0] < row.press[1])).map(m => [m[0] + 1, Math.min((mine.find(q => q[0] > m[0]) || [1e9])[0], m[0] + rules.window, freed(1, m[0]) - 1, length, row.press ? row.press[1] : 1e9, row.cancel && m[0] === at ? row.cancel : 1e9)]) };
   }
-  return { ANSWERS, PUSH, LESSONS, plainly, find, story, spread };
+  return { ANSWERS, JUMPS, isJump, isSpecial, PUSH, LESSONS, plainly, find, story, spread };
 })();
 if (typeof module !== "undefined") module.exports = Guarding;

@@ -10,6 +10,7 @@ import json
 import sqlite3
 import sys
 import tempfile
+import time
 import threading
 import unittest
 import urllib.error
@@ -177,8 +178,13 @@ class TestRangeServe(unittest.TestCase):
 
     def test_log_counts_bytes(self):
         self.get("/f.sqlite", "bytes=0-99")
-        lines = [json.loads(x) for x in self.log.read_text().splitlines()]
-        self.assertIn({"method": "GET", "path": "/f.sqlite", "range": "bytes=0-99", "status": 206, "bytes": 100}, lines)
+        want = {"method": "GET", "path": "/f.sqlite", "range": "bytes=0-99", "status": 206, "bytes": 100}
+        for _ in range(100):                                 # the server writes its line after the answer has been sent
+            lines = [json.loads(x) for x in self.log.read_text().splitlines(keepends=True) if x.endswith("\n")]
+            if want in lines:
+                break
+            time.sleep(.02)
+        self.assertIn(want, lines)
 
 
 if __name__ == "__main__":

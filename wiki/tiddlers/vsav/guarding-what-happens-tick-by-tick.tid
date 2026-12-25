@@ -40,9 +40,26 @@ From more than 13,000 exchanges, 8,000 of them normals: every character with the
 
 A forward jump that comes down 40 pixels short or nearer, with the latest press that touches in the air [MEASURED].
 
-* All 174 can be blocked standing. ''A low guard is hit'' by every one that touches it but three: Bulleta's HK, Aulbath's HP and Anakaris' LK can be guarded low as well.
-* 20 pressed this late pass over a crouching guard.
-* The attacker is free first in most of them, usually by 6 ticks. A crouching light kick on landing then leaves no gap in most.
+* All 174 can be blocked standing. ''A low guard is hit'' by every one that touches it but two: Bulleta's HK and Anakaris' LK can be guarded low as well.
+* ''The attacker can press again on the landing tick'' [ROM `0x022A96`, `0x022C36`: special, normal, guard and dash are asked for before the landing animation begins; MEASURED: a low kick tried on every tick]. Three needed 2 ticks more (Lei-Lei's HP, Jedah's HK twice). The landing animation, 4 to 19 ticks, only holds up walking. An earlier version of this page counted it in full and gave the attacker about 6 ticks of head start instead of 13.
+* ''A blocked jumping attack holds for 25 ticks from the touch'': 523 of 558 recorded, whatever the button or the kind of jump. The others hold 15, 18, 26 or 30 (`tests/test_guard.py`).
+* ''So the head start is 25 less the ticks until the landing'': 13 for 147 of 174 pressed as late as possible, and one tick less for each tick the touch comes earlier. Pressed as early as still touches it is 0 to 10 for most, and 13 of 173 end behind.
+* A crouching light kick on landing leaves no gap in 172 of 174.
+
+!! Every other way to jump
+
+`PROBE_GUARD=jumps`, `games/vsav/sources/guard-jump-census.txt`, recorded twice with the same result [MEASURED].
+
+* ''Straight up'' gives the same 13 ticks.
+* ''A dash in the air'': Zabel, Lei-Lei and Jedah from 24 pixels up, Q-Bee from any height [ROM `0x0BE23A`]. ''A second jump'': Bulleta. ''Holding up at the top'': Q-Bee's float.
+* ''A cross-up'': the attack touches after the jump has passed over. Holding the old direction is hit; the last tick to change is the one before the touch. 14 of the 174 do it from the distances tried: Morrigan's MK against six fighters, five of Anakaris' attacks, and one each of Morrigan (LP), Jedah (HK) and Sasquatch (HK). [OPEN] Against Morrigan's MK Felicia was hit with every tick of changing.
+* An attack while still rising needs 16 pixels of height, Anakaris 32 [ROM `0x0BE1BA`, `0x0277BE`].
+
+!! Guarding in the air
+
+* ''Only against somebody who is in the air too'' [ROM `0x018322`]. Standing normals hit through it; three were blocked. Aulbath's HP hops off the ground. [OPEN] Why Q-Bee's HP and Anakaris' HK were: the ROM also lets an attacker with `+0x08` set through (`0x01831C`), which was not traced.
+* ''There is no push block and no guard cancel in the air'': the branch for a grounded block that writes the 14 to the clock is skipped [ROM `0x023954`; MEASURED, tapped against every fighter's LP].
+* [OPEN] When somebody who blocked in the air can act again, and what guards in the air against specials.
 
 !! The corner
 
@@ -82,7 +99,7 @@ Every one that can be done from the ground, and one throw a character, from 50 p
 * [OPEN] Q-Bee's ES Delta-A hits a low guard; a high one was never touched by it, so what stops it is not measured. The heavy one is stopped standing.
 * [OPEN] These did not touch or did not come out from 20 to 175 pixels: Pit of Blame and Anakaris' throw, Kienzan, Molotov Cocktail except the ES one, Chuukadan, Prova di servo, Valkyrie Turn, Hell Gate, light and medium Trick Fish. Several are not attacks at all; not sorted out.
 
-* [OPEN] Not recorded: specials in the air, those that only come out of a guard, specials from further away than they need, jumps straight up and back, earlier presses in a jump, blocking in the air, more than 50 pixels, and a guarding side who lets go early.
+* [OPEN] Not recorded: specials that only come out of a guard or need a held direction before the jump, specials from further away than they need, jumps back, the other kinds of jump in the corner, more than 50 pixels, and a guarding side who lets go early.
 * [OPEN] One effect of Finishing Shower starts with a picture (`0x18244A`) that the game was never seen to draw.
 * [OPEN] Which routine hands the slide to the attacker at a wall. The slide itself is `0x027DE4`, which marks it in `+0x118`; who reads that was not found.
 * [OPEN] Why all jumping attacks hold like light ones: the strength is `+0x59`, and where a jumping attack gets it was not traced.

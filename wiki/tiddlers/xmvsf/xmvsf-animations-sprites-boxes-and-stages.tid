@@ -66,6 +66,17 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''Who comes down on somebody is pushed off them only when low'': both are then moved apart at once, by up to 16 pixels each [ROM 0x0104D0; MEASURED].
 * ''Holding up and back guards'' instead of jumping, when the other one is attacking already [MEASURED].
 
+!! Other ways to move in the air
+
+`probes/nbneo/xmvsf-air.lua` tried each with all 18 fighters, twice with the same result; `games/xmvsf/sources/air-moves.txt`, checked by `python3 -m unittest tests.test_xmvsf_air`. In the viewer under Movement.
+
+* ''Everybody has a super jump'': down, then up. It goes 2 to 4 times as high as the plain one, 251 to 362 pixels, and lasts 76 to 112 ticks [MEASURED].
+* ''A second jump in the air'': Cyclops, Cammy and Chun-Li. ''A third'': only Chun-Li [MEASURED].
+* ''A dash in the air'', the direction tapped twice: Rogue and Chun-Li, and only forward. It carries them 250 to 300 pixels in all [MEASURED].
+* ''Storm can be steered'': a direction held in the air moves the jump by about 2 pixels a tick, and up or down changes when it lands [MEASURED]. [OPEN] How far that goes when held all the way.
+* Two punches in the air are a plain attack for all of them, with every direction [MEASURED].
+* [OPEN] Of the flights (a special move) only the start is recorded, straight up. Attacks out of a super jump, a second jump or a dash, guarding in the air against each kind of attack, and jumping off a wall are not recorded.
+
 !! After a hit or a block
 
 The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made every move touch a Ryu who stood still or guarded, from 44 to 284 pixels, and wrote down what both did until they could act again; a button on every tick around that moment says when that is. `python3 tools/xmvsf_contacts.py` repeats the comparison.

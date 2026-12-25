@@ -34,7 +34,7 @@ MIRROR = CTRL_FLIP_X | CTRL_FLIP_Y
 
 def observe(a):
     nb, out = Path(a.nbneo).expanduser(), Path(a.out).resolve()
-    jobs = [(s, {"PROBE_GUARD": "specials"}) for s in SLUGS] + [("jedah", {"PROBE_GUARD": "specials", "PROBE_WALL": "1"}), ("bulleta", {"PROBE_INPUT": "stand hk"})]
+    jobs = [(s, {"PROBE_GUARD": "specials"}) for s in SLUGS] + [("jedah", {"PROBE_GUARD": "specials", "PROBE_WALL": "1"}), ("bulleta", {"PROBE_INPUT": "stand hk"}), ("anakaris", {"PROBE_GUARD": "jumps", "PROBE_INPUT": "jump-special", "PROBE_MOVE": "236+P"})]
 
     def play(job):
         slug, env = job

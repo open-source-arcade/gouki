@@ -20,27 +20,40 @@ PAGE = ROOT / "docs" / "viewer"
 SLIDES = {"l": (13, 30), "m": (18, 51), "h": (22, 80)}      # ticks stuck after the freeze, pixels [ROM 0x0285DE: curves of 11, 16 and 20 ticks]
 
 
+OTHER = set(vsav_guard.KINDS.values())                  # the ways to jump besides the plain one, and the specials in a jump
+IN_THE_AIR = OTHER - {"airspecial"} | {"jump"}
+
+
 def every(act=None, again=False, jump=False, corner=False, special=False):
+    """without the other jumps and the guards in the air: those are jumped()"""
     for pair in vsav_guard.exchanges()[0].values():
         for e in pair:
-            if bool(e.move) == special and e.again == again and (jump is None or (e.stance == "jump") == jump) and (corner is None or e.corner == corner) and (act is None or e.act.startswith(act)):
+            if e.stance not in OTHER and not e.act.startswith("air") and bool(e.move) == special and e.again == again and (jump is None or (e.stance == "jump") == jump) and (corner is None or e.corner == corner) and (act is None or e.act.startswith(act)):
+                yield e
+
+
+def jumped(stances, act="stand"):
+    for pair in vsav_guard.exchanges()[0].values():
+        for e in pair:
+            if e.stance in stances and e.act == act and not e.again and not e.corner:
                 yield e
 
 
 def everything():
     """each exchange, the button of a special spelled as on the page"""
     for pair, es in vsav_guard.exchanges()[0].items():
-        special = vsav_guard.specials(es, collections.defaultdict(str))
+        special = {st: vsav_guard.specials([e for e in es if e.stance == st], collections.defaultdict(str)) for st in ("special", "airspecial")}
         for e in es:
             if not e.move:
                 yield e
-            elif (e.button, e.corner) in special:
-                yield dataclasses.replace(e, button=special[e.button, e.corner]["button"])
+            elif (e.button, e.corner) in special[e.stance]:
+                yield dataclasses.replace(e, button=special[e.stance][e.button, e.corner]["button"])
 
 
 def freed(e, side, start):
     words = e.sides[side]["w"]
-    return next((k + 1 for k in range(start - 1, len(words)) if words[k] == "free"), len(words) + 1)
+    free = next((k + 1 for k in range(start - 1, len(words)) if words[k] == "free"), len(words) + 1)
+    return min(free, max(e.ready, start)) if e.ready and side == 0 and e.ready >= start else free      # after a jump they can attack before the landing is over
 
 
 @functools.cache
@@ -64,9 +77,9 @@ def wrong(doc):
         e = raw()[((slug, vsav_guard.WITH) if r["attacks"] else (vsav_guard.WITH, slug)) + (r["stance"], r["button"], r["act"], bool(r["again"]), bool(r["corner"]))]
         key, say = "%s %s %s %s %d %d: " % (r["id"], r["stance"], r["button"], r["act"], r["again"], r["corner"]), r["say"]
         answer = [t for t, who, how in e.met if who == "a"]
-        if "could do nothing" in say and not (answer and all(w != "free" for w in e.sides[0]["w"][e.at - 1:answer[0] - 1])):
+        if "could do nothing" in say and not (answer and freed(e, 0, e.at) >= answer[0]):
             out.append(key + "the attacker was free")
-        if "just stands there" in say and not (answer and "free" in e.sides[0]["w"][e.at - 1:answer[0] - 1]):
+        if "just stands there" in say and not (answer and freed(e, 0, e.at) < answer[0]):
             out.append(key + "the attacker was busy")
         if ("no gap" in say) and "free" in e.sides[1]["w"][e.at - 1:[t for t, who, _ in e.met if who == "d"][-1] - 1]:
             out.append(key + "there was a gap")
@@ -90,7 +103,7 @@ def wrong(doc):
             out.append(key + "the slide")
         m = re.search(r"(ATT|DEF) can act (\d+) ticks? sooner", say)
         if m and not r["again"] and e.act != "cancel":
-            a, d = (freed(e, 0, 1), freed(e, 1, [t for t, who, _ in e.met if who == "d"][-1])) if e.move else (freed(e, 0, e.at), freed(e, 1, e.at))
+            a, d = (freed(e, 0, e.go), freed(e, 1, [t for t, who, _ in e.met if who == "d"][-1])) if e.move else (freed(e, 0, e.at), freed(e, 1, e.at))
             if ("ATT" if a < d else "DEF", abs(a - d)) != (m[1], int(m[2])):
                 out.append(key + say)
         if not isinstance(r.get("window"), list) or not r["steps"]:      # the page draws both
@@ -102,11 +115,15 @@ def wrong(doc):
 
 
 class TestGuard(unittest.TestCase):
+    @staticmethod
+    def on_the_ground(short):
+        return short
+
     def test_the_recording_is_whole(self):
         both, short = vsav_guard.exchanges()
         self.assertEqual(len(both), 29)                    # 15 attack her, 14 more guard against her
         for corner in (False, True):
-            self.assertEqual(sum(s[-1] == corner and s[2] != "special" for s in short) + sum(1 for e in every("crouch", corner=corner)), 29 * 12)
+            self.assertEqual(sum(s[-1] == corner and s[2] in ("stand", "crouch") for s in self.on_the_ground(short)) + sum(1 for e in every("crouch", corner=corner)), 29 * 12)
             self.assertEqual(sum(1 for e in every("stand", jump=True, corner=corner)), 29 * 6)      # every jumping attack touches
             self.assertEqual(len({(e.attacker, e.defender) for e in every("crouch", corner=corner, special=True)}), 29)
             self.assertGreater(sum(1 for e in every(corner=corner, special=True)), 2500)
@@ -175,7 +192,7 @@ class TestGuard(unittest.TestCase):
 
     def test_every_jumping_attack_is_high_and_holds_like_a_light_one(self):
         low = {(e.attacker, e.button) for e in every("crouch", jump=True) if e.met[0][2] == "block"}
-        self.assertEqual(low, {("bulleta", "hk"), ("aulbath", "hp"), ("anakaris", "lk")})       # these three can be guarded low
+        self.assertEqual(low, {("bulleta", "hk"), ("anakaris", "lk")})       # these two can be guarded low
         self.assertGreater(sum(1 for e in every("crouch", jump=True)), 145)
         stuck, ahead = collections.Counter(), collections.Counter()
         for e in every("stand", jump=True):
@@ -187,6 +204,59 @@ class TestGuard(unittest.TestCase):
             ahead[freed(e, 1, e.at) > freed(e, 0, e.at)] += 1
         self.assertGreater(stuck[13] / sum(stuck.values()), .95, stuck)
         self.assertGreater(ahead[True], 150, ahead)              # the attacker moves first
+
+    def test_a_jumper_can_attack_on_the_landing_tick(self):
+        """[ROM 0x022C4C] the check for a normal comes before the landing animation. The recorder tried a low kick on every tick."""
+        after, late = collections.Counter(), []
+        for e in jumped(IN_THE_AIR):
+            y = e.sides[0]["y"]
+            land = next((k + 1 for k in range(e.at, len(y)) if y[k] == 0), None)
+            if land and e.ready:
+                if e.ready - land > 1:
+                    late.append(e)
+                after[e.ready - land] += 1                       # 1 = at height 0 exactly, and the game counts it as landed a tick later
+        self.assertGreater(after[0] + after[1], 450)
+        self.assertEqual({(e.attacker, e.button) for e in late}, {("leilei", "hp"), ("jedah", "hk")})      # 2 ticks
+
+    def test_the_head_start_of_a_jumping_attack(self):
+        """a blocked one holds for 25 ticks from the touch, so what is left at the landing is the head start"""
+        held, ahead, sooner = collections.Counter(), collections.Counter(), {}
+        for e in jumped(IN_THE_AIR):
+            if e.met[0][2] == "block" and len(e.met) == 1:
+                held[freed(e, 1, e.at) - e.at] += 1
+                if e.stance == "jump":
+                    ahead[freed(e, 1, e.at) - e.ready] += 1
+                if e.stance in ("jump", "early"):
+                    sooner.setdefault((e.attacker, e.defender, e.button), {})[e.stance] = (freed(e, 1, e.at) - e.ready, e.at)
+        self.assertGreater(held[25] / sum(held.values()), .9, held)
+        self.assertGreater(ahead[13] / sum(ahead.values()), .8, ahead)
+        both = [v for v in sooner.values() if len(v) == 2 and v["early"][1] < v["jump"][1]]
+        self.assertGreater(len(both), 120)
+        self.assertLess(sum(v["early"][0] >= v["jump"][0] for v in both), 5)
+
+    def test_a_cross_up(self):
+        """hit when they keep holding, blocked when they change; the last tick to change on is the one before the touch"""
+        stay, change = ({(e.attacker, e.defender, e.button): e for e in jumped({"over"}, act)} for act in ("stay", "stand"))
+        self.assertGreater(len(stay), 10)
+        self.assertEqual({e.met[0][2] for e in stay.values()}, {"hit"})
+        self.assertEqual({e.met[0][2] for e in change.values()}, {"block"})
+        for e in stay.values():                                  # touched from the other side
+            x = [s["x"] for s in e.sides]
+            self.assertNotEqual(x[0][0] < x[1][0], x[0][e.at - 1] < x[1][e.at - 1], e)
+        self.assertEqual({e.turn - e.at for e in change.values()} - {-1}, set())
+
+    def test_guarding_in_the_air(self):
+        """[ROM 0x018322] only what comes from somebody in the air, and [ROM 0x023954] without the clock of a block on the ground"""
+        ground = collections.Counter((e.met[0][2], e.sides[0]["y"][e.at - 1] > 0) for e in jumped({"stand"}, "air"))
+        self.assertGreater(ground["hit", False], 140)
+        self.assertEqual({(e.attacker, e.button) for e in jumped({"stand"}, "air") if e.met[0][2] == "block"}, {("aulbath", "hp"), ("qbee", "hp"), ("anakaris", "hk")})
+        air = list(jumped({"jump"}, "air"))
+        self.assertGreater(len(air), 150)
+        self.assertGreater(sum(e.met[0][2] == "block" for e in air) / len(air), .97)
+        self.assertEqual({n for e in air for n, y in zip(e.window[e.at - 1:], e.sides[1]["y"][e.at - 1:]) if y > 0}, {0})
+        tried = list(jumped({"jump"}, "air-push"))
+        self.assertGreater(len(tried), 20)
+        self.assertEqual({e.press for e in tried}, {None})
 
     def test_in_the_corner_the_attacker_slides_instead(self):
         open_ = {(e.attacker, e.defender, e.stance, e.button): e for e in every("crouch")}
@@ -210,7 +280,7 @@ class TestGuard(unittest.TestCase):
                 stuck[freed(e, 1, e.at) - e.at - sum(w[0] == "+" for w in e.sides[1]["w"][e.at - 1:])] += 1
         self.assertGreater(sum(stuck[n] for n in (13, 14, 18, 22)) / sum(stuck.values()), .85, stuck)
         for (attacker, defender), es in vsav_guard.exchanges()[0].items():
-            for about in vsav_guard.specials(es, collections.defaultdict(str)).values():
+            for about in vsav_guard.specials([e for e in es if e.stance == "special"], collections.defaultdict(str)).values():
                 needs[about["needs"]].add((attacker, about["button"][:2]))
         self.assertEqual(needs["stand"], {("anakaris", "00"), ("aulbath", "0C"), ("leilei", "0C"), ("victor", "14"), ("qbee", "00"), ("zabel", "00")})
         self.assertIn(("bishamon", "0E"), needs["crouch"])
@@ -224,8 +294,8 @@ class TestGuard(unittest.TestCase):
             self.assertEqual("-".join((r["stance"], r["button"])).split("-"), [r["stance"], r["button"]])
         names = collections.defaultdict(set)
         for r in rows:
-            if r["stance"] == "special":
-                names[r["id"], r["attacks"], r["button"]].add(r["name"])
+            if r["stance"] in ("special", "airspecial"):
+                names[r["id"], r["attacks"], r["stance"], r["button"]].add(r["name"])
         self.assertEqual({len(n) for n in names.values()}, {1})
 
     def test_a_shot_holds_only_the_one_who_guards(self):
@@ -287,7 +357,7 @@ console.log(JSON.stringify([all, miss]));""", str(PAGE / "data" / "vsav")], capt
         self.assertGreater(len(doc["rows"]), 12000)
         self.assertGreater(sum(r["stance"] == "special" for r in doc["rows"]), 4500)
         self.assertEqual(wrong(doc), [])
-        self.assertTrue(all(r["lessons"] >= doc["lessons"] - 2 for r in doc["rows"]))      # one character has neither of the last two when guarding
+        self.assertTrue(all(r["lessons"] >= doc["lessons"] - 4 for r in doc["rows"]))      # no cross-up for many, and one character has none of the last two and no guard in the air
 
     def test_the_sentences_can_be_wrong(self):
         text = (PAGE / "guard.js").read_text()

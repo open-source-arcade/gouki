@@ -25,8 +25,12 @@ from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, 
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
-TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt"))
+TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING, MOVING = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt", "air-moves.txt"))
 JUMPS = {"Jumping" + way + late: "jump " + (way.strip() or "straight up") + late for way in ("", " forward", " back") for late in ("", ", late")}      # the versions of a jumping attack
+SECOND, AGAIN = 24, 60                                 # the input a second jump or a dash in the air was begun with; pixels it has to go further to be one: steering and the landing of a dash move 10 at most
+MOVEMENTS = {"Dash": {"ground-dash-forward": "forward", "ground-dash-back": "back"}, "Jump": {"up": "straight up", "forward": "forward", "back": "back"},
+             "Super jump": {"super": "straight up", "super-forward": "forward", "super-back": "back"}, "Second jump": {"twice": "straight up", "twice-forward": "forward"},
+             "Third jump": {"thrice": "straight up"}, "Dash in the air": {"dash-forward": "forward", "dash-back": "back"}}
 AIRS = [", late", ", jump forward", ", jump forward, late", ", jump back", ", jump back, late"]          # of a special move in the air, besides the one straight up
 SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 # [ROM 0x0702BE] once a tick: with somebody left of 80, or right of 303, the screen goes an eighth of the way (rounded away from where it is for
@@ -307,6 +311,31 @@ def top_and_landing(path):
     return top + 1, next(i for i in range(top, len(high)) if high[i] <= 0) + 1
 
 
+def movements(text):
+    """{(character number, what): (the tick it leaves the plain jump on, or None when it is one itself, [(across, height, record) of every tick])} of games/xmvsf/sources/air-moves.txt
+    (probes/nbneo/xmvsf-air.lua). A second jump or a dash that a character does not have is not in it: what was recorded then is the plain jump."""
+    seen = {}
+    for line in text.splitlines():
+        _, who, what, at, path = line.split("|")
+        ticks = []
+        for q in path.split():
+            q, _, n = q.partition("*")
+            place, record = q.split(":")
+            ticks += [(*(int(v) for v in place.split(",")), int(record, 16))] * int(n or 1)
+        seen[int(who), what, int(at)] = ticks
+    out = {}
+    for (who, what, at), ticks in seen.items():
+        if not at:
+            out[who, what] = (None, ticks)
+        elif at == SECOND:
+            plain = seen[who, "forward" if what.endswith("-forward") and what.startswith("twice") else "up", 0]
+            than = seen[who, "twice", at] if what == "thrice" else plain
+            up, across = max(y for _, y, _ in ticks) - max(y for _, y, _ in than), max(abs(x) for x, _, _ in ticks) - max(abs(x) for x, _, _ in than)
+            if (across if what in ("dash-forward", "dash-back") else up) >= AGAIN:
+                out[who, what] = (next(k + 1 for k, (a, b) in enumerate(zip(ticks, plain)) if a[:2] != b[:2]), ticks)
+    return out
+
+
 def near(text):
     """{(character number, stance, button): (up to how many pixels apart, what comes out then, as travels() has it)}"""
     out = {}
@@ -446,6 +475,28 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
     return out
 
 
+def _movements(c, number, runs):
+    """the dashes and jumps, with the frames the game showed"""
+    holds = {f.addr: a for a in reversed(c.anims) for f in a.frames}
+    rest = {f.addr for a in c.anims if a.id.startswith("g0-") for f in a.frames}
+    for name, versions in MOVEMENTS.items():
+        shown, plays = [], []
+        for what, label in versions.items():
+            if (number, what) not in runs:
+                continue
+            turn, ticks = runs[number, what]
+            off = next((k for k, t in enumerate(ticks) if t[1] > 0 or t[0]), 0)
+            down = next((k for k in range(off + 5, len(ticks)) if ticks[k][1] <= 0), len(ticks) - 1)      # and up to the first tick of standing there again
+            ticks = ticks[:next((k for k in range(down, len(ticks)) if ticks[k][2] in rest), len(ticks) - 1) + 1]
+            facts = [("highest", "%d pixels" % max(t[1] for t in ticks))] if name[:4] != "Dash" or "air" in name else []
+            facts += [("goes", "%d pixels" % abs(ticks[-1][0]))] if label != "straight up" else []
+            facts += [("it begins", "on tick %d here, which was chosen" % turn)] if turn else []
+            shown.append(Performance(label, [(x, -max(y, 0), r if r in holds else None, 0, False) for x, y, r in ticks], [], facts, harmless=True, phases=[[PHASE["moving"], len(ticks) - 1]]))
+            plays += [holds[t[2]].id for t in ticks if t[2] in holds]
+        if shown:
+            c.moves.append(Move(name, [(i, "") for i in dict.fromkeys(plays)], [], shown, "Movement"))
+
+
 def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
     """give a character its special moves, and name the animations that only one or two of them play"""
     sparks = {f.addr: a.id for a in c.anims if a.group == SPARKS for f in a.frames}
@@ -507,6 +558,7 @@ def load(pack) -> Game:
     parts = pack.get("viewer.in_parts")
     stance_of, runs, made = stances(STANCES.read_text()), travels(TRAVEL.read_text() + JUMPING.read_text()), objects(OBJECTS.read_text())
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
+    moving = movements(MOVING.read_text())
     contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
@@ -536,6 +588,7 @@ def load(pack) -> Game:
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
         _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts)
+        _movements(c, number, moving)
         c.weight = rom.u16(WEIGHTS + 2 * number)
         if number in ARMOURED and not ARMOURED[number]:
             c.armour = ARMOUR
@@ -549,4 +602,4 @@ def load(pack) -> Game:
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")
+                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")
