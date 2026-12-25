@@ -124,7 +124,9 @@
   <section class="card" id="gset">
     <div class="gwho"><button class="face" id="gface" title="Choose a character"></button>
       <div><div class="row" role="group" aria-label="Who attacks" id="groles"></div>
-        <div class="gmoves" id="gmoves"></div></div></div>
+        <div class="gmoves" id="gmoves"></div>
+        <div class="row" id="gspecials" role="group" aria-label="Special moves"></div>
+        <div class="row" id="gstrength" role="group" aria-label="Version of the move"></div></div></div>
     <div class="row" id="gplace" role="group" aria-label="Where"></div>
     <div class="row" id="ganswers" role="group" aria-label="What the guarding side does"></div>
     <div class="row" id="gextra"></div>
@@ -150,12 +152,14 @@
   <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain">
     <li>One side is always the same character, because that is how it was recorded. How long a block lasts depends on the attack, not on who guards.</li>
     <li>A jumping attack is pressed about as late as it can be and still touch. Pressed earlier, the attacker lands later and loses some or all of the head start.</li>
-    <li>The two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.</li>
-    <li>Only normal attacks are here: standing, crouching, and from a forward jump. Special moves and blocking in the air are not recorded yet.</li>
+    <li>For normal attacks the two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.</li>
+    <li>Normal attacks are here standing, crouching, and from a forward jump. Special moves and supers are here when they can be done from the ground, and one throw for each character. Special moves in the air, moves that only come out of a guard, and blocking in the air are not recorded yet.</li>
+    <li>A special move that is missing does not touch someone who guards from 20 to 175 pixels away, or did not come out.</li>
+    <li>Special moves are done from 50 pixels when they touch from there, otherwise from as near to that as they do. A shot from further away gives the attacker more time to recover than you see here.</li>
     <li>The attacker does one attack and then stands still, or keeps pressing the same button. In a match they would mix it with throws and other attacks.</li>
     <li>Push blocks press one new button every tick, faster than most people can. How many presses it took is luck, and is what happened in that recording.</li>
     <li>The game can skip ticks at its usual speed, so on a real machine all this goes by a little faster.</li>
-    <li>Hit sparks, flashes and shots are where the game had them. A few that belong to one character's special move have no picture here, and are left out.</li>
+    <li>Hit sparks, flashes and shots are where the game had them. With special moves about a quarter of these have no picture here yet and are left out, which can include parts of a shot. The touches and the boxes of both sides are complete.</li>
     <li>Boxes are those of the picture on screen. The game can ignore them for a while: during the first part of a guard cancel, for example, nothing can hit.</li>
   </ul></details>
 </div>

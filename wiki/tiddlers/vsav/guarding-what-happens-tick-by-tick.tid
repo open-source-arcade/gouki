@@ -12,12 +12,13 @@ modified: 20261225110000000
 
 * ''An attack from the air is high and holds like a light one'', whatever the button, so the attacker usually moves first after a late jump-in.
 * ''In the corner the attacker slides back instead'', by the same distance.
+* ''A special holds like a normal'', mostly like a heavy one. A shot freezes only the one who guards. Grabs ignore the guard.
 
 See it: <a href="../docs/viewer/index.html#vsav/guard">Guarding, recorded and explained step by step</a> <<ev MEASURED>>. Whether an attack can be blocked at all: [[phobos: Guardability — when a player can block, and when they cannot]].
 
 !! The numbers
 
-From more than 8,000 exchanges: every character with the 12 grounded normals and the 6 of a forward jump against a guarding Morrigan, and the other way round, in the open and with the back to the wall, at normal speed (`games/vsav/sources/guard-census.txt`, `guard-corner-census.txt`, recorded twice with the same result; `tests/test_guard.py`).
+From more than 13,000 exchanges, 8,000 of them normals: every character with the 12 grounded normals and the 6 of a forward jump against a guarding Morrigan, and the other way round, in the open and with the back to the wall, at normal speed (`games/vsav/sources/guard-census.txt`, `guard-corner-census.txt`, recorded twice with the same result; `tests/test_guard.py`).
 
 |! blocked attack |! freeze: attacker, guarding side |! stuck after the freeze |! slides back |
 |light |11, 12 ticks |13 ticks |30 pixels |
@@ -48,6 +49,19 @@ A forward jump that comes down 40 pixels short or nearer, with the latest press 
 * ''The attacker slides back what the other one cannot'', 30, 51 or 80 pixels, and nothing else changes: the stun lasts as long as in the open [MEASURED].
 * ''A shot pushes nobody'' there (Bulleta's standing HK) [MEASURED].
 
+!! Special moves, supers and throws
+
+Every one that can be done from the ground, and one throw a character, from 50 pixels or the nearest place where it touches (`guard-special-census.txt`, `guard-special-corner-census.txt`, recorded twice with the same result) [MEASURED].
+
+* ''The stun is the one of the normals'': of those that touch once most hold 22 ticks after the freeze, many 13, a few 18. Three hold 26 and three 15.
+* ''A shot freezes only the one who guards.'' The attacker goes on, so the further away it touches the better it is for them.
+* ''Evil Scream and Aqua Spread freeze nobody'': the slide starts at once, and the clock of 14 runs all the same. Sea Rage neither, at each of its touches.
+* ''They have to be guarded standing'': Coffin (Anakaris), Direct Scissors (Aulbath), Tenraiha (Lei-Lei), Delta-A (Q-Bee), Mega Stake (Victor), Skull Sting (Zabel). ''Crouching'': Bricks (Bishamon) and the ES Ankihou (Lei-Lei).
+* ''Nothing stops'' the throws, the command grabs, Midnight Bliss and Midnight Pleasure (Demitri), Hands (Anakaris), Nero Fatica and Finale Rosso (Jedah), Mystic Arrow (Lilith), and Water Jail (Aulbath), which hits instead of grabbing.
+* ''Most are punishable'': in about four of five that are blocked the one who guards is free first. A quick kick on the first free tick rarely reaches, though: 33 versions are hit by it while still recovering, 130 are too far away by then.
+* ''A guard cancel hits'' while the attacker is still busy in about nine of ten.
+* A kick into the gap of a move with several touches gets hit by the next touch: Delta Kick (Felicia), the ES Ankihou and Chireitou (Lei-Lei).
+
 !! The spark tells what happened
 
 * ''One spark on the tick after the touch'', where the attack box and the hurt box meet: kind 0 for a block, 1, 2 and 3 for a light, medium and heavy hit [ROM `0x018F1E`: record byte 18 looks the kind up in a table, a block in one of its own (`0x01A6A0`); MEASURED]. The block's has six pictures and lasts 14 ticks.
@@ -56,8 +70,11 @@ A forward jump that comes down 40 pixels short or nearer, with the latest press 
 
 !! Not known
 
-* [OPEN] Not recorded: special moves, jumps straight up and back, earlier presses in a jump, blocking in the air, more than 50 pixels, and a guarding side who lets go early.
-* [OPEN] The pictures of a few loose objects of guard cancels are not decoded, so the page leaves them out.
+* [OPEN] Q-Bee's ES Delta-A hits a low guard; a high one was never touched by it, so what stops it is not measured. The heavy one is stopped standing.
+* [OPEN] These did not touch or did not come out from 20 to 175 pixels: Pit of Blame and Anakaris' throw, Kienzan, Molotov Cocktail except the ES one, Chuukadan, Prova di servo, Valkyrie Turn, Hell Gate, light and medium Trick Fish. Several are not attacks at all; not sorted out.
+
+* [OPEN] Not recorded: specials in the air, those that only come out of a guard, specials from further away than they need, jumps straight up and back, earlier presses in a jump, blocking in the air, more than 50 pixels, and a guarding side who lets go early.
+* [OPEN] With specials, 23% of the loose objects (counted in ticks) have an animation record that no entry of the viewer holds, so the page leaves them out: most of Finishing Shower's and Finale Rosso's, a part of Soul Fist's, Gyro Crush's and others'. Which of them are shots and which only effects is not sorted out.
 * [OPEN] Which routine hands the slide to the attacker at a wall. The slide itself is `0x027DE4`, which marks it in `+0x118`; who reads that was not found.
 * [OPEN] Why all jumping attacks hold like light ones: the strength is `+0x59`, and where a jumping attack gets it was not traced.
 * [OPEN] A push block whose attacker is still active: whether the rest of the attack can touch again. It did not in these recordings.

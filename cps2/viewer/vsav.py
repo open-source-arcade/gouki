@@ -501,16 +501,25 @@ def _performed(c, runs, m, plays, box):
     return out, extra
 
 
+def _named(rows):
+    """{number of a move: its name on the page}: a second move of the same name gets a (2)"""
+    seen, out = {}, {}
+    for m in rows:
+        if m["name"]:
+            key = slug(m["name"])
+            seen[key] = seen.get(key, 0) + 1
+            out[m["id"]] = m["name"].rstrip(" ?") + (" (%d)" % seen[key] if seen[key] > 1 else "")
+    return out
+
+
 def _moves(c, rows, runs=(), box=None):
     """give a character its special moves, and name the animations only one move plays (two, for a projectile: ground and air
     versions share it). A startup is given only when the move's first animation is known and has the attack in it."""
-    users, seen, by_id = {}, {}, {a.id: a for a in c.anims}
+    users, names, by_id = {}, _named(rows), {a.id: a for a in c.anims}
     for m in rows:
         if not m["name"]:
             continue
-        name, key = m["name"].rstrip(" ?"), slug(m["name"])
-        seen[key] = seen.get(key, 0) + 1
-        name = name if seen[key] == 1 else "%s (%d)" % (name, seen[key])
+        name = names[m["id"]]
         facts = [("input", m["input"])] if m["input"] and m["input"] != m["name"] else []
         if m["stocks"] is not None:
             cost = lambda n: "%d stock%s" % (n, "" if n == 1 else "s") if n else "nothing"
@@ -646,5 +655,5 @@ def load(pack) -> Game:
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     game = Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
                 chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, phases_from="against a Morrigan who stood still or guarded")
-    game.guards = {"first": vsav_guard.FIRST, "art": vsav_guard.ART, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars])}
+    game.guards = {"first": vsav_guard.FIRST, "art": vsav_guard.ART, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars], {c.id: _named(specials[c.name]["moves"]) for c in chars if c.name in specials})}
     return game

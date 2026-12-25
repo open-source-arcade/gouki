@@ -1,6 +1,8 @@
 """The Guarding page: the game's rules hold in every recorded exchange, and what the page says agrees with the recording. python3 -m unittest tests.test_guard
 Needs docs/viewer/data (python3 tools/viewer_build.py --game vsav)."""
 import collections
+import concurrent.futures
+import dataclasses
 import functools
 import json
 import re
@@ -17,11 +19,22 @@ PAGE = ROOT / "docs" / "viewer"
 SLIDES = {"l": (13, 30), "m": (18, 51), "h": (22, 80)}      # ticks stuck after the freeze, pixels [ROM 0x0285DE: curves of 11, 16 and 20 ticks]
 
 
-def every(act=None, again=False, jump=False, corner=False):
+def every(act=None, again=False, jump=False, corner=False, special=False):
     for pair in vsav_guard.exchanges()[0].values():
         for e in pair:
-            if e.again == again and (jump is None or (e.stance == "jump") == jump) and (corner is None or e.corner == corner) and (act is None or e.act.startswith(act)):
+            if bool(e.move) == special and e.again == again and (jump is None or (e.stance == "jump") == jump) and (corner is None or e.corner == corner) and (act is None or e.act.startswith(act)):
                 yield e
+
+
+def everything():
+    """each exchange, the button of a special spelled as on the page"""
+    for pair, es in vsav_guard.exchanges()[0].items():
+        special = vsav_guard.specials(es, collections.defaultdict(str))
+        for e in es:
+            if not e.move:
+                yield e
+            elif (e.button, e.corner) in special:
+                yield dataclasses.replace(e, button=special[e.button, e.corner]["button"])
 
 
 def freed(e, side, start):
@@ -30,20 +43,24 @@ def freed(e, side, start):
 
 
 @functools.cache
-def told(page=PAGE):
-    run = subprocess.run(["node", str(ROOT / "tests" / "guard_story.js"), str(page), str(PAGE / "data" / "vsav")], capture_output=True, text=True)
+def told(page=PAGE, only=""):
+    run = subprocess.run(["node", str(ROOT / "tests" / "guard_story.js"), str(page), str(PAGE / "data" / "vsav"), only], capture_output=True, text=True)
     if run.returncode:
         raise AssertionError(run.stderr[-800:])
     return json.loads(run.stdout)
 
 
+@functools.cache
+def raw():
+    return {(e.attacker, e.defender, e.stance, e.button, e.act, e.again, e.corner): e for e in everything()}
+
+
 def wrong(doc):
     """what the sentences claim against the contacts and words of the recording -> the claims that do not hold"""
     out = []
-    raw = {(e.attacker, e.defender, e.stance, e.button, e.act, e.again, e.corner): e for pair in vsav_guard.exchanges()[0].values() for e in pair}
     for r in doc["rows"]:
         slug = r["id"].replace("-", "")
-        e = raw[((slug, vsav_guard.WITH) if r["attacks"] else (vsav_guard.WITH, slug)) + (r["stance"], r["button"], r["act"], bool(r["again"]), bool(r["corner"]))]
+        e = raw()[((slug, vsav_guard.WITH) if r["attacks"] else (vsav_guard.WITH, slug)) + (r["stance"], r["button"], r["act"], bool(r["again"]), bool(r["corner"]))]
         key, say = "%s %s %s %s %d %d: " % (r["id"], r["stance"], r["button"], r["act"], r["again"], r["corner"]), r["say"]
         answer = [t for t, who, how in e.met if who == "a"]
         if "could do nothing" in say and not (answer and all(w != "free" for w in e.sides[0]["w"][e.at - 1:answer[0] - 1])):
@@ -52,8 +69,18 @@ def wrong(doc):
             out.append(key + "the attacker was busy")
         if ("no gap" in say) and "free" in e.sides[1]["w"][e.at - 1:[t for t, who, _ in e.met if who == "d"][-1] - 1]:
             out.append(key + "there was a gap")
-        if "hits anyway" in say and e.met[0][2] != "hit":
-            out.append(key + "it was blocked")
+        if "hits anyway" in say and e.met[0][2] != "hit" or ("grabs" in say.split(".")[0]) != (e.met[0][2] == "grab" or e.met[0][2] == "block" and "grab" in {how for t, who, how in e.met if who == "d"}) and not e.cancel:
+            out.append(key + "it was blocked, or grabbed")
+        touches = [m for m in e.met if m[1] == "d"]
+        if e.move and e.act in ("crouch", "stand") and re.search(r"(both|all \d+) touches", say) and ({m[2] for m in touches} != {"block"} or str(len(touches)) not in say.replace("both", "2")):
+            out.append(key + "the count of touches")
+        blocked = [m[2] for m in touches if not e.cancel or m[0] < e.cancel] + ["-"]
+        blocked = next(k for k, how in enumerate(blocked) if how != "block")          # touches before one gets through
+        said = [int(m[1]) for m in re.finditer(r"(?:touches|the first) (\d+) (?:times in all|touches of)", say + " ".join(s["text"] for s in r["steps"]))]
+        if e.move and not e.press and any(n != blocked for n in said):
+            out.append(key + "touches %s, blocked %d" % (said, blocked))
+        if e.move and e.act in ("crouch", "stand") and "never free in between" in " ".join(s["text"] for s in r["steps"]) and "free" in e.sides[1]["w"][e.at - 1:[m[0] for m in touches if m[2] == "block"][-1] - 1]:
+            out.append(key + "there was a gap between the touches")
         slid = [abs(int(m[2])) for s in r["steps"] if (m := re.search(r"(ATT|DEF) slides back (\d+) pixels", s["text"]))]
         if any("DEF slides back 0" in s["text"] or "DEF slides back 1 " in s["text"] for s in r["steps"]):
             out.append(key + "a slide of nothing")
@@ -62,7 +89,7 @@ def wrong(doc):
             out.append(key + "the slide")
         m = re.search(r"(ATT|DEF) can act (\d+) ticks? sooner", say)
         if m and not r["again"] and e.act != "cancel":
-            a, d = freed(e, 0, e.at), freed(e, 1, e.at)
+            a, d = (freed(e, 0, 1), freed(e, 1, [t for t, who, _ in e.met if who == "d"][-1])) if e.move else (freed(e, 0, e.at), freed(e, 1, e.at))
             if ("ATT" if a < d else "DEF", abs(a - d)) != (m[1], int(m[2])):
                 out.append(key + say)
         if not isinstance(r.get("window"), list) or not r["steps"]:      # the page draws both
@@ -78,8 +105,10 @@ class TestGuard(unittest.TestCase):
         both, short = vsav_guard.exchanges()
         self.assertEqual(len(both), 29)                    # 15 attack her, 14 more guard against her
         for corner in (False, True):
-            self.assertEqual(sum(s[-1] == corner for s in short) + sum(1 for e in every("crouch", corner=corner)), 29 * 12)
+            self.assertEqual(sum(s[-1] == corner and s[2] != "special" for s in short) + sum(1 for e in every("crouch", corner=corner)), 29 * 12)
             self.assertEqual(sum(1 for e in every("stand", jump=True, corner=corner)), 29 * 6)      # every jumping attack touches
+            self.assertEqual(len({(e.attacker, e.defender) for e in every("crouch", corner=corner, special=True)}), 29)
+            self.assertGreater(sum(1 for e in every(corner=corner, special=True)), 2500)
         self.assertGreater(sum(map(len, both.values())), 8000)
 
     def test_the_numbers_of_the_rom(self):
@@ -172,6 +201,28 @@ class TestGuard(unittest.TestCase):
         self.assertGreater(same, 200)
         self.assertLess(other, 12)                               # a shot pushes nobody; attacks that step forward take some of it back
 
+    def test_the_specials(self):
+        """a block holds as long as with the normals; what beats a guard"""
+        stuck, needs, names = collections.Counter(), collections.defaultdict(set), {}
+        for e in every("crouch", special=True):
+            if [m[2] for m in e.met] == ["block"] and freed(e, 1, e.at) <= len(e.sides[1]["w"]):
+                stuck[freed(e, 1, e.at) - e.at - sum(w[0] == "+" for w in e.sides[1]["w"][e.at - 1:])] += 1
+        self.assertGreater(sum(stuck[n] for n in (13, 14, 18, 22)) / sum(stuck.values()), .85, stuck)
+        for (attacker, defender), es in vsav_guard.exchanges()[0].items():
+            for about in vsav_guard.specials(es, collections.defaultdict(str)).values():
+                needs[about["needs"]].add((attacker, about["button"][:2]))
+        self.assertEqual(needs["stand"], {("anakaris", "00"), ("aulbath", "0C"), ("leilei", "0C"), ("victor", "14"), ("qbee", "00"), ("zabel", "00")})
+        self.assertIn(("bishamon", "0E"), needs["crouch"])
+        self.assertTrue({("demitri", "10"), ("demitri", "14"), ("aulbath", "0A"), ("zabel", "0A"), ("morrigan", "th")} <= needs["nothing"])
+        self.assertEqual({a for a, b in needs["nothing"] if b == "th"}, {a for a, d in vsav_guard.exchanges()[0] if a != "anakaris"})      # every throw, and that one's did not come out
+
+    def test_a_shot_holds_only_the_one_who_guards(self):
+        shot = {e.button: e for e in every("crouch", special=True) if e.attacker == "demitri" and e.button.startswith("236+P")}
+        body = {e.button: e for e in every("crouch", special=True) if e.attacker == "demitri" and e.button.startswith("623+P")}
+        self.assertEqual({len(shot), len(body)}, {4})
+        self.assertEqual({e.sides[0]["w"][e.at - 1][0] == "+" for e in shot.values()}, {False})
+        self.assertEqual({e.sides[0]["w"][e.at - 1][0] == "+" for e in body.values()}, {True})
+
     def test_the_spark_tells_what_happened(self):
         """one spark on the tick after a touch: kind 0 for a block, 1, 2 and 3 for a light, medium and heavy hit"""
         seen = collections.Counter()
@@ -207,17 +258,25 @@ const run = f => (0, eval)(fs.readFileSync(d + f, "utf8")); run("game.js"); run(
 
     def test_what_the_page_says(self):
         doc = told()
-        self.assertGreater(len(doc["rows"]), 8000)
+        self.assertGreater(len(doc["rows"]), 12000)
+        self.assertGreater(sum(r["stance"] == "special" for r in doc["rows"]), 4500)
         self.assertEqual(wrong(doc), [])
         self.assertTrue(all(r["lessons"] >= doc["lessons"] - 2 for r in doc["rows"]))      # one character has neither of the last two when guarding
 
     def test_the_sentences_can_be_wrong(self):
         text = (PAGE / "guard.js").read_text()
-        for old, new in ((", window: [] }", " }"), ("sure = hit && open >= onA[0]", "sure = hit"), ("sure = free[0] >= onA[0]", "sure = true"), ("a < b ? A : D", "a < b ? D : A"), ("if (p[1][k] === FREE) gap++", ";"), ("slid < 2 ?", "false ?"), ("so \" + A + \" slides back \" + back", "so \" + A + \" slides back \" + (back + 9)"), ("once = at + still(1, at)", "once = at + 1")):
-            self.assertEqual(text.count(old), 1, old)
-            with self.subTest(old), tempfile.TemporaryDirectory() as t:
-                Path(t, "guard.js").write_text(text.replace(old, new))
-                self.assertTrue(wrong(told(Path(t))), old)
+        cases = (("gap: null, p, window: [] };\n    }\n    if (!f[1])", "gap: null, p };\n    }\n    if (!f[1])"), ("sure = hit && open >= onA[0]", "sure = hit"), ("sure = free[0] >= onA[0]", "sure = true"), ("a < b ? A : D", "a < b ? D : A"), ("if (p[1][k] === FREE) gap++", ";"), ("slid < 2 ?", "false ?"), ("so \" + A + \" slides back \" + back", "so \" + A + \" slides back \" + (back + 9)"), ("once = at + still(1, at)", "once = at + 1"), ("const good = bad < 0 ? all.length : bad", "const good = all.length"), ("if (g) gaps.push([m[0], g])", ";"), ("special ? all[all.length - 1][0] : at;", "at;"))
+
+        def caught(case):
+            self.assertEqual(text.count(case[0]), 1, case)
+            with tempfile.TemporaryDirectory() as t:
+                Path(t, "guard.js").write_text(text.replace(*case))
+                return bool(wrong(told(Path(t))))
+        raw(), vsav_guard.exchanges()                      # once, before the threads
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for (old, _), ok in zip(cases, pool.map(caught, cases)):
+                with self.subTest(old):
+                    self.assertTrue(ok, old)
 
 
 if __name__ == "__main__":

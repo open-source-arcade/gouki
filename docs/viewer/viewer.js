@@ -712,12 +712,12 @@ const SpriteViewer = (() => {
     const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
     if (!V.doc.rows.some(r => r.attacks === w.attacks)) w.attacks = V.doc.rows[0].attacks;
     if (w.again && !rowOf(V, w)) w.again = 0;
-    V.row = rowOf(V, w) || rowOf(V, { ...w, act: Guarding.plainly(w.stance), again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
+    V.row = rowOf(V, w) || rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
     Object.assign(w, { stance: V.row.stance, button: V.row.button, act: V.row.act, again: V.row.again });
     const me = V.ch, it = V.other, mirror = me === it; V.chs = w.attacks ? [me, it] : [it, me];
     V.names = V.chs.map((c, i) => mirror ? (i ? "The guarding " : "The attacking ") + c.name : c.name);
-    const attack = { stand: "Standing ", crouch: "Crouching ", jump: "Jumping " }[w.stance] + w.button.toUpperCase();
-    V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w.stance), again: 0 }));
+    const special = w.stance === "special", attack = special ? V.row.name + (V.row.strength ? " (" + V.row.strength + ")" : "") : { stand: "Standing ", crouch: "Crouching ", jump: "Jumping " }[w.stance] + w.button.toUpperCase();
+    V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }));
     const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
     V.sides = V.row.sides.map((s, i) => { const shows = pictures(V.chs[i]); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
       return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
@@ -731,11 +731,16 @@ const SpriteViewer = (() => {
     $("groles").innerHTML = btn("role", 1, me.name + " attacks", !!w.attacks, true) + btn("role", 0, me.name + " guards", !w.attacks, V.doc.rows.some(r => !r.attacks)) + '<span class="faint">against ' + esc(it.name) + "</span>";
     $("gmoves").innerHTML = [["stand", "Standing"], ["crouch", "Crouching"], ["jump", "Jumping"]].map(([st, label]) => '<span class="faint">' + label + "</span>" + BUTTONS.map(b => { const can = V.doc.rows.some(r => r.attacks === w.attacks && r.stance === st && r.button === b);
       return btn("attack", st + "-" + b, b.toUpperCase(), st === w.stance && b === w.button, can, can ? label + " " + b.toUpperCase() : "Does not reach at any distance that was recorded"); }).join("")).join("");
+    /* specials: one button a move, and below it the strengths of the one chosen */
+    const list = new Map(); for (const r of V.doc.rows) if (r.stance === "special" && r.attacks === w.attacks && (r.corner || 0) === w.corner) { if (!list.has(r.name)) list.set(r.name, new Map()); list.get(r.name).set(r.button, r); }
+    const mine = special ? [...list.get(V.row.name)] : [];
+    $("gspecials").innerHTML = '<span class="faint">Special moves</span>' + [...list].map(([name, rows]) => btn("attack", "special-" + [...rows.keys()][0], name, special && name === V.row.name, true)).join("");
+    $("gstrength").innerHTML = mine.length > 1 ? '<span class="faint">Version</span>' + mine.map(([b, r]) => btn("attack", "special-" + b, r.strength || "only one", b === w.button, true)).join("") : "";
     const kind = w.act.split("-")[0], has = act => V.doc.rows.some(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === act);
-    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, text, kind === id, can, can ? "" : w.stance === "jump" && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
+    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, text, kind === id, can, can ? "" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : w.stance === "jump" && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
     $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner));
     $("gextra").innerHTML = kind === "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
-      kind === Guarding.plainly(w.stance) || kind === "strike" ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (w.stance === "jump" ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
+      !special && (kind === Guarding.plainly(w) || kind === "strike") ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (w.stance === "jump" ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
     $("glessons").innerHTML = Guarding.LESSONS.map((l, i) => btn("lesson", i, l.title, V.lesson === i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
     $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : Guarding.LESSONS[V.lesson].text;
     $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
@@ -958,7 +963,7 @@ const SpriteViewer = (() => {
     on("guard", "click", e => {
       const b = e.target.closest("button"), V = S.guard; if (!b || !V) return; const d = b.dataset;
       if (d.role) guarded({ attacks: +d.role }, '#groles .on');
-      else if (d.attack) { const [stance, button] = d.attack.split("-"); guarded({ stance, button, ...((stance === "jump") !== (V.want.stance === "jump") && V.want.act === Guarding.plainly(V.want.stance) ? { act: Guarding.plainly(stance) } : {}) }, "#gmoves .on"); }
+      else if (d.attack) { const [stance, button] = d.attack.split("-"), next = { ...V.want, stance, button }, plain = w => Guarding.plainly(w, V.doc.rows); guarded({ stance, button, again: stance === "special" ? 0 : V.want.again, ...(plain(next) !== plain(V.want) && V.want.act === plain(V.want) ? { act: plain(next) } : {}) }, b.closest("#gstrength") ? "#gstrength .on" : stance === "special" ? "#gspecials .on" : "#gmoves .on"); }
       else if (d.place) guarded({ corner: +d.place }, "#gplace .on");
       else if (d.act) guarded({ act: d.act === "push" ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
       else if (d.step) hold(V.story.steps[d.step].from);

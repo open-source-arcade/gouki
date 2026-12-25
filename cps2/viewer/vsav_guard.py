@@ -14,6 +14,8 @@ from cps2.viewer import PHASE
 
 SOURCES = Path(__file__).resolve().parents[2] / "games" / "vsav" / "sources"
 CENSUS, CORNER = SOURCES / "guard-census.txt", SOURCES / "guard-corner-census.txt"      # in the open, and with the back of the one who guards to the wall
+SPECIAL, SPECIAL_CORNER = SOURCES / "guard-special-census.txt", SOURCES / "guard-special-corner-census.txt"      # the same for specials, supers and throws
+WORDS = {"lp": "light", "lk": "light", "mp": "medium", "mk": "medium", "hp": "heavy", "hk": "heavy", "es": "ES"}
 WITH = "morrigan"                       # one side of every recording
 ART = "hit-sparks-fire-dust"             # the entry of the viewer that has the pictures of sparks and flashes
 FIRST = "demitri"                       # who the page opens with
@@ -34,12 +36,13 @@ class Exchange:
     at: int                             # tick of the first contact; tick 1 = the first of the attack
     press: tuple | None                 # (presses it took, tick) of a push block
     cancel: int | None                  # tick a guard cancel came
-    met: list                           # [(tick, "a" or "d": who was touched, "block" or "hit")]
+    met: list                           # [(tick, "a" or "d": who was touched, "block", "hit" or "grab")]
     sides: list = field(default_factory=list)       # attacker, defender: {"x", "y", "r": [(record, turned round)], "w": words}, one entry a tick
     go: int = 1                         # first tick of the attack itself: later than 1 when a jump comes first
     corner: bool = False
     loose: list = field(default_factory=list)       # sparks, flashes, shots: (first tick, type, kind, [x], [height], [(record, turned round)])
     window: list = field(default_factory=list)      # ticks left to answer with a push block or a guard cancel
+    move: tuple | None = None           # (id, strength) of a special that came out
 
 
 def _spread(text, make=str):
@@ -58,7 +61,7 @@ def _record(v):
 def exchanges():
     """({(attacker, defender): [Exchange]}, [(attacker, defender, stance, button, corner) that does not reach])"""
     out, short = {}, []
-    for corner, line in ((path == CORNER, line) for path in (CENSUS, CORNER) for line in path.read_text().splitlines()):
+    for corner, line in ((path in (CORNER, SPECIAL_CORNER), line) for path in (CENSUS, CORNER, SPECIAL, SPECIAL_CORNER) for line in path.read_text().splitlines()):
         w = line.split()
         if w[0] != "guard":
             continue
@@ -70,17 +73,19 @@ def exchanges():
         kv = dict(p.split("=", 1) for p in w[5:])
         sides = [{"x": _spread(kv[s + "x"], int), "y": _spread(kv[s + "y"], int), "r": _spread(kv[s + "r"], _record), "w": _spread(kv[s + "w"])} for s in "ad"]
         n = [int(v) for v in kv["press"].split("/")] if kv["press"] != "-" else None
-        met = [(int(t), who, how) for t, who, how in (m.split(":") for m in kv["met"].split(","))]
+        met = [(int(t), who, how) for t, who, how in (m.split(":") for m in kv["met"].split(",") if m)]
+        if (int(kv["at"]), "d") not in [m[:2] for m in met]:      # a touch that freezes nobody is only in at=
+            met = sorted(met + [(int(kv["at"]), "d", kv["how"])])
         clock = _spread(kv["w"], lambda v: int(v.split("/")[0]))
-        # a touch while the last one still freezes them is not in met=: the clock starts over at 14 on the tick after it
-        met = sorted(met + [(k, "d", "block") for k in range(1, len(clock)) if clock[k] > clock[k - 1] > 0 and not any(t == k and who == "d" for t, who, _ in met)])
+        # a touch while the last one still freezes them, or one that freezes nobody, is not in met=: the clock starts over at 14 on the tick after it
+        met = sorted(met + [(k, "d", "block") for k in range(1, len(clock)) if clock[k] > clock[k - 1] and not any(t == k and who == "d" for t, who, _ in met)])
         loose = []
         for part in kv["fx"].split("|") if kv.get("fx", "-") != "-" else ():
             first, kind, runs = part.split(":")
             x, y, r = runs.split(";")
             loose.append((int(first), *(int(v, 16) for v in kind.split(".")), _spread(x, int), _spread(y, int), _spread(r, _record)))
         out.setdefault((w[1], w[2]), []).append(Exchange(w[1], w[2], w[3], w[4], int(kv["d"]), kv["do"], kv["again"] == "1", int(kv["at"]), tuple(n) if n else None,
-                                                         None if kv["cancel"] == "-" else int(kv["cancel"]), met, sides, int(kv.get("go", 1)), corner, loose, clock))
+                                                         None if kv["cancel"] == "-" else int(kv["cancel"]), met, sides, int(kv.get("go", 1)), corner, loose, clock, tuple(int(v, 16) for v in kv["move"].split("/")) if "move" in kv else None))
     return out, short
 
 
@@ -145,8 +150,33 @@ def rules(pack):
     return {"window": code[WINDOW + 3], "odds": [bin(int.from_bytes(data[ODDS + 4 * n:ODDS + 4 * n + 4], "big")).count("1") for n in range(1, SURE + 1)], "push": push}
 
 
-def docs(ids):
-    """{character id: what its page of exchanges holds}, for each id the census has. The names there have no hyphens."""
+def specials(pair, names):
+    """{(button of the census, corner): {"button", "name", "strength", "needs"}} of the specials one side does at the other. Two inputs or buttons that bring out
+    the very same move are given once. needs: the guard it has to be met with, "stand" or "crouch", "nothing" when it beats both, "unknown" when it
+    beats one and never touched the other; "" = either."""
+    out, first, words, how = {}, {}, {}, {}
+    for e in pair:
+        if e.move:
+            how.setdefault((e.button, e.corner), {}).setdefault(e.act, e.met[0][2])
+            if not e.button.startswith("Throw"):
+                words.setdefault(e.move, set()).add(e.button.rsplit("/", 1)[1])
+    for e in pair:
+        if not e.move or (e.button, e.corner) in out:
+            continue
+        thrown = e.button.startswith("Throw")
+        if first.setdefault(("throw" if thrown else e.move, e.corner), e.button) != e.button:
+            continue
+        low, high = (how[e.button, e.corner].get(a, how.get((e.button, not e.corner), {}).get(a)) for a in ("crouch", "stand"))      # not touched here, but in the other place
+        needs = "" if low == high == "block" or None in (low, high) and "block" in (low, high) else "crouch" if low == "block" else "stand" if high == "block" else "unknown" if None in (low, high) and "hit" in (low, high) else "nothing"
+        key = e.button.rsplit("/", 1)[1]
+        out[e.button, e.corner] = {"button": "throw", "name": "Throw", "strength": "", "needs": needs} if thrown else {
+            "button": "%02X.%s" % (e.move[0], key), "name": names[e.move[0]], "strength": WORDS.get(key, "") if len(words[e.move]) == 1 else "", "needs": needs}
+    return out
+
+
+def docs(ids, names):
+    """{character id: what its page of exchanges holds}, for each id the census has, which has no hyphens. names: {character id: {number of a move: its name}}"""
+    named = {cid.replace("-", ""): n for cid, n in names.items()}
     out = {}
     both, short = exchanges()
     for cid in ids:
@@ -155,11 +185,15 @@ def docs(ids):
         for attacks, pair in ((1, (slug, WITH)), (0, (WITH, slug))):
             if slug == WITH and not attacks:
                 continue
+            special = specials(both.get(pair, ()), named.get(pair[0], {}))
             for e in both.get(pair, ()):
+                about = special.get((e.button, e.corner)) if e.move else {"button": e.button}
+                if about is None:
+                    continue
                 if e.act.startswith("push") and not e.press or e.act == "cancel" and not e.cancel:
                     continue                             # it never came: a character who has none, or the guard was beaten
                 met = [{t: how for t, who, how in e.met if who == s} for s in "ad"]
-                rows.append({"attacks": attacks, "stance": e.stance, "button": e.button, "apart": e.apart, **({"go": e.go} if e.go > 1 else {}), **({"corner": 1} if e.corner else {}), "act": e.act, "again": int(e.again), "at": e.at, "press": e.press, "cancel": e.cancel, "met": e.met, "fx": [[first, _runs(x), _runs(y), _runs([-a if t else a for a, t in r])] for first, _, _, x, y, r in e.loose],
+                rows.append({"attacks": attacks, "stance": e.stance, **about, "apart": e.apart, **({"go": e.go} if e.go > 1 else {}), **({"corner": 1} if e.corner else {}), "act": e.act, "again": int(e.again), "at": e.at, "press": e.press, "cancel": e.cancel, "met": e.met, "fx": [[first, _runs(x), _runs(y), _runs([-a if t else a for a, t in r])] for first, _, _, x, y, r in e.loose],
                              "sides": [{"x": _runs(s["x"]), "y": _runs(s["y"]), "r": _runs([-a if t else a for a, t in s["r"]]), "p": _runs(phases(s["w"], m, touches, go))} for s, m, touches, go in zip(e.sides, met, (e.at, 0), (e.go, 1))]})
         if rows:
             out[cid] = {"id": cid, "with": WITH, "rows": rows}
