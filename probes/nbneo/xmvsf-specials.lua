@@ -10,9 +10,24 @@
 -- The super meter is kept at 3 levels, both health bars full. "ground" and "air": the opponent is as far away as the round starts them,
 -- so most moves miss. "near": the opponent is put right in front, so throws and what follows a hit are seen too.
 -- special|character|ground, air or near|motion|buttons|meter used (levels)|own: group-number:first record+ticks ...|things: records ...
+-- stance|character|byte +0xA4 (0 standing, 2 crouching, 4 in the air, 6 held or falling)|records seen with it+ticks ...: which push box a
+-- frame has [ROM 0x010514]. Both kinds of run print it.
 -- "things" = objects made by the character: slots of 0xC0 bytes up to 0xFFDBC0, +0x34 the frame, +0x52 the character doubled, +0x54 who made
 -- it (the player, or another object that leads back to the player). A record is printed when an object jumps to it: the first
 -- frame of each of its animations.
+--
+-- PROBE_TRAVEL=<gouki>/games/xmvsf/sources/move-names.txt: only the moves of that list and the plain attacks, tick by tick:
+--   grep -h travel part?.txt | sort -t'|' -k2,2 -k3,3 > games/xmvsf/sources/travel.txt; python3 tools/xmvsf_travel.py --stances part?.txt <the
+--   part files of a run without PROBE_TRAVEL> gathers the stance lines of both; python3 tools/xmvsf_travel.py checks it all
+--   PASS: 18 "ready ... true" lines and one "travel" line per move, button and stance, no "none", no ERR.
+-- travel|character|name|ground or air|motion|button|F=ticks until standing again, - = not within 400|gap=smallest,largest[,touched: the opponent was caught]|hits=first-last tick:attack
+--   number[p],...|path|things; attack number = +0x80, a row of the table at 0x08AA22, while an attack box is out; p = a projectile's
+--   path = runs of dx:dy:record[s][~]*ticks: dx forward and dy down from where it stood (the ground below, in the air), counted from the
+--   first tick of the move's own animation. s = the game takes no hits for it on that tick (+0x83 is 0 [ROM 0x07C7F2]). ~ = it faces the other way.
+--   things = each tick:path of the same kind, but s = it touches nothing (+0x82 is 0 [ROM 0x07C7D6])
+-- The game runs at normal speed for this, one tick a frame (0xFF5118 = 0 [ROM 0x00A50A]); its default is 11 ticks in 10 frames. The
+-- opponent stays GAP pixels ahead, takes no hits (its +0x83 is cleared as the hit pass starts, 0x07C600) and does not push (0xFF4105, 0xFF4505
+-- hold the push pass off [ROM 0x0104D0]): these are misses, with nothing in the way.
 local vsav = require 'lua.game.vsav'                       -- only for its view of work RAM; the addresses below are this game's
 local W, B = vsav.view(), 0xFF0000
 local function say(s) io.stderr:write('xmvsf| ' .. s .. '\n'); io.stderr:flush() end
@@ -49,9 +64,51 @@ local function pad(d)
 end
 
 local run                                                  -- what is being recorded
+local TRAVEL, GAP, HIT_PASS = os.getenv('PROBE_TRAVEL'), tonumber(os.getenv('PROBE_GAP') or 200), 0x07C600
+local function s16(a) local v = u16(a); return v < 32768 and v or v - 65536 end
+local trip                                                 -- the same, tick by tick
+local function strikes(a)                                  -- the attack record in use while one of its attack boxes is out
+  if u8(a + 0x82) == 0 or u16(a + 0x70) == 0 and s16(a + 0x72) <= 0 then return end
+  local n = u8(a + 0x80) % 128; local l = trip.hits; if l[#l] and l[#l][2] == n and l[#l][4] == a then l[#l][3] = trip.t - trip.start + 1 else l[#l + 1] = {trip.t - trip.start + 1, n, trip.t - trip.start + 1, a} end
+end
+local states = {}                                          -- frame record -> {stance byte +0xA4 -> ticks}, for the push boxes
+local function stance_of() local r, s = u32(P1 + 0x34), u8(P1 + 0xA4); states[r] = states[r] or {}; states[r][s] = (states[r][s] or 0) + 1 end
+local function say_states(id)
+  local by = {}; for r, ss in pairs(states) do if r ~= 'id2' then for s, n in pairs(ss) do by[s] = by[s] or {}; by[s][#by[s] + 1] = ('%06X+%d'):format(r, n) end end end
+  for s, l in pairs(by) do table.sort(l); say(('stance|%d|%d|%s'):format(id, s, table.concat(l, ' '))) end
+end
+local function add(path, a, safe, face)
+  local s = ('%d:%d:%06X%s%s'):format((s16(a + 0x0C) - trip.x) * trip.side, s16(a + 0x10) - trip.y, u32(a + 0x34), safe and 's' or '', u8(a + 0x4B) ~= face and '~' or '')
+  if path.last == s then path.n = path.n + 1 else if path.last then path[#path + 1] = path.last .. '*' .. path.n end; path.last, path.n = s, 1 end
+end
+local function finish(path) if path.last then path[#path + 1] = path.last .. '*' .. path.n; path.last = nil end; return table.concat(path, ' ') end
+local function step()
+  nb.mem.set_u8(W, 0xFF5118 - B, 0); nb.mem.set_u8(W, P1 + 0x211 - B, 0x90); nb.mem.set_u8(W, P1 + 0x105 - B, 2); nb.mem.set_u8(W, P2 + 0x105 - B, 2)
+  local side = trip.side; nb.mem.set_u16(W, P2 + 0x0C - B, (s16(P1 + 0x0C) + GAP * side) % 65536)
+  nb.step(1); trip.t = trip.t + 1; stance_of()
+  local g = anim(P1)
+  if not trip.start and trip.armed and (g >= 14 or trip.normal and g >= 8) then trip.start = trip.t; trip.x = trip.was or s16(P1 + 0x0C); trip.face = u8(P1 + 0x4B) end
+  trip.was = s16(P1 + 0x0C); local other = anim(P2); if other >= 14 and other <= 18 then trip.touched = true end
+  if not trip.start then return end
+  local gap = (s16(P2 + 0x0C) - s16(P1 + 0x0C)) * side; trip.low, trip.high = math.min(trip.low, gap), math.max(trip.high, gap)
+  if not trip.free then
+    if g == 0 and trip.t - trip.start > 3 then trip.free = trip.t - trip.start else add(trip.path, P1, u8(P1 + 0x83) == 0, trip.face); strikes(P1) end
+  end
+  trip.alive = false
+  for k = 0, SLOTS do local a = LAST - 0xC0 * k; local rec = u32(a + 0x34)
+    if rec > 0 and rec < 0x380000 and u16(a + 2) ~= 0 and u16(a + 0x52) == trip.id2 and not trip.old[a] and (rec < 0x0FA000 or rec >= 0x0FC000) then  -- not the sparks and flashes everybody shares
+      local up = a; for _ = 1, 20 do up = u32(up + 0x54); if up <= 0xFF5000 or up >= 0xFFE000 then break end end
+      if up == P1 then local o = trip.live[a]
+        if not o then o = {first = trip.t - trip.start + 1}; trip.live[a] = o; trip.things[#trip.things + 1] = o end
+        add(o, a, u8(a + 0x82) == 0, trip.face); strikes(a); trip.alive = true
+      end
+    else trip.old[a] = (rec > 0 and trip.old[a]) or nil; trip.live[a] = nil end
+  end
+end
 local function tick()
+  if trip then return step() end
   nb.mem.set_u8(W, P1 + 0x211 - B, 0x90); nb.mem.set_u8(W, P2 + 0x211 - B, 0x90)
-  nb.step(1)
+  nb.step(1); if u16(P1 + 0x52) == states.id2 then stance_of() end
   if not run then return end
   local g, n = anim(P1); local r = u32(P1 + 0x34); local key = g .. '-' .. n
   if key ~= run.key then run.key = key; run.own[#run.own + 1] = {key, r, 0} end
@@ -75,6 +132,7 @@ local function perform(motion, keys, air)
   local idle0 = 0
   local names = {}; for _, b in ipairs(keys) do names[#names + 1] = 'p1 fire ' .. b end
   local function press(dir) local l = pad(dir); for _, k in ipairs(names) do l[#l + 1] = k end; hold(l) end
+  if trip then trip.armed = true end
   run = {own = {}, things = {}, live = {}, seen = {}, low = LEVELS, t = 0, id2 = u16(P1 + 0x52)}
   if motion == 'x5' then
     for _ = 1, 6 do press('5'); wait(2); release(); nb.input.commit(); wait(2) end
@@ -91,6 +149,7 @@ local function perform(motion, keys, air)
     end
   end
   release(); nb.input.commit()
+  if trip then for _ = 1, 400 do tick(); if trip.free and (not trip.alive or trip.t - trip.start > trip.free + 150) then break end end; run = nil; return end
   for i = 1, 260 do                                        -- until standing again for 12 ticks, 260 at most
     tick(); local g, n = anim(P1); idle0 = (g == 0 and n == 0) and idle0 + 1 or 0
     if i > 30 and idle0 >= 12 then break end
@@ -116,7 +175,34 @@ local function measure(id, dir)
   end
   say(('ready|%d|%s'):format(id, tostring(ready and u8(P1 + 0x53) / 2 == id)))
   if not ready then return end
-  nb.mem.set_u8(W, P1 + METER - B, LEVELS); nb.step(20); nb.state.save(dir .. '/fight.nbs')
+  nb.mem.set_u8(W, P1 + METER - B, LEVELS); nb.step(20); nb.state.save(dir .. '/fight.nbs'); local id2 = u16(P1 + 0x52); states = {id2 = id2}
+  if TRAVEL then
+    local list = {}; for line in io.lines(TRAVEL) do list[#list + 1] = line end
+    for _, l in ipairs({'Standing|ground|5', 'Crouching|ground|2', 'Jumping|air|5'}) do local n, w, m = l:match('(.*)|(.*)|(.*)')
+      list[#list + 1] = ('%d|%s|normal|%s|%s|P K|'):format(id, n, w, m) end
+    for _, line in ipairs(list) do
+      local n, name, kind, where, motions, bs = line:match('^(%d+)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|')
+      if n and (tonumber(n) == id or id == 18 and n == '11') then
+        for _, stance in ipairs({'ground', 'air'}) do if where == 'both' or where == stance then
+          local list = {}; for m in motions:gmatch(motions:find('LP') and '.+' or '%S+') do for w in bs:gmatch('%S+') do
+            for _, b in ipairs(w == 'P' and {'LP', 'MP', 'HP'} or w == 'K' and {'LK', 'MK', 'HK'} or {w}) do list[#list + 1] = {m, b} end end end
+          for _, c in ipairs(list) do
+            assert(nb.state.load(dir .. '/fight.nbs'))
+            local side = u16(P1 + 0x0C) < u16(P2 + 0x0C) and 1 or -1
+            trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), id2 = u16(P1 + 0x52), path = {}, things = {}, live = {}, old = {}, hits = {}, normal = kind == 'normal', low = 9999, high = -9999}
+            for k = 0, SLOTS do local a = LAST - 0xC0 * k; if u32(a + 0x34) > 0 then trip.old[a] = true end end
+            for _ = 1, 40 do step() end                                 -- the camera settles between the two
+            perform(c[1], buttons(c[2]), stance == 'air')
+            local things = {}; for _, o in ipairs(trip.things) do things[#things + 1] = ('%d;%s'):format(o.first, finish(o)) end
+            local hits = {}; for _, h in ipairs(trip.hits) do hits[#hits + 1] = ('%d-%d:%d%s'):format(h[1], h[3], h[2], h[4] == P1 and '' or 'p') end
+            say(('travel|%d|%s|%s|%s|%s|F=%s|gap=%d,%d%s|hits=%s|%s|%s'):format(id, name, stance, c[1], c[2], trip.free or '-', trip.low, trip.high, trip.touched and ',touched' or '', table.concat(hits, ','), trip.start and finish(trip.path) or 'none', table.concat(things, ',')))
+            trip = nil; release(); nb.input.commit()
+          end
+        end end
+      end
+    end
+    return say_states(id)
+  end
   for _, stance in ipairs({'ground', 'air', 'near'}) do for _, plan in ipairs(PLANS[stance]) do for _, b in ipairs(plan[2]) do
     assert(nb.state.load(dir .. '/fight.nbs'))
     if stance == 'near' then
@@ -127,11 +213,13 @@ local function measure(id, dir)
     for _, o in ipairs(r.things) do things[#things + 1] = ('%06X'):format(o) end
     say(('special|%d|%s|%s|%s|%d|%s|%s'):format(id, stance, plan[1], b, LEVELS - r.low, table.concat(own, ' '), table.concat(things, ' ')))
   end end end
+  say_states(id)
 end
 
 nb.task(function() local ok, err = pcall(function()
   local part, parts = (os.getenv('PROBE_PART') or '0/1'):match('(%d+)/(%d+)'); local dir = assert(os.getenv('PROBE_TMP'), 'PROBE_TMP: a new directory')
   local only = tonumber(os.getenv('PROBE_ONLY') or '')
+  if TRAVEL then nb.dbg.on_exec(HIT_PASS, function() if trip then nb.mem.set_u8(W, P2 + 0x83 - B, 0) end end) end
   nb.step(700); for _ = 1, 2 do tap('p1 coin', 5); nb.step(20); tap('p2 coin', 5); nb.step(20) end
   tap('p1 start'); nb.step(10); tap('p2 start'); nb.step(60); nb.state.save(dir .. '/select.nbs')
   for id = 0, 18 do if WALK[id] and (only and id == only or not only and id % parts == part % parts) then measure(id, dir) end end

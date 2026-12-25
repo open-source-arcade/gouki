@@ -17,13 +17,17 @@ tests/test_xmvsf.py says how this was checked and what a pass is.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from cps2 import gfx, image, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Piece, xmvsf_stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, xmvsf_stages
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
+TRAVEL, STANCES = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt"))
+LEVEL = {"L": "light", "M": "medium", "H": "heavy"}
+GUARD = {2: "standing", 4: "crouching"}          # [ROM 0x0158AC] the low 4 bits of an attack record's byte 4: how it has to be blocked; 0 = either way
 
 THROW = 0x8000          # this box is a throw's reach. It is there on standing frames too, so it says nothing about the frame
 RECORD, JUMP, MAX_FRAMES = 0x10, 0x8000, 600
@@ -35,7 +39,7 @@ GREYS = "".join("%X" % v * 3 for v in [0] + list(range(15, 0, -1)))
 class Rom:
     def __init__(self, pack):
         self.pack, self.data = pack, image.load(pack, "data")
-        self.table = {k: pack.get("character_tables." + k) for k in ("animations", "pages", "boxes", "box_sets", "palettes")}
+        self.table = {k: pack.get("character_tables." + k) for k in ("animations", "pages", "boxes", "box_sets", "palettes", "push", "attacks")}
         self.shared = {int(n): a for n, a in pack.get("viewer.shared_lines").items()}
 
     def span(self, number):
@@ -100,6 +104,16 @@ class Rom:
                         attack.append("box 0x%02X" % (v & 0x1FFF))
         return tuple(out), ", ".join(attack) or None
 
+    def push_box(self, number, stance):
+        """the body in a stance (+0xA4), which the game keeps apart from the frames [ROM 0x010508]"""
+        a = self.u32(self.table["push"] + 2 * stance) + 8 * number
+        return Box("push", self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6))
+
+    def attack(self, number, n):
+        """an attack record, the parts whose meaning is known [ROM 0x014BD6 on]: damage before the game's adjustments, how to block it"""
+        a = self.u32(self.table["attacks"] + 4 * number) + 32 * n
+        return {"damage": self.data[a], "block": GUARD.get(self.data[a + 4] & 15)}
+
     def pieces(self, number, sl):
         """(pieces, note)"""
         got = self.sprite_list(sl)
@@ -135,9 +149,79 @@ class Rom:
         return [Palette("Colours %d" % (k + 1), "Colours", {n: self.colours(at + 0x20 * (span * k + n)) for n in range(span)}) for k in range(1 if span > 3 else 2)]
 
 
-def _moves(c, rows):
+def stances(text):
+    """{character number: {frame record: stance}}, for the records seen in one stance only"""
+    seen = {}
+    for line in text.splitlines():
+        _, who, stance, records = line.split("|")
+        for r in records.split():
+            seen.setdefault(int(who), {}).setdefault(int(r[:6], 16), set()).add(int(stance))
+    return {who: {r: next(iter(s)) for r, s in rs.items() if len(s) == 1} for who, rs in seen.items()}
+
+
+def travels(text):
+    """{(character number, move): [(stance, button, ticks until free or None, whether the opponent was caught, [(first, last tick, attack, projectile's)], path, [(first tick, path)])]}"""
+    def path(s):
+        out = []
+        for x, y, record, safe, turned, n in re.findall(r"(-?\d+):(-?\d+):(\w{6})(s?)(~?)\*(\d+)", s):
+            out += [(-int(x), int(y), int(record, 16), int(bool(safe)), bool(turned))] * int(n)
+        return out
+    out = {}
+    for line in text.splitlines():
+        f = line.split("| ", 1)[1].split("|")
+        hits = [(int(a), int(b), int(n), bool(p)) for a, b, n, p in re.findall(r"(\d+)-(\d+):(\d+)(p?)", f[8])]
+        things = [(int(t.split(";")[0]), path(t)) for t in f[10].split(",") if t]
+        out.setdefault((int(f[1]), f[2]), []).append((f[3], f[5], None if f[6] == "F=-" else int(f[6][2:]), f[7].endswith(",touched"), hits, path(f[9]), things))
+    return out
+
+
+def _spans(ticks):
+    """[3, 4, 5, 9] -> "3 to 5, 9"""
+    out = []
+    for t in ticks:
+        if out and out[-1][1] == t - 1:
+            out[-1][1] = t
+        else:
+            out.append([t, t])
+    return ", ".join("%d to %d" % (a, b) if a != b else str(a) for a, b in out)
+
+
+def _performed(rom, number, runs, several, common, known):
+    runs = sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1]))         # what is done most first
+    out = []
+    for stance, button, free, touched, hits, path, things in runs:
+        strength = LEVEL.get(button[0]) if len(button) == 2 and button[0] != button[1] else None
+        label = ", ".join(x for x in (strength, ("in the air" if stance == "air" else "from the ground") if several else None) if x) or button
+        facts = [("free again", "after %d ticks" % free if free else "not in the 400 ticks recorded")]
+        if hits:
+            facts.append(("first able to hit", "tick %d" % min(h[0] for h in hits)))
+            rows = [rom.attack(number, n) for n in dict.fromkeys(h[2] for h in hits)]
+            facts.append(("damage", ", then ".join(str(r["damage"]) for r in rows) + " of 144, before the game's own adjustments"))
+            guard = dict.fromkeys(r["block"] for r in rows)
+            if any(guard):
+                facts.append(("has to be blocked", " and ".join(g or "either way" for g in guard)))
+        safe = [i + 1 for i, p in enumerate(path) if p[3]]
+        if safe:
+            facts.append(("cannot be hit", "ticks " + _spans(safe)))
+        # an object can also be a tile map put on a background layer: another kind of frame, of 8 bytes [ROM 0x002FEC], which is not read yet
+        mine = [(first, [(*q[:2], q[2] if q[2] in known else None, *q[3:]) for q in p]) for first, p in things if not {q[2] for q in p} & common]
+        if any(all(q[2] is None for q in p) for _, p in mine):
+            facts.append(("not drawn here", "a part that the game puts on a background layer"))
+        mine = [(first, p) for first, p in mine if any(q[2] is not None for q in p)]
+        out.append(Performance(label, path, mine, facts, stance, touched=touched, unseen=not hits))
+    labels = [p.label for p in out]
+    for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
+        if labels.count(p.label) > 1:
+            p.label += " (%d)" % (1 + [q.label for q in out[:out.index(p)]].count(p.label) + sum(q.label.startswith(p.label + " (") for q in out[:out.index(p)]))
+    return out
+
+
+def _moves(c, rows, normals, rom, number, runs):
     """give a character its special moves, and name the animations that only one or two of them play"""
-    users = {}
+    known = {f.addr for a in c.anims for f in a.frames}
+    users, all_runs = {}, [r for (who, _), rs in runs.items() if who == number for r in rs]
+    seen = [{q[2] for _, p in r[6] for q in p} for r in all_runs]
+    common = {x for s in seen for x in s if 3 * sum(x in t for t in seen) > len(seen)}       # a hat, a cape: there whatever the character does
     for m in rows:
         facts = [("input", m["input"])] + ([("uses", "one level of the super meter")] if m["kind"] == "super" else [])
         if m["where"] != "ground":
@@ -145,12 +229,20 @@ def _moves(c, rows):
         if "published" in m:
             facts.append(("a published move list says", m["published"]))
         plays = [("g" + i, when) for i, when in m["anims"] + m["objects"]]
-        c.moves.append(Move(m["name"], plays, facts, group="Super moves" if m["kind"] == "super" else "Special moves"))
+        c.moves.append(Move(m["name"], plays, facts, group="Super moves" if m["kind"] == "super" else "Special moves",
+                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", common, known)))
         for kind in ("anims", "objects"):
             labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
             for k, (i, _) in enumerate(m[kind]):
                 part = ", part %d" % (labels[:k].count(labels[k]) + 1) if labels.count(labels[k]) > 1 else ""
                 users.setdefault("g" + i, []).append(labels[k] + part)
+    by_record = {f.addr: a.id for a in reversed(c.anims) if a.id[1:] in normals for f in a.frames}
+    for stance in ("Standing", "Crouching", "Jumping"):
+        for run in runs.get((number, stance), []):
+            plays = list(dict.fromkeys(by_record[p[2]] for p in run[5] if p[2] in by_record))
+            shown = _performed(rom, number, [run], False, common, known)
+            shown[0].label = {"Standing": "at a distance", "Crouching": "crouching", "Jumping": "from a jump straight up"}[stance]
+            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in plays], [], shown, "Normals"))
     for a in c.anims:
         if a.id in users and len(users[a.id]) <= 2:
             a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
@@ -160,6 +252,7 @@ def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     parts = pack.get("viewer.in_parts")
+    stance_of, runs = stances(STANCES.read_text()), travels(TRAVEL.read_text())
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
         for g, starts in enumerate(rom.groups(number)):
@@ -170,15 +263,18 @@ def load(pack) -> Game:
                 for a, ticks, sl, box_set in walked:
                     pieces, note = rom.pieces(number, sl)
                     boxes, attack = rom.boxes(number, box_set)
+                    if a in stance_of.get(number, {}):
+                        boxes = (rom.push_box(number, stance_of[number][a]), *boxes)
                     frames.append(Frame(a, ticks, pieces, boxes, attack, note=note))
                 if frames and end == ("hold",):
                     frames[-1].hold = True
                 names = [Name(n, "MEASURED", "the button was pressed in the emulator, and the game played this") for n in named.get(name, {}).get("%d-%d" % (g, i), [])]
                 c.anims.append(Anim(("part%d" if number in parts else "g%d") % g, i, at, frames, end, names))
-        _moves(c, special.get(name, []))
+        _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs)
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
-                pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256))
+                pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
+                move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6)])

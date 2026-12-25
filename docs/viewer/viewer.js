@@ -709,7 +709,7 @@ const SpriteViewer = (() => {
   }
 
   /* ---- sections: characters, art nobody owns, stages ---- */
-  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.characters.some(c => c.performed) ? [COMPARE] : [])];
+  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : [])];
   function renderRoster(G, section, id) {
     document.querySelectorAll("#games .btn").forEach(b => b.classList.toggle("on", b.dataset.g === G.id));
     $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");

@@ -18,10 +18,37 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 |Boxes |sets `0x08A9D6`, boxes `0x08A98A`. Up is negative, unlike VSAV |[ROM 0x001B06], names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
 |Attack names |497 animations |[MEASURED] every button in 9 stances, 18 characters: `tools/xmvsf_normals.py` |
 |Special and super moves |118 moves, 630 more animations named, projectiles and effects among them |[MEASURED] every motion with every button, on the ground, in the air and up close: `tools/xmvsf_specials.py`. The ''names'' are a fan page's word (rq87.flyingomelette.com), the inputs are what the game answered to |
+|Moves on a stage |676 performances, tick by tick: 118 moves and 18 normals a character, with each button, on the ground and in the air |[MEASURED] `probes/nbneo/xmvsf-specials.lua` with PROBE_TRAVEL; `tools/xmvsf_travel.py` checks them: every record is a frame of that character, and 8,589 of 8,721 frames lasted as long as the ROM says |
+|Push boxes |`0x08B022`: by stance (`+0xA4`: 0 standing, 2 crouching, 4 in the air, 6 held or falling), then character. Two that overlap each give way by half, 32 pixels a tick at most |[ROM 0x0104D0]. Drawn on the 11,688 frames whose stance was seen in play |
+|Attack records |`0x08AA22`: character, then 32 bytes for the number at `+0x80` |[ROM 0x07CA7C]; below |
 |Things a character makes |RAM slots of 0xC0 bytes, the last at `0xFFDBC0`: `+0x34` frame, `+0x52` character doubled, `+0x54` who made it |[MEASURED] |
 |Stages |11, three layers each: map of blocks, block of squares, square of tiles |[ROM 0x07F388], and `tools/xmvsf_stage_check.py`: 17,543 of 17,724 tiles and 241 of 241 colour lines as in video memory |
 
+!! What an attack does
+
+Fields of the 32 byte record whose use was read [ROM 0x014BD6 to 0x016610]:
+
+|!Byte |!What |!Evidence |
+|0 |damage before what follows; a full health bar is 144 |[MEASURED] Ryu's 12 ground normals took off what this says, or up to 2 more |
+|1, 2 |which row of random numbers the damage uses. Byte 1 as a rule, byte 2 when the clock is under 30 or the attacker has less than 32 health |[ROM 0x0164FE] [MEASURED], below |
+|3 |low 5 bits: how the one who is hit reacts |[ROM 0x015804] |
+|4 |low 4 bits: 0 = blocked either way, 2 = has to be blocked standing, 4 = crouching |[ROM 0x0158AC]; 4 also [MEASURED]: Ryu's crouching kicks hit somebody who blocks standing |
+|5, 8 to 11 |copied to `+0xE1`, `+0xE5`, `+0xE6`, `+0xE3`, `+0xE4` of the one who is hit |[ROM 0x015532, 0x0155F2, 0x015920]; what they do is [OPEN] |
+|7 |copied to `+0x85` of both |[ROM 0x014C02]; [OPEN] |
+
+* ''Damage is a chain of multiplications by n/32'', rounded down each time [ROM 0x016492]: the damage setting (31, 36, 42 or 46), a table by `+0x240` of the attacker, one by `+0x249` with a random number, the random row above, then tables for the defender and for the length of the combo.
+* ''An attacker who is nearly beaten hits harder.'' [MEASURED] 64 standing heavy punches of Ryu each: 13.8 on average as the round starts, 14.3 with 20 on the clock, 15.8 when Ryu has 20 health, 10.8 when the opponent has 25.
+* ''22/32 of the damage is lost for good'', for every character (`0x08BEE0`). The rest can come back: 1 point every 50 ticks, to the partner who waits [ROM 0x016934, 0x016954].
+* ''An attack box is tried against hurt slots 2, 3, 4 and 5, and the one it overlaps most is the one hit'' [ROM 0x07C600 to 0x07CB52]. The attacker's `+0x82` has to be set and `+0x84` clear, the defender's `+0x83` set: 0 there means that nothing can hit.
+
+!! Speed
+
+* ''The game runs 11 ticks in 10 frames at its default speed.'' `0xFF5118` is how many frames apart the extra ticks are, and 0 means none [ROM 0x00A4CA] [MEASURED]. The recordings are at one tick a frame.
+
 !! Things that would mislead
+
+* ''Not every projectile is a sprite.'' Cyclops's beam, and parts of Wolverine's, Storm's, Magneto's and M. Bison's moves, are tile maps that the game copies to a background layer (`0x908000`). Their frames are 8 bytes: a word, ticks, the way to the map [ROM 0x002FEC]. The viewer says so where it leaves one out.
+* The hitbox display of the developers is still in the ROM (`0x01E924`), but setting its switch, bit 1 of `0xFF5424`, showed nothing in a match [MEASURED].
 
 * ''A throw's reach is stored like an attack box'' (slot 1, bit 15 set) and is there while standing. The viewer leaves it out.
 * ''Dhalsim and Cammy keep their far attacks in the second half of a row'', and close ones in the first. Most others have one version.
@@ -35,7 +62,11 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 
 * [OPEN] Of 2,924 animations in groups 14 and up, 653 belong to a move or a normal. The rest are not all moves: thrown and hit poses, tags, wins, and what only follows a hit, a grab or a counter. `python3 tools/xmvsf_specials.py --left` lists the likely ones. Flying attacks (group 27) are among them.
 * [OPEN] Siberian Suplex, and Cannonball Assault beside Hooligan Combination, have the same input as another move on the fan page. They are not told apart.
-* [OPEN] Push boxes: they are not kept with the frame. The training script finds them through `+0xA4` and `0x08B022`; not checked, not drawn.
+* [OPEN] Push boxes of the 15,543 frames nobody was seen in: their stance is not known, so they are not drawn. Whether a drawn one fits has only been checked by eye.
+* [OPEN] The tile maps on a background layer: how to draw them. Until then a beam is missing from the stage view.
+* [OPEN] Moves on a stage are misses, with the opponent 200 pixels ahead. What a throw or a hit goes on to do was not recorded. Flight was cut off after 400 ticks.
+* [OPEN] Why the developers' hitbox display shows nothing.
+* [OPEN] What the attacker's `+0x240` and `+0x249` stand for in the damage, and the rest of the attack record.
 * [OPEN] The 6 undecoded bytes of a frame. The word at `+0x0A` reads 0x8000 before an attack box and 0x4000 after it on Ryu's normals.
 * [OPEN] Colour lines 0, 4, 8 to 11 and 17 to 20 on 990 pieces: some are lines every match loads (known, drawn), the rest are drawn in grey.
 * [OPEN] All 27,231 frames read, but one animation of the 4,444 has no end.
@@ -43,4 +74,4 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 * [OPEN] Temple in the snow: the ROM's table gives its 8 px layer to another stage, and the game fills it from somewhere else.
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
-* Recordings of moves on a stage, and Compare, exist only for VSAV.
+* [OPEN] Compare exists only for VSAV. For this game it would need the way the camera follows two characters, stun and pushback.

@@ -40,6 +40,8 @@ animations = 0x08A918       # long: a row of words, one per group, each the way 
 pages      = 0x08A964       # word: graphics bank * 2 [ROM 0x01002A, 0x003088]
 boxes      = 0x08A98A       # long [ROM 0x01003A]
 box_sets   = 0x08A9D6       # long [ROM 0x01004C]
+push       = 0x08B022       # NOT by character: 4 longs, one per stance, each to 4 words a character: x, half width, y, half height [ROM 0x010508..0x0105B2]
+attacks    = 0x08AA22       # long: attack records of 32 bytes; the number is the byte at +0x80 [ROM 0x07CA7C]
 palettes   = 0x07F004       # long: colour sets of 3 lines. [MEASURED] all four fighters' live colours in a match are the first set here
 
 [box_set]                   # index of each id in a box set; an id's low 13 bits count 8-byte boxes: s16 x, radius x, s16 y, radius y
@@ -93,8 +95,8 @@ groups = [["0", "Standing and walking"], ["1", "Jumping"], ["2", "Dashing"], ["3
           ["18", "Rolling and getting up"], ["19", "Before the round"], ["20", "Winning"], ["21", "Own moves"], ["22", "Own moves, more"], ["23", "Own moves, big"]]
 notes = [
   "A few pieces (under 1 in 200) use colours that are neither the character's nor known here. They are drawn in grey.",
-  "The body's push box is not kept with the frames in this game, so it is not drawn. Neither is the reach of a throw.",
-  "The groups are the ROM's own. Attack names were measured by pressing every button in the emulator; special moves have no names yet.",
+  "The body's push box goes by stance in this game, not by frame. It is drawn on the frames whose stance was seen in play. The reach of a throw is not drawn.",
+  "The groups are the ROM's own. Attack names were measured by pressing every button in the emulator; special moves by making their inputs.",
 ]
 
 [wiki]

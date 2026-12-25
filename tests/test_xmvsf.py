@@ -86,6 +86,33 @@ class TestRom(unittest.TestCase):
         self.assertIn(["22-0", "light, from the ground"], fire["anims"])
         self.assertIn(["22-14", "light, from the ground"], fire["objects"])
 
+    def test_moves_on_a_stage(self):
+        """the recording lasts as long as the ROM says; at the game's own speed, with every 11th tick not seen, it does not"""
+        from tools import xmvsf_travel as T
+        text = xmvsf.TRAVEL.read_text()
+        n, strange, whole, right = T.check(text, self.rom)
+        self.assertEqual((n, strange, whole, right), (676, 0, 8721, 8589))
+        real = xmvsf.travels
+        try:
+            xmvsf.travels = lambda s: {k: [(*r[:5], [p for i, p in enumerate(r[5]) if i % 11], r[6]) for r in rs] for k, rs in real(s).items()}
+            _, _, whole, right = T.check(text, self.rom)
+        finally:
+            xmvsf.travels = real
+        self.assertLess(right, 0.9 * whole)
+
+    def test_attack_records_say_what_was_measured(self):
+        ryu = [self.rom.attack(9, n) for n in range(12)]
+        self.assertEqual([r["block"] for r in ryu], [None] * 9 + ["crouching"] * 3)
+        lost = [4, 7, 13, 4, 6, 14, 4, 7, 14, 3, 6, 11]             # health the opponent lost to these in the emulator, each once
+        self.assertEqual([i for i, (r, m) in enumerate(zip(ryu, lost)) if not 0 <= m - r["damage"] <= 2], [])
+        self.assertEqual({self.rom.attack(9, n)["block"] for n in range(12, 18)}, {"standing"})
+
+    def test_push_boxes(self):
+        b = self.rom.push_box(9, 0)
+        self.assertEqual((b.cx, b.cy, b.rx, b.ry), (0, -38, 27, 40))
+        self.assertLess(self.rom.push_box(9, 2).ry, b.ry)
+        self.assertEqual(xmvsf.stances("stance|9|0|0D0272+3\nstance|9|2|0D0272+1 0D0282+4"), {9: {0x0D0282: 2}})
+
     def test_a_wrong_name_list_is_refused(self):
         from tools import xmvsf_specials as M
         names = M.LIST.read_text()
