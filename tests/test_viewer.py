@@ -234,6 +234,9 @@ class TestRom(unittest.TestCase):
             m = rows[r.slug, {"up": "neutral"}.get(r.input[5:], r.input[5:])]
             self.assertEqual(r.land - 1, m["prejump_ticks"] + m["airtime_ticks"], (r.slug, r.input))
             self.assertEqual(r.length - r.land, m["landing_ticks"], (r.slug, r.input))
+        high = {r.input[6:]: r for r in runs if r.input.startswith("super-")}                # one character's special move, which is a jump
+        self.assertEqual(({r.slug for r in high.values()}, {k: (r.length, r.land) for k, r in high.items()}), ({"lilith"}, {"up": (62, 55), "forward": (60, 53), "back": (62, 55)}))
+        self.assertEqual([max(p[1] for p in r.path) for r in runs if r.slug == "lilith" and r.input in ("leap-up", "super-up")], [73, 103])
         self.assertEqual({r.slug for r in runs if r.input.startswith("air-dash")}, {s for s, i in ids.items() if (0x28102810 | 0x90009000) >> i & 1})
         self.assertEqual(sum(r.input in ("dash-forward", "dash-back") for r in runs), 30)
         self.assertEqual([r.slug for r in runs if r.touched], [])

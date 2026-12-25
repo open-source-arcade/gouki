@@ -71,8 +71,8 @@ def _words(text):
     return [what for part in text.split(",") for what, _, n in [part.partition("*")] for _ in range(int(n or 1))]
 
 
-def parse(text):
-    """(runs, performances that did not come out as [slug, input, button, where])"""
+def parse(text, base=10):
+    """(runs, performances that did not come out as [slug, input, button, where]). base: how the number of the move is written; for a movement it is the state, in hex"""
     runs, none = [], []
     for line in text.splitlines():
         w = line.split()
@@ -85,7 +85,7 @@ def parse(text):
         kv = dict(x.split("=", 1) for x in w[5:] if not x.startswith("o="))
         ids = [x.split("*")[0].split("/") for x in kv["move"].split(",")]
         num = lambda k: None if kv[k] == "-" else int(kv[k])
-        r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0]), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
+        r = Run(w[1], w[2].replace("_", " "), w[3], where, bool(close), int(ids[0][0], base), STRENGTHS.get(int(ids[0][1], 16), ""), num("len"), num("land"),
                 kv["c"] == "1", int(kv["h"]), _ticks(kv["p"]), doing=_words(kv["ph"]))
         for x in filter(None, kv.get("g", "").split(",")):
             tick, kind, box, dx, dy, n = re.fullmatch(r"(\d+):([a-z])(\d+)(?:@~?(-?\d+)/(-?\d+))?(?:\*(\d+))?", x).groups()
@@ -107,7 +107,7 @@ def load_normals():
 
 
 def load_movements():
-    return parse(MOVEMENTS.read_text())[0]
+    return parse(MOVEMENTS.read_text(), 16)[0]
 
 
 @dataclass

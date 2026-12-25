@@ -482,12 +482,14 @@ def _normals(c, runs, rows, jumps):
 
 
 def _movements(c, runs):
-    """the dashes and plain jumps, each with the versions that exist. A held one is listed when it differs from the tapped one."""
+    """the dashes and jumps, each with the versions that exist. A held one is listed when it differs from the tapped one.
+    Lilith's super jump is a special move in the game [ROM 0x04DE62] and keeps its place among hers, but is shown as the jump it is."""
     holds = {f.addr: a for a in c.anims for f in a.frames}
     by = {r.input: r for r in runs}
     for name, versions in (("Dash forward", (("dash-forward", "from the ground"), ("dash-forward-held", "from the ground, direction held"), ("air-dash-forward", "from the air"))),
                            ("Dash back", (("dash-back", "from the ground"), ("dash-back-held", "from the ground, direction held"), ("air-dash-back", "from the air"))),
-                           ("Jump", (("leap-up", "straight up"), ("leap-forward", "forward"), ("leap-back", "back")))):
+                           ("Jump", (("leap-up", "straight up"), ("leap-forward", "forward"), ("leap-back", "back"))),
+                           ("Super Jump", (("super-up", "straight up"), ("super-forward", "forward"), ("super-back", "back")))):
         got = [(label, by[k]) for k, label in versions if k in by and not (k.endswith("-held") and by[k].path == by[k[:-5]].path)]
         plays = []
         for _, r in got:
@@ -501,7 +503,11 @@ def _movements(c, runs):
             p.phases = [[PHASE["moving"], len(p.path) - 1]]
             if "held" in p.label:
                 p.facts.append(("held for", "at most 90 ticks"))
-        c.moves.append(Move(name, plays, [], shown, "Movement"))
+        special = next((m for m in c.moves if m.name == name), None)
+        if special:
+            special.performed, special.group = shown, "Movement"
+        elif shown or name != "Super Jump":
+            c.moves.append(Move(name, plays, [], shown, "Movement"))
 
 
 def _performed(c, runs, m, plays, box):

@@ -109,8 +109,12 @@ class Performance:
     # [[first tick, last one, kind], ...]: a hit freezes a move, but on these ticks it runs on while the freeze counts (0), or for one tick (1)
     loose: list[list[int]] = field(default_factory=list)
     # of a jump, for a game with guarding in the air: {"fall": pixels a tick faster each tick after a block, "back": pixels a tick it is pushed at most, "guard":
-    # Frame.addr of the guard pose, "again": True = it can guard and act any number of times, "dash": the tick a dash in the air begins, in which nobody guards}
+    # Frame.addr of the guard pose, "again": True = it can guard and act any number of times, "dash": the tick a dash in the air begins, in which nobody guards,
+    # "steer": what holding away does to where it goes, see xmvsf.py's _steer}
     leap: dict | None = None
+    # [[first index, last one, thing], ...], for a game where whoever holds away in the air takes the guard pose while the other side threatens [thing 0 = the
+    # move itself, in ticks from 0; k = its k-th thing, in ticks of its own]
+    threat: list[list[int]] = field(default_factory=list)
     grips: bool = False             # a guard in the air does not help against it
     armour: list[int] | None = None      # [sum, ticks]: while it is made, hits do not stun until their armour damage adds up to the sum, but freeze so many ticks longer
     bare: list[int] = field(default_factory=list)        # ticks at floor height on which the game has it in the air already or still, so Character.armour does not work

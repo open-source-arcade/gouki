@@ -8,9 +8,11 @@ the matchups (seed 77) were played after they were written, and came out right a
 played-on-matchups.txt (PROBE_ON=1, seed 31) goes on until both can act again.
 jump-matchups.txt: PROBE_ON=1, seed 77, 80 for each character, PROBE_TRAVEL=move-names.txt and jump-names.txt in one file; the lines with a jumping attack.
 air-matchups.txt: seed 501, 80 for each, PROBE_NORMALS=0 and the special moves of the same two files; the lines with one in another jump than the usual.
-air-guard-matchups.txt: probes/nbneo/xmvsf-air-matchups.lua, seeds 2 and 5, 60 for each. Seed 5 was played after the rules were written.
+air-guard-matchups.txt: probes/nbneo/xmvsf-air-matchups.lua, seeds 2 and 5, 60 for each, and 7, 40 for each. Seeds 5 and 7 were played after the rules were written.
 """
+import concurrent.futures
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -105,7 +107,7 @@ def touches():
 
 
 def guards(text):
-    """air-guard-matchups.txt as questions: somebody jumps and holds away. A super jump leaves the ground a tick earlier there than in air-moves.txt"""
+    """air-guard-matchups.txt as questions: somebody jumps and holds away."""
     names, both = load_pack("xmvsf").get("viewer.characters"), {}
     for line in (ROOT / "games/xmvsf/sources/move-names.txt").read_text().splitlines():
         if line[:1].isdigit():
@@ -133,8 +135,9 @@ def guards(text):
             move = [slug("%s %s" % (name, button)), {"Standing": "at a", "Crouching": "crouching"}[name]]
         else:
             move = special(names, both, me, name, stance, button)[1:]
-        attack, leap = {"who": slug(names[me]), "move": move, "x": 0, "y": -y, "start": s}, {"who": slug(names[9 if by == 1 else who]), "move": list(kinds[jump]), "x": o - x, "y": 0, "start": begins - jump.startswith("super")}
-        out.append({"parry": True, "high": jump.startswith("super"), "by": by - 1, "sides": [attack, leap] if by == 1 else [leap, attack], "cam": [int(kv["cam"]) - x, 0], "at": s, "walls": [-x, 768 - x], "held": begins + {"twice": 29, "dash-forward": 31}.get(jump, 7 if jump.startswith("super") else 5),
+        lost = kv["cam"] == "64" and jump.startswith("super")               # the word that was read is 0 while somebody is that high; every one of these begins in the middle of the stage
+        attack, leap = {"who": slug(names[me]), "move": move, "x": 0, "y": -y, "start": s}, {"who": slug(names[9 if by == 1 else who]), "move": list(kinds[jump]), "x": o - x, "y": 0, "start": begins}
+        out.append({"parry": True, "high": jump.startswith("super"), "by": by - 1, "sides": [attack, leap] if by == 1 else [leap, attack], "cam": [(192 if lost else int(kv["cam"])) - x, 0], "at": begins if lost else s, "walls": [-x, 768 - x], "held": begins + {"twice": 29, "dash-forward": 31}.get(jump, 7 if jump.startswith("super") else 5),
                     "touches": [[t, how, a - x, b - x, h] for t, how, a, b, h in touches], "land": num(kv["land"]), "free": num(kv["free"]), "path": [] if kv["path"] == "-" else [[int(p.split(",")[0]) - x, int(p.split(",")[1])] for p in kv["path"].split()], "line": "|".join(w[:14])})
     return out
 
@@ -162,13 +165,19 @@ RULES = ((CENSUS, "edge = screen && screen.strict ? 1 : 0;", "edge = 0;", "answe
          (GOES_ON, "kind(k) === 0) while", "false) while", "next", 1),
          (GOES_ON, "speed -= w.slow; if (speed <= 0) break;", "break;", "next", 5),
          (GOES_ON, "next > 0 ? old", "false ? old", "next", 3),
-         (GUARDED, "if (n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no(\"early\");", "", "guard", 2),
+         (GUARDED, "if (!l.again && n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no(\"early\");", "", "guard", 2),
+         (GUARDED, "!l.again && n <", "n <", "guard", 5),
          (GUARDED, "far += push;", "far += push / 2;", "guard path", 20),
          (GUARDED, "if (n <= w.ticks) o.slides", "if (false) o.slides", "guard path", 50),
-         (GUARDED, "let v = up > 0 ? -up / 16 : 0,", "let v = -up,", "guard path", 50),
-         (GUARDED, "v += l.fall;", "v += .3;", "guard path", 20),
-         (GUARDED, "l.again ? Math.min(o.guarded, o.start + o.body.length) : ", "", "guard path", 10))
-WORSE = {"answers": ("still | wrong", "still | late", "both move | wrong", "both move | late"), "places": ("place | near", "place | off"), "screens": ("screen | near", "screen | off"),
+         (GUARDED, "up > 0 ? -up / 16 : 0,", "-up,", "guard path", 50),
+         (GUARDED, "/ 256 : l.fall; y += v;", "/ 256 : .3; y += v;", "guard path", 20),
+         (GUARDED, "l.again ? Math.min(o.guarded, o.start + o.body.length) : ", "", "guard path", 10),
+         (GUARDED, "if (q.away) steer(q,", "if (false) steer(q,", "high", 15),
+         (GUARDED, "(pose || q.aloft < l[4] ?", "(q.aloft < l[4] ?", "high", 1),
+         (GUARDED, "w[1] = pose ? w[1] + g : Math.min(l[8], w[1] + g)", "w[1] = Math.min(l[8], w[1] + g)", "high", 1),
+         (GUARDED, "change([n, 1, 0]); go();", "", "high", 1),
+         (GUARDED, "|| (q.halted || []).some(([a, m]) => t >= a && t < a + m)", "", "high", 3))
+WORSE = {"high": ("high, first touch | wrong", "high, no touch | wrong", "high, landing | wrong", "high, path | off"), "answers": ("still | wrong", "still | late", "both move | wrong", "both move | late"), "places": ("place | near", "place | off"), "screens": ("screen | near", "screen | off"),
          "guard": ("blocked | wrong", "not blocked | wrong"), "guard path": ("path | off", "landing | wrong", "free | wrong"),
          "armour": ("armour, holds | wrong", "armour, goes through | wrong"), "next": ("next, back | wrong", "next, again | wrong", "next, nothing | wrong", "next place | off")}
 
@@ -270,7 +279,7 @@ class TestCompare(unittest.TestCase):
     def test_blocking_in_the_air(self):
         s = score(text=GUARDED.read_text())
         share = lambda k, *no: s[k + " | right"] / (s[k + " | right"] + sum(s.get(k + " | " + n, 0) for n in no or ("wrong",)))
-        for k, least, of in (("plain, first touch", 250, .94), ("plain, no touch", 600, .97), ("blocked", 290, .97), ("landing", 180, .95), ("free", 200, .98), ("plain, landing", 170, .97)):
+        for k, least, of in (("plain, first touch", 250, .94), ("plain, no touch", 600, .97), ("blocked", 410, .97), ("landing", 180, .95), ("free", 200, .98), ("high, first touch", 75, .88), ("high, no touch", 900, .97), ("high, landing", 30, .8), ("plain, landing", 170, .97)):
             self.assertGreater(s[k + " | right"], least, (k, s))
             self.assertGreater(share(k), of, (k, s["late"]))
         self.assertGreater(s["plain, path | same"] / sum(s.get("plain, path | " + n, 0) for n in ("same", "near", "off")), .8, s["late"])
@@ -320,9 +329,11 @@ class TestCompare(unittest.TestCase):
 
     def test_every_rule_matters(self):
         usual = {c: score(text=c.read_text()) for c in (CENSUS, WALLS, ARMOUR, GOES_ON, GUARDED)}
-        for census, old, new, what, least in RULES:
+        with concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 1)) as pool:
+            scores = list(pool.map(lambda r: without(r[1], r[2], r[0]), RULES))
+        for (census, old, new, what, least), scored in zip(RULES, scores):
             with self.subTest(old, new=new):
-                self.assertGreaterEqual(bad(without(old, new, census), what) - bad(usual[census], what), least)
+                self.assertGreaterEqual(bad(scored, what) - bad(usual[census], what), least)
 
 
 if __name__ == "__main__":

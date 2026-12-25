@@ -35,6 +35,33 @@ class TestAir(unittest.TestCase):
         self.assertGreaterEqual(min(times.values()), 2, times)
         self.assertEqual((high(9, "up"), high(9, "super")), (103, 320))
 
+    def test_how_a_held_direction_steers_the_super_jump(self):
+        """the recording with nothing held, plus what the ROM says holding away or forward adds, is the recording with it held: within 1 pixel all the way"""
+        rom = xmvsf.Rom(load_pack("xmvsf"))
+        free, held = (xmvsf.movements(xmvsf.MOVING.with_name(f).read_text()) for f in ("air-moves.txt", "super-jump-steering.txt"))
+        off = lambda n, what, way, waits: self.steered(xmvsf._steer(rom, n, what), free[n, what][1], held[n, what + "+" + way][1], way, waits, xmvsf.DRIFTS.get(n) and rom.u16(xmvsf.DRIFTS[n] + 10) or 0)
+        cases = [(n, what, way) for n in EVERYBODY for what in ("super", "super-forward", "super-back") for way in ("away", "toward")]
+        self.assertEqual(len(held), len(cases))
+        self.assertLessEqual(max(off(*c, None) for c in cases if c[0] != 12), 1.01)
+        self.assertLess(max(off(*c, None) for c in cases if c[0] == 12), 4)              # [OPEN] Dhalsim, a hundred ticks in the air, ends up 3 pixels nearer than that
+        self.assertGreater(min(sum(off(*c, n) > 2 for c in cases) for n in (6, 8)), 80)       # the control: one tick of waiting more or less than seven does not fit
+        self.assertGreater(sum(off(*c, 999) > 2 for c in cases), 90)                    # nor without the steering
+
+    def steered(self, l, free, held, way, waits, drift):
+        """the worst difference, up to where one of the two is at an end of the stage or as low as the other fighter is high"""
+        up = next(k for k, p in enumerate(free) if k > 3 and p[1] > 0)
+        lands = next(k for k, p in enumerate(free) if k > up and p[1] <= 0)
+        a = b = l[0]
+        gained, worst = 0, 0
+        most = lambda v: max(-l[3], min(l[3], v))
+        for t in range(up, min(lands, len(held))):
+            if not -399 < held[t][0] < 325 or not -399 < free[t][0] < 325 or t > up + 40 and held[t][1] < 110:
+                break
+            a, b = most(a + l[1]), most(b + l[1] + (0 if t - up < (l[4] if waits is None else waits) else l[2] if way == "away" else l[9]))
+            gained += b - a + (0 if t == up else -drift if way == "away" else drift)
+            worst = max(worst, abs(free[t][0] + gained / 256 - held[t][0]))
+        return worst
+
     def test_it_agrees_with_the_older_recording(self):
         """the plain jumps are those of jumps.txt, another probe on another day"""
         runs, plain = xmvsf.movements(xmvsf.MOVING.read_text()), xmvsf.jumps(xmvsf.TRAVEL.with_name("jumps.txt").read_text())

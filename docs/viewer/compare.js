@@ -18,6 +18,7 @@ const Matchup = (() => {
       const next = [0, 1].filter(i => left[i].length).sort((i, j) => s[i].start + left[i][0][0] - s[j].start - left[j][0][0])[0]; if (next === undefined) return s;
       const [at, n] = left[next].shift(), o = s[1 - next], T = s[next].start + at - 1, k = T - o.start; if (!o.run) continue;
       if (k <= 0) { o.start += n; continue; }
+      (o.halted ||= []).push([T, n]);
       const hold = (path, k) => k >= 1 && k < path.length ? [...path.slice(0, k), ...Array(n).fill(path[k - 1]), ...path.slice(k)] : path;
       o.solo = hold(solo(o), k); o.body = hold(o.body, k); o.things = o.things.map(([begins, path]) => k + 1 - begins < 1 ? [begins + n, path] : [begins, hold(path, k + 1 - begins)]);
       for (const x of left[1 - next]) if (x[0] > k) x[0] += n;
@@ -50,9 +51,9 @@ const Matchup = (() => {
     const push = Math.min(l.back, screen.slide.most, screen.slide.least + Math.min(15, Math.max(0, d.push + (d.thing ? 0 : screen.slide.lighter[o.ch.weight - d.weight + 7])))), look = [...l.guard, 1, 0, p[6] || 0];
     const body = Array(d.freeze).fill([p[0], p[1], ...look]), phase = Array(d.freeze).fill(w.phases[0]), fall = [p[0], p[2], p[3], 1, 0, p[6] || 0];
     o.slides = Object.fromEntries(Object.entries(o.slides || {}).filter(([t]) => t <= d.tick));
-    let v = up > 0 ? -up / 16 : 0, y = p[1] - .5, far = 0, n = 0;
+    let v = d.down !== undefined ? Math.min(0, d.down) / 16 : up > 0 ? -up / 16 : 0, y = p[1] - .5, far = 0, n = 0;
     while (y < 0 && n < 400) {
-      v += l.fall; y += v; far += push; const stuck = n++ <= w.ticks;
+      v += v < 0 && l.steer ? l.steer[6] / 256 : l.fall; y += v; far += push; const stuck = n++ <= w.ticks;
       if (n <= w.ticks) o.slides[d.tick + d.freeze + n] = Math.floor(way * push * n) - Math.floor(way * push * (n - 1));      /* the second half of the push goes to the other side when this one is at the edge */
       body.push([p[0] + face * far, Math.min(0, Math.ceil(y)), ...(stuck ? look : [fall[1], fall[2], ...look.slice(2)])]); phase.push(w.phases[stuck ? 1 : l.again ? 4 : 2]);
     }
@@ -71,7 +72,7 @@ const Matchup = (() => {
       const old = moved(q, k), m0 = moved(q, m), stays = freeze(q, d.tick, d.freeze);
       q.again = Math.min(m0, next > 0 ? old + l.slice(0, next).reduce((n, p) => n + p[1], 0) - stays : 1e9);
     }
-    if (d.air) return parried(o, { ...d, weight: q.ch.weight }, way, screen);
+    if (o.stopped === undefined) { o.stopped = d.tick; (d.edits || []).forEach(e => edit(o, e)); } if (d.air) return parried(o, { ...d, weight: q.ch.weight }, way, screen);
     freeze(o, d.tick, d.freeze + d.longer); o.slides = Object.fromEntries(Object.entries(o.slides || {}).filter(([t]) => t <= d.tick));
     for (let n = 1, far = 0; n <= w.ticks; n++) { const was = far; speed -= w.slow; if (speed <= 0) break; far += speed; o.slides[d.tick + d.freeze + d.longer + n] = Math.floor(way * far) - Math.floor(way * was); }
   }
@@ -98,6 +99,7 @@ const Matchup = (() => {
       for (const q of s) if (t === q.start && q.run && q.run.crosses) { end += cross(q, cam, screen); s.screened = true; }
       for (const q of s) {
         const n = t - q.start; if (!q.run || !q.body[n]) continue;
+        if (q.away) steer(q, s[q === s[0] ? 1 : 0], t, n);
         const e = q.run.edge, p = q.body[n], way = ahead(q);
         if (!e || n < e[0]) {                                              /* nobody leaves the screen: its edge stops a move, and the rest of it goes on from there */
           const x = q.x - way * (p[0] + q.off) + shift(q, t - 1), kept = holds(q, t).includes(0) ? x : Math.max(cam.x + screen.body, Math.min(cam.x + screen.width - screen.body, x));
@@ -121,6 +123,37 @@ const Matchup = (() => {
     }
     if (flights.length) s.screened = true;
     return s;
+  }
+  const threatens = (q, t) => !!q.run && (q.run.threat || []).some(([a, b, k]) => { const n = k ? t - q.start + 1 - q.things[k - 1][0] : t - q.start < 0 ? -1 : moved(q, t - q.start); return n >= a && n <= b && (!k || at(q, t).some(o => o.thing === k)); });
+  /* side q holds away from the other one all through its super jump. run.leap.steer: 0 speed across as it leaves the ground, 1 what that gains a tick, 2 what holding
+     away adds, 3 the most, 4 the ticks before that counts, 5 speed down, 6 gravity on the way up and 7 down, 8 the fastest fall, 9 what holding forward adds, which
+     is away for somebody who got past the other one. The recorded body has nothing held, so only the difference goes on top. While anything of the other side's
+     threatens (run.threat) it is in its guard pose: nothing is added to the speed, there is no fastest fall, and taking the pose is a tick further in the jump.
+     What that does to the ticks of its body is kept in q.edits, for the time after a contact */
+  function edit(q, [n, cut, low]) {
+    if (cut) { q.solo = solo(q).slice(); q.body = q.body.slice(); q.body.splice(n, cut); q.solo.splice(n, cut); }
+    if (low) { q.body = q.body.slice(); q.body[n] = q.body[n].slice(); q.body[n][1] += low; }
+  }
+  function steer(q, other, t, n) {
+    const l = q.run.leap && q.run.leap.steer, drift = q.run.leap && q.run.leap.drift || 0; if (!l && !drift || t > (q.stopped ?? 1e9) || (q.halted || []).some(([a, m]) => t >= a && t < a + m)) return;
+    const up = q.up ??= q.body.findIndex((p, k) => k > 3 && p[1] < 0); if (n < up || q.landed) return;
+    if (!l) {                                                       /* a plain jump is steered by whoever has a drift of their own, run.leap.drift */
+      if (n > up && q.body[n][1] < 0 && !threatens(other, t)) q.off += drift / 256 * (Math.sign(at(other, t - 1)[0].x - at(q, t - 1)[0].x) === (q.right ? -1 : 1) ? -1 : 1);
+      return;
+    }
+    if (n === up) { q.across = [l[0], l[0], 0]; q.down = [l[5], l[5], 0]; q.aloft = 0; }
+    const ahead = q.right ? 1 : -1, pose = threatens(other, t) && n > up, most = v => Math.max(-l[3], Math.min(l[3], v)), v = q.across, w = q.down, was = Math.round(v[2] / 256);
+    const side = Math.sign(at(other, t - 1)[0].x - at(q, t - 1)[0].x) || ahead, change = e => { if (q.stopped === undefined) { edit(q, e); (q.edits ||= []).push(e); } };
+    const go = () => {
+      v[0] = most(v[0] + l[1]); v[1] = most(v[1] + l[1] + (pose || q.aloft < l[4] ? 0 : side === ahead ? l[2] : l[9])); v[2] += v[1] - v[0] - (pose ? 0 : side === ahead ? drift : -drift); q.aloft++;
+      const g = w[0] >= 0 ? l[7] : l[6]; w[0] = Math.min(l[8], w[0] + g); w[1] = pose ? w[1] + g : Math.min(l[8], w[1] + g); w[2] += w[1] - w[0];
+    };
+    go(); if (pose && !q.posed && q.body.length > n + 2) { change([n, 1, 0]); go(); }
+    q.posed = pose; (q.fell ||= [])[t] = w[1] / 256; q.off -= Math.round(v[2] / 256) - was;
+    const low = Math.round(w[2] / 256); if (!low || q.body[n][1] >= 0 || q.stopped !== undefined) return;
+    if (q.body[n][1] + low < 0) return change([n, 0, low]);
+    const lands = q.body.findIndex((p, k) => k > n && p[1] >= 0); if (lands > n) change([n, lands - n, 0]);      /* down before the recording is */
+    q.landed = true;
   }
   /* bodies that overlap are pushed apart [ROM 0x01926A]: half the overlap each, or all of it for the one in the air when the other
      stands. pushed: [tick] -> how far the other side has moved this one sideways since the start */
@@ -324,7 +357,7 @@ const Matchup = (() => {
     if (!l || n < 1) return no("busy");
     if (l.dash !== undefined && n >= l.dash && !s.guarded) return no("dash");
     let maybe = false; if (s.guarded) { if (r.tick >= s.guarded && !l.again) return no("spent"); } else {
-      if (n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no("early");
+      if (!l.again && n < s.body.findIndex(p => p[1] < 0) + screen.air.early) return no("early");
       if (h.thing && !h.own) { const f = q.things[h.thing - 1], age = r.tick - q.start + 1 - f[0]; const k = f[1].findIndex(p => !(p[5] || p[7])); maybe = age <= k && k < 2 && !hot(q, q.body[r.tick - q.start - 1]); }
     }
     if (!h.thing && side(r.tick) && side(r.tick - 1) && side(r.tick) !== side(r.tick - 1)) return no("crossed");
@@ -386,13 +419,14 @@ const Matchup = (() => {
   /* every contact until one stuns somebody: first()'s answers, one after the other. A hit that an armour takes stops both for a moment, and then both go on.
      The same for hits that are blocked in the air, when the one who is hit blocks. The last one has no tick when nothing touches after that. open: it is not known how it goes on from here */
   function going(a, b, screen, from, blocks) {
+    if (blocks) [a, b] = [a, b].map(q => ({ ...q, away: true }));
     const steps = [first(a, b, screen, from)];
     while (steps.length < 12) {
       const r = steps[steps.length - 1], by = r.hits[0] ? 0 : 1, h = r.hits[by]; if (r.tick === null || r.doubts.length || !h || h.own || r.hits[1 - by] || !screen || !screen.slide) break;
       const air = blocks ? parry(r, 1 - by, screen) : null, g = blocks ? air && !air.why ? { ...air, longer: 0, damage: 0 } : null : armour(r, 1 - by), q = r.sides[by], o = r.sides[1 - by]; if (!g || !blocks && !g.holds) break;
       if (air) r.air = air;
       if (h.thing && rule(q, h.thing).unsure || r.sides.some(s => s.run && (s.run.stops || []).some(x => s.start + x[0] - 1 > r.tick)) || o.run && o.start > r.tick && o.start <= r.tick + g.freeze + g.longer) { r.open = true; break; }
-      steps.push(first(a, b, screen, from, [...r.done, { by, tick: r.tick, thing: h.thing, freeze: g.freeze, longer: g.longer, damage: g.damage, push: g.push, air: !!air, way: Math.sign(at(o, r.tick)[0].x - at(q, r.tick)[0].x) }]));
+      steps.push(first(a, b, screen, from, [...r.done, { by, tick: r.tick, thing: h.thing, freeze: g.freeze, longer: g.longer, damage: g.damage, push: g.push, air: !!air, edits: (o.edits || []).filter(e => e[0] <= r.tick - o.start), down: o.fell && o.fell[r.tick], way: Math.sign(at(o, r.tick)[0].x - at(q, r.tick)[0].x) }]));
     }
     return steps;
   }

@@ -2108,3 +2108,710 @@ airclash|18|1|Standing|ground|LK|back|S=23,1|x=360,409|y=0|cam=192|-|land=51|fre
 airclash|18|2|Standing|ground|HK|back|S=33,1|x=434,335|y=0|cam=188|-|land=53|free=-|path=-
 airclash|18|2|Hadouken|air|MP|super|S=29,2|x=430,338|y=102|cam=192|-|land=95|free=-|path=-
 airclash|18|1|Hazanshu|ground|MK|back|S=40,1|x=320,455|y=0|cam=255|-|land=51|free=-|path=-
+airclash|0|1|Berserker Barrage|ground|LP|super-forward|S=56,1|x=296,476|y=0|cam=64|-|land=94|free=-|path=-
+airclash|0|1|Berserker Barrage|ground|MP|up|S=8,11|x=356,415|y=0|cam=192|-|land=59|free=-|path=-
+airclash|0|1|Crouching|ground|HK|super|S=40,1|x=355,414|y=0|cam=64|-|land=93|free=-|path=-
+airclash|0|1|Crouching|ground|LP|forward|S=10,1|x=299,470|y=0|cam=192|-|land=49|free=-|path=-
+airclash|0|1|Crouching|ground|LP|super-forward|S=14,1|x=327,442|y=0|cam=192|-|land=94|free=-|path=-
+airclash|0|1|Crouching|ground|MK|super-back|S=34,1|x=340,428|y=0|cam=64|-|land=94|free=-|path=-
+airclash|0|1|Drill Claw|air|MP+LK|forward|S=25,18|x=311,458|y=119|cam=192|33:b:311:418:79|land=63|free=64|path=414,83 414,83 414,83 414,83 414,83 414,83 414,83 414,83 414,83 414,83 414,83 424,83 434,82 444,81 454,80 464,78 474,76 484,73 494,70 504,67 513,63 523,58 533,54 538,48 543,43 548,37 553,30 557,23 562,16 567,8 572,0 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0
+airclash|0|1|Drill Claw|air|MP+LK|super-forward|S=25,11|x=324,445|y=119|cam=192|-|land=103|free=-|path=-
+airclash|0|1|Jumping|air|HK|super|S=39,1|x=296,473|y=119|cam=64|-|land=94|free=-|path=-
+airclash|0|1|Jumping|air|HP|super|S=25,17|x=314,454|y=119|cam=192|-|land=110|free=-|path=-
+airclash|0|1|Jumping|air|LK|super-forward|S=31,1|x=355,414|y=119|cam=192|-|land=94|free=-|path=-
+airclash|0|1|Jumping|air|LP|back|S=25,7|x=345,423|y=119|cam=192|-|land=57|free=-|path=-
+airclash|0|1|Jumping|air|LP|super-forward|S=68,1|x=355,414|y=119|cam=114|-|land=94|free=-|path=-
+airclash|0|1|Jumping|air|MK|up|S=37,1|x=339,430|y=119|cam=192|-|land=49|free=-|path=-
+airclash|0|1|Standing|ground|HP|forward|S=4,6|x=338,431|y=0|cam=192|12:b:338:423:18|land=34|free=35|path=419,27 419,27 419,27 419,27 419,27 419,27 419,27 419,27 419,27 419,27 419,27 429,27 439,27 449,26 459,25 469,23 479,21 489,19 499,16 509,13 519,9 528,5 538,0 541,0 544,0 547,0 550,0 553,0 556,0 559,0 562,0 565,0 568,0 571,0 574,0
+airclash|0|1|Standing|ground|HP|super|S=11,1|x=302,467|y=0|cam=192|-|land=94|free=-|path=-
+airclash|0|1|Standing|ground|LK|super-back|S=11,1|x=337,431|y=0|cam=192|-|land=94|free=-|path=-
+airclash|0|1|Standing|ground|LK|super|S=66,1|x=315,454|y=0|cam=64|-|land=94|free=-|path=-
+airclash|0|1|Standing|ground|MK|forward|S=33,1|x=343,425|y=0|cam=192|-|land=49|free=-|path=-
+airclash|0|1|Standing|ground|MK|super-back|S=28,1|x=341,428|y=0|cam=64|-|land=94|free=-|path=-
+airclash|0|1|Tornado Claw|ground|HP|forward|S=23,1|x=314,460|y=0|cam=192|32:b:323:367:101 45:b:362:424:90|land=71|free=72|path=364,99 364,99 364,99 364,99 364,99 364,99 364,99 374,98 384,97 394,96 404,94 414,92 424,90 434,87 434,87 434,87 434,87 434,87 434,87 434,87 444,86 454,86 464,84 473,83 483,81 493,78 503,75 513,72 523,68 533,64 543,59 552,54 557,49 562,43 567,36 572,30 577,22 582,15 586,7 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0
+airclash|0|1|Tornado Claw|ground|HP|up|S=15,1|x=342,433|y=0|cam=192|29:b:367:433:102 37:b:390:442:100|land=65|free=66|path=433,101 433,101 433,101 433,101 433,101 433,101 433,101 442,100 452,100 452,100 452,100 452,100 452,100 452,100 452,100 462,99 472,98 482,97 492,95 502,93 512,91 522,88 532,84 542,81 552,76 561,72 571,67 576,61 581,55 586,49 591,42 596,35 600,27 605,19 610,11 615,2 620,0 623,0 626,0 629,0 632,0 635,0 638,0 641,0 644,0 647,0 650,0 653,0 656,0
+airclash|0|1|Tornado Claw|ground|MP|super-forward|S=36,1|x=313,462|y=0|cam=64|-|land=93|free=-|path=-
+airclash|0|2|Crouching|ground|MK|super|S=6,1|x=429,339|y=0|cam=192|-|land=101|free=-|path=-
+airclash|0|2|Crouching|ground|MK|up|S=31,1|x=414,354|y=0|cam=192|-|land=51|free=-|path=-
+airclash|0|2|Hadouken|air|LP|forward|S=43,1|x=473,302|y=102|cam=192|-|land=51|free=-|path=-
+airclash|0|2|Hadouken|air|LP|super-forward|S=29,3|x=422,352|y=102|cam=192|-|land=103|free=-|path=-
+airclash|0|2|Hadouken|ground|LP|back|S=36,1|x=463,301|y=0|cam=142|-|land=51|free=-|path=-
+airclash|0|2|Jumping|air|HK|super|S=25,11|x=426,343|y=102|cam=192|-|land=111|free=-|path=-
+airclash|0|2|Jumping|air|MP|super-back|S=64,1|x=470,298|y=102|cam=64|-|land=101|free=-|path=-
+airclash|0|2|Jumping|air|MP|super-forward|S=41,1|x=458,311|y=102|cam=64|-|land=101|free=-|path=-
+airclash|0|2|Shinkuu Hadouken|air|PP|forward|S=29,15|x=425,343|y=102|cam=192|98:b:441:397:119 104:b:441:386:118 109:b:441:375:118 114:b:441:364:117 120:b:441:342:116 126:b:441:331:115 132:b:441:320:115 138:b:441:309:114 144:b:441:298:114 150:b:441:287:114 152:b:441:276:113 154:b:441:276:113|land=191|free=192|path=397,119 397,119 397,119 397,119 397,119 386,118 375,118 375,118 375,118 375,118 375,118 364,117 364,117 364,117 364,117 364,117 353,117 353,117 353,117 353,117 353,117 342,116 331,115 331,115 331,115 331,115 331,115 331,115 320,115 320,115 320,115 320,115 320,115 320,115 309,114 309,114 309,114 309,114 309,114 309,114 298,114 298,114 298,114 298,114 298,114 298,114 287,114 287,114 287,114 287,114 287,114 287,114 276,113 276,113 276,113 276,113 276,113 276,113 276,113 276,113 276,113 265,113 254,112 243,111 243,111 243,111 243,111 243,111 243,111 243,111 243,111 243,111 232,110 221,109 210,108 199,106 188,104 177,101 166,98 155,95 150,91 146,86 143,82 140,76 137,71 134,65 131,58 129,51 127,44 125,36
+airclash|0|2|Shinkuu Hadouken|air|PP|forward|S=43,1|x=411,348|y=102|cam=192|-|land=51|free=-|path=-
+airclash|0|2|Shinkuu Hadouken|air|PP|super-back|S=55,1|x=471,298|y=102|cam=64|148:b:471:129:158 150:b:471:129:147 152:b:471:129:147 158:b:471:129:147 160:b:471:129:146 162:b:471:129:146 168:b:471:129:146 170:b:471:129:145 172:b:471:129:145 178:b:471:129:145 180:b:471:129:144 182:b:471:129:144|land=225|free=208|path=129,147 129,147 129,147 129,147 129,147 129,147 129,147 129,147 129,147 129,147 129,146 129,146 129,146 129,146 129,146 129,146 129,146 129,146 129,146 129,146 129,145 129,145 129,145 129,145 129,145 129,145 129,145 129,145 129,145 129,145 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,144 129,143 129,143 129,142 129,141 129,139 129,137 129,135 129,133 129,130 129,127 129,123 129,119 129,115 129,111 129,106 129,101 129,96 129,90 129,84 129,78 129,72 129,65 129,58 129,50 129,42 129,34 129,26 129,17 129,8 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0 129,0
+airclash|0|2|Standing|ground|HK|up|S=40,1|x=414,354|y=0|cam=192|49:b:414:354:29|land=68|free=69|path=354,20 354,20 354,20 354,20 354,20 354,20 354,20 354,20 354,20 354,20 354,20 343,20 332,19 321,18 310,16 299,14 288,11 277,8 266,4 255,0 253,0 250,0 248,0 245,0 243,0 240,0 238,0 235,0 233,0 230,0 228,0 225,0
+airclash|0|2|Standing|ground|HK|up|S=4,9|x=414,354|y=0|cam=192|13:h:414:354:0|land=-|free=-|path=354,11
+airclash|0|2|Standing|ground|LP|super|S=82,1|x=463,305|y=0|cam=64|-|land=98|free=-|path=-
+airclash|0|2|Tatsumaki Senpukyaku|air|LK|super-back|S=29,16|x=414,354|y=102|cam=192|-|land=116|free=-|path=-
+airclash|0|2|Tatsumaki Senpukyaku|ground|HK|super-back|S=15,1|x=453,318|y=0|cam=192|-|land=101|free=-|path=-
+airclash|1|1|Crouching|ground|MK|back|S=17,1|x=310,459|y=0|cam=198|-|land=51|free=-|path=-
+airclash|1|1|Crouching|ground|MP|super-back|S=46,1|x=297,471|y=0|cam=64|-|land=94|free=-|path=-
+airclash|1|1|Cyclone Kick|ground|HK|super-back|S=34,1|x=315,451|y=0|cam=64|-|land=93|free=-|path=-
+airclash|1|1|Cyclone Kick|ground|MK|back|S=8,2|x=296,469|y=0|cam=192|-|land=52|free=-|path=-
+airclash|1|1|Jumping|air|LK|forward|S=25,4|x=293,475|y=102|cam=192|38:b:293:373:93|land=69|free=70|path=370,90 370,90 370,90 370,90 370,90 370,90 370,90 370,90 370,90 370,90 370,90 380,89 390,88 400,87 410,85 420,83 430,81 439,78 449,74 459,71 469,66 479,62 489,57 493,51 498,45 503,39 508,32 513,25 518,17 523,9 528,1 533,0 536,0 539,0 542,0 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0
+airclash|1|1|Jumping|air|LP|up|S=25,13|x=350,418|y=102|cam=192|28:b:350:418:77|land=58|free=59|path=418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 427,81 437,81 447,80 457,78 467,77 477,74 487,72 497,69 507,65 517,61 526,57 536,52 541,47 546,41 551,35 556,29 561,22 566,14 570,7 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0
+airclash|1|1|Jumping|air|MP|super-forward|S=25,6|x=300,468|y=102|cam=192|-|land=99|free=-|path=-
+airclash|1|1|Optic Array|ground|PP|super|S=32,1|x=357,417|y=0|cam=64|146:b:357:452:100 149:b:357:452:88 154:b:357:452:88|land=182|free=171|path=452,88 452,88 452,88 452,88 452,88 452,88 452,88 452,88 460,88 460,88 460,88 460,88 460,88 468,87 476,87 484,86 492,85 500,83 508,81 516,79 524,76 532,74 539,71 547,67 555,63 559,59 563,55 567,50 571,45 575,40 579,34 583,28 587,22 591,16 595,9 599,1 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0 630,0 633,0 636,0 639,0
+airclash|1|1|Optic Blast|air|MP|back|S=29,29|x=333,436|y=101|cam=192|-|land=-|free=-|path=-
+airclash|1|1|Optic Blast|ground|MP|back|S=22,1|x=350,422|y=0|cam=192|41:b:350:554:80|land=65|free=66|path=558,74 558,74 558,74 558,74 558,74 558,74 568,73 578,73 588,71 598,70 607,68 617,65 627,62 637,59 644,55 647,51 650,46 653,41 656,36 659,30 661,23 663,17 665,9 667,2 669,0 671,0 673,0 675,0 676,0 677,0 678,0 679,0 680,0 681,0 682,0 683,0 684,0
+airclash|1|1|Optic Blast|ground|MP|up|S=27,1|x=346,426|y=0|cam=192|45:b:346:426:35 48:b:346:426:27|land=63|free=64|path=426,27 426,27 426,27 426,27 426,27 426,27 426,27 426,27 435,26 445,25 455,24 465,23 475,20 485,18 495,15 505,12 515,8 525,4 534,0 537,0 540,0 543,0 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0 570,0
+airclash|1|1|Rebound Optic Blast|ground|HP|super|S=61,1|x=308,465|y=0|cam=64|-|land=92|free=-|path=-
+airclash|1|1|Rebound Optic Blast|ground|LP|super|S=33,1|x=329,445|y=0|cam=64|-|land=92|free=-|path=-
+airclash|1|1|Rebound Optic Blast|ground|MP|forward|S=21,1|x=345,429|y=0|cam=192|-|land=49|free=-|path=-
+airclash|1|1|Rebound Optic Blast|ground|MP|super-forward|S=52,1|x=317,456|y=0|cam=64|-|land=92|free=-|path=-
+airclash|1|2|Crouching|ground|HP|forward|S=36,1|x=452,316|y=0|cam=192|43:b:452:441:54|land=68|free=69|path=443,47 443,47 443,47 443,47 443,47 443,47 443,47 443,47 443,47 443,47 443,47 433,46 423,46 414,44 404,43 394,40 384,38 374,35 364,32 354,28 344,24 335,19 325,14 320,8 315,3 310,0 307,0 304,0 301,0 298,0 295,0 292,0 289,0 286,0 283,0 280,0 277,0 274,0
+airclash|1|2|Crouching|ground|LP|back|S=5,1|x=457,312|y=0|cam=192|-|land=-|free=-|path=-
+airclash|1|2|Crouching|ground|LP|forward|S=23,1|x=420,348|y=0|cam=192|-|land=49|free=-|path=-
+airclash|1|2|Crouching|ground|MK|back|S=26,1|x=458,311|y=0|cam=163|-|land=51|free=-|path=-
+airclash|1|2|Crouching|ground|MK|twice|S=4,8|x=428,341|y=0|cam=192|-|land=86|free=-|path=-
+airclash|1|2|Crouching|ground|MK|up|S=36,1|x=429,339|y=0|cam=192|-|land=49|free=-|path=-
+airclash|1|2|Hadouken|ground|LP|back|S=12,1|x=473,291|y=0|cam=187|-|land=51|free=-|path=-
+airclash|1|2|Hadouken|ground|MP|forward|S=40,1|x=454,311|y=0|cam=192|47:b:470:431:24|land=59|free=62|path=429,15 429,15 429,15 429,15 429,15 419,15 409,14 399,13 389,11 379,9 369,6 359,3 349,0 346,0 343,0 340,0 337,0 334,0 331,0 328,0 325,0 322,0 319,0 316,0 313,0
+airclash|1|2|Jumping|air|LK|twice|S=25,29|x=415,353|y=102|cam=192|34:h:415:353:10|land=-|free=-|path=353,18
+airclash|1|2|Jumping|air|LP|twice|S=25,7|x=457,311|y=102|cam=192|-|land=85|free=-|path=-
+airclash|1|2|Jumping|air|MP|super-back|S=74,1|x=413,355|y=102|cam=68|-|land=92|free=-|path=-
+airclash|1|2|Shinkuu Hadouken|air|PP|super-back|S=29,31|x=425,344|y=102|cam=192|-|land=-|free=-|path=-
+airclash|1|2|Standing|ground|HK|twice|S=4,4|x=456,312|y=0|cam=192|-|land=82|free=-|path=-
+airclash|1|2|Standing|ground|HK|up|S=4,9|x=443,325|y=0|cam=192|-|land=57|free=-|path=-
+airclash|1|2|Standing|ground|HP|twice|S=4,10|x=414,0|y=0|cam=192|9:h:414:355:0|land=-|free=-|path=355,0
+airclash|1|2|Tatsumaki Senpukyaku|air|LK|forward|S=29,21|x=436,333|y=102|cam=192|35:b:428:369:74|land=65|free=66|path=372,79 372,79 372,79 372,79 372,79 372,79 372,79 372,79 372,79 372,79 372,79 362,78 352,78 342,77 332,76 322,74 313,72 303,69 293,66 283,62 273,58 263,54 253,49 249,44 244,39 239,33 234,26 229,19 224,12 219,4 214,0 211,0 208,0 205,0 202,0 199,0 196,0 193,0 190,0 187,0 184,0 181,0 178,0
+airclash|1|2|Tatsumaki Senpukyaku|air|LK|up|S=29,18|x=440,329|y=102|cam=192|35:b:432:329:86|land=66|free=67|path=329,89 329,89 329,89 329,89 329,89 329,89 329,89 329,89 329,89 329,89 329,89 319,89 309,88 299,87 289,86 279,84 269,82 259,79 249,76 239,72 229,68 220,64 210,59 205,54 200,48 195,42 190,35 185,28 180,21 176,13 171,5 166,0 163,0 160,0 157,0 154,0 151,0 148,0 145,0 142,0 139,0 136,0 133,0 130,0
+airclash|1|2|Tatsumaki Senpukyaku|ground|LK|forward|S=8,2|x=468,303|y=0|cam=192|-|land=50|free=-|path=-
+airclash|1|2|Tatsumaki Senpukyaku|ground|MK|forward|S=8,4|x=437,334|y=0|cam=192|-|land=52|free=-|path=-
+airclash|1|2|Tatsumaki Senpukyaku|ground|MK|forward|S=8,8|x=435,336|y=0|cam=192|19:b:403:361:56|land=47|free=49|path=365,62 365,62 365,62 365,62 365,62 365,62 365,62 365,62 365,62 365,62 365,62 355,62 345,62 335,61 325,60 315,58 305,56 295,53 285,50 275,47 266,43 256,39 246,34 241,29 236,23 231,18 226,11 222,4 212,0 208,0 204,0 201,0 198,0 195,0 193,0 188,0 185,0 182,0 179,0 176,0 173,0
+airclash|1|2|Tatsumaki Senpukyaku|ground|MK|twice|S=19,1|x=455,317|y=0|cam=192|-|land=79|free=-|path=-
+airclash|2|1|Crouching|ground|HK|back|S=22,1|x=325,443|y=0|cam=199|-|land=51|free=-|path=-
+airclash|2|1|Crouching|ground|MK|super-forward|S=66,1|x=315,454|y=0|cam=64|-|land=94|free=-|path=-
+airclash|2|1|Double Typhoon|air|HP|super-back|S=29,4|x=302,459|y=112|cam=214|97:b:302:643:0 100:b:302:643:0|land=95|free=-|path=643,0 643,0 643,0 643,0 643,0 643,0 643,0 643,0 643,0 643,0 643,0
+airclash|2|1|Double Typhoon|air|LP|super-back|S=63,1|x=307,453|y=112|cam=64|-|land=92|free=-|path=-
+airclash|2|1|Double Typhoon|air|LP|super-forward|S=67,1|x=290,470|y=112|cam=192|-|land=92|free=-|path=-
+airclash|2|1|Hail Storm|ground|PP|super-back|S=64,1|x=327,437|y=0|cam=64|-|land=92|free=-|path=-
+airclash|2|1|Jumping|air|HK|super-forward|S=25,25|x=298,471|y=111|cam=192|-|land=118|free=-|path=-
+airclash|2|1|Jumping|air|LK|super|S=30,1|x=358,410|y=111|cam=192|-|land=94|free=-|path=-
+airclash|2|1|Jumping|air|MP|back|S=25,23|x=324,444|y=111|cam=192|-|land=-|free=-|path=-
+airclash|2|1|Jumping|air|MP|back|S=45,1|x=344,424|y=111|cam=251|-|land=51|free=-|path=-
+airclash|2|1|Lightning Attack|ground|MP+LK|up|S=32,1|x=358,411|y=3|cam=192|41:b:358:411:62|land=73|free=75|path=411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 411,55 420,55 430,54 440,53 450,51 460,49 470,47 480,44 490,40 500,36 510,32 519,28 529,23 534,17 539,11 544,5 560,0 567,0 574,0 580,0 587,0 593,0 599,0 605,0 611,0 617,0 622,0 627,0 632,0
+airclash|2|1|Lightning Storm|air|PP|back|S=29,13|x=303,473|y=112|cam=206|-|land=124|free=-|path=-
+airclash|2|1|Lightning Storm|air|PP|super-back|S=71,1|x=297,479|y=112|cam=272|-|land=92|free=-|path=-
+airclash|2|1|Standing|ground|MP|super-back|S=10,1|x=328,440|y=0|cam=192|-|land=94|free=-|path=-
+airclash|2|1|Typhoon|air|HP|forward|S=29,22|x=356,421|y=112|cam=192|58:b:318:351:86|land=88|free=90|path=348,81 348,81 348,81 348,81 348,81 348,81 348,81 348,81 348,81 348,81 348,81 358,81 368,80 378,79 388,77 398,75 408,73 417,70 427,66 437,62 447,58 457,54 467,49 472,43 476,37 481,31 486,24 491,17 496,9 501,1 510,0 514,0 518,0 521,0 524,0 527,0 529,0 531,0 532,0 534,0 534,0 535,0 535,0
+airclash|2|1|Typhoon|air|HP|up|S=29,28|x=324,453|y=112|cam=192|58:b:324:453:99 66:b:324:453:98 74:b:324:453:98|land=105|free=107|path=453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 453,98 462,97 472,96 482,95 492,93 502,91 512,89 522,86 532,82 542,79 552,74 561,70 571,65 576,59 581,53 586,47 591,40 596,33 600,25 605,17 610,9 620,0 624,0 627,0 631,0 634,0 636,0 638,0 639,0 641,0 642,0 643,0 643,0 643,0
+airclash|2|1|Typhoon|air|LP|super|S=29,12|x=305,471|y=112|cam=192|-|land=103|free=-|path=-
+airclash|2|1|Typhoon|ground|LP|super-back|S=20,1|x=298,474|y=0|cam=207|-|land=92|free=-|path=-
+airclash|2|1|Typhoon|ground|LP|super-back|S=53,1|x=298,474|y=0|cam=64|99:b:298:639:0|land=92|free=-|path=639,0 639,0 639,0 639,0 639,0 639,0
+airclash|2|2|Crouching|ground|HK|back|S=35,1|x=440,329|y=0|cam=131|-|land=2|free=-|path=-
+airclash|2|2|Crouching|ground|HP|super-forward|S=37,1|x=465,303|y=0|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Crouching|ground|MK|up|S=16,1|x=420,348|y=0|cam=192|-|land=2|free=-|path=-
+airclash|2|2|Crouching|ground|MK|up|S=17,1|x=444,325|y=0|cam=192|-|land=2|free=-|path=-
+airclash|2|2|Crouching|ground|MK|up|S=9,1|x=413,355|y=0|cam=192|-|land=2|free=-|path=-
+airclash|2|2|Jumping|air|HK|up|S=38,1|x=465,303|y=102|cam=166|-|land=2|free=-|path=-
+airclash|2|2|Jumping|air|HP|super-forward|S=52,1|x=436,333|y=102|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Jumping|air|LK|back|S=25,18|x=419,349|y=102|cam=192|-|land=19|free=-|path=-
+airclash|2|2|Jumping|air|LP|back|S=25,21|x=460,308|y=102|cam=192|-|land=22|free=-|path=-
+airclash|2|2|Jumping|air|LP|super-back|S=44,1|x=414,355|y=102|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Jumping|air|LP|super|S=50,1|x=411,358|y=102|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Jumping|air|MP|super-back|S=25,26|x=429,339|y=102|cam=192|-|land=27|free=-|path=-
+airclash|2|2|Jumping|air|MP|super|S=60,1|x=446,322|y=102|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Shoryuken|ground|HP|forward|S=8,3|x=412,349|y=0|cam=192|16:b:412:378:71|land=4|free=-|path=381,76 381,76 381,76 381,76 381,76 381,76 381,76 381,76 381,76 375,76 369,76 363,75 347,73 340,72 334,69 327,67 321,63 315,60 309,56 303,51 297,47 295,41 292,35 289,29 286,23 283,15 280,8 277,0 273,0 269,0 266,0 262,0 259,0 255,0 252,0 248,0 245,0
+airclash|2|2|Shoryuken|ground|LP|super-forward|S=80,1|x=426,334|y=0|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Standing|ground|HK|forward|S=4,3|x=460,309|y=0|cam=192|-|land=4|free=-|path=-
+airclash|2|2|Standing|ground|HK|up|S=4,7|x=475,293|y=0|cam=192|-|land=8|free=-|path=-
+airclash|2|2|Standing|ground|HP|super-forward|S=27,1|x=419,350|y=0|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Tatsumaki Senpukyaku|air|HK|super-back|S=82,1|x=453,316|y=102|cam=99|-|land=2|free=-|path=-
+airclash|2|2|Tatsumaki Senpukyaku|air|MK|super-back|S=66,1|x=479,289|y=102|cam=64|-|land=2|free=-|path=-
+airclash|2|2|Tatsumaki Senpukyaku|ground|LK|back|S=8,4|x=417,355|y=0|cam=192|-|land=5|free=-|path=-
+airclash|3|1|Crouching|ground|LP|up|S=20,1|x=328,441|y=0|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Jumping|air|HP|up|S=25,17|x=352,417|y=122|cam=192|33:b:352:417:82|land=64|free=65|path=417,86 417,86 417,86 417,86 417,86 417,86 417,86 417,86 417,86 417,86 417,86 426,85 436,85 446,84 456,82 466,81 476,78 486,76 496,72 506,69 516,65 525,61 535,56 540,50 545,45 550,39 555,32 560,25 565,18 569,10 574,2 579,0 582,0 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0
+airclash|3|1|Jumping|air|HP|up|S=38,1|x=322,447|y=122|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Jumping|air|LP|super-back|S=86,1|x=331,438|y=122|cam=309|-|land=93|free=-|path=-
+airclash|3|1|Jumping|air|MP|forward|S=39,1|x=312,457|y=122|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Multiple Punches|air|HP|back|S=29,15|x=325,443|y=124|cam=192|52:b:478:565:94|land=77|free=79|path=569,89 569,89 569,89 569,89 569,89 579,89 589,88 599,87 609,85 619,83 628,81 638,78 648,74 658,70 668,66 677,62 685,57 689,51 694,45 699,39 704,32 709,25 714,17 719,9 724,1 733,0 737,0 741,0 744,0 747,0 747,0 747,0 747,0 747,0 747,0 747,0 747,0 747,0
+airclash|3|1|Multiple Punches|air|LP|forward|S=29,21|x=293,475|y=124|cam=192|46:b:352:401:105 60:b:392:487:87|land=90|free=91|path=398,106 398,106 398,106 398,106 398,106 408,105 418,104 428,103 438,101 448,99 458,97 468,94 477,90 487,87 497,83 497,83 497,83 497,83 497,83 497,83 497,83 497,83 497,83 497,83 497,83 507,82 517,81 527,80 537,78 547,76 557,74 567,71 576,67 586,64 596,59 606,55 616,50 621,44 626,38 630,32 635,25 640,18 645,10 650,2 655,0 658,0 661,0 664,0 667,0 670,0 673,0 676,0 679,0 682,0 685,0 688,0 691,0
+airclash|3|1|Multiple Punches|air|LP|super|S=29,28|x=292,477|y=124|cam=192|-|land=121|free=-|path=-
+airclash|3|1|Multiple Punches|ground|LP|super|S=35,1|x=346,426|y=0|cam=64|-|land=93|free=-|path=-
+airclash|3|1|Power Drain|air|LK|up|S=30,1|x=346,422|y=124|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Power Drain|ground|MK|back|S=8,9|x=347,418|y=0|cam=192|-|land=59|free=-|path=-
+airclash|3|1|Standing|ground|HK|forward|S=18,1|x=312,457|y=0|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Standing|ground|HK|up|S=40,1|x=306,462|y=0|cam=192|-|land=49|free=-|path=-
+airclash|3|1|Standing|ground|HP|super|S=67,1|x=351,417|y=0|cam=64|-|land=94|free=-|path=-
+airclash|3|1|Standing|ground|MP|super|S=4,4|x=348,420|y=0|cam=192|10:h:348:420:0|land=-|free=-|path=420,0
+airclash|3|1|Super Power Drain|ground|PP|super-back|S=64,1|x=327,444|y=0|cam=64|-|land=153|free=-|path=-
+airclash|3|1|Upward Multiple Punches|ground|HP|super-back|S=8,8|x=298,477|y=0|cam=192|-|land=-|free=-|path=-
+airclash|3|2|Crouching|ground|MP|super-forward|S=22,1|x=446,322|y=0|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Hadouken|air|LP|dash-forward|S=29,17|x=469,300|y=102|cam=192|49:h:469:327:123|land=-|free=-|path=336,123
+airclash|3|2|Hadouken|ground|HP|dash-forward|S=8,4|x=434,330|y=0|cam=192|-|land=78|free=-|path=-
+airclash|3|2|Hadouken|ground|HP|forward|S=8,4|x=450,315|y=0|cam=192|-|land=53|free=-|path=-
+airclash|3|2|Hadouken|ground|LP|forward|S=42,1|x=441,324|y=0|cam=192|-|land=50|free=-|path=-
+airclash|3|2|Hadouken|ground|MP|dash-forward|S=40,1|x=475,290|y=0|cam=192|-|land=75|free=-|path=-
+airclash|3|2|Jumping|air|HP|up|S=27,1|x=434,335|y=102|cam=192|-|land=50|free=-|path=-
+airclash|3|2|Jumping|air|LK|super-back|S=39,1|x=416,352|y=102|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Jumping|air|LP|dash-forward|S=25,6|x=411,357|y=102|cam=192|35:h:411:357:123|land=-|free=-|path=366,123
+airclash|3|2|Jumping|air|MK|up|S=41,1|x=422,347|y=102|cam=192|55:b:422:347:0|land=50|free=-|path=347,0 347,0 347,0 347,0 347,0 347,0 347,0 347,0
+airclash|3|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|back|S=12,1|x=441,330|y=0|cam=192|-|land=112|free=-|path=-
+airclash|3|2|Shoryuken|ground|MP|super-back|S=52,1|x=457,303|y=0|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Shoryuken|ground|MP|super|S=35,1|x=470,291|y=0|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Standing|ground|HK|dash-forward|S=23,1|x=469,300|y=0|cam=192|-|land=75|free=-|path=-
+airclash|3|2|Standing|ground|HP|super-forward|S=44,1|x=461,308|y=0|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Standing|ground|HP|up|S=23,1|x=423,345|y=0|cam=192|-|land=50|free=-|path=-
+airclash|3|2|Standing|ground|LK|dash-forward|S=4,2|x=459,310|y=0|cam=192|-|land=76|free=-|path=-
+airclash|3|2|Standing|ground|LP|super|S=19,1|x=476,293|y=0|cam=192|-|land=89|free=-|path=-
+airclash|3|2|Standing|ground|MK|dash-forward|S=24,1|x=467,301|y=0|cam=192|-|land=75|free=-|path=-
+airclash|3|2|Standing|ground|MP|dash-forward|S=35,1|x=455,313|y=0|cam=192|-|land=75|free=-|path=-
+airclash|3|2|Standing|ground|MP|super|S=60,1|x=441,327|y=0|cam=64|-|land=89|free=-|path=-
+airclash|3|2|Tatsumaki Senpukyaku|air|HK|super-forward|S=37,1|x=466,303|y=102|cam=64|-|land=88|free=-|path=-
+airclash|3|2|Tatsumaki Senpukyaku|ground|HK|forward|S=24,1|x=439,332|y=0|cam=192|-|land=50|free=-|path=-
+airclash|4|1|Cajun Escape|ground|HP|super-forward|S=72,38|x=289,479|y=0|cam=64|-|land=132|free=-|path=-
+airclash|4|1|Cajun Escape|ground|HP|super|S=72,54|x=358,411|y=0|cam=192|-|land=148|free=-|path=-
+airclash|4|1|Cajun Escape|ground|HP|up|S=72,72|x=311,457|y=0|cam=192|-|land=120|free=-|path=-
+airclash|4|1|Cajun Slash|ground|MP|super-back|S=39,1|x=362,412|y=0|cam=64|-|land=92|free=-|path=-
+airclash|4|1|Cajun Strike|ground|HK|super-back|S=83,1|x=313,455|y=0|cam=291|-|land=95|free=-|path=-
+airclash|4|1|Cajun Strike|ground|MK|forward|S=72,43|x=298,470|y=0|cam=192|-|land=91|free=-|path=-
+airclash|4|1|Crouching|ground|HP|super-back|S=26,1|x=330,438|y=0|cam=64|-|land=94|free=-|path=-
+airclash|4|1|Crouching|ground|LP|super-back|S=7,1|x=310,458|y=0|cam=192|-|land=94|free=-|path=-
+airclash|4|1|Crouching|ground|MK|forward|S=14,1|x=347,421|y=0|cam=192|-|land=49|free=-|path=-
+airclash|4|1|Crouching|ground|MP|forward|S=4,9|x=358,410|y=0|cam=192|10:h:358:410:0|land=-|free=-|path=410,0
+airclash|4|1|Kinetic Card|air|HP|up|S=42,1|x=318,450|y=143|cam=192|-|land=49|free=-|path=-
+airclash|4|1|Kinetic Card|ground|HP|back|S=39,1|x=326,445|y=0|cam=249|-|land=51|free=-|path=-
+airclash|4|1|Kinetic Card|ground|MP|back|S=26,1|x=348,423|y=0|cam=197|57:b:348:600:0|land=51|free=-|path=601,0 601,0 601,0 612,0 623,0 632,0 641,0
+airclash|4|1|Kinetic Card|ground|MP|up|S=39,1|x=310,461|y=0|cam=192|-|land=49|free=-|path=-
+airclash|4|1|Royal Flush|ground|PP|super-back|S=79,1|x=343,429|y=0|cam=64|-|land=92|free=-|path=-
+airclash|4|1|Royal Flush|ground|PP|up|S=25,1|x=334,437|y=0|cam=192|-|land=49|free=-|path=-
+airclash|4|1|Standing|ground|HP|forward|S=4,4|x=359,410|y=0|cam=192|-|land=52|free=-|path=-
+airclash|4|1|Standing|ground|HP|super-back|S=4,8|x=328,440|y=0|cam=192|18:b:328:456:0|land=-|free=41|path=457,0 457,0 457,0 457,0 457,0 457,0 457,0 457,0 457,0 457,0 457,0 473,0 487,0 501,0 513,0 524,0 534,0 543,0 550,0 557,0 562,0 566,0 568,0 570,0 570,0 570,0 570,0 570,0 570,0 573,0 576,0 579,0 582,0 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0 630,0 633,0 636,0 639,0 642,0 645,0 648,0 651,0 653,0 654,0 655,0 656,0 657,0 658,0 659,0 660,0 661,0 662,0 663,0 664,0 665,0 666,0 667,0 668,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0 669,0
+airclash|4|1|Standing|ground|LK|back|S=27,1|x=342,426|y=0|cam=201|-|land=51|free=-|path=-
+airclash|4|1|Trick Card|ground|LP|forward|S=8,9|x=289,476|y=0|cam=192|-|land=65|free=-|path=-
+airclash|4|1|Trick Card|ground|MP|super|S=8,6|x=356,410|y=0|cam=192|-|land=99|free=-|path=-
+airclash|4|2|Crouching|ground|HK|super-forward|S=30,1|x=423,345|y=0|cam=64|-|land=97|free=-|path=-
+airclash|4|2|Crouching|ground|HK|super|S=33,1|x=444,324|y=0|cam=64|-|land=98|free=-|path=-
+airclash|4|2|Crouching|ground|HP|super-forward|S=83,1|x=473,295|y=0|cam=64|91:b:473:426:70|land=120|free=114|path=426,57 426,57 426,57 426,57 426,57 426,57 426,57 426,57 426,57 426,57 426,57 418,57 410,56 402,55 394,54 386,52 378,50 370,48 363,46 355,43 347,40 339,36 331,33 327,29 324,24 320,19 316,14 312,9 308,4 304,0 301,0 299,0 296,0 294,0 291,0 289,0 286,0 284,0 281,0 279,0 276,0 274,0
+airclash|4|2|Crouching|ground|MP|back|S=25,1|x=462,306|y=0|cam=185|-|land=54|free=-|path=-
+airclash|4|2|Hadouken|air|HP|forward|S=29,9|x=420,349|y=102|cam=192|-|land=62|free=-|path=-
+airclash|4|2|Hadouken|air|HP|super-forward|S=29,8|x=424,345|y=102|cam=192|-|land=104|free=-|path=-
+airclash|4|2|Hadouken|air|MP|super-back|S=29,15|x=419,349|y=102|cam=192|-|land=110|free=-|path=-
+airclash|4|2|Jumping|air|HP|up|S=25,8|x=426,342|y=102|cam=192|-|land=62|free=-|path=-
+airclash|4|2|Jumping|air|LK|back|S=46,1|x=435,333|y=102|cam=176|-|land=54|free=-|path=-
+airclash|4|2|Jumping|air|LK|super-forward|S=25,12|x=410,358|y=102|cam=192|-|land=108|free=-|path=-
+airclash|4|2|Jumping|air|MK|up|S=41,1|x=461,307|y=102|cam=192|-|land=55|free=-|path=-
+airclash|4|2|Shinkuu Hadouken|ground|PP|back|S=16,1|x=453,312|y=0|cam=192|113:b:453:220:24 115:b:453:219:14 117:b:453:219:14 123:b:453:211:14 125:b:453:203:13 127:b:453:203:13 133:b:453:195:12 135:b:453:187:11 137:b:453:187:11 143:b:453:179:11 145:b:453:171:10 147:b:453:171:10|land=176|free=177|path=219,14 219,14 219,14 219,14 219,14 219,14 219,14 219,14 219,14 211,14 203,13 203,13 203,13 203,13 203,13 203,13 203,13 203,13 203,13 195,12 187,11 187,11 187,11 187,11 187,11 187,11 187,11 187,11 187,11 179,11 171,10 171,10 171,10 171,10 171,10 171,10 171,10 171,10 171,10 163,10 155,9 155,9 155,9 155,9 155,9 155,9 155,9 155,9 155,9 147,8 147,8 147,8 147,8 147,8 147,8 147,8 147,8 147,8 139,8 131,7 127,6 126,4 125,2 124,0 123,0 122,0 121,0 120,0 119,0 118,0 117,0 116,0 115,0 114,0 113,0 112,0
+airclash|4|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|up|S=37,1|x=420,351|y=0|cam=192|116:b:420:351:11 118:b:420:351:0 124:b:420:373:0|land=116|free=-|path=351,0 351,0 341,0 341,0 351,0 359,0 367,0 373,0 378,0 378,0 388,0 396,0 404,0
+airclash|4|2|Standing|ground|MP|super|S=4,7|x=424,344|y=0|cam=192|7:h:424:344:0|land=-|free=-|path=344,0
+airclash|4|2|Tatsumaki Senpukyaku|air|MK|back|S=29,33|x=410,358|y=102|cam=192|-|land=87|free=-|path=-
+airclash|4|2|Tatsumaki Senpukyaku|ground|HK|super|S=41,1|x=470,301|y=0|cam=64|-|land=97|free=-|path=-
+airclash|4|2|Tatsumaki Senpukyaku|ground|LK|forward|S=10,1|x=468,303|y=0|cam=192|-|land=54|free=-|path=-
+airclash|4|2|Tatsumaki Senpukyaku|ground|LK|forward|S=35,1|x=481,290|y=0|cam=192|46:b:456:392:75|land=73|free=74|path=394,67 394,67 394,67 394,67 394,67 394,67 394,67 394,67 394,67 394,67 394,67 386,67 378,66 370,65 362,63 355,61 347,58 339,55 331,52 323,48 315,43 307,39 300,33 296,28 292,21 288,15 284,8 280,0 278,0 275,0 273,0 270,0 268,0 265,0 263,0 260,0 258,0 255,0 253,0 250,0
+airclash|4|2|Tatsumaki Senpukyaku|ground|LK|up|S=14,1|x=421,350|y=0|cam=192|-|land=55|free=-|path=-
+airclash|5|1|Berserker Claw|ground|HP|super-back|S=69,1|x=339,432|y=0|cam=64|98:b:612:716:0|land=92|free=-|path=717,0 717,0 717,0 717,0 717,0 717,0 717,0
+airclash|5|1|Berserker Claw|ground|LP|super-back|S=16,1|x=315,456|y=0|cam=192|-|land=94|free=-|path=-
+airclash|5|1|Berserker Claw|ground|MP|up|S=8,10|x=299,471|y=0|cam=192|-|land=58|free=-|path=-
+airclash|5|1|Birdy|ground|HK|super-back|S=79,1|x=326,444|y=0|cam=305|-|land=95|free=-|path=-
+airclash|5|1|Birdy|ground|LK|forward|S=25,1|x=345,423|y=0|cam=192|-|land=49|free=-|path=-
+airclash|5|1|Crouching|ground|HP|super|S=8,1|x=313,456|y=0|cam=192|-|land=94|free=-|path=-
+airclash|5|1|Crouching|ground|HP|up|S=20,1|x=334,434|y=0|cam=192|-|land=49|free=-|path=-
+airclash|5|1|Crouching|ground|LP|up|S=4,9|x=327,0|y=0|cam=192|8:h:327:442:0|land=-|free=-|path=442,0
+airclash|5|1|Jumping|air|LP|forward|S=25,7|x=330,439|y=136|cam=192|-|land=55|free=-|path=-
+airclash|5|1|Jumping|air|LP|up|S=35,1|x=294,474|y=136|cam=192|-|land=49|free=-|path=-
+airclash|5|1|Mega Birdy|ground|KK|back|S=32,1|x=329,442|y=0|cam=227|-|land=112|free=-|path=-
+airclash|5|1|Standing|ground|HK|super-back|S=5,1|x=349,420|y=0|cam=192|12:b:349:437:0|land=-|free=35|path=438,0 438,0 438,0 438,0 438,0 438,0 438,0 438,0 438,0 438,0 438,0 447,0 454,0 461,0 466,0 470,0 473,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 475,0 478,0 481,0 484,0 487,0 490,0 493,0 496,0 499,0 502,0 505,0 508,0 511,0 514,0 517,0 520,0 523,0 526,0 529,0 532,0 535,0 538,0 541,0 544,0 547,0 550,0 553,0 556,0 559,0 562,0 565,0 568,0 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 646,0 649,0 652,0 655,0 658,0
+airclash|5|1|Standing|ground|LP|super|S=64,1|x=353,416|y=0|cam=64|-|land=94|free=-|path=-
+airclash|5|1|Standing|ground|MP|super-forward|S=62,1|x=313,456|y=0|cam=64|-|land=94|free=-|path=-
+airclash|5|1|Wild Fang|ground|HP|up|S=35,1|x=310,461|y=0|cam=192|-|land=49|free=-|path=-
+airclash|5|1|Wild Fang|ground|LP|up|S=12,10|x=316,454|y=0|cam=192|-|land=65|free=-|path=-
+airclash|5|1|Wild Fang|ground|MP|super-back|S=12,1|x=300,470|y=0|cam=192|-|land=94|free=-|path=-
+airclash|5|1|Wild Fang|ground|MP|super-forward|S=68,1|x=333,444|y=0|cam=64|95:b:208:116:0|land=92|free=-|path=114,0 114,0 114,0 114,0 114,0 114,0 114,0 114,0 114,0 114,0
+airclash|5|1|Wild Fang|ground|MP|up|S=36,1|x=309,461|y=0|cam=192|-|land=49|free=-|path=-
+airclash|5|1|Wild Fang X|ground|PP|super-forward|S=66,1|x=295,478|y=0|cam=64|-|land=154|free=-|path=-
+airclash|5|1|Wild Fang X|ground|PP|up|S=19,1|x=300,473|y=0|cam=192|100:b:380:473:72|land=128|free=129|path=473,67 473,67 473,67 473,67 473,67 473,67 473,67 473,67 473,67 473,67 473,67 482,67 492,66 502,65 512,63 522,61 532,58 542,55 552,52 562,48 572,44 581,39 591,34 596,29 601,23 606,17 611,10 616,3 621,0 624,0 627,0 630,0 633,0 636,0 639,0 642,0 645,0 648,0 651,0 654,0 657,0
+airclash|5|2|Crouching|ground|MK|super-back|S=75,1|x=429,339|y=0|cam=74|-|land=81|free=-|path=-
+airclash|5|2|Crouching|ground|MP|back|S=34,1|x=460,308|y=0|cam=141|-|land=44|free=-|path=-
+airclash|5|2|Hadouken|air|HP|back|S=32,1|x=435,333|y=102|cam=161|-|land=44|free=-|path=-
+airclash|5|2|Hadouken|air|LP|back|S=29,9|x=470,299|y=102|cam=169|-|land=52|free=-|path=-
+airclash|5|2|Hadouken|ground|HP|forward|S=32,1|x=449,319|y=0|cam=192|39:b:434:506:0|land=35|free=-|path=507,0 507,0 507,0 507,0 507,0 518,0 527,0 536,0 543,0
+airclash|5|2|Jumping|air|HK|forward|S=25,26|x=444,325|y=102|cam=192|32:b:444:345:35|land=55|free=57|path=350,42 350,42 350,42 350,42 350,42 350,42 350,42 350,42 350,42 350,42 350,42 342,41 334,41 326,39 318,37 310,35 302,32 294,28 286,24 278,19 270,13 263,7 255,1 251,-7 247,0 245,0 243,0 240,0 238,0 236,0 234,0 231,0 229,0 227,0 225,0 222,0
+airclash|5|2|Jumping|air|HP|super-forward|S=46,1|x=477,292|y=102|cam=64|-|land=82|free=-|path=-
+airclash|5|2|Jumping|air|LP|forward|S=25,22|x=416,352|y=102|cam=192|30:b:416:382:48|land=54|free=55|path=384,54 384,54 384,54 384,54 384,54 384,54 384,54 384,54 384,54 384,54 384,54 376,54 368,53 360,51 352,49 344,47 336,44 328,40 320,35 312,30 304,25 297,19 289,12 285,5 281,0 279,0 277,0 274,0 272,0 270,0 268,0 265,0 263,0 261,0 259,0 256,0 254,0
+airclash|5|2|Jumping|air|MP|back|S=37,1|x=463,306|y=102|cam=137|-|land=44|free=-|path=-
+airclash|5|2|Jumping|air|MP|forward|S=43,1|x=482,311|y=102|cam=192|-|land=35|free=-|path=-
+airclash|5|2|Jumping|air|MP|super-back|S=79,1|x=431,338|y=102|cam=71|-|land=82|free=-|path=-
+airclash|5|2|Shoryuken|ground|HP|back|S=30,1|x=462,299|y=0|cam=146|-|land=44|free=-|path=-
+airclash|5|2|Shoryuken|ground|HP|up|S=8,14|x=450,310|y=0|cam=192|23:b:396:310:57|land=47|free=48|path=310,66 310,66 310,66 310,66 310,66 310,66 310,66 310,66 310,66 302,66 294,65 286,64 278,62 270,60 262,57 254,54 246,49 238,45 230,39 223,33 215,27 211,20 207,12 203,4 199,0 197,0 195,0 192,0 190,0 188,0 186,0 183,0 181,0 179,0 177,0 174,0 172,0
+airclash|5|2|Shoryuken|ground|MP|forward|S=13,1|x=460,300|y=0|cam=192|21:b:460:390:79|land=45|free=46|path=395,78 395,78 395,78 395,78 395,78 395,78 395,78 395,78 395,78 387,77 379,76 371,74 363,72 355,69 347,65 339,61 331,56 323,51 315,45 308,38 300,31 296,24 292,15 288,6 284,0 282,0 280,0 277,0 275,0 273,0 271,0 268,0 266,0 264,0 262,0 259,0 257,0
+airclash|5|2|Standing|ground|HP|back|S=4,6|x=441,328|y=0|cam=192|9:b:441:328:0|land=-|free=32|path=328,0 328,0 328,0 328,0 328,0 328,0 328,0 328,0 328,0 328,0 328,0 317,0 307,0 299,0 291,0 285,0 280,0 277,0 274,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 273,0 271,0 268,0 266,0 264,0 262,0 259,0 257,0 255,0 253,0 250,0 248,0 246,0 244,0 241,0 239,0 237,0 235,0 232,0 230,0 228,0 226,0 223,0 221,0 219,0 217,0 214,0 212,0 210,0 208,0 205,0 203,0 201,0 199,0 196,0 194,0 192,0 190,0 187,0 185,0 183,0 181,0 178,0 176,0 174,0 172,0 169,0 167,0 165,0 163,0 160,0 158,0 156,0 154,0 151,0 149,0
+airclash|5|2|Standing|ground|LK|up|S=10,1|x=431,337|y=0|cam=192|-|land=47|free=-|path=-
+airclash|5|2|Tatsumaki Senpukyaku|air|LK|super-back|S=59,1|x=460,309|y=102|cam=105|-|land=81|free=-|path=-
+airclash|5|2|Tatsumaki Senpukyaku|ground|LK|back|S=25,1|x=423,349|y=0|cam=190|-|land=44|free=-|path=-
+airclash|5|2|Tatsumaki Senpukyaku|ground|LK|super-back|S=76,1|x=446,324|y=0|cam=83|-|land=81|free=-|path=-
+airclash|6|1|Body Splash|air|LK|super-back|S=33,28|x=322,447|y=44|cam=192|66:b:380:466:0|land=-|free=89|path=466,0 466,0 466,0 466,0 466,0 466,0 466,0 466,0 466,0 466,0 466,0 478,0 488,0 498,0 506,0 513,0 519,0 524,0 527,0 529,0 531,0 531,0 531,0 531,0 531,0 531,0 531,0 531,0 531,0 534,0 537,0 540,0 543,0 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0 570,0 573,0 576,0 579,0 582,0 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0 630,0 633,0 636,0 639,0 642,0 645,0 648,0 651,0 654,0 657,0 660,0 663,0 666,0 669,0 672,0 675,0 678,0 681,0 684,0 687,0 690,0 693,0 696,0 699,0 702,0 705,0 708,0 711,0 714,0
+airclash|6|1|Body Splash|ground|LK|super|S=75,1|x=282,479|y=0|cam=64|-|land=92|free=-|path=-
+airclash|6|1|Crouching|ground|LK|forward|S=26,1|x=323,446|y=0|cam=192|-|land=49|free=-|path=-
+airclash|6|1|Crouching|ground|LP|forward|S=4,7|x=313,455|y=0|cam=192|-|land=55|free=-|path=-
+airclash|6|1|Cyttorak Power-Up|ground|PP|super-back|S=8,5|x=299,474|y=0|cam=192|-|land=99|free=-|path=-
+airclash|6|1|Earthquake|ground|HP|super-back|S=37,1|x=349,424|y=0|cam=64|93:b:349:690:0 103:b:349:690:0|land=92|free=-|path=690,0 690,0 690,0 690,0 690,0 690,0 690,0 690,0 690,0 690,0 690,0 690,0
+airclash|6|1|Earthquake|ground|LP|super-forward|S=8,8|x=299,474|y=0|cam=192|-|land=98|free=-|path=-
+airclash|6|1|Earthquake|ground|LP|super|S=65,1|x=300,473|y=0|cam=64|-|land=92|free=-|path=-
+airclash|6|1|Earthquake|ground|LP|super|S=67,1|x=345,427|y=0|cam=64|92:b:345:513:10|land=92|free=-|path=516,0 516,0 516,0 516,0 516,0 516,0 516,0 516,0 516,0 528,0 540,0 550,0 560,0
+airclash|6|1|Juggernaut Punch|ground|HP|back|S=44,1|x=304,457|y=0|cam=254|-|land=51|free=-|path=-
+airclash|6|1|Juggernaut Punch|ground|LP|super-forward|S=32,1|x=283,478|y=0|cam=64|-|land=94|free=-|path=-
+airclash|6|1|Juggernaut Punch|ground|MP|super-back|S=69,1|x=337,424|y=0|cam=64|-|land=92|free=-|path=-
+airclash|6|1|Jumping|air|HK|super-back|S=33,1|x=290,479|y=62|cam=64|-|land=94|free=-|path=-
+airclash|6|1|Jumping|air|HK|super|S=45,1|x=293,476|y=62|cam=64|-|land=94|free=-|path=-
+airclash|6|1|Jumping|air|LP|forward|S=25,25|x=303,466|y=62|cam=192|32:b:303:454:27|land=56|free=57|path=451,35 451,35 451,35 451,35 451,35 451,35 451,35 451,35 451,35 451,35 451,35 461,35 471,35 481,34 491,33 501,31 510,29 520,26 530,24 540,20 550,17 560,12 569,8 574,3 579,0 582,0 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0
+airclash|6|1|Jumping|air|MK|forward|S=25,21|x=313,455|y=62|cam=192|30:b:313:436:42|land=56|free=57|path=432,49 432,49 432,49 432,49 432,49 432,49 432,49 432,49 432,49 432,49 432,49 442,49 452,49 462,48 472,47 482,45 492,43 502,41 512,38 522,34 532,31 541,26 551,22 556,17 561,11 566,5 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0
+airclash|6|1|Jumping|air|MK|super-forward|S=25,11|x=340,423|y=62|cam=192|-|land=104|free=-|path=-
+airclash|6|1|Lift Up Throw|ground|MK|back|S=15,1|x=315,455|y=0|cam=193|-|land=51|free=-|path=-
+airclash|6|1|Standing|ground|HK|forward|S=4,8|x=298,470|y=0|cam=192|18:b:298:447:49|land=45|free=46|path=444,56 444,56 444,56 444,56 444,56 444,56 444,56 444,56 444,56 444,56 444,56 454,56 464,56 474,55 484,54 494,52 504,50 513,47 523,44 533,41 543,37 553,33 563,28 568,23 572,18 577,12 582,5 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0 614,0 617,0 619,0 621,0
+airclash|6|1|Standing|ground|HK|super-back|S=78,1|x=334,434|y=0|cam=64|-|land=92|free=-|path=-
+airclash|6|1|Standing|ground|HK|super|S=19,1|x=343,425|y=0|cam=192|-|land=94|free=-|path=-
+airclash|6|1|Standing|ground|LK|back|S=7,1|x=328,441|y=0|cam=192|-|land=51|free=-|path=-
+airclash|6|1|Standing|ground|LK|forward|S=44,1|x=344,424|y=0|cam=192|50:b:351:271:0|land=49|free=-|path=269,0 269,0 269,0 269,0 269,0 269,0 269,0 269,0 269,0 269,0 269,0 254,0
+airclash|6|1|Standing|ground|LK|up|S=38,1|x=345,424|y=0|cam=192|-|land=49|free=-|path=-
+airclash|6|1|Standing|ground|MP|back|S=4,4|x=345,424|y=0|cam=192|16:b:345:424:0|land=-|free=39|path=424,0 424,0 424,0 424,0 424,0 424,0 424,0 424,0 424,0 424,0 424,0 438,0 452,0 464,0 476,0 486,0 495,0 502,0 509,0 514,0 518,0 521,0 523,0 523,0 523,0 523,0 523,0 523,0 523,0 526,0 529,0 532,0 535,0 538,0 541,0 544,0 547,0 550,0 553,0 556,0 559,0 562,0 565,0 568,0 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 646,0 649,0 652,0 655,0 658,0 661,0 664,0 667,0 670,0 671,0 672,0 673,0 674,0 675,0 676,0 677,0 678,0 679,0 680,0 681,0 682,0
+airclash|6|2|Crouching|ground|LP|super-forward|S=54,1|x=433,335|y=0|cam=64|-|land=75|free=-|path=-
+airclash|6|2|Jumping|air|HP|up|S=29,1|x=440,328|y=102|cam=192|37:b:440:328:26|land=57|free=58|path=328,21 328,21 328,21 328,21 328,21 328,21 328,21 328,21 328,21 328,21 328,21 322,21 316,20 310,19 304,17 298,15 292,13 286,11 280,8 274,4 268,0 267,0 265,0 264,0 262,0 261,0 259,0 258,0 256,0 255,0 253,0 252,0 250,0
+airclash|6|2|Jumping|air|LK|forward|S=46,1|x=463,305|y=102|cam=192|53:b:463:392:0|land=41|free=-|path=392,0
+airclash|6|2|Jumping|air|LP|super|S=37,1|x=423,345|y=102|cam=64|-|land=75|free=-|path=-
+airclash|6|2|Jumping|air|MK|back|S=25,1|x=449,319|y=102|cam=187|-|land=41|free=-|path=-
+airclash|6|2|Jumping|air|MP|back|S=25,5|x=443,326|y=102|cam=192|-|land=45|free=-|path=-
+airclash|6|2|Jumping|air|MP|back|S=25,8|x=441,327|y=102|cam=192|-|land=48|free=-|path=-
+airclash|6|2|Jumping|air|MP|up|S=26,1|x=431,337|y=102|cam=192|35:b:431:337:36 48:b:431:325:30|land=70|free=71|path=337,31 337,31 337,31 337,31 337,31 337,31 337,31 337,31 337,31 337,31 337,31 331,31 325,30 319,29 319,29 319,29 319,29 319,29 319,29 319,29 319,29 319,29 319,29 319,29 313,29 307,28 301,27 295,25 289,24 283,21 277,19 271,16 265,12 259,9 254,4 248,0 246,0 245,0 243,0 242,0 240,0 239,0 237,0 236,0 234,0 233,0 231,0 230,0
+airclash|6|2|Shinkuu Hadouken|air|PP|back|S=29,26|x=459,310|y=102|cam=192|-|land=-|free=-|path=-
+airclash|6|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|up|S=19,1|x=461,310|y=0|cam=192|98:b:461:310:31 100:b:461:310:26 106:b:461:327:22 113:b:461:363:15 120:b:461:399:7 127:b:461:437:0 134:b:461:477:0|land=126|free=-|path=310,26 310,26 304,26 304,26 310,26 315,25 321,24 327,22 333,20 333,20 339,20 345,19 351,18 357,17 363,15 369,13 369,13 375,12 381,11 387,10 393,9 399,7 405,5 405,5 411,4 417,4 423,2 429,1 437,0 440,0 440,0 449,0 458,0 466,0 472,0 477,0 481,0 481,0 471,0 462,0 455,0
+airclash|6|2|Standing|ground|HK|super|S=51,1|x=423,345|y=0|cam=64|-|land=75|free=-|path=-
+airclash|6|2|Standing|ground|LK|back|S=29,1|x=478,290|y=0|cam=164|-|land=41|free=-|path=-
+airclash|6|2|Standing|ground|MK|super-back|S=28,1|x=440,329|y=0|cam=64|-|land=75|free=-|path=-
+airclash|6|2|Standing|ground|MP|super-back|S=4,4|x=425,344|y=0|cam=192|7:b:425:344:0|land=-|free=30|path=344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 335,0 327,0 321,0 315,0 311,0 308,0 307,0 306,0 306,0 306,0 306,0 306,0 306,0 306,0 306,0 306,0 306,0 306,0 305,0 303,0 302,0 300,0 299,0 297,0 296,0 294,0 293,0 291,0 290,0 288,0 287,0 285,0 284,0 282,0 281,0 279,0 278,0 276,0 275,0 273,0 272,0 270,0 269,0 267,0 266,0 264,0 263,0 261,0 260,0 258,0 257,0 255,0 254,0 252,0 251,0 249,0 248,0 246,0 245,0 243,0 242,0 240,0 239,0 237,0 236,0 234,0 233,0 231,0 230,0 228,0 227,0 225,0 224,0 222,0 221,0 219,0 218,0 216,0 215,0
+airclash|6|2|Tatsumaki Senpukyaku|air|LK|up|S=29,13|x=425,344|y=102|cam=192|35:b:417:344:62|land=63|free=64|path=344,62 344,62 344,62 344,62 344,62 344,62 344,62 344,62 344,62 344,62 344,62 338,62 332,61 326,60 320,58 314,57 308,54 302,52 296,49 290,45 284,42 279,37 273,33 270,28 267,23 264,17 261,11 258,5 255,0 254,0 252,0 251,0 249,0 248,0 246,0 245,0 243,0 242,0 240,0 239,0 237,0
+airclash|7|1|Crouching|ground|HP|super-back|S=16,1|x=339,429|y=0|cam=192|-|land=94|free=-|path=-
+airclash|7|1|Crouching|ground|LK|super|S=4,2|x=310,458|y=0|cam=192|-|land=96|free=-|path=-
+airclash|7|1|Crouching|ground|MK|back|S=4,1|x=298,471|y=0|cam=192|-|land=-|free=-|path=-
+airclash|7|1|EM Disruptor|air|LP|back|S=33,4|x=351,417|y=74|cam=201|45:b:351:553:74|land=73|free=74|path=556,68 556,68 556,68 556,68 556,68 556,68 556,68 556,68 556,68 556,68 556,68 566,67 576,67 586,65 596,64 606,62 616,59 625,56 635,53 645,49 648,45 651,40 654,35 657,29 660,24 662,17 664,11 666,3 668,0 670,0 672,0 674,0 676,0 677,0 678,0 679,0 680,0 681,0 682,0 683,0 684,0
+airclash|7|1|EM Disruptor|ground|HP|super-forward|S=13,1|x=282,478|y=0|cam=192|-|land=94|free=-|path=-
+airclash|7|1|EM Disruptor|ground|LP|super-forward|S=38,1|x=281,479|y=0|cam=64|-|land=94|free=-|path=-
+airclash|7|1|EM Disruptor|ground|LP|super|S=12,2|x=351,410|y=0|cam=192|-|land=95|free=-|path=-
+airclash|7|1|EM Disruptor|ground|LP|up|S=22,1|x=348,413|y=0|cam=192|42:b:348:413:55|land=67|free=68|path=413,49 413,49 413,49 413,49 413,49 413,49 413,49 413,49 413,49 413,49 413,49 422,48 432,48 442,46 452,45 462,43 472,40 482,37 492,34 502,30 512,26 521,21 531,16 536,10 541,5 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0 570,0 573,0 576,0 579,0 582,0
+airclash|7|1|EM Disruptor|ground|MP|up|S=35,1|x=322,438|y=0|cam=192|43:b:322:438:49|land=67|free=69|path=438,42 438,42 438,42 438,42 438,42 438,42 438,42 438,42 438,42 438,42 438,42 447,42 457,41 467,39 477,38 487,36 497,33 507,30 517,27 527,23 537,19 546,14 556,9 561,4 571,0 575,0 578,0 582,0 585,0 587,0 590,0 592,0 593,0 594,0 595,0 595,0 598,0
+airclash|7|1|Flight|air|KK|super|S=79,1|x=328,440|y=90|cam=198|-|land=95|free=-|path=-
+airclash|7|1|Flight|ground|KK|back|S=8,5|x=329,436|y=11|cam=192|-|land=55|free=-|path=-
+airclash|7|1|Flight|ground|KK|forward|S=21,1|x=351,414|y=11|cam=192|-|land=49|free=-|path=-
+airclash|7|1|Hyper Graviton|air|HK|super-forward|S=33,16|x=343,411|y=73|cam=192|-|land=106|free=-|path=-
+airclash|7|1|Hyper Graviton|air|LK|back|S=43,1|x=350,419|y=73|cam=240|-|land=51|free=-|path=-
+airclash|7|1|Hyper Graviton|ground|HK|super|S=18,1|x=336,435|y=0|cam=192|70:b:336:441:241|land=120|free=94|path=441,234 441,234 441,234 441,234 441,234 441,234 441,234 441,234 441,234 441,234 441,234 441,234 449,233 457,233 465,232 473,230 481,229 489,227 497,225 505,222 513,219 521,216 528,213 536,209 540,205 544,201 548,196 552,191 556,186 560,180 564,174 568,168 572,161 576,154 580,147 584,140 588,132 592,124 596,115 600,107 604,98 608,88 612,79 616,69 620,58 624,48 628,38 632,27 636,17 640,7 644,0 647,0 650,0 653,0 655,0 657,0 659,0 661,0 662,0 663,0 664,0 665,0 666,0
+airclash|7|1|Jumping|air|HK|back|S=26,1|x=341,428|y=86|cam=199|-|land=51|free=-|path=-
+airclash|7|1|Jumping|air|HK|super-forward|S=63,1|x=350,419|y=86|cam=64|-|land=94|free=-|path=-
+airclash|7|1|Jumping|air|MK|super|S=40,1|x=354,415|y=86|cam=64|-|land=94|free=-|path=-
+airclash|7|1|Jumping|air|MP|super|S=25,7|x=335,434|y=86|cam=192|-|land=100|free=-|path=-
+airclash|7|1|Magnetic Counter|ground|MK|super-forward|S=47,1|x=355,410|y=0|cam=64|-|land=92|free=-|path=-
+airclash|7|1|Standing|ground|HK|back|S=36,1|x=359,409|y=0|cam=211|-|land=51|free=-|path=-
+airclash|7|1|Standing|ground|MP|super-back|S=84,1|x=354,415|y=0|cam=326|-|land=93|free=-|path=-
+airclash|7|2|Crouching|ground|LK|super-back|S=72,1|x=457,311|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Crouching|ground|LP|forward|S=20,1|x=438,330|y=0|cam=192|-|land=2|free=-|path=-
+airclash|7|2|Crouching|ground|MK|up|S=22,1|x=473,295|y=0|cam=192|-|land=2|free=-|path=-
+airclash|7|2|Crouching|ground|MP|super-back|S=16,1|x=475,294|y=0|cam=192|-|land=2|free=-|path=-
+airclash|7|2|Crouching|ground|MP|super-forward|S=62,1|x=439,330|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Hadouken|air|HP|back|S=29,20|x=458,310|y=102|cam=192|-|land=21|free=-|path=-
+airclash|7|2|Hadouken|ground|HP|super-forward|S=51,1|x=464,301|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Hadouken|ground|LP|super|S=30,1|x=423,341|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Jumping|air|MK|super-forward|S=25,21|x=451,317|y=102|cam=192|-|land=22|free=-|path=-
+airclash|7|2|Shinkuu Hadouken|air|PP|super|S=81,1|x=422,347|y=102|cam=152|-|land=2|free=-|path=-
+airclash|7|2|Shoryuken|ground|HP|super-back|S=42,1|x=430,330|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Shoryuken|ground|LP|super|S=74,1|x=444,316|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Standing|ground|HK|back|S=42,1|x=438,331|y=0|cam=157|-|land=2|free=-|path=-
+airclash|7|2|Standing|ground|HP|super-forward|S=17,1|x=455,313|y=0|cam=192|-|land=2|free=-|path=-
+airclash|7|2|Standing|ground|LP|back|S=13,1|x=472,297|y=0|cam=192|-|land=2|free=-|path=-
+airclash|7|2|Standing|ground|LP|super-forward|S=57,1|x=423,346|y=0|cam=64|-|land=2|free=-|path=-
+airclash|7|2|Tatsumaki Senpukyaku|air|HK|back|S=46,1|x=469,300|y=102|cam=139|-|land=2|free=-|path=-
+airclash|7|2|Tatsumaki Senpukyaku|ground|LK|back|S=8,13|x=449,323|y=0|cam=192|19:b:424:323:0|land=14|free=-|path=323,0 323,0 323,0 323,0 323,0 323,0 323,0 323,0
+airclash|9|1|Crouching|ground|HK|back|S=16,1|x=349,420|y=0|cam=192|-|land=51|free=-|path=-
+airclash|9|1|Crouching|ground|HP|back|S=41,1|x=333,436|y=0|cam=249|-|land=51|free=-|path=-
+airclash|9|1|Crouching|ground|LK|super|S=4,8|x=331,438|y=0|cam=192|8:h:331:438:0|land=-|free=-|path=438,0
+airclash|9|1|Crouching|ground|LP|up|S=28,1|x=294,475|y=0|cam=192|-|land=49|free=-|path=-
+airclash|9|1|Crouching|ground|MK|back|S=19,1|x=354,415|y=0|cam=192|-|land=51|free=-|path=-
+airclash|9|1|Crouching|ground|MP|super-back|S=4,3|x=342,427|y=0|cam=192|8:b:342:430:0|land=-|free=31|path=433,0 433,0 433,0 433,0 433,0 433,0 433,0 433,0 433,0 433,0 433,0 443,0 452,0 459,0 466,0 471,0 474,0 477,0 479,0 479,0 479,0 479,0 479,0 479,0 479,0 479,0 479,0 479,0 479,0 482,0 485,0 488,0 491,0 494,0 497,0 500,0 503,0 506,0 509,0 512,0 515,0 518,0 521,0 524,0 527,0 530,0 533,0 536,0 539,0 542,0 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0 614,0 617,0 620,0 623,0 626,0 629,0 632,0 635,0 638,0 641,0 644,0 647,0 650,0 653,0 656,0 659,0 662,0
+airclash|9|1|Hadouken|air|HP|forward|S=43,1|x=364,415|y=102|cam=192|-|land=49|free=-|path=-
+airclash|9|1|Hadouken|air|LP|super-back|S=84,1|x=354,415|y=102|cam=326|-|land=93|free=-|path=-
+airclash|9|1|Hadouken|air|LP|super|S=47,1|x=332,436|y=102|cam=64|78:b:332:488:162|land=113|free=95|path=489,152 489,152 489,152 489,152 489,152 497,152 505,151 513,150 521,149 529,147 536,146 544,143 552,141 560,138 568,135 576,132 583,128 587,124 591,119 595,115 599,110 603,104 607,99 611,93 615,87 619,80 623,73 627,66 631,58 635,51 639,42 642,34 644,25 646,16 648,7 650,0 652,0 654,0 656,0 658,0 659,0 660,0 661,0 662,0 663,0 664,0 665,0 666,0
+airclash|9|1|Hadouken|air|MP|back|S=41,1|x=342,427|y=102|cam=241|-|land=51|free=-|path=-
+airclash|9|1|Hadouken|air|MP|super|S=43,1|x=347,421|y=102|cam=64|78:b:347:469:165|land=113|free=95|path=470,155 470,155 470,155 470,155 470,155 478,154 486,154 493,153 501,152 509,150 517,148 525,146 533,143 541,141 549,137 556,134 564,130 568,126 572,122 576,117 580,112 584,107 588,101 592,95 596,89 600,82 604,76 608,68 612,61 616,53 620,45 624,37 628,28 632,19 636,9 640,0 643,0 646,0 649,0 652,0 655,0 658,0 661,0 664,0 667,0 670,0 672,0 673,0
+airclash|9|1|Hadouken|ground|HP|super-forward|S=23,1|x=319,454|y=0|cam=192|-|land=93|free=-|path=-
+airclash|9|1|Hadouken|ground|HP|super|S=28,1|x=359,413|y=0|cam=64|-|land=94|free=-|path=-
+airclash|9|1|Hadouken|ground|LP|super-back|S=48,1|x=350,423|y=0|cam=64|-|land=92|free=-|path=-
+airclash|9|1|Jumping|air|MK|back|S=25,4|x=319,450|y=102|cam=203|-|land=54|free=-|path=-
+airclash|9|1|Shinkuu Tatsumaki Senpukyaku|ground|KK|super-forward|S=82,1|x=295,470|y=0|cam=170|96:b:236:186:0|land=92|free=-|path=184,0 184,0 184,0 184,0 184,0 184,0 184,0 184,0 184,0
+airclash|9|1|Shoryuken|ground|MP|up|S=8,6|x=324,452|y=0|cam=192|25:b:380:452:92|land=55|free=56|path=452,95 452,95 452,95 452,95 452,95 452,95 452,95 452,95 452,95 461,95 471,94 481,93 491,92 501,90 511,87 521,85 531,81 541,78 551,74 560,69 570,64 575,59 580,53 585,47 590,40 595,33 600,26 604,18 609,10 614,1 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 646,0 649,0 652,0 655,0
+airclash|9|1|Standing|ground|HK|super|S=33,1|x=336,433|y=0|cam=64|-|land=94|free=-|path=-
+airclash|9|1|Tatsumaki Senpukyaku|air|LK|super-forward|S=59,1|x=294,474|y=102|cam=64|-|land=94|free=-|path=-
+airclash|9|1|Tatsumaki Senpukyaku|air|LK|super-forward|S=84,1|x=327,441|y=102|cam=95|-|land=93|free=-|path=-
+airclash|9|1|Tatsumaki Senpukyaku|air|MK|super|S=78,1|x=330,439|y=102|cam=197|-|land=92|free=-|path=-
+airclash|9|1|Tatsumaki Senpukyaku|ground|MK|super-forward|S=21,1|x=314,451|y=0|cam=192|-|land=93|free=-|path=-
+airclash|9|2|Crouching|ground|HP|super|S=65,1|x=446,322|y=0|cam=64|-|land=94|free=-|path=-
+airclash|9|2|Crouching|ground|LP|super|S=81,1|x=464,305|y=0|cam=161|-|land=93|free=-|path=-
+airclash|9|2|Crouching|ground|MP|back|S=40,1|x=419,349|y=0|cam=153|-|land=51|free=-|path=-
+airclash|9|2|Jumping|air|LP|forward|S=25,3|x=453,316|y=102|cam=192|30:b:453:395:105|land=62|free=63|path=398,105 398,105 398,105 398,105 398,105 398,105 398,105 398,105 398,105 398,105 398,105 388,105 378,104 369,102 359,101 349,99 339,96 329,93 319,90 309,86 299,82 290,77 280,72 275,67 270,61 265,54 260,48 255,40 250,33 246,25 241,16 236,7 231,0 228,0 225,0 222,0 219,0 216,0 213,0 210,0 207,0 204,0 201,0 198,0 195,0
+airclash|9|2|Jumping|air|LP|forward|S=25,4|x=456,313|y=102|cam=192|30:b:456:389:106|land=62|free=63|path=392,105 392,105 392,105 392,105 392,105 392,105 392,105 392,105 392,105 392,105 392,105 382,105 372,104 362,103 352,101 342,99 333,97 323,94 313,90 303,86 293,82 283,78 274,73 269,67 264,61 259,55 254,48 249,41 244,33 239,25 234,17 230,8 225,0 222,0 219,0 216,0 213,0 210,0 207,0 204,0 201,0 198,0 195,0 192,0 189,0
+airclash|9|2|Jumping|air|LP|up|S=30,1|x=455,314|y=102|cam=192|-|land=49|free=-|path=-
+airclash|9|2|Jumping|air|MP|back|S=25,13|x=418,350|y=102|cam=192|-|land=63|free=-|path=-
+airclash|9|2|Jumping|air|MP|super-back|S=78,1|x=479,289|y=102|cam=116|-|land=92|free=-|path=-
+airclash|9|2|Shinkuu Hadouken|air|PP|super|S=86,1|x=429,339|y=102|cam=183|-|land=94|free=-|path=-
+airclash|9|2|Shinkuu Hadouken|air|PP|up|S=29,19|x=415,354|y=102|cam=192|98:b:415:354:95 104:b:415:344:95 109:b:415:334:94 114:b:415:324:94 120:b:415:314:93 126:b:415:304:93 132:b:415:294:93 138:b:415:284:92 144:b:415:274:92 146:b:415:264:91 152:b:415:254:91 154:b:415:244:90|land=188|free=189|path=354,95 354,95 354,95 354,95 354,95 344,95 334,94 334,94 334,94 334,94 334,94 324,94 324,94 324,94 324,94 324,94 314,93 314,93 314,93 314,93 314,93 314,93 304,93 304,93 304,93 304,93 304,93 304,93 294,93 294,93 294,93 294,93 294,93 294,93 284,92 284,92 284,92 284,92 284,92 284,92 274,92 274,92 274,92 274,92 274,92 274,92 264,91 264,91 264,91 264,91 264,91 264,91 264,91 254,91 244,90 244,90 244,90 244,90 244,90 244,90 244,90 244,90 244,90 234,90 234,90 234,90 234,90 234,90 234,90 234,90 224,89 214,88 204,87 194,85 184,83 174,81 164,78 154,74 144,71 134,66 125,62 121,57 118,51 115,45 112,39 109,32 106,25 103,17 101,9 99,1
+airclash|9|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|back|S=23,1|x=473,298|y=0|cam=164|-|land=112|free=-|path=-
+airclash|9|2|Shoryuken|ground|LP|super-back|S=45,1|x=417,343|y=0|cam=64|-|land=94|free=-|path=-
+airclash|9|2|Standing|ground|LP|super|S=84,1|x=477,292|y=0|cam=156|-|land=93|free=-|path=-
+airclash|9|2|Standing|ground|LP|up|S=28,1|x=468,300|y=0|cam=192|-|land=49|free=-|path=-
+airclash|9|2|Standing|ground|MK|super-forward|S=68,1|x=443,326|y=0|cam=64|-|land=93|free=-|path=-
+airclash|9|2|Standing|ground|MP|super-back|S=10,1|x=420,348|y=0|cam=192|-|land=94|free=-|path=-
+airclash|9|2|Tatsumaki Senpukyaku|air|LK|back|S=29,31|x=447,322|y=102|cam=192|-|land=-|free=-|path=-
+airclash|9|2|Tatsumaki Senpukyaku|air|LK|forward|S=29,33|x=463,305|y=102|cam=192|-|land=81|free=-|path=-
+airclash|10|1|Crouching|ground|HK|super-forward|S=64,1|x=320,449|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|1|Crouching|ground|HP|back|S=38,1|x=293,475|y=0|cam=248|-|land=51|free=-|path=-
+airclash|10|1|Crouching|ground|LK|forward|S=16,1|x=309,459|y=0|cam=192|-|land=49|free=-|path=-
+airclash|10|1|Crouching|ground|LP|super-back|S=11,1|x=353,415|y=0|cam=192|-|land=94|free=-|path=-
+airclash|10|1|Hadouken|ground|LP|super-back|S=61,1|x=361,412|y=0|cam=64|-|land=92|free=-|path=-
+airclash|10|1|Hadouken|ground|LP|up|S=33,1|x=350,423|y=0|cam=192|45:b:350:423:35|land=60|free=61|path=423,27 423,27 423,27 423,27 423,27 432,26 442,25 452,24 462,23 472,20 482,18 492,15 502,12 512,8 522,4 531,0 534,0 537,0 540,0 543,0 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0
+airclash|10|1|Jumping|air|HP|super-back|S=35,1|x=323,445|y=102|cam=232|-|land=94|free=-|path=-
+airclash|10|1|Shoryuken|air|LP|super-back|S=65,1|x=345,424|y=102|cam=64|-|land=92|free=-|path=-
+airclash|10|1|Shoryuken|ground|LP|super-back|S=48,1|x=334,442|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|1|Standing|ground|HP|super|S=4,3|x=308,460|y=0|cam=192|-|land=96|free=-|path=-
+airclash|10|1|Standing|ground|MP|forward|S=19,1|x=313,456|y=0|cam=192|-|land=49|free=-|path=-
+airclash|10|1|Tatsumaki Senpukyaku|air|HK|back|S=29,25|x=357,412|y=102|cam=192|35:b:369:436:52|land=63|free=64|path=440,59 440,59 440,59 440,59 440,59 440,59 440,59 440,59 440,59 440,59 440,59 450,59 460,58 470,57 480,56 490,55 499,52 509,50 519,47 529,44 539,40 549,36 558,31 563,26 568,21 573,15 578,8 583,2 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0
+airclash|10|1|Tatsumaki Senpukyaku|air|LK|super-forward|S=80,1|x=346,423|y=102|cam=78|-|land=93|free=-|path=-
+airclash|10|1|Tatsumaki Senpukyaku|air|MK|forward|S=29,9|x=311,458|y=102|cam=192|35:b:321:381:106|land=67|free=68|path=378,105 378,105 378,105 378,105 378,105 378,105 378,105 378,105 378,105 378,105 378,105 388,105 398,104 408,103 418,101 428,99 437,97 447,94 457,90 467,86 477,82 487,78 496,73 501,67 506,61 511,55 516,48 521,41 526,33 531,25 535,17 540,8 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0 575,0 578,0 581,0
+airclash|10|1|Tatsumaki Senpukyaku|ground|HK|back|S=8,9|x=306,459|y=0|cam=192|27:b:373:459:0 41:b:403:482:0 55:b:433:505:0|land=-|free=74|path=459,0 459,0 459,0 459,0 459,0 459,0 459,0 465,0 471,0 475,0 479,0 481,0 482,0 482,0 482,0 482,0 482,0 482,0 482,0 482,0 482,0 488,0 494,0 498,0 502,0 504,0 505,0 505,0 505,0 505,0 505,0 505,0 505,0 505,0 505,0 511,0 517,0 522,0 525,0 527,0 528,0 528,0 528,0 528,0 528,0 528,0 528,0 528,0 528,0 530,0 532,0 534,0 536,0 539,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0 614,0 617,0 620,0 623,0 626,0 629,0 632,0 635,0 638,0 641,0 644,0 647,0 650,0 653,0
+airclash|10|1|Tatsumaki Senpukyaku|ground|HK|up|S=32,1|x=337,429|y=0|cam=192|43:b:374:429:49|land=63|free=65|path=429,42 429,42 429,42 429,42 429,42 429,42 429,42 438,42 448,41 458,39 468,38 478,36 488,33 498,30 508,27 518,23 528,19 537,14 547,9 552,4 562,0 566,0 569,0 573,0 576,0 578,0 581,0 583,0 584,0 585,0 586,0 586,0 586,0
+airclash|10|1|Tatsumaki Senpukyaku|ground|LK|back|S=8,14|x=354,0|y=0|cam=192|10:h:356:411:0|land=-|free=-|path=411,0
+airclash|10|1|Tatsumaki Senpukyaku|ground|MK|back|S=38,1|x=314,451|y=0|cam=246|-|land=51|free=-|path=-
+airclash|10|1|Tatsumaki Senpukyaku|ground|MK|back|S=9,1|x=315,451|y=0|cam=192|-|land=51|free=-|path=-
+airclash|10|2|Crouching|ground|HK|up|S=10,1|x=428,340|y=0|cam=192|-|land=49|free=-|path=-
+airclash|10|2|Crouching|ground|HK|up|S=23,1|x=431,338|y=0|cam=192|-|land=49|free=-|path=-
+airclash|10|2|Crouching|ground|HP|super|S=13,1|x=467,301|y=0|cam=192|-|land=94|free=-|path=-
+airclash|10|2|Crouching|ground|HP|up|S=31,1|x=425,344|y=0|cam=192|-|land=49|free=-|path=-
+airclash|10|2|Crouching|ground|LK|super-back|S=67,1|x=421,348|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Crouching|ground|MP|super-back|S=36,1|x=471,297|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Crouching|ground|MP|super-forward|S=59,1|x=458,311|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Hadouken|air|MP|back|S=29,12|x=446,323|y=102|cam=190|-|land=62|free=-|path=-
+airclash|10|2|Hadouken|ground|HP|super-forward|S=48,1|x=444,320|y=0|cam=64|-|land=92|free=-|path=-
+airclash|10|2|Hadouken|ground|MP|up|S=8,12|x=418,346|y=0|cam=192|15:h:418:346:0|land=-|free=-|path=346,0
+airclash|10|2|Jumping|air|HK|up|S=25,3|x=451,318|y=102|cam=192|-|land=51|free=-|path=-
+airclash|10|2|Jumping|air|HP|back|S=25,27|x=437,331|y=102|cam=192|-|land=-|free=-|path=-
+airclash|10|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|super-forward|S=21,1|x=473,298|y=0|cam=192|-|land=152|free=-|path=-
+airclash|10|2|Shoryuken|ground|HP|forward|S=22,1|x=469,292|y=0|cam=192|32:b:459:384:101|land=62|free=63|path=387,99 387,99 387,99 387,99 387,99 387,99 387,99 387,99 387,99 377,98 367,97 357,96 347,94 337,92 327,90 317,87 308,84 298,80 288,76 278,71 268,66 263,60 258,54 254,48 249,41 244,34 239,27 234,19 229,10 224,1 220,0 217,0 214,0 211,0 208,0 205,0 202,0 199,0 196,0 193,0 190,0 187,0 184,0
+airclash|10|2|Shoryuken|ground|HP|up|S=8,5|x=435,326|y=0|cam=192|20:b:406:326:77|land=48|free=49|path=326,82 326,82 326,82 326,82 326,82 326,82 326,82 326,82 326,82 316,81 306,81 296,80 286,78 276,77 266,74 256,72 246,69 236,65 226,61 217,57 207,52 202,47 197,41 192,35 187,29 182,22 177,14 173,7 168,0 165,0 162,0 159,0 156,0 153,0 150,0 147,0 144,0 141,0 138,0 135,0 132,0
+airclash|10|2|Shoryuken|ground|LP|back|S=8,11|x=470,290|y=0|cam=192|-|land=-|free=-|path=-
+airclash|10|2|Shoryuken|ground|MP|super|S=47,1|x=433,327|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Standing|ground|HK|super-forward|S=67,1|x=470,298|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Standing|ground|MK|super-forward|S=32,1|x=420,348|y=0|cam=64|-|land=94|free=-|path=-
+airclash|10|2|Tatsumaki Senpukyaku|air|MK|super-back|S=29,18|x=412,357|y=102|cam=192|-|land=111|free=-|path=-
+airclash|10|2|Tatsumaki Senpukyaku|ground|LK|super-back|S=75,1|x=446,325|y=0|cam=64|-|land=92|free=-|path=-
+airclash|11|1|Hazanshu|ground|HK|forward|S=23,1|x=335,440|y=0|cam=192|-|land=49|free=-|path=-
+airclash|11|1|Hazanshu|ground|LK|super-back|S=64,1|x=366,409|y=0|cam=64|-|land=92|free=-|path=-
+airclash|11|1|Hazanshu|ground|LK|super|S=58,1|x=356,419|y=0|cam=64|98:b:416:501:0|land=92|free=-|path=501,0 501,0 501,0 501,0 501,0 501,0 501,0
+airclash|11|1|Hazanshu|ground|MK|forward|S=35,1|x=305,470|y=0|cam=192|-|land=49|free=-|path=-
+airclash|11|1|Hazanshu|ground|MK|super|S=26,1|x=361,413|y=0|cam=64|-|land=93|free=-|path=-
+airclash|11|1|Hazan Tenshoukyaku|ground|KK|up|S=8,6|x=321,443|y=0|cam=192|68:b:362:443:26|land=84|free=85|path=443,26 443,26 443,26 443,26 443,26 452,27 462,26 472,25 482,24 492,23 502,21 512,18 522,15 532,12 542,8 551,4 566,0 570,0 574,0 577,0 580,0 583,0 585,0 587,0 588,0 590,0 590,0 591,0 591,0
+airclash|11|1|Hyakuretsukyaku|air|HK|super-back|S=36,13|x=301,468|y=109|cam=217|-|land=106|free=-|path=-
+airclash|11|1|Hyakuretsukyaku|air|LK|back|S=38,1|x=316,452|y=109|cam=248|-|land=51|free=-|path=-
+airclash|11|1|Hyakuretsukyaku|air|MK|super-back|S=36,22|x=302,466|y=109|cam=192|-|land=-|free=-|path=-
+airclash|11|1|Hyakuretsukyaku|air|MK|up|S=36,9|x=315,454|y=109|cam=192|-|land=57|free=-|path=-
+airclash|11|1|Jumping|air|HK|super-forward|S=67,1|x=331,438|y=115|cam=155|-|land=92|free=-|path=-
+airclash|11|1|Jumping|air|LK|super|S=25,12|x=342,427|y=115|cam=192|-|land=105|free=-|path=-
+airclash|11|1|Jumping|air|LP|super|S=25,3|x=341,428|y=115|cam=192|-|land=96|free=-|path=-
+airclash|11|1|Jumping|air|MK|super-forward|S=56,1|x=346,423|y=115|cam=64|-|land=94|free=-|path=-
+airclash|11|1|Jumping|air|MP|up|S=41,1|x=360,409|y=115|cam=192|-|land=49|free=-|path=-
+airclash|11|1|Kikouken|ground|HP|super-back|S=44,1|x=313,436|y=0|cam=64|103:b:313:654:0|land=92|free=-|path=654,0 654,0
+airclash|11|1|Standing|ground|HK|forward|S=19,1|x=308,460|y=0|cam=192|36:b:324:355:90|land=66|free=67|path=352,86 352,86 352,86 352,86 352,86 352,86 352,86 352,86 352,86 352,86 352,86 362,85 372,84 382,83 392,82 402,79 412,77 421,74 431,71 441,67 451,63 461,58 471,53 475,47 480,41 485,35 490,28 495,21 500,14 505,6 510,0 513,0 516,0 519,0 522,0 525,0 528,0 531,0 534,0 537,0 540,0 543,0 546,0
+airclash|11|1|Tenshoukyaku|ground|HK|back|S=72,55|x=323,445|y=0|cam=194|-|land=105|free=-|path=-
+airclash|11|1|Tenshoukyaku|ground|LK|back|S=72,38|x=320,448|y=0|cam=240|-|land=88|free=-|path=-
+airclash|11|1|Tenshoukyaku|ground|LK|back|S=72,57|x=359,410|y=0|cam=192|-|land=107|free=-|path=-
+airclash|11|2|Crouching|ground|LP|dash-forward|S=19,1|x=424,345|y=0|cam=192|-|land=78|free=-|path=-
+airclash|11|2|Hadouken|air|HP|dash-forward|S=29,7|x=441,327|y=102|cam=192|40:h:441:363:118|land=-|free=-|path=372,118
+airclash|11|2|Hadouken|air|MP|forward|S=44,1|x=406,355|y=102|cam=192|-|land=53|free=-|path=-
+airclash|11|2|Hadouken|ground|HP|back|S=10,1|x=451,314|y=0|cam=192|49:b:451:204:38|land=65|free=66|path=201,30 201,30 201,30 201,30 201,30 189,30 177,29 165,28 153,26 148,24 145,21 142,19 139,15 137,12 135,8 133,3 131,0 129,0 127,0 125,0 124,0 123,0 122,0 121,0 120,0 119,0 118,0 117,0 116,0
+airclash|11|2|Hadouken|ground|HP|forward|S=14,1|x=453,312|y=0|cam=192|-|land=53|free=-|path=-
+airclash|11|2|Hadouken|ground|LP|up|S=9,1|x=431,333|y=0|cam=192|-|land=53|free=-|path=-
+airclash|11|2|Jumping|air|HK|dash-forward|S=33,1|x=413,355|y=102|cam=192|40:h:442:412:118|land=-|free=-|path=416,118
+airclash|11|2|Jumping|air|HP|dash-forward|S=32,1|x=422,346|y=102|cam=192|40:h:442:412:118|land=-|free=-|path=416,118
+airclash|11|2|Jumping|air|HP|super-forward|S=25,2|x=447,322|y=102|cam=192|-|land=98|free=-|path=-
+airclash|11|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|dash-forward|S=33,1|x=455,316|y=0|cam=192|-|land=140|free=-|path=-
+airclash|11|2|Shoryuken|ground|HP|dash-forward|S=8,6|x=443,318|y=0|cam=192|22:h:397:318:89|land=-|free=-|path=318,94
+airclash|11|2|Shoryuken|ground|MP|super-forward|S=33,1|x=419,341|y=0|cam=64|-|land=96|free=-|path=-
+airclash|11|2|Standing|ground|LK|dash-forward|S=38,1|x=451,318|y=0|cam=192|-|land=78|free=-|path=-
+airclash|11|2|Standing|ground|LP|dash-forward|S=4,9|x=442,327|y=0|cam=192|-|land=86|free=-|path=-
+airclash|11|2|Standing|ground|LP|super-forward|S=69,1|x=439,329|y=0|cam=64|-|land=97|free=-|path=-
+airclash|11|2|Standing|ground|MP|super-forward|S=23,1|x=435,334|y=0|cam=192|-|land=97|free=-|path=-
+airclash|11|2|Tatsumaki Senpukyaku|air|HK|super-back|S=42,1|x=470,299|y=102|cam=64|-|land=97|free=-|path=-
+airclash|11|2|Tatsumaki Senpukyaku|air|LK|super-back|S=59,1|x=473,295|y=102|cam=64|-|land=97|free=-|path=-
+airclash|11|2|Tatsumaki Senpukyaku|air|LK|twice|S=29,17|x=463,306|y=102|cam=192|-|land=100|free=-|path=-
+airclash|11|2|Tatsumaki Senpukyaku|air|MK|dash-forward|S=29,10|x=460,309|y=102|cam=192|-|land=87|free=-|path=-
+airclash|12|1|Crouching|ground|HK|up|S=29,1|x=342,427|y=0|cam=192|-|land=49|free=-|path=-
+airclash|12|1|Crouching|ground|LK|back|S=27,1|x=293,476|y=0|cam=229|-|land=51|free=-|path=-
+airclash|12|1|Crouching|ground|LP|super|S=35,1|x=329,439|y=0|cam=64|-|land=94|free=-|path=-
+airclash|12|1|Crouching|ground|MK|super-forward|S=58,1|x=311,457|y=0|cam=64|-|land=94|free=-|path=-
+airclash|12|1|Crouching|ground|MP|up|S=36,1|x=312,456|y=0|cam=192|48:b:312:456:10|land=59|free=63|path=456,1 456,1 456,1 456,1 456,1 456,1 456,1 456,1 456,1 456,1 456,1 470,0 474,0 478,0 482,0 485,0 488,0 490,0 492,0 494,0 495,0 496,0 496,0 496,0
+airclash|12|1|Jumping|air|HK|super-forward|S=25,1|x=290,479|y=98|cam=192|-|land=94|free=-|path=-
+airclash|12|1|Jumping|air|LP|super-back|S=31,1|x=322,446|y=98|cam=219|-|land=94|free=-|path=-
+airclash|12|1|Jumping|air|MK|super-back|S=28,1|x=338,431|y=98|cam=201|-|land=94|free=-|path=-
+airclash|12|1|Jumping|air|MP|back|S=35,1|x=322,446|y=98|cam=239|-|land=51|free=-|path=-
+airclash|12|1|Standing|ground|HP|super-back|S=37,1|x=311,457|y=0|cam=64|-|land=94|free=-|path=-
+airclash|12|1|Standing|ground|LK|up|S=30,1|x=332,437|y=0|cam=192|-|land=49|free=-|path=-
+airclash|12|1|Standing|ground|MK|super|S=56,1|x=305,463|y=0|cam=64|-|land=94|free=-|path=-
+airclash|12|1|Standing|ground|MK|up|S=13,1|x=303,466|y=0|cam=192|-|land=49|free=-|path=-
+airclash|12|1|Standing|ground|MP|back|S=28,1|x=321,447|y=0|cam=219|-|land=51|free=-|path=-
+airclash|12|1|Yoga Blast|ground|LK|up|S=12,3|x=297,473|y=0|cam=192|33:b:297:473:99|land=58|free=60|path=473,98 473,98 473,98 473,98 473,98 482,97 492,96 502,95 512,93 522,91 532,89 542,86 552,82 562,79 572,74 581,70 589,65 593,59 596,53 599,47 602,40 605,33 608,25 610,17 612,9 614,0 616,0 618,0 620,0 622,0 623,0 624,0 625,0 626,0 627,0 628,0 628,0 628,0
+airclash|12|1|Yoga Flame|ground|HP|forward|S=12,18|x=307,463|y=0|cam=192|63:b:297:339:32 68:b:295:338:24 89:b:295:471:0|land=82|free=-|path=338,24 338,24 338,24 338,24 338,24 348,23 348,23 348,23 348,23 348,23 358,23 368,22 378,21 388,19 398,17 408,15 418,12 428,8 437,4 452,0 456,0 460,0 463,0 466,0 469,0 471,0 473,0 473,0 473,0 473,0 473,0 485,0
+airclash|12|1|Yoga Flame|ground|HP|super|S=30,1|x=349,421|y=0|cam=64|89:b:349:454:50 107:b:349:553:9|land=116|free=-|path=455,37 455,37 455,37 455,37 455,37 463,37 471,36 479,35 487,34 495,33 502,31 510,29 518,26 526,23 534,20 542,17 549,13 553,9 557,5 557,5 557,5 557,5 557,5 565,4 573,4 581,3 589,1 601,0 604,0 607,0 609,0 611,0 613,0 614,0 615,0 616,0 616,0 616,0 616,0 616,0
+airclash|12|1|Yoga Inferno|ground|PP|super-forward|S=8,6|x=358,412|y=0|cam=192|72:h:358:412:0|land=-|free=-|path=412,0
+airclash|12|1|Yoga Teleport|air|KKK|super-forward|S=29,1|x=339,429|y=104|cam=192|-|land=95|free=-|path=-
+airclash|12|1|Yoga Teleport|ground|KKK|forward|S=31,1|x=309,453|y=0|cam=192|-|land=49|free=-|path=-
+airclash|12|1|Yoga Teleport|ground|KKK|forward|S=43,1|x=346,419|y=0|cam=192|-|land=49|free=-|path=-
+airclash|12|1|Yoga Teleport|ground|KKK|super-forward|S=21,1|x=338,424|y=0|cam=192|-|land=95|free=-|path=-
+airclash|12|2|Crouching|ground|HP|super|S=24,1|x=438,330|y=0|cam=192|-|land=111|free=-|path=-
+airclash|12|2|Crouching|ground|LK|forward|S=19,1|x=413,355|y=0|cam=192|-|land=59|free=-|path=-
+airclash|12|2|Hadouken|air|HP|back|S=31,1|x=417,352|y=102|cam=191|-|land=59|free=-|path=-
+airclash|12|2|Hadouken|ground|HP|back|S=8,12|x=428,336|y=0|cam=192|15:b:428:336:0|land=-|free=32|path=336,0 336,0 336,0 336,0 336,0 324,0 313,0 304,0 295,0 288,0 282,0 278,0 274,0 272,0 271,0 271,0 271,0 271,0 271,0 271,0 271,0 269,0 268,0 266,0 265,0 263,0 262,0 260,0 259,0 257,0 256,0 254,0 253,0 251,0 250,0 248,0 247,0 245,0 244,0 242,0 241,0 239,0 238,0 236,0 235,0 233,0 232,0 230,0 229,0 227,0 226,0 224,0 223,0 221,0 220,0 218,0 217,0 215,0 214,0 212,0 211,0 209,0 208,0 206,0 205,0 203,0 202,0 200,0 199,0 197,0 196,0 194,0 193,0 191,0 190,0 188,0 187,0 185,0 184,0 182,0 181,0 179,0 178,0 176,0 175,0 173,0 172,0 170,0 169,0 167,0
+airclash|12|2|Hadouken|ground|HP|super-back|S=11,1|x=437,327|y=0|cam=192|-|land=111|free=-|path=-
+airclash|12|2|Jumping|air|HK|forward|S=25,15|x=429,340|y=102|cam=192|32:b:429:380:76|land=67|free=68|path=383,80 383,80 383,80 383,80 383,80 383,80 383,80 383,80 383,80 383,80 383,80 367,80 351,80 335,79 319,78 303,77 287,76 271,74 255,72 239,70 223,67 208,64 193,61 185,58 177,54 169,50 161,46 153,41 145,37 141,32 137,26 133,20 130,15 127,8 124,2 121,0 120,0 118,0 117,0 115,0 114,0 112,0 111,0 109,0 108,0 106,0 105,0 103,0
+airclash|12|2|Jumping|air|HK|super-back|S=25,25|x=428,340|y=102|cam=192|-|land=-|free=-|path=-
+airclash|12|2|Jumping|air|LK|forward|S=25,7|x=423,357|y=102|cam=192|32:b:432:399:100|land=69|free=70|path=400,101 400,101 400,101 400,101 400,101 400,101 400,101 400,101 400,101 400,101 400,101 384,101 368,101 352,100 336,99 320,98 304,96 288,94 273,92 257,89 241,87 225,84 209,80 201,77 194,73 186,69 178,65 170,60 162,55 154,50 146,44 140,38 137,32 134,26 131,19 128,12 125,5 122,0 121,0 119,0 118,0 116,0 115,0 113,0 112,0 110,0 109,0 107,0 106,0 104,0
+airclash|12|2|Jumping|air|LP|super|S=82,1|x=464,304|y=102|cam=64|-|land=111|free=-|path=-
+airclash|12|2|Shinkuu Hadouken|ground|PP|super|S=8,14|x=426,338|y=0|cam=192|-|land=184|free=-|path=-
+airclash|12|2|Shinkuu Hadouken|ground|PP|up|S=13,1|x=463,301|y=0|cam=192|117:b:463:301:33 122:b:463:301:26 124:b:463:285:26 126:b:463:285:26 132:b:463:269:25 134:b:463:253:25 136:b:463:253:25 142:b:463:237:25 144:b:463:221:24 146:b:463:221:24 152:b:463:205:24 154:b:463:189:23|land=179|free=180|path=301,26 301,26 301,26 301,26 301,26 285,26 285,26 285,26 285,26 285,26 285,26 285,26 285,26 285,26 269,25 253,25 253,25 253,25 253,25 253,25 253,25 253,25 253,25 253,25 237,25 221,24 221,24 221,24 221,24 221,24 221,24 221,24 221,24 221,24 205,24 189,23 189,23 189,23 189,23 189,23 189,23 189,23 189,23 189,23 189,23 173,23 157,22 157,22 157,22 157,22 157,22 146,22 144,21 142,21 140,20 138,18 136,16 135,14 134,12 133,10 132,7 131,4 130,0 129,0 128,0 127,0 126,0 125,0 124,0 123,0 122,0 121,0 121,0 121,0 121,0
+airclash|12|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|back|S=9,1|x=476,295|y=0|cam=192|-|land=120|free=-|path=-
+airclash|12|2|Standing|ground|HP|super-forward|S=17,1|x=477,291|y=0|cam=192|-|land=111|free=-|path=-
+airclash|12|2|Standing|ground|MK|back|S=13,1|x=436,332|y=0|cam=192|-|land=59|free=-|path=-
+airclash|12|2|Standing|ground|MP|super-back|S=34,1|x=411,357|y=0|cam=64|-|land=111|free=-|path=-
+airclash|12|2|Tatsumaki Senpukyaku|air|MK|super|S=36,1|x=448,321|y=102|cam=192|-|land=111|free=-|path=-
+airclash|12|2|Tatsumaki Senpukyaku|ground|LK|super-forward|S=12,1|x=470,301|y=0|cam=192|-|land=111|free=-|path=-
+airclash|13|1|Banishing Flat|ground|HP|super|S=84,1|x=321,452|y=0|cam=219|-|land=93|free=-|path=-
+airclash|13|1|Banishing Flat|ground|LP|forward|S=8,9|x=311,462|y=0|cam=192|30:b:371:401:100|land=62|free=63|path=398,102 398,102 398,102 398,102 398,102 398,102 398,102 398,102 398,102 398,102 398,102 408,101 418,101 428,99 438,98 448,96 458,94 468,91 477,87 487,84 497,80 507,75 517,70 522,65 527,59 531,53 536,46 541,39 546,32 551,24 556,16 561,7 566,0 569,0 572,0 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0
+airclash|13|1|Crouching|ground|HK|super|S=78,1|x=310,459|y=0|cam=64|-|land=92|free=-|path=-
+airclash|13|1|Crouching|ground|HK|up|S=37,1|x=345,424|y=0|cam=192|49:h:345:424:1|land=-|free=-|path=424,0
+airclash|13|1|Crouching|ground|HP|forward|S=44,1|x=345,419|y=0|cam=192|56:b:346:269:0|land=49|free=-|path=269,0 269,0 269,0 269,0 269,0 269,0
+airclash|13|1|Crouching|ground|HP|super-back|S=4,6|x=320,448|y=0|cam=192|16:b:320:464:0|land=-|free=39|path=465,0 465,0 465,0 465,0 465,0 465,0 465,0 465,0 465,0 465,0 465,0 480,0 493,0 506,0 517,0 527,0 536,0 544,0 550,0 556,0 560,0 563,0 564,0 565,0 565,0 565,0 565,0 565,0 565,0 568,0 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 645,0 646,0 647,0 648,0 649,0 650,0 651,0 652,0 653,0 654,0 655,0 656,0 657,0 658,0 659,0 660,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0 661,0
+airclash|13|1|Crouching|ground|HP|super-forward|S=47,1|x=327,442|y=0|cam=64|-|land=94|free=-|path=-
+airclash|13|1|Crouching|ground|HP|up|S=30,1|x=303,466|y=0|cam=192|43:b:303:466:49|land=67|free=68|path=466,42 466,42 466,42 466,42 466,42 466,42 466,42 466,42 466,42 466,42 466,42 475,42 485,41 495,39 505,38 515,36 525,33 535,30 545,27 555,23 565,19 574,14 584,9 589,4 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 620,0 622,0 624,0 626,0
+airclash|13|1|Jumping|air|LK|super-forward|S=41,1|x=315,454|y=72|cam=64|-|land=94|free=-|path=-
+airclash|13|1|Jumping|air|LP|super-back|S=25,12|x=294,475|y=72|cam=194|-|land=105|free=-|path=-
+airclash|13|1|Jumping|air|MK|super-back|S=25,21|x=319,450|y=72|cam=192|-|land=-|free=-|path=-
+airclash|13|1|Jumping|air|MK|up|S=32,1|x=310,458|y=72|cam=192|-|land=49|free=-|path=-
+airclash|13|1|Jumping|air|MP|back|S=25,29|x=337,431|y=72|cam=192|41:b:337:431:0|land=-|free=64|path=431,0 431,0 431,0 431,0 431,0 431,0 431,0 431,0 431,0 431,0 431,0 439,0 447,0 453,0 459,0 463,0 466,0 467,0 468,0 468,0 468,0 468,0 468,0 468,0 468,0 468,0 468,0 468,0 468,0 471,0 474,0 477,0 480,0 483,0 486,0 489,0 492,0 495,0 498,0 501,0 504,0 507,0 510,0 513,0 516,0 519,0 522,0 525,0 528,0 531,0 534,0 537,0 540,0 543,0 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0 570,0 573,0 576,0 579,0 582,0 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0 630,0 633,0 636,0 639,0 642,0 645,0 648,0 651,0
+airclash|13|1|Spinning Clothesline|air|PPP|super|S=25,7|x=325,443|y=72|cam=192|-|land=100|free=-|path=-
+airclash|13|1|Spinning Clothesline|ground|PPP|up|S=24,1|x=292,476|y=0|cam=192|-|land=49|free=-|path=-
+airclash|13|1|Standing|ground|HK|super|S=38,1|x=334,434|y=0|cam=64|-|land=94|free=-|path=-
+airclash|13|1|Standing|ground|MK|super-back|S=14,1|x=326,442|y=0|cam=192|-|land=94|free=-|path=-
+airclash|13|1|Standing|ground|MK|up|S=4,3|x=306,462|y=0|cam=192|11:b:306:462:34|land=36|free=37|path=462,42 462,42 462,42 462,42 462,42 462,42 462,42 462,42 462,42 462,42 462,42 471,42 481,41 491,41 501,39 511,38 521,36 531,33 541,30 551,27 561,23 570,19 580,14 585,9 590,4 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 624,0 626,0 628,0
+airclash|13|1|Standing|ground|MP|up|S=39,1|x=322,447|y=0|cam=192|46:b:322:447:27|land=65|free=66|path=447,19 447,19 447,19 447,19 447,19 447,19 447,19 447,19 447,19 447,19 447,19 456,18 466,17 476,16 486,14 496,12 506,10 516,7 526,3 536,0 539,0 542,0 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0
+airclash|13|2|Crouching|ground|MK|forward|S=39,1|x=438,331|y=0|cam=192|44:h:471:404:0|land=39|free=-|path=404,0
+airclash|13|2|Hadouken|ground|MP|super-back|S=65,1|x=415,349|y=0|cam=64|-|land=85|free=-|path=-
+airclash|13|2|Hadouken|ground|MP|super-forward|S=16,1|x=451,314|y=0|cam=192|-|land=85|free=-|path=-
+airclash|13|2|Jumping|air|HP|back|S=25,4|x=420,349|y=102|cam=192|-|land=42|free=-|path=-
+airclash|13|2|Jumping|air|HP|super-back|S=75,1|x=422,347|y=102|cam=135|-|land=85|free=-|path=-
+airclash|13|2|Jumping|air|LK|up|S=32,1|x=430,338|y=102|cam=192|41:b:430:338:0|land=39|free=-|path=338,0 338,0 338,0 338,0 338,0 338,0 338,0 338,0 338,0 338,0 338,0
+airclash|13|2|Jumping|air|MK|up|S=39,1|x=439,330|y=102|cam=192|49:b:439:330:0|land=39|free=-|path=330,0 330,0 330,0
+airclash|13|2|Jumping|air|MP|up|S=25,28|x=462,307|y=102|cam=192|-|land=-|free=-|path=-
+airclash|13|2|Shinkuu Hadouken|ground|PP|super-back|S=75,1|x=441,323|y=0|cam=125|-|land=85|free=-|path=-
+airclash|13|2|Shinkuu Hadouken|ground|PP|up|S=8,11|x=418,347|y=0|cam=192|89:b:418:347:0 95:b:418:338:0 100:b:418:330:0 105:b:418:321:0 111:b:418:312:0 117:b:418:304:0 123:b:418:295:0 129:b:418:286:0 135:b:418:277:0 141:b:418:268:0 147:b:418:260:0 154:b:418:242:0|land=-|free=175|path=347,0 347,0 347,0 347,0 347,0 338,0 330,0 330,0 330,0 330,0 330,0 321,0 321,0 321,0 321,0 321,0 312,0 312,0 312,0 312,0 312,0 312,0 304,0 304,0 304,0 304,0 304,0 304,0 295,0 295,0 295,0 295,0 295,0 295,0 286,0 286,0 286,0 286,0 286,0 286,0 277,0 277,0 277,0 277,0 277,0 277,0 268,0 268,0 268,0 268,0 268,0 268,0 260,0 260,0 260,0 260,0 260,0 260,0 251,0 251,0 251,0 251,0 251,0 251,0 242,0 234,0 234,0 234,0 234,0 234,0 234,0 234,0 234,0 234,0 226,0 218,0 211,0 206,0 202,0 199,0 198,0 197,0 197,0 197,0 197,0 197,0 197,0 197,0 195,0 194,0
+airclash|13|2|Shoryuken|ground|LP|super-back|S=23,1|x=435,326|y=0|cam=192|-|land=86|free=-|path=-
+airclash|13|2|Shoryuken|ground|MP|super-forward|S=9,1|x=445,316|y=0|cam=192|-|land=-|free=-|path=-
+airclash|13|2|Standing|ground|HK|super-forward|S=46,1|x=462,307|y=0|cam=64|-|land=86|free=-|path=-
+airclash|13|2|Tatsumaki Senpukyaku|air|HK|super-back|S=42,1|x=420,349|y=102|cam=192|-|land=86|free=-|path=-
+airclash|13|2|Tatsumaki Senpukyaku|air|HK|super-back|S=80,1|x=458,310|y=102|cam=118|-|land=85|free=-|path=-
+airclash|13|2|Tatsumaki Senpukyaku|air|MK|forward|S=29,28|x=471,298|y=102|cam=192|47:b:437:305:0|land=-|free=72|path=305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 305,0 291,0 279,0 267,0 257,0 248,0 240,0 233,0 228,0 223,0 220,0 218,0 218,0 218,0 218,0 216,0 214,0 212,0 211,0 209,0 207,0 205,0 204,0 202,0 200,0 198,0 197,0 195,0 193,0 191,0 190,0 188,0 186,0 184,0 183,0 181,0 179,0 177,0 176,0 174,0 172,0 170,0 169,0 167,0 165,0 163,0 162,0 160,0 158,0 156,0 155,0 153,0 151,0 149,0 148,0 146,0 144,0 142,0 141,0 139,0 137,0 135,0 134,0 132,0 130,0 128,0 127,0 125,0 123,0 121,0 120,0 118,0 116,0 114,0 113,0 111,0 109,0 107,0
+airclash|13|2|Tatsumaki Senpukyaku|ground|HK|super-back|S=46,1|x=446,326|y=0|cam=64|-|land=85|free=-|path=-
+airclash|14|1|Crouching|ground|HP|back|S=37,1|x=323,446|y=0|cam=245|-|land=51|free=-|path=-
+airclash|14|1|Crouching|ground|LK|forward|S=13,1|x=292,477|y=0|cam=192|-|land=49|free=-|path=-
+airclash|14|1|Crouching|ground|LP|up|S=4,2|x=345,424|y=0|cam=192|5:h:345:424:0|land=-|free=-|path=424,0
+airclash|14|1|Devil's Reverse|ground|LP|super|S=72,17|x=347,421|y=0|cam=64|-|land=108|free=-|path=-
+airclash|14|1|Devil's Reverse|ground|LP|up|S=72,42|x=330,439|y=0|cam=192|-|land=90|free=-|path=-
+airclash|14|1|Flight|air|KK|up|S=29,28|x=302,466|y=120|cam=192|-|land=76|free=-|path=-
+airclash|14|1|Head Stomp|ground|HK|up|S=72,62|x=356,413|y=0|cam=192|94:b:379:425:95|land=125|free=126|path=426,92 426,92 426,92 426,92 426,92 426,92 426,92 426,92 426,92 426,92 426,92 435,92 445,91 455,90 465,88 475,86 485,84 495,81 505,77 515,73 525,69 534,65 544,60 549,54 554,48 559,42 564,35 569,28 573,20 578,12 583,4 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0
+airclash|14|1|Jumping|air|HK|super-forward|S=82,1|x=356,413|y=115|cam=56|-|land=92|free=-|path=-
+airclash|14|1|Jumping|air|LK|super-back|S=25,17|x=323,446|y=115|cam=192|-|land=110|free=-|path=-
+airclash|14|1|Jumping|air|LK|super|S=57,1|x=316,453|y=115|cam=64|-|land=94|free=-|path=-
+airclash|14|1|Scissors Kick|ground|LK|up|S=12,6|x=338,418|y=0|cam=192|21:b:373:418:77|land=51|free=52|path=418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 418,82 427,81 437,81 447,80 457,78 467,77 477,74 487,72 497,69 507,65 517,61 526,57 536,52 541,47 546,41 551,35 556,29 561,22 565,14 570,7 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0
+airclash|14|1|Scissors Kick|ground|MK|super|S=51,1|x=278,478|y=0|cam=64|-|land=94|free=-|path=-
+airclash|14|1|Scissors Kick Nightmare|ground|KK|super-forward|S=62,1|x=339,432|y=11|cam=64|-|land=95|free=-|path=-
+airclash|14|1|Standing|ground|HK|up|S=4,9|x=305,463|y=0|cam=192|12:h:305:463:0|land=-|free=-|path=463,0
+airclash|14|1|Standing|ground|LK|up|S=4,3|x=333,436|y=0|cam=192|6:h:333:436:0|land=-|free=-|path=436,0
+airclash|14|1|Teleport|air|LP|super-back|S=85,1|x=317,451|y=114|cam=295|-|land=95|free=-|path=-
+airclash|14|1|Teleport|air|MK|super-forward|S=29,21|x=352,417|y=114|cam=192|-|land=115|free=-|path=-
+airclash|14|1|Teleport|ground|HP|super|S=8,13|x=359,417|y=0|cam=192|-|land=107|free=-|path=-
+airclash|14|1|Teleport|ground|LP|forward|S=13,1|x=361,413|y=0|cam=192|-|land=49|free=-|path=-
+airclash|14|2|Crouching|ground|HK|back|S=4,4|x=444,324|y=0|cam=192|-|land=51|free=-|path=-
+airclash|14|2|Crouching|ground|HP|back|S=27,1|x=465,304|y=0|cam=157|-|land=47|free=-|path=-
+airclash|14|2|Crouching|ground|HP|super-forward|S=21,1|x=469,300|y=0|cam=192|-|land=98|free=-|path=-
+airclash|14|2|Crouching|ground|LK|super|S=26,1|x=468,300|y=0|cam=64|-|land=98|free=-|path=-
+airclash|14|2|Crouching|ground|LP|back|S=5,1|x=414,355|y=0|cam=192|8:b:414:346:0|land=-|free=31|path=344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 344,0 336,0 329,0 324,0 319,0 316,0 314,0 314,0 314,0 314,0 314,0 314,0 314,0 314,0 314,0 311,0 308,0 305,0 302,0 299,0 296,0 293,0 290,0 287,0 284,0 281,0 278,0 275,0 272,0 269,0 266,0 263,0 260,0 257,0 254,0 251,0 248,0 245,0 242,0 239,0 236,0 233,0 230,0 227,0 224,0 221,0 218,0 215,0 212,0 209,0 206,0 203,0 200,0 197,0 194,0 191,0 188,0 185,0 182,0 179,0 176,0 173,0 170,0 167,0 164,0 161,0 158,0 155,0 152,0 149,0 146,0 143,0 140,0 137,0 134,0 131,0 128,0 125,0 122,0 119,0
+airclash|14|2|Crouching|ground|LP|super-back|S=4,9|x=424,0|y=0|cam=192|7:h:424:344:0|land=-|free=-|path=344,0
+airclash|14|2|Crouching|ground|MP|back|S=39,1|x=413,356|y=0|cam=157|-|land=47|free=-|path=-
+airclash|14|2|Crouching|ground|MP|super|S=17,1|x=431,337|y=0|cam=192|-|land=98|free=-|path=-
+airclash|14|2|Hadouken|air|LP|back|S=29,22|x=425,344|y=102|cam=192|-|land=68|free=-|path=-
+airclash|14|2|Hadouken|air|MP|super-forward|S=29,17|x=441,327|y=102|cam=192|-|land=113|free=-|path=-
+airclash|14|2|Hadouken|ground|LP|super|S=53,1|x=468,296|y=0|cam=64|101:b:468:218:0|land=95|free=-|path=218,0 218,0 218,0 218,0 218,0 206,0 195,0
+airclash|14|2|Jumping|air|LP|super-forward|S=78,1|x=421,347|y=102|cam=247|-|land=96|free=-|path=-
+airclash|14|2|Jumping|air|MP|super-forward|S=46,1|x=430,339|y=102|cam=64|-|land=98|free=-|path=-
+airclash|14|2|Jumping|air|MP|super|S=70,1|x=444,325|y=102|cam=64|-|land=96|free=-|path=-
+airclash|14|2|Shinkuu Hadouken|ground|PP|back|S=8,1|x=452,312|y=0|cam=192|107:b:452:148:21 109:b:452:144:11 111:b:452:144:11 117:b:452:135:10 119:b:452:126:9 121:b:452:126:9 127:b:452:118:9 129:b:452:117:8 131:b:452:117:8 137:b:452:113:7 139:b:452:112:6 141:b:452:112:6|land=165|free=166|path=144,11 144,11 144,11 144,11 144,11 144,11 144,11 144,11 144,11 135,10 126,9 126,9 126,9 126,9 126,9 126,9 126,9 126,9 126,9 118,9 117,8 117,8 117,8 117,8 117,8 117,8 117,8 117,8 117,8 113,7 112,6 112,6 112,6 112,6 112,6 112,6 112,6 112,6 112,6 111,6 110,5 110,5 110,5 110,5 110,5 110,5 110,5 110,5 110,5 110,5 110,4 110,3 110,3 110,3 110,3 110,3 110,3 110,2 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0 110,0
+airclash|14|2|Shoryuken|ground|HP|super|S=42,1|x=445,316|y=0|cam=64|67:b:337:280:289|land=119|free=88|path=279,284 279,284 279,284 279,284 279,284 279,284 279,284 279,284 279,284 271,283 263,283 255,282 247,281 239,279 232,277 224,275 216,272 208,270 200,267 192,263 185,259 181,255 177,251 173,246 169,241 165,236 161,230 157,224 153,218 149,212 145,205 141,197 137,190 133,182 129,174 125,166 121,157 117,148 113,138 109,129 105,119 101,108 97,98 93,88 89,77 85,67 81,57 77,47 73,36 69,26 65,16 61,5 57,0 54,0 51,0 48,0 45,0 42,0 39,0 36,0 33,0 30,0 27,0 24,0 21,0
+airclash|14|2|Standing|ground|HP|super|S=44,1|x=428,341|y=0|cam=64|-|land=98|free=-|path=-
+airclash|14|2|Standing|ground|LP|up|S=11,1|x=440,328|y=0|cam=192|-|land=47|free=-|path=-
+airclash|14|2|Tatsumaki Senpukyaku|ground|LK|super|S=33,1|x=416,355|y=0|cam=64|-|land=98|free=-|path=-
+airclash|14|2|Tatsumaki Senpukyaku|ground|MK|up|S=19,1|x=441,331|y=0|cam=192|42:b:372:331:56|land=66|free=67|path=329,48 329,48 329,48 329,48 329,48 329,48 329,48 329,48 329,48 329,48 329,48 320,47 311,46 302,45 293,43 284,40 275,37 266,34 257,30 248,25 239,20 231,15 222,9 217,2 213,0 210,0 207,0 204,0 201,0 198,0 195,0 192,0 189,0 186,0 183,0 180,0 177,0
+airclash|15|1|Ashura Senkuu|ground|PPP|forward|S=19,1|x=347,429|y=0|cam=192|-|land=49|free=-|path=-
+airclash|15|1|Crouching|ground|MK|back|S=26,1|x=356,413|y=0|cam=193|-|land=51|free=-|path=-
+airclash|15|1|Gou Hadouken|air|HP|super-forward|S=29,32|x=357,412|y=102|cam=192|40:b:357:408:16|land=63|free=57|path=400,46 400,46 400,46 400,46 400,46 408,47 416,47 423,47 431,46 439,45 447,44 455,42 463,41 471,39 479,36 486,33 494,30 498,27 502,23 506,19 510,15 514,10 518,5 522,0 525,0 528,0 531,0 534,0 537,0 540,0 543,0 546,0 549,0 552,0 555,0 558,0
+airclash|15|1|Gou Hadouken|air|HP|up|S=29,11|x=357,412|y=102|cam=192|38:h:357:412:103|land=-|free=-|path=412,102
+airclash|15|1|Gou Hadouken|ground|LP|back|S=35,1|x=350,422|y=0|cam=219|-|land=51|free=-|path=-
+airclash|15|1|Gou Hadouken|ground|MP|super|S=27,1|x=361,412|y=0|cam=64|-|land=92|free=-|path=-
+airclash|15|1|Gou Shoryuken|ground|LP|forward|S=8,10|x=310,467|y=0|cam=192|24:b:355:430:74|land=52|free=53|path=427,79 427,79 427,79 427,79 427,79 427,79 427,79 427,79 427,79 437,78 447,78 457,77 467,76 477,74 486,72 496,69 506,66 516,62 526,58 536,54 546,49 550,44 555,39 560,33 565,26 570,19 575,12 580,4 585,0 588,0 591,0 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0
+airclash|15|1|Jumping|air|HP|super|S=25,14|x=333,436|y=102|cam=192|-|land=107|free=-|path=-
+airclash|15|1|Jumping|air|LK|back|S=44,1|x=336,432|y=102|cam=254|-|land=51|free=-|path=-
+airclash|15|1|Jumping|air|LK|super|S=25,8|x=297,472|y=102|cam=192|-|land=101|free=-|path=-
+airclash|15|1|Jumping|air|LP|forward|S=25,9|x=347,416|y=102|cam=192|30:b:339:369:100|land=62|free=63|path=368,102 368,102 368,102 368,102 368,102 368,102 368,102 368,102 368,102 368,102 368,102 378,101 388,101 398,99 408,98 418,96 428,94 438,91 447,87 457,84 467,80 477,75 487,70 492,65 497,59 501,53 506,46 511,39 516,32 521,24 526,16 531,7 536,0 539,0 542,0 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0
+airclash|15|1|Jumping|air|LP|forward|S=35,1|x=308,461|y=102|cam=192|40:b:308:344:72|land=68|free=69|path=341,66 341,66 341,66 341,66 341,66 341,66 341,66 341,66 341,66 341,66 341,66 351,66 361,65 371,63 381,62 391,60 401,57 411,54 421,51 430,47 440,43 450,38 460,33 465,28 470,22 474,15 479,9 484,1 489,0 492,0 495,0 498,0 501,0 504,0 507,0 510,0 513,0 516,0 519,0 522,0 525,0
+airclash|15|1|Jumping|air|LP|super-back|S=25,25|x=302,467|y=102|cam=192|-|land=-|free=-|path=-
+airclash|15|1|Jumping|air|MK|super-forward|S=70,1|x=337,431|y=102|cam=130|-|land=94|free=-|path=-
+airclash|15|1|Shun Goku Satsu|ground|-|forward|S=22,20|x=317,463|y=0|cam=192|-|land=129|free=-|path=-
+airclash|15|1|Standing|ground|HP|back|S=40,1|x=328,440|y=0|cam=249|-|land=51|free=-|path=-
+airclash|15|1|Standing|ground|MK|super-forward|S=4,8|x=332,437|y=0|cam=192|16:b:332:433:16 29:b:332:441:47|land=56|free=52|path=425,46 425,46 425,46 425,46 425,46 425,46 425,46 425,46 425,46 425,46 425,46 433,47 441,47 448,47 448,47 448,47 448,47 448,47 448,47 448,47 448,47 448,47 448,47 448,47 456,46 464,46 472,45 480,43 488,42 496,40 504,38 512,35 520,33 528,29 535,26 543,22 547,18 551,14 555,9 559,4 563,0 566,0 569,0 572,0 575,0 578,0 581,0 584,0 587,0 590,0 593,0 596,0 599,0
+airclash|15|1|Standing|ground|MP|super-back|S=83,1|x=293,476|y=0|cam=271|-|land=93|free=-|path=-
+airclash|15|1|Tatsumaki Zankukyaku|air|LK|back|S=29,21|x=324,445|y=102|cam=192|-|land=71|free=-|path=-
+airclash|15|1|Tatsumaki Zankukyaku|ground|HK|super|S=24,1|x=293,473|y=0|cam=64|-|land=94|free=-|path=-
+airclash|15|1|Tenma Gou Zankuu|air|PP|back|S=29,33|x=357,412|y=102|cam=192|138:b:357:412:0 153:b:357:460:0 157:b:357:469:0 159:b:357:469:0 161:b:357:469:0 172:b:357:469:0 176:b:357:469:0 179:b:357:469:0 184:b:357:469:0 188:b:357:469:0 195:b:357:469:0 202:b:357:469:0|land=-|free=225|path=412,0 412,0 412,0 412,0 412,0 412,0 412,0 412,0 412,0 412,0 412,0 425,0 438,0 449,0 460,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 483,0 495,0 507,0 517,0 526,0 534,0 540,0 546,0 550,0 553,0 555,0 556,0 556,0 556,0 556,0
+airclash|15|2|Crouching|ground|HP|super-forward|S=4,4|x=432,336|y=0|cam=192|15:b:432:355:75|land=51|free=38|path=359,88 359,88 359,88 359,88 359,88 359,88 359,88 359,88 359,88 359,88 359,88 351,89 343,89 335,89 327,88 320,87 312,86 304,84 296,82 288,80 280,78 272,75 265,72 261,68 257,64 253,60 249,56 245,51 241,46 237,41 233,35 229,29 225,23 221,17 217,10 213,2 209,0 206,0 203,0 200,0 197,0 194,0 191,0 188,0 185,0 182,0 179,0 176,0 173,0
+airclash|15|2|Crouching|ground|LP|back|S=12,1|x=418,351|y=0|cam=192|-|land=51|free=-|path=-
+airclash|15|2|Crouching|ground|MK|super-forward|S=4,1|x=470,299|y=0|cam=192|-|land=94|free=-|path=-
+airclash|15|2|Crouching|ground|MP|back|S=19,1|x=440,328|y=0|cam=191|-|land=51|free=-|path=-
+airclash|15|2|Hadouken|air|LP|back|S=29,27|x=456,312|y=102|cam=192|-|land=-|free=-|path=-
+airclash|15|2|Hadouken|ground|HP|back|S=8,3|x=415,350|y=0|cam=192|49:b:415:197:40|land=65|free=66|path=194,31 194,31 194,31 194,31 194,31 184,31 174,30 164,29 154,27 145,25 135,23 125,20 119,16 116,12 113,8 110,4 107,0 104,0 102,0 100,0 98,0 96,0 94,0 92,0 90,0 88,0 87,0 86,0 85,0
+airclash|15|2|Shinkuu Hadouken|air|PP|super|S=29,8|x=453,315|y=102|cam=192|148:b:453:299:165 150:b:453:299:155 156:b:453:291:154 158:b:453:283:154 161:b:453:283:154 167:b:453:275:153|land=202|free=184|path=299,155 299,155 299,155 299,155 299,155 299,155 299,155 291,154 283,154 283,154 283,154 283,154 283,154 283,154 283,154 283,154 283,154 283,154 275,153 267,153 267,153 267,153 267,153 267,153 259,152 251,152 243,151 235,150 227,148 219,146 211,144 203,142 196,139 188,136 180,132 172,128 168,124 164,120 160,115 156,110 152,105 148,99 144,93 141,87 139,81 137,74 135,67 133,59 131,51 129,43 127,35 126,26 125,17 124,7 123,0 122,0 121,0 120,0 119,0 118,0 117,0 116,0 115,0 114,0 113,0 112,0 111,0
+airclash|15|2|Shinkuu Hadouken|ground|PP|super-back|S=28,1|x=408,356|y=0|cam=64|151:b:408:70:37 153:b:408:69:24 155:b:408:69:24 161:b:408:67:24 163:b:408:66:23 165:b:408:66:23 172:b:408:66:22 174:b:408:66:21 176:b:408:66:21|land=191|free=192|path=69,24 69,24 69,24 69,24 69,24 69,24 69,24 69,24 69,24 67,24 66,23 66,23 66,23 66,23 66,23 66,23 66,23 66,23 66,23 66,23 66,22 66,21 66,21 66,21 66,21 66,21 66,21 66,21 66,21 66,21 66,21 66,20 66,19 66,18 66,16 66,14 66,12 66,10 66,7 66,4 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0 66,0
+airclash|15|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|forward|S=16,1|x=477,294|y=0|cam=192|103:b:477:413:66 108:b:477:446:58 115:b:477:505:49 122:b:477:466:41 129:b:477:505:32 136:b:477:466:23 143:b:477:505:14 150:b:477:466:5 157:b:477:498:0 164:b:477:465:0|land=154|free=-|path=416,60 416,60 426,60 436,59 446,58 456,56 456,56 466,55 476,55 486,53 496,52 505,49 515,47 515,47 505,47 495,46 485,44 475,43 466,41 456,38 456,38 466,38 476,37 486,36 496,34 505,32 515,29 515,29 505,29 495,28 485,27 475,25 466,23 456,20 456,20 466,20 476,19 486,18 496,16 505,14 515,12 515,12 505,11 495,10 485,9 475,7 466,5 456,3 456,3 466,2 476,1 490,0 494,0 498,0 502,0 502,0 492,0 483,0 476,0 470,0 465,0 461,0 461,0 470,0
+airclash|15|2|Shoryuken|ground|HP|super|S=25,1|x=470,291|y=0|cam=64|-|land=94|free=-|path=-
+airclash|15|2|Shoryuken|ground|LP|super-forward|S=26,1|x=445,316|y=0|cam=64|-|land=93|free=-|path=-
+airclash|15|2|Shoryuken|ground|LP|up|S=8,2|x=466,294|y=0|cam=192|-|land=50|free=-|path=-
+airclash|15|2|Standing|ground|HK|super-forward|S=65,1|x=462,307|y=0|cam=64|-|land=94|free=-|path=-
+airclash|15|2|Standing|ground|LP|super-forward|S=42,1|x=415,353|y=0|cam=64|-|land=94|free=-|path=-
+airclash|15|2|Standing|ground|LP|up|S=15,1|x=415,353|y=0|cam=192|-|land=49|free=-|path=-
+airclash|15|2|Standing|ground|MK|back|S=11,1|x=419,350|y=0|cam=192|-|land=51|free=-|path=-
+airclash|15|2|Standing|ground|MP|super|S=57,1|x=464,305|y=0|cam=64|-|land=94|free=-|path=-
+airclash|15|2|Tatsumaki Senpukyaku|air|LK|super|S=58,1|x=444,324|y=102|cam=64|-|land=94|free=-|path=-
+airclash|15|2|Tatsumaki Senpukyaku|ground|MK|forward|S=25,1|x=441,331|y=0|cam=192|42:b:391:453:60|land=68|free=70|path=456,54 456,54 456,54 456,54 456,54 456,54 456,54 456,54 456,54 456,54 456,54 466,53 476,52 486,51 496,49 505,47 515,45 525,42 535,38 545,35 555,30 565,26 574,21 579,15 584,9 589,3 598,0 603,0 606,0 610,0 613,0 615,0 618,0 619,0 621,0 622,0 623,0 623,0 626,0
+airclash|16|1|Blade Slice|air|LK|super-forward|S=29,29|x=303,465|y=102|cam=192|-|land=122|free=-|path=-
+airclash|16|1|Blade Slice|air|MK|back|S=46,1|x=325,443|y=102|cam=261|-|land=51|free=-|path=-
+airclash|16|1|Blade Slice|air|MK|super-back|S=29,1|x=359,410|y=102|cam=193|-|land=94|free=-|path=-
+airclash|16|1|Crossfire Blitz|ground|KK|super-forward|S=55,1|x=362,409|y=0|cam=64|133:b:307:155:234 150:b:252:72:209 168:b:145:21:185 170:b:125:21:181|land=210|free=189|path=151,226 151,226 151,226 151,226 151,226 151,226 151,226 143,226 136,225 128,224 120,223 112,221 104,219 96,217 88,215 80,212 72,209 65,205 65,205 65,205 65,205 65,205 65,205 65,205 57,205 49,204 41,204 33,202 25,201 21,199 21,197 21,194 21,191 21,188 21,185 21,181 21,181 21,181 21,181 21,181 21,181 21,181 21,181 21,181 21,181 21,180 21,179 21,178 21,176 21,174 21,172 21,170 21,167 21,164 21,160 21,157 21,153 21,148 21,144 21,139 21,133 21,128 21,122 21,115 21,109 21,102 21,95 21,87 21,79 21,71 21,63 21,54 21,45 21,36 21,26 21,16 21,6 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0 21,0
+airclash|16|1|Crouching|ground|HK|forward|S=5,1|x=322,446|y=0|cam=192|-|land=49|free=-|path=-
+airclash|16|1|Crouching|ground|HK|super-forward|S=83,1|x=359,409|y=0|cam=51|-|land=93|free=-|path=-
+airclash|16|1|Crouching|ground|HP|back|S=4,9|x=338,430|y=0|cam=192|10:b:338:430:0|land=-|free=33|path=430,0 430,0 430,0 430,0 430,0 430,0 430,0 430,0 430,0 430,0 430,0 444,0 458,0 470,0 482,0 492,0 501,0 508,0 515,0 520,0 524,0 527,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 529,0 532,0 535,0 538,0 541,0 544,0 547,0 550,0 553,0 556,0 559,0 562,0 565,0 568,0 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 646,0 649,0 652,0 655,0 658,0 661,0 663,0 664,0 665,0 666,0 667,0
+airclash|16|1|Crouching|ground|HP|super-back|S=45,1|x=342,426|y=0|cam=64|-|land=94|free=-|path=-
+airclash|16|1|Crouching|ground|MP|super-forward|S=67,1|x=293,475|y=0|cam=64|-|land=94|free=-|path=-
+airclash|16|1|Jumping|air|LP|back|S=25,28|x=300,469|y=102|cam=192|-|land=-|free=-|path=-
+airclash|16|1|Jumping|air|MK|super-forward|S=25,12|x=350,418|y=102|cam=192|-|land=105|free=-|path=-
+airclash|16|1|Somersault|ground|LK|super-forward|S=72,39|x=303,465|y=0|cam=64|-|land=129|free=-|path=-
+airclash|16|1|Somersault|ground|LK|up|S=72,48|x=289,479|y=0|cam=192|89:b:296:479:55|land=114|free=116|path=479,49 479,49 479,49 479,49 479,49 479,49 479,49 479,49 479,49 479,49 479,49 488,48 498,48 508,46 518,45 528,43 538,40 548,37 558,34 568,30 578,26 587,21 597,16 602,10 607,5 611,0 614,0 617,0 620,0 623,0 625,0 627,0 628,0 630,0 631,0 632,0 632,0 632,0
+airclash|16|1|Somersault|ground|MK|up|S=72,68|x=321,448|y=0|cam=192|82:b:321:448:72 91:b:337:448:77|land=120|free=122|path=448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 448,77 457,77 467,76 477,75 487,73 497,71 507,68 517,65 527,62 537,58 547,54 556,50 566,44 571,39 576,33 581,27 586,20 591,13 595,5 605,0 609,0 613,0 616,0 619,0 622,0 624,0 626,0 627,0 628,0 629,0 629,0 629,0
+airclash|16|1|Somersault Justice|ground|KK|up|S=29,1|x=330,436|y=0|cam=192|89:b:330:436:95 98:b:335:455:94 100:b:345:465:93 109:b:360:485:91|land=136|free=138|path=436,95 436,95 436,95 436,95 436,95 436,95 436,95 445,95 455,94 465,93 465,93 465,93 465,93 465,93 465,93 465,93 465,93 465,93 475,92 485,91 495,90 495,90 495,90 495,90 495,90 495,90 495,90 505,90 515,89 525,88 535,86 545,84 555,81 565,78 575,75 585,71 594,67 604,62 614,57 619,52 624,46 629,40 634,33 638,26 643,18 648,10 653,2 662,0 666,0 670,0 674,0 677,0 679,0 681,0 683,0 685,0 686,0 687,0 687,0 687,0
+airclash|16|1|Sonic Blade|ground|PP|super-back|S=72,1|x=302,470|y=0|cam=64|-|land=153|free=-|path=-
+airclash|16|1|Sonic Blade|ground|PP|super|S=47,1|x=322,450|y=0|cam=64|149:b:322:508:76 161:b:322:557:57 173:b:322:620:46 175:b:322:625:43 190:b:322:652:26 201:b:322:663:16 207:b:322:663:14|land=220|free=222|path=509,63 509,63 509,63 509,63 509,63 509,63 517,63 525,62 533,61 541,60 549,59 557,57 565,55 565,55 565,55 565,55 565,55 573,54 581,54 589,53 597,51 605,50 613,48 620,46 625,43 625,43 625,43 625,43 625,43 625,43 625,43 633,43 640,42 642,41 644,40 646,39 648,37 649,35 650,32 651,29 652,26 653,23 653,23 653,23 653,23 653,23 658,22 659,22 660,21 661,20 662,18 663,16 663,14 663,14 663,14 663,14 663,14 663,14 663,13 663,13 663,13 663,13 663,13 663,13 663,12 663,11 663,10 663,8 663,6 663,4 663,2 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0 663,0
+airclash|16|1|Sonic Boom|ground|LP|up|S=74,64|x=127,453|y=0|cam=98|-|land=112|free=-|path=-
+airclash|16|1|Sonic Boom|ground|MP|super|S=74,43|x=143,422|y=0|cam=64|146:b:143:463:0|land=134|free=-|path=463,0
+airclash|16|1|Standing|ground|HK|forward|S=18,1|x=312,457|y=0|cam=192|-|land=49|free=-|path=-
+airclash|16|1|Standing|ground|LP|up|S=19,1|x=351,417|y=0|cam=192|-|land=49|free=-|path=-
+airclash|16|1|Standing|ground|MK|super|S=8,1|x=335,434|y=0|cam=192|-|land=94|free=-|path=-
+airclash|16|1|Standing|ground|MP|super-back|S=18,1|x=326,443|y=0|cam=192|-|land=94|free=-|path=-
+airclash|16|2|Crouching|ground|HK|super-back|S=57,1|x=419,350|y=0|cam=64|-|land=101|free=-|path=-
+airclash|16|2|Crouching|ground|HK|up|S=38,1|x=417,352|y=0|cam=192|49:h:417:352:1|land=-|free=-|path=352,0
+airclash|16|2|Crouching|ground|HP|super|S=39,1|x=473,295|y=0|cam=64|-|land=101|free=-|path=-
+airclash|16|2|Crouching|ground|MK|super|S=55,1|x=441,327|y=0|cam=64|-|land=101|free=-|path=-
+airclash|16|2|Crouching|ground|MK|super|S=55,1|x=474,294|y=0|cam=64|-|land=101|free=-|path=-
+airclash|16|2|Crouching|ground|MK|up|S=38,1|x=442,327|y=0|cam=192|-|land=49|free=-|path=-
+airclash|16|2|Crouching|ground|MP|back|S=19,1|x=410,358|y=0|cam=192|-|land=51|free=-|path=-
+airclash|16|2|Hadouken|air|HP|back|S=29,10|x=409,359|y=102|cam=192|-|land=60|free=-|path=-
+airclash|16|2|Hadouken|air|LP|back|S=33,1|x=409,359|y=102|cam=181|-|land=51|free=-|path=-
+airclash|16|2|Hadouken|ground|LP|super-back|S=20,1|x=463,301|y=0|cam=181|103:b:463:121:0|land=97|free=-|path=121,0 121,0 121,0 121,0 121,0 121,0 121,0
+airclash|16|2|Hadouken|ground|LP|super-forward|S=45,1|x=456,308|y=0|cam=64|-|land=96|free=-|path=-
+airclash|16|2|Jumping|air|HK|up|S=28,1|x=473,296|y=102|cam=192|-|land=49|free=-|path=-
+airclash|16|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|up|S=33,1|x=470,302|y=0|cam=192|-|land=111|free=-|path=-
+airclash|16|2|Standing|ground|HK|back|S=24,1|x=425,344|y=0|cam=190|-|land=51|free=-|path=-
+airclash|16|2|Tatsumaki Senpukyaku|air|LK|back|S=36,1|x=465,304|y=102|cam=139|-|land=51|free=-|path=-
+airclash|16|2|Tatsumaki Senpukyaku|ground|LK|forward|S=8,8|x=436,336|y=0|cam=192|19:b:411:362:56|land=47|free=48|path=366,62 366,62 366,62 366,62 366,62 366,62 366,62 366,62 366,62 366,62 366,62 356,62 346,62 336,61 326,60 316,58 306,56 296,53 286,50 276,47 266,43 257,39 247,34 242,29 237,23 232,18 227,11 222,4 217,0 214,0 211,0 208,0 205,0 202,0 199,0 196,0 193,0 190,0 187,0 184,0 181,0
+airclash|17|1|Cannon Drill|air|HK|super-back|S=41,1|x=325,444|y=114|cam=64|-|land=94|free=-|path=-
+airclash|17|1|Cannon Drill|ground|HK|super-back|S=81,1|x=335,436|y=0|cam=312|-|land=92|free=-|path=-
+airclash|17|1|Cannon Strike|air|LK|forward|S=37,1|x=317,415|y=114|cam=192|-|land=49|free=-|path=-
+airclash|17|1|Cannon Strike|air|LK|super|S=29,30|x=327,442|y=114|cam=192|-|land=123|free=-|path=-
+airclash|17|1|Cannon Strike|air|LK|up|S=29,20|x=342,427|y=114|cam=192|48:b:342:427:102|land=80|free=81|path=427,101 427,101 427,101 427,101 427,101 427,101 427,101 427,101 427,101 427,101 427,101 436,100 446,100 456,98 466,97 476,95 486,92 496,89 506,86 516,82 526,78 535,73 545,68 550,62 555,57 560,50 565,44 570,36 575,29 579,21 584,12 589,3 594,0 597,0 600,0 603,0 606,0 609,0 612,0 615,0 618,0 621,0 624,0 627,0 630,0
+airclash|17|1|Cannon Strike|air|MK|super-back|S=29,19|x=308,460|y=114|cam=192|-|land=112|free=-|path=-
+airclash|17|1|CQC|ground|HP|super|S=12,2|x=356,417|y=0|cam=192|-|land=96|free=-|path=-
+airclash|17|1|Crouching|ground|HK|super-back|S=52,1|x=301,468|y=0|cam=64|-|land=94|free=-|path=-
+airclash|17|1|Crouching|ground|MP|back|S=7,1|x=339,430|y=0|cam=192|-|land=51|free=-|path=-
+airclash|17|1|Jumping|air|HK|super-back|S=33,1|x=335,433|y=115|cam=215|-|land=94|free=-|path=-
+airclash|17|1|Jumping|air|MK|super-forward|S=25,20|x=346,423|y=115|cam=192|30:b:346:407:61|land=64|free=53|path=403,75 403,75 403,75 403,75 403,75 403,75 403,75 403,75 403,75 403,75 403,75 411,75 419,75 427,75 434,74 442,73 450,72 458,71 466,69 474,67 482,64 490,61 497,58 501,55 505,51 509,47 513,43 517,38 521,33 525,28 529,22 533,16 537,10 541,3 545,0 548,0 551,0 554,0 557,0 560,0 563,0 566,0 569,0 572,0 575,0 578,0 581,0
+airclash|17|1|Jumping|air|MP|super-back|S=34,1|x=348,420|y=115|cam=208|-|land=94|free=-|path=-
+airclash|17|1|Killer Bee Assault|air|KK|super-forward|S=71,1|x=291,477|y=114|cam=192|-|land=92|free=-|path=-
+airclash|17|1|Killer Bee Assault|ground|KK|back|S=44,1|x=287,479|y=0|cam=255|-|land=51|free=-|path=-
+airclash|17|1|Killer Bee Assault|ground|KK|forward|S=32,1|x=351,414|y=0|cam=192|107:b:307:279:40 112:b:299:272:32 122:b:233:206:25 132:b:167:140:16 146:b:106:46:0|land=144|free=-|path=272,32 272,32 272,32 272,32 272,32 261,31 261,31 261,31 261,31 261,31 250,31 239,30 228,29 217,27 206,25 195,23 195,23 195,23 195,23 195,23 184,22 173,21 162,20 151,18 140,16 129,14 129,14 129,14 129,14 129,14 118,13 107,12 96,11 85,10 74,7 65,5 60,2 50,0 46,0 43,0 43,0 43,0 43,0 43,0 28,0 21,0 21,0 21,0 21,0 21,0
+airclash|17|1|Killer Bee Assault|ground|KK|super-forward|S=17,1|x=301,464|y=0|cam=192|-|land=155|free=-|path=-
+airclash|17|1|Standing|ground|HP|super-forward|S=14,1|x=350,419|y=0|cam=192|-|land=94|free=-|path=-
+airclash|17|1|Standing|ground|LK|up|S=34,1|x=321,447|y=0|cam=192|-|land=49|free=-|path=-
+airclash|17|1|Standing|ground|LK|up|S=4,3|x=297,472|y=0|cam=192|-|land=51|free=-|path=-
+airclash|17|2|Crouching|ground|HK|super|S=8,1|x=453,315|y=0|cam=192|-|land=98|free=-|path=-
+airclash|17|2|Crouching|ground|LK|super-back|S=4,4|x=461,307|y=0|cam=192|-|land=-|free=-|path=-
+airclash|17|2|Crouching|ground|LK|up|S=28,1|x=450,318|y=0|cam=192|-|land=47|free=-|path=-
+airclash|17|2|Crouching|ground|LP|super|S=72,1|x=434,334|y=0|cam=64|-|land=98|free=-|path=-
+airclash|17|2|Hadouken|air|MP|back|S=35,1|x=478,290|y=102|cam=141|-|land=47|free=-|path=-
+airclash|17|2|Hadouken|ground|HP|super-back|S=18,1|x=413,352|y=0|cam=192|-|land=98|free=-|path=-
+airclash|17|2|Hadouken|ground|LP|forward|S=8,8|x=437,328|y=0|cam=192|-|land=54|free=-|path=-
+airclash|17|2|Hadouken|ground|MP|back|S=8,6|x=424,340|y=0|cam=192|15:b:424:326:0|land=-|free=32|path=326,0 326,0 326,0 326,0 326,0 313,0 301,0 291,0 281,0 273,0 266,0 261,0 256,0 253,0 251,0 250,0 250,0 250,0 250,0 250,0 250,0 247,0 244,0 241,0 238,0 235,0 232,0 229,0 226,0 223,0 220,0 217,0 214,0 211,0 208,0 205,0 202,0 199,0 196,0 193,0 190,0 187,0 184,0 181,0 178,0 175,0 172,0 169,0 166,0 163,0 160,0 157,0 154,0 151,0 148,0 145,0 142,0 139,0 136,0 133,0 130,0 127,0 124,0 121,0 118,0 115,0 112,0 109,0 106,0 103,0 100,0 98,0 97,0 96,0 95,0 94,0 93,0 92,0 91,0 90,0 89,0 88,0 87,0 86,0 85,0 84,0 83,0 82,0 82,0 82,0
+airclash|17|2|Jumping|air|HK|up|S=25,12|x=412,356|y=102|cam=192|32:b:412:356:108|land=63|free=64|path=356,111 356,111 356,111 356,111 356,111 356,111 356,111 356,111 356,111 356,111 356,111 347,111 338,110 329,108 320,107 311,104 302,101 293,98 284,94 275,90 266,85 258,80 249,74 244,68 240,61 236,53 231,45 227,37 222,28 218,19 214,9 209,0 206,0 203,0 200,0 197,0 194,0 191,0 188,0 185,0 182,0 179,0 176,0 173,0
+airclash|17|2|Jumping|air|LP|forward|S=25,24|x=465,304|y=102|cam=192|-|land=70|free=-|path=-
+airclash|17|2|Jumping|air|LP|super-back|S=25,24|x=416,352|y=102|cam=192|-|land=-|free=-|path=-
+airclash|17|2|Shinkuu Hadouken|air|PP|up|S=29,27|x=414,354|y=102|cam=192|98:b:414:354:70 104:b:414:345:70 109:b:414:336:70 114:b:414:327:69 120:b:414:318:69 126:b:414:309:68 132:b:414:300:68 138:b:414:291:67 144:b:414:282:67 150:b:414:273:66 151:b:414:264:66 152:b:414:264:66|land=183|free=184|path=354,70 354,70 354,70 354,70 354,70 345,70 336,70 336,70 336,70 336,70 336,70 327,69 327,69 327,69 327,69 327,69 318,69 318,69 318,69 318,69 318,69 318,69 309,68 309,68 309,68 309,68 309,68 309,68 300,68 300,68 300,68 300,68 300,68 300,68 291,67 291,67 291,67 291,67 291,67 291,67 282,67 282,67 282,67 282,67 282,67 282,67 273,66 273,66 273,66 273,66 273,66 273,66 264,66 264,66 264,66 264,66 264,66 264,66 264,66 255,65 246,64 246,64 246,64 246,64 246,64 246,64 246,64 246,64 246,64 246,64 237,64 228,63 219,61 210,59 201,57 192,54 183,50 174,46 165,42 156,37 148,31 139,25 134,19 130,12 126,4 121,0 118,0 115,0 112,0 109,0
+airclash|17|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|back|S=8,3|x=454,317|y=0|cam=192|-|land=111|free=-|path=-
+airclash|17|2|Standing|ground|HK|super-back|S=25,1|x=458,311|y=0|cam=64|-|land=98|free=-|path=-
+airclash|17|2|Tatsumaki Senpukyaku|air|HK|forward|S=29,26|x=421,347|y=102|cam=192|35:b:408:364:48|land=61|free=63|path=367,56 367,56 367,56 367,56 367,56 367,56 367,56 367,56 367,56 367,56 367,56 358,56 349,55 340,54 331,53 322,51 313,48 305,45 296,42 287,38 278,33 269,28 260,23 256,17 252,10 247,3 243,-4 238,0 235,0 232,0 229,0 226,0 223,0 220,0 217,0 214,0 211,0 208,0 205,0
+airclash|17|2|Tatsumaki Senpukyaku|air|LK|up|S=29,1|x=438,330|y=102|cam=192|35:b:430:330:98|land=64|free=65|path=330,93 330,93 330,93 330,93 330,93 330,93 330,93 330,93 330,93 330,93 330,93 321,93 312,92 303,90 294,88 285,86 276,83 267,79 258,75 249,71 240,66 232,60 223,54 218,48 214,41 210,33 205,25 201,17 196,8 192,0 189,0 186,0 183,0 180,0 177,0 174,0 171,0 168,0 165,0 162,0 159,0 156,0
+airclash|17|2|Tatsumaki Senpukyaku|air|MK|twice|S=45,1|x=471,297|y=102|cam=192|-|land=77|free=-|path=-
+airclash|17|2|Tatsumaki Senpukyaku|ground|HK|super-back|S=62,1|x=413,358|y=0|cam=64|-|land=95|free=-|path=-
+airclash|17|2|Tatsumaki Senpukyaku|ground|LK|forward|S=16,1|x=457,314|y=0|cam=192|-|land=47|free=-|path=-
+airclash|17|2|Tatsumaki Senpukyaku|ground|LK|twice|S=8,12|x=471,301|y=0|cam=192|-|land=88|free=-|path=-
+airclash|17|2|Tatsumaki Senpukyaku|ground|MK|up|S=8,13|x=469,303|y=0|cam=192|-|land=59|free=-|path=-
+airclash|18|1|Crouching|ground|LK|super|S=26,1|x=339,430|y=0|cam=64|-|land=94|free=-|path=-
+airclash|18|1|Crouching|ground|MP|back|S=4,9|x=354,415|y=0|cam=192|10:b:354:415:0|land=-|free=33|path=415,0 415,0 415,0 415,0 415,0 415,0 415,0 415,0 415,0 415,0 415,0 425,0 435,0 443,0 451,0 457,0 462,0 465,0 468,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 469,0 472,0 475,0 478,0 481,0 484,0 487,0 490,0 493,0 496,0 499,0 502,0 505,0 508,0 511,0 514,0 517,0 520,0 523,0 526,0 529,0 532,0 535,0 538,0 541,0 544,0 547,0 550,0 553,0 556,0 559,0 562,0 565,0 568,0 571,0 574,0 577,0 580,0 583,0 586,0 589,0 592,0 595,0 598,0 601,0 604,0 607,0 610,0 613,0 616,0 619,0 622,0 625,0 628,0 631,0 634,0 637,0 640,0 643,0 646,0 649,0 652,0
+airclash|18|1|Hyakuretsukyaku|air|LK|up|S=36,15|x=318,451|y=109|cam=192|56:b:318:451:55|land=77|free=78|path=451,49 451,49 451,49 451,49 451,49 451,49 451,49 460,48 470,48 480,46 490,45 500,43 510,40 520,37 530,34 540,30 550,26 559,21 569,16 574,10 579,5 584,0 587,0 590,0 593,0 596,0 599,0 602,0 605,0 608,0 611,0 614,0 617,0 620,0
+airclash|18|1|Hyakuretsukyaku|air|MK|forward|S=41,1|x=315,454|y=118|cam=192|30:b:315:367:104|land=62|free=64|path=364,103 364,103 364,103 364,103 364,103 364,103 364,103 364,103 364,103 364,103 364,103 374,102 384,101 394,100 404,98 414,96 424,94 434,91 444,87 454,84 463,79 473,75 483,70 488,64 493,58 498,52 502,45 507,38 512,31 517,23 522,14 527,5 536,0 540,0 544,0 547,0 550,0 553,0 555,0 557,0 558,0 559,0 560,0 561,0 564,0
+airclash|18|1|Hyakuretsukyaku|air|MK|super-forward|S=40,19|x=351,418|y=118|cam=192|29:b:351:402:61|land=63|free=52|path=398,75 398,75 398,75 398,75 398,75 398,75 398,75 398,75 398,75 398,75 398,75 406,75 414,75 422,75 429,74 437,73 445,72 453,71 461,69 469,67 477,64 485,61 492,58 496,55 500,51 504,47 508,43 512,38 516,33 519,28 523,22 527,16 531,10 535,3 539,-3 543,0 546,0 549,0 552,0 555,0 558,0 561,0 564,0 567,0 570,0 573,0 576,0
+airclash|18|1|Hyakuretsukyaku|ground|LK|super|S=15,9|x=305,464|y=0|cam=192|-|land=102|free=-|path=-
+airclash|18|1|Hyakuretsukyaku|ground|MK|back|S=34,1|x=320,449|y=0|cam=238|-|land=51|free=-|path=-
+airclash|18|1|Hyakuretsukyaku|ground|MK|super-forward|S=27,1|x=294,474|y=0|cam=64|-|land=93|free=-|path=-
+airclash|18|1|Jumping|air|HP|super|S=85,1|x=359,410|y=115|cam=192|-|land=93|free=-|path=-
+airclash|18|1|Jumping|air|LP|super|S=25,24|x=307,462|y=115|cam=192|-|land=117|free=-|path=-
+airclash|18|1|Jumping|air|MK|super-forward|S=25,2|x=325,444|y=115|cam=192|-|land=95|free=-|path=-
+airclash|18|1|Kikouken|ground|HP|back|S=26,1|x=306,442|y=0|cam=209|-|land=51|free=-|path=-
+airclash|18|1|Kikouken|ground|HP|up|S=26,1|x=333,415|y=0|cam=192|48:b:333:415:10|land=53|free=-|path=415,1 415,1 415,1 415,1 415,1 429,0 433,0 437,0 441,0 444,0 447,0 449,0 451,0 453,0 454,0 455,0 455,0 455,0
+airclash|18|1|Kikouken|ground|LP|up|S=14,1|x=321,428|y=0|cam=192|43:b:321:428:49|land=61|free=63|path=428,42 428,42 428,42 428,42 428,42 437,42 447,41 457,39 467,38 477,36 487,33 497,30 507,27 517,23 527,19 536,14 546,9 551,4 561,0 565,0 568,0 572,0 575,0 577,0 580,0 582,0 583,0 584,0 585,0 585,0 585,0
+airclash|18|1|Kikouken|ground|MP|super-back|S=61,1|x=340,408|y=0|cam=64|-|land=92|free=-|path=-
+airclash|18|1|Kikoushou|ground|PP|super-back|S=45,1|x=355,419|y=0|cam=64|-|land=154|free=-|path=-
+airclash|18|1|Standing|ground|LP|super-back|S=20,1|x=325,443|y=0|cam=192|-|land=94|free=-|path=-
+airclash|18|1|Standing|ground|MK|super-back|S=38,1|x=335,433|y=0|cam=64|-|land=94|free=-|path=-
+airclash|18|1|Standing|ground|MP|super|S=48,1|x=314,454|y=0|cam=64|-|land=94|free=-|path=-
+airclash|18|1|Tenshoukyaku|ground|HK|super-back|S=72,23|x=320,449|y=0|cam=64|-|land=114|free=-|path=-
+airclash|18|2|Crouching|ground|HK|forward|S=4,3|x=440,329|y=0|cam=192|-|land=55|free=-|path=-
+airclash|18|2|Crouching|ground|HP|up|S=33,1|x=474,295|y=0|cam=192|-|land=53|free=-|path=-
+airclash|18|2|Crouching|ground|HP|up|S=4,4|x=416,352|y=0|cam=192|8:h:416:352:0|land=-|free=-|path=352,10
+airclash|18|2|Crouching|ground|LK|super-forward|S=4,4|x=470,299|y=0|cam=192|-|land=100|free=-|path=-
+airclash|18|2|Hadouken|air|HP|super|S=61,1|x=478,290|y=102|cam=64|-|land=94|free=-|path=-
+airclash|18|2|Hadouken|air|HP|twice|S=29,7|x=472,297|y=102|cam=192|-|land=90|free=-|path=-
+airclash|18|2|Jumping|air|LK|back|S=25,17|x=421,348|y=102|cam=192|-|land=69|free=-|path=-
+airclash|18|2|Shinkuu Tatsumaki Senpukyaku|ground|KK|super-forward|S=56,1|x=464,307|y=0|cam=64|152:b:464:456:60 154:b:476:445:46 161:b:476:493:41 168:b:476:461:35 175:b:476:493:28 182:b:476:461:22 189:b:476:493:15 196:b:476:461:8 203:b:476:493:2 210:b:476:467:0|land=203|free=-|path=445,46 445,46 453,46 453,46 461,46 469,45 477,44 485,43 493,41 501,39 501,39 493,39 485,38 477,38 469,36 461,35 453,33 453,33 461,33 469,32 477,31 485,30 493,28 501,26 501,26 493,26 485,25 477,24 469,23 461,22 453,20 453,20 461,19 469,19 477,18 485,17 493,15 501,13 501,13 493,13 485,12 477,11 469,10 461,8 453,7 453,7 461,6 469,6 477,5 485,3 493,2 505,0 505,0 495,0 486,0 479,0 472,0 467,0 464,0 464,0 473,0 482,0 489,0 496,0
+airclash|18|2|Shoryuken|ground|LP|super-forward|S=19,1|x=451,310|y=0|cam=192|-|land=97|free=-|path=-
+airclash|18|2|Shoryuken|ground|MP|dash-forward|S=14,1|x=469,291|y=0|cam=192|32:h:408:309:118|land=-|free=-|path=318,118
+airclash|18|2|Shoryuken|ground|MP|twice|S=8,11|x=435,325|y=0|cam=192|21:h:399:325:52|land=-|free=-|path=325,59
+airclash|18|2|Standing|ground|HP|super-forward|S=46,1|x=443,325|y=0|cam=64|-|land=97|free=-|path=-
+airclash|18|2|Standing|ground|LP|up|S=23,1|x=417,352|y=0|cam=192|-|land=53|free=-|path=-
+airclash|18|2|Standing|ground|MK|dash-forward|S=29,1|x=431,337|y=0|cam=192|-|land=78|free=-|path=-
+airclash|18|2|Standing|ground|MP|dash-forward|S=15,1|x=463,306|y=0|cam=192|-|land=78|free=-|path=-
+airclash|18|2|Standing|ground|MP|super-back|S=60,1|x=451,317|y=0|cam=64|-|land=97|free=-|path=-
+airclash|18|2|Standing|ground|MP|super-forward|S=81,1|x=420,349|y=0|cam=64|-|land=95|free=-|path=-
+airclash|18|2|Tatsumaki Senpukyaku|air|MK|super-back|S=43,1|x=409,359|y=102|cam=64|-|land=97|free=-|path=-
+airclash|18|2|Tatsumaki Senpukyaku|air|MK|up|S=29,1|x=456,312|y=102|cam=192|48:b:420:312:46|land=74|free=75|path=312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 312,38 300,38 288,37 276,36 264,34 252,32 240,30 228,27 216,24 204,20 192,16 181,11 172,7 166,1 160,0 156,0 152,0 148,0 144,0 140,0 136,0 132,0 128,0 124,0 120,0 116,0 112,0

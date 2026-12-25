@@ -471,6 +471,21 @@ def air_guards(text):
     return out
 
 
+def _threat(rom, path, things):
+    """Performance.threat: when byte 10 of the frame on screen says so. Whoever holds away in the air takes the guard pose then, at any distance [ROM 0x0123AC, 0x01234A]"""
+    out = []
+    for k, p in enumerate([path] + [q for _, q in things]):
+        on = [i for i, q in enumerate(p) if q[2] and rom.data[q[2] + 10] & 0xE0 in (0x80, 0xA0)]
+        for i in on:
+            if out and out[-1][2] == k and out[-1][1] == i - 1:
+                out[-1][1] = i
+            else:
+                out.append([i, i, k])
+        if k and on and on[-1] == len(p) - 1:
+            out[-1][1] = 9999                                    # and as long as it flies
+    return out
+
+
 def _performed(rom, number, runs, several, common, strong=False, varying=(), move=None, contacts=None, limit=None):
     runs = sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1]))         # what is done most first
     out = []
@@ -508,7 +523,7 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
         out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
                                phases=_solo(path, hits, free, wait), after=after,
                                wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
-                               grips=not held and not through and outside > 3, loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
+                               grips=not held and not through and outside > 3, threat=_threat(rom, path, mine), loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
     labels = [p.label for p in out]
     for p, run in zip(out, runs):                      # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -516,12 +531,32 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
     return out
 
 
+LAUNCH, STEER = 0x08C5DC, 0x08C816                    # a super jump: per character straight up, forward, back: (speed up, gravity, speed across, what that gains a tick); what a held direction adds a tick: (toward, away)
+TERMINAL = 0x08BC46                                   # word per character: the fastest fall, 1/256 pixels a tick [ROM 0x010C0C]
+STEERS_AFTER = 7                                      # ticks in the air before a held direction counts [ROM 0x010B3E]
+
+
+LEAPS = ("up", "forward", "back", "super", "super-forward", "super-back")
+
+
+def _steer(rom, number, what):
+    """[speed across when it leaves the ground, what that gains a tick, what holding away gains, the most, ticks before that counts, speed down when it leaves
+    the ground, gravity on the way up, on the way down, the fastest fall, what holding forward gains], 1/256 pixels, forward and down positive [ROM 0x010B36, 0x010BA2]"""
+    k = ("super", "super-forward", "super-back").index(what)
+    word = lambda at: (rom.u16(at) + 0x8000) % 0x10000 - 0x8000
+    at = LAUNCH + 24 * number + 8 * k
+    return [-word(at + 4), -word(at + 6), -word(STEER + 12 * number + 4 * k + 2), word(HIGH_SPEED + 4 * number + 2), STEERS_AFTER, word(at), word(at + 2), word(HIGH_FALL + 2 * number), word(TERMINAL + 2 * number), -word(STEER + 12 * number + 4 * k)]
+
+
+DRIFTS = {2: 0x026490}                               # who is moved by a direction held in the air on top of all that, [ROM 0x026412]: right, left (1/256 pixels a tick), and 10 further on the same after a super jump
+
+
 def _leap(rom, c, number, what, turn):
     """Performance.leap [ROM 0x010BA2: speeds, 0x010B1E: gravity after a super jump]"""
     high = what.startswith("super")
     pose = next(a for a in c.anims if a.id == GUARDS).frames[0].addr
     out = {"fall": (rom.u16(HIGH_FALL + 2 * number) if high else rom.u16(FALL + 24 * number)) / 256, "back": rom.u16((HIGH_SPEED if high else SPEED) + 4 * number + 2) / 256, "guard": pose}
-    return {**out, **({"again": True} if high else {}), **({"dash": turn} if what.startswith("dash") else {})}
+    return {**out, **({"again": True, "steer": _steer(rom, number, what)} if high else {}), **({"drift": rom.u16(DRIFTS[number] + 10 * high)} if number in DRIFTS and what in LEAPS else {}), **({"dash": turn} if what.startswith("dash") else {})}
 
 
 def _movements(c, number, runs, rom):

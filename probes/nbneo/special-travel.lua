@@ -12,7 +12,7 @@
 --     recovery every line must repeat (tests/test_viewer.py). near = P2 point blank until S, then away; toward = 6 held (Zabel only
 --     has versions for it: normal-variants.json). DOWN stays held through a crouching normal. A jumping one is pressed when the
 --     character is 60 pixels up, or on the way down from a lower jump.
---   PROBE_MOVES=1  dashes and plain jumps instead: `leg <slug> <dash-forward|dash-back|..-held|air-dash-..|leap-up|leap-forward|leap-back> - ...`.
+--   PROBE_MOVES=1  dashes and plain jumps instead: `leg <slug> <dash-forward|dash-back|..-held|air-dash-..|leap-up|leap-forward|leap-back|super-up|super-forward|super-back> - ...`.
 --     A dash starts on the tick with +0x115 (IS_DASHING) set, a jump on the one with +0x06 == 6 (its crouch before leaving the ground
 --     is in it). `-held` = the second press of the direction stays down, for at most 90 ticks. move= holds +0x06/+0x07 instead. `none` = no such move.
 --     Airborne ticks must repeat games/vsav/jump-timing.json (tests/test_viewer.py).
@@ -201,7 +201,7 @@ local function leg(C, btn, mode, close)
     end
     rows[#rows + 1] = s
     local k = #rows
-    if go_by then if pressed and not S and s.st == 0 and (go_by == 'dash' and u8(B1, DASHING) ~= 0 or go_by == 'jump' and s.sub == 6) then S = k end
+    if go_by then if pressed and not S and s.st == 0 and (go_by == 'dash' and u8(B1, DASHING) ~= 0 or go_by == 'jump' and s.sub == 6 or go_by == 'super' and s.sub == 0x0E) then S = k end
     elseif normal then if pressed and not S and s.st == 0 and (air and s.att ~= 0 or not air and s.sub == 0x0A) then S = k end
     elseif pressed and not S and s.st == 0 and (s.sub == 0x0E or s.sub == 0x10 or s.sub == 0x12) then S = k end
     if S and not F and k > S and s.st == 0 and (s.sub == 0 or go_by and s.sub <= 4) then F = k end      -- 2 and 4: a held dash that ends in a walk
@@ -363,15 +363,16 @@ local function normals()
   say('done ' .. n .. ' normals')
 end
 local MOVEMENTS = { { 'dash-forward', '66', 'dash' }, { 'dash-forward-held', '66', 'dash', held = true }, { 'dash-back', '44', 'dash' }, { 'dash-back-held', '44', 'dash', held = true },
-  { 'air-dash-forward', '66', 'dash', air = true }, { 'air-dash-back', '44', 'dash', air = true }, { 'leap-up', '8', 'jump' }, { 'leap-forward', '9', 'jump' }, { 'leap-back', '7', 'jump' } }
+  { 'air-dash-forward', '66', 'dash', air = true }, { 'air-dash-back', '44', 'dash', air = true }, { 'leap-up', '8', 'jump' }, { 'leap-forward', '9', 'jump' }, { 'leap-back', '7', 'jump' },
+  { 'super-up', '28', 'super', only = 'lilith' }, { 'super-forward', '29', 'super', only = 'lilith' }, { 'super-back', '27', 'super', only = 'lilith' } }     -- hers alone [ROM 0x04DE62]
 local function movements()
   local n, seen = 0, {}
   for _, C in ipairs(CASES) do
     if not seen[C.slug] and (not ONLY or (',' .. ONLY .. ','):find(',' .. C.slug .. ',', 1, true)) then
       seen[C.slug] = true
-      for _, v in ipairs(MOVEMENTS) do
+      for _, v in ipairs(MOVEMENTS) do if not v.only or v.only == C.slug then
         leg({ slug = C.slug, input = v[1], kind = 'motion', motion = v[2], move = v[3], hold_on = v.held }, {}, v.air and 'air' or 'ground', false); n = n + 1
-      end
+      end end
     end
   end
   say('done ' .. n .. ' movements')

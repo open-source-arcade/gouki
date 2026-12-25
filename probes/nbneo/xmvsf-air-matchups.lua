@@ -2,10 +2,10 @@
 --   Run probes/nbneo/xmvsf-specials.lua first: this starts from the fight.nbs it leaves in PROBE_TMP (one character against Ryu).
 --   PROBE_TMP=<that directory> PROBE_COUNT=60 PROBE_SEED=1 PROBE_TRAVEL=<gouki>/games/xmvsf/sources/move-names.txt ./nbneo-gui --set xmvsf
 --     --rom-dir <roms> --script probes/nbneo/xmvsf-air-matchups.lua 2>&1 | grep -a '^airclash|'   # once per character, about 30 s
---   One time in two it is the character who jumps and Ryu who attacks. seeds 1 and up differ; 2 and 5 together, sorted by character and without the last lines, are games/xmvsf/sources/air-guard-matchups.txt
+--   One time in two it is the character who jumps and Ryu who attacks. seeds 1 and up differ; 2 and 5 (60 for each) together, sorted by character and without the last lines, are games/xmvsf/sources/air-guard-matchups.txt, followed by seed 7 (40 for each) in the same order
 --   PASS: PROBE_COUNT lines and no ERR, over a third of them with a touch, and the same text a second time.
 -- airclash|character|1 or 2: who attacks (2 is Ryu)|move|ground or air|button|jump|S=first tick of the move, of the jump's input|x=where each stood on the tick before that, attacker first|
---   y=height of the attacker on S|cam=left edge of the screen then|touches: tick:b blocked, h hit or g grabbed:where both stood on the tick before:height of the jumper then|
+--   y=height of the attacker on S|cam=left edge of the screen then (64 = not known: the word is 0 while somebody is high up in a super jump)|touches: tick:b blocked, h hit or g grabbed:where both stood on the tick before:height of the jumper then|
 --   land=tick the jumper is down|free=first tick a light punch of the jumper shows, tried on every tick from 14 after the last block on (- = not tried: hit, or landed before a touch)|
 --   path=places and heights of the jumper from the first touch on, one a tick
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')

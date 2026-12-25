@@ -2,6 +2,7 @@
 --   Run probes/nbneo/xmvsf-specials.lua first: this starts from the fight.nbs it leaves in PROBE_TMP (one character against Ryu). Then, once per character,
 --   PROBE_TMP=<that directory> ./nbneo-gui --set xmvsf --rom-dir <roms> --script probes/nbneo/xmvsf-air.lua 2>&1 | grep -a '^air|'   # 5 s
 --   all of it, sorted, is games/xmvsf/sources/air-moves.txt; then python3 tools/xmvsf_air.py
+--   PROBE_STEER=1: the super jumps with a direction held from the end of the input on instead; that is games/xmvsf/sources/super-jump-steering.txt
 --   PASS: one line for each of WAYS and no ERR; Ryu's "up" is 103 pixels high and lands on tick 49, his "super" goes higher, his "twice" is the same as "up".
 -- air|character|what|input tick of the second part|dx,height:record*ticks of every tick, the first is the one the first input is on
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')
@@ -14,7 +15,9 @@ local WAYS = {
   { 'super', { { '2', 2 }, { '8', 5 } } }, { 'super-forward', { { '2', 2 }, { '9', 5 } } }, { 'super-back', { { '2', 2 }, { '7', 5 } } },
   { 'twice', { { '8', 5 } }, { { '8', 5 } } }, { 'twice-forward', { { '9', 5 } }, { { '9', 5 } } }, { 'thrice', { { '8', 5 } }, { { '8', 4 }, { '5', 12 }, { '8', 5 } } },
   { 'dash-forward', { { '8', 5 } }, TAP('6') }, { 'dash-back', { { '8', 5 } }, TAP('4') }, { 'dash-up', { { '8', 5 } }, TAP('8') }, { 'dash-down', { { '8', 5 } }, TAP('2') } }
-WAYS[#WAYS + 1] = { 'ground-dash-forward', TAP('6') }; WAYS[#WAYS + 1] = { 'ground-dash-back', TAP('4') }
+if os.getenv('PROBE_STEER') then WAYS = {}; for _, w in ipairs({ { 'super', '8' }, { 'super-forward', '9' }, { 'super-back', '7' } }) do for _, d in ipairs({ { 'away', '4' }, { 'toward', '6' } }) do
+  WAYS[#WAYS + 1] = { w[1] .. '+' .. d[1], { { '2', 2 }, { w[2], 5 }, { d[2], 80 } } } end end
+else WAYS[#WAYS + 1] = { 'ground-dash-forward', TAP('6') }; WAYS[#WAYS + 1] = { 'ground-dash-back', TAP('4') } end
 nb.task(function() local ok, e = pcall(function()
   nb.step(60)
   for _, way in ipairs(WAYS) do for _, from in ipairs(way[3] and { 14, 24, 34 } or { 0 }) do

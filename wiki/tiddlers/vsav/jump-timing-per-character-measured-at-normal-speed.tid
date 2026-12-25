@@ -105,6 +105,9 @@ So the landing tick K is the first k with v₀ + k·g < 0 and k·v₀ + g·k(k+1
 
 * <<ev ROM>> ''No super or high jump in the jump start-up.'' `Jump_StartUp` (`0x027A34`) chooses one of three 16-byte entries (0 neutral, 16 forward, 32 back) from the stick bits of `+0x123`; there is no fourth entry and no other selector. When `+0x3B4` is non-zero the choice is taken from `+0x20B` instead — `+0x3B4` read 0 at the start of every timed leg, and what sets it is <<ev OPEN>>.
 * <<ev ROM>> The airborne ladder calls `0x0272F6`: up ''pressed'' (`+0x127` bit 3), `CHAR_ID` == 0, and `+0x197` == 0 → `0x02738A`.
+* <<ev ROM>> ''Lilith has a super jump all the same: it is one of her special moves'' (`0x04DE62`, move `0x0A`), down and then up, up-forward or up-back. After 6 ticks she is in the ordinary jump state (6/2), so the rest goes as in a jump. <<evd MEASURED 2026-12-25>> She lands on tick 55 straight up and back, 53 forward, and is free on 62, 60 and 62; a plain jump lands on 43 or 44. Straight up she gets 103 pixels high instead of 73 (`games/vsav/sources/movement-travel-census.txt`).
+* <<ev ROM>> ''Morrigan's down and up is not one'' (`0x039870`): it only sets her dash state, another way to start the dash.
+* <<ev OPEN>> How Lilith's attacks and guard out of the super jump are timed; only the empty jump was recorded.
 * <<evd MEASURED 2026-10-05>> ''Bulleta's air jump'': a neutral jump with up pressed again 15 frames after take-off re-arms Y_VELOCITY to 442368 (her neutral take-off), spends 8 ticks in LANDED_STATE `0x12`, and lands 75 ticks after the first take-off instead of 43. The same input does nothing for the other 14 (`jump_timing.air_jump`, neutral rows; forward and back were not tested, so those cells are NULL).
 
 !! Against the earlier numbers
