@@ -56,11 +56,13 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 
 !! Jumps
 
-`probes/nbneo/xmvsf-jumps.lua` recorded the plain jumps, `probes/nbneo/xmvsf-specials.lua` the attacks in them, pressed near the top and, as "late", so that they hit 5 ticks before the landing; `python3 tools/xmvsf_jumps.py` compares the two.
+`probes/nbneo/xmvsf-jumps.lua` recorded the plain jumps, `probes/nbneo/xmvsf-specials.lua` the attacks in them, pressed near the top and, as "late", so that they hit 4 to 7 ticks before the landing; `python3 tools/xmvsf_jumps.py` compares the two.
 
-* ''An attack does not change the jump'': all 570 begin, two ticks after the button, at the height the plain jump has there [MEASURED].
+* ''An attack does not change the jump'': all 540 begin, on the tick after the button, at the height the plain jump has there [MEASURED].
 * ''The attack holds the jump still for a tick'', and it can land a few ticks later than the plain jump, for some because the feet are below the floor before the landing counts [MEASURED].
 * ''The three directions are not one jump'': Ryu's goes 103 pixels high straight up, 106 forward and 114 back. Sabretooth's goes 136 high straight up and 80 forward, which lands 12 ticks sooner [MEASURED].
+* ''Special moves in the air are of three kinds'' (`games/xmvsf/sources/jump-travel.txt`). Some go on with the jump, as Ryu's and Ken's Tatsumaki Senpukyaku and Chun-Li's Hyakuretsukyaku. Some hold the fall up and drift a little, 20 to 50 pixels, the way the jump went, as every Hadouken, Optic Blast and Typhoon. Some take no notice of the jump: Drill Claw, Shoryuken, Scissors Kick, Cannon Drill, Multiple Punches. The page has a version for each jump only where it makes a difference [MEASURED].
+* ''They come out close to the ground too'': Hadouken at 49 pixels, Optic Blast at 42, Yoga Fire at 39. From the top of a jump those pass over somebody who stands [MEASURED].
 * ''Who comes down on somebody is pushed off them only when low'': both are then moved apart at once, by up to 16 pixels each [ROM 0x0104D0; MEASURED].
 * ''Holding up and back guards'' instead of jumping, when the other one is attacking already [MEASURED].
 
@@ -114,8 +116,9 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.
 * [OPEN] Compare: what follows was measured on somebody who stands on the ground. For one hit in the air, or on a tick of the move that no distance gave, the page says that it is not known.
+* [OPEN] Compare: a beam stays where it is when its owner is pushed. Magneto's EM Disruptor from a jump forward hits somebody closer than about 60 pixels in the game and misses on the page.
+* [OPEN] Moves in the air that aim (Double Typhoon, Hyper Graviton, Magnetic Tempest, Killer Bee Assault, the teleports) were recorded with the opponent 200 pixels away; the page says "Uncertain". The throws in the air (Power Drain, Spinning Piledriver) and the flights have only the one jump straight up.
 * [OPEN] Compare: two who jump over each other, or begin on top of each other. Nearly all of the 11 wrong or late answers of 746 with jumping attacks are of these (`games/xmvsf/sources/jump-matchups.txt`): the page never turns anybody round.
-* [OPEN] The special moves in the air are recorded from the top of a jump straight up only. Most of them pass over a standing opponent, so what follows is not known for them.
 * [OPEN] Compare: one hit in the middle of a move is free on the tick it says in four cases of five (on a standing one 78 of 79). They can take more or fewer hits of the same move.
 * [OPEN] Compare: Juggernaut's armour is not in it. The page stuns them, and it does not know how many hits, or which moves, the armour holds against.
 * [OPEN] Compare: a projectile that meets one of a super. Who is left is not worked out, so the page says "Uncertain". The same for the moves in `varies.txt`: how they aim is not decoded.

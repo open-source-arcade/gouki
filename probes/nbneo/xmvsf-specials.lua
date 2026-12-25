@@ -159,8 +159,9 @@ end
 local function wait(n) for _ = 1, n do tick() end end
 
 local function perform(motion, keys, air)
-  local way, press_on = motion:match('^(%d)/(%d+)$')           -- in a jump that way, the button on that tick of it
-  if way then hold(pad(way)); wait(5); release(); nb.input.commit(); wait(press_on - 6); motion = '5'
+  local way, on, rest = motion:match('^(%d)/(%d+)/?(.*)$')     -- in a jump that way, the button two ticks after that tick of it, and the motion just before
+  if way then motion = rest == '' and '5' or rest
+    hold(pad(way)); wait(5); release(); nb.input.commit(); wait(math.max(0, on - 4 - (({['360'] = 7, x5 = 18})[motion] or 2 * #motion)))
   elseif air then hold(pad('8')); wait(5); release(); nb.input.commit(); wait(16) end
   local idle0 = 0
   local names = {}; for _, b in ipairs(keys) do names[#names + 1] = 'p1 fire ' .. b end

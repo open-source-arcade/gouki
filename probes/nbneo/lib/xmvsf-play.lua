@@ -36,8 +36,12 @@ local function moves(id)
   return out
 end
 
--- ticks from the first input of a move to the button, when it is one that follows a jump
-local function wait(move) return tonumber(move[3]:match('^%d/(%d+)$') or 22) - 1 end
+-- a move in a jump, as tools/xmvsf_jumps.py writes it: the way to jump, the motion, and the ticks before the motion begins
+local function jump(move)
+  local way, on, rest = move[3]:match('^(%d)/(%d+)/?(.*)$'); if not way then return nil, move[3], 21 end
+  local motion = rest == '' and '5' or rest; return way, motion, math.max(5, on + 1 - (({['360'] = 7, x5 = 18})[motion] or 2 * #motion))
+end
+local function wait(move) return ({jump(move)})[3] end
 
 -- the inputs of a move as one list of keys per tick, as xmvsf-specials.lua makes them
 local function script(who, move, late)
@@ -50,9 +54,8 @@ local function script(who, move, late)
   end
   local keys = MANY[move[4]] or {}; if #keys == 0 then for n in move[4]:gmatch('%u+') do keys[#keys + 1] = ID[n] end end
   put('5', {}, late)
-  local motion, way = move[3], move[3]:match('^(%d)/')
-  if move[2] == 'air' then put(way or '8', {}, 5); put('5', {}, wait(move) - 5) end
-  if way then motion = '5' end
+  local way, motion, ticks = jump(move)
+  if move[2] == 'air' then put(way or '8', {}, 5); put('5', {}, ticks - 5) end
   if motion == 'x5' then for _ = 1, 6 do put('5', keys, 2); put('5', {}, 2) end
   elseif motion:find(' ') then for w in motion:gmatch('%S+') do if ID[w] then put('5', {ID[w]}, 3) else put(w, {}, 3) end; put('5', {}, 2) end
   else

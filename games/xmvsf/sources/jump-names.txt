@@ -338,23 +338,291 @@
 17|Jumping forward, late|normal|air|9/41|LP|
 17|Jumping forward, late|normal|air|9/38|MK|
 17|Jumping forward, late|normal|air|9/39|MP|
-18|Jumping back|normal|air|7/22|P K|
-18|Jumping back, late|normal|air|7/42|HK|
-18|Jumping back, late|normal|air|7/36|HP|
-18|Jumping back, late|normal|air|7/44|LK|
-18|Jumping back, late|normal|air|7/44|LP|
-18|Jumping back, late|normal|air|7/42|MK|
-18|Jumping back, late|normal|air|7/42|MP|
-18|Jumping, late|normal|air|8/42|HK|
-18|Jumping, late|normal|air|8/36|HP|
-18|Jumping, late|normal|air|8/44|LK|
-18|Jumping, late|normal|air|8/44|LP|
-18|Jumping, late|normal|air|8/42|MK|
-18|Jumping, late|normal|air|8/42|MP|
-18|Jumping forward|normal|air|9/22|P K|
-18|Jumping forward, late|normal|air|9/42|HK|
-18|Jumping forward, late|normal|air|9/36|HP|
-18|Jumping forward, late|normal|air|9/44|LK|
-18|Jumping forward, late|normal|air|9/44|LP|
-18|Jumping forward, late|normal|air|9/42|MK|
-18|Jumping forward, late|normal|air|9/42|MP|
+0|Drill Claw, late|special|air|8/42/5|MP+LK|
+1|Optic Blast, late|special|air|8/40/236|HP|
+1|Optic Blast, late|special|air|8/40/236|LP|
+1|Optic Blast, late|special|air|8/40/236|MP|
+1|Optic Blast, jump forward|special|air|9/26/236|HP|
+1|Optic Blast, jump forward, late|special|air|9/40/236|HP|
+1|Optic Blast, jump forward|special|air|9/26/236|LP|
+1|Optic Blast, jump forward, late|special|air|9/40/236|LP|
+1|Optic Blast, jump forward|special|air|9/26/236|MP|
+1|Optic Blast, jump forward, late|special|air|9/40/236|MP|
+1|Optic Blast, jump back|special|air|7/26/236|HP|
+1|Optic Blast, jump back, late|special|air|7/42/236|HP|
+1|Optic Blast, jump back|special|air|7/26/236|LP|
+1|Optic Blast, jump back, late|special|air|7/42/236|LP|
+1|Optic Blast, jump back|special|air|7/26/236|MP|
+1|Optic Blast, jump back, late|special|air|7/42/236|MP|
+1|Optic Array, late|super|air|8/40/63214|PP|
+1|Optic Array, jump forward|super|air|9/30/63214|PP|
+1|Optic Array, jump forward, late|super|air|9/40/63214|PP|
+1|Optic Array, jump back|super|air|7/30/63214|PP|
+1|Optic Array, jump back, late|super|air|7/42/63214|PP|
+2|Typhoon, late|special|air|8/41/236|HP|
+2|Typhoon, late|special|air|8/41/236|LP|
+2|Typhoon, late|special|air|8/41/236|MP|
+2|Typhoon, jump forward|special|air|9/26/236|HP|
+2|Typhoon, jump forward, late|special|air|9/40/236|HP|
+2|Typhoon, jump forward|special|air|9/26/236|LP|
+2|Typhoon, jump forward, late|special|air|9/40/236|LP|
+2|Typhoon, jump forward|special|air|9/26/236|MP|
+2|Typhoon, jump forward, late|special|air|9/40/236|MP|
+2|Typhoon, jump back|special|air|7/26/236|HP|
+2|Typhoon, jump back, late|special|air|7/41/236|HP|
+2|Typhoon, jump back|special|air|7/26/236|LP|
+2|Typhoon, jump back, late|special|air|7/41/236|LP|
+2|Typhoon, jump back|special|air|7/26/236|MP|
+2|Typhoon, jump back, late|special|air|7/41/236|MP|
+2|Double Typhoon, late|special|air|8/41/214|HP|
+2|Double Typhoon, late|special|air|8/41/214|LP|
+2|Double Typhoon, late|special|air|8/41/214|MP|
+2|Double Typhoon, jump forward|special|air|9/26/214|HP|
+2|Double Typhoon, jump forward, late|special|air|9/40/214|HP|
+2|Double Typhoon, jump forward|special|air|9/26/214|LP|
+2|Double Typhoon, jump forward, late|special|air|9/40/214|LP|
+2|Double Typhoon, jump forward|special|air|9/26/214|MP|
+2|Double Typhoon, jump forward, late|special|air|9/40/214|MP|
+2|Double Typhoon, jump back|special|air|7/26/214|HP|
+2|Double Typhoon, jump back, late|special|air|7/41/214|HP|
+2|Double Typhoon, jump back|special|air|7/26/214|LP|
+2|Double Typhoon, jump back, late|special|air|7/41/214|LP|
+2|Double Typhoon, jump back|special|air|7/26/214|MP|
+2|Double Typhoon, jump back, late|special|air|7/41/214|MP|
+2|Lightning Attack, late|special|air|8/41/5|MP+LK|
+2|Lightning Attack, jump forward|special|air|9/22/5|MP+LK|
+2|Lightning Attack, jump forward, late|special|air|9/40/5|MP+LK|
+2|Lightning Attack, jump back|special|air|7/22/5|MP+LK|
+2|Lightning Attack, jump back, late|special|air|7/41/5|MP+LK|
+2|Lightning Storm, late|super|air|8/41/236|PP|
+3|Multiple Punches, late|special|air|8/41/236|HP|
+3|Multiple Punches, late|special|air|8/41/236|LP|
+3|Multiple Punches, late|special|air|8/41/236|MP|
+4|Kinetic Card, late|special|air|8/46/236|HP|
+4|Kinetic Card, late|special|air|8/46/236|LP|
+4|Kinetic Card, late|special|air|8/46/236|MP|
+4|Kinetic Card, jump forward|special|air|9/26/236|HP|
+4|Kinetic Card, jump forward, late|special|air|9/45/236|HP|
+4|Kinetic Card, jump forward|special|air|9/26/236|LP|
+4|Kinetic Card, jump forward, late|special|air|9/45/236|LP|
+4|Kinetic Card, jump forward|special|air|9/26/236|MP|
+4|Kinetic Card, jump forward, late|special|air|9/45/236|MP|
+4|Kinetic Card, jump back|special|air|7/26/236|HP|
+4|Kinetic Card, jump back, late|special|air|7/45/236|HP|
+4|Kinetic Card, jump back|special|air|7/26/236|LP|
+4|Kinetic Card, jump back, late|special|air|7/45/236|LP|
+4|Kinetic Card, jump back|special|air|7/26/236|MP|
+4|Kinetic Card, jump back, late|special|air|7/45/236|MP|
+7|EM Disruptor, late|special|air|8/36/41236|HP|
+7|EM Disruptor, late|special|air|8/36/41236|LP|
+7|EM Disruptor, late|special|air|8/36/41236|MP|
+7|EM Disruptor, jump forward|special|air|9/30/41236|HP|
+7|EM Disruptor, jump forward, late|special|air|9/36/41236|HP|
+7|EM Disruptor, jump forward|special|air|9/30/41236|LP|
+7|EM Disruptor, jump forward, late|special|air|9/36/41236|LP|
+7|EM Disruptor, jump forward|special|air|9/30/41236|MP|
+7|EM Disruptor, jump forward, late|special|air|9/36/41236|MP|
+7|EM Disruptor, jump back|special|air|7/30/41236|HP|
+7|EM Disruptor, jump back, late|special|air|7/36/41236|HP|
+7|EM Disruptor, jump back|special|air|7/30/41236|LP|
+7|EM Disruptor, jump back, late|special|air|7/36/41236|LP|
+7|EM Disruptor, jump back|special|air|7/30/41236|MP|
+7|EM Disruptor, jump back, late|special|air|7/36/41236|MP|
+7|Hyper Graviton, late|special|air|8/36/63214|HK|
+7|Hyper Graviton, late|special|air|8/36/63214|LK|
+7|Hyper Graviton, late|special|air|8/36/63214|MK|
+7|Hyper Graviton, jump forward|special|air|9/30/63214|HK|
+7|Hyper Graviton, jump forward, late|special|air|9/36/63214|HK|
+7|Hyper Graviton, jump forward|special|air|9/30/63214|LK|
+7|Hyper Graviton, jump forward, late|special|air|9/36/63214|LK|
+7|Hyper Graviton, jump forward|special|air|9/30/63214|MK|
+7|Hyper Graviton, jump forward, late|special|air|9/36/63214|MK|
+7|Hyper Graviton, jump back|special|air|7/30/63214|HK|
+7|Hyper Graviton, jump back, late|special|air|7/36/63214|HK|
+7|Hyper Graviton, jump back|special|air|7/30/63214|LK|
+7|Hyper Graviton, jump back, late|special|air|7/36/63214|LK|
+7|Hyper Graviton, jump back|special|air|7/30/63214|MK|
+7|Hyper Graviton, jump back, late|special|air|7/36/63214|MK|
+7|Magnetic Blast, late|special|air|8/36/896|HP|
+7|Magnetic Blast, late|special|air|8/36/896|LP|
+7|Magnetic Blast, late|special|air|8/36/896|MP|
+7|Magnetic Blast, jump forward|special|air|9/26/896|HP|
+7|Magnetic Blast, jump forward, late|special|air|9/36/896|HP|
+7|Magnetic Blast, jump forward|special|air|9/26/896|LP|
+7|Magnetic Blast, jump forward, late|special|air|9/36/896|LP|
+7|Magnetic Blast, jump forward|special|air|9/26/896|MP|
+7|Magnetic Blast, jump forward, late|special|air|9/36/896|MP|
+7|Magnetic Blast, jump back|special|air|7/26/896|HP|
+7|Magnetic Blast, jump back, late|special|air|7/36/896|HP|
+7|Magnetic Blast, jump back|special|air|7/26/896|LP|
+7|Magnetic Blast, jump back, late|special|air|7/36/896|LP|
+7|Magnetic Blast, jump back|special|air|7/26/896|MP|
+7|Magnetic Blast, jump back, late|special|air|7/36/896|MP|
+7|Magnetic Tempest, late|super|air|8/36/236|KK|
+7|Magnetic Tempest, jump forward|super|air|9/26/236|KK|
+7|Magnetic Tempest, jump forward, late|super|air|9/36/236|KK|
+7|Magnetic Tempest, jump back|super|air|7/26/236|KK|
+7|Magnetic Tempest, jump back, late|super|air|7/36/236|KK|
+9|Hadouken, late|special|air|8/40/236|HP|
+9|Hadouken, late|special|air|8/40/236|LP|
+9|Hadouken, late|special|air|8/40/236|MP|
+9|Hadouken, jump forward|special|air|9/26/236|HP|
+9|Hadouken, jump forward, late|special|air|9/40/236|HP|
+9|Hadouken, jump forward|special|air|9/26/236|LP|
+9|Hadouken, jump forward, late|special|air|9/40/236|LP|
+9|Hadouken, jump forward|special|air|9/26/236|MP|
+9|Hadouken, jump forward, late|special|air|9/40/236|MP|
+9|Hadouken, jump back|special|air|7/26/236|HP|
+9|Hadouken, jump back, late|special|air|7/42/236|HP|
+9|Hadouken, jump back|special|air|7/26/236|LP|
+9|Hadouken, jump back, late|special|air|7/42/236|LP|
+9|Hadouken, jump back|special|air|7/26/236|MP|
+9|Hadouken, jump back, late|special|air|7/42/236|MP|
+9|Tatsumaki Senpukyaku, late|special|air|8/38/214|HK|
+9|Tatsumaki Senpukyaku, late|special|air|8/38/214|LK|
+9|Tatsumaki Senpukyaku, late|special|air|8/38/214|MK|
+9|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|HK|
+9|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|HK|
+9|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|LK|
+9|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|LK|
+9|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|MK|
+9|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|MK|
+9|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|HK|
+9|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|HK|
+9|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|LK|
+9|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|LK|
+9|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|MK|
+9|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|MK|
+9|Shinkuu Hadouken, late|super|air|8/40/236|PP|
+9|Shinkuu Hadouken, jump back|super|air|7/26/236|PP|
+10|Hadouken, late|special|air|8/40/236|HP|
+10|Hadouken, late|special|air|8/40/236|LP|
+10|Hadouken, late|special|air|8/40/236|MP|
+10|Hadouken, jump forward|special|air|9/26/236|HP|
+10|Hadouken, jump forward, late|special|air|9/40/236|HP|
+10|Hadouken, jump forward|special|air|9/26/236|LP|
+10|Hadouken, jump forward, late|special|air|9/40/236|LP|
+10|Hadouken, jump forward|special|air|9/26/236|MP|
+10|Hadouken, jump forward, late|special|air|9/40/236|MP|
+10|Hadouken, jump back|special|air|7/26/236|HP|
+10|Hadouken, jump back, late|special|air|7/42/236|HP|
+10|Hadouken, jump back|special|air|7/26/236|LP|
+10|Hadouken, jump back, late|special|air|7/42/236|LP|
+10|Hadouken, jump back|special|air|7/26/236|MP|
+10|Hadouken, jump back, late|special|air|7/42/236|MP|
+10|Shoryuken, late|special|air|8/40/623|HP|
+10|Shoryuken, late|special|air|8/40/623|LP|
+10|Shoryuken, late|special|air|8/40/623|MP|
+10|Shoryuken, jump back|special|air|7/26/623|HP|
+10|Shoryuken, jump back|special|air|7/26/623|LP|
+10|Shoryuken, jump back|special|air|7/26/623|MP|
+10|Tatsumaki Senpukyaku, late|special|air|8/38/214|HK|
+10|Tatsumaki Senpukyaku, late|special|air|8/38/214|LK|
+10|Tatsumaki Senpukyaku, late|special|air|8/38/214|MK|
+10|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|HK|
+10|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|HK|
+10|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|LK|
+10|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|LK|
+10|Tatsumaki Senpukyaku, jump forward|special|air|9/26/214|MK|
+10|Tatsumaki Senpukyaku, jump forward, late|special|air|9/38/214|MK|
+10|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|HK|
+10|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|HK|
+10|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|LK|
+10|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|LK|
+10|Tatsumaki Senpukyaku, jump back|special|air|7/26/214|MK|
+10|Tatsumaki Senpukyaku, jump back, late|special|air|7/40/214|MK|
+11|Hyakuretsukyaku, late|special|air|8/44/x5|HK|
+11|Hyakuretsukyaku, late|special|air|8/44/x5|LK|
+11|Hyakuretsukyaku, late|special|air|8/44/x5|MK|
+11|Hyakuretsukyaku, jump forward|special|air|9/38/x5|HK|
+11|Hyakuretsukyaku, jump forward, late|special|air|9/44/x5|HK|
+11|Hyakuretsukyaku, jump forward|special|air|9/38/x5|LK|
+11|Hyakuretsukyaku, jump forward, late|special|air|9/44/x5|LK|
+11|Hyakuretsukyaku, jump forward|special|air|9/38/x5|MK|
+11|Hyakuretsukyaku, jump forward, late|special|air|9/44/x5|MK|
+11|Hyakuretsukyaku, jump back|special|air|7/38/x5|HK|
+11|Hyakuretsukyaku, jump back, late|special|air|7/44/x5|HK|
+11|Hyakuretsukyaku, jump back|special|air|7/38/x5|LK|
+11|Hyakuretsukyaku, jump back, late|special|air|7/44/x5|LK|
+11|Hyakuretsukyaku, jump back|special|air|7/38/x5|MK|
+11|Hyakuretsukyaku, jump back, late|special|air|7/44/x5|MK|
+12|Yoga Fire, late|special|air|8/50/236|HP|
+12|Yoga Fire, late|special|air|8/50/236|LP|
+12|Yoga Fire, late|special|air|8/50/236|MP|
+12|Yoga Fire, jump forward|special|air|9/26/236|HP|
+12|Yoga Fire, jump forward, late|special|air|9/50/236|HP|
+12|Yoga Fire, jump forward|special|air|9/26/236|LP|
+12|Yoga Fire, jump forward, late|special|air|9/50/236|LP|
+12|Yoga Fire, jump forward|special|air|9/26/236|MP|
+12|Yoga Fire, jump forward, late|special|air|9/50/236|MP|
+12|Yoga Fire, jump back|special|air|7/26/236|HP|
+12|Yoga Fire, jump back, late|special|air|7/50/236|HP|
+12|Yoga Fire, jump back|special|air|7/26/236|LP|
+12|Yoga Fire, jump back, late|special|air|7/50/236|LP|
+12|Yoga Fire, jump back|special|air|7/26/236|MP|
+12|Yoga Fire, jump back, late|special|air|7/50/236|MP|
+13|Spinning Clothesline, late|special|air|8/30/5|PPP|
+13|Turbo Spinning Clothesline, late|special|air|8/30/5|KKK|
+14|Psycho Crusher, late|super|air|8/38/236|PP|
+14|Psycho Crusher, jump forward|super|air|9/26/236|PP|
+14|Psycho Crusher, jump forward, late|super|air|9/38/236|PP|
+14|Psycho Crusher, jump back|super|air|7/26/236|PP|
+14|Psycho Crusher, jump back, late|super|air|7/38/236|PP|
+15|Gou Hadouken, late|special|air|8/40/236|HP|
+15|Gou Hadouken, late|special|air|8/40/236|LP|
+15|Gou Hadouken, late|special|air|8/40/236|MP|
+15|Gou Hadouken, jump forward|special|air|9/26/236|HP|
+15|Gou Hadouken, jump forward, late|special|air|9/40/236|HP|
+15|Gou Hadouken, jump forward|special|air|9/26/236|LP|
+15|Gou Hadouken, jump forward, late|special|air|9/40/236|LP|
+15|Gou Hadouken, jump forward|special|air|9/26/236|MP|
+15|Gou Hadouken, jump forward, late|special|air|9/40/236|MP|
+15|Gou Hadouken, jump back|special|air|7/26/236|HP|
+15|Gou Hadouken, jump back, late|special|air|7/42/236|HP|
+15|Gou Hadouken, jump back|special|air|7/26/236|LP|
+15|Gou Hadouken, jump back, late|special|air|7/42/236|LP|
+15|Gou Hadouken, jump back|special|air|7/26/236|MP|
+15|Gou Hadouken, jump back, late|special|air|7/42/236|MP|
+15|Tatsumaki Zankukyaku, late|special|air|8/38/214|HK|
+15|Tatsumaki Zankukyaku, late|special|air|8/38/214|LK|
+15|Tatsumaki Zankukyaku, late|special|air|8/38/214|MK|
+15|Tatsumaki Zankukyaku, jump forward|special|air|9/26/214|HK|
+15|Tatsumaki Zankukyaku, jump forward, late|special|air|9/38/214|HK|
+15|Tatsumaki Zankukyaku, jump forward|special|air|9/26/214|LK|
+15|Tatsumaki Zankukyaku, jump forward, late|special|air|9/38/214|LK|
+15|Tatsumaki Zankukyaku, jump forward|special|air|9/26/214|MK|
+15|Tatsumaki Zankukyaku, jump forward, late|special|air|9/38/214|MK|
+15|Tatsumaki Zankukyaku, jump back|special|air|7/26/214|HK|
+15|Tatsumaki Zankukyaku, jump back, late|special|air|7/40/214|HK|
+15|Tatsumaki Zankukyaku, jump back|special|air|7/26/214|LK|
+15|Tatsumaki Zankukyaku, jump back, late|special|air|7/40/214|LK|
+15|Tatsumaki Zankukyaku, jump back|special|air|7/26/214|MK|
+15|Tatsumaki Zankukyaku, jump back, late|special|air|7/40/214|MK|
+15|Tenma Kujinkyaku, late|special|air|8/40/236|HK|
+15|Tenma Kujinkyaku, late|special|air|8/31/236|LK|
+15|Tenma Kujinkyaku, late|special|air|8/31/236|MK|
+15|Tenma Kujinkyaku, jump back|special|air|7/26/236|HK|
+15|Tenma Kujinkyaku, jump back|special|air|7/26/236|LK|
+15|Tenma Kujinkyaku, jump back|special|air|7/26/236|MK|
+15|Tenma Gou Zankuu, late|super|air|8/40/236|PP|
+15|Tenma Gou Zankuu, jump forward|super|air|9/26/236|PP|
+15|Tenma Gou Zankuu, jump forward, late|super|air|9/40/236|PP|
+15|Tenma Gou Zankuu, jump back|super|air|7/26/236|PP|
+15|Tenma Gou Zankuu, jump back, late|super|air|7/42/236|PP|
+16|Blade Slice, late|special|air|8/31/896|HK|
+16|Blade Slice, late|special|air|8/31/896|LK|
+16|Blade Slice, late|special|air|8/31/896|MK|
+16|Blade Slice, jump back|special|air|7/26/896|HK|
+16|Blade Slice, jump back|special|air|7/26/896|LK|
+16|Blade Slice, jump back|special|air|7/26/896|MK|
+17|Cannon Drill, late|special|air|8/38/236|HK|
+17|Cannon Drill, late|special|air|8/38/236|LK|
+17|Cannon Drill, late|special|air|8/38/236|MK|
+17|Cannon Strike, late|special|air|8/38/214|HK|
+17|Cannon Strike, late|special|air|8/38/214|LK|
+17|Cannon Strike, late|special|air|8/38/214|MK|
+17|Killer Bee Assault, late|super|air|8/38/214|KK|
+17|Killer Bee Assault, jump forward|super|air|9/26/214|KK|
+17|Killer Bee Assault, jump forward, late|super|air|9/38/214|KK|
+17|Killer Bee Assault, jump back|super|air|7/26/214|KK|
+17|Killer Bee Assault, jump back, late|super|air|7/38/214|KK|

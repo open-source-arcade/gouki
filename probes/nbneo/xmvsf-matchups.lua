@@ -5,7 +5,7 @@
 --   grep -ah '^clash|' part?.txt | sort -t'|' -k2,2n -s > games/xmvsf/sources/matchups.txt
 --   PASS: PROBE_COUNT lines and no ERR; over a third of them name a tick in hit=. All "-" would mean that nothing was pressed.
 -- clash|character|move|ground or air|button|Ryu's move|ground or air|button|S=first tick of each move|x=where each stood on the tick before, or for who only stands until a normal, before the first move|
---   y=height there|cam=left edge of the screen on that first tick|hit=first tick each lost health or was caught, - = never|
+--   y=height on that first tick|cam=left edge of the screen on that first tick|hit=first tick each lost health or was caught, - = never|
 --   before=where each stood on the tick before that, and the left edge of the screen
 -- PROBE_ON=1: it goes on until both can act again, and two more fields say what each did from the contact on, as in xmvsf-contacts.lua.
 -- PROBE_WALLS=1: one of the two at the end of the stage, or 30 pixels from it, instead of both around its middle.
@@ -30,8 +30,8 @@ local function clash(id, a, b, apart, late)
     for i, p in ipairs(P) do
       local g = u8(p + 0x60) / 2
       if u8(p + 0x211) < health[i] or g >= 14 and g <= 18 then hit[i] = hit[i] or t
-      elseif mv[i] and not S[i] and t > math.max(0, i == 1 and -late or late) + (mv[i][2] == 'air' and X.wait(mv[i]) or 0) and (g >= 19 or g >= 8 and (#mv[i][3] == 1 or mv[i][3]:find('/')) and g <= 13) then
-        S[i], x[i], y[i] = t, x[i] or was[i][1], FLOOR - was[i][2]; cam = cam or s16(0xFFFA96) + 64
+      elseif mv[i] and not S[i] and t > math.max(0, i == 1 and -late or late) + (mv[i][2] == 'air' and X.wait(mv[i]) or 0) and (g >= 19 or g >= 8 and (#mv[i][3] == 1 or mv[i][3]:match('^%d/%d+$')) and g <= 13) then
+        S[i], x[i], y[i] = t, x[i] or was[i][1], FLOOR - s16(p + 0x10); cam = cam or s16(0xFFFA96) + 64
         local o = 3 - i; if not x[o] and (not mv[o] or #mv[o][3] == 1 and mv[o][2] == 'ground') then x[o] = from[o] end   -- who only stands: before the first pushes them
       end
       was[i] = {s16(p + 0x0C), s16(p + 0x10)}

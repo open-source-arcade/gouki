@@ -27,6 +27,7 @@ NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anim
 MOVES = NAMES.with_name("special-anims.json")
 TRAVEL, STANCES, OBJECTS, NEAR, VARIES, CONTACTS, VICTIMS, JUMPING = (NAMES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "near.txt", "varies.txt", "contacts.txt", "victims.txt", "jump-travel.txt"))
 JUMPS = {"Jumping" + way + late: "jump " + (way.strip() or "straight up") + late for way in ("", " forward", " back") for late in ("", ", late")}      # the versions of a jumping attack
+AIRS = [", late", ", jump forward", ", jump forward, late", ", jump back", ", jump back, late"]          # of a special move in the air, besides the one straight up
 SPARKS, SHORT = "sparks", 8                       # the frames of 8 bytes
 # [ROM 0x0702BE] once a tick: with somebody left of 80, or right of 303, the screen goes an eighth of the way (rounded away from where it is for
 # "right"); to the middle of the two when both are true. [ROM 0x01080A] it holds them 21 pixels inside. [ROM 0x01059A] bodies. [ROM 0x07CD0E] boxes that only
@@ -347,6 +348,11 @@ def version(stance, button, several):
     return ", ".join(x for x in (strength, ("in the air" if stance == "air" else "from the ground") if several else None) if x) or button
 
 
+def in_jump(label, late):
+    """'heavy, in the air' and ', jump forward, late' -> 'heavy, jump forward, late'"""
+    return (label.removesuffix("in the air").removesuffix(", ") + late).removeprefix(", ") if "jump" in late else label + late
+
+
 def _meets(rom, number, things, strong):
     """what each thing does that touches one of the other side's: it is used up [MEASURED in 390 matchups of projectiles]. Who wins against a super is not worked out"""
     out = {}
@@ -431,8 +437,13 @@ def _moves(c, rows, normals, rom, number, runs, near, varying, contacts):
         plays += [(i, "") for i in sorted(made, key=lambda i: int(i.split("-")[1]))]
         for i in made:
             users.setdefault(i, []).append(m["name"] + ": spark or trail")
+        shown = _performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", common, m["kind"] == "super", varying.get((number, m["name"]), ()), m["name"], contacts)
+        in_jumps = [(r, late) for late in AIRS for r in runs.get((number, m["name"] + late), ())]
+        for r, late in sorted(in_jumps, key=lambda x: ("LMH".find(x[0][1][0]), x[0][1], AIRS.index(x[1]))):
+            shown += _performed(rom, number, [r], m["where"] == "both", common, m["kind"] == "super", varying.get((number, m["name"]), ()), m["name"] + late, contacts)
+            shown[-1].label = in_jump(shown[-1].label, late)
         c.moves.append(Move(m["name"], plays, facts, group="Super moves" if m["kind"] == "super" else "Special moves",
-                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", common, m["kind"] == "super", varying.get((number, m["name"]), ()), m["name"], contacts)))
+                            performed=shown))
         for kind in ("anims", "objects"):
             labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
             for k, (i, _) in enumerate(m[kind]):

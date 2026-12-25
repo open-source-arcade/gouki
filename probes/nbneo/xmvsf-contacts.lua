@@ -17,6 +17,7 @@ local function env(n, d) return tonumber(os.getenv(n) or d) end
 local function touched() local a, g = u8(P[2] + 0xA0), u8(P[2] + 0x60) / 2; return u8(P[2] + 0x11C) > 0 or STUCK[a] or g >= 14 and g <= 18 end
 
 -- one performance from the saved moment of a distance. guard = {from tick, keys}: player two holds them. tap = {who, tick}
+local NORMAL                                              -- the move is one: a kick that comes out on the way to a special move is not its start
 local function play(moment, keys, late, guard, tap)
   assert(nb.state.load(moment)); hold()
   local r, was = {own = {}, other = {}, frames = {}, guards = guard}, {s16(P[1] + 0x0C), s16(P[2] + 0x0C)}; local quiet = 0
@@ -26,7 +27,7 @@ local function play(moment, keys, late, guard, tap)
     if tap and tap[1] == 2 and t >= tap[2] - 1 then two = t < tap[2] and {} or {'p2 fire 1'} end
     hold(keys[t] or {}, two); step()
     local g = u8(P[1] + 0x60) / 2
-    if not r.start and t > late and (g >= 19 or g >= 8 and g <= 13) then r.start, r.apart = t, was[2] - was[1] end
+    if not r.start and t > late and (g >= 19 or NORMAL and g >= 8 and g <= 13) then r.start, r.apart = t, was[2] - was[1] end
     was = {s16(P[1] + 0x0C), s16(P[2] + 0x0C)}
     if not r.hit and touched() then r.hit = t end
     r.frames[t] = {X.u32(P[1] + 0x34), X.u32(P[2] + 0x34)}
@@ -69,7 +70,7 @@ nb.task(function()
     local only = os.getenv('PROBE_ONLY'); only = only and io.open(only):read('*a')          -- a file of lines character|move|ground or air|button|
     for _, m in ipairs(X.moves(id)) do if not only or only:find(('\n%d|%s|%s|%s|'):format(id, m[1], m[2], m[4]), 1, true) then
       local late = m[2] == 'air' and X.wait(m) or 0; local jumps = m[3]:find('/'); local keys = X.script(1, m, 0)
-      local reached, missed = false, 0
+      NORMAL = m[1]:match('^Standing') or m[1]:match('^Crouching') or m[1]:match('^Jumping'); local reached, missed = false, 0
       for _, moment in ipairs(moments) do if missed >= (reached and 2 or jumps and 99 or 5) then break end    -- out of reach
         local r, how = play(moment, keys, late), 'hit'; if r.hit then reached, missed = true, 0 else missed = missed + 1 end
         for pass = 1, 2 do

@@ -7,6 +7,7 @@ random, with the projectiles against each other a second time; wall-matchups.txt
 the matchups (seed 77) were played after they were written, and came out right as often as the rest, 99 in 100.
 played-on-matchups.txt (PROBE_ON=1, seed 31) goes on until both can act again.
 jump-matchups.txt: PROBE_ON=1, seed 77, 80 for each character, PROBE_TRAVEL=move-names.txt and jump-names.txt in one file; the lines with a jumping attack.
+air-matchups.txt: seed 501, 80 for each, PROBE_NORMALS=0 and the special moves of the same two files; the lines with one in another jump than the usual.
 """
 import json
 import shutil
@@ -22,7 +23,13 @@ from cps2.gamepack import load_pack  # noqa: E402
 from cps2.viewer import slug, xmvsf  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, WALLS, ON, JUMPS = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt"))
+CENSUS, WALLS, ON, JUMPS, AIR = (ROOT / "games/xmvsf/sources" / n for n in ("matchups.txt", "wall-matchups.txt", "played-on-matchups.txt", "jump-matchups.txt", "air-matchups.txt"))
+
+
+def special(names, both, number, name, stance, button):
+    late = next((x for x in sorted(xmvsf.AIRS, key=len, reverse=True) if name.endswith(x)), "")
+    move = name[:len(name) - len(late)] if late else name
+    return [slug(names[number]), slug(move), xmvsf.in_jump(xmvsf.version(stance, button, both[number, move]), late) if late else xmvsf.version(stance, button, both[number, move])]
 
 
 def questions(text):
@@ -53,7 +60,7 @@ def questions(text):
                 return [slug(names[number]), slug("Jumping " + button), xmvsf.JUMPS[name]]
             if name in ("Standing", "Crouching"):
                 return [slug(names[number]), slug("%s %s" % (name, button)), {"Standing": "at a", "Crouching": "crouching"}[name]]
-            return [slug(names[number]), slug(name), xmvsf.version(stance, button, both[number, name])]
+            return special(names, both, number, name, stance, button)
         t = s[0] - 1
         start = 0 if still else s[1] - t
         free = None
@@ -66,6 +73,26 @@ def questions(text):
         out.append({"a": side(int(who), *w[:3]), "b": [slug(names[9]), None, ""] if still else side(9, *w[3:6]), "apart": x[1] - x[0], "start": start, "at": 1 if still else min(1, start),
                     "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [kv["cam"][0] - x[0], 0], "walls": [-x[0], 768 - x[0]], "line": line, "free": free,
                     "before": None if w[-1] == "before=-" else [int(v) - x[0] for v in w[-1][7:].split(",")]})
+    return out
+
+
+def touches():
+    """every contact with the standing Ryu in contacts.txt, as a question: does the page have it on the same tick?"""
+    names, both = load_pack("xmvsf").get("viewer.characters"), {}
+    for line in (ROOT / "games/xmvsf/sources/move-names.txt").read_text().splitlines():
+        if line[:1].isdigit():
+            who, name, _, where = line.split("|")[:4]
+            both[int(who), name] = where == "both"
+    both.update({(18, n): b for (who, n), b in list(both.items()) if who == 11})
+    close, runs = xmvsf.near(xmvsf.NEAR.read_text()), xmvsf.travels(xmvsf.TRAVEL.read_text() + xmvsf.JUMPING.read_text())
+    out = []
+    for (who, name, stance, button, how), seen in xmvsf.Contacts(xmvsf.CONTACTS.read_text()).contacts.items():
+        run = next((r for r in runs.get((who, name), ()) if r[:2] == (stance, button)), None)
+        if how != "hit" or name in ("Standing", "Crouching", *xmvsf.JUMPS) or not run or not run[4]:
+            continue
+        for at, ds, _, _ in seen:
+            out += [{"a": special(names, both, who, name, stance, button), "b": [slug(names[9]), None, ""], "apart": d, "start": 0, "at": 1, "hit": [None, at], "up": -run[5][0][1], "upb": 0,
+                     "cam": [d // 2 - 192, 0], "walls": [-300, 468], "line": "%d|%s|%s|%s|%d" % (who, name, stance, button, d), "free": None, "before": None} for d in ds]
     return out
 
 
@@ -104,12 +131,12 @@ def bad(s, what="answers"):
 @unittest.skipUnless(shutil.which("node"), "no node here")
 @unittest.skipUnless((PAGE / "data/xmvsf/ryu.js").exists(), "docs/viewer/data is not built")
 class TestCompare(unittest.TestCase):
-    def agrees(self, census, least, share=.99, without=0):
+    def agrees(self, census, least, share=.99, without=0, doubts=.2):
         s = score(text=census.read_text())
         right = s["still | right"] + s["both move | right"]
         self.assertGreater(right, least, s)
         self.assertGreaterEqual(right / (right + bad(s)), share, "\n".join(s["wrong"]))
-        self.assertLess(sum(n for k, n in s.items() if k.startswith("doubt")), .2 * right, "a plain answer to most")
+        self.assertLess(sum(n for k, n in s.items() if k.startswith("doubt")), doubts * right, "a plain answer to most")
         self.assertEqual(s.get("not recorded", 0), without)
 
     def test_the_game_agrees(self):
@@ -122,6 +149,21 @@ class TestCompare(unittest.TestCase):
         """the misses are of those who jump over each other or begin on top of each other"""
         self.agrees(JUMPS, 700, .98, without=1)            # Cammy's late MK lands before it can hit
 
+    def test_the_game_agrees_about_special_moves_in_the_air(self):
+        """nearly all against a standing one; two in the air can meet each other's projectile, or pass close by. Several of these moves aim: uncertain"""
+        self.agrees(AIR, 400, .95, doubts=.3)
+
+    def test_every_recorded_contact_is_on_the_tick_of_the_page(self):
+        def play(qs):
+            r = subprocess.run(["node", str(ROOT / "tests/compare_score.js"), str(PAGE), "xmvsf"], input=json.dumps(qs), capture_output=True, text=True, check=True, timeout=90)
+            return json.loads(r.stdout)
+        qs = touches()
+        s = play(qs)
+        right = s["still | right"]
+        self.assertGreater(right, 3000, {k: v for k, v in s.items() if " | " in k})
+        self.assertGreater(right / (right + s.get("still | wrong", 0) + s.get("still | late", 0)), .98, "\n".join(s["wrong"]))
+        self.assertLess(play([dict(q, hit=[None, q["hit"][1] + 3]) for q in qs[::5]]).get("still | right", 0), 10)         # the control
+
     def test_the_late_ones_need_their_own_recording(self):
         """the control: played as the version from the top of the jump, they agree far less"""
         late = [q for q in questions(JUMPS.read_text()) if q["a"][2].endswith(", late") and q["b"][1] is None]
@@ -133,7 +175,7 @@ class TestCompare(unittest.TestCase):
 
     def test_the_jumping_attacks_follow_the_plain_jump(self):
         from tools import xmvsf_jumps as J
-        self.assertEqual(J.check(), {True: [342, 342], False: [228, 228]})
+        self.assertEqual(J.check(), {True: [324, 324], False: [216, 216]})
         for shift in (-1, 1):
             self.assertLess(J.check(shift)[True][1], 114, "the late ones fall fast: a tick more or less shows")
 

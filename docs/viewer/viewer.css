@@ -109,7 +109,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
 .nudge{display:flex;align-items:center;gap:8px}.nudge input{flex:1;min-width:0;width:auto!important}.nudge .btn{min-width:36px;padding:6px 0;touch-action:manipulation}
 .dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin-top:10px;font-size:13px;color:var(--muted)}.dial{display:flex;justify-content:space-between}.dial output{font:12px var(--mono);color:var(--text)}
 .legend{margin:12px 0 0!important}.legend .dot{margin:0 4px 0 10px}.legend .dot:first-child{margin-left:0}
-#vmore p{margin:4px 0}#vmore{margin:0 2px 12px}.versions>.faint{align-self:center}.versions select{max-width:100%}.verdict{margin:10px 0}
+#vmore p{margin:4px 0}#vmore{margin:0 2px 12px}.versions>.faint{align-self:center}.versions label{display:flex;align-items:center;gap:6px;max-width:100%}.versions select{min-width:0;flex:0 1 auto}.verdict{margin:10px 0}
 .pbody{overscroll-behavior:contain}.pfaces .face{font-size:11px;padding:4px 1px}
 @media (max-width:860px){
   .top{flex-wrap:wrap;gap:8px 14px;padding:10px 14px}.brand{flex:1}.top .tabs{order:9;flex:1 0 100%;margin:0;flex-wrap:nowrap}.roster,.sections,.list{scrollbar-width:none}.top .tabs .btn{flex:1;white-space:nowrap}
