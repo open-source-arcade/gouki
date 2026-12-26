@@ -2,6 +2,7 @@
 """What follows a contact in X-Men: Children of the Atom: condense what probes/nbneo/xmcota-contacts.lua recorded, and check it.
 
     python3 tools/xmcota_contacts.py --gather <directory of its outputs> <directory of its PROBE_PRESS=1 outputs>     # -> games/xmcota/sources/contacts.txt
+    the same with --add at the end                        # those too: Akuma's up close (xmcota_travel.py --list <file> near)
     python3 tools/xmcota_contacts.py                                                                                  # check
 
 The states are this game's own; cps2/viewer/xmcota.py's contacts() turns them into those of X-Men vs. Street Fighter, whose rules then say who is free when.
@@ -53,6 +54,12 @@ def check(data, shift=0):
 def main():
     if "--gather" in sys.argv:
         a = sys.argv[sys.argv.index("--gather") + 1:]
+        if a[2:] == ["--add"]:
+            old = xmcota.CONTACTS.read_text().splitlines()
+            new = [x for x in gather(a[0], a[1]).splitlines() if x not in old]
+            key = lambda x: (x[0] != "c", int(x.split("|")[1]), x.split("|")[2:6], int(x.split("|")[6]) if x[0] == "c" else 0)
+            xmcota.CONTACTS.write_text("\n".join(sorted(old + new, key=key)) + "\n")
+            return 0
         xmcota.CONTACTS.write_text(gather(a[0], a[1]))
     data = xmcota.contacts(xmcota.CONTACTS.read_text())
     ok = True

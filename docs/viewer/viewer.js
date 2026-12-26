@@ -496,7 +496,8 @@ const SpriteViewer = (() => {
     V.sides.forEach((s, i) => {                                            /* the game picks some versions by distance */
       const q = runOf(s), t = V.at[i].start - 1; if (!q || !q.apart || (r.tick !== null && t >= r.tick)) return;
       const gap = Math.abs(Matchup.at(V.ready[1 - i], t)[0].x - Matchup.at(V.ready[i], t)[0].x);
-      if (gap < q.apart[0] || gap > q.apart[1]) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + q.apart[0] + " pixels" : "closer than about " + (q.apart[1] + 1) + " pixels") + ".");
+      const body = q.body ? gap - Matchup.reach(V.ready, i, t) : 0, [least, most] = q.apart.map(n => n + body);      /* some count up to the edge of the other one's body */
+      if (Matchup.comes(V.ready, i, t) === false) more.push("At " + gap + " pixels the game would use another version of " + names[i] + ": this one comes out " + (q.apart[0] ? "from about " + least + " pixels" : "closer than about " + (most + 1) + " pixels") + ".");
     });
     V.armour.forEach((g, i) => { if (g) more.push("The game holds back stun for " + who[i] + " here until the hits add up. " + (g.holds === null ? "How much this one counts is not known." : g.holds ? "This hit takes health but does not stun" + (r.sides[i].run && r.tick >= V.at[i].start ? ", and their move goes on." : ".") : "This hit is strong enough to stun on its own.")); });
     if (V.blocks) for (const q of [r, end].filter((q, n, l) => q && q.tick !== null && l.indexOf(q) === n)) {      /* why a guard in the air fails */

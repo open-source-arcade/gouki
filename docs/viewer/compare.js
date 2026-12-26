@@ -246,6 +246,13 @@ const Matchup = (() => {
     const r = side.run, body = r ? spots(r.path) : [], idle = side.still;
     return Object.assign({}, side, { body, things: r ? r.things.map(([begins, path], i) => [begins, further(spots(path), r.goes && r.goes[i])]) : [], idle: [0, 0, idle[0], idle[2], 1, 0] });
   }
+  /* from the middle of side i to the nearest edge of the other one's hurt boxes on tick t. Infinity: it has none, and the game keeps an older answer */
+  const reach = (s, i, t) => { const a = at(s[i], t)[0], o = s[1 - i], b = at(o, t)[0], way = Math.sign(b.x - a.x) || (s[i].right ? 1 : -1); return Math.min(...boxes(o, b, "hurt").map(h => (h[0] - a.x) * way - h[2])); };
+  /* would the game use this version of side i's move at the distance of tick t? null: not known. An edge beyond the middle is not close: the game has no numbers below 0 there */
+  function comes(s, i, t) {
+    const q = s[i].run, d = q.body ? reach(s, i, t) : Math.abs(at(s[1 - i], t)[0].x - at(s[i], t)[0].x), n = d < 0 ? 65536 + d : d;
+    return d === Infinity ? null : n >= q.apart[0] && (q.apart[1] === 9999 || n <= q.apart[1]);
+  }
   /* where a side's body and things are on tick t: [{ x, y, list, set, safe, thing }] , body first */
   function at(s, t) {                      /* base: the height its recording began at, so another start height moves the whole path */
     const n = t - s.start, dir = s.right ? -1 : 1, end = s.body[s.body.length - 1];
@@ -452,6 +459,6 @@ const Matchup = (() => {
       return r.tick === null || after.why ? out : out.concat(long(i === after.by ? after.own : after.other));
     });
   }
-  return { first, going, free, at, aftermath, strip, armour, parry };
+  return { first, going, free, at, aftermath, strip, armour, parry, reach, comes };
 })();
 if (typeof module !== "undefined") module.exports = Matchup;

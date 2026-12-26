@@ -4,6 +4,8 @@
     python3 tools/xmcota_travel.py --list <file>              # every performance to make, for probes/nbneo/xmcota-specials.lua
     python3 tools/xmcota_travel.py --gather <probe output>    # -> games/xmcota/sources/travel.txt, stances.txt, objects.txt
     python3 tools/xmcota_travel.py --varies <output with PROBE_WAIT=53> <output with PROBE_GAP=120>      # -> varies.txt
+    python3 tools/xmcota_travel.py --list <file> near         # Akuma's standing attacks up close, recorded the same way with PROBE_GAP=40
+    python3 tools/xmcota_travel.py --near <that output>       # -> near.txt, and more of stances.txt
     python3 tools/xmcota_travel.py                            # check
 
 PASS: exit 0. 450 performances (Cyclops' Dashing Tackle only begins when his dash reaches somebody, and here nobody is reached), no frame that is
@@ -28,7 +30,33 @@ GAME = ROOT / "games/xmcota"
 SOURCES = GAME / "sources"
 BUTTONS = {"P": ["LP", "MP", "HP"], "K": ["LK", "MK", "HK"]}
 STANCES = (("Standing", "ground", "5"), ("Crouching", "ground", "2"), ("Jumping", "air", "5"))
+CLOSE = {"LP": "7-0", "MP": "7-1", "HP": "7-2", "MK": "8-1", "HK": "8-2"}
 NEVER = {("3", "Dashing Tackle")}
+
+
+def listed(lines, near):
+    """the same list with Akuma's standing attacks up close: `near`, only those; `both`, whichever of the two comes out"""
+    out = []
+    for line in lines.splitlines():
+        *key, begins = line.split("|")
+        close = CLOSE.get(key[4]) if key[:2] == ["12", "Standing"] else None
+        if close or near == "both":
+            out.append("|".join(key + [close if near == "near" else " ".join(filter(None, (begins, close)))]))
+    return "\n".join(out) + "\n"
+
+
+def limits(text, rom):
+    """(measured limits, those that the edge of the opponent's boxes does not explain), of near-limits.txt (probes/nbneo/xmcota-near.lua)"""
+    n, wrong = 0, []
+    for line in text.splitlines():
+        _, who, other, button, spans = line.split("|")
+        spans, limit = [(w[0], int(w[2]), int(w[4])) for w in (s.split(" ") for s in spans.split(", "))], xmcota.CLOSE.get(button)
+        body = xmcota.edge(rom, int(other), rom.walk(rom.groups(int(other))[0][0])[0][0][3])
+        n += 1
+        says = [spans[0][1:]] if limit is None or limit + body >= 110 else [(50, limit + body), (limit + body + 1, 110)]
+        if [s[1:] for s in spans] != says or limit and spans[0][0] != CLOSE[button]:
+            wrong.append(line)
+    return n, wrong
 
 
 def listing(rom, names):
@@ -115,13 +143,20 @@ def main():
     pack = load_pack("xmcota")
     rom, arg = xmcota.Rom(pack), sys.argv[1:]
     if arg[:1] == ["--list"]:
-        Path(arg[1]).write_text(listing(rom, pack.get("viewer.characters")))
+        text = listing(rom, pack.get("viewer.characters"))
+        Path(arg[1]).write_text(listed(text, arg[2]) if arg[2:] else text)
         return 0
     if arg[:1] == ["--gather"]:
         lines = Path(arg[1]).read_text().splitlines()
         for what in ("travel", "stance", "object"):
             mine = [x if what != "stance" else x.split("| ", 1)[1] for x in lines if x.startswith("xmcota| %s|" % what)]
             (SOURCES / {"travel": "travel.txt", "stance": "stances.txt", "object": "objects.txt"}[what]).write_text("\n".join(sorted(mine)) + "\n")
+        return 0
+    if arg[:1] == ["--near"]:
+        lines = [x for x in Path(arg[1]).read_text().splitlines() if x.startswith("xmcota| ")]
+        xmcota.NEAR.write_text("".join(sorted("%d|%s\n" % (xmcota.CLOSE[x.split("|")[6]], x) for x in lines if "| travel|" in x)))
+        old = (SOURCES / "stances.txt").read_text().splitlines()
+        (SOURCES / "stances.txt").write_text("\n".join(sorted({*old, *(x.split("| ", 1)[1] for x in lines if "| stance|" in x)})) + "\n")
         return 0
     text = (SOURCES / "travel.txt").read_text()
     if arg[:1] == ["--varies"]:
@@ -132,6 +167,9 @@ def main():
     known = {"first frame", "a tick short", "waits"}
     ok = n == listing(rom, pack.get("viewer.characters")).count("\n") and not strange and right > 0.95 * whole and set(rest) <= known and rest["a tick short"] < 12 and seen == 1111 and len(boxes) == 33
     print("%d performances, %d frames that are not the character's, %d of %d as long as the ROM says, the others: %s" % (n, strange, right, whole, ", ".join("%d %s" % (v, k) for k, v in rest.items())))
+    m, wrong = limits((SOURCES / "near-limits.txt").read_text(), rom)
+    ok &= m == 42 and not wrong
+    print("%d limits of attacks up close, %d not at the edge of the opponent's boxes %s" % (m, len(wrong), wrong or ""))
     print("%d pictures of objects, all but %d with the boxes the ROM says -- %s" % (seen, len(boxes), "ok" if ok else "WRONG"))
     return 0 if ok else 1
 

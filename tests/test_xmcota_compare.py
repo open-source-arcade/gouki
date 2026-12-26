@@ -4,6 +4,7 @@
 
 games/xmcota/sources/matchups.txt is what probes/nbneo/xmcota-matchups.lua printed: 13 fighters against Psylocke, moves, distances and times at random.
 new-matchups.txt is another seed, played after the rules were settled; wall-matchups.txt is with PROBE_WALLS=1.
+near-matchups.txt is Akuma's standing attacks, of which most are another one up close, at 41 to 120 pixels.
 """
 import json
 import re
@@ -17,10 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from cps2.gamepack import load_pack  # noqa: E402
-from cps2.viewer import slug, xmcota  # noqa: E402
+from cps2.viewer import slug, xmcota, xmvsf  # noqa: E402
+from tools.xmcota_travel import CLOSE as UP_CLOSE  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, NEW, WALLS = (ROOT / "games/xmcota/sources" / n for n in ("matchups.txt", "new-matchups.txt", "wall-matchups.txt"))
+CENSUS, NEW, WALLS, CLOSE = (ROOT / "games/xmcota/sources" / n for n in ("matchups.txt", "new-matchups.txt", "wall-matchups.txt", "near-matchups.txt"))
 
 
 def labels():
@@ -33,7 +35,8 @@ def labels():
         pages[n] = {m["name"]: [p["label"] for p in m["performed"]] for m in json.loads(text[text.index("(") + 1:text.rindex(")")])["moves"]}
     for (who, move), runs in xmcota.travels(xmcota.TRAVEL.read_text()).items():
         if move in xmcota.NORMALS:
-            out.update({(who, move, r[0], r[1]): ("%s %s" % (move, r[1]), xmcota.NORMALS[move]) for r in runs})
+            near = {b: "at a distance" for w, m, b in xmvsf.near(xmcota.NEAR.read_text()) if (w, m) == (who, move)}
+            out.update({(who, move, r[0], r[1]): ("%s %s" % (move, r[1]), near.get(r[1], xmcota.NORMALS[move])) for r in runs})
             continue
         for r, label in zip(sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1])), pages[who][move]):
             key = who, move, r[0], r[1]
@@ -45,6 +48,7 @@ def labels():
 
 def questions(text):
     names, label, out = load_pack("xmcota").get("viewer.characters"), labels(), []
+    close = xmvsf.near(xmcota.NEAR.read_text())
     num = lambda t: None if t == "-" else int(t)
     for line in text.splitlines():
         _, who, *w = line.split("|")
@@ -57,10 +61,14 @@ def questions(text):
         a, b = label.get((who, *w[:3])), None if still else label.get((other, *w[3:6]))
         if a is None or b is None and not still:
             continue
+        came = None
+        if "came" in kv and (who, w[0], w[2]) in close:                       # which of the two attacks of this button it was
+            came = kv["came"][0] in UP_CLOSE.values()
+            a = a[0], "up close" if came else "at a distance"
         t = s[0] - 1
         start = 0 if still else s[1] - t
         out.append({"a": [slug(names[who]), slug(a[0]), a[1]], "b": [slug(names[other]), None, ""] if still else [slug(names[other]), slug(b[0]), b[1]], "apart": x[1] - x[0], "start": start,
-                    "at": 1 if still else min(1, start), "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [int(kv["cam"][0]) - x[0], 0], "walls": [64 - x[0], 832 - x[0]], "line": line, "free": None,
+                    "at": 1 if still else min(1, start), "hit": [None if h is None else h - t for h in hit], "up": y[0], "upb": y[1], "cam": [int(kv["cam"][0]) - x[0], 0], "walls": [64 - x[0], 832 - x[0]], "line": line, "free": None, "close": came,
                     "before": None if kv["before"] == ["-"] else [int(v) - x[0] for v in kv["before"]]})
     return out
 
@@ -119,6 +127,19 @@ class TestCompare(unittest.TestCase):
 
     def test_the_game_agrees_at_the_walls(self):
         self.agrees(WALLS, 270, .97)
+
+    def test_attacks_up_close(self):
+        """the hits, and which of a button's two attacks the page says comes out there: it goes by the edge of the other one's body, which moves"""
+        s = self.agrees(CLOSE, 300, .985)
+        self.assertGreater(s["version | right"], 250, s)              # the others: she was in a jump or a special move, whose exact pose on that tick the page does not have
+        self.assertLess(s.get("version | wrong", 0), .03 * s["version | right"], "\n".join(s["late"]))
+        text = (PAGE / "compare.js").read_text()
+        with tempfile.TemporaryDirectory() as t:                # the control: from middle to middle
+            old = "(h[0] - a.x) * way - h[2]"
+            self.assertEqual(text.count(old), 1)
+            (Path(t) / "compare.js").write_text(text.replace(old, "(h[0] - a.x) * way"))
+            (Path(t) / "data").symlink_to(PAGE / "data")
+            self.assertGreater(score(t, CLOSE.read_text()).get("version | wrong", 0), 50)
 
     def test_every_recorded_contact_is_on_the_tick_of_the_page(self):
         qs = touches()

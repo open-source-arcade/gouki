@@ -21,7 +21,7 @@ from pathlib import Path
 from cps2 import gfx, roms
 from cps2.viewer import speeds
 from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, leads, slug, xmcota_guard, xmvsf_stages
-from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
+from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version, near as nearby
 
 RECORD, IDS = 8, 16
 MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
@@ -33,6 +33,10 @@ LOOSE = ("Carbonadium Coil", "Sentinel Force")      # they do not always touch w
 GETS_UP = {0: 35, 6: 28, 7: 23, 9: 39}              # ticks of +0xA0 = 0x1A after a crouching HK; the others take 31 [MEASURED], the last two of them can be cut short. Juggernaut's armour kept them up
 METER = 0x8E                                          # a full one [MEASURED +0x195]
 TRAVEL, STANCES, OBJECTS, VARIES = (MOVES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "varies.txt"))      # tools/xmcota_travel.py
+NEAR = TRAVEL.with_name("near.txt")                    # tools/xmcota_travel.py --near: Akuma's standing attacks up close
+# "up to so many pixels", from the middle of the attacker to the nearest edge of the other one's hurt boxes (the word +0xB6 [ROM 0x00A880 to 0x00A97C]): LP, MP and MK, HP, HK of
+# Akuma are other ones there [ROM 0x034636, 0x034690, 0x0346EA, 0x034834, 0x03488E]. Nothing else in the program compares that word. Checked against 7 opponents: near-limits.txt
+CLOSE = {"LP": 36, "MP": 48, "HP": 64, "MK": 48, "HK": 55}
 NORMALS = {"Standing": "standing", "Crouching": "crouching", "Jumping": "jump straight up"}
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/normal-anims.json"      # tools/xmvsf_normals.py --game xmcota
 
@@ -189,9 +193,10 @@ def _placed(first, path):
     return first, path
 
 
-def gains(follows, key):
+def gains(follows, key, seen=lambda d: True):
     """how much sooner the attacker is free than the other one: [ticks] for every way this contact was seen to go. key without the last part"""
-    return {how: [follows.other_free(other) - follows.free((*key, how), own) for _, _, own, other in follows.contacts[(*key, how)]] for how in ("hit", "block", "throw") if (*key, how) in follows.contacts}
+    return {how: [follows.other_free(other) - follows.free((*key, how), own) for _, ds, own, other in follows.contacts[(*key, how)] if any(map(seen, ds))]
+            for how in ("hit", "block", "throw") if any(seen(d) for _, ds, _, _ in follows.contacts.get((*key, how), ()) for d in ds)}
 
 
 SOONER = {"hit": "free before the other one, when it hits", "block": "the same, when it is blocked", "throw": "free before the other one, when it throws"}
@@ -211,7 +216,13 @@ def _meets(rom, number, things):
     return out
 
 
-def _performed(rom, number, runs, several, everybodys, varying, frames_of, move, follows):
+def edge(rom, number, picture):
+    """from the middle of somebody to the edge of their hurt boxes that is nearest to the one they look at"""
+    return max(b.rx - b.cx for b in rom.boxes(number, picture)[0] if b.role == "hurt")
+
+
+def _performed(rom, number, runs, several, everybodys, varying, frames_of, move, follows, seen=lambda d: True):
+    """seen(distance): do the contacts recorded there belong to this one? The other one of a pair begins with the same button"""
     out = []
     for stance, button, free, (touched, stops), hits, path, things in sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1])):
         facts = [("free again", "after %d ticks" % free if free else "not in the 400 ticks recorded")]
@@ -222,7 +233,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
             guard = dict.fromkeys(r["block"] for r in rows)
             if any(guard):
                 facts.append(("has to be blocked", " and ".join(g or "either way" for g in guard)))
-        facts += [(SOONER[how], "%s ticks" % _spread(l)) for how, l in gains(follows, (number, move, stance, button)).items()]
+        facts += [(SOONER[how], "%s ticks" % _spread(l)) for how, l in gains(follows, (number, move, stance, button), seen).items()]
         safe = [i + 1 for i, p in enumerate(path) if p[3]]
         if safe:
             facts.append(("cannot be hit", "ticks " + _spans(safe)))
@@ -234,6 +245,9 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
         for how in ("hit", "block"):
             key = (number, move, stance, button, how)
             for at, ds, own, other in follows.contacts.get(key, ()):
+                ds = [d for d in ds if seen(d)]
+                if not ds:
+                    continue
                 after.setdefault(how, []).append([at - 1, ds, _own(own, follows.free(key, own)), _other(other, follows.other_free(other))])
         out.append(Performance(version(stance, button, several), path, things=mine, facts=facts, where=stance, lead=leads.before(_leads(), (number, move, stance, button), path), touched=touched, stops=stops, unseen=not hits and move in NO_BOX, varies=(stance, button) in varying or move in LOOSE,
                                phases=_solo(path, hits, free, 2), after=after, wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]], meets=_meets(rom, number, mine)))
@@ -244,7 +258,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
     return out
 
 
-def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, follows):
+def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, follows, near, body):
     """give a character its special moves, and name the animations that only one or two of them play"""
     users = {}
     for m in rows:
@@ -273,7 +287,13 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, 
         for run in runs.get((number, stance), []):
             shown = _performed(rom, number, [run], False, everybodys, varying.get((number, stance), ()), frames_of, stance, follows)
             shown[0].label = label
-            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in dict.fromkeys(by_record[p[2]] for p in run[5] if p[2] in by_record)], [], shown, "Normals"))
+            limit, close = near.get((number, stance, run[1]), (0, None))
+            if close:                                                         # contacts.txt is against somebody who stood still, whose edge is `body` pixels from their middle
+                parts = [((limit + 1, 9999), "at a distance", run, lambda d: d > limit + body), ((0, limit), "up close", close, lambda d: d <= limit + body)]
+                shown = [p for _, _, r, seen in parts for p in _performed(rom, number, [r], False, everybodys, (), frames_of, stance, follows, seen)]
+                for p, (p.apart, p.label, _, _) in zip(shown, parts):
+                    p.edge = True
+            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in dict.fromkeys(by_record[p[2]] for r in (run, close) if r for p in r[5] if p[2] in by_record)], [], shown, "Normals"))
     for a in c.anims:
         if a.id in users and len(users[a.id]) <= 2:
             a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
@@ -284,6 +304,7 @@ def load(pack) -> Game:
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     stance_of, runs, varying, made = stances(STANCES.read_text()), _risen(rom, travels(TRAVEL.read_text()), 4, 0), varies(VARIES.read_text()), objects(OBJECTS.read_text())
     follows = contacts(CONTACTS.read_text())
+    close, body = nearby(NEAR.read_text()), edge(rom, 1, rom.walk(rom.groups(1)[0][0])[0][0][3])                # 1: the one of contacts.txt
     users = {}
     for (who, _), rs in runs.items():
         for q in {q[2] for r in rs for _, p in r[6] for q in p}:
@@ -314,7 +335,7 @@ def load(pack) -> Game:
             pieces, note = rom.pieces(number, rom.u32(q), page)
             frames_of[q] = q
             c.anims.append(Anim(SPARKS, sum(a.group == SPARKS for a in c.anims), q, [Frame(q, 1, pieces, *rom.boxes(number, q, ids), note=note, hold=True)], ("hold",), []))
-        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of, follows)
+        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of, follows, close, body)
         _throws(c, number, (NAMES.parent / "sources/throws.txt").read_text(), pack.get("viewer.characters"),
                 lambda where, buttons: [(SOONER["throw"], "%s ticks" % _spread([n for b in buttons for n in gains(follows, (number, "Throw", where, b)).get("throw", [])]))]
                 if any("throw" in gains(follows, (number, "Throw", where, b)) for b in buttons) else [])

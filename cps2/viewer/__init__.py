@@ -85,6 +85,7 @@ class Performance:
     label: str
     path: list[tuple[int, int, int | None, int, bool]]          # (x, y, Frame.addr or None, 1 cannot be hit | 2 nor grabbed, faces the other way than at first), one per tick
     lead: list[tuple[int, int, int | None, int, bool]] = field(default_factory=list)      # the jump up to the tick before, in the same places: shown with the move, no part of it
+    edge: bool = False              # `apart` counts from this one's middle to the nearest edge of the other one's hurt boxes, not from middle to middle
     things: list[tuple[int, list[tuple[int, int, int | None, int, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles. 1 = it touches nothing on that tick
     facts: list[tuple[str, str]] = field(default_factory=list)
     where: str = "ground"           # ground, air, guard or down

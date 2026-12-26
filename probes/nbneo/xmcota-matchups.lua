@@ -1,14 +1,15 @@
 -- X-Men: Children of the Atom: two moves against each other, at random distances and times, for tests/test_xmcota_compare.py.
---   python3 tools/xmcota_travel.py --list <list>       # the moves and how each begins
+--   python3 tools/xmcota_travel.py --list <list>       # the moves and how each begins; with `both` at the end those of Akuma up close too, for near-matchups.txt
 --   PROBE_TMP=<the directory of one character that xmcota-specials.lua left its fight.nbs in> PROBE_TRAVEL=<list> PROBE_COUNT=60 PROBE_SEED=1 NBNEO_RECORD_ON_ARRIVAL=1
 --     ./nbneo-gui --set xmcota --rom-dir <roms> --script probes/nbneo/xmcota-matchups.lua 2>&1 | grep -a '^clash|\|^ERR'      # once per character
 --   sort -t'|' -k2,2n -s <all of them> > games/xmcota/sources/matchups.txt
 --   PASS: PROBE_COUNT lines each, no ERR, the same twice; over a third name a tick in hit=. All "-" would mean that nothing was pressed.
 -- PROBE_ARMOUR=1: only one line, armour|character|limit|crouching HK by crouching HK. PASS for number 10: holds, holds, stuns; for anybody else: stuns.
+-- PROBE_LEAST, PROBE_RANGE: distances, 51 to 300 pixels without. near-matchups.txt: PROBE_LEAST=40 PROBE_RANGE=80, the lines `12|Standing` and `1|` of the list with `both`, seeds 1 to 8.
 -- PROBE_WALLS=1: one of the two at an end of the stage, or 30 pixels from it.
 -- clash|character/opponent|move|ground or air|button|the opponent's move|ground or air|button|S=first tick of each move|x=where each stood on the tick before, or for who only stands
 --   until a normal, before the first move|y=height on that first tick|cam=left edge of the screen on that first tick|hit=first tick each lost health or was caught, - = never|how=hit, throw, armour or block|
---   before=where each stood on the tick before that, and the left edge of the screen
+--   before=where each stood on the tick before that, and the left edge of the screen|came=the animation a standing attack began with, of each: which of two came out
 -- "Standing still" is a move that is never made. Player one is on the left. It stops at the first contact. Everything is read as the hit pass starts [ROM 0x014F4A],
 -- so a contact shows on the tick after it: that is taken off here.
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')      -- memory and inputs; none of its addresses
@@ -54,14 +55,14 @@ local function clash(id, a, b, apart, late)
   step(40)
   hurt = {}; local mv, wait = {a, b}, {math.max(0, -late), math.max(0, late)}
   local s = {a and X.script(1, a.input, wait[1]) or {}, b and X.script(2, b.input, wait[2]) or {}}
-  local S, x, y, hit, how, cam, last, was, idle = {}, {}, {}, {}, '-', nil, '-', now, 0; local prior = now
+  local shown = {}; local S, x, y, hit, how, cam, last, was, idle = {}, {}, {}, {}, '-', nil, '-', now, 0; local prior = now
   for t = 1, 520 do
     local lost = {hurt[1], hurt[2]}; X.hold(s[1][t] or {}, s[2][t] or {}); step()      -- on the last tick; what it does to somebody shows on this one
     for i = 1, 2 do local p, m = now[i], mv[i]
       if p.c >= 0x800 or lost[i] then hit[i] = t - 1; how = p.c >= 0xC00 and 'hit' or p.c >= 0x800 and 'throw' or 'armour'
       elseif p.guard then hit[i] = t - 1; how = 'block'
       elseif m and not S[i] and t > wait[i] + m.late and (m.anims[p.g .. '-' .. p.n] or m.anims[('%06X'):format(p.r)]) then
-        S[i], x[i], y[i] = t, x[i] or was[i].x, p.y; cam = cam or now.cam
+        S[i], x[i], y[i], shown[i] = t, x[i] or was[i].x, p.y, m.name == 'Standing' and p.g .. '-' .. p.n; cam = cam or now.cam
         local o = 3 - i; if not x[o] and (not mv[o] or mv[o].plain) then x[o] = was[o].x end
       end
     end
@@ -71,7 +72,7 @@ local function clash(id, a, b, apart, late)
   end
   for i = 1, 2 do x[i] = x[i] or was[i].x; y[i] = y[i] or 0 end
   local still = {name = 'Standing still', stance = 'ground', button = '-'}; a, b = a or still, b or still
-  say(('clash|%s|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|how=%s|before=%s'):format(id, a.name, a.stance, a.button, b.name, b.stance, b.button, S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', how, last))
+  say(('clash|%s|%s|%s|%s|%s|%s|%s|S=%s,%s|x=%d,%d|y=%d,%d|cam=%s|hit=%s,%s|how=%s|before=%s|came=%s,%s'):format(id, a.name, a.stance, a.button, b.name, b.stance, b.button, S[1] or '-', S[2] or '-', x[1], x[2], y[1], y[2], cam or '-', hit[1] or '-', hit[2] or '-', how, last, shown[1] or '-', shown[2] or '-'))
 end
 
 -- how many crouching HK in a row does somebody's armour hold? Player one stands still
@@ -93,7 +94,7 @@ nb.task(function()
     local mine, theirs = list(id), list(other)
     for _ = 1, env('PROBE_COUNT', 60) do
       local a, b = mine[rnd(#mine)], rnd(4) > 1 and theirs[rnd(#theirs)] or nil
-      clash(('%d/%d'):format(id, other), a, b, 50 + rnd(250), rnd(61) - 31)
+      clash(('%d/%d'):format(id, other), a, b, env('PROBE_LEAST', 50) + rnd(env('PROBE_RANGE', 250)), rnd(61) - 31)
     end
   end)
   if not ok then say('ERR ' .. tostring(e)) end

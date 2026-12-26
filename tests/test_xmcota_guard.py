@@ -75,8 +75,6 @@ class TestGuard(unittest.TestCase):
             if e.stance in names and e.act == "crouch" and e.defender == 1 and not e.again and not e.corner and blocked(e) and len(e.met) == 1:
                 free = [next(k for k in range(e.at, len(p)) if p[k] in ("free", "landing")) for p in (xmcota_guard.side(e, 0, follows), xmcota_guard.side(e, 1))]
                 there = xmcota.gains(follows, (e.attacker, names[e.stance], "ground", e.button.upper())).get("block")
-                if e.attacker == 12 and e.stance == "stand" and e.button != "lk":
-                    continue                             # Akuma's others up close: Compare has the ones from further away
                 off[0 if min(there) <= free[1] - free[0] <= max(there) else free[1] - free[0] - there[0]] += 1
         self.assertGreater(off[0], 110)
         self.assertEqual(set(off), {0}, off)
