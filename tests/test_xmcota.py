@@ -7,6 +7,7 @@ tools/xmvsf_stage_check.py --game xmcota.
 """
 import collections
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -79,6 +80,37 @@ class TestRom(unittest.TestCase):
         self.assertEqual((len(hits[True]), sum(h for _, h in hits[True])), (282, 250))
         self.assertEqual({w for w, h in hits[True] if not h}, {"Cyclops", "Storm", "Iceman", "Omega Red", "Sentinel", "Magneto"})
         self.assertFalse(any(h for _, h in hits[False]))                        # standing, walking, crouching and jumping
+
+    def test_the_special_moves(self):
+        """73 moves join up with the recording: each played something of its own, and what is listed as using the meter did"""
+        from tools import xmvsf_specials as M
+        got, seen, wrong = M.cota(self.rom)
+        self.assertEqual((wrong, len(got), sum(map(len, got.values()))), ([], 13, 73))
+        self.assertGreater(seen, 25000)
+        self.assertEqual(json.loads(xmcota.MOVES.read_text())["characters"], got)
+
+    def test_a_wrong_move_list_is_refused(self):
+        from tools import xmvsf_specials as M
+        rows, _, _ = M.recorded((M.COTA / "sources/specials.txt").read_text(), self.rom, None, True)
+        normals = json.loads(xmcota.NAMES.read_text())["characters"]
+        for row, why in ((0, "Nonsense", "special", "ground", ["214"], "LP", ""), "did not come out"), ((0, "Tornado Claw", "super", "ground", ["623"], "P", ""), "used"):
+            _, wrong = M.join([row], rows, normals, self.rom.pack.get("viewer.characters"), 7, {})
+            self.assertTrue(any(why in w for w in wrong), wrong)
+
+    def test_what_hits_without_a_box_of_its_own(self):
+        """[MEASURED] every named attack whose animation has no attack box sent out an object that has one, but for one that goes on in a second animation, which has it"""
+        named, who = json.loads(xmcota.NAMES.read_text())["characters"], self.rom.pack.get("viewer.characters")
+        sends, boxed = {}, lambda w, k: any(self.rom.boxes(who.index(w), r[3])[1] for r in self.rom.walk(self.rom.groups(who.index(w))[int(k.split("-")[0])][int(k.split("-")[1])])[0])
+        for line in (ROOT / "games/xmcota/sources/normals.txt").read_text().splitlines():
+            f = line.split("| ", 1)[1].split("|")
+            if f[0] == "press":
+                key = next((k for k in re.findall(r"(\d+-\d+):", f[5]) if int(k.split("-")[0]) >= 7), None)
+                sends.setdefault((who[int(f[1])], key), []).append(len(f) > 7)
+        without = [(w, k) for w, anims in named.items() for k in anims if int(k.split("-")[0]) >= 7
+                   and not boxed(w, k)]
+        self.assertEqual(len(without), 32)
+        self.assertEqual([x for x in without if not any(sends[x])], [("Cyclops", "17-0")])
+        self.assertTrue(boxed("Cyclops", "22-10"))                              # where all three of his jumping LP went on
 
     def test_the_stages(self):
         for name in ("scroll1", "scroll2", "scroll3"):

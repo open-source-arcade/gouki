@@ -9,7 +9,8 @@
 --   cat part?.txt | sort > games/xmcota/sources/normals.txt && python3 tools/xmvsf_normals.py --game xmcota
 --
 -- PASS: 13 "ready" lines ending in "true", 702 "press" lines (13 fighters, 9 stances, 6 buttons), no ERR; then the tool's own line.
--- press|character|stance|button 1..6 = LP MP HP LK MK HK|animation before|animations after, each group-number:frame record|distance between the two
+-- press|character|stance|button 1..6 = LP MP HP LK MK HK|animation before|animations after, each group-number:frame record|distance between the two[|what else of the fighter's
+-- could hit in the 40 ticks after: frame records of objects with an attack box out]
 local vsav = require 'lua.game.vsav'                       -- only for its view of work RAM; the addresses below are this game's
 local W, B = vsav.view(), 0xFF0000
 local function say(s) io.stderr:write('xmcota| ' .. s .. '\n'); io.stderr:flush() end
@@ -24,6 +25,12 @@ local function tap(k, n) nb.hold(k); nb.input.commit(); nb.step(n or 3); nb.unho
 local WALK = {[0] = '', [1] = 'down', [2] = 'left down', [3] = 'left', [4] = 'left left', [5] = 'left left down', [6] = 'left left left', [7] = 'right down',
   [8] = 'right', [9] = 'right right', [10] = '', [11] = '', [12] = ''}
 local function fighting() return u8(0xFF4800) == 4 end
+-- objects of player 1 that the hit pass goes through [ROM 0x002EC0, 0x014F18: list 0xFFD4F4, count 0xFFD4F0] with an attack box out
+local function reaching(out)
+  for i = 0, math.min(nb.mem.u16(W, 0xFFD4F0 - B), 60) - 1 do local a = u32(u32(0xFFD4F4) + 4 * i)
+    if a >= 0xFF5004 and a < 0xFFD204 and u8(a + 0x83) ~= 0 and (nb.mem.u16(W, a + 0x70 - B) ~= 0 or nb.mem.u16(W, a + 0x72 - B) % 0x8000 ~= 0) then
+      local r = ('%06X'):format(u32(a + 0x34)); if not out[r] then out[r] = true; out[#out + 1] = r end end end
+end
 local ATTACK = 7           -- the groups before it are standing, walking, jumping, guarding and being hit [OBSERVED]
 local STANCES = {'stand', 'crouch', 'jump', 'jump forward', 'jump back', 'near', 'near crouch', 'hold back', 'hold forward'}
 
@@ -56,10 +63,11 @@ local function measure(id, dir)
     if stance:find('jump') then for _, k in ipairs(keys) do nb.unhold(k) end; nb.input.commit(); nb.step(14) end
     local before = ('%d-%d'):format(anim(P1)); local last, seen, was, apart = before, {}, before, math.abs(x(P1) - x(P2))
     nb.hold('p1 fire ' .. b); nb.input.commit()
-    for i = 1, 14 do nb.step(1); if i == 3 then nb.unhold('p1 fire ' .. b); nb.input.commit() end
+    local reach = {}
+    for i = 1, 40 do nb.step(1); reaching(reach); if i == 3 then nb.unhold('p1 fire ' .. b); nb.input.commit() end
       local now = ('%d-%d'):format(anim(P1)); 
       if now ~= last and now == was then seen[#seen + 1] = ('%s:%06X'):format(now, u32(P1 + 0x34)); last = now end; was = now end   -- the numbers can change a tick before the frame does
-    say(('press|%d|%s|%d|%s|%s|%d'):format(id, stance, b, before, table.concat(seen, ' '), apart))
+    say(('press|%d|%s|%d|%s|%s|%d'):format(id, stance, b, before, table.concat(seen, ' '), apart) .. (#reach > 0 and '|' .. table.concat(reach, ' ') or ''))
     for _, k in ipairs(keys) do nb.unhold(k) end; nb.input.commit()
   end end
 end

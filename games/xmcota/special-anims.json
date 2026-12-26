@@ -1,0 +1,101 @@
+{"source": "tools/xmvsf_specials.py from games/xmcota/sources/specials.txt and move-names.txt", "characters": {
+ "Wolverine": [
+  {"name": "Tornado Claw", "kind": "special", "where": "ground", "input": "623 + P", "anims": [["23-0", ""], ["23-4", ""], ["23-1", ""], ["23-20", ""]], "objects": []},
+  {"name": "Drill Claw", "kind": "special", "where": "both", "input": "6 + LP+LK MP+MK HP+HK", "published": "the two buttons, no direction", "anims": [["23-5", "from the ground"], ["23-11", ""], ["23-12", ""], ["23-6", "in the air"]], "objects": []},
+  {"name": "Mutant Healing", "kind": "ability", "where": "ground", "input": "hurt 214 + KKK", "meter": [71, 71], "anims": [["12-88", ""]], "objects": []},
+  {"name": "Berserker Charge", "kind": "ability", "where": "ground", "input": "214 + PPP", "meter": [71, 71], "anims": [["12-92", ""]], "objects": [["12-93", ""]]},
+  {"name": "Berserker Barrage X", "kind": "super", "where": "ground", "input": "236 + PP", "meter": [114, 114], "anims": [["12-127", ""], ["12-134", ""]], "objects": [["12-128", ""], ["12-130", ""], ["12-131", ""], ["12-132", ""], ["12-133", ""], ["12-129", ""]]}
+ ],
+ "Psylocke": [
+  {"name": "Psi Flash", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-0", "from the ground"], ["23-19", "in the air"]], "objects": [["12-106", "light"], ["12-111", ""], ["12-110", ""], ["12-109", "light"], ["12-104", "medium"], ["12-107", "medium, from the ground"], ["12-105", "heavy"], ["12-108", "heavy, from the ground"]]},
+  {"name": "Psi Blade", "kind": "special", "where": "both", "input": "236 + K", "anims": [["24-0", ""], ["23-20", ""]], "objects": []},
+  {"name": "Ninjitsu", "kind": "ability", "where": "ground", "input": "214 + P K", "meter": [48, 48], "anims": [["26-2", ""]], "objects": []},
+  {"name": "Psi Thrust", "kind": "super", "where": "both", "input": "236 + PP", "meter": [54, 54], "anims": [["27-0", ""], ["25-0", ""]], "objects": [["12-111", ""], ["12-110", ""]]}
+ ],
+ "Colossus": [
+  {"name": "Human Windmill Toss", "kind": "special", "where": "ground", "input": "236 + P", "anims": [["23-7", "light"], ["11-13", ""], ["11-15", ""], ["23-12", "medium"], ["23-13", "heavy"]], "objects": []},
+  {"name": "Shoulder Tackle", "kind": "special", "where": "ground", "input": "236 + K", "anims": [["23-0", "light"], ["23-11", "light"], ["23-1", "medium"], ["23-16", "medium"], ["23-2", "heavy"], ["23-17", "heavy"]], "objects": [["12-99", ""], ["12-100", ""], ["12-101", ""]]},
+  {"name": "Super Armor", "kind": "ability", "where": "ground", "input": "214 + PPP", "meter": [71, 71], "anims": [["23-6", ""]], "objects": []},
+  {"name": "Russian Bomber", "kind": "super", "where": "both", "input": "236 + PP", "meter": [108, 108], "published": "ground only", "anims": [["23-3", ""], ["23-4", ""], ["23-5", ""]], "objects": []}
+ ],
+ "Cyclops": [
+  {"name": "Optic Blast", "kind": "special", "where": "both", "input": "236 + P", "anims": [["24-11", "light, from the ground"], ["24-12", "light, from the ground"], ["24-13", "light, from the ground"], ["24-14", "in the air"], ["24-15", "in the air"], ["24-16", "in the air"], ["24-5", "medium, from the ground"], ["24-6", "medium, from the ground"], ["24-7", "medium, from the ground"], ["24-8", "heavy, from the ground"], ["24-9", "heavy, from the ground"], ["24-10", "heavy, from the ground"]], "objects": [["12-131", ""]]},
+  {"name": "Gene Splice", "kind": "special", "where": "ground", "input": "623 + P", "anims": [["22-6", ""], ["22-9", ""], ["22-13", ""], ["22-8", "medium"]], "objects": [["12-138", ""], ["12-162", ""]]},
+  {"name": "Dashing Tackle", "kind": "special", "where": "ground", "input": "656 + HP+HK", "anims": [["11-9", ""]], "objects": []},
+  {"name": "Dashing Combo", "kind": "special", "where": "ground", "input": "656 + LP+LK", "anims": [["24-3", ""]], "objects": []},
+  {"name": "Mega Optic Blast", "kind": "super", "where": "ground", "input": "236 + PP", "meter": [110, 110], "anims": [["24-1", ""], ["24-2", ""]], "objects": [["12-132", ""], ["12-160", ""]]},
+  {"name": "Optic Array", "kind": "super", "where": "both", "input": "214 + P", "meter": [81, 81], "published": "two punches", "anims": [["23-0", "from the ground"], ["23-13", "light, from the ground"], ["23-1", "from the ground"], ["23-18", "in the air"], ["23-31", "light, in the air"], ["23-19", "in the air"], ["23-14", "medium, from the ground"], ["23-32", "medium, in the air"], ["23-15", "heavy, from the ground"], ["23-33", "heavy, in the air"]], "objects": [["12-160", ""], ["12-131", ""]]}
+ ],
+ "Storm": [
+  {"name": "Typhoon", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-0", ""], ["23-1", ""]], "objects": [["12-77", ""], ["22-59", ""]]},
+  {"name": "Lightning Attack", "kind": "special", "where": "both", "input": "LP+LK MP+MK HP+HK", "anims": [["23-2", ""], ["23-9", ""]], "objects": [["12-113", ""]]},
+  {"name": "Flight", "kind": "ability", "where": "both", "input": "214 + PPP", "meter": [40, 40], "anims": [["22-56", ""]], "objects": []},
+  {"name": "Tornado, pushing", "kind": "ability", "where": "both", "input": "236 + KKK", "meter": [22, 22], "anims": [["23-17", ""]], "objects": [["12-120", ""], ["12-125", ""]]},
+  {"name": "Tornado, pulling", "kind": "ability", "where": "both", "input": "214 + KKK", "meter": [22, 22], "anims": [["23-18", ""]], "objects": []},
+  {"name": "Lightning Storm", "kind": "super", "where": "both", "input": "236 + PP", "meter": [100, 100], "anims": [["23-15", ""]], "objects": [["12-138", ""], ["12-136", ""], ["12-139", ""], ["12-142", ""], ["12-68", ""], ["12-141", ""], ["12-137", ""], ["12-140", ""]]},
+  {"name": "Hail Storm", "kind": "super", "where": "ground", "input": "236 + ST", "meter": [142, 142], "anims": [["23-19", ""]], "objects": [["12-120", ""], ["12-125", ""], ["22-60", ""], ["12-168", ""], ["12-167", ""], ["12-166", ""], ["12-169", ""]]}
+ ],
+ "Iceman": [
+  {"name": "Ice Beam", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-3", "light, from the ground"], ["23-12", "light, from the ground"], ["23-6", "light, in the air"], ["23-15", "light, in the air"], ["23-4", "medium, from the ground"], ["23-13", "medium, from the ground"], ["23-7", "medium, in the air"], ["23-16", "medium, in the air"], ["23-5", "heavy, from the ground"], ["23-14", "heavy, from the ground"], ["23-8", "heavy, in the air"], ["23-17", "heavy, in the air"]], "objects": [["12-142", ""], ["12-126", "light"], ["12-128", "light"], ["12-129", "light"], ["12-125", "light"], ["12-127", "light"], ["12-116", "medium"], ["12-118", "medium"], ["12-119", "medium"], ["12-115", "medium"], ["12-117", "medium"], ["12-121", "heavy"], ["12-123", "heavy"], ["12-124", "heavy"], ["12-120", "heavy"], ["12-122", "heavy"]]},
+  {"name": "Avalanche", "kind": "special", "where": "both", "input": "LP+LK MP+MK HP+HK", "anims": [["23-2", ""]], "objects": [["12-110", ""], ["12-111", ""], ["12-112", ""], ["12-108", ""], ["12-109", ""]]},
+  {"name": "Ice Club", "kind": "ability", "where": "ground", "input": "214 + PPP", "meter": [48, 48], "anims": [["23-11", ""]], "objects": [["12-141", ""]]},
+  {"name": "Arctic Attack", "kind": "super", "where": "both", "input": "236 + PP", "meter": [108, 112], "anims": [["23-9", "from the ground"], ["23-10", "in the air"]], "objects": [["12-113", ""], ["12-114", ""], ["12-142", "from the ground"]]}
+ ],
+ "Spiral": [
+  {"name": "Dancing Swords", "kind": "special", "where": "both", "input": "63214 + PP", "anims": [["23-6", ""]], "objects": [["12-60", "from the ground"], ["12-113", ""], ["12-114", ""], ["12-115", "in the air"]]},
+  {"name": "Ring Toss", "kind": "special", "where": "ground", "input": "after 236 + MP HP", "published": "every punch", "anims": [["23-7", ""]], "objects": [["12-120", ""], ["12-128", ""], ["12-115", ""], ["12-117", ""], ["12-123", ""], ["12-125", ""], ["12-139", "medium"], ["12-140", "medium"], ["12-138", "medium"]]},
+  {"name": "Sword Explosion", "kind": "ability", "where": "ground", "input": "after 236 + K", "meter": [10, 34], "anims": [["23-7", ""]], "objects": [["12-120", ""], ["12-121", "light or heavy"], ["12-119", "light or heavy"], ["12-117", ""], ["12-118", "light or heavy"], ["12-135", "light"], ["12-128", "medium"], ["12-115", "medium or heavy"], ["12-123", "medium or heavy"], ["12-125", "medium or heavy"], ["12-124", "heavy"], ["12-127", "heavy"], ["12-116", "heavy"], ["12-126", "heavy"], ["12-122", "heavy"], ["12-136", "heavy"], ["12-133", "heavy"]]},
+  {"name": "Switch", "kind": "ability", "where": "both", "input": "214 + LP", "meter": [22, 22], "anims": [["23-0", ""]], "objects": []},
+  {"name": "Teleport", "kind": "ability", "where": "both", "input": "214 + MP", "meter": [22, 22], "anims": [["23-4", ""], ["23-5", ""]], "objects": []},
+  {"name": "Power Dance", "kind": "ability", "where": "both", "input": "214 + LK", "meter": [71, 71], "anims": [["23-1", ""]], "objects": [["12-60", ""]]},
+  {"name": "Speed Dance", "kind": "ability", "where": "both", "input": "214 + MK", "meter": [71, 71], "anims": [["23-2", ""]], "objects": [["12-60", ""]]},
+  {"name": "Invisibility Dance", "kind": "ability", "where": "both", "input": "214 + HK", "meter": [34, 34], "anims": [["23-3", ""]], "objects": []},
+  {"name": "Metamorphosis", "kind": "super", "where": "both", "input": "236 + PP", "meter": [108, 108], "anims": [["23-10", ""]], "objects": [["12-60", "from the ground"]]}
+ ],
+ "Silver Samurai": [
+  {"name": "Shuriken", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-0", "from the ground"], ["23-14", "in the air"]], "objects": [["12-86", ""], ["12-85", ""], ["12-87", ""]]},
+  {"name": "Sword Slicer", "kind": "special", "where": "both", "input": "x5 + P", "published": "ground only", "anims": [["22-0", "light, from the ground"], ["23-12", ""], ["23-18", ""]], "objects": [["12-101", ""]]},
+  {"name": "Teleport", "kind": "ability", "where": "both", "input": "236 + K", "meter": [48, 48], "anims": [["23-19", ""]], "objects": []},
+  {"name": "Thunder, Ice or Flame Sword", "kind": "ability", "where": "ground", "input": "214 + P", "meter": [71, 71], "published": "forward instead of back", "anims": [["23-4", ""], ["23-5", ""]], "objects": [["12-126", "light"]]},
+  {"name": "Bushin Shadows", "kind": "ability", "where": "ground", "input": "214 + KK", "meter": [71, 71], "anims": [["23-15", ""], ["23-16", ""]], "objects": [["12-122", ""], ["12-108", ""]]},
+  {"name": "Rai Mei Ken", "kind": "super", "where": "ground", "input": "236 + PP", "meter": [142, 142], "anims": [["23-4", ""], ["23-5", ""]], "objects": [["12-91", ""], ["12-115", ""], ["12-112", ""], ["12-111", ""], ["12-113", ""], ["12-116", ""], ["12-114", ""], ["12-117", ""]]},
+  {"name": "Shuriken Burst", "kind": "super", "where": "ground", "input": "214 + PP", "meter": [142, 142], "anims": [["23-0", ""]], "objects": [["12-86", ""], ["12-85", ""]]}
+ ],
+ "Omega Red": [
+  {"name": "Carbonadium Coil", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-4", "light, from the ground"], ["23-5", "light, from the ground"], ["23-12", "light, in the air"], ["23-13", "light, in the air"], ["23-2", "medium, from the ground"], ["23-3", "medium, from the ground"], ["23-10", "medium, in the air"], ["23-11", "medium, in the air"], ["23-0", "heavy, from the ground"], ["23-1", "heavy, from the ground"], ["23-8", "heavy, in the air"], ["23-9", "heavy, in the air"]], "objects": [["12-212", ""], ["12-213", ""], ["12-140", "light, from the ground"], ["12-141", "medium, from the ground"], ["12-142", "heavy, from the ground"]]},
+  {"name": "Omega Strike", "kind": "special", "where": "ground", "input": "236 + K", "anims": [["23-30", "light"], ["23-31", "light"], ["23-24", "medium"], ["23-25", "medium"], ["23-18", "heavy"], ["23-19", "heavy"]], "objects": [["12-212", ""], ["12-213", ""]]},
+  {"name": "Omega Destroyer", "kind": "super", "where": "ground", "input": "236 + PP", "meter": [129, 129], "anims": [["12-153", ""], ["12-154", ""], ["12-155", ""], ["12-156", ""]], "objects": [["12-157", ""]]}
+ ],
+ "Sentinel": [
+  {"name": "Rocket Punch", "kind": "special", "where": "both", "input": "236 + P", "anims": [["23-2", "light, from the ground"], ["23-3", "light, from the ground"], ["23-8", "light, in the air"], ["23-9", "light, in the air"], ["23-0", "medium, from the ground"], ["23-1", "medium, from the ground"], ["23-6", "medium, in the air"], ["23-7", "medium, in the air"], ["23-4", "heavy, from the ground"], ["23-5", "heavy, from the ground"], ["23-10", "heavy, in the air"], ["23-11", "heavy, in the air"]], "objects": [["12-195", "light"], ["12-108", ""], ["12-111", ""], ["12-116", ""], ["12-118", ""], ["12-120", ""], ["12-122", ""], ["12-124", ""], ["12-126", ""], ["12-128", ""], ["12-198", "light"], ["12-136", "light or medium"], ["12-194", "medium"], ["12-197", "medium"], ["12-196", "heavy"], ["12-199", "heavy"]]},
+  {"name": "Sentinel Force", "kind": "special", "where": "ground", "input": "236 + K", "anims": [["23-16", ""]], "objects": [["12-201", ""], ["12-118", ""], ["12-202", "heavy"], ["12-207", "heavy"], ["12-120", "heavy"], ["12-122", "heavy"], ["12-124", "heavy"], ["12-208", "heavy"], ["12-203", "heavy"], ["12-126", "heavy"], ["12-128", "heavy"], ["12-133", "heavy"]]},
+  {"name": "Flight", "kind": "ability", "where": "both", "input": "214 + PPP", "meter": [71, 71], "published": "three kicks", "anims": [["22-28", ""], ["22-13", ""]], "objects": []},
+  {"name": "Plasma Storm", "kind": "super", "where": "ground", "input": "236 + PP", "meter": [71, 71], "anims": [["23-12", ""], ["23-13", ""], ["23-14", ""], ["23-15", ""]], "objects": [["12-213", ""], ["12-214", ""], ["12-215", ""], ["12-217", ""], ["12-216", ""], ["12-138", ""], ["12-108", ""], ["12-111", ""]]}
+ ],
+ "Juggernaut": [
+  {"name": "Double Fist", "kind": "special", "where": "ground", "input": "236 + P", "anims": [["23-2", "light"], ["23-4", "medium"], ["23-6", "heavy"]], "objects": [["12-119", "light"], ["12-121", "medium"], ["12-123", "heavy"]]},
+  {"name": "Earthquake", "kind": "special", "where": "ground", "input": "632 + P", "anims": [["23-8", ""]], "objects": [["12-89", ""], ["12-90", "light"], ["12-91", "medium"], ["12-92", "heavy"]]},
+  {"name": "Cyttorak Power-Up", "kind": "ability", "where": "ground", "input": "214 + P", "meter": [71, 71], "anims": [["23-21", ""]], "objects": []},
+  {"name": "Juggernaut Headcrush", "kind": "super", "where": "ground", "input": "41236 + P", "meter": [108, 108], "anims": [["23-11", ""], ["23-13", ""]], "objects": [["12-94", ""]]}
+ ],
+ "Magneto": [
+  {"name": "EM Pulse", "kind": "special", "where": "both", "input": "236 + MP", "anims": [["23-6", ""], ["23-7", ""], ["23-8", ""]], "objects": [["12-101", ""], ["12-102", ""], ["12-103", ""]]},
+  {"name": "Hyper Grav", "kind": "special", "where": "both", "input": "214 + LK", "anims": [["23-4", ""], ["23-5", ""]], "objects": [["12-115", ""], ["12-122", ""], ["11-6", ""], ["12-117", ""]]},
+  {"name": "Flight", "kind": "ability", "where": "both", "input": "214 + LP", "meter": [20, 20], "anims": [["22-23", ""]], "objects": []},
+  {"name": "Force Field", "kind": "ability", "where": "both", "input": "236 + HP", "meter": [71, 71], "published": "ground only", "anims": [["23-3", ""]], "objects": [["12-118", ""]]},
+  {"name": "Magnetic Shockwave", "kind": "super", "where": "ground", "input": "236 + LK", "meter": [142, 142], "anims": [["23-0", ""], ["23-1", ""], ["23-2", ""]], "objects": [["12-108", ""], ["12-109", ""], ["12-148", ""]]},
+  {"name": "Taunt", "kind": "special", "where": "both", "input": "236 + HK", "published": "ground only", "anims": [["24-2", ""]], "objects": []}
+ ],
+ "Akuma": [
+  {"name": "Gou Hadouken", "kind": "special", "where": "ground", "input": "236 + P", "anims": [["23-10", ""]], "objects": [["12-153", ""], ["12-154", ""]]},
+  {"name": "Shakunetsu Gou Hadouken", "kind": "special", "where": "ground", "input": "41236 + P", "anims": [["23-11", ""]], "objects": [["12-156", "light"], ["12-159", ""], ["12-157", "medium"], ["12-158", "heavy"]]},
+  {"name": "Zankuu Gou Hadouken", "kind": "special", "where": "air", "input": "236 + P", "anims": [["23-13", ""], ["23-14", ""]], "objects": [["12-151", ""], ["12-152", ""]]},
+  {"name": "Gou Shoryuken", "kind": "special", "where": "ground", "input": "623 + P", "anims": [["23-28", "light or medium"], ["23-1", "light or medium"], ["23-2", "light or medium"], ["23-29", "heavy"], ["23-4", "heavy"], ["23-5", "heavy"]], "objects": []},
+  {"name": "Tatsu Maki Zankuu Kyaku", "kind": "special", "where": "both", "input": "214 + K", "anims": [["23-6", "from the ground"], ["23-7", ""], ["23-8", "from the ground"], ["23-9", "light, in the air"]], "objects": []},
+  {"name": "Tenma Kuujin Kyaku", "kind": "special", "where": "air", "input": "236 + K", "anims": [["23-16", ""], ["23-17", ""]], "objects": []},
+  {"name": "Ashura Senkuu", "kind": "ability", "where": "ground", "input": "623 + PPP KKK or 421 + PPP KKK", "meter": [34, 34], "anims": [["23-15", ""], ["23-27", ""]], "objects": []},
+  {"name": "Gou Shoryu Counter", "kind": "ability", "where": "ground", "input": "214 + P", "meter": [22, 22], "anims": [["23-18", ""], ["23-25", ""]], "objects": []},
+  {"name": "Messatsu Gou Hadou", "kind": "super", "where": "ground", "input": "236236 + P", "meter": [98, 98], "anims": [["23-12", ""]], "objects": [["12-158", ""]]},
+  {"name": "Messatsu Gou Shoryu", "kind": "super", "where": "ground", "input": "623623 + P", "meter": [108, 108], "anims": [["23-21", ""], ["23-22", ""], ["23-23", ""], ["23-24", ""]], "objects": []}
+ ]
+}}

@@ -1,0 +1,78 @@
+# Names of special moves, and the input each one came out with in the emulator (games/xmcota/sources/specials.txt).
+# Names and inputs: https://rq87.flyingomelette.com/RQ/Marvel/CotA/ read 2026-12-25. The last column is what that page says, where the
+# game answered to something else, or to more. The inputs in front of it are measured; the names are that page's word alone.
+# "after 236" = 236 with the swords of Dancing Swords out; "hurt 214" = 214 with less than full health; ST = Start.
+# number|name|special, ability (uses the meter) or super|ground, air or both|motion|buttons (P = each punch, K = each kick, PP = two punches ..)|published
+0|Tornado Claw|special|ground|623|P|
+0|Drill Claw|special|both|6|LP+LK MP+MK HP+HK|the two buttons, no direction
+0|Mutant Healing|ability|ground|hurt 214|KKK|
+0|Berserker Charge|ability|ground|214|PPP|
+0|Berserker Barrage X|super|ground|236|PP|
+1|Psi Flash|special|both|236|P|
+1|Psi Blade|special|both|236|K|
+1|Ninjitsu|ability|ground|214|P K|
+1|Psi Thrust|super|both|236|PP|
+2|Human Windmill Toss|special|ground|236|P|
+2|Shoulder Tackle|special|ground|236|K|
+2|Super Armor|ability|ground|214|PPP|
+2|Russian Bomber|super|both|236|PP|ground only
+3|Optic Blast|special|both|236|P|
+3|Gene Splice|special|ground|623|P|
+3|Dashing Tackle|special|ground|656|HP+HK|
+3|Dashing Combo|special|ground|656|LP+LK|
+3|Mega Optic Blast|super|ground|236|PP|
+3|Optic Array|super|both|214|P|two punches
+4|Typhoon|special|both|236|P|
+4|Lightning Attack|special|both|5|LP+LK MP+MK HP+HK|
+4|Flight|ability|both|214|PPP|
+4|Tornado, pushing|ability|both|236|KKK|
+4|Tornado, pulling|ability|both|214|KKK|
+4|Lightning Storm|super|both|236|PP|
+4|Hail Storm|super|ground|236|ST|
+5|Ice Beam|special|both|236|P|
+5|Avalanche|special|both|5|LP+LK MP+MK HP+HK|
+5|Ice Club|ability|ground|214|PPP|
+5|Arctic Attack|super|both|236|PP|
+6|Dancing Swords|special|both|63214|PP|
+6|Ring Toss|special|ground|after 236|MP HP|every punch
+6|Sword Explosion|ability|ground|after 236|K|
+6|Switch|ability|both|214|LP|
+6|Teleport|ability|both|214|MP|
+6|Power Dance|ability|both|214|LK|
+6|Speed Dance|ability|both|214|MK|
+6|Invisibility Dance|ability|both|214|HK|
+6|Metamorphosis|super|both|236|PP|
+7|Shuriken|special|both|236|P|
+7|Sword Slicer|special|both|x5|P|ground only
+7|Teleport|ability|both|236|K|
+7|Thunder, Ice or Flame Sword|ability|ground|214|P|forward instead of back
+7|Bushin Shadows|ability|ground|214|KK|
+7|Rai Mei Ken|super|ground|236|PP|
+7|Shuriken Burst|super|ground|214|PP|
+8|Carbonadium Coil|special|both|236|P|
+8|Omega Strike|special|ground|236|K|
+8|Omega Destroyer|super|ground|236|PP|
+9|Rocket Punch|special|both|236|P|
+9|Sentinel Force|special|ground|236|K|
+9|Flight|ability|both|214|PPP|three kicks
+9|Plasma Storm|super|ground|236|PP|
+10|Double Fist|special|ground|236|P|
+10|Earthquake|special|ground|632|P|
+10|Cyttorak Power-Up|ability|ground|214|P|
+10|Juggernaut Headcrush|super|ground|41236|P|
+11|EM Pulse|special|both|236|MP|
+11|Hyper Grav|special|both|214|LK|
+11|Flight|ability|both|214|LP|
+11|Force Field|ability|both|236|HP|ground only
+11|Magnetic Shockwave|super|ground|236|LK|
+11|Taunt|special|both|236|HK|ground only
+12|Gou Hadouken|special|ground|236|P|
+12|Shakunetsu Gou Hadouken|special|ground|41236|P|
+12|Zankuu Gou Hadouken|special|air|236|P|
+12|Gou Shoryuken|special|ground|623|P|
+12|Tatsu Maki Zankuu Kyaku|special|both|214|K|
+12|Tenma Kuujin Kyaku|special|air|236|K|
+12|Ashura Senkuu|ability|ground|623 421|PPP KKK|
+12|Gou Shoryu Counter|ability|ground|214|P|
+12|Messatsu Gou Hadou|super|ground|236236|P|
+12|Messatsu Gou Shoryu|super|ground|623623|P|

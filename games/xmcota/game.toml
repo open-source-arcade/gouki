@@ -83,7 +83,7 @@ characters = ["Wolverine", "Psylocke", "Colossus", "Cyclops", "Storm", "Iceman",
 groups = [["0", "Standing and walking"], ["1", "Jumping"], ["3", "Crouching"], ["7", "Standing punches"], ["8", "Standing kicks"],
           ["15", "Crouching punches"], ["16", "Crouching kicks"], ["17", "Jumping punches"], ["18", "Jumping kicks"]]   # [MEASURED] what each stance and button played
 notes = [
-  "The groups are the ROM's own. The normal attacks were named by pressing every button in the emulator. Special moves are not recorded yet.",
+  "The groups are the ROM's own. The normal attacks were named by pressing every button in the emulator. Special moves were named by making their inputs. They are not on a stage yet.",
   "A few pieces may use colours that are neither the character's nor known here. They are drawn in grey.",
 ]
 

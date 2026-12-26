@@ -73,6 +73,30 @@ const SpriteViewer = (() => {
     return out;
   }
 
+  /* ---- colours borrowed from somebody else: a set like the character's own, added to their list ---- */
+  const pool = { all: null, file: [], shown: 0, exact: false };
+  async function openPool() { if (!pool.all) { await (pool.wait ||= load("data/palettes.js").catch(e => { pool.wait = null; throw e; })); pool.all = Borrow.list(pool.file); } return pool.all; }
+  function borrowed(c, p, exact) { return { label: p.name + ", " + p.label + " (" + p.title + ")" + (exact ? ", copied exactly" : ""), group: "Borrowed", wear: p.key + (exact ? "/exact" : ""), lines: Borrow[exact ? "copy" : "fit"](c.palettes[0].lines, p.lines) }; }
+  function wear(c, p, exact) {                                             /* its number in the character's list, where it stays until the page is left */
+    const set = borrowed(c, p, exact), at = c.palettes.findIndex(q => q.wear === set.wear);
+    return at < 0 ? c.palettes.push(set) - 1 : at;
+  }
+  async function wearing(c, key) {                                         /* from a link: the number, or 0 */
+    const [, who, exact] = /^([^/]+\/[^/]+\/\d+)(\/exact)?$/.exec(key) || []; if (!who || !Object.keys(c.palettes[0].lines).length) return 0;
+    const p = (await openPool()).find(p => p.key === who); return p ? wear(c, p, !!exact) : 0;
+  }
+  const recolour = pal => { S.pal = pal; renderPalettes(); renderSwatches(); renderList(); draw(); drawTravel(); remember(); };
+  function fillPool(more) {
+    const found = Borrow.search(pool.all, $("poolq").value), from = more ? pool.shown : 0, c = S.ch, frame = S.anim.frames.find(f => c.lists[f[0]].p.length) || c.anims.find(a => a.id === c.start).frames[0];
+    const now = c.palettes[S.pal].wear, next = found.slice(from, from + 36), box = $("pooltiles"), run = { spots: [[0, 0, frame[0], frame[2]]], made: [], path: [] };
+    pool.exact = $("poolexact").checked; pool.shown = from + next.length; if (!more) box.innerHTML = "";
+    $("poolcount").textContent = found.length + " of " + pool.all.length + " colour sets."; $("poolmore").hidden = pool.shown >= found.length; $("pooldice").disabled = !found.length;
+    $("poolhow").textContent = pool.exact ? "Each colour goes where its number says. That suits the same character in two games; on others it can look wild." : "Light stays light and dark stays dark, whatever order the other game keeps its colours in.";
+    box.insertAdjacentHTML("beforeend", next.map(p => { const on = now === p.key + (pool.exact ? "/exact" : ""); return '<button class="tile' + (on ? " on" : "") + '" data-key="' + p.key + '" aria-pressed="' + on + '"><canvas></canvas><span>' + esc(p.name) + "</span><small>" + esc(p.label + ", " + p.title) + "</small></button>"; }).join("") || (found.length ? "" : '<p class="faint">Nothing matches.</p>'));
+    next.forEach((p, i) => portrait(box.children[from + i].querySelector("canvas"), c, run, S.flip, colours({ palettes: [borrowed(c, p, pool.exact)] }, 0)));
+    return found;
+  }
+
   /* sprites already painted, forgotten when the character, colours or direction change */
   S.pics = { key: "", kept: new Map(), get(list, make) { const key = [S.ch.id, S.pal, S.flip].join(); if (key !== this.key) { this.key = key; this.kept.clear(); } if (!this.kept.has(list)) this.kept.set(list, make()); return this.kept.get(list); } };
 
@@ -696,11 +720,11 @@ const SpriteViewer = (() => {
 
   /* ---- state ---- */
   const link = (a, k, move = S.move) => {
-    const more = [S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", S.onstage ? "view=stage" : "", S.onstage && move && S.run ? "version=" + (S.run + 1) : "", S.onstage && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
+    const worn = S.ch.palettes[S.pal].wear, more = [worn ? "wear=" + worn : S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", S.onstage ? "view=stage" : "", S.onstage && move && S.run ? "version=" + (S.run + 1) : "", S.onstage && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
     return "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (more ? "?" + more : "");
   };
   function pickMove(id) {
-    S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && S.ch.anims.find(a => m.anims.some(x => x[0] === a.id));
+    S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && m.anims.map(x => S.ch.anims.find(a => a.id === x[0])).find(Boolean);      /* the move's own first, not the table's: that can be what it throws */
     renderMoves(); renderList(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember()); renderTravel();
   }
   const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
@@ -844,7 +868,7 @@ const SpriteViewer = (() => {
   /* ---- sections: characters, art nobody owns, stages ---- */
   const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : []), ...(G.guards ? [GUARD] : [])];
   function renderRoster(G, section, id) {
-    document.querySelectorAll("#games .btn").forEach(b => b.classList.toggle("on", b.dataset.g === G.id));
+    document.querySelectorAll("#games .btn").forEach(b => { const on = b.dataset.g === G.id; b.classList.toggle("on", on); if (on) reveal($("games"), b); });
     $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");
     const face = (x, extra, title) => '<button class="face' + extra + '" data-c="' + x.id + '" title="' + esc(title) + '">' +
       (x.thumb ? '<img alt="" src="' + x.thumb + '">' : '<div class="none"></div>') + "<span>" + esc(x.name) + "</span></button>";
@@ -912,7 +936,9 @@ const SpriteViewer = (() => {
       S.game = G; S.ch = chars[key];
       const asked = new URLSearchParams(query || ""), pal = +asked.get("colours") || 0, move = S.ch.moves.some(m => m.id === asked.get("move")) ? asked.get("move") : "";
       if (changed) {
-        S.pal = pal < S.ch.palettes.length ? pal : 0;
+        const own = S.ch.palettes.filter(p => !p.wear).length; let worn = 0;
+        if (asked.get("wear")) { try { worn = await wearing(S.ch, asked.get("wear")); } catch { /* no such file: their own colours */ } if (mine !== ticket) return; }
+        S.pal = worn || (pal < own ? pal : 0); $("borrow").hidden = !Object.keys(S.ch.palettes[0].lines).length;
         renderRoster(G, G.characters.find(x => x.id === cid).section, cid);
         $("notes").innerHTML = G.notes.map(n => "<li>" + esc(n) + "</li>").join("");
         const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
@@ -934,6 +960,12 @@ const SpriteViewer = (() => {
     on("prev", "click", () => step(-1)); on("next", "click", () => step(1)); on("play", "click", () => setPlaying(!S.playing));
     toggle("loop", "loop"); toggle("flip", "flip"); toggle("grid", "grid"); toggle("outline", "outline");
     on("speed", "change", e => { S.speed = +e.target.value; }); on("zoom", "change", e => { S.zoom = +e.target.value; draw(); });
+    const chosen = key => { const p = pool.all.find(p => p.key === key); $("pool").close(); recolour(wear(S.ch, p, pool.exact)); };
+    on("borrow", "click", async () => { try { await openPool(); } catch (e) { return fail("The colours could not be loaded: " + e.message); } setPlaying(false); $("pool").showModal(); fillPool(); $("poolq").focus(); });
+    on("poolq", "input", () => fillPool()); on("poolexact", "change", () => fillPool()); on("poolmore", "click", () => { const at = pool.shown; fillPool(true); const b = $("pooltiles").children[at]; if (b) b.focus(); });
+    on("pooldice", "click", () => { const l = Borrow.search(pool.all, $("poolq").value); chosen(l[Math.floor(Math.random() * l.length)].key); });
+    on("poolclose", "click", () => $("pool").close()); on("pool", "click", e => { const b = e.target.closest("[data-key]"); if (b) chosen(b.dataset.key); else if (e.target === $("pool")) $("pool").close(); });
+    on("pool", "close", () => $("borrow").focus({ preventScroll: true }));
     on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); drawTravel(); remember(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); drawTravel(); } });
     on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
@@ -1039,7 +1071,7 @@ const SpriteViewer = (() => {
     on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : draw(); });
     addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
-      if ($("picker").open || e.target.tagName === "BUTTON" && e.key === " ") return;
+      if ($("picker").open || $("pool").open || e.target.tagName === "BUTTON" && e.key === " ") return;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
       const duel = S.section === COMPARE && S.vs && { " ": () => $("vplay").click(), ArrowLeft: () => rest(S.vs.tick - 1), ArrowRight: () => rest(S.vs.tick + 1) }[e.key];
       const guard = S.section === GUARD && S.guard && { " ": () => $("gplay").click(), ArrowLeft: () => hold(S.guard.tick - 1), ArrowRight: () => hold(S.guard.tick + 1) }[e.key];
@@ -1055,7 +1087,7 @@ const SpriteViewer = (() => {
 
   return {
     known: [],
-    games(list) { this.known = list; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
+    games(list) { this.known = list; }, palettes(file) { pool.file = file; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
     state: S,
     async start() {
       try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }

@@ -112,7 +112,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
 #vmore p{margin:4px 0}#vmore{margin:0 2px 12px}.versions>.faint{align-self:center}.versions label{display:flex;align-items:center;gap:6px;max-width:100%}.versions select{min-width:0;flex:0 1 auto}.verdict{margin:10px 0}
 .pbody{overscroll-behavior:contain}.pfaces .face{font-size:11px;padding:4px 1px}
 @media (max-width:860px){
-  .top{flex-wrap:wrap;gap:8px 14px;padding:10px 14px}.brand{flex:1}.top .tabs{order:9;flex:1 0 100%;margin:0;flex-wrap:nowrap}.roster,.sections,.list{scrollbar-width:none}.top .tabs .btn{flex:1;white-space:nowrap}
+  .top{flex-wrap:wrap;gap:8px 14px;padding:10px 14px}.brand{flex:1}.top .tabs{order:9;flex:1 0 100%;min-width:0;max-width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.roster,.sections,.list{scrollbar-width:none}.top .tabs .btn{flex:1 0 auto;white-space:nowrap}
   .sections{padding:10px 14px 0;flex-wrap:nowrap;overflow-x:auto;margin:0}.sections .btn{flex:1 0 auto}.roster{padding:10px 14px}
   .side{height:auto;padding:10px 14px}.onstage .side{display:none}
   .list{display:flex;flex:none;gap:4px;overflow-x:auto;overflow-y:hidden;margin:0 -14px;padding:0 14px 6px;overscroll-behavior-x:contain}
@@ -161,3 +161,4 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
 @media (max-width: 860px) { .gwho { flex-direction: column; } .gwho .face { width: 100%; display: flex; align-items: center; gap: 10px; } .gwho .face img { width: 44px; height: 44px; flex: none; } .gwho > div { width: 100%; }
   .gmoves { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gmoves .faint { grid-column: 1 / -1; } #guard h1 { font-size: 18px; }
   #guard:not([hidden]) { display: flex; flex-direction: column; } #gset { order: 1; } #guard > .fold { order: 2; } }
+.poolbar{margin-bottom:8px}.poolbar input[type=search]{flex:1 1 220px;min-width:0}.poolbar label{color:var(--muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}#poolmore{display:block;margin:14px auto 0}

@@ -36,6 +36,15 @@
   <div class="head"><h2 id="ptitle"></h2><button class="btn" id="pclose">Close</button></div>
   <div class="pbody"><div id="pfaces" class="pfaces" role="group" aria-label="Characters"></div><div id="pmoves"></div></div>
 </dialog>
+<dialog id="pool" class="picker" aria-labelledby="pooltitle">
+  <div class="head"><h2 id="pooltitle">Borrow colours</h2><button class="btn" id="poolclose">Close</button></div>
+  <div class="pbody">
+    <div class="row poolbar"><input id="poolq" type="search" placeholder="A name, a game or a colour, such as red" aria-label="Search colours"><button class="btn" id="pooldice">Surprise me</button>
+      <label><input type="checkbox" id="poolexact"> Copy exactly</label></div>
+    <p class="faint"><span id="poolcount" role="status"></span> <span id="poolhow"></span></p>
+    <div id="pooltiles" class="tiles"></div><button class="btn" id="poolmore">Show more</button>
+  </div>
+</dialog>
 <section id="roster" class="roster" aria-label="Entries"></section>
 <div class="main" id="scene" hidden>
   <div class="head">
@@ -238,6 +247,7 @@
     </div>
     <div class="row controls">
       <label>Colours <select id="palette"></select></label>
+      <button class="btn" id="borrow">Borrow colours</button>
       <div id="swatches" class="swatches"></div>
     </div>
     <div class="cards sprites">
@@ -260,6 +270,7 @@
 <script src="gif.js"></script>
 <script src="compare.js"></script>
 <script src="guard.js"></script>
+<script src="borrow.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

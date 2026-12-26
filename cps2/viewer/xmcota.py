@@ -16,10 +16,14 @@ import json
 from pathlib import Path
 
 from cps2 import gfx, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Name, Palette, xmvsf_stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, xmvsf_stages
 from cps2.viewer.xmvsf import GREYS, JUMP, MAX_FRAMES, SHARED, THROW, UNKNOWN, Rom as Successor
 
 RECORD, IDS = 8, 16
+MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
+KINDS = {"special": "Special moves", "ability": "X-abilities", "super": "Super moves"}
+BEFORE = {"after 236": "with the swords out, 236", "hurt 214": "214"}      # the list's motions that need something first
+METER = 0x8E                                          # a full one [MEASURED +0x195]
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/normal-anims.json"      # tools/xmvsf_normals.py --game xmcota
 
 
@@ -91,9 +95,37 @@ class Rom(Successor):
         return [Palette("Colours %d" % (k + 1), "Colours", {n: self.colours(at + 0x20 * (span * k + n)) for n in range(span)}) for k in range(2)]
 
 
+def _moves(c, rows):
+    """give a character its special moves, and name the animations that only one or two of them play"""
+    users = {}
+    for m in rows:
+        text = m["input"]
+        for a, b in BEFORE.items():
+            text = text.replace(a, b)
+        facts = [("input", text)]
+        if m["where"] != "ground":
+            facts.append(("where", "only in the air" if m["where"] == "air" else "on the ground and in the air"))
+        if "hurt" in m["input"]:
+            facts.append(("only comes out", "with less than full health"))
+        if "meter" in m:
+            low, high = m["meter"]
+            facts.append(("uses", "%s of the %d points of a full meter" % (low if low == high else "%d to %d" % (low, high), METER)))
+        if "published" in m:
+            facts.append(("a published move list says", m["published"]))
+        c.moves.append(Move(m["name"], [("g" + i, when) for i, when in m["anims"] + m["objects"]], facts, group=KINDS[m["kind"]]))
+        for kind in ("anims", "objects"):
+            labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
+            for k, (i, _) in enumerate(m[kind]):
+                part = ", part %d" % (labels[:k].count(labels[k]) + 1) if labels.count(labels[k]) > 1 else ""
+                users.setdefault("g" + i, []).append(labels[k] + part)
+    for a in c.anims:
+        if a.id in users and len(users[a.id]) <= 2:
+            a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
+
+
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
-    named = json.loads(NAMES.read_text())["characters"]
+    named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
         for g, starts in enumerate(rom.groups(number)):
@@ -109,9 +141,11 @@ def load(pack) -> Game:
                     frames[-1].hold = True
                 names = [Name(n, "MEASURED", "the button was pressed in the emulator, and the game played this") for n in named[name].get("%d-%d" % (g, i), [])]
                 c.anims.append(Anim("g%d" % g, i, at, frames, end, names))
+        _moves(c, special.get(name, []))
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
-                pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256))
+                pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
+                move_groups=[(k, 0) for k in KINDS.values()])

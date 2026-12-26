@@ -197,10 +197,31 @@ def write(game, jobs):
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
 
 
+def lent(built, titles):
+    """data/palettes.js: every character's own colour sets, for the others to borrow: [game, title, [[character, name, [[number, label, lines]]]]].
+    Read back from the built files, so that a game that was not built this time is still in it. The same set twice under one name is kept once."""
+    out = []
+    for g in built:
+        who = []
+        for c in json.loads((DATA / g / "game.js").read_text().split("(", 1)[1].rsplit(");", 1)[0])["characters"]:
+            text = (DATA / g / (c["id"] + ".js")).read_text()
+            sets, seen = [], set()
+            for n, p in enumerate(json.JSONDecoder().raw_decode(text[text.index('"palettes":') + 11:].lstrip())[0]):
+                lines = [p["lines"][k] for k in sorted(p["lines"], key=int)]
+                if lines and p["group"] == "Colours" and tuple(lines) not in seen:
+                    seen.add(tuple(lines))
+                    sets.append([n, p["label"], lines])
+            if sets:
+                who.append([c["id"], c["name"], sets])
+        out.append([g, titles.get(g, g), who])
+    return out
+
+
 def index():
     built = sorted(p.parent.name for p in DATA.glob("*/game.js"))
     titles = {p.id: p.get("game.title") for p in packs()}
     (DATA / "games.js").write_text("SpriteViewer.games(%s);\n" % json.dumps([[g, titles.get(g, g)] for g in built]))
+    (DATA / "palettes.js").write_text("SpriteViewer.palettes(%s);\n" % json.dumps(lent(built, titles), separators=(",", ":")))
 
 
 def sabotage(game):
