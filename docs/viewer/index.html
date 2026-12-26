@@ -85,6 +85,7 @@
     <div class="nudge"><button id="vback" class="btn" aria-label="One tick back">&#9664;</button><input id="vtick" type="range" min="0" value="0" aria-label="Tick"><button id="vfore" class="btn" aria-label="One tick on">&#9654;</button></div>
     <div id="vnow" class="faint"></div>
     <canvas id="vstrip" role="img" aria-label="What both sides do on every tick"></canvas>
+    <div id="vrate" class="rate"><canvas role="img" aria-label="Which ticks share a frame"></canvas><div class="row controls pick"></div><div class="faint words"></div></div>
     <div id="vkey" class="faint legend"></div>
     <p id="vfree" aria-live="polite"></p>
     <div class="dials">
@@ -150,6 +151,7 @@
     <div class="nudge"><button id="gback" class="btn" aria-label="One tick back">&#9664;</button><input id="gtick" type="range" min="1" value="1" aria-label="Tick"><button id="gfore" class="btn" aria-label="One tick on">&#9654;</button></div>
     <div id="gnow" class="faint"></div>
     <canvas id="gstrip" role="img" aria-label="What both sides do on every tick"></canvas>
+    <div id="grate" class="rate"><canvas role="img" aria-label="Which ticks share a frame"></canvas><div class="row controls pick"></div><div class="faint words"></div></div>
     <div id="gkey" class="faint legend"></div>
     <div class="row controls"><button id="gplay" class="btn" title="Space">Pause</button>
       <label>Speed <select id="gspeed"><option value="0.1">0.1x</option><option value="0.25" selected>0.25x</option><option value="0.5">0.5x</option><option value="1">1x</option></select></label>
@@ -162,22 +164,7 @@
       <button class="btn" data-show="ruler">Ruler</button></div>
   </section>
   <ol id="gsteps" class="gsteps" aria-label="Step by step"></ol>
-  <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain">
-    <li>One side is always the same character, because that is how it was recorded. How long a block lasts depends on the attack, not on who guards.</li>
-    <li>A jumping attack is pressed as late as it can be and still touch, or for "Forward, early" as early as that. "Landing" on the strip means that a jumper can already attack or guard, but not walk yet.</li>
-    <li>Missing under a kind of jump: the attack did not touch that way from the distances that were tried. A cross-up is only here when holding the old direction gets you hit.</li>
-    <li>The kinds of jump, special moves from a jump, and guarding in the air were recorded in the open only.</li>
-    <li>Guarding in the air was recorded in a jump straight up, against normal attacks. When you can act again after that was not measured.</li>
-    <li>For normal attacks the two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.</li>
-    <li>Special moves and supers are here from the ground and from a forward jump, and one throw for each character. Moves that only come out of a guard, those done by holding a direction first and then jumping, and jumps backward are not recorded yet.</li>
-    <li>A special move that is missing does not touch someone who guards from 20 to 175 pixels away, or did not come out.</li>
-    <li>Special moves are done from 50 pixels when they touch from there, otherwise from as near to that as they do. A shot from further away gives the attacker more time to recover than you see here.</li>
-    <li>The attacker does one attack and then stands still, or keeps pressing the same button. In a match they would mix it with throws and other attacks.</li>
-    <li>Push blocks press one new button every tick, faster than most people can. How many presses it took is luck, and is what happened in that recording.</li>
-    <li>The game can skip ticks at its usual speed, so on a real machine all this goes by a little faster.</li>
-    <li>Hit sparks, flashes and shots are where the game had them.</li>
-    <li>Boxes are those of the picture on screen. The game can ignore them for a while: during the first part of a guard cancel, for example, nothing can hit.</li>
-  </ul></details>
+  <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain" id="gnotes"></ul></details>
 </div>
 <div class="app" id="app">
   <aside class="side">
@@ -218,6 +205,7 @@
       <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
       <div class="nudge"><button id="tback" class="btn" aria-label="One tick back">&#9664;</button><input id="tick" type="range" min="1" value="1" aria-label="Tick"><button id="tfore" class="btn" aria-label="One tick on">&#9654;</button></div>
       <div id="tnow" class="faint"></div>
+      <div id="trate" class="rate"><canvas role="img" aria-label="Which ticks share a frame"></canvas><div class="row controls pick"></div><div class="faint words"></div></div>
       <div id="tfacts"></div>
     </section>
     <div class="stage sprites"><canvas id="stage" aria-label="Animation"></canvas><div id="stagenote" class="stagenote" hidden></div></div>
@@ -272,6 +260,7 @@
 </div>
 <script src="gif.js"></script>
 <script src="compare.js"></script>
+<script src="speed.js"></script>
 <script src="guard.js"></script>
 <script src="borrow.js"></script>
 <script src="viewer.js"></script>

@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 
 from cps2 import gfx, image, roms
+from cps2.viewer import speeds
 from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, xmvsf_stages
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
@@ -211,6 +212,19 @@ def travels(text):
         hits = [(int(a), int(b), int(n), bool(p)) for a, b, n, p in re.findall(r"(\d+)-(\d+):(\d+)(p?)", f[8])]
         things = [(int(t.split(";")[0]), path(t)) for t in f[10].split(",") if t]
         out.setdefault((int(f[1]), f[2]), []).append((f[3], f[5], None if f[6] == "F=-" else int(f[6][2:]), (",touched" in f[7], [[int(a), int(b) - int(a) + 1] for a, b in re.findall(r"halt=(\d+)-(\d+)", f[7])]), hits, path(f[9]), things))
+    return out
+
+
+def _risen(rom, runs, group, index):
+    """misses without the standing up from a crouch at their end, in which they are free. group, index: that animation. [MEASURED, both games: a button works on its first or second tick]"""
+    out = {}
+    for (number, move), rs in runs.items():
+        rise = {f[0] for f in rom.walk(rom.groups(number)[group][index])[0]}
+        for stance, button, free, *rest in rs:
+            path = rest[2]
+            while free and free <= len(path) and path[free - 1][2] in rise:
+                free -= 1
+            out.setdefault((number, move), []).append((stance, button, free, *rest))
     return out
 
 
@@ -679,7 +693,7 @@ def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     parts = pack.get("viewer.in_parts")
-    stance_of, runs, made = stances(STANCES.read_text()), travels(TRAVEL.read_text() + JUMPING.read_text()), objects(OBJECTS.read_text())
+    stance_of, runs, made = stances(STANCES.read_text()), _risen(rom, travels(TRAVEL.read_text() + JUMPING.read_text()), 3, 2), objects(OBJECTS.read_text())
     close, varying = near(NEAR.read_text()), varies(VARIES.read_text())
     moving = movements(MOVING.read_text())
     contacts, up = Contacts(CONTACTS.read_text()), gets_up(VICTIMS.read_text())
@@ -728,4 +742,4 @@ def load(pack) -> Game:
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                climb=xmvsf_stages.climb(472), screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")
+                climb=xmvsf_stages.climb(472), screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded", speeds=speeds.of(pack))

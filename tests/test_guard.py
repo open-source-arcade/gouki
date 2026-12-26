@@ -130,7 +130,7 @@ class TestGuard(unittest.TestCase):
         self.assertGreater(sum(map(len, both.values())), 8000)
 
     def test_the_numbers_of_the_rom(self):
-        self.assertEqual(vsav_guard.rules(load_pack("vsav")), {"window": 14, "soonest": 4, "odds": [0, 0, 8, 16, 24, 32], "push": [91, 115, 157]})
+        self.assertEqual({k: v for k, v in vsav_guard.rules(load_pack("vsav")).items() if k != "notes"}, {"window": 14, "soonest": 4, "odds": [0, 0, 8, 16, 24, 32], "push": [91, 115, 157]})
 
     def test_the_clock_of_14_ticks(self):
         n = 0
@@ -409,7 +409,7 @@ console.log(JSON.stringify([all, miss]));""", str(PAGE / "data" / "vsav")], capt
 
     def test_the_sentences_can_be_wrong(self):
         text = (PAGE / "guard.js").read_text()
-        cases = (("gap: null, p, window: [] };\n    }\n    if (!f[1])", "gap: null, p };\n    }\n    if (!f[1])"), ("sure = hit && open >= onA[0]", "sure = hit"), ("sure = free[0] >= onA[0]", "sure = true"), ("a < b ? A : D", "a < b ? D : A"), ("if (p[1][k] === FREE) gap++", ";"), ("slid < 2 ?", "false ?"), ("so \" + A + \" slides back \" + back", "so \" + A + \" slides back \" + (back + 9)"), ("once = at + still(1, at)", "once = at + 1"), ("const good = bad < 0 ? all.length : bad", "const good = all.length"), ("if (g) gaps.push([m[0], g])", ";"), ("special ? all[all.length - 1][0] : at;", "at;"))
+        cases = (("gap: null, p, window: [] };\n    }\n    if (!f[1])", "gap: null, p };\n    }\n    if (!f[1])"), ("sure = hit && open >= onA[0]", "sure = hit"), ("sure = free[0] >= onA[0]", "sure = true"), ("a < b ? A : D", "a < b ? D : A"), ("if (p[1][k] === FREE) gap++", ";"), ("slid < 2 ?", "false ?"), ("so \" + A + \" slides back \" + back", "so \" + A + \" slides back \" + (back + 9)"), ("once = at + tight + still(1, at + tight)", "once = at + 1"), ("const good = bad < 0 ? all.length : bad", "const good = all.length"), ("if (g) gaps.push([m[0], g])", ";"), ("(special ? all[all.length - 1][0] : at) + tight;", "at;"))
 
         def caught(case):
             self.assertEqual(text.count(case[0]), 1, case)

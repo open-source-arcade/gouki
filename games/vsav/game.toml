@@ -293,6 +293,10 @@ speed_menu_rows   = 7
 pattern_table     = 0x8E6C
 pattern_table_view = "code"
 pattern_count     = 16
+names  = ["Normal: every tick drawn", "Turbo 1: 6 of 32 ticks not drawn", "Turbo 2: 7 of 32 ticks not drawn", "Turbo 3: 8 of 32 ticks not drawn"]
+rows   = [0, 1, 2, 3]       # the menu's rows; 4 to 6 let the player choose between two of them [ROM 0x020DD8]
+usual  = 1                  # an untouched machine is on row 5: Turbo 1, or Turbo 2 for a player who chooses it [MEASURED: 0xFF80A3 after a fresh start]
+note   = "An untouched machine starts at Turbo 1, and lets the player choose Turbo 2. The buttons are read once a frame, so both ticks of a long frame get the same ones."
 tick_frames_max   = 120     # tick_frames rows for durations 1..120 ticks
 
 

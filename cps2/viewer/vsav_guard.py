@@ -26,6 +26,24 @@ SOONEST = 4                            # ticks after the first touch a push bloc
 SURE = 6                                # presses
 FALLS = {"airborne": "in the air", "falling": "in the air", "downtime": "down", "getup": "getting up", "roll_slide": "getting up", "roll_recovery": "getting up", "reversal": "getting up", "thrown": "held"}
 
+# what the page says below: what was recorded, and what was not
+NOTES = [
+    'One side is always the same character, because that is how it was recorded. How long a block lasts depends on the attack, not on who guards.',
+    'A jumping attack is pressed as late as it can be and still touch, or for "Forward, early" as early as that. "Landing" on the strip means that a jumper can already attack or guard, but not walk yet.',
+    'Missing under a kind of jump: the attack did not touch that way from the distances that were tried. A cross-up is only here when holding the old direction gets you hit.',
+    'The kinds of jump, special moves from a jump, and guarding in the air were recorded in the open only.',
+    'Guarding in the air was recorded in a jump straight up, against normal attacks. When you can act again after that was not measured.',
+    'For normal attacks the two start 50 pixels apart, or closer when the attack does not reach. From further away the guarding side ends up further off, and hitting back reaches less.',
+    'Special moves and supers are here from the ground and from a forward jump, and one throw for each character. Moves that only come out of a guard, those done by holding a direction first and then jumping, and jumps backward are not recorded yet.',
+    'A special move that is missing does not touch someone who guards from 20 to 175 pixels away, or did not come out.',
+    'Special moves are done from 50 pixels when they touch from there, otherwise from as near to that as they do. A shot from further away gives the attacker more time to recover than you see here.',
+    'The attacker does one attack and then stands still, or keeps pressing the same button. In a match they would mix it with throws and other attacks.',
+    'Push blocks press one new button every tick, faster than most people can. How many presses it took is luck, and is what happened in that recording.',
+    'It was recorded at the slowest game speed, where every tick is drawn. Other speeds have the same ticks and draw fewer of them: choose one under the strip.',
+    'Hit sparks, flashes and shots are where the game had them.',
+    'Boxes are those of the picture on screen. The game can ignore them for a while: during the first part of a guard cancel, for example, nothing can hit.',
+]
+
 
 @dataclass
 class Exchange:
@@ -158,7 +176,7 @@ def rules(pack):
         while data[a] < 0x80:
             n, a = n + data[a], a + 1
         push.append(n)
-    return {"window": code[WINDOW + 3], "soonest": SOONEST, "odds": [bin(int.from_bytes(data[ODDS + 4 * n:ODDS + 4 * n + 4], "big")).count("1") for n in range(1, SURE + 1)], "push": push}
+    return {"window": code[WINDOW + 3], "soonest": SOONEST, "odds": [bin(int.from_bytes(data[ODDS + 4 * n:ODDS + 4 * n + 4], "big")).count("1") for n in range(1, SURE + 1)], "push": push, "notes": NOTES}
 
 
 def specials(pair, names):

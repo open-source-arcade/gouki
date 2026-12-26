@@ -11,7 +11,7 @@ const SpriteViewer = (() => {
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: !calm, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true, throw: false, throwable: false }, reach: "", pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
-    onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null };
+    onstage: false, wants: true, auto: null, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -272,7 +272,7 @@ const SpriteViewer = (() => {
     const can = S.ch.moves.filter(m => m.performed.length);
     $("views").hidden = !can.length;
     if (S.onstage && !can.length) S.onstage = false;
-    if (S.onstage && !can.includes(theMove())) { S.move = can[0].id; S.run = S.tick = 0; renderMoves(); renderList(); }
+    if (S.onstage && !can.includes(theMove())) { S.move = S.auto = can[0].id; S.run = S.tick = 0; renderMoves(); renderList(); }
     $("app").classList.toggle("onstage", S.onstage);
     $("views").querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", (b.dataset.view === "stage") === S.onstage));
     $("travel").hidden = !S.onstage; if (!S.onstage) return;
@@ -379,7 +379,7 @@ const SpriteViewer = (() => {
     for (const [first, path] of r.made) { const p = path[S.tick + 1 - first]; if (p) put(p, 1, true); }
     $("tick").value = S.tick + 1;
     const away = -now[0];
-    $("tnow").textContent = "Tick " + Math.min(S.tick + 1, runEnd(r)) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length && runEnd(r) > r.spots.length ? " (free again, the projectile goes on)" : "");
+    $("tnow").textContent = "Tick " + Math.min(S.tick + 1, runEnd(r)) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length && runEnd(r) > r.spots.length ? " (free again, the projectile goes on)" : "") + renderSpeed("t", runEnd(r), Math.min(S.tick, runEnd(r) - 1), { touch: null, names: [S.ch.name], total: runEnd(r) });
   }
 
   /* ---- two moves against each other. The rule is compare.js; this only picks the sides and shows the answer.
@@ -397,7 +397,7 @@ const SpriteViewer = (() => {
     const r = runOf(s); if (!r || r.where !== "air") s.up = null; else if (s.up === null) s.up = began(r);
   }
   const compareLink = V => "#" + S.game.id + "/compare?" + V.sides.map((s, i) => "ab"[i] + "=" + [s.ch.id, ...(s.move ? [s.move, s.run + 1] : [])].join("/") + (s.up === null ? "" : "&" + "ab"[i] + "up=" + s.up)).join("&") +
-    "&apart=" + V.apart + (V.corner ? "&corner=" + V.corner : "") + (V.blocks ? "&block=1" : "") + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "");
+    "&apart=" + V.apart + (V.corner ? "&corner=" + V.corner : "") + (V.blocks ? "&block=1" : "") + (V.late ? "&late=" + V.late : "") + (S.backdrop && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + S.backdrop : "") + (rateLink() ? "&rate=" + rateLink() : "");
   /* ---- choosing by picture: the roster, then a tile per move. picker.done(character id or null, move id) ---- */
   const picker = { ch: null, right: false, move: "", done: null };
   function sample(ch, r) {                                                 /* the tick that shows a move best: the first with an attack box out, else its middle */
@@ -520,6 +520,38 @@ const SpriteViewer = (() => {
     $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();
   }
+  /* ---- game speed: which ticks are drawn (speed.js). One choice for all three views. at: "v" compare, "g" guarding, "t" on a stage ---- */
+  const speedNow = () => { const l = S.game.speeds; if (!l) return null; S.rates ||= {}; const r = S.rates[S.game.id] ||= { k: l.usual, from: 0 }; r.speed = l.list[r.k]; const ok = Speeds.starts(r.speed); if (!ok.includes(r.from)) r.from = ok[0]; return r; };
+  const rateLink = () => { const r = speedNow(), l = S.game.speeds; return !r || r.k === l.usual && r.from === Speeds.starts(l.list[l.usual])[0] ? null : r.k + "." + r.from; };
+  const rateFrom = (G, text) => { const [k, from] = (text || "").split(".").map(Number); if (text && G.speeds && G.speeds.list[k]) (S.rates ||= {})[G.id] = { k, from: from || 0 }; };
+  /* ticks that pass on screen in dt ms, at the game's own rate */
+  const passed = (dt, speed) => { const r = speedNow(); return dt / 1000 * S.game.tickHz * speed * (r ? Speeds.rate(r.speed) : 1); };
+  const onward = (k, end) => { const r = speedNow(); return r ? Speeds.next(r.speed, r.from, k, end) : k; };
+  function stripes(cx, z, long, y, h) {                                    /* over the ticks nobody sees */
+    const r = speedNow(); if (!r) return; cx.save(); cx.strokeStyle = "rgba(12,9,16,.8)"; cx.lineWidth = 1.5;
+    for (let k = 0; k < long; k++) if (Speeds.hidden(r.speed, r.from, k)) { cx.save(); cx.beginPath(); cx.rect(k * z, y, Math.max(1, z - 1), h); cx.clip(); cx.beginPath(); for (let a = -h; a < z; a += 4) { cx.moveTo(k * z + a, y + h); cx.lineTo(k * z + a + h, y); } cx.stroke(); cx.restore(); }
+    cx.restore();
+  }
+  function renderSpeed(at, long, k, about) {
+    const box = $(at + "rate"), r = speedNow(); box.hidden = !r; if (!r) return "";
+    const l = S.game.speeds, ok = Speeds.starts(r.speed), one = l.list.length < 2, key = [S.game.id, r.k, r.from].join();
+    if (box.dataset.key !== key) {
+      box.dataset.key = key; const w = document.activeElement, back = box.contains(w) && w.dataset.rate;
+      box.querySelector(".pick").innerHTML = one ? "" : '<label>Game speed <select data-rate="k">' + l.list.map((s, i) => '<option value="' + i + '"' + (i === r.k ? " selected" : "") + ">" + esc(s.name) + "</option>").join("") + "</select></label>" +
+        (ok.length < 2 ? "" : '<span>Starts at place <b>' + (r.from + 1) + "</b> of " + r.speed.of + ' in the cycle</span><button class="btn" data-rate="less" aria-label="Start earlier in the cycle">&minus;</button><button class="btn" data-rate="more" aria-label="Start later in the cycle">+</button>');
+      if (back) { const e = box.querySelector('[data-rate="' + back + '"]'); if (e) e.focus(); }
+    }
+    const cv = box.querySelector("canvas"); cv.hidden = one; if (!one) {
+      const W = cv.clientWidth, H = 30, dpr = window.devicePixelRatio || 1, z = W / long, cx = cv.getContext("2d"); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.textBaseline = "middle"; cx.fillText("Frames", 2, 7);
+      for (let a = 0, n = 0; a < long; n++) { let b = a; while (b < long - 1 && Speeds.hidden(r.speed, r.from, b)) b++; b++; cx.fillStyle = css(b - a > 1 ? "--violet" : n % 2 ? "--muted" : "--faint"); cx.globalAlpha = b - a > 1 ? .9 : .5; cx.fillRect(a * z, 15, Math.max(1, (b - a) * z - 1), 12); a = b; }
+      cx.globalAlpha = 1; stripes(cx, z, long, 15, 12); cx.fillStyle = css("--text"); cx.fillRect(Math.min(W - 2, k * z), 13, 2, 17);
+    }
+    const text = (one ? [l.note] : Speeds.say(r.speed, r.from, about).concat(l.note || [])).filter(Boolean).map(t => "<p>" + esc(t) + "</p>").join(""), p = box.querySelector(".words"); if (p.innerHTML !== text) p.innerHTML = text;
+    return one || !r.speed.skip.length ? "" : ", frame " + Speeds.frame(r.speed, r.from, k) + (Speeds.hidden(r.speed, r.from, k) ? " (this tick is never drawn)" : "");
+  }
+  const redraw = () => S.section === COMPARE ? (history.replaceState(null, "", compareLink(S.vs)), drawVersus()) : S.section === GUARD ? guardShow() || drawGuard() : (remember(), drawTravel());
+  const activeRuns = rows => { const n = (S.game.phases || []).findIndex(p => p[0] === "active"), out = []; rows.forEach((row, i) => { for (let k = 0; k < row.length; k++) if (row[k] === n) { let e = k; while (row[e] === n) e++; out.push([i, k, e]); k = e; } }); return out; };
   /* ---- the strip: a row of coloured ticks per side, what each does up to the contact and, where it was measured, until both are free ---- */
   function freeText(V) {
     const r = V.r, a = V.after, name = r.done.length ? "last hit" : null, hit = a.how === "grab" ? "grab" : V.blocks ? "block" : "hit"; if (!(S.game.phases || []).length || r.tick === null && !r.done.length) return "";
@@ -554,6 +586,7 @@ const SpriteViewer = (() => {
         if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (k + n / 2) * z, y + 9.5); cx.textAlign = "start"; }
       }
     });
+    stripes(cx, z, long, 18, 18); stripes(cx, z, long, 54, 18);
     const line = (t, colour, w) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - w, (t - V.r.begin) * z), 8, w, H - 8); };
     for (const q of V.steps) if (q.tick !== null) line(q.tick, css("--attack"), 2);
     line(V.tick, css("--text"), 2);
@@ -593,6 +626,8 @@ const SpriteViewer = (() => {
     $("vtick").value = V.tick; drawStrip();
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
     $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (now.hits[0] && now.hits[1] ? " get hit" : now.hits.some(h => h && h.grab) ? " gets grabbed" : V.stops(now) ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
+    const first = V.steps[0], done = V.r.tick !== null && V.after && !V.after.why, free = done ? V.rows.map(l => l.reduce((n, p, k) => p === S.game.phases.length - 1 ? n : k + 1, 0)) : null;
+    const long = Math.max(...V.rows.map(l => l.length), end - V.r.begin + 1); $("vnow").textContent += renderSpeed("v", long, V.tick - V.r.begin, { touch: first.tick === null ? null : first.tick - V.r.begin, what: V.guards ? "block" : first.hits.some(h => h && h.grab) ? "grab" : "hit", free, names: V.who, active: activeRuns(V.rows), total: long });
   }
   async function person(G, id) {                                           /* a character's data, loaded and decoded once */
     const key = G.id + "/" + id;
@@ -752,11 +787,11 @@ const SpriteViewer = (() => {
 
   /* ---- state ---- */
   const link = (a, k, move = S.move) => {
-    const worn = S.ch.palettes[S.pal].wear, more = [worn ? "wear=" + worn : S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", S.onstage ? "view=stage" : "", S.onstage && move && S.run ? "version=" + (S.run + 1) : "", S.onstage && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : ""].filter(Boolean).join("&");
+    const worn = S.ch.palettes[S.pal].wear, more = [worn ? "wear=" + worn : S.pal ? "colours=" + S.pal : "", move ? "move=" + move : "", S.onstage ? "view=stage" : "", S.onstage && move && S.run ? "version=" + (S.run + 1) : "", S.onstage && S.backdrop && S.backdrop !== S.game.stages[0].id ? "stage=" + S.backdrop : "", S.onstage && rateLink() ? "rate=" + rateLink() : ""].filter(Boolean).join("&");
     return "#" + [S.game.id, S.ch.id, a.id, ...(k ? [k + 1] : [])].join("/") + (more ? "?" + more : "");
   };
   function pickMove(id) {
-    S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && m.anims.map(x => S.ch.anims.find(a => a.id === x[0])).find(Boolean);      /* the move's own first, not the table's: that can be what it throws */
+    S.auto = null; S.move = id; S.run = S.tick = 0; const m = theMove(), first = m && m.anims.map(x => S.ch.anims.find(a => a.id === x[0])).find(Boolean);      /* the move's own first, not the table's: that can be what it throws */
     renderMoves(); renderList(); first ? setAnim(first.id) : (markList(true), renderAnim(), remember()); renderTravel();
   }
   const remember = () => history.replaceState(null, "", link(S.anim, S.playing ? 0 : S.k));
@@ -777,7 +812,7 @@ const SpriteViewer = (() => {
      G: { doc: the rows of one character, other: the character on the other side, want: { attacks, stance, button, act, again }, row, story, tick, wait, playing, speed, lesson } ---- */
   const SHOWN = ["hurt", "push", "attack", "sparks", "ruler"], showing = { hurt: false, push: false, attack: true, sparks: true, ruler: true }, usual = "attack.sparks.ruler";
   const guards = {}, phaseOf = name => S.game.phases.findIndex(p => p[0] === name), BUTTONS = ["lp", "mp", "hp", "lk", "mk", "hk"];
-  const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}), ...(V.want.corner ? { corner: 1 } : {}), ...((s => s === usual ? {} : { show: s || "none" })(SHOWN.filter(n => showing[n]).join("."))), ...(S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? { stage: S.backdrop || "none" } : {}) });
+  const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}), ...(V.want.corner ? { corner: 1 } : {}), ...((s => s === usual ? {} : { show: s || "none" })(SHOWN.filter(n => showing[n]).join("."))), ...(S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? { stage: S.backdrop || "none" } : {}), ...(rateLink() ? { rate: rateLink() } : {}) });
   const rowOf = (V, w) => V.doc.rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0));
   function renderGuard() {
     const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
@@ -814,15 +849,16 @@ const SpriteViewer = (() => {
     $("gairs").innerHTML = [["airspecial", airs, "From a jump"], ["superspecial", supers, "From a super jump"]].map(([stance, of, label]) => of.size ? '<span class="faint">' + label + "</span>" + [...of].map(([name, rows]) => btn("attack", stance + "-" + [...rows.keys()][0], name, w.stance === stance && name === V.row.name, true)).join("") : "").join("");
     $("gstrength").innerHTML = mine.length > 1 ? '<span class="faint">Version</span>' + mine.map(([b, r]) => btn("attack", w.stance + "-" + b, r.strength || "only one", b === w.button, true)).join("") : "";
     const kind = w.act.startsWith("push") ? "push" : w.act, has = act => V.doc.rows.some(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === act);
-    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.filter(([id]) => id !== "air-super" || V.doc.rows.some(r => r.attacks === w.attacks && r.act === id)).filter(([id]) => w.stance === "over" ? has(id) : id !== "stay").map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, w.stance === "over" && id === "stand" ? "Hold the other way" : text, kind === id, can, can ? "" : id.startsWith("air") || jumps && w.stance !== "jump" && id !== "crouch" ? "Not recorded with this attack" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : jumps && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
+    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.filter(([id]) => S.game.guards.window || id !== "push" && id !== "cancel").filter(([id]) => id !== "air-super" || V.doc.rows.some(r => r.attacks === w.attacks && r.act === id)).filter(([id]) => w.stance === "over" ? has(id) : id !== "stay").map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, w.stance === "over" && id === "stand" ? "Hold the other way" : text, kind === id, can, can ? "" : id.startsWith("air") || jumps && w.stance !== "jump" && id !== "crouch" ? "Not recorded with this attack" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : jumps && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
     $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button));
     $("gextra").innerHTML = kind === "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
       !special && has(w.act) && V.doc.rows.some(r => r.again && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && (r.corner || 0) === w.corner) ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (jumps ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
-    $("glessons").innerHTML = Guarding.LESSONS.map((l, i) => btn("lesson", i, l.title, V.lesson === i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
-    $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : Guarding.LESSONS[V.lesson].text;
+    $("glessons").innerHTML = Guarding.lessons(S.game.guards).map(l => btn("lesson", l.i, l.title, V.lesson === l.i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
+    $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : (Guarding.lessons(S.game.guards).find(l => l.i === V.lesson) || Guarding.LESSONS[V.lesson]).text;
     $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
     $("gsteps").innerHTML = V.story.steps.map((s, i) => '<li><button data-step="' + i + '"><small>' + (s.from === s.to ? "tick " + s.from : "ticks " + s.from + " to " + s.to) + "</small><b>" + esc(s.title) + "</b><span>" + esc(s.text) + "</span></button></li>").join("");
-    const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + ' <span><i class="dot answer"></i>answer possible</span>';
+    const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + (S.game.guards.window ? ' <span><i class="dot answer"></i>answer possible</span>' : "");
+    $("gnotes").innerHTML = S.game.guards.notes.map(t => "<li>" + esc(t) + "</li>").join("");
     $("gtick").max = V.story.length; $("gplay").textContent = V.playing ? "Pause" : "Play";
     $("gstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("gstage").value = S.backdrop || "";
     guardShow(); drawGuard();
@@ -853,18 +889,19 @@ const SpriteViewer = (() => {
     if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
     for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - 12); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
     const open = V.story.window.find(([a, b]) => V.tick >= a && V.tick <= b);
-    $("gtick").value = V.tick; $("gnow").textContent = "Tick " + V.tick + " of " + V.story.length + ", " + (n => n + (n === 1 ? " pixel" : " pixels"))(Math.abs(V.sides[1][k].x - V.sides[0][k].x)) + " apart" + (open ? ", " + ticksOf(open[1] - V.tick + 1) + " left to answer" : "");
+    $("gtick").value = V.tick; $("gnow").textContent = "Tick " + V.tick + " of " + V.story.length + ", " + (n => n + (n === 1 ? " pixel" : " pixels"))(Math.abs(V.sides[1][k].x - V.sides[0][k].x)) + " apart" + (open ? ", " + ticksOf(open[1] - V.tick + 1) + " left to answer" : "") + renderSpeed("g", V.story.length, k, { touch: V.row.at - 1, what: V.row.met[0][2] === "block" ? "block" : V.row.met[0][2], free: V.story.free.every(t => t <= V.story.length) ? V.story.free.map(t => t - 1) : null, names: V.names, active: activeRuns(V.story.p), total: V.story.length });
     document.querySelectorAll("#gsteps button").forEach((b, i) => { const s = V.story.steps[i], on = V.tick >= s.from && V.tick <= s.to; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     drawGuardStrip();
   }
   function drawGuardStrip() {
-    const V = S.guard, cv = $("gstrip"), W = cv.clientWidth, H = 110, dpr = window.devicePixelRatio || 1, long = V.story.length, z = W / long, cx = cv.getContext("2d"), names = S.game.phases, free = names.length - 1;
+    const V = S.guard, cv = $("gstrip"), W = cv.clientWidth, H = S.game.guards.window ? 110 : 74, dpr = window.devicePixelRatio || 1, long = V.story.length, z = W / long, cx = cv.getContext("2d"), names = S.game.phases, free = names.length - 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
     const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
     V.story.p.forEach((row, i) => { const y = 18 + i * 36; label(V.names[i], y);
       for (let k = 0, n; k < row.length; k += n) { for (n = 1; row[k + n] === row[k];) n++; if (row[k] === free) continue; cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); count(k, n, y); } });
-    label("Time to answer. Pale: too early for a push block to come out yet", 90);
+    if (S.game.guards.window) label("Time to answer. Pale: too early for a push block to come out yet", 90);
     V.story.window.forEach(([a, b], k) => { const early = k ? 0 : Math.min(b - a + 1, S.game.guards.soonest - 1); cx.fillStyle = css("--violet"); cx.globalAlpha = .4; cx.fillRect((a - 1) * z, 90, early * z - 1, 18); cx.globalAlpha = 1; cx.fillRect((a - 1 + early) * z, 90, (b - a + 1 - early) * z - 1, 18); count(a - 1, b - a + 1, 90); });
+    stripes(cx, z, long, 18, 18); stripes(cx, z, long, 54, 18);
     const line = (t, colour) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - 2, (t - 1) * z), 8, 2, H - 8); };
     for (const m of V.row.met) line(m[0], css("--attack"));
     line(V.tick, css("--text"));
@@ -878,21 +915,21 @@ const SpriteViewer = (() => {
     }
     const r = S.onstage && S.moving && S.game && theRun();
     if (r && r.spots) {
-      late += dt / 1000 * S.game.tickHz * S.speed;
-      if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; if (S.tick < runEnd(r)) drawTravel(); }
+      late += passed(dt, S.speed);
+      if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; const to = onward(S.tick, runEnd(r) - 1); if (S.tick < runEnd(r)) { late -= to - S.tick; S.tick = to; } if (S.tick < runEnd(r)) drawTravel(); }
     }
     const V = S.section === COMPARE && S.vs;
     if (V && V.playing && V.r) {
-      late += dt / 1000 * S.game.tickHz * V.speed;
+      late += passed(dt, V.speed);
       if (late >= 1) {                                                     /* stay on the contact for a moment, then start over */
         const end = V.r.tick ?? V.r.last, n = Math.floor(late); late %= 1;
-        if (V.tick >= end) { V.wait += n; if (V.wait > 60 * V.speed) { V.wait = 0; V.tick = V.r.begin; drawVersus(); } } else { const to = V.tick + n, hit = V.steps.find(q => q.tick !== null && q.tick > V.tick && q.tick <= to); V.tick = Math.min(end, hit ? hit.tick : to); drawVersus(); }
+        if (V.tick >= end) { V.wait += n; if (V.wait > 60 * V.speed) { V.wait = 0; V.tick = V.r.begin; drawVersus(); } } else { const to = V.tick + n, hit = V.steps.find(q => q.tick !== null && q.tick > V.tick && q.tick <= to); const now = Math.min(end, hit ? hit.tick : to), shown = hit ? now : V.r.begin + onward(now - V.r.begin, end - V.r.begin); late -= shown - now; V.tick = shown; drawVersus(); }
       }
     }
     const Q = S.section === GUARD && S.guard;
     if (Q && Q.playing && Q.row) {
-      late += dt / 1000 * S.game.tickHz * Q.speed;
-      if (late >= 1) { const n = Math.floor(late); late %= 1; if (Q.tick >= Q.story.length) { Q.wait += n; if (Q.wait > 60 * Q.speed) { Q.wait = 0; Q.tick = 1; drawGuard(); } } else { const next = Q.row.met.find(m => m[0] > Q.tick && m[0] <= Q.tick + n); Q.tick = Math.min(Q.story.length, next ? next[0] : Q.tick + n); drawGuard(); } }
+      late += passed(dt, Q.speed);
+      if (late >= 1) { const n = Math.floor(late); late %= 1; if (Q.tick >= Q.story.length) { Q.wait += n; if (Q.wait > 60 * Q.speed) { Q.wait = 0; Q.tick = 1; drawGuard(); } } else { const next = Q.row.met.find(m => m[0] > Q.tick && m[0] <= Q.tick + n); const now = Math.min(Q.story.length, next ? next[0] : Q.tick + n), shown = next ? now : 1 + onward(now - 1, Q.story.length - 1); late -= shown - now; Q.tick = shown; drawGuard(); } }
     }
     requestAnimationFrame(clock);
   }
@@ -929,6 +966,7 @@ const SpriteViewer = (() => {
         history.replaceState(null, "", placeLink());
         return;
       }
+      rateFrom(games[gid], new URLSearchParams(query || "").get("rate"));
       if (c === "guard" && games[gid].guards) {
         const G = games[gid], want = new URLSearchParams(query || ""), old = S.guard && S.guard.game === G && !query ? S.guard : null, ids = G.guards.with, id = old ? old.doc.id : ids.includes(want.get("who")) ? want.get("who") : G.guards.first, at = gid + "/guard/" + id;
         const [, me, art] = await Promise.all([waiting[at] ||= load("data/" + at + ".js"), person(G, id), person(G, G.guards.art)]), other = await person(G, guards[at].with);
@@ -977,7 +1015,8 @@ const SpriteViewer = (() => {
         S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderPalettes(); renderReach(); S.anim = null; renderMoves(); renderList();
       } else if (query && move !== S.move) { S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderMoves(); renderList(); }
       const want = asked.get("stage"); if (want && G.stages.some(p => p.id === want) && want !== S.backdrop) backdrop(want);
-      if (query || a) S.onstage = asked.get("view") === "stage" || asked.has("version");
+      /* a link says which view it is of; without one, moves on a stage, or animations when those were chosen last */
+      S.onstage = asked.get("view") === "stage" || asked.has("version") || !a && !asked.has("view") && S.wants;
       if (k) S.playing = false;
       $("fail").hidden = true;
       setAnim(a || (S.move && theMove().anims[0] || [S.ch.start])[0], k ? Math.max(0, k - 1) : 0);
@@ -1002,7 +1041,7 @@ const SpriteViewer = (() => {
     on("reach", "change", e => { S.reach = e.target.value; S.view = null; draw(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); drawTravel(); } });
     on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
-    const view = stage => { S.onstage = stage; if (stage) renderTravel(); setAnim(S.anim.id, S.k); renderTravel(); if (!stage) draw(); remember(); };
+    const view = stage => { S.onstage = S.wants = stage; if (!stage && S.auto && S.auto === S.move) { S.move = ""; renderMoves(); renderList(); } if (stage) renderTravel(); setAnim(S.anim.id, S.k); renderTravel(); if (!stage) draw(); remember(); };
     on("views", "click", e => { const b = e.target.closest("[data-view]"); if (b) view(b.dataset.view === "stage"); });
     on("tmove", "change", e => pickMove(e.target.value));
     const stop = () => { S.moving = false; $("tplay").textContent = "Play"; };
@@ -1095,6 +1134,8 @@ const SpriteViewer = (() => {
     const point = e => { const V = S.vs, b = $("vstrip").getBoundingClientRect(); if (V && V.long) rest(Math.max(V.r.begin, Math.min(V.r.tick ?? V.r.last, V.r.begin + Math.floor((e.clientX - b.left) / b.width * V.long)))); };
     on("vstrip", "pointerdown", e => { point(e); $("vstrip").setPointerCapture(e.pointerId); }); on("vstrip", "pointermove", e => { if (e.buttons) point(e); });
     on("vspeed", "change", e => { S.vs.speed = +e.target.value; }); on("vstage", "change", e => { backdrop(e.target.value); judge(); });
+    for (const at of "vgt") $(at + "rate").addEventListener("change", e => { if (e.target.dataset.rate === "k") { speedNow().k = +e.target.value; redraw(); } });
+    for (const at of "vgt") $(at + "rate").addEventListener("click", e => { const b = e.target.closest("button[data-rate]"); if (!b) return; const r = speedNow(), ok = Speeds.starts(r.speed), i = ok.indexOf(r.from); r.from = ok[mod(i + (b.dataset.rate === "more" ? 1 : -1), ok.length)]; redraw(); });
     const copy = id => on(id, "click", async () => {
       if (S.anim) remember();
       try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }

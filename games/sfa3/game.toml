@@ -91,6 +91,19 @@ attack = 5
 # wiki/tiddlers/process/tiddler-conventions.tid -- tiddlers carrying a
 # DIFFERENT game's tag are excluded; untagged tiddlers (CPS2-general
 # findings, process, specs, the framework) are included in every game's wiki.
+[speed]                     # as in vsav [ROM 0x008BA8 to 0x008BE0, 0x008E76, 0x01EBC0]
+speed_table = 0xAC12
+speed_table_view = "data"
+speed_menu_rows = 5          # rows 3 and 4 add the choice, so a sixth would run past the table
+pattern_count = 16
+tick_frames_max = 120
+pattern_table = 0x8BE2
+pattern_table_view = "code"
+names  = ["Normal: every tick drawn", "Turbo 1: 6 of 32 ticks not drawn", "Turbo 2: 8 of 32 ticks not drawn"]
+rows   = [0, 1, 2]          # rows 3 and 4 add what the player chose, 0 or 1 [ROM 0x01EBC6]
+usual  = 0                  # row 3 after a fresh start [MEASURED 0xFF80A3]: normal, or Turbo 1 for a player who chooses it
+note   = "An untouched machine lets the player choose between Normal and Turbo 1."
+
 [wiki]
 tag   = "SFA3"
 index = "Gouki"

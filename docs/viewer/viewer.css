@@ -162,3 +162,4 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
   .gmoves { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gmoves .faint { grid-column: 1 / -1; } #guard h1 { font-size: 18px; }
   #guard:not([hidden]) { display: flex; flex-direction: column; } #gset { order: 1; } #guard > .fold { order: 2; } }
 .poolbar{margin-bottom:8px}.poolbar input[type=search]{flex:1 1 220px;min-width:0}.poolbar label{color:var(--muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}#poolmore{display:block;margin:14px auto 0}
+.rate{margin:2px 0 8px}.rate canvas{display:block;width:100%;background:none}.rate .pick{margin:6px 0 2px}.rate .words p{margin:3px 0}.rate[hidden],.rate canvas[hidden]{display:none}

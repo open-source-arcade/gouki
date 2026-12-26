@@ -18,8 +18,9 @@ from collections import Counter
 from pathlib import Path
 
 from cps2 import gfx, roms
-from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, xmvsf_stages
-from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
+from cps2.viewer import speeds
+from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, slug, xmcota_guard, xmvsf_stages
+from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
 
 RECORD, IDS = 8, 16
 MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
@@ -127,8 +128,9 @@ def objects(text):
 
 CONTACTS = NAMES.parent / "sources/contacts.txt"
 # this game's states (probes/nbneo/xmcota-contacts.lua: the word +0x06 * 256 + the byte +0xA0) as those of its successor, whose rules xmvsf.py has.
-# [MEASURED with buttons, tools/xmcota_contacts.py]: 0x16, falling after a hit, is free to act; 0x28 lies down, 0x1A gets up
-STATES = {0x00: 0x00, 0x02: 0x02, 0x04: 0x0E, 0x06: 0x06, 0x08: 0x08, 0x0C: 0x10, 0x0E: 0x10, 0x16: 0x1E, 0x1A: 0x22, 0x1C: 0x24, 0x28: 0x2E, 0x800: 0x30, 0xC00: 0x36}
+# [MEASURED with buttons, tools/xmcota_contacts.py]: 0x16, falling after a hit, is free to act; 0x28 lies down, 0x1A gets up. 0x0A stands up from a crouch: free, a new attack
+# shows on its second tick as after standing, and walking or crouching on its first [MEASURED, 7 crouching normals of 4 fighters]
+STATES = {0x00: 0x00, 0x02: 0x02, 0x04: 0x0E, 0x06: 0x06, 0x08: 0x08, 0x0A: 0x00, 0x0C: 0x10, 0x0E: 0x10, 0x16: 0x1E, 0x1A: 0x22, 0x1C: 0x24, 0x28: 0x2E, 0x800: 0x30, 0xC00: 0x36}
 BUSY = 0x2A                     # anything else: attacking, or throwing somebody
 
 
@@ -148,6 +150,10 @@ def common(ticks):
 
 class Followed(Contacts):
     """who is free when, where this game differs [MEASURED, tools/xmcota_contacts.py]"""
+    @staticmethod
+    def state(code):
+        return STATES.get(code, BUSY)
+
     def free(self, key, own, without=None):
         last = stuck(own, False)
         if not last:
@@ -270,7 +276,7 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, 
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
-    stance_of, runs, varying, made = stances(STANCES.read_text()), travels(TRAVEL.read_text()), varies(VARIES.read_text()), objects(OBJECTS.read_text())
+    stance_of, runs, varying, made = stances(STANCES.read_text()), _risen(rom, travels(TRAVEL.read_text()), 4, 0), varies(VARIES.read_text()), objects(OBJECTS.read_text())
     follows = contacts(CONTACTS.read_text())
     users = {}
     for (who, _), rs in runs.items():
@@ -310,8 +316,11 @@ def load(pack) -> Game:
         c.lasts = {PHASES.index(next(p for p in PHASES if p[0] == "getting up")): GETS_UP.get(number, 31) - 2}
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
+    ids = [slug(c.name) for c in chars]
+    guards = {"rules": xmcota_guard.RULES, "first": ids[0], "art": xmcota_guard.ART, "docs": xmcota_guard.docs(ids, [[m.name for m in c.moves] for c in chars], follows)}
+    chars.append(xmcota_guard.art(rom, chars))
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256), floor=pack.get("viewer.floor"),
-                climb=xmvsf_stages.climb(468), screen=SCREEN, phases=PHASES, phases_from="against a Psylocke who stood still or guarded", move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6), ("Throws", 0)])
+                climb=xmvsf_stages.climb(468), screen=SCREEN, phases=PHASES, phases_from="against a Psylocke who stood still or guarded", move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6), ("Throws", 0)], guards=guards, speeds=speeds.of(pack))

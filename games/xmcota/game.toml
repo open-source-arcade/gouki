@@ -89,6 +89,11 @@ notes = [
   "A few pieces may use colours that are neither the character's nor known here. They are drawn in grey.",
 ]
 
+[speed]                     # the successor's code for more ticks is there [ROM 0x003632], but 0xFF4824 is 0 in a fresh match and no instruction that names it writes another number [MEASURED][ROM]
+names  = ["Every tick drawn"]
+usual  = 0
+note   = "This game has one speed and draws every tick: ticks and frames are the same."
+
 [wiki]
 tag   = "XMCOTA"
 index = "Gouki"

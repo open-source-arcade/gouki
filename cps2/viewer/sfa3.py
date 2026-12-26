@@ -5,6 +5,7 @@ reactions, specials, normals) is what the ROM's own table layout says.
 from __future__ import annotations
 
 from cps2 import anim, gfx, roms
+from cps2.viewer import speeds
 from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, Piece, Reach, stages
 from tools import anim_from_rom as A
 from tools import sfa3_throws
@@ -95,4 +96,4 @@ def load(pack) -> Game:
     ordered = sorted(chars.values(), key=lambda c: c.note is not None)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), order, ordered, {},
-                pack.get("viewer.notes"), pixels, stages.load(pack))
+                pack.get("viewer.notes"), pixels, stages.load(pack), speeds=speeds.of(pack))

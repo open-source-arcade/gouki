@@ -24,6 +24,7 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
+from cps2.viewer import speeds
 from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, Reach, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
 from cps2.viewer.vsav_rom import END, GOTO, Tables
 from tools import throw_reach
@@ -728,6 +729,6 @@ def load(pack) -> Game:
     shared[GREY] = GREYS
     shared.update({n: rom_palette_hex(home.rom, a - 2) for a, n in extra.items()})      # seen from RAM entry 0 = word 1
     game = Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [tuple(g) for g in pack.get("viewer.groups")],
-                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, phases_from="against a Morrigan who stood still or guarded")
+                chars, shared, pack.get("viewer.notes"), gfx.pixel_nibbles_for(pack), stages.load(pack), pack.get("viewer.floor"), [("Special moves", 0), ("Normals", 6), ("Movement", 0)], SCREEN, PHASES, phases_from="against a Morrigan who stood still or guarded", speeds=speeds.of(pack))
     game.guards = {"first": vsav_guard.FIRST, "art": vsav_guard.ART, "rules": vsav_guard.rules(pack), "docs": vsav_guard.docs([c.id for c in chars], {c.id: _named(specials[c.name]["moves"]) for c in chars if c.name in specials})}
     return game

@@ -1,0 +1,31 @@
+title: Ticks and Frames: the Game Speeds of Four Games
+tags: CPS2 VSAV SFA3 XMVSF XMCOTA finding ROM MEASURED OPEN
+type: text/vnd.tiddlywiki
+created: 20261225230000000
+modified: 20261225230000000
+
+A game counts ''ticks'': one round of its main loop. At a faster game speed some ticks are worked out and never drawn, so one ''frame'' of the screen holds two of them.
+Everything this repo records is in ticks, at the speed where the two are the same. The viewer shows both: under the strips of Compare, Guarding and a move on a stage is a row of frames, and the ticks that
+are never drawn are striped.
+
+|!Game |!How |!The speeds |!An untouched machine |
+|Vampire Savior |a pattern of 32 ticks. The loop goes on without waiting for the screen on a tick whose bit is set [ROM `0x008E32` to `0x008E6A`, patterns `0x008E6C`, menu row to pattern `0x00A7F0`] |none, 6, 7 or 8 of 32 ticks not drawn. Rows 0 to 3 of the menu fix one, rows 4 to 6 add the 0 or 1 a player chose [ROM `0x020DC8`] |row 5 [MEASURED `0xFF80A3` after a fresh start]: 6 of 32, or 7 for a player who chooses the faster one |
+|Street Fighter Alpha 3 |the same code and the same patterns [ROM `0x008BA8`, `0x008BE2`, `0x00AC12`] |none, 6 or 8 of 32 |row 3 [MEASURED]: none, or 6 for a player who chooses it [ROM `0x01EBC0`] |
+|X-Men vs. Street Fighter |`0xFF5118` = n: every n frames the loop runs twice [ROM `0x00A4CA`, set at `0x00F242`] |none, 11 ticks in 10 frames, or 7 in 6 |row 4 [MEASURED `0xFFFCFC`]: 11 in 10, or 7 in 6 for a player who chooses it |
+|X-Men: Children of the Atom |the same loop, with `0xFF4824` [ROM `0x00363C`] |one: every tick is drawn. No instruction that names the byte writes anything but 0 into it |0 at the start, on the select screen and in a match [MEASURED, 60 ticks in 60 frames] |
+
+!! What follows from it
+
+* ''The number of frames a move takes depends on where in the cycle it starts.'' 7 ticks are 5 or 6 frames at Vampire Savior's usual speed. The viewer gives both ends and lets you choose the place.
+* ''Buttons are read once a frame'' [ROM `0x001528`, in the vertical interrupt], and a tick that is not drawn does not wait for one. So both ticks of a long frame get the same buttons, and what a player starts begins on the first tick of a frame, never on the second.
+* ''A contact can fall on a tick that nobody sees.'' What shows first is the tick after it.
+* A lead of 1 tick can be no frame at all.
+
+`cps2/viewer/speeds.py` reads all this from the ROM, `docs/viewer/speed.js` does the sums, `python3 -m unittest tests.test_speeds` checks both.
+
+!! Not known
+
+* [OPEN] In Alpha 3 the `-ism` might change the speed as well; only the menu and the choice were followed.
+* [OPEN] In X-Men vs. Street Fighter where in its cycle a match starts, and whether the counter stops in a freeze or a super flash.
+* [OPEN] Slow motion after a knockout, in all four.
+* [OPEN] The Compare page takes the buttons of both sides as given on any tick. Only the display knows about frames.

@@ -102,6 +102,12 @@ notes = [
   "The groups are the ROM's own. Attack names were measured by pressing every button in the emulator; special moves by making their inputs.",
 ]
 
+[speed]                     # one more tick every so many frames: 0xFF5118 [ROM 0x00A4CA, set at 0x00F242]
+extra_every_at = [0xF270, 0xF27E]
+names  = ["Normal: every tick drawn", "Turbo 1: 11 ticks in 10 frames", "Turbo 2: 7 ticks in 6 frames"]
+usual  = 1                  # the menu's row 4 after a fresh start [MEASURED 0xFFFCFC]: Turbo 1, or Turbo 2 for a player who chooses it
+note   = "An untouched machine runs at Turbo 1, or at Turbo 2 for a player who chooses it."
+
 [wiki]
 tag   = "XMVSF"
 index = "Gouki"

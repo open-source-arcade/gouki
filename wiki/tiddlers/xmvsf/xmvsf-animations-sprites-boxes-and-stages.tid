@@ -123,7 +123,7 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 
 !! Speed
 
-* ''The game runs 11 ticks in 10 frames at its default speed.'' `0xFF5118` is how many frames apart the extra ticks are, and 0 means none [ROM 0x00A4CA] [MEASURED]. The recordings are at one tick a frame.
+* ''The game runs 11 ticks in 10 frames at its default speed.'' `0xFF5118` is how many frames apart the extra ticks are, and 0 means none [ROM 0x00A4CA] [MEASURED]. The recordings are at one tick a frame. See [[Ticks and Frames: the Game Speeds of Four Games]].
 
 !! Things that would mislead
 

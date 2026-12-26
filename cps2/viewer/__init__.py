@@ -228,6 +228,7 @@ class Game:
     guards: dict | None = None       # exchanges where one side guards: {"rules": {...}, "docs": {character id: ...}}, see docs/viewer/guard.js; None = not recorded
     phases_from: str = ""            # who Performance.after was measured against, to follow the word "measured"
     climb: dict | None = None       # how the screen follows somebody upwards: "above" that height it goes "part" of the way (a shift) each tick, "step" pixels at most, up to "most"; None = it hardly does
+    speeds: dict | None = None       # {"list", "usual", "note"}: the game speeds and the ticks they never draw (cps2/viewer/speeds.py); None = not known
 
 
 def slug(text: str) -> str:

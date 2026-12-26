@@ -94,6 +94,8 @@ Every one that can be done from the ground, and one throw a character, from 50 p
 * The page is in the object's `+0x18`. The palette line follows `+0x0E`: 0 = the piece's own, negative = the piece's plus `+0x0F`, positive = `+0x0F` alone [ROM; MEASURED].
 * 3,455 animation records were compared with what the game wrote while drawing them: tiles, mirroring and lines agree on all, and every palette was found in the ROM (`tools/vsav_object_art.py`, `games/vsav/object-art.json`) [MEASURED].
 
+* ''All of this is in ticks.'' At the usual game speed 6 of 32 are never drawn, so the 14 are 11 or 12 frames: [[Ticks and Frames: the Game Speeds of Four Games]].
+
 !! Not known
 
 * [OPEN] Q-Bee's ES Delta-A hits a low guard; a high one was never touched by it, so what stops it is not measured. The heavy one is stopped standing.
