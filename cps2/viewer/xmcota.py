@@ -12,6 +12,7 @@ tests/test_xmcota.py says how this was checked and what a pass is.
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 from collections import Counter
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from cps2 import gfx, roms
 from cps2.viewer import speeds
-from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, slug, xmcota_guard, xmvsf_stages
+from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, leads, slug, xmcota_guard, xmvsf_stages
 from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
 
 RECORD, IDS = 8, 16
@@ -196,6 +197,11 @@ def gains(follows, key):
 SOONER = {"hit": "free before the other one, when it hits", "block": "the same, when it is blocked", "throw": "free before the other one, when it throws"}
 
 
+@functools.cache
+def _leads():
+    return leads.load(TRAVEL.with_name("leads.txt"))
+
+
 def _meets(rom, number, things):
     """what a thing does that touches one of the other side's"""
     out = {}
@@ -229,7 +235,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
             key = (number, move, stance, button, how)
             for at, ds, own, other in follows.contacts.get(key, ()):
                 after.setdefault(how, []).append([at - 1, ds, _own(own, follows.free(key, own)), _other(other, follows.other_free(other))])
-        out.append(Performance(version(stance, button, several), path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits and move in NO_BOX, varies=(stance, button) in varying or move in LOOSE,
+        out.append(Performance(version(stance, button, several), path, things=mine, facts=facts, where=stance, lead=leads.before(_leads(), (number, move, stance, button), path), touched=touched, stops=stops, unseen=not hits and move in NO_BOX, varies=(stance, button) in varying or move in LOOSE,
                                phases=_solo(path, hits, free, 2), after=after, wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]], meets=_meets(rom, number, mine)))
     labels = [p.label for p in out]
     for k, p in enumerate(out):                          # two motions for one move, as a teleport forward and back

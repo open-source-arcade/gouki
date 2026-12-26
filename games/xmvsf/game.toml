@@ -85,7 +85,7 @@ first_line    = 12
 long_sets     = { 8 = 9 }   # Apocalypse: one set of 9 lines, and his pieces reach line 20
 alternate     = { 18 = 11 } # number 18 shares Chun-Li's boxes and box sets, and has no colours of its own in the table
 # lines the match loads for everybody [MEASURED: live palette page against the ROM, one match]
-shared_lines  = { 0 = 0x1146DC, 1 = 0x1146FC, 2 = 0x11491C, 3 = 0x11473C, 4 = 0x11475C, 5 = 0x11471C }
+shared_lines  = { 0 = 0x1146DC, 1 = 0x1146FC, 2 = 0x11491C, 3 = 0x11473C, 4 = 0x11475C, 5 = 0x11471C, 6 = 0x11E33C, 7 = 0x11E37C, 8 = 0x11E29C, 9 = 0x11E2BC, 10 = 0x11E2DC, 11 = 0x11E2FC }
 # number / 2 at +0x52, in table order [OBSERVED: each one's sprites]
 characters = ["Wolverine", "Cyclops", "Storm", "Rogue", "Gambit", "Sabretooth", "Juggernaut", "Magneto", "Apocalypse",
               "Ryu", "Ken", "Chun-Li", "Dhalsim", "Zangief", "M. Bison", "Akuma", "Charlie", "Cammy", "Chun-Li (alternate)"]

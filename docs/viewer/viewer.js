@@ -268,6 +268,9 @@ const SpriteViewer = (() => {
   const lengthOf = path => path.reduce((n, p) => n + p[4], 0);
   const spots = path => path.flatMap(p => Array(p[4]).fill(p));
   function runEnd(r) { return Math.max(lengthOf(r.path), ...r.things.map(t => t[0] - 1 + lengthOf(t[1]))); }
+  /* what the stage shows: the jump that led to the move, when there was one, and then the move */
+  function staged(r) { const lead = lengthOf(r.lead || []); return r.staged ||= { lead, spots: spots((r.lead || []).concat(r.path)), made: made(r).map(([first, path]) => [first + lead, path]) }; }
+  const stageEnd = r => staged(r).lead + runEnd(r);
   function renderTravel() {
     const can = S.ch.moves.filter(m => m.performed.length);
     $("views").hidden = !can.length;
@@ -284,8 +287,7 @@ const SpriteViewer = (() => {
     if (S.backdrop === null) backdrop(S.game.stages.length ? S.game.stages[0].id : "");
     $("trun").innerHTML = m.performed.map((p, i) => '<option value="' + i + '">' + esc(p.label) + "</option>").join(""); $("trun").value = S.run;
     $("tstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("tstage").value = S.backdrop;
-    r.spots ||= spots(r.path); r.made ||= made(r);
-    $("tick").max = runEnd(r); S.tick = Math.min(S.tick, runEnd(r) - 1);
+    $("tick").max = stageEnd(r); S.tick = Math.min(S.tick, stageEnd(r) - 1);
     $("tfacts").innerHTML = dl(r.facts.map(([k, v]) => [k[0].toUpperCase() + k.slice(1), esc(v)]));
     $("tplay").textContent = S.moving ? "Pause" : "Play"; drawTravel();
   }
@@ -352,9 +354,20 @@ const SpriteViewer = (() => {
     const from = breaks.filter(i => i <= at).pop() || 0, to = breaks.find(i => i > at) || path.length;
     return [first + from, path.slice(from, to)];
   }
+  /* how large a stage is shown: one choice for every page that has one, kept for the next visit */
+  const SIZES = [["page", "As wide as the page"], ["window", "All of it in the window"], ["1", "1x"], ["2", "2x"], ["3", "3x"], ["4", "4x"]];
+  let size = "page"; try { if (SIZES.some(s => s[0] === localStorage.stageSize)) size = localStorage.stageSize; } catch { /* the usual one */ }
+  /* the canvas made ready for a stage of w by h; what is wider than its box is scrolled so that mid is seen, again on every new tick */
+  function sized(cv, w, h, mid, tick) {
+    const box = cv.parentElement, room = box.clientWidth, wide = room / w, z = size === "page" ? wide : size === "window" ? Math.min(wide, Math.max(160, innerHeight * .6) / h) : +size, vw = w * z, cx = cv.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(16e6 / Math.max(1, vw * h * z)));       /* phones refuse larger ones */
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.width = z === wide ? "100%" : vw + "px"; cv.style.height = h * z + "px";
+    const at = [tick, size, w, room].join(); if (vw > room && box.dataset.at !== at) box.scrollLeft = mid * z - room / 2; box.dataset.at = at;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, vw, h * z); return { cx, z, vw };
+  }
   function drawTravel() {
-    const r = theRun(); if (!r || $("travel").hidden || !r.spots) return;
-    const side = S.flip ? -1 : 1, all = r.spots.concat(...r.made.map(t => t[1])), xs = all.map(p => p[0] * side), ys = all.map(p => p[1]);
+    const r = theRun(); if (!r || $("travel").hidden) return;
+    const { spots: body, made: threw, lead } = staged(r), side = S.flip ? -1 : 1, all = body.concat(...threw.map(t => t[1])), xs = all.map(p => p[0] * side), ys = all.map(p => p[1]);
     let x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90, y0 = Math.min(-S.game.floor, Math.min(...ys) - 110);
     if (x1 - x0 < SCREEN_W) { const mid = (x0 + x1) / 2; x0 = Math.round(mid - SCREEN_W / 2); x1 = x0 + SCREEN_W; }
     x0 = Math.max(x0, -900); x1 = Math.min(x1, 900);
@@ -363,23 +376,21 @@ const SpriteViewer = (() => {
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.key = key;
       cv.left = Math.round(SCREEN_W / 2 - (xs[0] + xs[xs.length - 1]) / 2) + x0; cv.top = S.game.floor + y0; r.still = cv;
     }
-    behind(r.still, climbed(t => -r.spots[Math.min(t, r.spots.length - 1)][1], S.tick));
-    const cv = $("tcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, z = vw / w;
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
-    const cx = cv.getContext("2d"), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, vw, h * z); cx.drawImage(r.still, 0, 0, vw, h * z);
+    behind(r.still, climbed(t => -body[Math.min(t, body.length - 1)][1], S.tick));
+    const { cx, z, vw } = sized($("tcanvas"), w, h, body[Math.min(S.tick, body.length - 1)][0] * side - x0, S.tick), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
+    cx.drawImage(r.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
     const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip !== !!p[6], X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
-    if (S.poses) r.path.forEach((p, i) => { if (!i || r.path[i - 1][2] !== p[2]) put(p, .3, false); });
-    if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [...flight(path, S.tick + 1 - first, first), "--violet"])].forEach(([first, path, colour]) => {
+    if (S.poses) body.forEach((p, i) => { if (!i || body[i - 1][2] !== p[2]) put(p, .3, false); });
+    if (S.path) [[1, body, "--accent"], ...threw.map(([first, path]) => [...flight(path, S.tick + 1 - first, first), "--violet"])].forEach(([first, path, colour]) => {
       cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
       path.forEach((p, i) => { if (first + i <= S.tick + 1) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); cx.fill(); } });
     });
-    const now = r.spots[Math.min(S.tick, r.spots.length - 1)]; put(now, 1, true);
-    for (const [first, path] of r.made) { const p = path[S.tick + 1 - first]; if (p) put(p, 1, true); }
+    const now = body[Math.min(S.tick, body.length - 1)]; put(now, 1, true);
+    for (const [first, path] of threw) { const p = path[S.tick + 1 - first]; if (p) put(p, 1, true); }
     $("tick").value = S.tick + 1;
     const away = -now[0];
-    $("tnow").textContent = "Tick " + Math.min(S.tick + 1, runEnd(r)) + " of " + runEnd(r) + ": " + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= r.spots.length && runEnd(r) > r.spots.length ? " (free again, the projectile goes on)" : "") + renderSpeed("t", runEnd(r), Math.min(S.tick, runEnd(r) - 1), { touch: null, names: [S.ch.name], total: runEnd(r) });
+    $("tnow").textContent = (S.tick < lead ? "On the way up to the move, " + ticksOf(lead - S.tick) + " before it: " : "Tick " + (Math.min(S.tick + 1, stageEnd(r)) - lead) + " of " + (stageEnd(r) - lead) + ": ") + Math.abs(away) + " pixels " + (away < 0 ? "back" : "forward") + ", " + -now[1] + " up" + (S.tick >= body.length && stageEnd(r) > body.length ? " (free again, the projectile goes on)" : "") + renderSpeed("t", stageEnd(r), Math.min(S.tick, stageEnd(r) - 1), { touch: null, names: [S.ch.name], total: stageEnd(r) });
   }
 
   /* ---- two moves against each other. The rule is compare.js; this only picks the sides and shows the answer.
@@ -591,11 +602,13 @@ const SpriteViewer = (() => {
     for (const q of V.steps) if (q.tick !== null) line(q.tick, css("--attack"), 2);
     line(V.tick, css("--text"), 2);
   }
+  /* the jump a side's move came out of, as places on the stage: known for the height it was recorded at */
+  const cameFrom = (s, q) => s.up !== null && q.run && q.run.lead && Math.abs(s.up - began(q.run)) <= 2 ? spots(q.run.lead).map(p => ({ x: q.x + (q.right ? -1 : 1) * p[0], y: p[1] })) : [];
   function drawVersus() {
     const V = S.vs; if (!V || !V.r || $("versus").hidden) return;
-    const end = V.r.tick ?? V.r.last, cv = $("vcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth;
+    const end = V.r.tick ?? V.r.last;
     if (!V.still || V.still.back !== S.back) {                             /* the view holds everything that happens up to the end */
-      const all = []; for (let t = V.r.begin; t <= end; t++) for (const q of V.ready) all.push(...Matchup.at(q, t));
+      const all = []; for (let t = V.r.begin; t <= end; t++) for (const q of V.ready) all.push(...Matchup.at(q, t)); V.sides.forEach((s, i) => all.push(...cameFrom(s, V.at[i])));
       const xs = all.map(p => p.x); const ends = V.ends || [-700, 700]; let x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90;
       if (x1 - x0 < SCREEN_W) { const mid = Math.round((x0 + x1) / 2); x0 = mid - SCREEN_W / 2; x1 = x0 + SCREEN_W; }
       if (x0 < ends[0]) { x1 = Math.max(x1, ends[0] + SCREEN_W); x0 = ends[0]; } if (x1 > ends[1]) { x0 = Math.max(ends[0], Math.min(x0, ends[1] - SCREEN_W)); x1 = ends[1]; }      /* nothing to see beyond the walls */
@@ -604,11 +617,13 @@ const SpriteViewer = (() => {
       still.left = SCREEN_W / 2 + x0 - (V.ends ? Math.round((V.ends[0] + V.ends[1]) / 2) : 0); still.top = S.game.floor + y0; V.still = still;
     }
     behind(V.still, climbed(t => -Math.min(...V.ready.map(q => Matchup.at(q, V.r.begin + t)[0].y)), V.tick - V.r.begin));
-    const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d");
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
+    const { x0, x1, y0, width: w, height: h } = V.still, { cx, z, vw } = sized($("vcanvas"), w, h, V.ready.reduce((n, q) => n + Matchup.at(q, V.tick)[0].x / 2, 0) - x0, V.tick);
+    cx.drawImage(V.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
     if (V.ends) for (const e of V.ends) if (e === x0 || e === x1) { cx.fillStyle = css("--accent"); cx.fillRect(e === x0 ? 0 : vw - 4, 0, 4, h * z); }      /* the wall */
+    V.sides.forEach((s, i) => { const way = cameFrom(s, V.at[i]); if (!way.length) return;                                     /* the whole jump: how it got there, in dots, and what it does from there on */
+      const go = [], put = l => { cx.beginPath(); l.forEach((p, n) => cx[n ? "lineTo" : "moveTo"]((p.x - x0) * z, (p.y - y0) * z)); cx.stroke(); }; for (let t = V.at[i].start; t <= end; t++) go.push(Matchup.at(V.ready[i], t)[0]);
+      cx.strokeStyle = css("--accent"); cx.fillStyle = css("--accent"); cx.lineWidth = 2; way.forEach(p => { cx.beginPath(); cx.arc((p.x - x0) * z, (p.y - y0) * z, 3, 0, 7); cx.fill(); }); put(go); cx.globalAlpha = 1; });
     const now = V.steps.find(q => q.tick === V.tick), contact = !!now, struck = i => contact && !!now.hits[1 - i];
     [0, 1].sort((i, j) => struck(i) - struck(j)).forEach(i => Matchup.at(V.ready[i], V.tick).forEach(p =>
       sprite(cx, V.ready[i].ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true, struck(i) && !p.thing)));
@@ -828,11 +843,14 @@ const SpriteViewer = (() => {
     const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
     const mid = t => t.replace(/([^.:!?]) The (attacking|guarding) /g, "$1 the $2 ");      /* two of the same character: their names begin with a word */
     V.story.say = mid(V.story.say); for (const s of V.story.steps) s.text = mid(s.text);
+    /* a partner who takes over in the middle: their pictures are fetched when they are needed */
+    const takes = V.row.sub && V.row.sub[1], had = V.subs ||= {}; V.sub = takes && had[takes] !== 1 && had[takes] || null;
+    if (takes && !had[takes]) { had[takes] = 1; person(S.game, takes).then(c => { had[takes] = c; if (S.guard === V && !$("guard").hidden) renderGuard(); }, () => { had[takes] = 0; }); }
     V.sides = V.row.sides.map((s, i) => { const shows = pictures(V.chs[i]); const x = Guarding.spread(s.x), y = Guarding.spread(s.y);
-      return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
+      const sub = i && V.sub && pictures(V.sub); return Guarding.spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: (sub && k + 1 >= V.row.sub[0] ? sub : i && V.row.sub && k + 1 >= V.row.sub[0] ? new Map() : shows).get(Math.abs(r)) })); });
     V.pics = V.chs.map(cache); V.pals = V.chs.map((c, i) => colours(c, i && mirror && c.palettes.length > 1 ? 1 : 0));  V.still = null;
     /* sparks and shots: each looks like something in the shared art, or like something of one of the two */
-    const from = [V.art, ...V.chs].filter(Boolean); V.loose = (V.row.fx || []).map(([first, xs, ys, rs]) => { const x = Guarding.spread(xs), y = Guarding.spread(ys);
+    const from = [V.art, ...V.chs, V.sub].filter(Boolean); V.loose = (V.row.fx || []).map(([first, xs, ys, rs]) => { const x = Guarding.spread(xs), y = Guarding.spread(ys);
       return { first, at: Guarding.spread(rs).map((r, k) => { const c = from.find(c => pictures(c).has(Math.abs(r))); return c && { c, x: x[k], y: -y[k], turned: r < 0, show: c.shows.get(Math.abs(r)) }; }) }; });
     V.tick = Math.min(V.tick, V.story.length);
     $("gtitle").textContent = V.names[1] + " guards against " + V.chs[0].name + "'s " + attack + (w.corner ? ", back to the wall" : ""); document.title = $("gtitle").textContent + " - Gouki viewer";
@@ -849,9 +867,9 @@ const SpriteViewer = (() => {
     $("gairs").innerHTML = [["airspecial", airs, "From a jump"], ["superspecial", supers, "From a super jump"]].map(([stance, of, label]) => of.size ? '<span class="faint">' + label + "</span>" + [...of].map(([name, rows]) => btn("attack", stance + "-" + [...rows.keys()][0], name, w.stance === stance && name === V.row.name, true)).join("") : "").join("");
     $("gstrength").innerHTML = mine.length > 1 ? '<span class="faint">Version</span>' + mine.map(([b, r]) => btn("attack", w.stance + "-" + b, r.strength || "only one", b === w.button, true)).join("") : "";
     const kind = w.act.startsWith("push") ? "push" : w.act, has = act => V.doc.rows.some(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === act);
-    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.filter(([id]) => S.game.guards.window || id !== "push" && id !== "cancel").filter(([id]) => id !== "air-super" || V.doc.rows.some(r => r.attacks === w.attacks && r.act === id)).filter(([id]) => w.stance === "over" ? has(id) : id !== "stay").map(([id, text]) => { const can = has(id === "push" ? "push-m" : id); return btn("act", id, w.stance === "over" && id === "stand" ? "Hold the other way" : text, kind === id, can, can ? "" : id.startsWith("air") || jumps && w.stance !== "jump" && id !== "crouch" ? "Not recorded with this attack" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : jumps && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
+    $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.filter(([id]) => S.game.guards.window || id !== "push" && id !== "cancel" || (S.game.guards.answers || {})[id]).filter(([id]) => id !== "air-super" || V.doc.rows.some(r => r.attacks === w.attacks && r.act === id)).filter(([id]) => w.stance === "over" ? has(id) : id !== "stay").map(([id, text]) => { const can = has(id === "push" ? "push-m" : id) || has(id); return btn("act", id, w.stance === "over" && id === "stand" ? "Hold the other way" : (S.game.guards.name || {})[id] || text, kind === id, can, can ? "" : id.startsWith("air") || jumps && w.stance !== "jump" && id !== "crouch" ? "Not recorded with this attack" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : jumps && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
     $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button));
-    $("gextra").innerHTML = kind === "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
+    $("gextra").innerHTML = kind === "push" && w.act !== "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
       !special && has(w.act) && V.doc.rows.some(r => r.again && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && (r.corner || 0) === w.corner) ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (jumps ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
     $("glessons").innerHTML = Guarding.lessons(S.game.guards).map(l => btn("lesson", l.i, l.title, V.lesson === l.i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
     $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : (Guarding.lessons(S.game.guards).find(l => l.i === V.lesson) || Guarding.LESSONS[V.lesson]).text;
@@ -867,25 +885,28 @@ const SpriteViewer = (() => {
     document.querySelectorAll("#gshow [data-show]").forEach(b => { const on = showing[b.dataset.show]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     history.replaceState(null, "", guardLink(S.guard));
   }
+  const whoAt = (V, i, tick) => i && V.sub && tick >= V.row.sub[0] ? V.sub : V.chs[i];
   function drawGuard() {
     const V = S.guard; if (!V || !V.row || $("guard").hidden) return;
-    const cv = $("gcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, all = V.sides.flat(), k = V.tick - 1;
-    if (!V.still || V.still.back !== S.back || V.still.near !== vw < 600) {
-      const near = vw < 600, room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { const mid = Math.round((x0 + x1) / 2); x0 = mid - least / 2; x1 = x0 + least; }
-      const wall = V.row.corner ? V.sides[1][0].x + 24 : null; if (wall !== null) { x0 = Math.min(x0, wall - least); x1 = wall; }                  /* nothing to see beyond the wall */
+    const narrow = $("gcanvas").parentElement.clientWidth < 600, all = V.sides.flat(), k = V.tick - 1;
+    if (!V.still || V.still.back !== S.back || V.still.near !== narrow) {
+      const near = narrow, room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { const mid = Math.round((x0 + x1) / 2); x0 = mid - least / 2; x1 = x0 + least; }
+      const { body, stage } = S.game.screen, wall = V.row.corner ? V.sides[1][0].x + body : null, middle = !S.game.guards.middle ? 0 : wall !== null ? wall - stage / 2 : S.game.guards.middle;      /* where the captured screen was */
+      if (middle) { if (x0 < middle - stage / 2) { x1 = Math.max(x1, middle - stage / 2 + least); x0 = middle - stage / 2; } if (x1 > middle + stage / 2) { x0 = Math.max(middle - stage / 2, Math.min(x0, middle + stage / 2 - least)); x1 = middle + stage / 2; } }
+      if (wall !== null) { x0 = Math.min(x0, wall - least); x1 = wall; }                  /* nothing to see beyond the wall */
       const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0, near, wall });
-      still.left = SCREEN_W / 2 + x0; still.top = S.game.floor + y0; V.still = still;
+      still.left = SCREEN_W / 2 + x0 - middle; still.top = S.game.floor + y0; V.still = still;
     }
     behind(V.still, 0);
-    const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d"), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
+    const { x0, x1, y0, width: w, height: h } = V.still, { cx, z, vw } = sized($("gcanvas"), w, h, (V.sides[0][k].x + V.sides[1][k].x) / 2 - x0, V.tick), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
+    cx.drawImage(V.still, 0, 0, vw, h * z);
     if (showing.ruler) ruler(cx, x0, x1, y0, h, z);
     if (V.still.wall !== null) { cx.fillStyle = css("--accent"); cx.fillRect(vw - 4, 0, 4, h * z); }
-    [1, 0].forEach(i => { const p = V.sides[i][k]; if (p.show) sprite(cx, V.chs[i], V.pics[i], V.pals[i], (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, showing, struck(i)); });
+    [1, 0].forEach(i => { const p = V.sides[i][k]; const c = whoAt(V, i, V.tick); if (p.show) sprite(cx, c, c === V.chs[i] ? V.pics[i] : c.guardPics ||= cache(), c === V.chs[i] ? V.pals[i] : colours(c, 0), (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, showing, struck(i)); });
     if (showing.sparks) for (const o of V.loose) { const p = o.at[V.tick - o.first]; if (p) sprite(cx, p.c, p.c.loosePics ||= cache(), colours(p.c, 0), !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, p.c === V.art ? null : showing); }
     const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
-    const tall = (i, p) => { const l = p.show && V.chs[i].lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
-    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = V.chs[i].name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = cx.measureText(text).width + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
+    const tall = (i, p) => { const l = p.show && whoAt(V, i, V.tick).lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
+    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = whoAt(V, i, V.tick).name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = cx.measureText(text).width + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
     if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
     for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - 12); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
     const open = V.story.window.find(([a, b]) => V.tick >= a && V.tick <= b);
@@ -914,9 +935,9 @@ const SpriteViewer = (() => {
       while (owed >= 1 && S.playing) { owed--; if (--S.left <= 0) advance(); }
     }
     const r = S.onstage && S.moving && S.game && theRun();
-    if (r && r.spots) {
+    if (r) {
       late += passed(dt, S.speed);
-      if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (runEnd(r) + 20); late %= 1; const to = onward(S.tick, runEnd(r) - 1); if (S.tick < runEnd(r)) { late -= to - S.tick; S.tick = to; } if (S.tick < runEnd(r)) drawTravel(); }
+      if (late >= 1) { S.tick = (S.tick + Math.floor(late)) % (stageEnd(r) + 20); late %= 1; const to = onward(S.tick, stageEnd(r) - 1); if (S.tick < stageEnd(r)) { late -= to - S.tick; S.tick = to; } if (S.tick < stageEnd(r)) drawTravel(); }
     }
     const V = S.section === COMPARE && S.vs;
     if (V && V.playing && V.r) {
@@ -1047,8 +1068,10 @@ const SpriteViewer = (() => {
     const stop = () => { S.moving = false; $("tplay").textContent = "Play"; };
     on("tplay", "click", () => { S.moving = !S.moving; $("tplay").textContent = S.moving ? "Pause" : "Play"; });
     on("trun", "change", e => { S.run = +e.target.value; S.tick = 0; renderTravel(); remember(); });
+    document.querySelectorAll("select.size").forEach(s => { s.innerHTML = SIZES.map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join(""); s.value = size;
+      s.addEventListener("change", () => { size = s.value; document.querySelectorAll("select.size").forEach(o => { o.value = size; }); try { localStorage.stageSize = size; } catch { /* not kept then */ } drawTravel(); drawVersus(); drawGuard(); }); });
     on("tstage", "change", e => { backdrop(e.target.value); remember(); });
-    const tick = d => { stop(); S.tick = mod(S.tick + d, runEnd(theRun())); drawTravel(); };
+    const tick = d => { stop(); S.tick = mod(S.tick + d, stageEnd(theRun())); drawTravel(); };
     on("tback", "click", () => tick(-1)); on("tfore", "click", () => tick(1));
     on("tick", "input", e => { stop(); S.tick = e.target.value - 1; drawTravel(); });
     for (const [id, key] of [["tpath", "path"], ["tposes", "poses"]]) on(id, "click", () => { S[key] = !S[key]; $(id).classList.toggle("on", S[key]); drawTravel(); });
@@ -1096,7 +1119,7 @@ const SpriteViewer = (() => {
         guarded({ stance, button, corner: next.corner, again: Guarding.isSpecial(next) ? 0 : was.again, ...(stance === "over" ? { act: "stay" } : usual ? { act: plain(next) } : {}) }, d.jump ? "#gjumps .on" : b.closest("#gstrength") ? "#gstrength .on" : stance === "special" ? "#gspecials .on" : stance.endsWith("special") ? "#gairs .on" : "#gmoves .on");
       }
       else if (d.place) guarded({ corner: +d.place }, "#gplace .on");
-      else if (d.act) guarded({ act: d.act === "push" ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
+      else if (d.act) guarded({ act: d.act === "push" && !(S.game.guards.answers || {}).push ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
       else if (d.step) hold(V.story.steps[d.step].from);
       else if (d.lesson) { const l = Guarding.LESSONS[d.lesson], r = Guarding.find(V.doc.rows, { ...l.want, attacks: V.want.attacks }); V.lesson = +d.lesson; V.playing = !calm; guarded({ stance: r.stance, button: r.button, act: r.act, again: r.again, corner: r.corner || 0, lesson: 1 }, "#glessons .on"); delete V.want.lesson; if (innerWidth <= 860) $("glesson").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }
     });

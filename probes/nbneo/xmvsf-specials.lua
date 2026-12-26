@@ -108,12 +108,22 @@ local function add(path, a, safe, face)
   if path.last == s then path.n = path.n + 1 else if path.last then path[#path + 1] = path.last .. '*' .. path.n end; path.last, path.n = s, 1 end
 end
 local function finish(path) if path.last then path[#path + 1] = path.last .. '*' .. path.n; path.last = nil end; return table.concat(path, ' ') end
+-- lead|character|name|air|motion|button|<x:y:record*ticks ...>: the jump up to the tick before the move, from the first tick that is not standing. x and y as in the travel line
+local function lead(id, name, motion, button)
+  local l, from = trip.before, 1; if not trip.start then return end
+  for k, v in ipairs(l) do if v[2] == 0 and v[5] == 0 then from = k + 1 end end
+  local out, last, n = {}, nil, 0
+  for k = from, #l + 1 do local v = l[k]; local s = v and ('%d:%d:%06X%s'):format((v[1] - trip.x) * trip.side, v[2], v[3], v[4] ~= trip.face and '~' or '')
+    if s == last then n = n + 1 else if last then out[#out + 1] = last .. '*' .. n end; last, n = s, 1 end end
+  say(('lead|%d|%s|air|%s|%s|%s'):format(id, name, motion, button, table.concat(out, ' ')))
+end
 local function step()
   nb.mem.set_u8(W, 0xFF5118 - B, 0); nb.mem.set_u8(W, P1 + 0x211 - B, 0x90); nb.mem.set_u8(W, P1 + 0x105 - B, 2); nb.mem.set_u8(W, P2 + 0x105 - B, 2)
   local side = trip.side; nb.mem.set_u16(W, P2 + 0x0C - B, (s16(P1 + 0x0C) + GAP * side) % 65536)
   nb.step(1); trip.t = trip.t + 1; stance_of()
   local g = anim(P1)
   if not trip.start and trip.armed and (g >= 14 or trip.normal and g >= 8) then trip.start = trip.t; trip.x = trip.was or s16(P1 + 0x0C); trip.face = u8(P1 + 0x4B) end
+  if not trip.start then trip.before[#trip.before + 1] = {s16(P1 + 0x0C), s16(P1 + 0x10) - trip.y, u32(P1 + 0x34), u8(P1 + 0x4B), g} end
   trip.was = s16(P1 + 0x0C); local other = anim(P2); if other >= 14 and other <= 18 then trip.touched = true end
   local rest = u32(P2 + 0x34) * 256 + u16(P2 + 0x3E); local stands = rest == trip.rest; trip.rest = rest
   if not trip.start then return end
@@ -229,7 +239,7 @@ local function measure(id, dir)
           for _, c in ipairs(list) do
             assert(nb.state.load(dir .. '/fight.nbs'))
             local side = u16(P1 + 0x0C) < u16(P2 + 0x0C) and 1 or -1
-            trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), id2 = u16(P1 + 0x52), path = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, normal = kind == 'normal', low = 9999, high = -9999}
+            trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), id2 = u16(P1 + 0x52), path = {}, before = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, normal = kind == 'normal', low = 9999, high = -9999}
             for _, a in ipairs(objects()) do if u32(a + 0x34) > 0 and u16(a + 2) ~= 0 then trip.old[a] = true end end
             for _ = 1, tonumber(os.getenv('PROBE_WAIT') or 40) do step() end                                 -- the camera settles between the two
             perform(c[1], buttons(c[2]), stance == 'air')
@@ -237,6 +247,7 @@ local function measure(id, dir)
             local hits = {}; for _, h in ipairs(trip.hits) do hits[#hits + 1] = ('%d-%d:%d%s'):format(h[1], h[3], h[2], h[4] == P1 and '' or 'p') end
             local halts = ''; for _, h in ipairs(trip.halts) do halts = halts .. (',halt=%d-%d'):format(h[1], h[2]) end
             say(('travel|%d|%s|%s|%s|%s|F=%s|gap=%d,%d%s|hits=%s|%s|%s'):format(id, name, stance, c[1], c[2], trip.free or '-', trip.low, trip.high, (trip.touched and ',touched' or '') .. halts, table.concat(hits, ','), trip.start and finish(trip.path) or 'none', table.concat(things, ',')))
+            if stance == 'air' then lead(id, name, c[1], c[2]) end
             trip = nil; release(); nb.input.commit()
           end
         end end

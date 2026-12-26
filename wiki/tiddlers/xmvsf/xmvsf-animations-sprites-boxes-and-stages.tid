@@ -18,10 +18,11 @@ are `cps2/viewer/xmvsf.py` and `cps2/viewer/xmvsf_stages.py`.
 |Boxes |sets `0x08A9D6`, boxes `0x08A98A`. Up is negative, unlike VSAV |[ROM 0x001B06], names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
 |Attack names |497 animations |[MEASURED] every button in 9 stances, 18 characters: `tools/xmvsf_normals.py` |
 |Special and super moves |118 moves, 630 more animations named, projectiles and effects among them |[MEASURED] every motion with every button, on the ground, in the air and up close: `tools/xmvsf_specials.py`. The ''names'' are a fan page's word (rq87.flyingomelette.com), the inputs are what the game answered to |
-|Moves on a stage |676 performances, tick by tick: 118 moves and 18 normals a character, with each button, on the ground and in the air |[MEASURED] `probes/nbneo/xmvsf-specials.lua` with PROBE_TRAVEL; `tools/xmvsf_travel.py` checks them: every record is a frame of that character, and 8,589 of 8,721 frames lasted as long as the ROM says |
+|Moves on a stage |676 performances, tick by tick: 118 moves and 18 normals a character, with each button, on the ground and in the air |[MEASURED] `probes/nbneo/xmvsf-specials.lua` with PROBE_TRAVEL; `tools/xmvsf_travel.py` checks them: every record is a frame of that character, and 8,589 of 8,721 frames lasted as long as the ROM says The 1,053 from the air also have the jump before them, from take-off (`sources/leads.txt`) |
 |Push boxes |`0x08B022`: by stance (`+0xA4`: 0 standing, 2 crouching, 4 in the air, 6 held or falling), then character. Two that overlap each give way by half, 32 pixels a tick at most |[ROM 0x0104D0]. Drawn on the 11,688 frames whose stance was seen in play |
 |Attack records |`0x08AA22`: character, then 32 bytes for the number at `+0x80` |[ROM 0x07CA7C]; below |
 |Things a character makes |RAM slots of 0xC0 bytes, 80 up to `0xFFDBC0` and 64 up to `0xFF9FC0`: `+0x34` frame, `+0x52` character doubled, `+0x54` who made it, `+0x28` and `+0x2C` its neighbours in the list of those in use. Two such lists: first `0xFFDF14`, count `0xFFDF1C`; first `0xFFDF00`, count `0xFFDF08` |[ROM 0x003974, 0x0037C0, 0x003866] |
+|Sparks |a third list, first `0xFFDF0A`, count `0xFFDF12`, of slots of 0x70 bytes up to `0xFF7010` (their word `+2` can be 0 while they show, unlike in the other two lists), the same up to `+0x47` graphics bank and `+0x4B` side. The hit sparks, the flash of a block and the ring of a push block are in it (records 0x0F9E62 to 0x0FBFFF), between moving parts of the stage. Predecessor: sparks are in its two lists |[MEASURED] `probes/nbneo/xmvsf-guard.lua` |
 |Stages |11, three layers each: map of blocks, block of squares, square of tiles |[ROM 0x07F388], and `tools/xmvsf_stage_check.py`: 17,543 of 17,724 tiles and 241 of 241 colour lines as in video memory |
 
 !! What an attack does
@@ -80,6 +81,21 @@ What the viewer's Compare page goes by. In 2,550 matchups played in the emulator
 * ''An attack can be pressed on any tick in the air'', up to the last one before the landing. What limits it is its own startup: a press has to come early enough for its box to be out before the ground. For Ryu's jump, which lands on tick 49, that is tick 44 for LP and 40 for MP and MK. The viewer shows it for every jumping attack, as "can be pressed" (`probes/nbneo/xmvsf-jump-timing.lua`, 18 fighters, three jumps, six buttons, twice with the same result; `games/xmvsf/sources/jump-timing.txt`) [MEASURED].
 * ''A late attack puts the landing off'' by 2 to 5 ticks (Ryu 2 or 3), and one of Juggernaut's by 15: while one is out the ground counts as lower [ROM `0x01252A`; MEASURED].
 * [OPEN] Of the flights (a special move) only the start is recorded, straight up. Attacks out of a super jump, a second jump or a dash, and jumping off a wall are not recorded.
+
+!! Guarding, tick by tick
+
+What the Guarding page shows. `probes/nbneo/xmvsf-guard.lua` (with `lib/marvel-guard.lua`) had every fighter attack a Ryu who guards, and Ryu attack each of them: 10,498 exchanges, in the open and at the wall. All of them were recorded twice, all the same. `games/xmvsf/sources/guard.txt`, checked by `python3 -m unittest tests.test_xmvsf_guard`.
+
+* ''A block ends 13 ticks after its freeze'', whatever the attack was. A kick comes out on the very next tick. The attacker's next attack comes out on the second tick after the last one, or the second on the ground after a jump [MEASURED].
+* ''Every block has a flash and every push a ring'', in the colours of the lines 6 to 11, which the match loads for everybody from `0x11E29C` to `0x11E37C` [MEASURED: the live palette in three matches against the ROM].
+* ''Push block'': all three punches at once, on any tick from the touch to the last one of the block. Before the touch it does nothing. It begins on the second tick after the freeze at the earliest, lasts 28 ticks (26 for Chun-Li, Dhalsim and Cammy, 30 for Gambit, 34 for Juggernaut) and throws the attacker 212 pixels back in the open. It costs no meter and works in the air. Animation group 7 [MEASURED].
+* While the attack is still out after a push, the guard pose comes back and `+0x11C` stays set, though nothing holds the fighter [MEASURED]. After a tag counter it stays set too, so it means a block only in the states 0x24 and 0x26.
+* ''Tag counter'': back, down-back, down and HP+HK during a block. The partner jumps in and attacks in place of the one who blocked. It costs one level and needs one. No other motion or button came out of a block, tried with three fighters [MEASURED].
+* ''In the air the guard stops attacks from the ground too'': 208 of 209 [MEASURED].
+* ''A super freezes the screen before it arrives, and during that nobody can start to guard'', so the guard has to be held earlier [MEASURED].
+* <<ev OPEN>> The tag counter was recorded entered so that it comes out 8 ticks after the touch. On some other ticks it failed (the fourth, for one), and why is not known.
+* <<ev OPEN>> Push block with the three punches pressed one after the other and held: did not work the one time it was tried.
+* <<ev OPEN>> Not recorded: attacks out of super jumps, second jumps, dashes in the air and flights, jumps backward or straight up, special moves against somebody who guards in the air, other partners than Cyclops, Wolverine and Ken. Compare has neither push block nor tag counter.
 
 !! Guarding in the air
 

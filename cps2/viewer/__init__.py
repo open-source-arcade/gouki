@@ -84,6 +84,7 @@ class Performance:
     the ground below or at where the character was when it began. The page plays it on a stage."""
     label: str
     path: list[tuple[int, int, int | None, int, bool]]          # (x, y, Frame.addr or None, 1 cannot be hit | 2 nor grabbed, faces the other way than at first), one per tick
+    lead: list[tuple[int, int, int | None, int, bool]] = field(default_factory=list)      # the jump up to the tick before, in the same places: shown with the move, no part of it
     things: list[tuple[int, list[tuple[int, int, int | None, int, bool]]]] = field(default_factory=list)   # (first tick, path): projectiles. 1 = it touches nothing on that tick
     facts: list[tuple[str, str]] = field(default_factory=list)
     where: str = "ground"           # ground, air, guard or down

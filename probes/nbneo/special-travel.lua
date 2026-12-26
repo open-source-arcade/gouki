@@ -313,6 +313,11 @@ local function leg(C, btn, mode, close)
   if #g > 0 then t[#t + 1] = 'g=' .. table.concat(g, ',') end
   for _, o in ipairs(seq) do t[#t + 1] = ('o=%X.%X%s@%d%s/%s'):format(o.ty, o.sb, o.own and '' or '?', o.first, (o.clock or 0) ~= 0 and ('%+d'):format(o.clock) or '', runs(o.p)) end
   say(table.concat(t, ' '))
+  if air then                                             -- the jump up to the tick before S, from the first tick that is not standing: `lead <the start of the leg line> p=`, as there
+    local from, l = 1, {}; for k = 1, S - 1 do if rows[k].air == 0 and rows[k].sub ~= 6 and rows[k].sub ~= 0x0E then from = k + 1 end end
+    for k = from, S - 1 do local s = rows[k]; l[#l + 1] = ('%d:%d:%s%X:%X'):format((s.x - s0.x) * sign, s.y - s0.y, s.face ~= s0.face and '~' or '', s.a, s.box) end
+    say('lead' .. head:sub(4) .. ' p=' .. runs(l))
+  end
 end
 
 -- MATCHUPS (PROBE_CLASH=1): P1 performs a move and P2, who is Morrigan in every vsavj_p1_* fixture, performs one of hers or stands still. One line each:

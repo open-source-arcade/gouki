@@ -81,7 +81,7 @@
   </div>
   <div class="verdict" id="verdict" aria-live="polite"></div>
   <section class="card travel">
-    <canvas id="vcanvas" role="img" aria-label="Both moves on a stage"></canvas>
+    <div class="stagebox"><canvas id="vcanvas" role="img" aria-label="Both moves on a stage"></canvas></div>
     <div class="nudge"><button id="vback" class="btn" aria-label="One tick back">&#9664;</button><input id="vtick" type="range" min="0" value="0" aria-label="Tick"><button id="vfore" class="btn" aria-label="One tick on">&#9654;</button></div>
     <div id="vnow" class="faint"></div>
     <canvas id="vstrip" role="img" aria-label="What both sides do on every tick"></canvas>
@@ -102,6 +102,7 @@
       <label>Speed <select id="vspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option></select></label>
       <label>Place <select id="vcorner"><option value="">Middle</option><option value="left">Left side cornered</option><option value="right">Right side cornered</option></select></label>
       <label>Stage <select id="vstage"></select></label>
+        <label>Size <select class="size"></select></label>
     </div>
     <p class="faint legend"><i class="dot hurt"></i>can be hit <i class="dot attack"></i>hits <i class="dot push"></i>pushes</p>
   </section>
@@ -147,7 +148,7 @@
   </section>
   <div class="verdict" id="gsay" aria-live="polite"></div>
   <section class="card travel">
-    <canvas id="gcanvas" role="img" aria-label="Both sides on a stage"></canvas>
+    <div class="stagebox"><canvas id="gcanvas" role="img" aria-label="Both sides on a stage"></canvas></div>
     <div class="nudge"><button id="gback" class="btn" aria-label="One tick back">&#9664;</button><input id="gtick" type="range" min="1" value="1" aria-label="Tick"><button id="gfore" class="btn" aria-label="One tick on">&#9654;</button></div>
     <div id="gnow" class="faint"></div>
     <canvas id="gstrip" role="img" aria-label="What both sides do on every tick"></canvas>
@@ -155,7 +156,8 @@
     <div id="gkey" class="faint legend"></div>
     <div class="row controls"><button id="gplay" class="btn" title="Space">Pause</button>
       <label>Speed <select id="gspeed"><option value="0.1">0.1x</option><option value="0.25" selected>0.25x</option><option value="0.5">0.5x</option><option value="1">1x</option></select></label>
-      <label>Stage <select id="gstage"></select></label></div>
+      <label>Stage <select id="gstage"></select></label>
+        <label>Size <select class="size"></select></label></div>
     <div class="row controls" id="gshow" role="group" aria-label="What is drawn"><span class="faint">Show</span>
       <button class="btn" data-show="hurt"><i class="dot hurt"></i>Hurt boxes</button>
       <button class="btn" data-show="push"><i class="dot push"></i>Push boxes</button>
@@ -198,11 +200,12 @@
         <button id="tpick" class="btn">Choose a move</button><select id="tmove" hidden aria-label="Move"></select>
         <label>Version <select id="trun"></select></label>
         <label>Stage <select id="tstage"></select></label>
+        <label>Size <select class="size"></select></label>
         <button id="tplay" class="btn" title="Space">Play</button>
         <button id="tpath" class="btn on">Path</button>
         <button id="tposes" class="btn">Every pose</button>
       </div>
-      <canvas id="tcanvas" aria-label="The move on a stage"></canvas>
+      <div class="stagebox"><canvas id="tcanvas" aria-label="The move on a stage"></canvas></div>
       <div class="nudge"><button id="tback" class="btn" aria-label="One tick back">&#9664;</button><input id="tick" type="range" min="1" value="1" aria-label="Tick"><button id="tfore" class="btn" aria-label="One tick on">&#9654;</button></div>
       <div id="tnow" class="faint"></div>
       <div id="trate" class="rate"><canvas role="img" aria-label="Which ticks share a frame"></canvas><div class="row controls pick"></div><div class="faint words"></div></div>

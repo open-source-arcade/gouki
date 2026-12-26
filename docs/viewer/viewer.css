@@ -61,6 +61,7 @@ h2{margin:0 0 8px;font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;min-width:0}
 .wide{grid-column:1/-1}
+.stagebox{overflow-x:auto;overflow-y:hidden;margin:10px 0 6px;min-width:0}.travel .stagebox canvas{margin:0 auto}
 .scenebox{overflow:auto;max-height:72vh;border:1px solid var(--border);border-radius:10px;background:var(--stage)}
 .scenebox canvas{display:block;image-rendering:pixelated;margin:0 auto}
 .layer{display:flex;align-items:center;gap:8px;padding:3px 0}
@@ -122,7 +123,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=ran
   .sides .row{flex-direction:column;flex-wrap:nowrap;margin:0;gap:8px}.chosen{flex-direction:column;width:100%}
   .versions{width:100%}.versions label{display:block;width:100%}.versions label>*{width:100%;box-sizing:border-box;margin-top:4px}
   .chosen .face{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;text-align:left}.chosen .face img{flex:none;width:44px;height:44px}.chosen .tile{width:100%}.versions .btn{padding:6px 9px}
-  #versus .head{margin-bottom:8px}#versus .head .faint{display:none}#versus h1{font-size:18px}.travel{padding:10px}.travel canvas{margin-top:0}.verdict{padding:10px 12px;min-height:66px}.verdict b{font-size:15px}
+  #versus .head{margin-bottom:8px}#versus .head .faint{display:none}#versus h1{font-size:18px}.travel{padding:10px}.travel .stagebox{margin-top:0}.verdict{padding:10px 12px;min-height:66px}.verdict b{font-size:15px}
   .dials{grid-template-columns:minmax(0,1fr);gap:4px}.sections .btn{padding:6px 8px}select{max-width:100%}.controls label{max-width:100%}.controls select{flex:0 1 auto;min-width:0}
   .chosen .tile canvas{max-width:116px}.head .btn{white-space:nowrap}
   .picker{width:100vw;height:100dvh;border:0;border-radius:0}.pbody{padding:10px 12px 20px}

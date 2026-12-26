@@ -2,8 +2,10 @@
    and sentences of the page (story), and knows the lessons. The view is in viewer.js. It must never learn which game it shows.
    A row: { attacks, stance (stand, crouch; jump = forward and pressed late, and the other jumps in JUMPS; special, airspecial, superspecial = out of a super jump), button (of a special: its number and button, with name, strength and needs: the guard that stops it, "stand", "crouch", "nothing", "unknown" when only one was touched, or "" for either), apart, go: the first tick of the attack when a jump comes before it, corner: 1 = the back of the one who guards is to the wall, act, again, at, press: [presses, tick], cancel: tick, turn: jumped over, the last tick to change direction on, met: [[tick, "a" or "d", "block", "hit", "grab" or "armour" (it took health and nothing else)]], sides: [attacker, defender] },
    a side: { x, y, r, p } runs of [value, ticks]; r = the animation record, negative = turned round; p = index into Game.phases.
-   rules: Game.guards. window, soonest, odds, push: of push blocks and guard cancels, absent = the game has neither, and nothing is said of them. tight: 1 = a
-   contact shows on the tick after it, and somebody who acts at once has no free tick in between. throws: why holding back does not stop a throw here. lessons: { title: other text, or null = not for this game }. */
+   rules: Game.guards. window, soonest, odds, push: of push blocks and guard cancels, absent = the game has neither, and nothing is said of them. answers: { push, cancel: what is said of them } in a game without such a clock; name: { cancel: another word for it }. tight: 1 = a
+   contact shows on the tick after it. quick: 1 = somebody who acts at once has no free tick in between. aloft: 1 = a guard in the air stops attacks from the ground too, and goes on after landing.
+   middle: x of the middle of the stage, when the rows have its coordinates.
+   A row's sub: [tick, id of the partner who takes over then], by: the name of the move a cancel brought out. throws: why holding back does not stop a throw here. lessons: { title: other text, or null = not for this game }. */
 "use strict";
 const Guarding = (() => {
   const spread = runs => runs.flatMap(([v, n]) => Array(n).fill(v));
@@ -36,7 +38,7 @@ const Guarding = (() => {
     const of = act => rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && (r.corner || 0) === (w.corner || 0) && r.act === act), low = of("crouch"), high = of("stand");
     return !low || low.needs === "stand" ? high ? "stand" : "crouch" : "crouch"; };
   function find(rows, w) {
-    const fits = rows.filter(r => r.attacks === w.attacks && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (isJump(w) || isSpecial(w) ? r.stance === w.stance : !isJump(r) && !isSpecial(r)) && (!w.grab || r.met[0][2] === "grab") && (!w.shot || shot(r)));
+    const fits = rows.filter(r => r.attacks === w.attacks && (r.act === w.act || w.act === "push-h" && r.act === "push") && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (isJump(w) || isSpecial(w) ? r.stance === w.stance : !isJump(r) && !isSpecial(r)) && (!w.grab || r.met[0][2] === "grab") && (!w.shot || shot(r)));
     if (w.grab) return fits.find(r => r.button !== "throw") || fits[0] || null;                /* a plain throw only when there is no other */
     if (isSpecial(w)) return fits.find(r => r.button === w.button) || fits[0] || null;
     return fits.find(r => r.button === w.button && r.stance === w.stance) || fits.find(r => r.stance === w.stance && r.button[1] === w.button[1]) || fits.find(r => r.button[1] === w.button[1]) || fits[0] || null;
@@ -47,9 +49,9 @@ const Guarding = (() => {
   /* names: [attacker, defender]; attack: its name; phase: name -> index; rules: Game.guards; back(row): the same attack only held back against, for comparison.
      -> { say, steps: [{ from, to, title, text }], free: [first free tick of each], length, gap, p: [[], []] } */
   function story(row, names, attack, phase, rules, plain) {
-    const [A, D] = names, p = row.sides.map(s => spread(s.p)), x = row.sides.map(s => spread(s.x)), length = p[0].length, FREE = phase("free"), at = row.at, steps = [], able = v => v === FREE || v === phase("landing"), air = row.act.startsWith("air"), tight = rules.tight || 0, high = row.stance === "superspecial" ? "does a super jump " + (Math.abs(x[0][(row.go || 1) - 1] - x[0][0]) < 9 ? "straight up" : "forward") : null;
+    const [A, D] = names, p = row.sides.map(s => spread(s.p)), x = row.sides.map(s => spread(s.x)), length = p[0].length, FREE = phase("free"), at = row.at, steps = [], able = v => v === FREE || v === phase("landing"), air = row.act.startsWith("air"), tight = rules.tight || 0, quick = rules.quick || 0, answers = rules.answers || {}, high = row.stance === "superspecial" ? "does a super jump " + (Math.abs(x[0][(row.go || 1) - 1] - x[0][0]) < 9 ? "straight up" : "forward") : null;
     const busy = phase("recovery"), stun = phase("block stun"), starts = v => v === phase("startup") || v === phase("active");
-    const freed = (i, from) => { let k = from - 1; while (k < length && !able(p[i][k]) && !(tight && k >= from && starts(p[i][k]) && [busy, stun].includes(p[i][k - 1]))) k++; return k + 1; }, still = (i, from) => { let k = from - 1; while (p[i][k] === phase("freeze")) k++; return k - from + 1; };
+    const freed = (i, from) => { let k = from - 1; while (k < length && !able(p[i][k]) && !(quick && k >= from && starts(p[i][k]) && [busy, stun].includes(p[i][k - 1]))) k++; return k + 1; }, still = (i, from) => { let k = from - 1; while (p[i][k] === phase("freeze")) k++; return k - from + 1; };
     const how = row.met[0][2], add = (from, to, title, text) => steps.push({ from, to: Math.max(from, Math.min(length, to)), title, text });
     const special = isSpecial(row), all = row.met.filter(m => m[1] === "d" && (!row.cancel || m[0] < row.cancel)), final = (special ? all[all.length - 1][0] : at) + tight;      /* a special can touch again after a gap: free is after the last one */
     const free = [special ? freed(0, row.go || 1) : freed(0, at + tight), freed(1, final)], far = t => Math.abs(x[1][t - 1] - x[0][t - 1]), sooner = (a, b) => a === b ? "Both can act on the same tick." : (a < b ? A : D) + " can act " + ticks(Math.abs(a - b)) + " sooner.";
@@ -72,8 +74,8 @@ const Guarding = (() => {
       return { say, steps, free, length, gap: null, p, window: [] };
     }
     if (air) {
-      const over = p[1].indexOf(FREE, at) + 1 || length + 1, fell = tight ? p[1].lastIndexOf(stun) + 1 : 0;
-      if (how === "hit") { say = D + " guards in the air, but " + A + "'s " + attack + " hits anyway."; add(at, over - 1, "It hits", jump || tight ? "This attack gets through a guard in the air." : "Nobody can block in the air what comes from someone standing on the ground."); }
+      const over = p[1].indexOf(FREE, at) + 1 || length + 1, fell = rules.aloft ? p[1].lastIndexOf(stun) + 1 : 0;
+      if (how === "hit") { say = D + " guards in the air, but " + A + "'s " + attack + " hits anyway."; add(at, over - 1, "It hits", jump || rules.aloft ? "This attack gets through a guard in the air." : "Nobody can block in the air what comes from someone standing on the ground."); }
       else { say = D + " blocks " + A + "'s " + attack + " in " + (row.act === "air" ? "the air." : "a super jump."); add(at, at + tight + Math.max(...f) - 1, "The freeze", (f[0] ? "Both hang still: " + A + " for " + ticks(f[0]) + ", " + D + " for " + ticks(f[1]) : D + " hangs still for " + ticks(f[1]) + ". " + A + " does not, because it was not their body that touched") + "." + (rules.window ? " The clock for an answer does not start in the air: no push block, no guard cancel." : ""));
         add(at + tight + f[1], (fell || over) - (fell ? 0 : 1), "Falling", D + " drops from where they were touched" + (fell ? ", and is stuck in the block for " + ticks(fell - at - tight - f[1] + 1) + ". Landing does not end it." : ".")); }
       return { say, steps, free, length, gap: null, p, window: [] };
@@ -92,7 +94,12 @@ const Guarding = (() => {
     else add(at, at + tight + Math.max(...f) - 1, "The freeze", (f[0] ? "Both stand still: " + A + " for " + ticks(f[0]) + ", " + D + " for " + ticks(f[1]) : D + " stands still for " + ticks(f[1]) + ". " + A + " does not, because it was not their body that touched") + "." + clock + (twice > 1 && !special ? " It touches " + twice + " times in a row, and " + over2 + " over each time." : ""));
     if (rules.window) { const last = Math.min(at + rules.window, row.press ? row.press[1] : 1e9, row.cancel || 1e9), left = at + rules.window - (at + f[1] - 1);
     add(at + 1, last, "The chance to answer", "For " + ticks(rules.window) + " after the touch " + D + " can still turn the block into a push block or a guard cancel. Not at once, though: a push block needs three presses that all come after the touch, so it came out " + ticks(rules.soonest) + " after it at the earliest. " + (clean ? !f[1] ? "The answer has to be entered while " + D + " is already sliding." : (left > 0 ? "Only " + ticks(left) + " of that are left when the freeze ends" : "It is over before the freeze ends") + ", so the answer has to be entered during the freeze." : "It is used here.")); }
-    if (row.press) {
+    if (row.press && answers.push) {
+      const t = row.press[1], was = plain ? story(plain, names, attack, phase, rules).free : null, gone = Math.max(...x[0].slice(t - 1).map((v, k) => Math.abs(v - x[1][t - 1 + k]))), before = far(t);
+      let until = t; while (until < length && x[0][until] !== x[0][length - 1]) until++;
+      add(t, free[1] - 1, "The push", answers.push + " It begins " + ticks(t - at) + " after the touch here, and " + D + " is busy for " + ticks(free[1] - t) + " more. The two go from " + before + " to " + gone + " pixels apart.");
+      say = D + " push blocks " + A + "'s " + attack + ". " + sooner(...free) + (was && was[1] < free[1] ? " It takes " + D + " " + ticks(free[1] - was[1]) + " longer than just blocking, but it ends " + gone + " pixels away." : "");
+    } else if (row.press) {
       const [n, t] = row.press, k = PUSH.findIndex(q => q[0] === row.act), was = plain ? story(plain, names, attack, phase, rules).free : null, moved = Math.abs(Math.min(...x[0].slice(t - 1)) - x[0][t - 2]);
       let until = t; while (until < length && x[0][until] !== x[0][length - 1]) until++;
       add(t, Math.max(until, free[1] - 1), "The push", "The " + nth(n) + " press worked. Each new press gets its own try: " + rules.odds.map((o, i) => (o === 32 ? "the " + nth(i + 1) + " always works" : o ? "the " + nth(i + 1) + " works " + Math.round(100 * o / 32) + "% of the time" : i ? "" : "the first " + rules.odds.filter(o => !o).length + " never work")).filter(Boolean).join(", ") + ". A " + PUSH[k][1] + " press pushes the attacker " + rules.push[k] + " pixels, whatever they attacked with" + (moved < rules.push[k] - 6 ? " (here " + moved + ")" : "") + ". " +
@@ -100,12 +107,12 @@ const Guarding = (() => {
       say = D + " push blocks " + A + "'s " + attack + ". " + sooner(...free) + (was && was[1] > free[1] ? " Without it " + D + " would be stuck " + ticks(was[1] - free[1]) + " longer." : "");
     } else if (row.cancel) {
       const hit = onA && onA[0] >= row.cancel, caught = !hit && p[0].slice(row.cancel).includes(phase("held"));
-      add(row.cancel, hit ? onA[0] - 1 : freed(1, row.cancel) - 1, "The guard cancel", "It comes out " + ticks(row.cancel - at) + " after the touch, with the inputs entered at once. The freeze ends for both sides.");
+      add(row.cancel, hit ? onA[0] - 1 : freed(1, row.cancel) - 1, "The " + ((rules.name || {}).cancel || "Guard cancel").toLowerCase(), "It comes out " + ticks(row.cancel - at) + " after the touch, with the inputs entered at once. " + (answers.cancel || "The freeze ends for both sides."));
       const open = freed(0, at), sure = hit && open >= onA[0];      /* was the attacker still busy when it arrived? */
-      if (hit) add(onA[0], freed(0, onA[0]) - 1, "It connects", sure ? A + " is still in " + attack + " and cannot guard." : A + " was free " + ticks(onA[0] - open) + " before, and could have guarded or moved away.");
+      if (hit) add(onA[0], freed(0, onA[0] + tight) - 1, "It connects", onA[2] === "armour" ? "It takes health, but " + A + "'s armour holds." : sure ? A + " is still in " + attack + " and cannot guard." : A + " was free " + ticks(onA[0] - open) + " before, and could have guarded or moved away.");
       const gone = freed(1, row.cancel), ready = hit || caught ? null : special ? freed(0, 1) : freed(0, at), after = row.met.find(m => m[1] === "d" && m[0] > row.cancel && m[2] !== "block");
-      say = D + " cancels the block of " + A + "'s " + attack + " into a special move. " + (hit ? sure ? "It hits, and " + A + " could do nothing about it." : "It hits, but only because " + A + " just stands there." : caught ? "It grabs." : "It does not hit " + A + " here" + (!(special && after) && ready < gone ? ", who can act " + ticks(gone - ready) + " sooner." : ".")) + (special && after && !(hit && onA[0] < after[0]) ? hit && onA[0] === after[0] ? " On the same tick the attack hits " + D + "." : " The attack goes on and catches " + D + " on tick " + after[0] + "." : "");
-      free[1] = gone; if (hit) free[0] = freed(0, onA[0]);
+      say = D + " cancels the block of " + A + "'s " + attack + (row.sub ? ": the partner jumps in. " : row.by ? " into " + row.by + ". " : " into a special move. ") + (hit ? onA[2] === "armour" ? "It lands, but " + A + "'s armour holds." : sure ? "It hits, and " + A + " could do nothing about it." : "It hits, but only because " + A + " just stands there." : caught ? "It grabs." : "It does not hit " + A + " here" + (!(special && after) && ready < gone ? ", who can act " + ticks(gone - ready) + " sooner." : ".")) + (special && after && !(hit && onA[0] < after[0]) ? hit && onA[0] === after[0] ? " On the same tick the attack hits " + D + "." : " The attack goes on and catches " + D + " on tick " + after[0] + "." : "");
+      free[1] = gone; if (hit) free[0] = freed(0, onA[0] + tight);
     } else {
       const until = Math.min(free[1], second ? second[0] : 1e9), slid = Math.abs(x[1][until - 2] - x[1][at - 1]), stuck = at + tight + f[1], back = Math.max(0, x[0][at - 1] - Math.min(...x[0].slice(at - 1, until - 1)));
       if (stuck < until) add(stuck, until - 1, "Stuck in the block", (slid < 2 ? (row.corner ? D + " cannot slide into the wall" + (back > 5 && (!special || f[0]) ? ", so " + A + " slides back " + back + " pixels instead. " : ". ") : "") + D + " can do nothing" : D + " slides back " + slid + " pixels and can do nothing") + " for " + ticks(until - stuck) + ". More attacks now are blocked without holding anything.");

@@ -95,6 +95,15 @@ local function add(path, a, safe, face, shown)
   if path.last == s then path.n = path.n + 1 else if path.last then path[#path + 1] = path.last .. '*' .. path.n end; path.last, path.n = s, 1 end
 end
 local function finish(path) if path.last then path[#path + 1] = path.last .. '*' .. path.n; path.last = nil end; return table.concat(path, ' ') end
+-- lead|character|name|air|motion|button|<x:y:record*ticks ...>: the jump up to the tick before the move, from the first tick that is not standing. x and y as in the travel line
+local function lead(id, name, motion, button)
+  local l, from = trip.before, 1; if not trip.start then return end
+  for k, v in ipairs(l) do if v[2] == 0 and v[5] == 0 then from = k + 1 end end
+  local out, last, n = {}, nil, 0
+  for k = from, #l + 1 do local v = l[k]; local s = v and ('%d:%d:%06X%s'):format((v[1] - trip.x) * trip.side, v[2], v[3], v[4] ~= trip.face and '~' or '')
+    if s == last then n = n + 1 else if last then out[#out + 1] = last .. '*' .. n end; last, n = s, 1 end end
+  say(('lead|%d|%s|air|%s|%s|%s'):format(id, name, motion, button, table.concat(out, ' ')))
+end
 local function step()
   nb.mem.set_u8(W, 0xFF4824 - B, 0); nb.mem.set_u8(W, P1 + 0x191 - B, HEALTH); nb.mem.set_u16(W, P1 + 0x10A - B, 2); nb.mem.set_u16(W, P2 + 0x10A - B, 2)
   local side = trip.side; nb.mem.set_u16(W, P2 + 0x0C - B, (s16(P1 + 0x0C) + GAP * side) % 65536)
@@ -106,6 +115,7 @@ local function sample()
   local side = trip.side; trip.t = trip.t + 1; stance_of()
   local g, n = anim(P1)
   if not trip.start and trip.armed and (trip.anims[g .. '-' .. n] or trip.anims[('%06X'):format(u32(P1 + 0x34))]) then trip.start = trip.t; trip.x = trip.was or s16(P1 + 0x0C); trip.face = u8(P1 + 0x4D) end
+  if not trip.start then trip.before[#trip.before + 1] = {s16(P1 + 0x0C), s16(P1 + 0x10) - trip.y, u32(P1 + 0x34), u8(P1 + 0x4D), g} end
   trip.was = s16(P1 + 0x0C); local other = anim(P2)
   local rest = u32(P2 + 0x34) * 256 + u16(P2 + 0x3E); local stands = rest == trip.rest; trip.rest = rest
   if not trip.start then return end
@@ -217,7 +227,7 @@ local function measure(id, dir)
         assert(nb.state.load(dir .. '/fight.nbs')); local before, rest = motion:match('^(%a+) (%d+)$')
         if before == 'after' then perform('63214', MANY.PP, false); nb.mem.set_u8(W, P1 + METER - B, FULL_METER) elseif before == 'hurt' then HEALTH = 0x40 end
         local side = u16(P1 + 0x0C) < u16(P2 + 0x0C) and 1 or -1
-        trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), path = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, anims = {}, low = 9999, high = -9999}
+        trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), path = {}, before = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, anims = {}, low = 9999, high = -9999}
         for k in anims:gmatch('%S+') do trip.anims[k] = true end
         if before ~= 'after' then for _, a in ipairs(objects()) do if u32(a + 0x34) > 0 then trip.old[a] = true end end end      -- Spiral's swords are part of what follows
         for _ = 1, tonumber(os.getenv('PROBE_WAIT') or 40) do step() end                                 -- the camera settles between the two
@@ -227,6 +237,7 @@ local function measure(id, dir)
         local halts = ''; for _, h in ipairs(trip.halts) do halts = halts .. (',halt=%d-%d'):format(h[1], h[2]) end
         if trip.touched then local l = {}; for g in pairs(trip.touched) do l[#l + 1] = g end; table.sort(l); halts = ',touched ' .. table.concat(l, ' ') .. halts end
         say(('travel|%d|%s|%s|%s|%s|F=%s|gap=%d,%d%s|hits=%s|%s|%s'):format(id, name, stance, motion, button, trip.free or '-', trip.low, trip.high, halts, table.concat(hits, ','), trip.start and finish(trip.path) or 'none', table.concat(things, ',')))
+        if stance == 'air' then lead(id, name, motion, button) end
         trip = nil; release(); nb.input.commit()
       end
     end

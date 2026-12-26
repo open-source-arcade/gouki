@@ -16,13 +16,14 @@ tests/test_xmvsf.py says how this was checked and what a pass is.
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 from pathlib import Path
 
 from cps2 import gfx, image, roms
 from cps2.viewer import speeds
-from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, xmvsf_stages
+from cps2.viewer import PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, leads, slug, xmvsf_guard, xmvsf_stages
 
 NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmvsf/normal-anims.json"
 MOVES = NAMES.with_name("special-anims.json")
@@ -51,7 +52,7 @@ THROWS = NAMES.parent / "sources/throws.txt"
 THROW = 0x8000          # this box is a throw's reach. It is there on standing frames too, so it says nothing about the frame
 RECORD, JUMP, MAX_FRAMES = 0x10, 0x8000, 600
 SHARED_ATTRIBUTE, NOTHING, MAX_PIECES = 0, 4, 256
-SHARED, UNKNOWN = 32, 40            # the page's numbers for the lines everybody shares, and for those nobody knows
+SHARED, UNKNOWN = 32, 64            # the page's numbers for the lines everybody shares, and for those nobody knows
 GREYS = "".join("%X" % v * 3 for v in [0] + list(range(15, 0, -1)))
 
 
@@ -197,6 +198,11 @@ def stances(text):
         for r in records.split():
             seen.setdefault(int(who), {}).setdefault(int(r[:6], 16), set()).add(int(stance))
     return {who: {r: next(iter(s)) for r, s in rs.items() if len(s) == 1} for who, rs in seen.items()}
+
+
+@functools.cache
+def _leads():
+    return leads.load(TRAVEL.with_name("leads.txt"))
 
 
 def travels(text):
@@ -549,7 +555,7 @@ def _performed(rom, number, runs, several, common, strong=False, varying=(), mov
         tests = [s - l for how in ("hit", "block") for (l, s), _ in (contacts.presses.get((number, move, stance, button, how), ()) if contacts else ()) if s is not None]
         if tests and tests[0] in (1, 2, 3):
             wait = tests[0]
-        out.append(Performance(label, path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
+        out.append(Performance(label, path, things=mine, facts=facts, where=stance, lead=leads.before(_leads(), (number, move, stance, button), path), touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying, meets=_meets(rom, number, mine, strong),
                                phases=_solo(path, hits, free, wait), after=after,
                                wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]],
                                grips=not held and not through and outside > 3, threat=_threat(rom, path, mine), loose=_loose(rom, path), armour=ARMOUR if move in ARMOURED.get(number, ()) else None))
@@ -604,7 +610,7 @@ def _movements(c, number, runs, rom):
             facts = [("highest", "%d pixels" % max(t[1] for t in ticks))] if name[:4] != "Dash" or "air" in name else []
             facts += [("goes", "%d pixels" % abs(ticks[-1][0]))] if label != "straight up" else []
             facts += [("it begins", "on tick %d here, which was chosen" % turn)] if turn else []
-            shown.append(Performance(label, [(-x, -max(y, 0), r if r in holds else None, 0, False) for x, y, r in ticks], [], facts, harmless=True, leap=None if name == "Dash" else _leap(rom, c, number, what, turn), phases=[[PHASE["moving"], len(ticks) - 1]]))
+            shown.append(Performance(label, [(-x, -max(y, 0), r if r in holds else None, 0, False) for x, y, r in ticks], facts=facts, harmless=True, leap=None if name == "Dash" else _leap(rom, c, number, what, turn), phases=[[PHASE["moving"], len(ticks) - 1]]))
             plays += [holds[t[2]].id for t in ticks if t[2] in holds]
         if shown:
             c.moves.append(Move(name, [(i, "") for i in dict.fromkeys(plays)], [], shown, "Movement"))
@@ -738,8 +744,11 @@ def load(pack) -> Game:
             c.lasts = {PHASE["getting up"]: up[number]}
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
+    ids = [slug(c.name) for c in chars]
+    guards = {"rules": xmvsf_guard.RULES, "first": ids[0], "art": xmvsf_guard.ART, "docs": xmvsf_guard.docs(ids, [[m.name for m in c.moves] for c in chars], contacts, [{f.addr for a in c.anims for f in a.frames} for c in chars])}
+    chars.append(xmvsf_guard.art(rom, chars))
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                climb=xmvsf_stages.climb(472), screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded", speeds=speeds.of(pack))
+                climb=xmvsf_stages.climb(472), screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded", guards=guards, speeds=speeds.of(pack))

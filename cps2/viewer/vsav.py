@@ -25,7 +25,7 @@ from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
 from cps2.viewer import speeds
-from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, Reach, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
+from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, Reach, phase_runs as _runs, leads, slug, stages, vsav_guard, vsav_travel
 from cps2.viewer.vsav_rom import END, GOTO, Tables
 from tools import throw_reach
 
@@ -425,6 +425,11 @@ def _arc(r, jump):
     return None
 
 
+@functools.cache
+def _leads():
+    return leads.load(vsav_travel.CENSUS.with_name("leads.txt"))
+
+
 def _performance(r, holds, label, apart=None):
     at = lambda path: [(-x, -y - r.height, a if a in holds else None, 3 if {*safe} & {*"ie"} else int(bool({*safe} - {*"kc"})), turned) for x, y, a, _, safe, turned in path]    # stored sprites face left
     facts, t = [], r.timing()
@@ -445,7 +450,9 @@ def _performance(r, holds, label, apart=None):
         while _goes_on(o) and path[-1][3] and not all(p[3] for p in path):
             path.pop()
         return path + [(*p[:3], 0, p[4]) for p in at(o.path)[len(path):]]
-    return Performance(label, at(r.path), [(o.first, seen(o)) for o in things], facts, r.where, apart, r.touched,
+    how = r.where + ("+" + r.leap if r.leap and not r.input.startswith(("jump", "super")) else "")
+    lead = [(-x, -y - r.height, a if a in holds else None, 0, turned) for x, y, a, _, turned in _leads().get((r.slug, r.input.replace(" ", "_"), r.button, how), ())]
+    return Performance(label, at(r.path), lead=lead, things=[(o.first, seen(o)) for o in things], facts=facts, where=r.where, apart=apart, touched=r.touched,
                        to_edge=_to_edge(r), crosses=_crosses(r), swings=_swings(r), roams={k: v for k, v in enumerate(map(_roam, things)) if v},
                        goes_on={k: v for k, v in ((k, _goes_on(o)) for k, o in enumerate(things)) if v},
                        meets=_meets(things, r.strength), camera=_camera(r), phases=_solo(r),
