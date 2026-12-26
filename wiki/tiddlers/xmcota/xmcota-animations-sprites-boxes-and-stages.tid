@@ -18,7 +18,7 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 |Graphics bank |`0x0C151E`: a word, already where sprite memory wants it |[ROM 0x009D40] |
 |Colours |`0x003362`: two sets of 4 lines a character. Player one has lines 12 to 15, player two 16 to 19 |[ROM 0x003152], [MEASURED] against palette RAM |
 |Boxes |`0x0C1538`. Up is negative |[ROM 0x009D50]; 28,696 of 29,053 hurt boxes compared sit on the sprite. Names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
-|Push boxes |`0x0C1618`: by stance, then character. Not drawn yet |[ROM 0x00A048] |
+|Push boxes |`0x0C1618`: by stance, then character. Drawn on the frames whose stance was seen |[ROM 0x00A048] |
 |Attack records |`0x0C156C`: character, then 32 bytes for the number at `+0x80`. Fields not read yet |[ROM 0x0152BC] |
 |Attack names |373 names: every button in 9 stances, 13 fighters. The numbers of the animation are at `+0x56` and `+0x57`, doubled |[MEASURED] `probes/nbneo/xmcota-normals.lua`, twice with the same result; `tools/xmvsf_normals.py --game xmcota`: all 742 frames seen are where the table says |
 |Special moves |73 moves with a name, 354 more animations named by them. 13 fighters, every motion with every button on the ground, in the air and up close, 4,472 inputs |[MEASURED] `probes/nbneo/xmcota-specials.lua`; `tools/xmvsf_specials.py --game xmcota`: all 28,809 frames seen are where the table says. The ''names'' are a fan page's word (rq87.flyingomelette.com), the inputs are what the game answered to |
@@ -30,15 +30,22 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 |The graphics bank of a thing |the word at `+0x48` of the object, not its owner's. 44 pictures from the characters' own tables are in another: Storm's (34), Magneto's shockwave (5), the Samurai's sword (5) |[MEASURED] `games/xmcota/sources/objects.txt` |
 |What pushes |`+0x10A` of either fighter other than 0: they do not push each other. It counts down |[ROM 0x00A010, 0x007156] |
 |What can hit |per side a list for each tick: `0xFFD4F4`, count `0xFFD4F0` for player one. 32 of the 282 named attacks have no attack box in the animation. For 31 an object they send out has it (17 of Storm's, and some of Cyclops', Iceman's, Omega Red's, Sentinel's and Magneto's), and Cyclops' jumping LP goes on in animation 22-10, which has it |[ROM 0x002EC0, 0x014F18], [MEASURED] `probes/nbneo/xmcota-normals.lua` |
+|Throws |a frame's second box id with bit 15 set is how far a throw reaches. On the tick the button arrives it has to overlap the opponent's box 7 or 8, by more than touching. Forward or back and MP or HP up close; Spiral and Akuma also MK and HK. In the air all but Juggernaut were seen to throw; Cyclops only with forward. The routine refuses somebody guarding (`+0xA0` 0x1C, 0x1E), somebody with both `+0x84` and `+0x10C` 0, and somebody whose counter `+0x137` runs: a block sets it to 24 and a hit to 29, and after a block it ran 11 ticks longer than the guard |[ROM 0x0153BE to 0x0154BA]; [MEASURED] `probes/nbneo/marvel-throws.lua`, `tools/marvel_throws.py`: 10,204 tries, none against the boxes |
+|What a fighter is doing |the word `+0x06` (0, 4 throws somebody, 8 held, 0xC hit) and, when that is 0, the byte `+0xA0`: 0 nothing, 2 walking, 4 landing, 6 crouching, 0x16 falling after a hit and free to act, 0x1C guarding, 0x20 a normal, 0x22 a special move, 0x28 lying, 0x1A getting up. `+0x82` frozen by a contact, `+0x19A` guarding for good |[MEASURED] `probes/nbneo/xmcota-contacts.lua` |
+|After a contact |hit, blocked and thrown at up to 21 distances for every named attack but Spiral's with the swords out, and whoever is free first. A block ends 12 ticks after the freeze (one longer in the successor). The last two ticks of getting up can be cut short |[MEASURED] `tools/xmcota_contacts.py`: 1,809 buttons pressed around the tick somebody should be free; 97 of 100 worked on that very tick |
 |Stages |12, three layers each. The squares go column by column on every layer |[ROM 0x06E9A0], and `tools/xmvsf_stage_check.py --game xmcota`: 19,026 of 19,068 tiles and 193 of 197 colour lines as in video memory, 11 stages |
 
 !! Open
 
-* <<ev OPEN>> Throws, dashes, and what the other groups hold. Cyclops' Dashing Tackle begins when his dash reaches somebody, so it is not on a stage: there the opponent is kept away.
+* <<ev OPEN>> Dashes, and what the other groups hold. Cyclops' Dashing Tackle begins when his dash reaches somebody, so it is not on a stage: there the opponent is kept away.
 * <<ev OPEN>> What writes box ids into 33 pictures of thrown things that the ROM's picture record does not name (Omega Red's coil, Iceman's ice, Cyclops' beams, Juggernaut's fists).
 * <<ev OPEN>> Animations played by an input that no move list names: Juggernaut's 23-0 (421 and a punch), Spiral's 23-21 (214 and HP).
 * <<ev OPEN>> Omega Red's 236 and a kick in the air plays animations of its own (23-14 to 23-17); no name was found for it.
-* <<ev OPEN>> No fighter had a different normal up close, in the stances and at the distance tried (22 to 59 pixels). Throws were not tried.
+* <<ev OPEN>> No fighter had a different normal up close, in the stances and at the distance tried (22 to 59 pixels).
+* <<ev OPEN>> A throw is not on a stage: how the held one is carried was not recorded. Nor were a throw's damage, the ways out of one, and its reach against anybody but the opponent each fighter was recorded with.
+* <<ev OPEN>> Hits and blocks were recorded against one opponent each. Somebody of another weight may be pushed further, or lie longer. Jumping attacks were tried from a jump straight up only.
+* <<ev OPEN>> There is no Compare and no Guarding page for this game yet; the recording they need is there now.
+* <<ev OPEN>> When exactly Magneto's EM Pulse and Shockwave, and Iceman's Arctic Attack in the air, let go: the page can be a tick off.
 * <<ev OPEN>> Stage 11: asking for it on the select screen starts no round, so its layer order and camera are unknown.
 * <<ev OPEN>> Stage 3's 16 px layer: other tiles are on screen than its map has.
 * <<ev OPEN>> No sprite was held against sprite memory piece by piece yet, as `tools/xmvsf_sprite_check.py` does for the successor.

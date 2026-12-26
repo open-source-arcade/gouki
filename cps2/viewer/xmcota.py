@@ -13,12 +13,13 @@ tests/test_xmcota.py says how this was checked and what a pass is.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 from cps2 import gfx, roms
 from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, xmvsf_stages
-from cps2.viewer.xmvsf import GREYS, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _spans, stances, travels, varies, version
+from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
 
 RECORD, IDS = 8, 16
 MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
@@ -83,14 +84,18 @@ class Rom(Successor):
 
     def boxes(self, number, picture, ids=None):
         base, out, attack = self.u32(self.table["boxes"] + 4 * number), [], []
-        for role in ("hurt", "attack"):
-            for k in self.pack.get("box_set." + role):
+        for part in ("hurt", "attack", "throwable"):
+            for k in self.pack.get("box_set." + part):
                 v = ids[k] if ids else self.u16(picture + IDS + 2 * k)
-                if v and not (role == "attack" and v & THROW):
-                    a = base + 8 * (v & 0x1FFF)
-                    out.append(Box(role, self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6)))
-                    if role == "attack":
-                        attack.append("box 0x%02X" % (v & 0x1FFF))
+                role = "throw" if part == "attack" and v & THROW else part
+                if not v or part == "throwable" and v & THROW:      # [ROM 0x015466] with that bit the throw test passes over it
+                    continue
+                a = base + 8 * (v & 0x1FFF)
+                box = Box(role, self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6))
+                if part != "throwable" and role != "throw" or box.rx and box.ry:
+                    out.append(box)
+                if role == "attack":
+                    attack.append("box 0x%02X" % (v & 0x1FFF))
         return tuple(out), ", ".join(attack) or None
 
     def palettes(self, number):
@@ -109,6 +114,46 @@ def objects(text):
     return {who: {p: c.most_common(1)[0][0] for p, c in ps.items()} for who, ps in seen.items()}
 
 
+
+CONTACTS = NAMES.parent / "sources/contacts.txt"
+# this game's states (probes/nbneo/xmcota-contacts.lua: the word +0x06 * 256 + the byte +0xA0) as those of its successor, whose rules xmvsf.py has.
+# [MEASURED with buttons, tools/xmcota_contacts.py]: 0x16, falling after a hit, is free to act; 0x28 lies down, 0x1A gets up
+STATES = {0x00: 0x00, 0x02: 0x02, 0x04: 0x0E, 0x06: 0x06, 0x08: 0x08, 0x0C: 0x10, 0x0E: 0x10, 0x16: 0x1E, 0x1A: 0x22, 0x1C: 0x24, 0x28: 0x2E, 0x800: 0x30, 0xC00: 0x36}
+BUSY = 0x2A                     # anything else: attacking, or throwing somebody
+
+
+def common(ticks):
+    """a list of ticks in the successor's states"""
+    return re.sub(r"(?<!\S)[0-9A-F]+", lambda m: "%X" % STATES.get(int(m[0], 16), BUSY), ticks)
+
+
+class Followed(Contacts):
+    """who is free when, where this game differs [MEASURED, tools/xmcota_contacts.py]"""
+    def free(self, key, own, without=None):
+        last = stuck(own, False)
+        if not last:
+            return 1
+        twin = key[:4] + ("block" if key[4] == "hit" else "hit",)
+        tests = [(k != key, abs(l - last), s - l) for k in (key, twin) for (l, s), _ in self.presses.get(k, ()) if s is not None and (k, l) != without and s - l <= 3]
+        if tests:                                                # how long after its last tick a move is free is the move's own
+            return last + min(tests)[2]
+        then = [w for w, n in tokens(own) for _ in range(n)][last:last + 1]
+        hops, lands = (then and then[0].startswith(c) for c in (common("C"), common("4")))
+        return last + (1 if hops or key[4] == "throw" and not lands else 2)
+
+    @staticmethod
+    def other_free(other):
+        return Contacts.other_free(other) - (2 if other.split()[-1].startswith(common("1A")) else 0)      # the end of getting up can be cut short
+
+
+def contacts(text):
+    out = []
+    for line in text.splitlines():
+        f = line.split("|")
+        out.append("|".join(f[:-2] + [common(f[-2]), common(f[-1])]) if f[0] == "contact" else line)
+    return Followed("\n".join(out))
+
+
 def _placed(first, path):
     """a thing without the ticks it waits at its owner's feet, where it is made: it cannot hit then, and is far from there from one tick to the next"""
     away = lambda k: max(abs(path[k][0] - path[0][0]), abs(path[k][1] - path[0][1]))
@@ -118,7 +163,15 @@ def _placed(first, path):
     return first, path
 
 
-def _performed(rom, number, runs, several, everybodys, varying, frames_of):
+def gains(follows, key):
+    """how much sooner the attacker is free than the other one: [ticks] for every way this contact was seen to go. key without the last part"""
+    return {how: [follows.other_free(other) - follows.free((*key, how), own) for _, _, own, other in follows.contacts[(*key, how)]] for how in ("hit", "block", "throw") if (*key, how) in follows.contacts}
+
+
+SOONER = {"hit": "free before the other one, when it hits", "block": "the same, when it is blocked", "throw": "free before the other one, when it throws"}
+
+
+def _performed(rom, number, runs, several, everybodys, varying, frames_of, move, follows):
     out = []
     for stance, button, free, (touched, stops), hits, path, things in sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1])):
         facts = [("free again", "after %d ticks" % free if free else "not in the 400 ticks recorded")]
@@ -129,6 +182,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of):
             guard = dict.fromkeys(r["block"] for r in rows)
             if any(guard):
                 facts.append(("has to be blocked", " and ".join(g or "either way" for g in guard)))
+        facts += [(SOONER[how], "%s ticks" % _spread(l)) for how, l in gains(follows, (number, move, stance, button)).items()]
         safe = [i + 1 for i, p in enumerate(path) if p[3]]
         if safe:
             facts.append(("cannot be hit", "ticks " + _spans(safe)))
@@ -144,7 +198,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of):
     return out
 
 
-def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of):
+def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, follows):
     """give a character its special moves, and name the animations that only one or two of them play"""
     users = {}
     for m in rows:
@@ -162,7 +216,7 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of):
         if "published" in m:
             facts.append(("a published move list says", m["published"]))
         c.moves.append(Move(m["name"], [("g" + i, when) for i, when in m["anims"] + m["objects"]], facts, group=KINDS[m["kind"]],
-                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", everybodys, varying.get((number, m["name"]), ()), frames_of)))
+                            performed=_performed(rom, number, runs.get((number, m["name"]), []), m["where"] == "both", everybodys, varying.get((number, m["name"]), ()), frames_of, m["name"], follows)))
         for kind in ("anims", "objects"):
             labels = [m["name"] + (" (%s)" % when if when else "") + (": projectile or effect" if kind == "objects" else "") for _, when in m[kind]]
             for k, (i, _) in enumerate(m[kind]):
@@ -171,7 +225,7 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of):
     by_record = {f.addr: a.id for a in reversed(c.anims) if a.id[1:] in normals for f in a.frames}
     for stance, label in NORMALS.items():
         for run in runs.get((number, stance), []):
-            shown = _performed(rom, number, [run], False, everybodys, varying.get((number, stance), ()), frames_of)
+            shown = _performed(rom, number, [run], False, everybodys, varying.get((number, stance), ()), frames_of, stance, follows)
             shown[0].label = label
             c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in dict.fromkeys(by_record[p[2]] for p in run[5] if p[2] in by_record)], [], shown, "Normals"))
     for a in c.anims:
@@ -183,6 +237,7 @@ def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
     stance_of, runs, varying, made = stances(STANCES.read_text()), travels(TRAVEL.read_text()), varies(VARIES.read_text()), objects(OBJECTS.read_text())
+    follows = contacts(CONTACTS.read_text())
     users = {}
     for (who, _), rs in runs.items():
         for q in {q[2] for r in rs for _, p in r[6] for q in p}:
@@ -213,11 +268,14 @@ def load(pack) -> Game:
             pieces, note = rom.pieces(number, rom.u32(q), page)
             frames_of[q] = q
             c.anims.append(Anim(SPARKS, sum(a.group == SPARKS for a in c.anims), q, [Frame(q, 1, pieces, *rom.boxes(number, q, ids), note=note, hold=True)], ("hold",), []))
-        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of)
+        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of, follows)
+        _throws(c, number, (NAMES.parent / "sources/throws.txt").read_text(), pack.get("viewer.characters"),
+                lambda where, buttons: [(SOONER["throw"], "%s ticks" % _spread([n for b in buttons for n in gains(follows, (number, "Throw", where, b)).get("throw", [])]))]
+                if any("throw" in gains(follows, (number, "Throw", where, b)) for b in buttons) else [])
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256), floor=pack.get("viewer.floor"),
-                move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6)])
+                move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6), ("Throws", 0)])

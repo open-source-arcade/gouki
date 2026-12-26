@@ -9,7 +9,7 @@ const SpriteViewer = (() => {
   const games = {}, chars = {}, places = {}, waiting = {};
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;     /* then nothing plays until asked */
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: !calm, speed: 1, zoom: 3, loop: true, flip: false,
-    grid: true, outline: false, roles: { hurt: true, push: true, attack: true }, pal: 0, filter: "all", q: "", hot: -1,
+    grid: true, outline: false, roles: { hurt: true, push: true, attack: true, throw: false, throwable: false }, reach: "", pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
     onstage: false, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null };
 
@@ -101,13 +101,21 @@ const SpriteViewer = (() => {
   S.pics = { key: "", kept: new Map(), get(list, make) { const key = [S.ch.id, S.pal, S.flip].join(); if (key !== this.key) { this.key = key; this.kept.clear(); } if (!this.kept.has(list)) this.kept.set(list, make()); return this.kept.get(list); } };
 
   /* ---- geometry ---- */
+  /* the boxes to draw with a frame: its own that are switched on, and the throw picked in the list */
+  const boxesOf = (c, set) => [...c.boxes[set].filter(b => S.roles[b[0]]), ...(c.throws || []).filter((t, i) => String(i) === S.reach).map(t => ["throw", ...t.slice(1)])];
+  function renderReach() {
+    const has = role => S.ch.boxes.some(set => set.some(b => b[0] === role)), throws = S.ch.throws || [];
+    for (const role of ["throw", "throwable"]) $("boxes").querySelector('[data-role="' + role + '"]').hidden = !has(role);
+    S.reach = ""; $("reaches").hidden = !throws.length;
+    $("reach").innerHTML = '<option value="">not shown</option>' + throws.map((t, i) => '<option value="' + i + '">' + esc(t[0]) + "</option>").join("");
+  }
   const placeX = (p, flip) => flip ? -p[3] - p[1] * TILE : p[3];
   function bounds(c, a) {
     let x0 = -8, y0 = -8, x1 = 8, y1 = 8;
     const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
     for (const f of a.frames) {
       for (const p of c.lists[f[0]].p) { const x = placeX(p, S.flip); add(x, p[4], x + p[1] * TILE, p[4] + p[2] * TILE); }
-      for (const b of c.boxes[f[2]]) if (S.roles[b[0]]) { const cx = S.flip ? -b[1] : b[1]; add(cx - b[3], b[2] - b[4], cx + b[3], b[2] + b[4]); }
+      for (const b of boxesOf(c, f[2])) { const cx = S.flip ? -b[1] : b[1]; add(cx - b[3], b[2] - b[4], cx + b[3], b[2] + b[4]); }
     }
     return [x0, y0, x1, y1];
   }
@@ -235,8 +243,7 @@ const SpriteViewer = (() => {
       cx.strokeStyle = n === S.hot ? css("--accent") : css("--violet"); cx.lineWidth = n === S.hot ? 2 : 1;
       cx.strokeRect(X(placeX(p, S.flip)) + .5, Y(p[4]) + .5, p[1] * TILE * z, p[2] * TILE * z);
     });
-    for (const [role, bx, by, rx, ry] of c.boxes[f[2]]) {
-      if (!S.roles[role]) continue;
+    for (const [role, bx, by, rx, ry] of boxesOf(c, f[2])) {
       const mid = S.flip ? -bx : bx, col = css("--" + role);
       cx.globalAlpha = .18; cx.fillStyle = col; cx.fillRect(X(mid - rx), Y(by - ry), 2 * rx * z, 2 * ry * z);
       cx.globalAlpha = 1; cx.strokeStyle = col; cx.lineWidth = 1.5; cx.strokeRect(X(mid - rx), Y(by - ry), 2 * rx * z, 2 * ry * z);
@@ -703,7 +710,7 @@ const SpriteViewer = (() => {
     if (!f) { $("frame").innerHTML = "none"; $("pieces").innerHTML = ""; return; }
     const list = S.ch.lists[f[0]], sets = S.ch.boxes[f[2]];
     $("frame").innerHTML = dl([["Number", (S.k + 1) + " of " + S.anim.frames.length], ["Shown for", f[4] ? "until the game moves on" : f[1] + (f[1] === 1 ? " tick" : " ticks")],
-      ["Record", hex(f[3])], ["Boxes", sets.length ? sets.map(b => b[0] + ": " + where(b)).join("<br>") : "none"],
+      ["Record", hex(f[3])], ["Boxes", sets.length ? sets.map(b => ({ throw: "throw reach", throwable: "can be thrown" }[b[0]] || b[0]) + ": " + where(b)).join("<br>") : "none"],
       ["Attack", f[5] ? esc(f[5]) : "none"]]);
     if (S.playing) return;
     renderPieces(list);
@@ -950,7 +957,7 @@ const SpriteViewer = (() => {
         renderRoster(G, G.characters.find(x => x.id === cid).section, cid);
         $("notes").innerHTML = G.notes.map(n => "<li>" + esc(n) + "</li>").join("");
         const about = [S.ch.note, S.ch.source].filter(Boolean).join(" "); $("charnote").textContent = about; $("charnote").hidden = !about;
-        S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderPalettes(); S.anim = null; renderMoves(); renderList();
+        S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderPalettes(); renderReach(); S.anim = null; renderMoves(); renderList();
       } else if (query && move !== S.move) { S.move = move; S.run = Math.max(0, +asked.get("version") - 1 || 0); S.tick = 0; renderMoves(); renderList(); }
       const want = asked.get("stage"); if (want && G.stages.some(p => p.id === want) && want !== S.backdrop) backdrop(want);
       if (query || a) S.onstage = asked.get("view") === "stage" || asked.has("version");
@@ -975,6 +982,7 @@ const SpriteViewer = (() => {
     on("poolclose", "click", () => $("pool").close()); on("pool", "click", e => { const b = e.target.closest("[data-key]"); if (b) chosen(b.dataset.key); else if (e.target === $("pool")) $("pool").close(); });
     on("pool", "close", () => $("borrow").focus({ preventScroll: true }));
     on("palette", "change", e => { S.pal = +e.target.value; renderSwatches(); renderList(); draw(); drawTravel(); remember(); });
+    on("reach", "change", e => { S.reach = e.target.value; S.view = null; draw(); });
     on("boxes", "click", e => { const b = e.target.closest("[data-role]"); if (b) { S.roles[b.dataset.role] = b.classList.toggle("on"); S.view = null; draw(); drawTravel(); } });
     on("savepng", "click", () => save("png")); on("savegif", "click", () => save("gif"));
     const view = stage => { S.onstage = stage; if (stage) renderTravel(); setAnim(S.anim.id, S.k); renderTravel(); if (!stage) draw(); remember(); };

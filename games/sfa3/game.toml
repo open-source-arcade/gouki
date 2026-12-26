@@ -403,5 +403,6 @@ notes = [
   "No animation here has a name yet. The four groups come from the ROM's own table layout.",
   "Each piece picks one of the 5 palette lines of the colour set, as the draw routine at 0x02113A does.",
   "The page opens in the A-Ism Punch colours, because the main tables are the A-ism ones. The game picks by mode and button.",
+  "A throw is not part of a frame here. Its own code names a box, and the opponent's push box has to meet it. \"Throw reach\" draws one of them on the frame you are looking at.",
   "Three animation tables belong to no known character. They are listed last, in borrowed colours.",
 ]

@@ -5,8 +5,9 @@ reactions, specials, normals) is what the ROM's own table layout says.
 from __future__ import annotations
 
 from cps2 import anim, gfx, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, Piece, stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, Piece, Reach, stages
 from tools import anim_from_rom as A
+from tools import sfa3_throws
 
 ROLE = {"vuln": "hurt", "push": "push", "atk": "attack"}
 
@@ -17,13 +18,34 @@ def _lines(rom, addr, span):
     return {n: anim.rom_palette_hex(rom, addr + 0x20 * n) for n in range(span)}
 
 
+def _throws(code, rom):
+    """{character number: its throws}: each row of the attack table its code hands to a throw test, the normal throws first. Which input makes a normal
+    throw was measured; of the others only whom they take is known [ROM]"""
+    pressed, out = {}, {}
+    for who, _, what, row, *_ in sfa3_throws.tried(sfa3_throws.SOURCE.read_text()):
+        pressed.setdefault((who, row), set()).add(what)
+    for who, calls in sfa3_throws.throws(code, rom).items():
+        tables = A.box_tables_for_char(rom, who, 0)
+        if not tables:
+            continue
+        names = {}
+        for row in sorted(r for w, r in pressed if w == who):
+            names[row] = "Throw, two " + " or two ".join(sorted(pressed[who, row], reverse=True))
+        for _, whom, rows in calls:
+            for row in rows:
+                names.setdefault(row, "%s, box %d" % ({"ground": "Grab in a move", "air": "Takes somebody in the air", "": "Grab, standing or in the air"}[whom], row))
+        boxes = [(label, A.box_entry(rom, tables["attack"], row, "attack")) for row, label in names.items()]
+        out[who] = [Reach(label, Box("throw", x, -y, rx, ry)) for label, (x, y, rx, ry) in boxes if rx and ry]
+    return out
+
+
 def load(pack) -> Game:
     span, first = pack.get("viewer.palette_lines"), pack.get("viewer.first_palette")
     rom = A._buf(pack.id, "data")
     tables, _tiles = anim.build_tables(rom, anim.viewer_tables(rom))
     rows = anim.build_palettes(rom)
     box_sets, _stats = anim.attach_boxes(tables, rom)
-    groups, chars = {}, {}
+    groups, chars, throws = {}, {}, _throws(A._buf(pack.id, "code"), rom)
     for t in tables:
         name = t["character"]
         label = (name[0].upper() + name[1:]) if name else "Unidentified table 0x%06X" % t["addr"]
@@ -31,6 +53,7 @@ def load(pack) -> Game:
         gid = t["columnLabel"] + ("" if ism == "A" else "-" + ism.lower())
         groups[gid] = (t["column"], ism != "A", t["columnLabelLong"].capitalize() + ("" if ism == "A" else " (%s-ism)" % ism))
         c = chars.setdefault(label, Character(label, [], []))
+        c.throws = c.throws or throws.get(t["charId"], [])
         if not c.palettes:
             ids = anim.character_palette_ids(name, rows) if name else []
             if ids:

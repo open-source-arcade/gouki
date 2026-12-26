@@ -129,6 +129,16 @@ class TestRom(unittest.TestCase):
             _, wrong = M.join([row], rows, normals, self.rom.pack.get("viewer.characters"), 7, {})
             self.assertTrue(any(why in w for w in wrong), wrong)
 
+    def test_who_is_free_first(self):
+        """buttons pressed around the tick each side is free on, and the same with every press a tick later: next to none may be right then"""
+        from tools import xmcota_contacts as C
+        data = xmcota.contacts(xmcota.CONTACTS.read_text())
+        for right, late in zip(C.check(data).values(), C.check(data, 1).values()):
+            self.assertGreater(right[0], .95 * sum(right.values()))
+            self.assertLess(late[0], .05 * sum(late.values()))
+        self.assertEqual(xmcota.gains(data, (4, "Standing", "ground", "MP")), {"hit": [5] * len(data.contacts[4, "Standing", "ground", "MP", "hit"]), "block": [0] * len(data.contacts[4, "Standing", "ground", "MP", "block"])})
+        self.assertEqual(xmcota.common("C00f^*5 1Cg*12 22fa"), "36f^*5 24g*12 2Afa")
+
     def test_what_hits_without_a_box_of_its_own(self):
         """[MEASURED] every named attack whose animation has no attack box sent out an object that has one, but for one that goes on in a second animation, which has it"""
         named, who = json.loads(xmcota.NAMES.read_text())["characters"], self.rom.pack.get("viewer.characters")

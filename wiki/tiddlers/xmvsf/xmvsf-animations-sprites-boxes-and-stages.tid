@@ -132,7 +132,8 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * ''An object can use another graphics page than its maker.'' Psycho Crusher's flame (`0x0E6CA0` to `0x0E6D10`) has page 4 at `+0x47`, M. Bison has 0 [MEASURED].
 * The hitbox display of the developers is still in the ROM (`0x01E924`), but setting its switch, bit 1 of `0xFF5424`, showed nothing in a match [MEASURED].
 
-* ''A throw's reach is stored like an attack box'' (slot 1, bit 15 set) and is there while standing. The viewer leaves it out.
+* ''A throw's reach is stored like an attack box'' (slot 1, bit 15 set) and is there while standing. It has to overlap the opponent's box 7 or 8, by more than touching, on the tick the button arrives [ROM 0x07CBBA to 0x07CCD2]. [MEASURED] `tools/marvel_throws.py`: 12,534 tries by 17 fighters at every distance, none against the boxes. The viewer draws both, and names the animations of 50 throws.
+* [OPEN] A throw's damage, who can get out of one, its reach against anybody but Ryu, and what becomes of the one who is thrown.
 * ''Dhalsim and Cammy keep their far attacks in the second half of a row'', and close ones in the first. Most others have one version.
 * Animation group and number are kept doubled in RAM (`+0x60`, `+0x61`), and so is the character (`+0x52`).
 * ''Published inputs are wrong for this version in places.'' EM Disruptor is a half circle (41236 + P). Banishing Flat is 623 + P. Hazan Tenshoukyaku is 214 + KK. Yoga Teleport wants three buttons. The viewer shows both.

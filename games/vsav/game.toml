@@ -327,6 +327,7 @@ notes = [
   "Each piece picks one of the 4 palette lines of the colour set. Some characters animate one line in play (Aulbath 2, Morrigan 3, Q-Bee 1 were seen doing it); this page shows the set as the ROM stores it.",
   "Projectile animations are drawn from the owner's colour set. That was seen for the objects checked in play, not for every one.",
   "1x speed is one tick per screen refresh. The game's turbo setting runs extra ticks, so play looks faster.",
+  "A throw is not part of a frame here. Its own code names a box, and the opponent's push box has to meet it. \"Throw reach\" draws one of them on the frame you are looking at. Anakaris throws another way and has none.",
 ]
 # art no character owns (games/vsav/unlisted-sprites.json), cut into entries by address. [OBSERVED] the cuts and the names were
 # made by eye from a sheet of all of it in address order; nothing in the ROM draws these lines

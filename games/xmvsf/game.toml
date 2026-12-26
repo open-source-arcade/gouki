@@ -47,7 +47,7 @@ palettes   = 0x07F004       # long: colour sets of 3 lines. [MEASURED] all four 
 [box_set]                   # index of each id in a box set; an id's low 13 bits count 8-byte boxes: s16 x, radius x, s16 y, radius y
 attack = [0, 1]             # bit 15 of the id: how far a throw reaches, set on standing frames too [ROM: Ryu's sets; OBSERVED: marvel-hitboxes.lua]
 hurt   = [2, 3, 4, 5]
-throwable = 6
+throwable = [6, 7]         # what a throw has to meet, by less than touching [ROM 0x07CC5A, every try in tools/marvel_throws.py]
 
 [video]                     # FBNeo's CPS2 defaults; [MEASURED] the pictures of all 11 stages come out right with them
 layer_control = 0x66
@@ -98,7 +98,7 @@ groups = [["0", "Standing and walking"], ["1", "Jumping"], ["2", "Dashing"], ["3
           ["18", "Rolling and getting up"], ["19", "Before the round"], ["20", "Winning"], ["21", "Own moves"], ["22", "Own moves, more"], ["23", "Own moves, big"]]
 notes = [
   "A few pieces (under 1 in 200) use colours that are neither the character's nor known here. They are drawn in grey.",
-  "The body's push box goes by stance in this game, not by frame. It is drawn on the frames whose stance was seen in play. The reach of a throw is not drawn.",
+  "The body's push box goes by stance in this game, not by frame. It is drawn on the frames whose stance was seen in play. \"Throw reach\" is how far a throw takes somebody from: it has to meet the opponent's \"Can be thrown\" box, on the tick the button arrives. Both are there on frames where nobody throws, too.",
   "The groups are the ROM's own. Attack names were measured by pressing every button in the emulator; special moves by making their inputs.",
 ]
 

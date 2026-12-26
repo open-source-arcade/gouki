@@ -46,6 +46,7 @@ SCREEN = {"width": 384, "body": 21, "hold": [80, 303], "centre": 192, "ease": [3
 LEVEL = {"L": "light", "M": "medium", "H": "heavy"}
 GUARD = {2: "standing", 4: "crouching"}          # [ROM 0x0158AC] the low 4 bits of an attack record's byte 4: how it has to be blocked; 0 = either way
 
+THROWS = NAMES.parent / "sources/throws.txt"
 THROW = 0x8000          # this box is a throw's reach. It is there on standing frames too, so it says nothing about the frame
 RECORD, JUMP, MAX_FRAMES = 0x10, 0x8000, 600
 SHARED_ATTRIBUTE, NOTHING, MAX_PIECES = 0, 4, 256
@@ -113,15 +114,25 @@ class Rom:
         ids = self.u32(self.table["box_sets"] + 4 * number) + 16 * box_set
         base = self.u32(self.table["boxes"] + 4 * number)
         out, attack = [], []
-        for role in ("hurt", "attack"):
-            for k in self.pack.get("box_set." + role):
+        for part in ("hurt", "attack", "throwable"):
+            for k in self.pack.get("box_set." + part):
                 v = self.u16(ids + 2 * k)
-                if v and not (role == "attack" and v & THROW):
-                    a = base + 8 * (v & 0x1FFF)
-                    out.append(Box(role, self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6)))
-                    if role == "attack":
-                        attack.append("box 0x%02X" % (v & 0x1FFF))
+                role = "throw" if part == "attack" and v & THROW else part
+                if not v or part == "throwable" and v & THROW:      # [ROM 0x07CC7E] with that bit the throw test passes over it
+                    continue
+                a = base + 8 * (v & 0x1FFF)
+                box = Box(role, self.s16(a), self.s16(a + 4), self.u16(a + 2), self.u16(a + 6))
+                if part != "throwable" and role != "throw" or box.rx and box.ry:
+                    out.append(box)
+                if role == "attack":
+                    attack.append("box 0x%02X" % (v & 0x1FFF))
         return tuple(out), ", ".join(attack) or None
+
+    def frame_sets(self, number):
+        """{frame record: number of its box set} of every frame in the character's tables"""
+        if number not in self.__dict__.setdefault("_sets", {}):
+            self._sets[number] = {r[0]: r[3] for starts in self.groups(number) for at in starts for r in self.walk(at)[0]}
+        return self._sets[number]
 
     def boxes_of(self, number, record):
         """the boxes of a frame in the character's tables, () for any other"""
@@ -644,6 +655,26 @@ def _moves(c, rows, normals, rom, number, runs, near, varying, contacts, pressed
             a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
 
 
+def _throws(c, number, text, names, gain=None):
+    """the throws as moves, and the names of what they play: throws.txt (probes/nbneo/marvel-throws.lua, tools/marvel_throws.py). gain(button) -> facts"""
+    seen = {}
+    for f in (line.split("|") for line in text.splitlines()):
+        if f[0] == str(number) and f[5] == "yes":
+            for b in f[3].split()[1]:
+                far = seen.setdefault((f[2], f[8]), {}).setdefault("LP MP HP LK MK HK".split()[int(b) - 1], [])
+                far.append((int(f[4].split(",")[0]), int(f[1]), f[3].split()[0]))
+    for (where, anim), by in sorted(seen.items(), key=lambda x: (x[0][0] != "ground", x[0][1])):
+        name = ("Throw, " if where == "ground" else "Air throw, ") + " or ".join(sorted(by, key=lambda b: ("LMH".find(b[0]), b)))
+        ways = {w for far in by.values() for *_, w in far}
+        d, other, _ = max(far for by_button in by.values() for far in by_button)
+        facts = [("input", "%s and the button, up close%s" % (" or ".join(sorted(ways, reverse=True)), ", both in the air" if where == "air" else "")),
+                 ("reaches", "%d pixels from middle to middle, against %s" % (d, names[other]))]
+        c.moves.append(Move(name, [("g" + anim, "")], facts + (gain(where, sorted(by)) if gain else []), group="Throws"))
+        for a in c.anims:
+            if a.id == "g" + anim and not a.names:
+                a.names.append(Name(name, "MEASURED", "the button was pressed up close in the emulator, and the game played this"))
+
+
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
@@ -682,6 +713,7 @@ def load(pack) -> Game:
                 c.anims.append(Anim(SPARKS, i, at, frames, end, []))
                 held |= {a for a, *_ in walked}
         _moves(c, special.get(name, []), named.get(name, {}), rom, number, runs, close, varying, contacts, pressed)
+        _throws(c, number, THROWS.read_text(), pack.get("viewer.characters"))
         _movements(c, number, moving, rom)
         c.weight = rom.u16(WEIGHTS + 2 * number)
         if number in ARMOURED and not ARMOURED[number]:
@@ -696,4 +728,4 @@ def load(pack) -> Game:
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")
+                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")

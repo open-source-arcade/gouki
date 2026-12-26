@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass, field
 
 FLIP_X, FLIP_Y = 1, 2
-ROLES = ("hurt", "push", "attack")
+ROLES = ("hurt", "push", "attack", "throw", "throwable")      # throw = how far a throw reaches, throwable = what it has to meet
 LEVELS = ("MEASURED", "TRACED", "LABEL", "INFERRED")   # how an animation got its name, strongest first
 
 
@@ -142,6 +142,13 @@ class Move:
         return slug(self.name)
 
 
+@dataclass(frozen=True)
+class Reach:
+    """how far one throw reaches, in a game where the throw's code says so and not the frame"""
+    label: str
+    box: Box                        # with the role "throw"; the opponent's push box has to meet it
+
+
 @dataclass
 class Palette:
     label: str
@@ -162,6 +169,7 @@ class Character:
     lasts: dict[int, int] = field(default_factory=dict)      # {index into Game.phases: ticks}: phases that take this character their own time, whoever they were measured on
     weight: int | None = None       # the heavier of two is pushed back less, and pushes the other one further
     armour: list[int] | None = None      # the same as Performance.armour, for this character at all times on the ground
+    throws: list[Reach] = field(default_factory=list)
     section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
 
     @property

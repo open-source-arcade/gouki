@@ -129,7 +129,7 @@ def character_doc(i):
 
     def roam(w):                                         # the same with [sprite list, box set] for every record
         return {**w, "fly": [shows[a] for a in w["fly"]], **{k: [[out] + shows[a] for out, a in w[k]] for k in ("side", "top")}}
-    doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, **({"lasts": c.lasts} if c.lasts else {}), **({"armour": c.armour} if c.armour else {}), **({"weight": c.weight} if c.weight is not None else {}), "lists": lists, "boxes": sets,
+    doc = {"game": game.id, "id": c.id, "name": c.name, "note": c.note, "source": c.source, "start": c.start, **({"lasts": c.lasts} if c.lasts else {}), **({"armour": c.armour} if c.armour else {}), **({"weight": c.weight} if c.weight is not None else {}), "lists": lists, "boxes": sets, **({"throws": [[t.label, t.box.cx, t.box.cy, t.box.rx, t.box.ry] for t in c.throws]} if c.throws else {}),
            "palettes": [{"label": p.label, "group": p.group, "lines": p.lines} for p in c.palettes], "anims": anims,
            "moves": [{"id": m.id, "name": m.name, "group": m.group, "anims": [list(x) for x in m.anims], "facts": [list(x) for x in m.facts],
                       "performed": [{"label": p.label, "facts": [list(x) for x in p.facts], "where": p.where, "touched": p.touched, "apart": p.apart, "path": runs(p.path),

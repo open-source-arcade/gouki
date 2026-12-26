@@ -24,8 +24,9 @@ from cps2 import boxes, gfx
 from cps2.anim import rom_palette_hex
 from cps2.gamepack import load_pack, repo_root
 from cps2.sprites import CTRL_FLIP_X, CTRL_FLIP_Y, CTRL_LINE
-from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
+from cps2.viewer import FLIP_X, FLIP_Y, PHASE, PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, Piece, Reach, phase_runs as _runs, slug, stages, vsav_guard, vsav_travel
 from cps2.viewer.vsav_rom import END, GOTO, Tables
+from tools import throw_reach
 
 STANCE = {"standing": "Standing", "crouching": "Crouching", "jumping": "Jumping"}
 GREY = 32                               # the line of a piece whose colours are not known; seen ones are numbered on from it
@@ -598,6 +599,13 @@ def _moves(c, rows, runs=(), box=None):
             a.names = a.names[:rank] + [Name(" / ".join(who) + (": projectile" if a.group == "projectile" else ""), "TRACED", "tools/vsav_special_anims.py")] + a.names[rank:]
 
 
+def _throws(cid):
+    """[(what makes it, id of its box)] of the throws whose box the game was seen to use"""
+    on_ground = [("Throw, " + b.upper(), n) for (who, b), (n, _) in sorted(throw_reach.MEASURED.items(), reverse=True) if who == cid]
+    in_air = [("Air throw, " + b.upper(), n) for (who, b), (n, *_) in throw_reach.AIR.items() if who == cid]
+    return on_ground + in_air + [(what, n) for (who, what), (n, _) in throw_reach.COMMAND.items() if who == cid]
+
+
 def load(pack) -> Game:
     root = repo_root() / "games" / pack.id
     read = lambda name: json.loads((root / name).read_text())
@@ -679,6 +687,8 @@ def load(pack) -> Game:
         _normals(c, [r for r in normals if r.slug == slug_of], [r for r in rows if r["slug"] == slug_of], {r.input.replace("leap", "jump"): r for r in moving if r.slug == slug_of and r.input.startswith(("leap", "super"))}, presses)
         _movements(c, [r for r in moving if r.slug == slug_of])
         c.lasts = {PHASE["getting up"]: r["getup_ticks"] for r in getups if r["slug"] == slug_of and r["leg"] == "kd_down"}
+        if c.name in ids:
+            c.throws = [Reach(label, Box("throw", *throw_box(ids[c.name])(n))) for label, n in _throws(ids[c.name])]
     shared = {int(k): rom_palette_hex(home.rom, a) for k, a in shared_at.items()}
     doc, extra = read("unlisted-sprites.json"), {}
     by_name = {c.name: c for c in chars}

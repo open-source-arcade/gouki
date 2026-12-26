@@ -39,7 +39,7 @@ palettes   = 0x003362       # long: two colour sets of 4 lines [ROM 0x003152: 12
 [box_set]                   # index of each id among the 8; an id's low 13 bits count 8-byte boxes: s16 x, radius x, s16 y, radius y
 attack = [0, 1]             # as in xmvsf [OBSERVED: marvel-hitboxes.lua gives this game the same places]
 hurt   = [2, 3, 4, 5]
-throwable = 6
+throwable = [6, 7]         # what a throw has to meet, by less than touching [ROM 0x015442, every try in tools/marvel_throws.py]
 
 [video]                     # FBNeo's CPS2 defaults
 layer_control = 0x66
@@ -85,6 +85,7 @@ groups = [["0", "Standing and walking"], ["1", "Jumping"], ["3", "Crouching"], [
           ["15", "Crouching punches"], ["16", "Crouching kicks"], ["17", "Jumping punches"], ["18", "Jumping kicks"]]   # [MEASURED] what each stance and button played
 notes = [
   "The groups are the ROM's own. The normal attacks were named by pressing every button in the emulator. Special moves were named by making their inputs. Switch to \"Moves on a stage\" to see where each one goes, tick by tick, with the opponent out of reach.",
+  "\"Throw reach\" is how far a throw takes somebody from: it has to meet the opponent's \"Can be thrown\" box, on the tick the button arrives. Both are there on frames where nobody throws, too.",
   "A few pieces may use colours that are neither the character's nor known here. They are drawn in grey.",
 ]
 

@@ -1,0 +1,18 @@
+title: SFA3 Throw Reach
+tags: SFA3 finding ROM MEASURED OPEN throw-legality
+type: text/vnd.tiddlywiki
+created: 20261225000000000
+modified: 20261225000000000
+
+How far each throw reaches. [[SFA3 Throw-Legality Dispatch (Disassembly)]] has who may be thrown; this has the boxes, and the test in the running game.
+
+* ''A throw is no part of a frame.'' The code of the throw puts a row of the attack table into `d0` and calls one of nine routines from `0x02E3E0` to `0x02E714`. The box in that row has to meet the opponent's push box (`0x024936`); touching is enough [ROM].
+* ''The routine says whom it takes'': `0x02E3E0`, `0x02E3FE` and `0x02E700` somebody on the ground, `0x02E5F0`, `0x02E614` and `0x02E636` somebody in the air, `0x02E5D4`, `0x02E6EC` and `0x02E714` either [ROM, by `+0x31` of the opponent].
+* ''[MEASURED]'' forward and two punches or two kicks, at every distance from 16 to 110 pixels, all 32 character numbers: the game ran its test 5,130 times, and threw every time the boxes meet and never else. With boxes a pixel wider 51 would be wrong. `probes/nbneo/sfa3-throws.lua`, `python3 tools/sfa3_throws.py`; `--list` prints every call found in the ROM.
+* Characters 21 and 25 reach out first and run the test some ticks later; the others test at once [MEASURED].
+* A character number written while a fight loads gives that character, boxes and moves included [MEASURED]. That is how the probe gets through the cast without the select screen.
+
+!! Open
+
+* <<ev OPEN>> For seven of the calls the code works the row out, and the tool does not follow it: they are missing from the viewer's list.
+* <<ev OPEN>> Which special move a grab belongs to, the throws in the air in play, and the X and V tables of boxes: only the first table was used.
