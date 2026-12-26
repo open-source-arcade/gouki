@@ -15,6 +15,12 @@ BLOCK_PX = 256
 SHAPE = {"scroll1": (8, 4), "scroll2": (8, 2), "scroll3": (4, 2)}       # squares across a block, tiles across a square
 
 
+def climb(floor):
+    """[ROM COTA 0x06EC7A to 0x06ED52, XvSF 0x070466] the screen goes to 144 pixels above whoever is higher, a quarter of the way a tick (up: rounded up), 24 pixels at most.
+    It stands at 256, and 256 up is where it ends [MEASURED, games/*/sources/climb.txt]. floor: the y of a standing character"""
+    return {"above": floor - 256 - 144, "part": 2, "step": 24, "most": 256}
+
+
 def captures(game="xmvsf") -> dict:
     p = gamepack.repo_root() / "games" / game / "stage-captures.json"
     return {s["stage"]: s for s in json.loads(p.read_text())["stages"]} if p.exists() else {}
@@ -41,6 +47,8 @@ def cells(rom, name: str, stage: int):
 
 def load(rom, tile_pixels, tiles: int) -> list[Stage]:
     read, caps, names, out = scroll.tile_reader(tile_pixels, rom.pack.get("stage.gfx_scroll_off"), tiles), captures(rom.pack.id), rom.pack.get("stage.names"), []
+    from tools import marvel_climb
+    speeds = marvel_climb.speeds(rom.pack.id)
     for i in range(rom.pack.get("stage.count")):
         layers, cap = [], caps.get(i)
         apart = {n: rom.pack.get("stage.%s_note" % kind) for kind, n in (("sheets", "scroll2"), ("swapped", "scroll1")) if i in rom.pack.get("stage." + kind)}
@@ -59,8 +67,9 @@ def load(rom, tile_pixels, tiles: int) -> list[Stage]:
         if cap:
             layers.sort(key=lambda y: cap["order"].index(y.id) if y.id in cap["order"] else -1)
             for y in layers:
-                y.x, y.y = cap["camera"][y.id]
+                y.x, y.y, y.ends = *cap["camera"][y.id], True            # nothing above and below a map [MEASURED tools/marvel_climb.py --top]
                 y.rows_shift = cap["row_shift"] if y.id == "scroll2" else None
+                y.rise = speeds[i][y.id][0] / marvel_climb.WHOLE if i in speeds else None
                 y.shown = y.id in cap["order"] and apart.get(y.id) is None
             if any(cap["colours_moving"].values()):
                 notes.append("In play %d of the colour lines on screen were in the middle of an animation. This shows each one's first frame." % sum(cap["colours_moving"].values()))

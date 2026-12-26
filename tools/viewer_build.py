@@ -156,7 +156,7 @@ def stage_doc(i):
         for (cx, cy), (k, flips, line) in y.cells.items():
             cells[cy * y.cols + cx] = slot[k] << 7 | flips << 5 | line
         layers.append({"id": y.id, "label": y.label, "tile": T, "cols": y.cols, "rows": y.rows, "cells": cells, "shown": y.shown,
-                       "x": y.x, "y": y.y, "shift": y.rows_shift, "across": across, "width": width, "height": height,
+                       "x": y.x, "y": y.y, "shift": y.rows_shift, **({} if y.rise is None else {"rise": round(y.rise, 4)}), **({"ends": 1} if y.ends else {}), "across": across, "width": width, "height": height,
                        "sum": sum(px), "png": base64.b64encode(png.encode_png_indexed4(width, height, bytes(px))).decode("ascii")})
     doc = {"game": GAME.id, "id": s.id, "name": s.name, "number": s.number, "also": s.also, "notes": s.notes, "frame": s.frame,
            "layers": layers, "palettes": [{"label": n, "lines": p} for n, p in s.palettes]}
@@ -192,7 +192,7 @@ def write(game, jobs):
             old.unlink()
         for cid, one in game.guards["docs"].items():
             (out / "guard" / (cid + ".js")).write_text("SpriteViewer.guard(%s);\n" % json.dumps({"game": game.id, **one}, separators=(",", ":")))
-    doc = {"id": game.id, **({"guards": {**game.guards["rules"], "first": game.guards["first"], "art": game.guards["art"], "with": sorted(game.guards["docs"])}} if game.guards else {}), "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
+    doc = {"id": game.id, **({"guards": {**game.guards["rules"], "first": game.guards["first"], "art": game.guards["art"], "with": sorted(game.guards["docs"])}} if game.guards else {}), "title": game.title, "tickHz": game.tick_hz, "floor": game.floor, "screen": game.screen, "climb": game.climb, "phases": game.phases, "phasesFrom": game.phases_from, "moveGroups": game.move_groups, "groups": [list(g) for g in game.groups],
            "sharedLines": game.shared_lines, "notes": game.notes, "characters": roster, "stages": places}
     (out / "game.js").write_text("SpriteViewer.game(%s);\n" % json.dumps(doc, separators=(",", ":")))
 

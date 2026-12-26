@@ -156,6 +156,7 @@ The coloured rows of the Compare page. `probes/nbneo/xmvsf-contacts.lua` made ev
 * [OPEN] Colour lines 0, 4, 8 to 11 and 17 to 20 on 990 pieces: some are lines every match loads (known, drawn), the rest are drawn in grey.
 * [OPEN] All 27,231 frames read, but one animation of the 4,444 has no end.
 * [OPEN] Only the first two colour sets of a character are offered; which buttons pick them, and whether there are more, has not been checked.
+* ''The screen climbs'' after whoever is higher: a quarter of the way a tick, 24 pixels at most, up to 256 [ROM 0x070466]. The layers follow at their own speeds, a third, half, all of it and so on: `python3 tools/marvel_climb.py --list` [MEASURED]. A recorded super jump put through the rule gives the 247 pixels that were seen. Above and below a layer's map there is nothing, it does not start again [MEASURED on X-Men: Children of the Atom]. The viewer moves the layers the same way; where a layer ends outside what the screen shows on that tick, it puts what the screen shows there from the ground, or from the top, so a seam can be seen in places the game never shows.
 * [OPEN] Temple in the snow: the ROM's table gives its 8 px layer to another stage, and the game fills it from somewhere else.
 * [OPEN] In 428 cases of the recorded match a fighter was not drawn, both at once for up to 68 frames. Not looked into.
 * [OPEN] Groups 15, 16, 24 and up have no label; the labels of the ones without a measured name were given by eye.

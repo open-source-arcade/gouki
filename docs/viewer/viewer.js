@@ -170,20 +170,21 @@ const SpriteViewer = (() => {
   function drawPlace() {
     const p = S.place, cv = $("scenecanvas"), cx = cv.getContext("2d"), seen = p.frame !== null, on = p.layers.filter(y => S.on[y.id]);
     const screen = S.sceneView === "screen" && seen;
+    const near = v => mod((v || 0) + 0x8000, 0x10000) - 0x8000, at = y => y.ends ? [-near(y.x), -near(y.y)] : [-(y.x || 0), -(y.y || 0)];
     let z = S.sceneZoom, x0 = 0, y0 = 0, w = SCREEN_W, h = SCREEN_H;
     if (screen) z = Math.max(1, Math.min(4, Math.floor(($("scenebox").clientWidth - 2) / SCREEN_W)));
     else {
-      const all = on.length ? on : p.layers, at = y => [-(y.x || 0), -(y.y || 0)];
+      const all = on.length ? on : p.layers;
       x0 = Math.min(...all.map(y => at(y)[0])); y0 = Math.min(...all.map(y => at(y)[1]));
       w = Math.max(...all.map(y => at(y)[0] + y.cols * y.tile)) - x0; h = Math.max(...all.map(y => at(y)[1] + y.rows * y.tile)) - y0;
     }
     cv.width = w; cv.height = h; cv.style.width = w * z + "px"; cv.style.height = h * z + "px";
     for (const y of on) {
       const pic = layerPicture(y, S.scenePal);
-      if (!screen) { cx.drawImage(pic, -(y.x || 0) - x0, -(y.y || 0) - y0); continue; }
+      if (!screen) { cx.drawImage(pic, at(y)[0] - x0, at(y)[1] - y0); continue; }
       const W = pic.width, H = pic.height;
       for (let r = 0; r < SCREEN_H; r++) {
-        const sy = mod(y.y + r, H), sx = mod(y.x + (y.shift ? y.shift[r] : 0), W), n = Math.min(SCREEN_W, W - sx);
+        const sy = y.ends ? topOf(y, H) + r : mod(y.y + r, H); if (sy < 0 || sy >= H) continue; const sx = mod(y.x + (y.shift ? y.shift[r] : 0), W), n = Math.min(SCREEN_W, W - sx);
         cx.drawImage(pic, sx, sy, n, 1, 0, r, n, 1);
         if (n < SCREEN_W) cx.drawImage(pic, 0, sy, SCREEN_W - n, 1, n, r, SCREEN_W - n, 1);
       }
@@ -296,13 +297,28 @@ const SpriteViewer = (() => {
       if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); drawGuard(); }
     } catch (e) { fail("This stage could not be shown: " + e.message); }
   }
-  function drawBackdrop(cx, p, left, width, top, height) {                 /* the layers where the captured screen had them, continued sideways */
+  /* how far the screen has climbed on tick n when somebody is up(k) pixels high on tick k. Game.climb: its rule, nothing where it hardly climbs */
+  function climbed(up, n) {
+    const k = S.game.climb; let c = 0; if (!k || !S.back || !S.back.layers.some(y => y.rise !== undefined)) return 0;
+    for (let i = 0; i <= n; i++) { const d = Math.max(0, Math.min(k.most, up(i) - k.above)) - c; c += Math.max(-k.step, Math.min(k.step, (d > 0 ? d + (1 << k.part) - 1 : d) >> k.part)); }
+    return c;
+  }
+  /* the picture behind a move, drawn again when the screen climbs: the layers further away stay behind. Outside what the screen shows on this tick,
+     a layer can end; what the screen shows there from the ground, or from the top, is put behind it */
+  function behind(still, c) {
+    if (!S.back || still.climb === c) return; still.climb = c; const cx = still.getContext("2d"); cx.clearRect(0, 0, still.width, still.height);
+    const most = S.game.climb && S.back.layers.some(y => y.rise !== undefined) ? S.game.climb.most : 0, draw = (c, from, to) => drawBackdrop(cx, S.back, still.left, still.width, still.top, still.height, c, from, to);
+    if (most) { draw(most, -1e9, Math.min(-1, -c - 1)); draw(0, Math.max(0, SCREEN_H - c), 1e9); } draw(c, -1e9, 1e9);
+  }
+  /* the row of a layer's picture that the top of the captured screen shows. A map with ends has nothing above and below it, others start again */
+  const topOf = (y, high) => y.ends ? mod((y.y || 0) + 0x8000, 0x10000) - 0x8000 : mod(y.y || 0, high);
+  function drawBackdrop(cx, p, left, width, top, height, c, first, last) {                 /* the layers where the captured screen had them, continued sideways, and up and down as far as their maps go */
     for (const y of p.layers.filter(y => y.shown)) {
-      const pic = layerPicture(y, 0, p), px = y.x || 0, py = y.y || 0;
+      const pic = layerPicture(y, 0, p), px = y.x || 0, lag = Math.round(c * (1 - (y.rise ?? 1)));
       for (let r = 0; r < height; r++) {
-        const row = top + r, seen = row >= 0 && row < SCREEN_H; if (!seen) continue;
-        let sx = mod(px + left + (y.shift ? y.shift[row] : 0), pic.width), x = 0;
-        while (x < width) { const n = Math.min(width - x, pic.width - sx); cx.drawImage(pic, sx, mod(py + row, pic.height), n, 1, x, r, n, 1); x += n; sx = 0; }
+        if (top + r < first || top + r > last) continue; const row = top + r + c, seen = row >= 0 && row < SCREEN_H, from = topOf(y, pic.height) + row - c + lag; if ((y.ends || !seen) && (from < 0 || from >= pic.height)) continue;
+        let sx = mod(px + left + (y.shift ? y.shift[Math.max(0, Math.min(SCREEN_H - 1, row))] : 0), pic.width), x = 0;
+        while (x < width) { const n = Math.min(width - x, pic.width - sx); cx.drawImage(pic, sx, mod(from, pic.height), n, 1, x, r, n, 1); x += n; sx = 0; }
       }
     }
   }
@@ -345,9 +361,9 @@ const SpriteViewer = (() => {
     const y1 = SCREEN_H - S.game.floor, w = x1 - x0, h = y1 - y0, key = [S.ch.id, S.move, S.run, S.flip, S.back && S.back.id].join();
     if (!r.still || r.still.key !== key) {
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.key = key;
-      if (S.back) drawBackdrop(cv.getContext("2d"), S.back, Math.round(SCREEN_W / 2 - (xs[0] + xs[xs.length - 1]) / 2) + x0, w, S.game.floor + y0, h);
-      r.still = cv;
+      cv.left = Math.round(SCREEN_W / 2 - (xs[0] + xs[xs.length - 1]) / 2) + x0; cv.top = S.game.floor + y0; r.still = cv;
     }
+    behind(r.still, climbed(t => -r.spots[Math.min(t, r.spots.length - 1)][1], S.tick));
     const cv = $("tcanvas"), dpr = window.devicePixelRatio || 1, vw = cv.clientWidth, z = vw / w;
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
     const cx = cv.getContext("2d"), X = x => (x * side - x0) * z, Y = y => (y - y0) * z, pal = colours(S.ch, S.pal);
@@ -499,6 +515,7 @@ const SpriteViewer = (() => {
     V.rows = Matchup.strip(z, V.after, (S.game.phases || []).length - 1, (S.game.phases || []).findIndex(p => p[0] === "freeze"));
     for (const e of document.querySelectorAll("#versus [data-after]")) e.hidden = (e.dataset.after === "1") !== !!(S.game.phases || []).length;
     for (const e of document.querySelectorAll("#versus [data-strict]")) e.hidden = (e.dataset.strict === "1") !== !!S.game.screen.strict;      /* texts for games with and without what follows a contact */
+    for (const e of document.querySelectorAll("#versus [data-air]")) e.hidden = !S.game.screen.air;      /* blocking in the air */
     $("vblock").checked = V.blocks; $("vcorner").value = V.corner; $("vfree").textContent = freeText(V);
     $("vkey").innerHTML = (S.game.phases || []).map(([name, colour], k) => colour && V.rows.some(l => l.includes(k)) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ");
     history.replaceState(null, "", compareLink(V)); drawVersus();
@@ -551,9 +568,9 @@ const SpriteViewer = (() => {
       if (x0 < ends[0]) { x1 = Math.max(x1, ends[0] + SCREEN_W); x0 = ends[0]; } if (x1 > ends[1]) { x0 = Math.max(ends[0], Math.min(x0, ends[1] - SCREEN_W)); x1 = ends[1]; }      /* nothing to see beyond the walls */
       const y0 = Math.min(-S.game.floor, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas");
       still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0 });
-      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0 - (V.ends ? Math.round((V.ends[0] + V.ends[1]) / 2) : 0), still.width, S.game.floor + y0, still.height);
-      V.still = still;
+      still.left = SCREEN_W / 2 + x0 - (V.ends ? Math.round((V.ends[0] + V.ends[1]) / 2) : 0); still.top = S.game.floor + y0; V.still = still;
     }
+    behind(V.still, climbed(t => -Math.min(...V.ready.map(q => Matchup.at(q, V.r.begin + t)[0].y)), V.tick - V.r.begin));
     const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d");
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px";
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
@@ -821,9 +838,9 @@ const SpriteViewer = (() => {
       const near = vw < 600, room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { const mid = Math.round((x0 + x1) / 2); x0 = mid - least / 2; x1 = x0 + least; }
       const wall = V.row.corner ? V.sides[1][0].x + 24 : null; if (wall !== null) { x0 = Math.min(x0, wall - least); x1 = wall; }                  /* nothing to see beyond the wall */
       const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0; Object.assign(still, { back: S.back, x0, x1, y0, near, wall });
-      if (S.back) drawBackdrop(still.getContext("2d"), S.back, SCREEN_W / 2 + x0, still.width, S.game.floor + y0, still.height);
-      V.still = still;
+      still.left = SCREEN_W / 2 + x0; still.top = S.game.floor + y0; V.still = still;
     }
+    behind(V.still, 0);
     const { x0, x1, y0, width: w, height: h } = V.still, z = vw / w, cx = cv.getContext("2d"), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
     cv.width = Math.round(vw * dpr); cv.height = Math.round(h * z * dpr); cv.style.height = h * z + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(V.still, 0, 0, vw, h * z);
     if (showing.ruler) ruler(cx, x0, x1, y0, h, z);

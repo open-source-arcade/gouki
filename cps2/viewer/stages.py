@@ -142,7 +142,9 @@ def screen(s: Stage, palette: int = 0, order: list[str] | None = None) -> list:
         T, W, H = y.tile, y.cols * y.tile, y.rows * y.tile
         rgb = [[tuple(int(c, 16) * 17 for c in h[3 * v:3 * v + 3]) for v in range(16)] for h in s.palettes[palette][1][y.id]]
         for sy in range(scroll.SCREEN_H):
-            py, row = (sy + y.y) % H, out[sy]
+            py, row = sy + (y.y + 0x8000 & 0xFFFF) - 0x8000 if y.ends else (sy + y.y) % H, out[sy]
+            if not 0 <= py < H:
+                continue
             shift = y.x + (y.rows_shift[sy] if y.rows_shift else 0)
             for sx in range(scroll.SCREEN_W):
                 px = (sx + shift) % W

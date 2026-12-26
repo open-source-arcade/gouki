@@ -18,13 +18,17 @@ from collections import Counter
 from pathlib import Path
 
 from cps2 import gfx, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, xmvsf_stages
-from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
+from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, xmvsf_stages
+from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version
 
 RECORD, IDS = 8, 16
 MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
 KINDS = {"special": "Special moves", "ability": "X-abilities", "super": "Super moves"}
 BEFORE = {"after 236": "with the swords out, 236", "hurt 214": "214"}      # the list's motions that need something first
+NO_BOX = ("Omega Destroyer", "Gou Shoryu Counter", "Tornado, pulling", "Tornado, pushing")      # they hit or move somebody, and no attack box was seen. The others without one touched nobody: about 370 times in
+# matchups.txt, and at all distances of contacts.txt
+LOOSE = ("Carbonadium Coil", "Sentinel Force")      # they do not always touch where the recorded one is: 9 of 60 matchups were wrong [OPEN: how they are placed]
+GETS_UP = {0: 35, 6: 28, 7: 23, 9: 39}              # ticks of +0xA0 = 0x1A after a crouching HK; the others take 31 [MEASURED], the last two of them can be cut short. Juggernaut's armour kept them up
 METER = 0x8E                                          # a full one [MEASURED +0x195]
 TRAVEL, STANCES, OBJECTS, VARIES = (MOVES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "varies.txt"))      # tools/xmcota_travel.py
 NORMALS = {"Standing": "standing", "Crouching": "crouching", "Jumping": "jump straight up"}
@@ -98,6 +102,12 @@ class Rom(Successor):
                     attack.append("box 0x%02X" % (v & 0x1FFF))
         return tuple(out), ", ".join(attack) or None
 
+    def attack(self, number, n):
+        """as in the successor; two kinds of attack go through any armour [ROM 0x00D394: the kind, 0x030E98, 0x030EA0]"""
+        row = super().attack(number, n)
+        kind = self.data[self.u32(self.table["attacks"] + 4 * number) + 32 * n + 3] & 63
+        return {**row, "armour damage": 255} if kind in (10, 12) else row
+
     def palettes(self, number):
         at, span = self.u32(self.table["palettes"] + 4 * number), self.span(number)
         return [Palette("Colours %d" % (k + 1), "Colours", {n: self.colours(at + 0x20 * (span * k + n)) for n in range(span)}) for k in range(2)]
@@ -120,6 +130,15 @@ CONTACTS = NAMES.parent / "sources/contacts.txt"
 # [MEASURED with buttons, tools/xmcota_contacts.py]: 0x16, falling after a hit, is free to act; 0x28 lies down, 0x1A gets up
 STATES = {0x00: 0x00, 0x02: 0x02, 0x04: 0x0E, 0x06: 0x06, 0x08: 0x08, 0x0C: 0x10, 0x0E: 0x10, 0x16: 0x1E, 0x1A: 0x22, 0x1C: 0x24, 0x28: 0x2E, 0x800: 0x30, 0xC00: 0x36}
 BUSY = 0x2A                     # anything else: attacking, or throwing somebody
+
+
+# How the screen follows and holds two fighters: its successor's rules, but for how an odd pixel is shared when they push each other. [ROM 0x06EBA6] follows,
+# [ROM 0x00A30C] holds them 21 pixels inside, [ROM 0x00A00C] bodies, [ROM 0x0154BC] boxes that only touch do not meet. The stages are 768 wide [MEASURED, climb.txt]
+SCREEN = {"width": 384, "body": 21, "hold": [80, 303], "centre": 192, "ease": [3, 7], "push": [32, 16], "odd": True, "strict": True, "stage": 768, "step": [0, 0], "floor": 0, "beyond": 64}
+
+# Juggernaut's armour: the sum has to go over 8 [ROM 0x0303F2, 0x030EB8], and loses 1 every 65 ticks [ROM 0x02F046]. On the ground and in the air, and nobody
+# freezes longer for it [MEASURED]. Colossus has one without a sum while Super Armor is on [ROM 0x01D624]: not in here
+ARMOUR = {10: [9, 0, 1]}
 
 
 def common(ticks):
@@ -171,6 +190,15 @@ def gains(follows, key):
 SOONER = {"hit": "free before the other one, when it hits", "block": "the same, when it is blocked", "throw": "free before the other one, when it throws"}
 
 
+def _meets(rom, number, things):
+    """what a thing does that touches one of the other side's"""
+    out = {}
+    for k, (_, path) in enumerate(things):
+        if any({"attack", "hurt"} <= {b.role for b in rom.boxes(number, q[2])[0]} for q in path if q[2]):
+            out[k] = {"as": "once"}
+    return out
+
+
 def _performed(rom, number, runs, several, everybodys, varying, frames_of, move, follows):
     out = []
     for stance, button, free, (touched, stops), hits, path, things in sorted(runs, key=lambda r: (r[0] != "ground", "LMH".find(r[1][0]), r[1])):
@@ -190,7 +218,13 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
             facts.append(("not always the same", "the distance, or chance, changes it: this is one time"))
         mine = [(first, [(x, y, frames_of.get(q), s, t) for x, y, q, s, t in p]) for first, p in (_placed(*thing) for thing in things)
                 if not {q[2] for q in p} <= everybodys and (first <= len(path) + 1 or any(not q[3] for q in p))]      # later and harmless: a sword that burns from now on
-        out.append(Performance(version(stance, button, several), path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits, varies=(stance, button) in varying))
+        after = {}                                       # what a contact does to somebody is read a tick after it (probes/nbneo/xmcota-contacts.lua reads as the hit pass starts)
+        for how in ("hit", "block"):
+            key = (number, move, stance, button, how)
+            for at, ds, own, other in follows.contacts.get(key, ()):
+                after.setdefault(how, []).append([at - 1, ds, _own(own, follows.free(key, own)), _other(other, follows.other_free(other))])
+        out.append(Performance(version(stance, button, several), path, mine, facts, stance, touched=touched, stops=stops, unseen=not hits and move in NO_BOX, varies=(stance, button) in varying or move in LOOSE,
+                               phases=_solo(path, hits, free, 2), after=after, wears=[[a, b, row["armour damage"], row["freeze"], int(thing), row["push"]] for a, b, n, thing in sorted(hits) for row in [rom.attack(number, n)]], meets=_meets(rom, number, mine)))
     labels = [p.label for p in out]
     for k, p in enumerate(out):                          # two motions for one move, as a teleport forward and back
         if labels.count(p.label) > 1:
@@ -272,10 +306,12 @@ def load(pack) -> Game:
         _throws(c, number, (NAMES.parent / "sources/throws.txt").read_text(), pack.get("viewer.characters"),
                 lambda where, buttons: [(SOONER["throw"], "%s ticks" % _spread([n for b in buttons for n in gains(follows, (number, "Throw", where, b)).get("throw", [])]))]
                 if any("throw" in gains(follows, (number, "Throw", where, b)) for b in buttons) else [])
+        c.armour = ARMOUR.get(number)
+        c.lasts = {PHASES.index(next(p for p in PHASES if p[0] == "getting up")): GETS_UP.get(number, 31) - 2}
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256), floor=pack.get("viewer.floor"),
-                move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6), ("Throws", 0)])
+                climb=xmvsf_stages.climb(468), screen=SCREEN, phases=PHASES, phases_from="against a Psylocke who stood still or guarded", move_groups=[(k, 0) for k in KINDS.values()] + [("Normals", 6), ("Throws", 0)])

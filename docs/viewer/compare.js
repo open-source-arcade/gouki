@@ -183,7 +183,7 @@ const Matchup = (() => {
   function part(s, was, o, a, b, deep, cam, k) {
     if (deep <= 0 || Math.abs(a[1] - b[1]) > a[3] + b[3]) return;
     const both = o[0].y < 0 && o[1].y < 0, far = o.map(p => p.x <= cam.x + k.body ? 1 : p.x >= cam.x + k.width - k.body ? -1 : 0), i = both ? -1 : far.findIndex(f => f);
-    const half = Math.min(deep, k.push[0]) + 1 >> 1, by = a[0] > b[0] ? [half, -half] : [-half, half];
+    const all = Math.min(deep, k.push[0]), half = all + 1 >> 1, left = k.odd ? all >> 1 : half, by = (k.odd ? o[0].x >= o[1].x : a[0] > b[0]) ? [left, -half] : [-left, half];      /* screen.odd: the odd pixel goes to the second side, and who is where goes by the positions */
     if (i >= 0) { by[i] = 0; by[1 - i] = far[i] * Math.min(deep, k.push[1]); }
     s.forEach((q, i) => { q.pushed[q.pushed.length - 1] = was[i] + by[i]; });
   }
@@ -385,7 +385,7 @@ const Matchup = (() => {
      attacks again after this } */
   function armour(r, i) {
     const h = r.hits[1 - i], s = r.sides[i], q = r.sides[1 - i], n = moved(s, r.tick - s.start); if (!h || h.grab) return null;
-    const [limit, longer] = (s.run && s.run.armour && n >= 0 && r.tick - s.start < solo(s).length ? s.run.armour : at(s, r.tick)[0].y >= 0 && !(s.run && s.run.bare || []).includes(n + 1) ? s.ch.armour : null) || []; if (!limit) return null;
+    const [limit, longer] = (s.run && s.run.armour && n >= 0 && r.tick - s.start < solo(s).length ? s.run.armour : s.ch.armour && (s.ch.armour[2] || at(s, r.tick)[0].y >= 0 && !(s.run && s.run.bare || []).includes(n + 1)) ? s.ch.armour : null) || []; if (!limit) return null;
     const k = moved(q, r.tick - q.start) + 1, all = h.own || !q.run ? [] : (q.run.wears || []).filter(w => w[4] === (h.thing ? 1 : 0)), now = all.filter(w => w[0] <= k).pop() || all[0]; if (!now) return { holds: null };
     const mine = (r.done || []).filter(d => d.by === 1 - i), sum = mine.reduce((n, d, k) => (k && d.tick - mine[k - 1].tick > mine[k - 1].freeze + longer + 50 ? 0 : n) + d.damage, 0), before = mine.length && r.tick - mine[mine.length - 1].tick <= mine[mine.length - 1].freeze + longer + 50 ? sum : 0;
     const next = q.run.wears.filter(w => w[1] > k).map(w => w[2]).concat(now[2]), when = by => before + now[2] >= limit ? 1 : by ? 1 + Math.ceil((limit - before - now[2]) / by) : Infinity;

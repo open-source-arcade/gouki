@@ -728,4 +728,4 @@ def load(pack) -> Game:
     return Game(pack.id, pack.get("game.title"), pack.get("viewer.tick_hz"), [("g%d" % g, titles.get(str(g), "Group %d" % g)) for g in range(most)] + [("part%d" % g, "Group %d" % g) for g in range(most)] + [(SPARKS, "Sparks and trails")], chars,
                 {**{SHARED + n: rom.colours(a) for n, a in rom.shared.items()}, UNKNOWN: GREYS},
                 pack.get("viewer.notes"), pixels, xmvsf_stages.load(rom, lambda t: gfx.tile_pixels(pixels, t), len(pixels) // 256),
-                screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")
+                climb=xmvsf_stages.climb(472), screen=SCREEN, move_groups=[("Special moves", 0), ("Super moves", 0), ("Normals", 6), ("Throws", 0), ("Movement", 0)], phases=PHASES, phases_from="against a Ryu who stood still or guarded")

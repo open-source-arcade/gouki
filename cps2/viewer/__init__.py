@@ -168,7 +168,7 @@ class Character:
     moves: list[Move] = field(default_factory=list)
     lasts: dict[int, int] = field(default_factory=dict)      # {index into Game.phases: ticks}: phases that take this character their own time, whoever they were measured on
     weight: int | None = None       # the heavier of two is pushed back less, and pushes the other one further
-    armour: list[int] | None = None      # the same as Performance.armour, for this character at all times on the ground
+    armour: list[int] | None = None      # the same as Performance.armour, for this character at all times on the ground; a third number: in the air as well
     throws: list[Reach] = field(default_factory=list)
     section: str = "Characters"     # the tab this entry is under; art that belongs to nobody goes under another one
 
@@ -191,6 +191,8 @@ class Layer:
     rows_shift: list[int] | None = None   # added to x for each screen row; None = the plane moves as one
     label: str = ""
     shown: bool = True              # False = not on screen in the captured moment
+    ends: bool = False              # True = above and below its map there is nothing; False = the map starts again
+    rise: float | None = None       # how far it moves for every pixel the screen climbs; None = the screen does not climb, or nobody looked
 
 
 @dataclass
@@ -225,6 +227,7 @@ class Game:
     phases: list[tuple[str, str]] = field(default_factory=list)          # (name, CSS colour) of what a character can be doing on a tick; the last one is being free
     guards: dict | None = None       # exchanges where one side guards: {"rules": {...}, "docs": {character id: ...}}, see docs/viewer/guard.js; None = not recorded
     phases_from: str = ""            # who Performance.after was measured against, to follow the word "measured"
+    climb: dict | None = None       # how the screen follows somebody upwards: "above" that height it goes "part" of the way (a shift) each tick, "step" pixels at most, up to "most"; None = it hardly does
 
 
 def slug(text: str) -> str:
@@ -234,6 +237,10 @@ def slug(text: str) -> str:
 def problems(game: Game) -> list[str]:
     """everything wrong with a dataset; [] = it may be written."""
     out = []
+    for what, keys in ("climb", {"above", "part", "step", "most"}), ("screen", {"width", "hold"}):         # a field that got another one's value
+        value = getattr(game, what)
+        if value is not None and not (isinstance(value, dict) and keys <= set(value)):
+            out.append("%s: %s is not what it should be: %.60r" % (game.id, what, value))
     groups = {g for g, _ in game.groups}
     seen = set()
     for c in game.characters:
