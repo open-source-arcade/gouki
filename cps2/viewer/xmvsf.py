@@ -436,10 +436,16 @@ def presses(text, boxes_of):
     out = {}
     for line in text.splitlines():
         _, who, jump, button, *w = line.split("|")
-        land, early, late, last = (x.split("=")[1] for x in w)
+        land, early, late, last = (x.split("=")[1] for x in w[:4])
         seen = [int(late) - k for k, x in enumerate(last.split()) if any(b.role == "attack" for b in boxes_of(int(who), int(x.split(":")[1], 16)))]
         out[int(who), jump, button] = (int(early) if int(early) > 1 else None, max(seen, default=None), int(land))
     return out
+
+
+def pressing(timing):
+    """the fact that a version of a jumping attack says about it"""
+    first, last, land = timing
+    return ("can be pressed", "%stick %d of the jump to still hit: %d tick%s before the landing on tick %d" % ("from tick %d to " % first if first else "up to ", last, land - last, "s" * (land - last > 1), land))
 
 
 def in_jump(label, late):
@@ -666,7 +672,7 @@ def _moves(c, rows, normals, rom, number, runs, near, varying, contacts, pressed
                     timing = pressed.get((number, JUMPS.get(move, "").removeprefix("jump ").replace("straight up", "up"), run[1]))
                     if timing and timing[1]:
                         for p in pair:
-                            p.facts.insert(2, ("can be pressed", "%stick %d of the jump to still hit: %d tick%s before the landing on tick %d" % ("from tick %d to " % timing[0] if timing[0] else "up to ", timing[1], timing[2] - timing[1], "s" * (timing[2] - timing[1] > 1), timing[2])))
+                            p.facts.insert(2, pressing(timing))
                     shown += pair
                     plays += [by_record[p[2]] for r in (run, close) if r for p in r[5] if p[2] in by_record]
             c.moves.append(Move("%s %s" % (stance, first[1]), [(i, "") for i in dict.fromkeys(plays)], [], shown, "Normals"))

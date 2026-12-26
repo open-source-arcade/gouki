@@ -38,7 +38,7 @@ local function list(id)
     local n, name, stance, motion, button, anims = line:match('^(%d+)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)$')
     local before, rest = (motion or ''):match('^(%a+) (%d+)$')
     if tonumber(n) == id and before ~= 'after' then          -- Spiral's sword moves need the swords out first
-      local m = {name = name, stance = stance, motion = motion, button = button, anims = {}, hurt = before == 'hurt', plain = name == 'Standing' or name == 'Crouching', late = stance == 'air' and 21 or 0}
+      local m = {name = name, stance = stance, motion = motion, button = button, anims = {}, hurt = before == 'hurt', plain = name == 'Standing' or name == 'Crouching', late = stance == 'air' and X.wait({name, stance, rest or motion, button}) or 0}
       for k in anims:gmatch('%S+') do m.anims[k] = true end
       m.input = {name, stance, rest or motion, button}; out[#out + 1] = m
     end

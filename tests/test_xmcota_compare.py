@@ -4,6 +4,7 @@
 
 games/xmcota/sources/matchups.txt is what probes/nbneo/xmcota-matchups.lua printed: 13 fighters against Psylocke, moves, distances and times at random.
 new-matchups.txt is another seed, played after the rules were settled; wall-matchups.txt is with PROBE_WALLS=1.
+jump-matchups.txt is jumping attacks straight up late, forward and back, early and late: two sets, the second played after the versions were in.
 near-matchups.txt is Akuma's standing attacks, of which most are another one up close, at 41 to 120 pixels.
 """
 import json
@@ -22,7 +23,7 @@ from cps2.viewer import slug, xmcota, xmvsf  # noqa: E402
 from tools.xmcota_travel import CLOSE as UP_CLOSE  # noqa: E402
 
 PAGE = ROOT / "docs/viewer"
-CENSUS, NEW, WALLS, CLOSE = (ROOT / "games/xmcota/sources" / n for n in ("matchups.txt", "new-matchups.txt", "wall-matchups.txt", "near-matchups.txt"))
+CENSUS, NEW, WALLS, CLOSE, JUMPS = (ROOT / "games/xmcota/sources" / n for n in ("matchups.txt", "new-matchups.txt", "wall-matchups.txt", "near-matchups.txt", "jump-matchups.txt"))
 
 
 def labels():
@@ -43,6 +44,8 @@ def labels():
             if key in out:
                 twice.add(key)
             out[key] = move, label
+    for (who, move), runs in xmcota.travels(xmcota.JUMPING.read_text()).items():
+        out.update({(who, move, r[0], r[1]): ("Jumping " + r[1], xmvsf.JUMPS[move]) for r in runs})
     return {k: v for k, v in out.items() if k not in twice}
 
 
@@ -86,7 +89,7 @@ def play(qs):
 def touches():
     """every contact with the standing Psylocke in contacts.txt, as a question: does the page have it on the same tick?"""
     names, label, out = load_pack("xmcota").get("viewer.characters"), labels(), []
-    runs = {(who, move, r[0], r[1]): r for (who, move), rs in xmcota.travels(xmcota.TRAVEL.read_text()).items() for r in rs}
+    runs = {(who, move, r[0], r[1]): r for (who, move), rs in xmcota.travels(xmcota.TRAVEL.read_text() + xmcota.JUMPING.read_text()).items() for r in rs}
     for (who, move, stance, button, how), seen in xmcota.contacts(xmcota.CONTACTS.read_text()).contacts.items():
         key = who, move, stance, button
         if how == "hit" and key in label and runs[key][4]:
@@ -127,6 +130,11 @@ class TestCompare(unittest.TestCase):
 
     def test_the_game_agrees_at_the_walls(self):
         self.agrees(WALLS, 270, .97)
+
+    def test_jumping_attacks_from_every_jump(self):
+        self.agrees(JUMPS, 1400, .985)
+        # the control: the forward ones answered with the version straight up
+        self.assertGreater(bad(score(text=JUMPS.read_text().replace("|Jumping forward", "|Jumping"))), 60)
 
     def test_attacks_up_close(self):
         """the hits, and which of a button's two attacks the page says comes out there: it goes by the edge of the other one's body, which moves"""

@@ -46,9 +46,29 @@ def check(data, shift=0):
             for who, (last, shows) in zip(out, pair):
                 other = who == "other"
                 like = next((c for c in data.contacts.get(key, ()) if xmvsf.stuck(c[3 if other else 2], other) == last), None)
-                if like and shows is not None:
+                if like and shows is not None and (other or shows >= (last + 2 if key[1].startswith("Jumping") else last)):                      # sooner is a punch that chains: see chains()
                     out[who][shows + shift - (data.other_free(like[3]) if other else data.free(key, like[2], (key, last)))] += 1
     return out
+
+
+def chains(data, shift=0):
+    """({(fighter, button): True when a light punch can follow it at once}, Counter of (tick crouching worked - tick the page has the attacker free)), of chains.txt:
+    probes/nbneo/xmcota-contacts.lua with PROBE_PRESS=early and PROBE_PRESS=down. Crouching works a tick sooner than a new attack, but on the same one after a landing, and after some crouching attacks"""
+    seen = {"early": defaultdict(set), "down": defaultdict(set)}
+    for line in (xmcota.CONTACTS.with_name("chains.txt")).read_text().splitlines():
+        what, who, move, stance, button, how, sides = line.split("|")
+        last, shows = sides.split(",")
+        if shows != "-" and move != "Throw":
+            seen[what][int(who), move, stance, button, how, int(last)].add(int(shows))
+    follows, right = {}, Counter()
+    for key, crouch in seen["down"].items():
+        own = next((c[2] for c in data.contacts.get(key[:5], ()) if xmvsf.stuck(c[2], False) == key[5]), None)
+        if own:
+            d = min(crouch) + (key[2] == "ground") + shift - data.free(key[:5], own)
+            right[0 if key[1] == "Crouching" and d == 1 and not shift else d] += 1
+        if key in seen["early"]:
+            follows.setdefault((key[0], key[3]), []).append(min(seen["early"][key]) < min(crouch) - 2)
+    return follows, right
 
 
 def main():
@@ -68,6 +88,11 @@ def main():
         good = n > 500 and c[0] >= .9 * n and near >= .97 * n and late[0] < .1 * n
         ok &= good
         print("%s: %d buttons, %d worked on the tick the page goes by, %d within one of it, %d with every press a tick later%s" % (who, n, c[0], near, late[0], "" if good else "   %s" % sorted(c.items())))
+    (follows, crouch), (_, late) = chains(data), chains(data, 1)
+    n = sum(crouch.values())
+    ok &= n > 150 and crouch[0] >= .9 * n and late[0] < .1 * n
+    print("%d times crouched instead, %d on the tick the page goes by, %d with that a tick later   %s" % (n, crouch[0], late[0], sorted(crouch.items())))
+    print("a light punch follows at once: %s" % ", ".join("%d %s" % k for k, v in sorted(follows.items()) if sum(v) > len(v) / 2))
     blocks = [c[3].split() for k, l in data.contacts.items() if k[4] == "block" for c in l]
     ends = sum("24g*12" in b[-1] for b in blocks)
     ok &= ends >= .9 * len(blocks)

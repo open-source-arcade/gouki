@@ -3,6 +3,7 @@
 --   PROBE_TMP=<the directory of one character that xmcota-specials.lua left its fight.nbs in> PROBE_TRAVEL=<list> PROBE_PART=0/2 NBNEO_RECORD_ON_ARRIVAL=1
 --     ./nbneo-gui --set xmcota --rom-dir <roms> --script probes/nbneo/xmcota-contacts.lua 2>&1 | grep -a '^contact|\|^press|\|^ERR' > <number>-0.txt      # and 1/2; once per character
 --   PROBE_FROM, PROBE_TO, PROBE_BY: distances. PASS: no ERR line, the same twice, and python3 tools/xmcota_contacts.py exits 0 on what all of them wrote.
+--   PROBE_PRESS=early tries the attacker's from the contact on: a move that a punch can follow at once, a chain. PROBE_PRESS=down crouches instead, which chains with nothing.
 --   PROBE_PRESS=1 presses light punch around the tick each side is said to be free on, and prints press| lines instead: the first tick a new move shows.
 -- contact|character|move|ground or air|motion|button|hit, block or throw|at=tick of the move|d=pixels apart when it began|attacker's ticks|the other one's ticks
 -- press|character|move|ground or air|button|hit, block or throw|attacker's last stuck tick,the tick a new move showed|the same of the other one
@@ -11,7 +12,7 @@
 -- Everything is read as the hit pass starts: a frame of the emulator ends in the middle of a tick here.
 local X = dofile(debug.getinfo(1, 'S').source:match('^@(.*/)') .. 'lib/xmvsf-play.lua')      -- memory, inputs and lists; none of its addresses
 local W, B, P, say, u8, u16, s16, u32, runs = X.W, X.B, X.P, X.say, X.u8, X.u16, X.s16, X.u32, X.runs
-local DIR, PRESS, FLOOR = os.getenv('PROBE_TMP'), os.getenv('PROBE_PRESS'), 468
+local DIR, PRESS, DOWN, FLOOR = os.getenv('PROBE_TMP'), os.getenv('PROBE_PRESS'), os.getenv('PROBE_PRESS') == 'down', 468
 local function env(n, d) return tonumber(os.getenv(n) or d) end
 local function code(p) return u16(p + 0x06) * 256 + u8(p + 0xA0) end
 local function word(p)
@@ -41,8 +42,8 @@ local function play(moment, m, guard, tap)
   if m.hurt then nb.mem.set_u8(W, P[1] + 0x191 - B, 0x40) end
   for t = 1, 420 do
     local two = {}; if guard and t >= guard[1] then for _, k in ipairs(guard[2]) do two[#two + 1] = k end end
-    if tap and t >= tap[2] and t < tap[2] + 2 then two[#two + 1] = 'p' .. tap[1] .. ' fire 1' end
-    if tap and tap[1] == 2 and t >= tap[2] - 1 then two = t < tap[2] and {} or {'p2 fire 1'} end
+    if tap and t >= tap[2] and t < tap[2] + 2 then two[#two + 1] = 'p' .. tap[1] .. (DOWN and ' down' or ' fire 1') end
+    if tap and tap[1] == 2 and t >= tap[2] - 1 then two = t < tap[2] and {} or {DOWN and 'p2 down' or 'p2 fire 1'} end
     X.hold(m.keys[t] or {}, two); step()
     if not r.start and t > m.late and (m.throw and now.c[1] >= 0x400 or not m.throw and (m.anims[now.g[1] .. '-' .. now.n] or m.anims[('%06X'):format(now.r[1])])) then r.start, r.apart = t, was and was[2] - was[1] or 0 end
     was = now.x; r.frames[t] = now.r
@@ -64,9 +65,9 @@ local function press(moment, m, r)
   for who, l in ipairs({r.own, r.other}) do
     local last = 1; for i, w in ipairs(l) do local c = tonumber(w:match('^%x+'), 16); if c >= 0x400 or c >= 0x20 or c == 0x1A or w:find('g') then last = i end end
     local shows
-    for i = math.max(1, last - 1), math.min(last + 40, #l) do                 -- pressed on the tick before, to show on the ith
+    for i = PRESS == 'early' and who == 1 and 2 or math.max(1, last - 1), math.min(last + 40, #l) do                 -- pressed on the tick before, to show on the ith
       local t = r.hit - 1 + i - 1; local q = play(moment, m, r.guard, {who, t})
-      if q.g and NORMAL[q.g] and q.frames[t + 1] and r.frames[t + 1] and q.frames[t + 1][who] ~= r.frames[t + 1][who] then shows = i; break end
+      if q.g and (DOWN or NORMAL[q.g]) and q.frames[t + 1] and r.frames[t + 1] and q.frames[t + 1][who] ~= r.frames[t + 1][who] then shows = i; break end
     end
     out[who] = ('%d,%s'):format(last, shows or '-')
   end
@@ -87,7 +88,7 @@ nb.task(function()
       local n, name, stance, motion, button, anims = line:match('^(%d+)|([^|]*)|([^|]*)|([^|]*)|([^|]*)|([^|]*)$')
       local before, rest = (motion or ''):match('^(%a+) (%d+)$')
       if tonumber(n) == id and before ~= 'after' then                         -- Spiral's sword moves need the swords out first: not measured
-        local m = {name = name, stance = stance, motion = motion, button = button, anims = {}, hurt = before == 'hurt', late = stance == 'air' and 21 or 0}
+        local m = {name = name, stance = stance, motion = motion, button = button, anims = {}, hurt = before == 'hurt', late = stance == 'air' and X.wait({name, stance, rest or motion, button}) or 0}
         for k in anims:gmatch('%S+') do m.anims[k] = true end
         m.keys = X.script(1, {name, stance, rest or motion, button}, 0); list[#list + 1] = m
       end

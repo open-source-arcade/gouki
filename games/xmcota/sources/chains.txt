@@ -1,0 +1,741 @@
+early|0|Crouching|ground|HK|block|34,10
+down|0|Crouching|ground|HK|block|34,35
+early|0|Crouching|ground|HK|hit|34,10
+down|0|Crouching|ground|HK|hit|34,35
+early|0|Crouching|ground|LK|block|16,10
+down|0|Crouching|ground|LK|block|16,17
+early|0|Crouching|ground|LK|hit|16,10
+down|0|Crouching|ground|LK|hit|16,17
+down|0|Crouching|ground|LP|block|14,15
+early|0|Crouching|ground|LP|block|14,16
+down|0|Crouching|ground|LP|hit|14,15
+early|0|Crouching|ground|LP|hit|14,16
+early|0|Crouching|ground|MK|block|40,10
+down|0|Crouching|ground|MK|block|40,41
+early|0|Crouching|ground|MK|hit|40,10
+down|0|Crouching|ground|MK|hit|40,41
+early|0|Jumping forward|air|HK|block|14,10
+down|0|Jumping forward|air|HK|block|14,16
+early|0|Jumping forward|air|HK|hit|14,10
+down|0|Jumping forward|air|HK|hit|14,16
+down|0|Jumping forward|air|HK|hit|14,24
+early|0|Jumping forward, late|air|HK|block|11,10
+down|0|Jumping forward, late|air|HK|block|11,13
+early|0|Jumping forward, late|air|HK|hit|11,10
+down|0|Jumping forward, late|air|HK|hit|11,13
+early|0|Jumping forward, late|air|LK|block|11,10
+down|0|Jumping forward, late|air|LK|block|11,13
+early|0|Jumping forward, late|air|LK|hit|11,10
+down|0|Jumping forward, late|air|LK|hit|11,13
+down|0|Jumping forward, late|air|LP|block|11,13
+early|0|Jumping forward, late|air|LP|block|11,13
+down|0|Jumping forward, late|air|LP|hit|11,13
+early|0|Jumping forward, late|air|LP|hit|11,13
+early|0|Jumping forward, late|air|MK|block|11,10
+down|0|Jumping forward, late|air|MK|block|11,13
+early|0|Jumping forward, late|air|MK|block|9,10
+down|0|Jumping forward, late|air|MK|block|9,11
+early|0|Jumping forward, late|air|MK|hit|11,10
+down|0|Jumping forward, late|air|MK|hit|11,13
+early|0|Jumping forward, late|air|MK|hit|9,10
+down|0|Jumping forward, late|air|MK|hit|9,11
+early|0|Jumping, late|air|HK|block|11,10
+down|0|Jumping, late|air|HK|block|11,13
+early|0|Jumping, late|air|HK|hit|11,10
+down|0|Jumping, late|air|HK|hit|11,13
+early|0|Jumping, late|air|LK|block|11,10
+down|0|Jumping, late|air|LK|block|11,13
+early|0|Jumping, late|air|LK|hit|11,10
+down|0|Jumping, late|air|LK|hit|11,13
+early|0|Jumping, late|air|MK|block|11,10
+down|0|Jumping, late|air|MK|block|11,13
+early|0|Jumping, late|air|MK|hit|11,10
+down|0|Jumping, late|air|MK|hit|11,13
+early|0|Standing|ground|HK|block|41,10
+down|0|Standing|ground|HK|block|41,42
+early|0|Standing|ground|HK|hit|41,10
+down|0|Standing|ground|HK|hit|41,42
+early|0|Standing|ground|LK|block|16,10
+down|0|Standing|ground|LK|block|16,17
+early|0|Standing|ground|LK|hit|16,10
+down|0|Standing|ground|LK|hit|16,17
+early|0|Standing|ground|LP|block|16,14
+down|0|Standing|ground|LP|block|16,15
+early|0|Standing|ground|LP|hit|16,14
+down|0|Standing|ground|LP|hit|16,15
+early|0|Standing|ground|MK|block|25,10
+down|0|Standing|ground|MK|block|25,26
+early|0|Standing|ground|MK|hit|25,10
+down|0|Standing|ground|MK|hit|25,26
+down|0|Throw|ground|HP|throw|180,181
+early|0|Throw|ground|HP|throw|180,181
+down|0|Throw|ground|MP|throw|145,146
+early|0|Throw|ground|MP|throw|145,146
+down|1|Crouching|ground|HK|block|30,31
+early|1|Crouching|ground|HK|block|30,31
+down|1|Crouching|ground|HK|hit|30,31
+early|1|Crouching|ground|HK|hit|30,31
+down|1|Crouching|ground|LK|block|13,14
+early|1|Crouching|ground|LK|block|13,15
+down|1|Crouching|ground|LK|hit|13,14
+early|1|Crouching|ground|LK|hit|13,15
+down|1|Crouching|ground|LP|block|14,15
+early|1|Crouching|ground|LP|block|14,16
+down|1|Crouching|ground|LP|hit|14,15
+early|1|Crouching|ground|LP|hit|14,16
+down|1|Crouching|ground|MK|block|19,20
+early|1|Crouching|ground|MK|block|19,21
+down|1|Crouching|ground|MK|hit|19,20
+early|1|Crouching|ground|MK|hit|19,21
+down|1|Jumping|air|HK|block|12,14
+early|1|Jumping|air|HK|block|12,14
+down|1|Jumping|air|HK|hit|12,14
+early|1|Jumping|air|HK|hit|12,14
+down|1|Jumping, late|air|LK|block|9,11
+early|1|Jumping, late|air|LK|block|9,11
+down|1|Jumping, late|air|LK|hit|9,11
+early|1|Jumping, late|air|LK|hit|9,11
+early|1|Standing|ground|LP|block|19,14
+down|1|Standing|ground|LP|block|19,18
+early|1|Standing|ground|LP|hit|19,14
+down|1|Standing|ground|LP|hit|19,18
+down|1|Throw|ground|HP|throw|104,105
+early|1|Throw|ground|HP|throw|104,105
+down|1|Throw|ground|MP|throw|53,54
+early|1|Throw|ground|MP|throw|53,54
+early|2|Jumping|air|HK|block|19,18
+down|2|Jumping|air|HK|block|19,21
+early|2|Jumping|air|HK|hit|19,18
+down|2|Jumping|air|HK|hit|19,21
+early|2|Jumping|air|LK|block|21,18
+down|2|Jumping|air|LK|block|21,23
+early|2|Jumping|air|LK|block|23,18
+down|2|Jumping|air|LK|block|23,25
+early|2|Jumping|air|LK|hit|21,18
+down|2|Jumping|air|LK|hit|21,23
+early|2|Jumping|air|LK|hit|23,18
+down|2|Jumping|air|LK|hit|23,25
+early|2|Jumping|air|MK|block|24,18
+down|2|Jumping|air|MK|block|24,26
+early|2|Jumping|air|MK|hit|24,18
+down|2|Jumping|air|MK|hit|24,26
+down|2|Jumping|air|MP|block|19,21
+early|2|Jumping|air|MP|block|19,21
+down|2|Jumping|air|MP|hit|19,21
+early|2|Jumping|air|MP|hit|19,21
+early|2|Jumping back|air|HK|block|19,18
+down|2|Jumping back|air|HK|block|19,21
+early|2|Jumping back|air|HK|hit|19,18
+down|2|Jumping back|air|HK|hit|19,21
+early|2|Jumping back|air|MK|block|24,18
+down|2|Jumping back|air|MK|block|24,26
+early|2|Jumping back|air|MK|hit|24,18
+down|2|Jumping back|air|MK|hit|24,26
+down|2|Jumping back, late|air|LP|block|17,19
+early|2|Jumping back, late|air|LP|block|17,19
+down|2|Jumping back, late|air|LP|hit|17,19
+early|2|Jumping back, late|air|LP|hit|17,19
+early|2|Jumping back, late|air|MK|block|17,18
+down|2|Jumping back, late|air|MK|block|17,19
+early|2|Jumping back, late|air|MK|hit|17,18
+down|2|Jumping back, late|air|MK|hit|17,19
+early|2|Jumping forward|air|HK|block|19,18
+down|2|Jumping forward|air|HK|block|19,21
+early|2|Jumping forward|air|HK|hit|19,18
+down|2|Jumping forward|air|HK|hit|19,21
+early|2|Jumping forward|air|LK|block|21,18
+down|2|Jumping forward|air|LK|block|21,23
+early|2|Jumping forward|air|LK|block|23,18
+down|2|Jumping forward|air|LK|block|23,25
+early|2|Jumping forward|air|LK|hit|21,18
+down|2|Jumping forward|air|LK|hit|21,23
+early|2|Jumping forward|air|LK|hit|23,18
+down|2|Jumping forward|air|LK|hit|23,25
+down|2|Jumping forward|air|LP|block|17,19
+early|2|Jumping forward|air|LP|block|17,19
+down|2|Jumping forward|air|LP|hit|17,19
+early|2|Jumping forward|air|LP|hit|17,19
+early|2|Jumping forward|air|MK|block|21,18
+down|2|Jumping forward|air|MK|block|21,23
+early|2|Jumping forward|air|MK|block|22,18
+down|2|Jumping forward|air|MK|block|22,24
+early|2|Jumping forward|air|MK|block|24,18
+down|2|Jumping forward|air|MK|block|24,26
+early|2|Jumping forward|air|MK|hit|21,18
+down|2|Jumping forward|air|MK|hit|21,23
+early|2|Jumping forward|air|MK|hit|22,18
+down|2|Jumping forward|air|MK|hit|22,24
+early|2|Jumping forward|air|MK|hit|24,18
+down|2|Jumping forward|air|MK|hit|24,26
+early|2|Jumping forward, late|air|LK|block|19,18
+down|2|Jumping forward, late|air|LK|block|19,21
+early|2|Jumping forward, late|air|LK|hit|19,18
+down|2|Jumping forward, late|air|LK|hit|19,21
+early|2|Jumping forward, late|air|MK|block|19,18
+down|2|Jumping forward, late|air|MK|block|19,21
+early|2|Jumping forward, late|air|MK|hit|19,18
+down|2|Jumping forward, late|air|MK|hit|19,21
+early|2|Jumping, late|air|LK|block|19,18
+down|2|Jumping, late|air|LK|block|19,21
+early|2|Jumping, late|air|LK|hit|19,18
+down|2|Jumping, late|air|LK|hit|19,21
+early|2|Jumping, late|air|MK|block|17,18
+down|2|Jumping, late|air|MK|block|17,19
+early|2|Jumping, late|air|MK|block|19,18
+down|2|Jumping, late|air|MK|block|19,21
+early|2|Jumping, late|air|MK|hit|17,18
+down|2|Jumping, late|air|MK|hit|17,19
+early|2|Jumping, late|air|MK|hit|19,18
+down|2|Jumping, late|air|MK|hit|19,21
+down|2|Jumping, late|air|MP|block|19,21
+early|2|Jumping, late|air|MP|block|19,21
+down|2|Jumping, late|air|MP|hit|19,21
+early|2|Jumping, late|air|MP|hit|19,21
+down|2|Standing|ground|HK|block|39,40
+early|2|Standing|ground|HK|block|39,41
+down|2|Standing|ground|HK|hit|39,40
+early|2|Standing|ground|HK|hit|39,41
+down|2|Throw|ground|HP|throw|65,66
+early|2|Throw|ground|HP|throw|65,66
+down|2|Throw|ground|MP|throw|124,125
+early|2|Throw|ground|MP|throw|124,125
+down|3|Crouching|ground|HP|block|31,32
+early|3|Crouching|ground|HP|block|31,32
+down|3|Crouching|ground|HP|block|36,37
+early|3|Crouching|ground|HP|block|36,37
+down|3|Crouching|ground|HP|block|40,41
+early|3|Crouching|ground|HP|block|40,41
+down|3|Crouching|ground|HP|block|45,46
+early|3|Crouching|ground|HP|block|45,46
+down|3|Crouching|ground|HP|block|49,50
+early|3|Crouching|ground|HP|block|49,50
+down|3|Crouching|ground|HP|hit|31,32
+early|3|Crouching|ground|HP|hit|31,32
+down|3|Crouching|ground|HP|hit|36,37
+early|3|Crouching|ground|HP|hit|36,37
+down|3|Crouching|ground|HP|hit|40,41
+early|3|Crouching|ground|HP|hit|40,41
+down|3|Crouching|ground|HP|hit|45,46
+early|3|Crouching|ground|HP|hit|45,46
+down|3|Crouching|ground|HP|hit|49,50
+early|3|Crouching|ground|HP|hit|49,50
+down|3|Throw|ground|HP|throw|57,58
+early|3|Throw|ground|HP|throw|57,58
+down|4|Crouching|ground|HK|block|33,34
+early|4|Crouching|ground|HK|block|33,34
+down|4|Crouching|ground|HK|hit|33,34
+early|4|Crouching|ground|HK|hit|33,34
+down|4|Jumping forward|air|HP|block|23,25
+early|4|Jumping forward|air|HP|block|23,25
+down|4|Jumping forward|air|HP|block|25,27
+early|4|Jumping forward|air|HP|block|25,27
+down|4|Jumping forward|air|HP|hit|23,25
+early|4|Jumping forward|air|HP|hit|23,25
+down|4|Jumping forward|air|HP|hit|25,27
+early|4|Jumping forward|air|HP|hit|25,27
+down|4|Jumping forward, late|air|HP|block|12,14
+early|4|Jumping forward, late|air|HP|block|12,14
+down|4|Jumping forward, late|air|HP|hit|12,14
+early|4|Jumping forward, late|air|HP|hit|12,14
+early|4|Standing|ground|LP|block|16,14
+down|4|Standing|ground|LP|block|16,15
+early|4|Standing|ground|LP|hit|16,14
+down|4|Standing|ground|LP|hit|16,15
+down|4|Standing|ground|MK|block|25,26
+early|4|Standing|ground|MK|block|25,27
+down|4|Standing|ground|MK|hit|25,26
+early|4|Standing|ground|MK|hit|25,27
+down|4|Throw|ground|HP|throw|46,47
+early|4|Throw|ground|HP|throw|46,47
+down|4|Throw|ground|MP|throw|163,164
+early|4|Throw|ground|MP|throw|163,164
+down|5|Crouching|ground|HP|block|35,36
+early|5|Crouching|ground|HP|block|35,36
+down|5|Crouching|ground|HP|hit|35,36
+early|5|Crouching|ground|HP|hit|35,36
+down|5|Crouching|ground|LP|block|18,19
+early|5|Crouching|ground|LP|block|18,19
+down|5|Crouching|ground|LP|hit|18,19
+early|5|Crouching|ground|LP|hit|18,19
+down|5|Crouching|ground|MK|block|26,27
+early|5|Crouching|ground|MK|block|26,27
+down|5|Crouching|ground|MK|hit|26,27
+early|5|Crouching|ground|MK|hit|26,27
+down|5|Jumping|air|MK|block|26,28
+early|5|Jumping|air|MK|block|26,28
+down|5|Jumping|air|MK|hit|26,28
+early|5|Jumping|air|MK|hit|26,28
+down|5|Jumping|air|MP|block|22,24
+early|5|Jumping|air|MP|block|22,24
+down|5|Jumping|air|MP|hit|22,24
+early|5|Jumping|air|MP|hit|22,24
+down|5|Jumping forward, late|air|HP|block|13,15
+early|5|Jumping forward, late|air|HP|block|13,15
+down|5|Jumping forward, late|air|HP|hit|13,15
+early|5|Jumping forward, late|air|HP|hit|13,15
+down|5|Jumping, late|air|HP|block|13,15
+early|5|Jumping, late|air|HP|block|13,15
+down|5|Jumping, late|air|HP|hit|13,15
+early|5|Jumping, late|air|HP|hit|13,15
+down|5|Standing|ground|HP|block|36,37
+early|5|Standing|ground|HP|block|36,38
+down|5|Standing|ground|HP|block|38,39
+early|5|Standing|ground|HP|block|38,40
+down|5|Standing|ground|HP|hit|36,37
+early|5|Standing|ground|HP|hit|36,38
+down|5|Standing|ground|HP|hit|38,39
+early|5|Standing|ground|HP|hit|38,40
+down|5|Standing|ground|LP|block|22,21
+early|5|Standing|ground|LP|block|22,21
+down|5|Standing|ground|LP|hit|22,21
+early|5|Standing|ground|LP|hit|22,21
+down|5|Throw|ground|HP|throw|89,90
+early|5|Throw|ground|HP|throw|89,90
+down|5|Throw|ground|MP|throw|65,66
+early|5|Throw|ground|MP|throw|65,66
+early|6|Crouching|ground|HK|block|36,10
+down|6|Crouching|ground|HK|block|36,37
+early|6|Crouching|ground|HK|hit|36,10
+down|6|Crouching|ground|HK|hit|36,37
+early|6|Crouching|ground|LK|block|20,10
+down|6|Crouching|ground|LK|block|20,21
+early|6|Crouching|ground|LK|hit|20,10
+down|6|Crouching|ground|LK|hit|20,21
+early|6|Crouching|ground|MK|block|28,10
+down|6|Crouching|ground|MK|block|28,29
+early|6|Crouching|ground|MK|hit|28,10
+down|6|Crouching|ground|MK|hit|28,29
+early|6|Jumping forward, late|air|HK|block|11,10
+down|6|Jumping forward, late|air|HK|block|11,13
+early|6|Jumping forward, late|air|HK|hit|11,10
+down|6|Jumping forward, late|air|HK|hit|11,13
+early|6|Jumping forward, late|air|LK|block|11,10
+down|6|Jumping forward, late|air|LK|block|11,13
+early|6|Jumping forward, late|air|LK|hit|11,10
+down|6|Jumping forward, late|air|LK|hit|11,13
+early|6|Jumping forward, late|air|MK|block|11,10
+down|6|Jumping forward, late|air|MK|block|11,13
+early|6|Jumping forward, late|air|MK|hit|11,10
+down|6|Jumping forward, late|air|MK|hit|11,13
+down|6|Jumping forward, late|air|MP|block|11,13
+early|6|Jumping forward, late|air|MP|block|11,13
+down|6|Jumping forward, late|air|MP|hit|11,13
+early|6|Jumping forward, late|air|MP|hit|11,13
+early|6|Jumping, late|air|HK|block|11,10
+down|6|Jumping, late|air|HK|block|11,13
+early|6|Jumping, late|air|HK|hit|11,10
+down|6|Jumping, late|air|HK|hit|11,13
+early|6|Jumping, late|air|LK|block|11,10
+down|6|Jumping, late|air|LK|block|11,13
+early|6|Jumping, late|air|LK|hit|11,10
+down|6|Jumping, late|air|LK|hit|11,13
+early|6|Jumping, late|air|MK|block|11,10
+down|6|Jumping, late|air|MK|block|11,13
+early|6|Jumping, late|air|MK|hit|11,10
+down|6|Jumping, late|air|MK|hit|11,13
+down|6|Jumping, late|air|MP|block|11,13
+early|6|Jumping, late|air|MP|block|11,13
+down|6|Jumping, late|air|MP|hit|11,13
+early|6|Jumping, late|air|MP|hit|11,13
+early|6|Standing|ground|HK|block|30,10
+down|6|Standing|ground|HK|block|30,31
+early|6|Standing|ground|HK|hit|30,10
+down|6|Standing|ground|HK|hit|30,31
+early|6|Standing|ground|LK|block|20,10
+down|6|Standing|ground|LK|block|20,21
+early|6|Standing|ground|LK|hit|20,10
+down|6|Standing|ground|LK|hit|20,21
+early|6|Standing|ground|MK|block|28,10
+down|6|Standing|ground|MK|block|28,29
+early|6|Standing|ground|MK|hit|28,10
+down|6|Standing|ground|MK|hit|28,29
+down|6|Standing|ground|MP|block|23,24
+early|6|Standing|ground|MP|block|23,25
+down|6|Standing|ground|MP|hit|23,24
+early|6|Standing|ground|MP|hit|23,25
+early|6|Throw|ground|HK|throw|63,64
+down|6|Throw|ground|HK|throw|63,87
+down|6|Throw|ground|HP|throw|79,117
+early|6|Throw|ground|HP|throw|79,81
+early|6|Throw|ground|MK|throw|63,64
+down|6|Throw|ground|MK|throw|63,87
+down|6|Throw|ground|MP|throw|130,131
+early|6|Throw|ground|MP|throw|130,132
+down|7|Crouching|ground|LP|block|16,17
+early|7|Crouching|ground|LP|block|16,18
+down|7|Crouching|ground|LP|hit|16,17
+early|7|Crouching|ground|LP|hit|16,18
+down|7|Jumping forward|air|HP|block|24,26
+early|7|Jumping forward|air|HP|block|24,26
+down|7|Jumping forward|air|HP|hit|24,26
+early|7|Jumping forward|air|HP|hit|24,26
+down|7|Jumping, late|air|HP|block|13,15
+early|7|Jumping, late|air|HP|block|13,15
+down|7|Jumping, late|air|HP|hit|13,15
+early|7|Jumping, late|air|HP|hit|13,15
+down|7|Standing|ground|LK|block|18,19
+early|7|Standing|ground|LK|block|18,20
+down|7|Standing|ground|LK|hit|18,19
+early|7|Standing|ground|LK|hit|18,20
+down|7|Throw|ground|HP|throw|91,92
+early|7|Throw|ground|HP|throw|91,92
+down|7|Throw|ground|MP|throw|94,114
+early|7|Throw|ground|MP|throw|94,95
+down|8|Jumping forward, late|air|LP|block|11,13
+early|8|Jumping forward, late|air|LP|block|11,13
+down|8|Jumping forward, late|air|LP|block|13,15
+early|8|Jumping forward, late|air|LP|block|13,15
+down|8|Jumping forward, late|air|LP|hit|11,13
+early|8|Jumping forward, late|air|LP|hit|11,13
+down|8|Jumping forward, late|air|LP|hit|13,15
+early|8|Jumping forward, late|air|LP|hit|13,15
+down|8|Jumping forward, late|air|MK|block|13,15
+early|8|Jumping forward, late|air|MK|block|13,15
+down|8|Jumping forward, late|air|MK|hit|13,15
+early|8|Jumping forward, late|air|MK|hit|13,15
+down|8|Jumping, late|air|LP|block|12,14
+early|8|Jumping, late|air|LP|block|12,14
+down|8|Jumping, late|air|LP|block|13,15
+early|8|Jumping, late|air|LP|block|13,15
+down|8|Jumping, late|air|LP|hit|12,14
+early|8|Jumping, late|air|LP|hit|12,14
+down|8|Jumping, late|air|LP|hit|13,15
+early|8|Jumping, late|air|LP|hit|13,15
+down|8|Standing|ground|HK|block|34,35
+early|8|Standing|ground|HK|block|34,36
+down|8|Standing|ground|HK|hit|34,35
+early|8|Standing|ground|HK|hit|34,36
+early|8|Standing|ground|LP|block|20,17
+down|8|Standing|ground|LP|block|20,19
+early|8|Standing|ground|LP|hit|20,17
+down|8|Standing|ground|LP|hit|20,19
+down|8|Throw|ground|HP|throw|89,90
+early|8|Throw|ground|HP|throw|89,90
+early|8|Throw|ground|MP|throw|81,82
+down|8|Throw|ground|MP|throw|81,89
+down|9|Crouching|ground|HK|block|64,65
+early|9|Crouching|ground|HK|block|64,65
+down|9|Crouching|ground|HK|block|81,82
+early|9|Crouching|ground|HK|block|81,82
+down|9|Crouching|ground|HK|hit|81,82
+early|9|Crouching|ground|HK|hit|81,82
+early|9|Jumping|air|LK|block|39,18
+down|9|Jumping|air|LK|block|39,44
+early|9|Jumping|air|LK|hit|39,18
+down|9|Jumping|air|LK|hit|39,44
+down|9|Jumping|air|LP|block|37,44
+early|9|Jumping|air|LP|block|37,45
+down|9|Jumping|air|LP|hit|37,44
+early|9|Jumping|air|LP|hit|37,45
+early|9|Jumping|air|MK|block|44,18
+down|9|Jumping|air|MK|block|44,46
+early|9|Jumping|air|MK|hit|44,18
+down|9|Jumping|air|MK|hit|44,46
+early|9|Jumping back|air|LK|block|39,18
+down|9|Jumping back|air|LK|block|39,44
+early|9|Jumping back|air|LK|hit|39,18
+down|9|Jumping back|air|LK|hit|39,44
+down|9|Jumping back|air|LP|block|37,44
+early|9|Jumping back|air|LP|block|37,45
+down|9|Jumping back|air|LP|hit|37,44
+early|9|Jumping back|air|LP|hit|37,45
+early|9|Jumping back|air|MK|block|44,18
+down|9|Jumping back|air|MK|block|44,46
+early|9|Jumping back|air|MK|hit|44,18
+down|9|Jumping back|air|MK|hit|44,46
+early|9|Jumping back, late|air|HK|block|18,18
+down|9|Jumping back, late|air|HK|block|18,20
+early|9|Jumping back, late|air|HK|block|19,18
+down|9|Jumping back, late|air|HK|block|19,21
+early|9|Jumping back, late|air|HK|hit|18,18
+down|9|Jumping back, late|air|HK|hit|18,20
+early|9|Jumping back, late|air|HK|hit|19,18
+down|9|Jumping back, late|air|HK|hit|19,21
+early|9|Jumping back, late|air|MK|block|19,18
+down|9|Jumping back, late|air|MK|block|19,21
+early|9|Jumping back, late|air|MK|hit|19,18
+down|9|Jumping back, late|air|MK|hit|19,21
+early|9|Jumping forward|air|LK|block|39,18
+down|9|Jumping forward|air|LK|block|39,44
+early|9|Jumping forward|air|LK|hit|39,18
+down|9|Jumping forward|air|LK|hit|39,44
+down|9|Jumping forward|air|LP|block|37,44
+early|9|Jumping forward|air|LP|block|37,45
+down|9|Jumping forward|air|LP|hit|37,44
+early|9|Jumping forward|air|LP|hit|37,45
+early|9|Jumping forward|air|MK|block|44,18
+down|9|Jumping forward|air|MK|block|44,46
+early|9|Jumping forward|air|MK|hit|44,18
+down|9|Jumping forward|air|MK|hit|44,46
+early|9|Jumping forward, late|air|HK|block|19,18
+down|9|Jumping forward, late|air|HK|block|19,21
+early|9|Jumping forward, late|air|HK|hit|19,18
+down|9|Jumping forward, late|air|HK|hit|19,21
+early|9|Jumping forward, late|air|LK|block|19,18
+down|9|Jumping forward, late|air|LK|block|19,21
+early|9|Jumping forward, late|air|LK|hit|19,18
+down|9|Jumping forward, late|air|LK|hit|19,21
+early|9|Jumping forward, late|air|MK|block|19,18
+down|9|Jumping forward, late|air|MK|block|19,21
+early|9|Jumping forward, late|air|MK|hit|19,18
+down|9|Jumping forward, late|air|MK|hit|19,21
+early|9|Jumping, late|air|HK|block|18,18
+down|9|Jumping, late|air|HK|block|18,20
+early|9|Jumping, late|air|HK|block|19,18
+down|9|Jumping, late|air|HK|block|19,21
+early|9|Jumping, late|air|HK|hit|18,18
+down|9|Jumping, late|air|HK|hit|18,20
+early|9|Jumping, late|air|HK|hit|19,18
+down|9|Jumping, late|air|HK|hit|19,21
+early|9|Jumping, late|air|LK|block|19,18
+down|9|Jumping, late|air|LK|block|19,21
+early|9|Jumping, late|air|LK|hit|19,18
+down|9|Jumping, late|air|LK|hit|19,21
+down|9|Jumping, late|air|LP|block|19,21
+early|9|Jumping, late|air|LP|block|19,21
+down|9|Jumping, late|air|LP|hit|19,21
+early|9|Jumping, late|air|LP|hit|19,21
+early|9|Jumping, late|air|MK|block|19,18
+down|9|Jumping, late|air|MK|block|19,21
+early|9|Jumping, late|air|MK|hit|19,18
+down|9|Jumping, late|air|MK|hit|19,21
+down|9|Standing|ground|HP|block|49,50
+early|9|Standing|ground|HP|block|49,51
+down|9|Standing|ground|HP|hit|49,50
+early|9|Standing|ground|HP|hit|49,51
+down|9|Standing|ground|MP|block|16,17
+early|9|Standing|ground|MP|block|16,18
+down|9|Standing|ground|MP|block|17,18
+early|9|Standing|ground|MP|block|17,19
+down|9|Standing|ground|MP|block|19,20
+early|9|Standing|ground|MP|block|19,21
+down|9|Standing|ground|MP|block|22,23
+early|9|Standing|ground|MP|block|22,24
+down|9|Standing|ground|MP|block|24,25
+early|9|Standing|ground|MP|block|24,26
+down|9|Standing|ground|MP|block|25,26
+early|9|Standing|ground|MP|block|25,27
+down|9|Standing|ground|MP|hit|16,17
+early|9|Standing|ground|MP|hit|16,18
+down|9|Standing|ground|MP|hit|17,18
+early|9|Standing|ground|MP|hit|17,19
+down|9|Standing|ground|MP|hit|19,20
+early|9|Standing|ground|MP|hit|19,21
+down|9|Standing|ground|MP|hit|22,23
+early|9|Standing|ground|MP|hit|22,24
+down|9|Standing|ground|MP|hit|24,25
+early|9|Standing|ground|MP|hit|24,26
+down|9|Standing|ground|MP|hit|25,26
+early|9|Standing|ground|MP|hit|25,27
+down|9|Standing|ground|MP|hit|27,28
+early|9|Standing|ground|MP|hit|27,29
+down|9|Throw|ground|HP|throw|95,96
+early|9|Throw|ground|HP|throw|95,97
+down|9|Throw|ground|MP|throw|57,58
+early|9|Throw|ground|MP|throw|57,58
+early|10|Crouching|ground|HK|block|46,14
+down|10|Crouching|ground|HK|block|46,47
+early|10|Crouching|ground|HK|hit|46,14
+down|10|Crouching|ground|HK|hit|46,47
+early|10|Crouching|ground|LK|block|30,14
+down|10|Crouching|ground|LK|block|30,31
+early|10|Crouching|ground|LK|hit|30,14
+down|10|Crouching|ground|LK|hit|30,31
+down|10|Crouching|ground|LP|block|28,29
+early|10|Crouching|ground|LP|block|28,29
+down|10|Crouching|ground|LP|block|32,33
+early|10|Crouching|ground|LP|block|32,33
+down|10|Crouching|ground|LP|hit|28,29
+early|10|Crouching|ground|LP|hit|28,29
+down|10|Crouching|ground|LP|hit|32,33
+early|10|Crouching|ground|LP|hit|32,33
+early|10|Crouching|ground|MK|block|38,14
+down|10|Crouching|ground|MK|block|38,39
+early|10|Crouching|ground|MK|hit|38,14
+down|10|Crouching|ground|MK|hit|38,39
+early|10|Jumping|air|HK|block|16,14
+down|10|Jumping|air|HK|block|16,18
+early|10|Jumping|air|HK|hit|16,14
+down|10|Jumping|air|HK|hit|16,18
+early|10|Jumping|air|LK|block|16,14
+down|10|Jumping|air|LK|block|16,18
+early|10|Jumping|air|LK|hit|16,14
+down|10|Jumping|air|LK|hit|16,18
+early|10|Jumping|air|MK|block|16,14
+down|10|Jumping|air|MK|block|16,18
+early|10|Jumping|air|MK|hit|16,14
+down|10|Jumping|air|MK|hit|16,18
+early|10|Jumping back|air|HK|block|15,14
+down|10|Jumping back|air|HK|block|15,17
+early|10|Jumping back|air|HK|hit|15,14
+down|10|Jumping back|air|HK|hit|15,17
+early|10|Jumping back|air|LK|block|15,14
+down|10|Jumping back|air|LK|block|15,17
+early|10|Jumping back|air|LK|hit|15,14
+down|10|Jumping back|air|LK|hit|15,17
+early|10|Jumping back|air|MK|block|15,14
+down|10|Jumping back|air|MK|block|15,17
+early|10|Jumping back|air|MK|hit|15,14
+down|10|Jumping back|air|MK|hit|15,17
+down|10|Jumping back|air|MP|block|18,20
+early|10|Jumping back|air|MP|block|18,20
+down|10|Jumping back|air|MP|hit|18,20
+early|10|Jumping back|air|MP|hit|18,20
+early|10|Jumping back, late|air|HK|block|15,14
+down|10|Jumping back, late|air|HK|block|15,17
+early|10|Jumping back, late|air|HK|hit|15,14
+down|10|Jumping back, late|air|HK|hit|15,17
+early|10|Jumping back, late|air|LK|block|15,14
+down|10|Jumping back, late|air|LK|block|15,17
+early|10|Jumping back, late|air|LK|hit|15,14
+down|10|Jumping back, late|air|LK|hit|15,17
+early|10|Jumping back, late|air|MK|block|15,14
+down|10|Jumping back, late|air|MK|block|15,17
+early|10|Jumping back, late|air|MK|hit|15,14
+down|10|Jumping back, late|air|MK|hit|15,17
+early|10|Jumping forward|air|HK|block|15,14
+down|10|Jumping forward|air|HK|block|15,17
+early|10|Jumping forward|air|HK|hit|15,14
+down|10|Jumping forward|air|HK|hit|15,17
+early|10|Jumping forward|air|LK|block|15,14
+down|10|Jumping forward|air|LK|block|15,17
+early|10|Jumping forward|air|LK|hit|15,14
+down|10|Jumping forward|air|LK|hit|15,17
+early|10|Jumping forward|air|MK|block|15,14
+down|10|Jumping forward|air|MK|block|15,17
+early|10|Jumping forward|air|MK|hit|15,14
+down|10|Jumping forward|air|MK|hit|15,17
+early|10|Jumping forward, late|air|HK|block|15,14
+down|10|Jumping forward, late|air|HK|block|15,17
+early|10|Jumping forward, late|air|HK|hit|15,14
+down|10|Jumping forward, late|air|HK|hit|15,17
+early|10|Jumping forward, late|air|LK|block|15,14
+down|10|Jumping forward, late|air|LK|block|15,17
+early|10|Jumping forward, late|air|LK|hit|15,14
+down|10|Jumping forward, late|air|LK|hit|15,17
+early|10|Jumping forward, late|air|MK|block|15,14
+down|10|Jumping forward, late|air|MK|block|15,17
+early|10|Jumping forward, late|air|MK|hit|15,14
+down|10|Jumping forward, late|air|MK|hit|15,17
+early|10|Jumping, late|air|HK|block|15,14
+down|10|Jumping, late|air|HK|block|15,17
+early|10|Jumping, late|air|HK|hit|15,14
+down|10|Jumping, late|air|HK|hit|15,17
+early|10|Jumping, late|air|LK|block|15,14
+down|10|Jumping, late|air|LK|block|15,17
+early|10|Jumping, late|air|LK|hit|15,14
+down|10|Jumping, late|air|LK|hit|15,17
+early|10|Jumping, late|air|MK|block|15,14
+down|10|Jumping, late|air|MK|block|15,17
+early|10|Jumping, late|air|MK|hit|15,14
+down|10|Jumping, late|air|MK|hit|15,17
+early|10|Standing|ground|HK|block|52,14
+down|10|Standing|ground|HK|block|52,53
+early|10|Standing|ground|HK|hit|52,14
+down|10|Standing|ground|HK|hit|52,53
+early|10|Standing|ground|LK|block|36,14
+down|10|Standing|ground|LK|block|36,37
+early|10|Standing|ground|LK|hit|36,14
+down|10|Standing|ground|LK|hit|36,37
+early|10|Standing|ground|MK|block|44,14
+down|10|Standing|ground|MK|block|44,45
+early|10|Standing|ground|MK|hit|44,14
+down|10|Standing|ground|MK|hit|44,45
+down|10|Throw|ground|HP|throw|74,75
+early|10|Throw|ground|HP|throw|74,75
+down|10|Throw|ground|MP|throw|157,158
+early|10|Throw|ground|MP|throw|157,158
+down|11|Crouching|ground|HK|block|23,24
+early|11|Crouching|ground|HK|block|23,24
+down|11|Crouching|ground|HK|block|26,27
+early|11|Crouching|ground|HK|block|26,27
+down|11|Crouching|ground|HK|block|29,30
+early|11|Crouching|ground|HK|block|29,30
+down|11|Crouching|ground|HK|block|33,34
+early|11|Crouching|ground|HK|block|33,34
+down|11|Crouching|ground|HK|block|37,38
+early|11|Crouching|ground|HK|block|37,38
+down|11|Crouching|ground|HK|hit|23,24
+early|11|Crouching|ground|HK|hit|23,24
+down|11|Crouching|ground|HK|hit|26,27
+early|11|Crouching|ground|HK|hit|26,27
+down|11|Crouching|ground|HK|hit|29,30
+early|11|Crouching|ground|HK|hit|29,30
+down|11|Crouching|ground|HK|hit|33,34
+early|11|Crouching|ground|HK|hit|33,34
+down|11|Crouching|ground|HK|hit|37,38
+early|11|Crouching|ground|HK|hit|37,38
+down|11|Crouching|ground|MK|block|16,17
+early|11|Crouching|ground|MK|block|16,17
+down|11|Crouching|ground|MK|hit|16,17
+early|11|Crouching|ground|MK|hit|16,17
+down|11|Jumping back|air|HP|block|1,1
+down|11|Jumping back|air|HP|block|1,2
+early|11|Jumping back|air|HP|block|1,2
+down|11|Jumping back|air|HP|block|3,5
+early|11|Jumping back|air|HP|block|3,5
+down|11|Jumping back|air|HP|block|6,8
+early|11|Jumping back|air|HP|block|6,8
+down|11|Jumping back|air|HP|hit|1,1
+down|11|Jumping back|air|HP|hit|1,2
+early|11|Jumping back|air|HP|hit|1,2
+down|11|Jumping back|air|HP|hit|3,5
+early|11|Jumping back|air|HP|hit|3,5
+down|11|Jumping back|air|HP|hit|6,8
+early|11|Jumping back|air|HP|hit|6,8
+down|11|Jumping forward|air|MP|block|9,11
+early|11|Jumping forward|air|MP|block|9,11
+down|11|Jumping forward|air|MP|hit|9,11
+early|11|Jumping forward|air|MP|hit|9,11
+down|11|Jumping forward, late|air|HP|block|1,3
+early|11|Jumping forward, late|air|HP|block|1,3
+down|11|Jumping forward, late|air|HP|block|2,4
+early|11|Jumping forward, late|air|HP|block|2,4
+down|11|Jumping forward, late|air|HP|hit|1,3
+early|11|Jumping forward, late|air|HP|hit|1,3
+down|11|Jumping forward, late|air|HP|hit|2,4
+early|11|Jumping forward, late|air|HP|hit|2,4
+down|11|Jumping forward, late|air|LK|block|11,13
+early|11|Jumping forward, late|air|LK|block|11,13
+down|11|Jumping forward, late|air|LK|block|13,15
+early|11|Jumping forward, late|air|LK|block|13,15
+down|11|Jumping forward, late|air|LK|hit|11,13
+early|11|Jumping forward, late|air|LK|hit|11,13
+down|11|Jumping forward, late|air|LK|hit|13,15
+early|11|Jumping forward, late|air|LK|hit|13,15
+down|11|Jumping forward, late|air|MK|block|13,15
+early|11|Jumping forward, late|air|MK|block|13,15
+down|11|Jumping forward, late|air|MK|hit|13,15
+early|11|Jumping forward, late|air|MK|hit|13,15
+down|11|Jumping forward, late|air|MP|block|10,12
+early|11|Jumping forward, late|air|MP|block|10,12
+down|11|Jumping forward, late|air|MP|hit|10,12
+early|11|Jumping forward, late|air|MP|hit|10,12
+down|11|Standing|ground|MK|block|22,23
+early|11|Standing|ground|MK|block|22,24
+down|11|Standing|ground|MK|hit|22,23
+early|11|Standing|ground|MK|hit|22,24
+down|11|Throw|ground|HP|throw|83,84
+early|11|Throw|ground|HP|throw|83,84
+down|11|Throw|ground|MP|throw|48,49
+early|11|Throw|ground|MP|throw|48,49
+down|12|Crouching|ground|MP|block|18,19
+early|12|Crouching|ground|MP|block|18,19
+down|12|Crouching|ground|MP|hit|18,19
+early|12|Crouching|ground|MP|hit|18,19
+down|12|Jumping, late|air|HP|block|11,13
+early|12|Jumping, late|air|HP|block|11,13
+down|12|Jumping, late|air|HP|hit|11,13
+early|12|Jumping, late|air|HP|hit|11,13
+down|12|Jumping, late|air|LK|block|11,13
+early|12|Jumping, late|air|LK|block|11,13
+down|12|Jumping, late|air|LK|hit|11,13
+early|12|Jumping, late|air|LK|hit|11,13
+down|12|Throw|ground|HK|throw|98,99
+early|12|Throw|ground|HK|throw|98,99
+down|12|Throw|ground|HP|throw|68,69
+early|12|Throw|ground|HP|throw|68,69
+down|12|Throw|ground|MK|throw|129,130
+early|12|Throw|ground|MK|throw|129,130
+down|12|Throw|ground|MP|throw|65,66
+early|12|Throw|ground|MP|throw|65,66

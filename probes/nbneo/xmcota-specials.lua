@@ -15,7 +15,7 @@
 --   PASS: 13 "ready ... true", 450 "travel" lines, none of them "|none|", no ERR, the same twice; then the tool's own line.
 --   PROBE_WAIT=53 (begin 13 ticks later) and PROBE_GAP=120 (the opponent nearer) are the two others for its --varies.
 -- travel|character|move|ground or air|motion|button|F=ticks until it stands again, - = not within 400|gap=smallest,largest[,touched groups the opponent played][,halt=ticks the opponent
---   stood still]|hits=first-last tick:attack number[p],...|path|things; p = something it threw. path = dx:dy:frame[s][~]*ticks from where it stood, s = it cannot be hit (+0x84 is 0),
+--   stood still]|hits=first-last tick:attack number[p],...|path|things; p = something it threw. path = dx:dy:frame[s][~]*ticks from where it stood on the floor (Magneto bobs above and below it), s = it cannot be hit (+0x84 is 0),
 --   ~ = it faces the other way. things = first tick;path of the same kind, but with the PICTURE record it shows (+0x40), and s = it cannot hit
 -- object|character|frame|picture:graphics page:8 box ids|ticks. stance|character|byte +0xA2|frames seen with it
 -- The game skips no tick and adds none for this (0xFF4824 = 0 [ROM 0x00367E]). The opponent stays GAP pixels ahead, takes no hits (+0x84) and pushes nobody (+0x10A counts down to it [ROM 0x00A010]).
@@ -98,7 +98,7 @@ local function finish(path) if path.last then path[#path + 1] = path.last .. '*'
 -- lead|character|name|air|motion|button|<x:y:record*ticks ...>: the jump up to the tick before the move, from the first tick that is not standing. x and y as in the travel line
 local function lead(id, name, motion, button)
   local l, from = trip.before, 1; if not trip.start then return end
-  for k, v in ipairs(l) do if v[2] == 0 and v[5] == 0 then from = k + 1 end end
+  for k, v in ipairs(l) do if math.abs(v[2]) < 4 and v[5] == 0 then from = k + 1 end end
   local out, last, n = {}, nil, 0
   for k = from, #l + 1 do local v = l[k]; local s = v and ('%d:%d:%06X%s'):format((v[1] - trip.x) * trip.side, v[2], v[3], v[4] ~= trip.face and '~' or '')
     if s == last then n = n + 1 else if last then out[#out + 1] = last .. '*' .. n end; last, n = s, 1 end end
@@ -227,7 +227,7 @@ local function measure(id, dir)
         assert(nb.state.load(dir .. '/fight.nbs')); local before, rest = motion:match('^(%a+) (%d+)$')
         if before == 'after' then perform('63214', MANY.PP, false); nb.mem.set_u8(W, P1 + METER - B, FULL_METER) elseif before == 'hurt' then HEALTH = 0x40 end
         local side = u16(P1 + 0x0C) < u16(P2 + 0x0C) and 1 or -1
-        trip = {t = 0, side = side, x = 0, y = s16(P1 + 0x10), path = {}, before = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, anims = {}, low = 9999, high = -9999}
+        trip = {t = 0, side = side, x = 0, y = 468, path = {}, before = {}, things = {}, live = {}, old = {}, hits = {}, halts = {}, anims = {}, low = 9999, high = -9999}
         for k in anims:gmatch('%S+') do trip.anims[k] = true end
         if before ~= 'after' then for _, a in ipairs(objects()) do if u32(a + 0x34) > 0 then trip.old[a] = true end end end      -- Spiral's swords are part of what follows
         for _ = 1, tonumber(os.getenv('PROBE_WAIT') or 40) do step() end                                 -- the camera settles between the two

@@ -21,7 +21,7 @@ from pathlib import Path
 from cps2 import gfx, roms
 from cps2.viewer import speeds
 from cps2.viewer import PHASES, Anim, Box, Character, Frame, Game, Move, Name, Palette, Performance, leads, slug, xmcota_guard, xmvsf_stages
-from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, stances, stuck, tokens, travels, varies, version, near as nearby
+from cps2.viewer.xmvsf import GREYS, Contacts, JUMP, MAX_FRAMES, SHARED, SPARKS, THROW, UNKNOWN, Rom as Successor, _own, _other, _risen, _solo, _spans, _spread, _throws, JUMPS, presses, pressing, stances, stuck, tokens, travels, varies, version, near as nearby
 
 RECORD, IDS = 8, 16
 MOVES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/special-anims.json"      # tools/xmvsf_specials.py --game xmcota
@@ -33,6 +33,7 @@ LOOSE = ("Carbonadium Coil", "Sentinel Force")      # they do not always touch w
 GETS_UP = {0: 35, 6: 28, 7: 23, 9: 39}              # ticks of +0xA0 = 0x1A after a crouching HK; the others take 31 [MEASURED], the last two of them can be cut short. Juggernaut's armour kept them up
 METER = 0x8E                                          # a full one [MEASURED +0x195]
 TRAVEL, STANCES, OBJECTS, VARIES = (MOVES.parent / "sources" / n for n in ("travel.txt", "stances.txt", "objects.txt", "varies.txt"))      # tools/xmcota_travel.py
+JUMPING, PRESSES = (TRAVEL.with_name(n) for n in ("jump-travel.txt", "jump-timing.txt"))      # tools/xmcota_jumps.py: jumping attacks from every jump, and when they can be pressed
 NEAR = TRAVEL.with_name("near.txt")                    # tools/xmcota_travel.py --near: Akuma's standing attacks up close
 # "up to so many pixels", from the middle of the attacker to the nearest edge of the other one's hurt boxes (the word +0xB6 [ROM 0x00A880 to 0x00A97C]): LP, MP and MK, HP, HK of
 # Akuma are other ones there [ROM 0x034636, 0x034690, 0x0346EA, 0x034834, 0x03488E]. Nothing else in the program compares that word. Checked against 7 opponents: near-limits.txt
@@ -163,8 +164,14 @@ class Followed(Contacts):
         last = stuck(own, False)
         if not last:
             return 1
+        if key[1].startswith("Jumping"):                         # on the second tick on the ground, also after a fall. What works sooner is a chain [MEASURED, chains.txt]
+            ground = next((i for i, w in enumerate((w for w, n in tokens(own) for _ in range(n)), 1) if i > last and "^" not in w), None)
+            if ground:
+                return ground + 1
+        if key[1] == "Standing" and key[3] == "LP" and any(s is not None and s < l for (l, s), _ in self.presses.get(key, ())):
+            return last                                          # one light punch after another; crouching works on the tick before [MEASURED, chains.txt]
         twin = key[:4] + ("block" if key[4] == "hit" else "hit",)
-        tests = [(k != key, abs(l - last), s - l) for k in (key, twin) for (l, s), _ in self.presses.get(k, ()) if s is not None and (k, l) != without and s - l <= 3]
+        tests = [(k != key, abs(l - last), s - l) for k in (key, twin) for (l, s), _ in self.presses.get(k, ()) if s is not None and (k, l) != without and 0 <= s - l <= 3]      # sooner: a punch that chains from this one, which is not free yet
         if tests:                                                # how long after its last tick a move is free is the move's own
             return last + min(tests)[2]
         then = [w for w, n in tokens(own) for _ in range(n)][last:last + 1]
@@ -258,7 +265,7 @@ def _performed(rom, number, runs, several, everybodys, varying, frames_of, move,
     return out
 
 
-def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, follows, near, body):
+def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, follows, near, body, pressed):
     """give a character its special moves, and name the animations that only one or two of them play"""
     users = {}
     for m in rows:
@@ -293,7 +300,17 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, 
                 shown = [p for _, _, r, seen in parts for p in _performed(rom, number, [r], False, everybodys, (), frames_of, stance, follows, seen)]
                 for p, (p.apart, p.label, _, _) in zip(shown, parts):
                     p.edge = True
-            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in dict.fromkeys(by_record[p[2]] for r in (run, close) if r for p in r[5] if p[2] in by_record)], [], shown, "Normals"))
+            played = [run, close]
+            for move in JUMPS if stance == "Jumping" else ():
+                late = [r for r in runs.get((number, move), ()) if r[1] == run[1] and r[4]] if move != stance else [run]                 # without a hit: pressed too late, no version
+                if move != stance:
+                    shown += _performed(rom, number, late, False, everybodys, (), frames_of, move, follows)
+                    played += late
+                for p in shown[-len(late):] if late else ():
+                    p.label, timing = JUMPS[move], pressed.get((number, JUMPS[move].removeprefix("jump ").removesuffix(", late").replace("straight up", "up"), run[1]))
+                    if timing and timing[1]:
+                        p.facts.insert(2, pressing(timing))
+            c.moves.append(Move("%s %s" % (stance, run[1]), [(i, "") for i in dict.fromkeys(by_record[p[2]] for r in played if r for p in r[5] if p[2] in by_record)], [], shown, "Normals"))
     for a in c.anims:
         if a.id in users and len(users[a.id]) <= 2:
             a.names.append(Name(" / ".join(users[a.id]), "MEASURED", "the input was made in the emulator, and the game played this; the move's name is from a published move list"))
@@ -302,9 +319,10 @@ def _moves(c, rows, normals, rom, number, runs, everybodys, varying, frames_of, 
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
     named, special = (json.loads(p.read_text())["characters"] for p in (NAMES, MOVES))
-    stance_of, runs, varying, made = stances(STANCES.read_text()), _risen(rom, travels(TRAVEL.read_text()), 4, 0), varies(VARIES.read_text()), objects(OBJECTS.read_text())
+    stance_of, runs, varying, made = stances(STANCES.read_text()), _risen(rom, travels(TRAVEL.read_text() + JUMPING.read_text()), 4, 0), varies(VARIES.read_text()), objects(OBJECTS.read_text())
     follows = contacts(CONTACTS.read_text())
     close, body = nearby(NEAR.read_text()), edge(rom, 1, rom.walk(rom.groups(1)[0][0])[0][0][3])                # 1: the one of contacts.txt
+    pressed = presses(PRESSES.read_text(), lambda who, record: rom.boxes(who, rom.u32(record) & 0xFFFFFF)[0])
     users = {}
     for (who, _), rs in runs.items():
         for q in {q[2] for r in rs for _, p in r[6] for q in p}:
@@ -335,7 +353,7 @@ def load(pack) -> Game:
             pieces, note = rom.pieces(number, rom.u32(q), page)
             frames_of[q] = q
             c.anims.append(Anim(SPARKS, sum(a.group == SPARKS for a in c.anims), q, [Frame(q, 1, pieces, *rom.boxes(number, q, ids), note=note, hold=True)], ("hold",), []))
-        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of, follows, close, body)
+        _moves(c, special.get(name, []), named[name], rom, number, runs, everybodys, varying, frames_of, follows, close, body, pressed)
         _throws(c, number, (NAMES.parent / "sources/throws.txt").read_text(), pack.get("viewer.characters"),
                 lambda where, buttons: [(SOONER["throw"], "%s ticks" % _spread([n for b in buttons for n in gains(follows, (number, "Throw", where, b)).get("throw", [])]))]
                 if any("throw" in gains(follows, (number, "Throw", where, b)) for b in buttons) else [])
