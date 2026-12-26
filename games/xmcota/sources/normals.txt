@@ -1,0 +1,715 @@
+xmcota| press|0|crouch|1|3-1|15-0:0B17C6|230
+xmcota| press|0|crouch|2|3-1|15-1:0B1806|230
+xmcota| press|0|crouch|3|3-1|15-2:0B185E|230
+xmcota| press|0|crouch|4|3-1|16-0:0B1942 3-1:0B1026|230
+xmcota| press|0|crouch|5|3-1|16-1:0B196E|230
+xmcota| press|0|crouch|6|3-1|16-2:0B19B2|230
+xmcota| press|0|hold back|1|0-2|7-0:0B159E|245
+xmcota| press|0|hold back|2|0-2|7-1:0B15CA|245
+xmcota| press|0|hold back|3|0-2|7-2:0B163A|245
+xmcota| press|0|hold back|4|0-2|8-0:0B1696 0-2:0B10DE|245
+xmcota| press|0|hold back|5|0-2|8-1:0B16DA|245
+xmcota| press|0|hold back|6|0-2|8-2:0B1772|245
+xmcota| press|0|hold forward|1|0-1|7-0:0B159E 0-1:0B105A|210
+xmcota| press|0|hold forward|2|0-1|7-1:0B15CA|210
+xmcota| press|0|hold forward|3|0-1|7-2:0B163A|210
+xmcota| press|0|hold forward|4|0-1|8-0:0B1696 0-1:0B105A|210
+xmcota| press|0|hold forward|5|0-1|8-1:0B16DA|210
+xmcota| press|0|hold forward|6|0-1|8-2:0B1772|210
+xmcota| press|0|jump back|1|1-2|17-3:0B1A06|297
+xmcota| press|0|jump back|2|1-2|17-4:0B1A2A|297
+xmcota| press|0|jump back|3|1-2|17-5:0B1A8A|297
+xmcota| press|0|jump back|4|1-2|18-3:0B1AEA|297
+xmcota| press|0|jump back|5|1-2|18-4:0B1B16|297
+xmcota| press|0|jump back|6|1-2|18-2:0B1B4A|297
+xmcota| press|0|jump forward|1|1-1|17-3:0B1A06|166
+xmcota| press|0|jump forward|2|1-1|17-4:0B1A2A|166
+xmcota| press|0|jump forward|3|1-1|17-5:0B1A8A|166
+xmcota| press|0|jump forward|4|1-1|18-3:0B1AEA|166
+xmcota| press|0|jump forward|5|1-1|18-4:0B1B16|166
+xmcota| press|0|jump forward|6|1-1|18-2:0B1B4A|166
+xmcota| press|0|jump|1|1-0|17-0:0B1A06|230
+xmcota| press|0|jump|2|1-0|17-1:0B1A2A|230
+xmcota| press|0|jump|3|1-0|17-2:0B1A8A|230
+xmcota| press|0|jump|4|1-0|18-0:0B1AEA|230
+xmcota| press|0|jump|5|1-0|18-1:0B1B16|230
+xmcota| press|0|jump|6|1-0|18-2:0B1B4A|230
+xmcota| press|0|near crouch|1|3-1|15-0:0B17C6|44
+xmcota| press|0|near crouch|2|3-1|15-1:0B17FE|44
+xmcota| press|0|near crouch|3|3-1|15-2:0B185E|44
+xmcota| press|0|near crouch|4|3-1|16-0:0B193A|44
+xmcota| press|0|near crouch|5|3-1|16-1:0B1966|44
+xmcota| press|0|near crouch|6|3-1|16-2:0B19A2|44
+xmcota| press|0|near|1|0-3|7-0:0B1596|40
+xmcota| press|0|near|2|0-3|7-1:0B15C2|40
+xmcota| press|0|near|3|0-3|7-2:0B163A|40
+xmcota| press|0|near|4|0-3|8-0:0B168E|40
+xmcota| press|0|near|5|0-3|8-1:0B16D2|40
+xmcota| press|0|near|6|0-3|8-2:0B176A|40
+xmcota| press|0|stand|1|0-0|7-0:0B1596 0-0:0B0F9A|230
+xmcota| press|0|stand|2|0-0|7-1:0B15C2|230
+xmcota| press|0|stand|3|0-0|7-2:0B163A|230
+xmcota| press|0|stand|4|0-0|8-0:0B168E 0-0:0B0F9A|230
+xmcota| press|0|stand|5|0-0|8-1:0B16D2|230
+xmcota| press|0|stand|6|0-0|8-2:0B176A|230
+xmcota| press|10|crouch|1|3-1|15-0:0AB562|232
+xmcota| press|10|crouch|2|3-1|15-1:0AB5B6|232
+xmcota| press|10|crouch|3|3-1|15-2:0AB65E|232
+xmcota| press|10|crouch|4|3-1|16-0:0AB4CE|232
+xmcota| press|10|crouch|5|3-1|16-1:0AB4EA|232
+xmcota| press|10|crouch|6|3-1|16-2:0AB51E|232
+xmcota| press|10|hold back|1|0-2|7-0:0AB292|239
+xmcota| press|10|hold back|2|0-2|7-1:0AB2DA|239
+xmcota| press|10|hold back|3|0-2|7-2:0AB31E|239
+xmcota| press|10|hold back|4|0-2|8-0:0AB362|239
+xmcota| press|10|hold back|5|0-2|8-1:0AB3CE|239
+xmcota| press|10|hold back|6|0-2|8-2:0AB44A|239
+xmcota| press|10|hold forward|1|0-1|7-0:0AB292|225
+xmcota| press|10|hold forward|2|0-1|7-1:0AB2DA|225
+xmcota| press|10|hold forward|3|0-1|7-2:0AB31E|225
+xmcota| press|10|hold forward|4|0-1|8-0:0AB362|225
+xmcota| press|10|hold forward|5|0-1|8-1:0AB3CE|225
+xmcota| press|10|hold forward|6|0-1|8-2:0AB44A|225
+xmcota| press|10|jump back|1|1-2|17-3:0AB69A|271
+xmcota| press|10|jump back|2|1-2|17-4:0AB6DE|271
+xmcota| press|10|jump back|3|1-2|17-5:0AB782|271
+xmcota| press|10|jump back|4|1-2|18-3:0AB7F2|271
+xmcota| press|10|jump back|5|1-2|18-4:0AB81E|271
+xmcota| press|10|jump back|6|1-2|18-5:0AB85A|271
+xmcota| press|10|jump forward|1|1-1|17-3:0AB69A|204
+xmcota| press|10|jump forward|2|1-1|17-4:0AB6DE|204
+xmcota| press|10|jump forward|3|1-1|17-5:0AB782|204
+xmcota| press|10|jump forward|4|1-1|18-3:0AB7F2|204
+xmcota| press|10|jump forward|5|1-1|18-4:0AB81E|204
+xmcota| press|10|jump forward|6|1-1|18-5:0AB85A|204
+xmcota| press|10|jump|1|1-0|17-0:0AB69A|232
+xmcota| press|10|jump|2|1-0|17-1:0AB6DE|232
+xmcota| press|10|jump|3|1-0|17-2:0AB782|232
+xmcota| press|10|jump|4|1-0|18-0:0AB7F2|232
+xmcota| press|10|jump|5|1-0|18-1:0AB81E|232
+xmcota| press|10|jump|6|1-0|18-2:0AB85A|232
+xmcota| press|10|near crouch|1|3-1|15-0:0AB562|52
+xmcota| press|10|near crouch|2|3-1|15-1:0AB5B6|52
+xmcota| press|10|near crouch|3|3-1|15-2:0AB65E|52
+xmcota| press|10|near crouch|4|3-1|16-0:0AB4CE|52
+xmcota| press|10|near crouch|5|3-1|16-1:0AB4EA|52
+xmcota| press|10|near crouch|6|3-1|16-2:0AB51E|52
+xmcota| press|10|near|1|0-3|7-0:0AB292|52
+xmcota| press|10|near|2|0-3|7-1:0AB2DA|52
+xmcota| press|10|near|3|0-3|7-2:0AB31E|52
+xmcota| press|10|near|4|0-3|8-0:0AB362|52
+xmcota| press|10|near|5|0-3|8-1:0AB3CE|52
+xmcota| press|10|near|6|0-3|8-2:0AB44A|52
+xmcota| press|10|stand|1|0-0|7-0:0AB292|232
+xmcota| press|10|stand|2|0-0|7-1:0AB2DA|232
+xmcota| press|10|stand|3|0-0|7-2:0AB31E|232
+xmcota| press|10|stand|4|0-0|8-0:0AB362|232
+xmcota| press|10|stand|5|0-0|8-1:0AB3CE|232
+xmcota| press|10|stand|6|0-0|8-2:0AB44A|232
+xmcota| press|11|crouch|1|3-1|15-0:0AE8DC|232
+xmcota| press|11|crouch|2|3-1|15-1:0AE920|232
+xmcota| press|11|crouch|3|3-1|15-2:0AE920|232
+xmcota| press|11|crouch|4|3-1|16-0:0AE718 3-1:0ADFD8|232
+xmcota| press|11|crouch|5|3-1|16-1:0AE718 3-1:0ADFD8|232
+xmcota| press|11|crouch|6|3-1|16-2:0AE830|232
+xmcota| press|11|hold back|1|0-2|7-0:0AE578|245
+xmcota| press|11|hold back|2|0-2|7-1:0AE5E0|245
+xmcota| press|11|hold back|3|0-2|7-2:0AE614|245
+xmcota| press|11|hold back|4|0-2|8-0:0AE768|245
+xmcota| press|11|hold back|5|0-2|8-1:0AE768|245
+xmcota| press|11|hold back|6|0-2|8-2:0AE7BC|245
+xmcota| press|11|hold forward|1|0-1|7-0:0AE578|217
+xmcota| press|11|hold forward|2|0-1|7-1:0AE5E0|217
+xmcota| press|11|hold forward|3|0-1|7-2:0AE614|217
+xmcota| press|11|hold forward|4|0-1|8-0:0AE768|217
+xmcota| press|11|hold forward|5|0-1|8-1:0AE768|217
+xmcota| press|11|hold forward|6|0-1|8-2:0AE7BC|217
+xmcota| press|11|jump back|1|1-2|17-3:0AE99C|285
+xmcota| press|11|jump back|2|1-2|17-4:0AE614|285
+xmcota| press|11|jump back|3|1-2|17-5:0AE9F0|285
+xmcota| press|11|jump back|4|1-2|18-0:0AEAE4|285
+xmcota| press|11|jump back|5|1-2|18-1:0AEB18|285
+xmcota| press|11|jump back|6|1-2|18-2:0AEA88|285
+xmcota| press|11|jump forward|1|1-1|17-3:0AE99C|188
+xmcota| press|11|jump forward|2|1-1|17-4:0AE614|188
+xmcota| press|11|jump forward|3|1-1|17-5:0AE9F0|188
+xmcota| press|11|jump forward|4|1-1|18-0:0AEAE4|188
+xmcota| press|11|jump forward|5|1-1|18-1:0AEB18|188
+xmcota| press|11|jump forward|6|1-1|18-2:0AEA88|188
+xmcota| press|11|jump|1|1-0|17-0:0AE99C|232
+xmcota| press|11|jump|2|1-0|17-1:0AE614|232
+xmcota| press|11|jump|3|1-0|17-2:0AE9F0|232
+xmcota| press|11|jump|4|1-0|18-0:0AEAE4|232
+xmcota| press|11|jump|5|1-0|18-1:0AEB18|232
+xmcota| press|11|jump|6|1-0|18-2:0AEA88|232
+xmcota| press|11|near crouch|1|3-1|15-0:0AE8DC|42
+xmcota| press|11|near crouch|2|3-1|15-1:0AE920|42
+xmcota| press|11|near crouch|3|3-1|15-2:0AE920|42
+xmcota| press|11|near crouch|4|3-1|16-0:0AE710|42
+xmcota| press|11|near crouch|5|3-1|16-1:0AE710|42
+xmcota| press|11|near crouch|6|3-1|16-2:0AE830|42
+xmcota| press|11|near|1|0-3|7-0:0AE578|32
+xmcota| press|11|near|2|0-3|7-1:0AE5E0|32
+xmcota| press|11|near|3|0-3|7-2:0AE614|32
+xmcota| press|11|near|4|0-3|8-0:0AE768|32
+xmcota| press|11|near|5|0-3|8-1:0AE768|32
+xmcota| press|11|near|6|0-3|8-2:0AE7BC|32
+xmcota| press|11|stand|1|0-0|7-0:0AE578|232
+xmcota| press|11|stand|2|0-0|7-1:0AE5E0|232
+xmcota| press|11|stand|3|0-0|7-2:0AE614|232
+xmcota| press|11|stand|4|0-0|8-0:0AE768|232
+xmcota| press|11|stand|5|0-0|8-1:0AE768|232
+xmcota| press|11|stand|6|0-0|8-2:0AE7BC|232
+xmcota| press|12|crouch|1|3-1|15-0:09CEA2 3-1:09C14A|228
+xmcota| press|12|crouch|2|3-1|15-1:09CEBE|228
+xmcota| press|12|crouch|3|3-1|15-2:09CEE2|228
+xmcota| press|12|crouch|4|3-1|16-0:09CF16 3-1:09C14A|228
+xmcota| press|12|crouch|5|3-1|16-1:09CF32|228
+xmcota| press|12|crouch|6|3-1|16-2:09CF56|228
+xmcota| press|12|hold back|1|0-2|7-3:09CDAA 0-2:09C1BA|243
+xmcota| press|12|hold back|2|0-2|7-4:09CDC6|243
+xmcota| press|12|hold back|3|0-2|7-5:09CDEA|243
+xmcota| press|12|hold back|4|0-2|8-0:09CD0E|243
+xmcota| press|12|hold back|5|0-2|8-4:09CE42|243
+xmcota| press|12|hold back|6|0-2|8-5:09CE76|243
+xmcota| press|12|hold forward|1|0-1|7-3:09CDAA 0-1:09C186|208
+xmcota| press|12|hold forward|2|0-1|7-4:09CDC6|208
+xmcota| press|12|hold forward|3|0-1|7-5:09CDEA|208
+xmcota| press|12|hold forward|4|0-1|8-0:09CD0E|208
+xmcota| press|12|hold forward|5|0-1|8-4:09CE42|208
+xmcota| press|12|hold forward|6|0-1|8-5:09CE76|208
+xmcota| press|12|jump back|1|1-2|17-3:09CF82|299
+xmcota| press|12|jump back|2|1-2|17-4:09CF9E|299
+xmcota| press|12|jump back|3|1-2|17-5:09CFC2|299
+xmcota| press|12|jump back|4|1-2|18-3:09D052|299
+xmcota| press|12|jump back|5|1-2|18-4:09D07E|299
+xmcota| press|12|jump back|6|1-2|18-5:09D0AA|299
+xmcota| press|12|jump forward|1|1-1|17-3:09CF82|160
+xmcota| press|12|jump forward|2|1-1|17-4:09CF9E|160
+xmcota| press|12|jump forward|3|1-1|17-5:09CFC2|160
+xmcota| press|12|jump forward|4|1-1|18-3:09D052|160
+xmcota| press|12|jump forward|5|1-1|18-4:09D07E|160
+xmcota| press|12|jump forward|6|1-1|18-5:09D0AA|160
+xmcota| press|12|jump|1|1-0|17-0:09CF82|228
+xmcota| press|12|jump|2|1-0|17-1:09CF9E|228
+xmcota| press|12|jump|3|1-0|17-2:09CFC2|228
+xmcota| press|12|jump|4|1-0|18-0:09CFE6|228
+xmcota| press|12|jump|5|1-0|18-1:09D002|228
+xmcota| press|12|jump|6|1-0|18-2:09D01E|228
+xmcota| press|12|near crouch|1|3-1|15-0:09CEA2|41
+xmcota| press|12|near crouch|2|3-1|15-1:09CEBE|41
+xmcota| press|12|near crouch|3|3-1|15-2:09CEE2|41
+xmcota| press|12|near crouch|4|3-1|16-0:09CF16|41
+xmcota| press|12|near crouch|5|3-1|16-1:09CF32|41
+xmcota| press|12|near crouch|6|3-1|16-2:09CF56|41
+xmcota| press|12|near|1|0-3|7-3:09CDAA|28
+xmcota| press|12|near|2|0-3|7-4:09CDC6|28
+xmcota| press|12|near|3|0-3|7-5:09CDEA|28
+xmcota| press|12|near|4|0-3|8-0:09CD0E|28
+xmcota| press|12|near|5|0-3|8-4:09CE42|28
+xmcota| press|12|near|6|0-3|8-5:09CE76|28
+xmcota| press|12|stand|1|0-0|7-3:09CDAA 0-0:09C0DE|228
+xmcota| press|12|stand|2|0-0|7-4:09CDC6|228
+xmcota| press|12|stand|3|0-0|7-5:09CDEA|228
+xmcota| press|12|stand|4|0-0|8-0:09CD0E|228
+xmcota| press|12|stand|5|0-0|8-4:09CE42|228
+xmcota| press|12|stand|6|0-0|8-5:09CE76|228
+xmcota| press|1|crouch|1|3-1|15-0:08B98A|208
+xmcota| press|1|crouch|2|3-1|15-1:08B9AE|208
+xmcota| press|1|crouch|3|3-1|15-2:08BA1E|208
+xmcota| press|1|crouch|4|3-1|16-0:08BB7E|208
+xmcota| press|1|crouch|5|3-1|16-1:08BBC2|208
+xmcota| press|1|crouch|6|3-1|16-2:08BC26|208
+xmcota| press|1|hold back|1|0-2|7-0:08B7FE|228
+xmcota| press|1|hold back|2|0-2|7-1:08B83A|228
+xmcota| press|1|hold back|3|0-2|7-2:08B8CA|228
+xmcota| press|1|hold back|4|0-2|8-0:08BA82|228
+xmcota| press|1|hold back|5|0-2|8-1:08BABE|228
+xmcota| press|1|hold back|6|0-2|8-4:08C642|228
+xmcota| press|1|hold forward|1|0-1|7-0:08B7FE|188
+xmcota| press|1|hold forward|2|0-1|7-1:08B83A|188
+xmcota| press|1|hold forward|3|0-1|7-2:08B8CA|188
+xmcota| press|1|hold forward|4|0-1|8-0:08BA82|188
+xmcota| press|1|hold forward|5|0-1|8-5:08B156|188
+xmcota| press|1|hold forward|6|0-1|8-2:08BB22|188
+xmcota| press|1|jump back|1|1-2|17-3:08BC8A|273
+xmcota| press|1|jump back|2|1-2|17-4:08BCC2|273
+xmcota| press|1|jump back|3|1-2|17-5:08BD02|273
+xmcota| press|1|jump back|4|1-2|18-3:08BD56|273
+xmcota| press|1|jump back|5|1-2|18-4:08BE06|273
+xmcota| press|1|jump back|6|1-2|18-5:08BDA6|273
+xmcota| press|1|jump forward|1|1-1|17-3:08BC8A|144
+xmcota| press|1|jump forward|2|1-1|17-4:08BCC2|144
+xmcota| press|1|jump forward|3|1-1|17-5:08BD02|144
+xmcota| press|1|jump forward|4|1-1|18-3:08BD56|144
+xmcota| press|1|jump forward|5|1-1|18-4:08BE06|144
+xmcota| press|1|jump forward|6|1-1|18-5:08BDA6|144
+xmcota| press|1|jump|1|1-0|17-0:08BC8A|208
+xmcota| press|1|jump|2|1-0|17-1:08BCC2|208
+xmcota| press|1|jump|3|1-0|17-2:08BD02|208
+xmcota| press|1|jump|4|1-0|18-0:08BD56|208
+xmcota| press|1|jump|5|1-0|18-1:08BE06|208
+xmcota| press|1|jump|6|1-0|18-2:08BDA6|208
+xmcota| press|1|near crouch|1|3-1|15-0:08B992|38
+xmcota| press|1|near crouch|2|3-1|15-1:08B9B6|38
+xmcota| press|1|near crouch|3|3-1|15-2:08BA26|38
+xmcota| press|1|near crouch|4|3-1|16-0:08BB86|38
+xmcota| press|1|near crouch|5|3-1|16-1:08BBCA|38
+xmcota| press|1|near crouch|6|3-1|16-2:08BC2E|38
+xmcota| press|1|near|1|0-3|7-0:08B7FE|22
+xmcota| press|1|near|2|0-3|7-1:08B83A|22
+xmcota| press|1|near|3|0-3|7-2:08B8CA|22
+xmcota| press|1|near|4|0-3|8-0:08BA82|22
+xmcota| press|1|near|5|0-3|8-1:08BABE|22
+xmcota| press|1|near|6|0-3|8-2:08BB22|22
+xmcota| press|1|stand|1|0-0|7-0:08B7FE|208
+xmcota| press|1|stand|2|0-0|7-1:08B83A|208
+xmcota| press|1|stand|3|0-0|7-2:08B8CA|208
+xmcota| press|1|stand|4|0-0|8-0:08BA82|208
+xmcota| press|1|stand|5|0-0|8-1:08BABE|208
+xmcota| press|1|stand|6|0-0|8-2:08BB22|208
+xmcota| press|2|crouch|1|3-1|15-0:08DCD4|232
+xmcota| press|2|crouch|2|3-1|15-1:08DD2C|232
+xmcota| press|2|crouch|3|3-1|15-2:08DD88|232
+xmcota| press|2|crouch|4|3-1|16-0:08E278|232
+xmcota| press|2|crouch|5|3-1|16-1:08E2A4|232
+xmcota| press|2|crouch|6|3-1|16-2:08E300|232
+xmcota| press|2|hold back|1|0-2|7-0:08DDEC|241
+xmcota| press|2|hold back|2|0-2|7-1:08DE80|241
+xmcota| press|2|hold back|3|0-2|7-2:08DEE4|241
+xmcota| press|2|hold back|4|0-2|8-0:08E1A4|241
+xmcota| press|2|hold back|5|0-2|8-1:08E1C8|241
+xmcota| press|2|hold back|6|0-2|8-2:08E204|241
+xmcota| press|2|hold forward|1|0-1|7-0:08DDEC|222
+xmcota| press|2|hold forward|2|0-1|7-1:08DE80|222
+xmcota| press|2|hold forward|3|0-1|22-4:08F6C0|222
+xmcota| press|2|hold forward|4|0-1|8-0:08E1A4|222
+xmcota| press|2|hold forward|5|0-1|8-1:08E1C8|222
+xmcota| press|2|hold forward|6|0-1|8-2:08E204|222
+xmcota| press|2|jump back|1|1-2|17-3:08DF70|267
+xmcota| press|2|jump back|2|1-2|17-4:08DFF8|267
+xmcota| press|2|jump back|3|1-2|17-5:08E074|267
+xmcota| press|2|jump back|4|1-2|18-3:08E364|267
+xmcota| press|2|jump back|5|1-2|18-4:08E3B0|267
+xmcota| press|2|jump back|6|1-2|18-5:08E40C|267
+xmcota| press|2|jump forward|1|1-1|17-3:08DF70|196
+xmcota| press|2|jump forward|2|1-1|17-4:08DFF8|196
+xmcota| press|2|jump forward|3|1-1|17-5:08E074|196
+xmcota| press|2|jump forward|4|1-1|18-3:08E364|196
+xmcota| press|2|jump forward|5|1-1|18-4:08E3B0|196
+xmcota| press|2|jump forward|6|1-1|18-5:08E40C|196
+xmcota| press|2|jump|1|1-0|17-0:08DF70|232
+xmcota| press|2|jump|2|1-0|17-1:08DFF8|232
+xmcota| press|2|jump|3|1-0|17-5:08E074|232
+xmcota| press|2|jump|4|1-0|18-0:08E364|232
+xmcota| press|2|jump|5|1-0|18-1:08E3B0|232
+xmcota| press|2|jump|6|1-0|18-2:08E40C|232
+xmcota| press|2|near crouch|1|3-1|15-0:08DCD4|50
+xmcota| press|2|near crouch|2|3-1|15-1:08DD34|50
+xmcota| press|2|near crouch|3|3-1|15-2:08DD88|50
+xmcota| press|2|near crouch|4|3-1|16-0:08E280|50
+xmcota| press|2|near crouch|5|3-1|16-1:08E2A4|50
+xmcota| press|2|near crouch|6|3-1|16-2:08E300|50
+xmcota| press|2|near|1|0-3|7-0:08DDEC|44
+xmcota| press|2|near|2|0-3|7-1:08DE80|44
+xmcota| press|2|near|3|0-3|7-2:08DEE4|44
+xmcota| press|2|near|4|0-3|8-0:08E1A4|44
+xmcota| press|2|near|5|0-3|8-1:08E1C8|44
+xmcota| press|2|near|6|0-3|8-2:08E204|44
+xmcota| press|2|stand|1|0-0|7-0:08DDEC|232
+xmcota| press|2|stand|2|0-0|7-1:08DE80|232
+xmcota| press|2|stand|3|0-0|7-2:08DEE4|232
+xmcota| press|2|stand|4|0-0|8-0:08E1A4|232
+xmcota| press|2|stand|5|0-0|8-1:08E1C8|232
+xmcota| press|2|stand|6|0-0|8-2:08E204|232
+xmcota| press|3|crouch|1|3-1|15-0:0909A6|232
+xmcota| press|3|crouch|2|3-1|15-1:0909D2|232
+xmcota| press|3|crouch|3|3-1|15-2:090A06|232
+xmcota| press|3|crouch|4|3-1|16-0:090A7A|232
+xmcota| press|3|crouch|5|3-1|16-1:090A96|232
+xmcota| press|3|crouch|6|3-1|16-2:090AF2|232
+xmcota| press|3|hold back|1|0-2|7-0:0905CA|247
+xmcota| press|3|hold back|2|0-2|7-1:090676|247
+xmcota| press|3|hold back|3|0-2|7-2:0906CA|247
+xmcota| press|3|hold back|4|0-2|8-0:090776|247
+xmcota| press|3|hold back|5|0-2|8-1:09086A|247
+xmcota| press|3|hold back|6|0-2|8-2:0908BE|247
+xmcota| press|3|hold forward|1|0-1|7-0:0905CA 0-1:08FE16|212
+xmcota| press|3|hold forward|2|0-1|7-1:090676|212
+xmcota| press|3|hold forward|3|0-1|7-2:0906CA|212
+xmcota| press|3|hold forward|4|0-1|22-2:0907C2|212
+xmcota| press|3|hold forward|5|0-1|8-1:09086A|212
+xmcota| press|3|hold forward|6|0-1|8-2:0908BE|212
+xmcota| press|3|jump back|1|1-2|17-0:090B3E 22-10:090B52|303
+xmcota| press|3|jump back|2|1-2|17-4:090BD2|303
+xmcota| press|3|jump back|3|1-2|17-2:090C52|303
+xmcota| press|3|jump back|4|1-2|22-5:090CCA|303
+xmcota| press|3|jump back|5|1-2|18-1:090CFE|303
+xmcota| press|3|jump back|6|1-2|22-11:090D42|303
+xmcota| press|3|jump forward|1|1-1|17-0:090B3E 22-10:090B52|169
+xmcota| press|3|jump forward|2|1-1|17-4:090BD2|169
+xmcota| press|3|jump forward|3|1-1|17-2:090C52|169
+xmcota| press|3|jump forward|4|1-1|22-5:090CCA|169
+xmcota| press|3|jump forward|5|1-1|18-1:090CFE|169
+xmcota| press|3|jump forward|6|1-1|22-11:090D42|169
+xmcota| press|3|jump|1|1-0|17-0:090B3E 22-10:090B52|232
+xmcota| press|3|jump|2|1-0|17-4:090BD2|232
+xmcota| press|3|jump|3|1-0|17-2:090C52|232
+xmcota| press|3|jump|4|1-0|22-5:090CCA|232
+xmcota| press|3|jump|5|1-0|18-1:090CFE|232
+xmcota| press|3|jump|6|1-0|22-11:090D42|232
+xmcota| press|3|near crouch|1|3-1|15-0:0909A6|31
+xmcota| press|3|near crouch|2|3-1|15-1:0909D2|31
+xmcota| press|3|near crouch|3|3-1|15-2:090A06|31
+xmcota| press|3|near crouch|4|3-1|16-0:090A7A|31
+xmcota| press|3|near crouch|5|3-1|16-1:090A96|31
+xmcota| press|3|near crouch|6|3-1|16-2:090AF2|31
+xmcota| press|3|near|1|0-3|7-0:0905CA|31
+xmcota| press|3|near|2|0-3|7-1:090676|31
+xmcota| press|3|near|3|0-3|7-2:0906C2|31
+xmcota| press|3|near|4|0-3|8-0:090776|31
+xmcota| press|3|near|5|0-3|8-1:09086A|31
+xmcota| press|3|near|6|0-3|8-2:0908BE|31
+xmcota| press|3|stand|1|0-0|7-0:0905CA 0-0:08FD92|232
+xmcota| press|3|stand|2|0-0|7-1:090676|232
+xmcota| press|3|stand|3|0-0|7-2:0906C2|232
+xmcota| press|3|stand|4|0-0|8-0:090776|232
+xmcota| press|3|stand|5|0-0|8-1:09086A|232
+xmcota| press|3|stand|6|0-0|8-2:0908BE|232
+xmcota| press|4|crouch|1|3-1|15-0:093ED8 3-1:093AA8|186
+xmcota| press|4|crouch|2|3-1|15-1:093EFC 3-1:093AA8|186
+xmcota| press|4|crouch|3|3-1|15-2:093F60|186
+xmcota| press|4|crouch|4|3-1|16-0:093E64 3-1:093AA8|186
+xmcota| press|4|crouch|5|3-1|16-1:093E88|186
+xmcota| press|4|crouch|6|3-1|16-2:093EAC|186
+xmcota| press|4|hold back|1|0-2|7-0:093D3C 0-2:093698|204
+xmcota| press|4|hold back|2|0-2|7-1:093D68|204
+xmcota| press|4|hold back|3|0-2|7-2:093D8C|204
+xmcota| press|4|hold back|4|0-2|8-0:093DD0|204
+xmcota| press|4|hold back|5|0-2|8-1:093DEC|204
+xmcota| press|4|hold back|6|0-2|8-2:093E18|204
+xmcota| press|4|hold forward|1|0-1|7-0:093D3C 0-1:093630|166
+xmcota| press|4|hold forward|2|0-1|7-1:093D68|166
+xmcota| press|4|hold forward|3|0-1|7-2:093D8C|166
+xmcota| press|4|hold forward|4|0-1|8-0:093DD0|166
+xmcota| press|4|hold forward|5|0-1|8-1:093DEC|166
+xmcota| press|4|hold forward|6|0-1|8-2:093E18|166
+xmcota| press|4|jump back|1|1-2|17-0:093F84|251
+xmcota| press|4|jump back|2|1-2|17-2:09401C|251
+xmcota| press|4|jump back|3|1-2|17-1:093FC0|251
+xmcota| press|4|jump back|4|1-2|18-0:0941B8|251
+xmcota| press|4|jump back|5|1-2|18-2:094220|251
+xmcota| press|4|jump back|6|1-2|18-1:0941EC|251
+xmcota| press|4|jump forward|1|1-1|17-0:093F84|122
+xmcota| press|4|jump forward|2|1-1|17-2:09401C|122
+xmcota| press|4|jump forward|3|1-1|17-1:093FC0|122
+xmcota| press|4|jump forward|4|1-1|18-0:0941B8|122
+xmcota| press|4|jump forward|5|1-1|18-2:094220|122
+xmcota| press|4|jump forward|6|1-1|18-1:0941EC|122
+xmcota| press|4|jump|1|1-0|17-0:093F84|186
+xmcota| press|4|jump|2|1-0|17-2:09401C|186
+xmcota| press|4|jump|3|1-0|17-1:093FC0|186
+xmcota| press|4|jump|4|1-0|18-0:0941B8|186
+xmcota| press|4|jump|5|1-0|18-2:094220|186
+xmcota| press|4|jump|6|1-0|18-1:0941EC|186
+xmcota| press|4|near crouch|1|3-1|15-0:093ED8|44
+xmcota| press|4|near crouch|2|3-1|15-1:093F04|44
+xmcota| press|4|near crouch|3|3-1|15-2:093F60|44
+xmcota| press|4|near crouch|4|3-1|16-0:093E64|44
+xmcota| press|4|near crouch|5|3-1|16-1:093E88|44
+xmcota| press|4|near crouch|6|3-1|16-2:093EAC|44
+xmcota| press|4|near|1|0-3|7-0:093D3C|28
+xmcota| press|4|near|2|0-3|7-1:093D68|28
+xmcota| press|4|near|3|0-3|7-2:093D8C|28
+xmcota| press|4|near|4|0-3|8-0:093DD0|28
+xmcota| press|4|near|5|0-3|8-1:093DEC|28
+xmcota| press|4|near|6|0-3|8-2:093E18|28
+xmcota| press|4|stand|1|0-0|7-0:093D3C 0-0:093B0C|186
+xmcota| press|4|stand|2|0-0|7-1:093D68|186
+xmcota| press|4|stand|3|0-0|7-2:093D8C|186
+xmcota| press|4|stand|4|0-0|8-0:093DD0|186
+xmcota| press|4|stand|5|0-0|8-1:093DEC|186
+xmcota| press|4|stand|6|0-0|8-2:093E18|186
+xmcota| press|5|crouch|1|3-1|15-0:096E4E 3-1:0970FE|232
+xmcota| press|5|crouch|2|3-1|15-1:096E7A|232
+xmcota| press|5|crouch|3|3-1|15-2:096EA6|232
+xmcota| press|5|crouch|4|3-1|16-0:096FD6 3-1:0970FE|232
+xmcota| press|5|crouch|5|3-1|16-1:096FFA|232
+xmcota| press|5|crouch|6|3-1|16-2:097036|232
+xmcota| press|5|hold back|1|0-2|7-0:096D66|245
+xmcota| press|5|hold back|2|0-2|7-1:096D92|245
+xmcota| press|5|hold back|3|0-2|7-2:096DBE|245
+xmcota| press|5|hold back|4|0-2|8-0:096F22|245
+xmcota| press|5|hold back|5|0-2|8-1:096F5E|245
+xmcota| press|5|hold back|6|0-2|8-2:096F92|245
+xmcota| press|5|hold forward|1|0-1|7-0:096D66|217
+xmcota| press|5|hold forward|2|0-1|7-1:096D92|217
+xmcota| press|5|hold forward|3|0-1|7-2:096DBE|217
+xmcota| press|5|hold forward|4|0-1|8-0:096F22|217
+xmcota| press|5|hold forward|5|0-1|8-1:096F56|217
+xmcota| press|5|hold forward|6|0-1|8-2:096F92|217
+xmcota| press|5|jump back|1|1-2|17-4:0977FE|277
+xmcota| press|5|jump back|2|1-2|17-3:0977CA|277
+xmcota| press|5|jump back|3|1-2|17-2:0978BE|277
+xmcota| press|5|jump back|4|1-2|18-3:09791E|277
+xmcota| press|5|jump back|5|1-2|18-4:09794A|277
+xmcota| press|5|jump back|6|1-2|18-2:0979AA|277
+xmcota| press|5|jump forward|1|1-1|17-4:0977FE|188
+xmcota| press|5|jump forward|2|1-1|17-3:0977CA|188
+xmcota| press|5|jump forward|3|1-1|17-2:0978BE|188
+xmcota| press|5|jump forward|4|1-1|18-3:09791E|188
+xmcota| press|5|jump forward|5|1-1|18-4:09794A|188
+xmcota| press|5|jump forward|6|1-1|18-2:0979AA|188
+xmcota| press|5|jump|1|1-0|17-1:0977FE|232
+xmcota| press|5|jump|2|1-0|17-0:0977CA|232
+xmcota| press|5|jump|3|1-0|17-2:0978BE|232
+xmcota| press|5|jump|4|1-0|18-0:09791E|232
+xmcota| press|5|jump|5|1-0|18-1:09794A|232
+xmcota| press|5|jump|6|1-0|18-2:0979AA|232
+xmcota| press|5|near crouch|1|3-1|15-0:096E4E|47
+xmcota| press|5|near crouch|2|3-1|15-1:096E7A|47
+xmcota| press|5|near crouch|3|3-1|15-2:096EA6|47
+xmcota| press|5|near crouch|4|3-1|16-0:096FCE|47
+xmcota| press|5|near crouch|5|3-1|16-1:096FFA|47
+xmcota| press|5|near crouch|6|3-1|16-2:097036|47
+xmcota| press|5|near|1|0-3|7-0:096D66|41
+xmcota| press|5|near|2|0-3|7-1:096D92|41
+xmcota| press|5|near|3|0-3|7-2:096DBE|41
+xmcota| press|5|near|4|0-3|8-0:096F22|41
+xmcota| press|5|near|5|0-3|8-1:096F56|41
+xmcota| press|5|near|6|0-3|8-2:096F92|41
+xmcota| press|5|stand|1|0-0|7-0:096D66|232
+xmcota| press|5|stand|2|0-0|7-1:096D92|232
+xmcota| press|5|stand|3|0-0|7-2:096DBE|232
+xmcota| press|5|stand|4|0-0|8-0:096F22|232
+xmcota| press|5|stand|5|0-0|8-1:096F56|232
+xmcota| press|5|stand|6|0-0|8-2:096F92|232
+xmcota| press|6|crouch|1|3-1|15-0:09E7B2 3-1:09E306|240
+xmcota| press|6|crouch|2|3-1|15-1:09E7E6|240
+xmcota| press|6|crouch|3|3-1|15-2:09E822|240
+xmcota| press|6|crouch|4|3-1|16-0:09E53A|240
+xmcota| press|6|crouch|5|3-1|16-1:09E566|240
+xmcota| press|6|crouch|6|3-1|16-2:09E59A|240
+xmcota| press|6|hold back|1|0-2|7-0:09E6BE|255
+xmcota| press|6|hold back|2|0-2|7-1:09E6EA|255
+xmcota| press|6|hold back|3|0-2|7-2:09E736|255
+xmcota| press|6|hold back|4|0-2|8-0:09E45E|255
+xmcota| press|6|hold back|5|0-2|8-1:09E482|255
+xmcota| press|6|hold back|6|0-2|8-2:09E4CE|255
+xmcota| press|6|hold forward|1|0-1|7-0:09E6BE 0-1:09DE86|228
+xmcota| press|6|hold forward|2|0-1|7-1:09E6EA|228
+xmcota| press|6|hold forward|3|0-1|7-2:09E736|228
+xmcota| press|6|hold forward|4|0-1|8-0:09E45E|228
+xmcota| press|6|hold forward|5|0-1|8-1:09E482|228
+xmcota| press|6|hold forward|6|0-1|8-2:09E4CE|228
+xmcota| press|6|jump back|1|1-2|17-0:09E8BE|287
+xmcota| press|6|jump back|2|1-2|17-4:09E892|287
+xmcota| press|6|jump back|3|1-2|17-1:09E92E|287
+xmcota| press|6|jump back|4|1-2|18-0:09E5EE|287
+xmcota| press|6|jump back|5|1-2|18-3:09E61A|287
+xmcota| press|6|jump back|6|1-2|18-2:09E656|287
+xmcota| press|6|jump forward|1|1-1|17-0:09E8BE|194
+xmcota| press|6|jump forward|2|1-1|17-4:09E88A|194
+xmcota| press|6|jump forward|3|1-1|17-1:09E92E|194
+xmcota| press|6|jump forward|4|1-1|18-0:09E5EE|194
+xmcota| press|6|jump forward|5|1-1|18-3:09E61A|194
+xmcota| press|6|jump forward|6|1-1|18-2:09E656|194
+xmcota| press|6|jump|1|1-0|17-0:09E8BE|240
+xmcota| press|6|jump|2|1-0|17-4:09E88A|240
+xmcota| press|6|jump|3|1-0|17-1:09E92E|240
+xmcota| press|6|jump|4|1-0|18-0:09E5EE|240
+xmcota| press|6|jump|5|1-0|18-3:09E61A|240
+xmcota| press|6|jump|6|1-0|18-2:09E656|240
+xmcota| press|6|near crouch|1|3-1|15-0:09E7B2|28
+xmcota| press|6|near crouch|2|3-1|15-1:09E7E6|28
+xmcota| press|6|near crouch|3|3-1|15-2:09E822|28
+xmcota| press|6|near crouch|4|3-1|16-0:09E53A|28
+xmcota| press|6|near crouch|5|3-1|16-1:09E566|28
+xmcota| press|6|near crouch|6|3-1|16-2:09E59A|28
+xmcota| press|6|near|1|0-3|7-0:09E6BE|27
+xmcota| press|6|near|2|0-3|7-1:09E6EA|27
+xmcota| press|6|near|3|0-3|7-2:09E736|27
+xmcota| press|6|near|4|0-3|8-0:09E45E|27
+xmcota| press|6|near|5|0-3|8-1:09E482|27
+xmcota| press|6|near|6|0-3|8-2:09E4CE|27
+xmcota| press|6|stand|1|0-0|7-0:09E6BE 0-0:09DDA6|240
+xmcota| press|6|stand|2|0-0|7-1:09E6EA|240
+xmcota| press|6|stand|3|0-0|7-2:09E736|240
+xmcota| press|6|stand|4|0-0|8-0:09E45E|240
+xmcota| press|6|stand|5|0-0|8-1:09E482|240
+xmcota| press|6|stand|6|0-0|8-2:09E4CE|240
+xmcota| press|7|crouch|1|3-1|15-0:099B8C|232
+xmcota| press|7|crouch|2|3-1|15-1:099CA8|232
+xmcota| press|7|crouch|3|3-1|15-2:099C28|232
+xmcota| press|7|crouch|4|3-1|16-0:099C84|232
+xmcota| press|7|crouch|5|3-1|16-1:099BEC|232
+xmcota| press|7|crouch|6|3-1|16-2:099CDC|232
+xmcota| press|7|hold back|1|0-2|7-0:09995C|244
+xmcota| press|7|hold back|2|0-2|7-1:0999CC|244
+xmcota| press|7|hold back|3|0-2|7-2:099A50|244
+xmcota| press|7|hold back|4|0-2|8-0:099B10|244
+xmcota| press|7|hold back|5|0-2|8-1:099B2C|244
+xmcota| press|7|hold back|6|0-2|8-2:099B50|244
+xmcota| press|7|hold forward|1|0-1|7-0:09995C|222
+xmcota| press|7|hold forward|2|0-1|7-1:0999CC|222
+xmcota| press|7|hold forward|3|0-1|7-2:099A50|222
+xmcota| press|7|hold forward|4|0-1|8-0:099B10|222
+xmcota| press|7|hold forward|5|0-1|8-1:099B2C|222
+xmcota| press|7|hold forward|6|0-1|8-2:099B50|222
+xmcota| press|7|jump back|1|1-2|17-0:099D10|272
+xmcota| press|7|jump back|2|1-2|17-1:099D34|272
+xmcota| press|7|jump back|3|1-2|17-2:099D70|272
+xmcota| press|7|jump back|4|1-2|18-0:099DBC|272
+xmcota| press|7|jump back|5|1-2|18-1:099DE8|272
+xmcota| press|7|jump back|6|1-2|18-2:099E14|272
+xmcota| press|7|jump forward|1|1-1|17-0:099D10|200
+xmcota| press|7|jump forward|2|1-1|17-1:099D34|200
+xmcota| press|7|jump forward|3|1-1|17-2:099D70|200
+xmcota| press|7|jump forward|4|1-1|18-0:099DBC|200
+xmcota| press|7|jump forward|5|1-1|18-1:099DE8|200
+xmcota| press|7|jump forward|6|1-1|18-2:099E14|200
+xmcota| press|7|jump|1|1-0|17-0:099D18|232
+xmcota| press|7|jump|2|1-0|17-1:099D34|232
+xmcota| press|7|jump|3|1-0|17-2:099D70|232
+xmcota| press|7|jump|4|1-0|18-0:099DC4|232
+xmcota| press|7|jump|5|1-0|18-1:099DE8|232
+xmcota| press|7|jump|6|1-0|18-2:099E1C|232
+xmcota| press|7|near crouch|1|3-1|15-0:099B8C|33
+xmcota| press|7|near crouch|2|3-1|15-1:099CA8|33
+xmcota| press|7|near crouch|3|3-1|15-2:099C28|33
+xmcota| press|7|near crouch|4|3-1|16-0:099C84|33
+xmcota| press|7|near crouch|5|3-1|16-1:099BEC|33
+xmcota| press|7|near crouch|6|3-1|16-2:099CDC|33
+xmcota| press|7|near|1|0-3|7-0:09995C|33
+xmcota| press|7|near|2|0-3|7-1:0999CC|33
+xmcota| press|7|near|3|0-3|7-2:099A50|33
+xmcota| press|7|near|4|0-3|8-0:099B10|33
+xmcota| press|7|near|5|0-3|8-1:099B2C|33
+xmcota| press|7|near|6|0-3|8-2:099B50|33
+xmcota| press|7|stand|1|0-0|7-0:09995C|232
+xmcota| press|7|stand|2|0-0|7-1:0999CC|232
+xmcota| press|7|stand|3|0-0|7-2:099A50|232
+xmcota| press|7|stand|4|0-0|8-0:099B10|232
+xmcota| press|7|stand|5|0-0|8-1:099B2C|232
+xmcota| press|7|stand|6|0-0|8-2:099B50|232
+xmcota| press|8|crouch|1|3-1|15-0:0A310E 3-1:0A2772|232
+xmcota| press|8|crouch|2|3-1|15-1:0A3132|232
+xmcota| press|8|crouch|3|3-1|15-2:0A318E|232
+xmcota| press|8|crouch|4|3-1|16-0:0A321A 3-1:0A2772|232
+xmcota| press|8|crouch|5|3-1|16-1:0A323E|232
+xmcota| press|8|crouch|6|3-1|16-2:0A3292|232
+xmcota| press|8|hold back|1|0-2|7-0:0A2F86 0-2:0A26A6|240
+xmcota| press|8|hold back|2|0-2|7-1:0A2FA2|240
+xmcota| press|8|hold back|3|0-2|7-2:0A2FDE|240
+xmcota| press|8|hold back|4|0-2|8-0:0A3062 0-2:0A26A6|240
+xmcota| press|8|hold back|5|0-2|8-1:0A307E|240
+xmcota| press|8|hold back|6|0-2|8-2:0A30B2|240
+xmcota| press|8|hold forward|1|0-1|7-0:0A2F7E 0-1:0A2632|220
+xmcota| press|8|hold forward|2|0-1|7-1:0A2FA2|220
+xmcota| press|8|hold forward|3|0-1|7-2:0A2FDE|220
+xmcota| press|8|hold forward|4|0-1|8-0:0A305A 0-1:0A2632|220
+xmcota| press|8|hold forward|5|0-1|8-1:0A307E|220
+xmcota| press|8|hold forward|6|0-1|8-2:0A30B2|220
+xmcota| press|8|jump back|1|1-2|17-3:0A3362 1-11:0A2C42|277
+xmcota| press|8|jump back|2|1-2|17-4:0A33AE|277
+xmcota| press|8|jump back|3|1-2|17-5:0A340A|277
+xmcota| press|8|jump back|4|1-2|18-3:0A3466|277
+xmcota| press|8|jump back|5|1-2|18-4:0A34B2|277
+xmcota| press|8|jump back|6|1-2|18-5:0A34F6|277
+xmcota| press|8|jump forward|1|1-1|17-3:0A3362 1-10:0A2B16|188
+xmcota| press|8|jump forward|2|1-1|17-4:0A33AE|188
+xmcota| press|8|jump forward|3|1-1|17-5:0A340A|188
+xmcota| press|8|jump forward|4|1-1|18-3:0A3466|188
+xmcota| press|8|jump forward|5|1-1|18-4:0A34B2|188
+xmcota| press|8|jump forward|6|1-1|18-5:0A34F6|188
+xmcota| press|8|jump|1|1-0|17-0:0A3362 1-9:0A29FA|232
+xmcota| press|8|jump|2|1-0|17-1:0A33AE|232
+xmcota| press|8|jump|3|1-0|17-2:0A340A|232
+xmcota| press|8|jump|4|1-0|18-0:0A3466|232
+xmcota| press|8|jump|5|1-0|18-1:0A34B2|232
+xmcota| press|8|jump|6|1-0|18-2:0A34F6|232
+xmcota| press|8|near crouch|1|3-1|15-0:0A310E|55
+xmcota| press|8|near crouch|2|3-1|15-1:0A3132|55
+xmcota| press|8|near crouch|3|3-1|15-2:0A318E|55
+xmcota| press|8|near crouch|4|3-1|16-0:0A321A|55
+xmcota| press|8|near crouch|5|3-1|16-1:0A323E|55
+xmcota| press|8|near crouch|6|3-1|16-2:0A3292|55
+xmcota| press|8|near|1|0-3|7-0:0A2F7E|37
+xmcota| press|8|near|2|0-3|7-1:0A2FA2|37
+xmcota| press|8|near|3|0-3|7-2:0A2FDE|37
+xmcota| press|8|near|4|0-3|8-0:0A305A|37
+xmcota| press|8|near|5|0-3|8-1:0A307E|37
+xmcota| press|8|near|6|0-3|8-2:0A30B2|37
+xmcota| press|8|stand|1|0-0|7-0:0A2F7E 0-0:0A25D6|232
+xmcota| press|8|stand|2|0-0|7-1:0A2FA2|232
+xmcota| press|8|stand|3|0-0|7-2:0A2FDE|232
+xmcota| press|8|stand|4|0-0|8-0:0A305A 0-0:0A25D6|232
+xmcota| press|8|stand|5|0-0|8-1:0A307E|232
+xmcota| press|8|stand|6|0-0|8-2:0A30B2|232
+xmcota| press|9|crouch|1|3-1|15-0:0A6DA4|232
+xmcota| press|9|crouch|2|3-1|15-1:0A6E14|232
+xmcota| press|9|crouch|3|3-1|22-18:0A8CCC|232
+xmcota| press|9|crouch|4|3-1|16-0:0A703C|232
+xmcota| press|9|crouch|5|3-1|16-1:0A7088|232
+xmcota| press|9|crouch|6|3-1|16-2:0A70EC|232
+xmcota| press|9|hold back|1|0-2|7-0:0A6970|249
+xmcota| press|9|hold back|2|0-2|7-1:0A69E0|249
+xmcota| press|9|hold back|3|0-2|7-2:0A6AC8|249
+xmcota| press|9|hold back|4|0-2|8-0:0A6C08|249
+xmcota| press|9|hold back|5|0-2|8-1:0A6C5C|249
+xmcota| press|9|hold back|6|0-2|8-2:0A6D00|249
+xmcota| press|9|hold forward|1|0-1|7-0:0A6970|215
+xmcota| press|9|hold forward|2|0-1|7-1:0A69E0|215
+xmcota| press|9|hold forward|3|0-1|7-2:0A6AC8|215
+xmcota| press|9|hold forward|4|0-1|8-0:0A6C08|215
+xmcota| press|9|hold forward|5|0-1|8-1:0A6C5C|215
+xmcota| press|9|hold forward|6|0-1|8-2:0A6D00|215
+xmcota| press|9|jump back|1|1-2|17-3:0A720C|261
+xmcota| press|9|jump back|2|1-2|17-4:0A7248|261
+xmcota| press|9|jump back|3|1-2|17-2:0A7198|261
+xmcota| press|9|jump back|4|1-2|18-3:0A7304|261
+xmcota| press|9|jump back|5|1-2|18-1:0A7458|261
+xmcota| press|9|jump back|6|1-2|18-2:0A7348|261
+xmcota| press|9|jump forward|1|1-1|17-3:0A720C|178
+xmcota| press|9|jump forward|2|1-1|17-4:0A7248|178
+xmcota| press|9|jump forward|3|1-1|17-2:0A7198|178
+xmcota| press|9|jump forward|4|1-1|18-3:0A7304|178
+xmcota| press|9|jump forward|5|1-1|18-1:0A7458|178
+xmcota| press|9|jump forward|6|1-1|18-2:0A7348|178
+xmcota| press|9|jump|1|1-0|17-0:0A720C|232
+xmcota| press|9|jump|2|1-0|17-1:0A7248|232
+xmcota| press|9|jump|3|1-0|17-2:0A7198|232
+xmcota| press|9|jump|4|1-0|18-0:0A7304|232
+xmcota| press|9|jump|5|1-0|18-1:0A7458|232
+xmcota| press|9|jump|6|1-0|18-2:0A7348|232
+xmcota| press|9|near crouch|1|3-1|15-0:0A6DA4|59
+xmcota| press|9|near crouch|2|3-1|15-1:0A6E14|59
+xmcota| press|9|near crouch|3|3-1|22-18:0A8CDC|59
+xmcota| press|9|near crouch|4|3-1|16-0:0A7044|59
+xmcota| press|9|near crouch|5|3-1|16-1:0A7098|59
+xmcota| press|9|near crouch|6|3-1|16-2:0A70FC|59
+xmcota| press|9|near|1|0-3|7-0:0A6970|59
+xmcota| press|9|near|2|0-3|7-1:0A69E0|59
+xmcota| press|9|near|3|0-3|7-2:0A6AD8|59
+xmcota| press|9|near|4|0-3|8-0:0A6C08|59
+xmcota| press|9|near|5|0-3|8-1:0A6C64|59
+xmcota| press|9|near|6|0-3|8-2:0A6D08|59
+xmcota| press|9|stand|1|0-0|7-0:0A6970|232
+xmcota| press|9|stand|2|0-0|7-1:0A69E0|232
+xmcota| press|9|stand|3|0-0|7-2:0A6AC8|232
+xmcota| press|9|stand|4|0-0|8-0:0A6C08|232
+xmcota| press|9|stand|5|0-0|8-1:0A6C5C|232
+xmcota| press|9|stand|6|0-0|8-2:0A6D00|232
+xmcota| ready|0|true
+xmcota| ready|10|true
+xmcota| ready|11|true
+xmcota| ready|12|true
+xmcota| ready|1|true
+xmcota| ready|2|true
+xmcota| ready|3|true
+xmcota| ready|4|true
+xmcota| ready|5|true
+xmcota| ready|6|true
+xmcota| ready|7|true
+xmcota| ready|8|true
+xmcota| ready|9|true

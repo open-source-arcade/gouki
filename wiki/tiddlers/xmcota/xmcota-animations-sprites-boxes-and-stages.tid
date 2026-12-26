@@ -20,11 +20,14 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 |Boxes |`0x0C1538`. Up is negative |[ROM 0x009D50]; 28,696 of 29,053 hurt boxes compared sit on the sprite. Names of the slots from fbneo-training-mode's marvel-hitboxes.lua |
 |Push boxes |`0x0C1618`: by stance, then character. Not drawn yet |[ROM 0x00A048] |
 |Attack records |`0x0C156C`: character, then 32 bytes for the number at `+0x80`. Fields not read yet |[ROM 0x0152BC] |
+|Attack names |373 names: every button in 9 stances, 13 fighters. The numbers of the animation are at `+0x56` and `+0x57`, doubled |[MEASURED] `probes/nbneo/xmcota-normals.lua`, twice with the same result; `tools/xmvsf_normals.py --game xmcota`: all 742 frames seen are where the table says |
 |Stages |12, three layers each. The squares go column by column on every layer |[ROM 0x06E9A0], and `tools/xmvsf_stage_check.py --game xmcota`: 19,026 of 19,068 tiles and 193 of 197 colour lines as in video memory, 11 stages |
 
 !! Open
 
-* <<ev OPEN>> What the groups hold, the names of the animations and moves, and every timing: no button was pressed yet. The way to do it is that of the successor (`tools/xmvsf_normals.py`, `tools/xmvsf_specials.py`).
+* <<ev OPEN>> The special moves, throws, dashes and what the other groups hold. The way to do it is that of the successor (`tools/xmvsf_specials.py`).
+* <<ev OPEN>> 32 of the 282 named attacks have no attack box in the animation: 17 of Storm's, and some of Cyclops', Iceman's, Omega Red's, Sentinel's and Magneto's. Most likely what hits is an object of its own (beam, wind, ice); those were not read yet.
+* <<ev OPEN>> No fighter had a different normal up close, in the stances and at the distance tried (22 to 59 pixels). Throws were not tried.
 * <<ev OPEN>> Stage 11: asking for it on the select screen starts no round, so its layer order and camera are unknown.
 * <<ev OPEN>> Stage 3's 16 px layer: other tiles are on screen than its map has.
 * <<ev OPEN>> No sprite was held against sprite memory piece by piece yet, as `tools/xmvsf_sprite_check.py` does for the successor.

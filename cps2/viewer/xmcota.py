@@ -12,11 +12,15 @@ tests/test_xmcota.py says how this was checked and what a pass is.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from cps2 import gfx, roms
-from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, xmvsf_stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Name, Palette, xmvsf_stages
 from cps2.viewer.xmvsf import GREYS, JUMP, MAX_FRAMES, SHARED, THROW, UNKNOWN, Rom as Successor
 
 RECORD, IDS = 8, 16
+NAMES = Path(__file__).resolve().parent.parent.parent / "games/xmcota/normal-anims.json"      # tools/xmvsf_normals.py --game xmcota
 
 
 class Rom(Successor):
@@ -89,6 +93,7 @@ class Rom(Successor):
 
 def load(pack) -> Game:
     rom, chars, most, titles = Rom(pack), [], 0, dict(pack.get("viewer.groups"))
+    named = json.loads(NAMES.read_text())["characters"]
     for number, name in enumerate(pack.get("viewer.characters")):
         c = Character(name, [], rom.palettes(number))
         for g, starts in enumerate(rom.groups(number)):
@@ -102,7 +107,8 @@ def load(pack) -> Game:
                     frames.append(Frame(a, ticks, pieces, boxes, attack, note=note))
                 if frames and end == ("hold",):
                     frames[-1].hold = True
-                c.anims.append(Anim("g%d" % g, i, at, frames, end, []))
+                names = [Name(n, "MEASURED", "the button was pressed in the emulator, and the game played this") for n in named[name].get("%d-%d" % (g, i), [])]
+                c.anims.append(Anim("g%d" % g, i, at, frames, end, names))
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None)
         chars.append(c)
     pixels = gfx.build_pixel_nibbles(pack.id, roms.rom_zip(pack), pack.get("rom.set"))

@@ -80,9 +80,10 @@ shared_lines  = { 0 = 0x129C9E, 1 = 0x129CBE, 2 = 0x129CDE, 3 = 0x129CFE, 4 = 0x
 # in table order [OBSERVED: each one's sprites]
 characters = ["Wolverine", "Psylocke", "Colossus", "Cyclops", "Storm", "Iceman", "Spiral", "Silver Samurai", "Omega Red", "Sentinel",
               "Juggernaut", "Magneto", "Akuma"]
-groups = []
+groups = [["0", "Standing and walking"], ["1", "Jumping"], ["3", "Crouching"], ["7", "Standing punches"], ["8", "Standing kicks"],
+          ["15", "Crouching punches"], ["16", "Crouching kicks"], ["17", "Jumping punches"], ["18", "Jumping kicks"]]   # [MEASURED] what each stance and button played
 notes = [
-  "The groups are the ROM's own, and most have no name yet. Moves are not recorded yet.",
+  "The groups are the ROM's own. The normal attacks were named by pressing every button in the emulator. Special moves are not recorded yet.",
   "A few pieces may use colours that are neither the character's nor known here. They are drawn in grey.",
 ]
 

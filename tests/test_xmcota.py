@@ -58,6 +58,28 @@ class TestRom(unittest.TestCase):
         first = self.rom.walk(self.rom.groups(0)[0][0])[0]
         self.assertTrue({0x1C41C0, 0x1C4220, 0x1C42A0} <= {r[3] for r in first})
 
+    def test_the_names_are_what_the_probe_gave(self):
+        from tools import xmvsf_normals as N
+        text = (ROOT / "games/xmcota/sources/normals.txt").read_text()
+        got, seen, wrong = N.reduce(text, self.rom)
+        self.assertEqual((len(got), wrong, text.count("press|")), (13, [], 702))
+        self.assertEqual(json.loads(xmcota.NAMES.read_text())["characters"], got)
+        shifted = text.replace("press|2|", "press|3|")                          # Colossus' frames are not Cyclops'
+        self.assertGreater(len(N.reduce(shifted, self.rom)[2]), 40)
+
+    def test_what_is_named_an_attack_can_hit(self):
+        """from the boxes, which the names know nothing of. Those without a box: beams, wind, ice and the like [OPEN: their objects are not read]"""
+        named, who = json.loads(xmcota.NAMES.read_text())["characters"], self.rom.pack.get("viewer.characters")
+        hits = {True: [], False: []}
+        for w, anims in named.items():
+            groups = self.rom.groups(who.index(w))
+            for key in anims:
+                g, i = map(int, key.split("-"))
+                hits[g >= 7].append((w, any(self.rom.boxes(who.index(w), r[3])[1] for r in self.rom.walk(groups[g][i])[0])))
+        self.assertEqual((len(hits[True]), sum(h for _, h in hits[True])), (282, 250))
+        self.assertEqual({w for w, h in hits[True] if not h}, {"Cyclops", "Storm", "Iceman", "Omega Red", "Sentinel", "Magneto"})
+        self.assertFalse(any(h for _, h in hits[False]))                        # standing, walking, crouching and jumping
+
     def test_the_stages(self):
         for name in ("scroll1", "scroll2", "scroll3"):
             for stage in range(self.rom.pack.get("stage.count")):
