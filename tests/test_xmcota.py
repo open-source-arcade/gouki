@@ -81,6 +81,38 @@ class TestRom(unittest.TestCase):
         self.assertEqual({w for w, h in hits[True] if not h}, {"Cyclops", "Storm", "Iceman", "Omega Red", "Sentinel", "Magneto"})
         self.assertFalse(any(h for _, h in hits[False]))                        # standing, walking, crouching and jumping
 
+    def test_moves_on_a_stage(self):
+        """[MEASURED] tick by tick: as the ROM's frames say, and not when a tick is lost now and then, as it was when the reading was done after the emulator's frame"""
+        from tools import xmcota_travel as T
+        text = xmcota.TRAVEL.read_text()
+        n, strange, whole, right, rest = T.check(text, self.rom)
+        self.assertEqual((n, strange, set(rest)), (450, 0, {"first frame", "a tick short", "waits"}))
+        self.assertGreater(right, 0.95 * whole)
+        real = T.xmvsf.travels
+        try:
+            T.xmvsf.travels = lambda s: {k: [(*r[:5], [p for i, p in enumerate(r[5]) if i % 11], r[6]) for r in rs] for k, rs in real(s).items()}
+            *_, whole, right, rest = T.check(text, self.rom)
+        finally:
+            T.xmvsf.travels = real
+        self.assertLess(right, 0.95 * whole)
+        seen, other = T.objects(xmcota.OBJECTS.read_text(), self.rom)
+        self.assertEqual((seen, len(other)), (1111, 33))
+        self.assertEqual(T.listing(self.rom, self.rom.pack.get("viewer.characters")).count("\n"), 450)
+        # what a thing does before it is in place is not shown; what moves slowly is
+        self.assertEqual(xmcota._placed(5, [(0, 0, 1, 1, False), (90, -80, 1, 0, False)]), (6, [(90, -80, 1, 0, False)]))
+        self.assertEqual(xmcota._placed(5, [(0, 0, 1, 1, False), (9, -8, 1, 0, False)])[0], 5)
+        self.assertEqual(xmcota._placed(5, [(0, 6, 1, 1, False), (0, 7, 1, 1, False), (-90, -80, 1, 1, False)])[0], 7)
+        # 44 pictures are in another bank than their owner: Storm's wind and lightning, Magneto's shockwave, the Samurai's sword
+        page = lambda who: self.rom.u16(self.rom.table["pages"] + 2 * who)
+        other = {who: sum(q in {r[3] for g in self.rom.groups(who) for a in g for r in self.rom.walk(a)[0]} for q, (p, _) in ps.items() if p != page(who))
+                 for who, ps in xmcota.objects(xmcota.OBJECTS.read_text()).items()}
+        self.assertEqual({w: n for w, n in other.items() if n}, {4: 34, 7: 5, 11: 5})
+        # everything that can hit is shown: it is a picture of the character's own
+        for (who, move), runs in T.xmvsf.travels(text).items():
+            if who in (4, 8):
+                own = {r[3] for g in self.rom.groups(who) for a in g for r in self.rom.walk(a)[0]}
+                self.assertEqual([q for r in runs for _, p in r[6] for q in p if not q[3] and q[2] not in own], [], (who, move))
+
     def test_the_special_moves(self):
         """73 moves join up with the recording: each played something of its own, and what is listed as using the meter did"""
         from tools import xmvsf_specials as M

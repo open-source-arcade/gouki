@@ -24,12 +24,18 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 |Special moves |73 moves with a name, 354 more animations named by them. 13 fighters, every motion with every button on the ground, in the air and up close, 4,472 inputs |[MEASURED] `probes/nbneo/xmcota-specials.lua`; `tools/xmvsf_specials.py --game xmcota`: all 28,809 frames seen are where the table says. The ''names'' are a fan page's word (rq87.flyingomelette.com), the inputs are what the game answered to |
 |The meter |a byte at `+0x195`, 142 when full. Supers took 54 to 142 of it, the smaller abilities 10 to 71 |[MEASURED] full before each input |
 |Things a character makes |two pools: 112 slots of 0xE0 bytes from `0xFF7004` (list `0xFFD204`, count `0xFFD20C`) and 64 of 0x80 bytes from `0xFF5004` (list `0xFFD20E`, count `0xFFD216`). `+0x2C` the next one in the list, `+0x52` who made it |[ROM 0x002CF4, 0x002980, 0x002ABC] |
+|A tick |one for every frame of the screen. `0xFF4824` other than 0 = one more every so many; `0xFF4822` = 16 bits, a set one skips that tick: `0xAAAA` is the slow motion after a knockout. ''The emulator's frame ends in the middle of a tick, between the two fighters'', and the one who goes first alternates: read RAM as the hit pass starts, `0x014F4A`, not after the frame |[ROM 0x00363C, 0x00367E, 0x006D7C, 0x006D9A, 0x009544], [MEASURED] read after the frame, 3,902 of 5,314 frames last as the ROM says; in the tick 5,986 of 6,164 |
+|Moves on a stage |450 performances of 72 special moves and all normals, tick by tick: where the fighter and everything they made was |[MEASURED] `probes/nbneo/xmcota-specials.lua` with PROBE_TRAVEL, `tools/xmcota_travel.py` |
+|An attack record |32 bytes. +0 damage, taken from the health at `+0x190`; +4, low four bits: 2 has to be blocked standing, 4 crouching; +7 ticks both freeze |[ROM 0x00D32C to 0x00D372, 0x00D610, 0x00CB92] |
+|The graphics bank of a thing |the word at `+0x48` of the object, not its owner's. 44 pictures from the characters' own tables are in another: Storm's (34), Magneto's shockwave (5), the Samurai's sword (5) |[MEASURED] `games/xmcota/sources/objects.txt` |
+|What pushes |`+0x10A` of either fighter other than 0: they do not push each other. It counts down |[ROM 0x00A010, 0x007156] |
 |What can hit |per side a list for each tick: `0xFFD4F4`, count `0xFFD4F0` for player one. 32 of the 282 named attacks have no attack box in the animation. For 31 an object they send out has it (17 of Storm's, and some of Cyclops', Iceman's, Omega Red's, Sentinel's and Magneto's), and Cyclops' jumping LP goes on in animation 22-10, which has it |[ROM 0x002EC0, 0x014F18], [MEASURED] `probes/nbneo/xmcota-normals.lua` |
 |Stages |12, three layers each. The squares go column by column on every layer |[ROM 0x06E9A0], and `tools/xmvsf_stage_check.py --game xmcota`: 19,026 of 19,068 tiles and 193 of 197 colour lines as in video memory, 11 stages |
 
 !! Open
 
-* <<ev OPEN>> Throws, dashes, what the other groups hold, and the moves tick by tick on a stage.
+* <<ev OPEN>> Throws, dashes, and what the other groups hold. Cyclops' Dashing Tackle begins when his dash reaches somebody, so it is not on a stage: there the opponent is kept away.
+* <<ev OPEN>> What writes box ids into 33 pictures of thrown things that the ROM's picture record does not name (Omega Red's coil, Iceman's ice, Cyclops' beams, Juggernaut's fists).
 * <<ev OPEN>> Animations played by an input that no move list names: Juggernaut's 23-0 (421 and a punch), Spiral's 23-21 (214 and HP).
 * <<ev OPEN>> Omega Red's 236 and a kick in the air plays animations of its own (23-14 to 23-17); no name was found for it.
 * <<ev OPEN>> No fighter had a different normal up close, in the stances and at the distance tried (22 to 59 pixels). Throws were not tried.

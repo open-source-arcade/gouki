@@ -321,6 +321,14 @@ const SpriteViewer = (() => {
       cx.strokeStyle = css("--" + role); cx.lineWidth = 1.5; cx.strokeRect(px + ((flip ? -bx : bx) - rx) * z, py + (by - ry) * z, 2 * rx * z, 2 * ry * z);
     }
   }
+  /* [first tick, path] of the part of a thing's path to draw. One that comes back elsewhere, as every hailstone, is many flights: only the one it is on now */
+  function flight(path, at, first) {
+    const breaks = path.map((p, i) => i).filter(i => i && Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]) > 100);
+    if (breaks.length < 2) return [first, path];
+    if (at < 0 || at >= path.length) return [first, []];
+    const from = breaks.filter(i => i <= at).pop() || 0, to = breaks.find(i => i > at) || path.length;
+    return [first + from, path.slice(from, to)];
+  }
   function drawTravel() {
     const r = theRun(); if (!r || $("travel").hidden || !r.spots) return;
     const side = S.flip ? -1 : 1, all = r.spots.concat(...r.made.map(t => t[1])), xs = all.map(p => p[0] * side), ys = all.map(p => p[1]);
@@ -340,7 +348,7 @@ const SpriteViewer = (() => {
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
     const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip !== !!p[6], X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
     if (S.poses) r.path.forEach((p, i) => { if (!i || r.path[i - 1][2] !== p[2]) put(p, .3, false); });
-    if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [first, path, "--violet"])].forEach(([first, path, colour]) => {
+    if (S.path) [[1, r.spots, "--accent"], ...r.made.map(([first, path]) => [...flight(path, S.tick + 1 - first, first), "--violet"])].forEach(([first, path, colour]) => {
       cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
       path.forEach((p, i) => { if (first + i <= S.tick + 1) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); cx.fill(); } });
     });
