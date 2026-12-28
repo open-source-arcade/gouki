@@ -14,7 +14,7 @@ Which normal attack can be cancelled into which. The rules are read from each pr
 
 !! Vampire Savior
 * LP > LK > MP > MK > HP > HK, any step may be left out, standing and crouching may be mixed, the same for all 15 characters [ROM 0x028F36] [MEASURED].
-* Renda came out for LP and LK only, never in a jump, and also after a miss [MEASURED]. The code does not ask for the strength; it is the animation that has the permission.
+* Renda came out for LP and LK only, never in a jump, and also after a miss [MEASURED]. The code does not ask for the strength; it is the animation that has the permission. So it differs by fighter and attack: Anakaris and Gallon repeated none, Bishamon standing LP but not crouching LP [MEASURED].
 * Chains are forbidden in an air dash for Zabel and Lei-Lei: `+0x1B2` is 1 there and nowhere else [MEASURED]. The two places that write it are 0x036464 and 0x04B098 [ROM].
 * Q-Bee and Anakaris did not chain out of 66 in a jump either, with `+0x1B2` at 0, so for another reason. <<ev OPEN>>
 * Attacks out of a ground dash did not chain for Anakaris, Aulbath, Bishamon, Bulleta, Lilith, Q-Bee, Sasquatch, Victor and Zabel, and did for Lei-Lei [MEASURED]. Why is not read from the ROM yet, and Demitri, Felicia, Gallon, Jedah and Morrigan are not tried: their attack did not come out or did not touch. <<ev OPEN>>
@@ -64,4 +64,8 @@ Which normal attack can be cancelled into which. The rules are read from each pr
 |Cammy |LP/LK > MP/MK > HP/HK |six buttons |six buttons |
 
 * The ranks of Apocalypse are from the ROM alone: nobody can pick them.
+* The viewer's Chains page shows all of this with pictures: <a href="../docs/viewer/index.html#vsav/chains">Vampire Savior</a>, <a href="../docs/viewer/index.html#xmcota/chains">Children of the Atom</a>, <a href="../docs/viewer/index.html#xmvsf/chains">X-Men vs. Street Fighter</a>. Pick an attack, see what can follow, and play the route. `cps2/viewer/chains.py` writes its data from the recordings; a pair that was not tried is answered by the rule and marked so.
+* Akuma in Children of the Atom can go round: his crouching ranks (7 to 12) are all above his standing ones (1 to 6), and the rank asked for is the one in the old attack's stance. Standing LP > crouching LK and crouching LK > standing LP both came out [MEASURED]. Nobody else in the three games has such a pair [ROM].
+* <<ev OPEN>> How many rounds of Akuma's loop fit before the other side is pushed out of reach. Whole routes were not played in the game: the page puts pairs together.
+* <<ev OPEN>> The page draws a super jump at the height of an ordinary jump, and leaves out what an attack throws.
 * <<ev OPEN>> The first and last tick on which a button still chains, chains into special moves, and what a chain costs the other side are not measured in any of the three games.

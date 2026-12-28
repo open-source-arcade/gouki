@@ -188,6 +188,10 @@ h2{font-size:16px;color:var(--accent)}.pbody h3{color:var(--accent)}
 .main>.head .faint{color:#f0dcae}.main>.head .tag{color:#fff;border-color:#fff;text-shadow:none}
 .main>.head .btn,.picker .head .btn{background:#0a0612;color:#ffd166;border-color:#ffb000;flex:none}
 .picker{border-color:var(--accent)}.picker .head{margin:0}
+/* chains: the route as a row of attacks, and what may follow */
+.route{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0}.route i{align-self:center;color:var(--accent);font-style:normal}.route .tile{width:112px}.route p{margin:0}
+#cnext,#csay{margin-bottom:14px}#cnext p{margin:12px 0 0;color:var(--muted)}#cnext h3{margin:12px 0 6px;font-size:14px;color:var(--muted)}#cnext .tile:disabled{cursor:default;outline:none}#cnext .tile:disabled canvas{opacity:.25}#cnext .tile:disabled span{opacity:.6}#cnext .tile:not(:disabled){border-color:var(--strong)}#cnext .tile small:empty,.route small:empty{display:none}
+@media (max-width:860px){.route .tile{width:calc((100% - 60px)/3)}.route .tile span,#cnext .tile span{font-size:11px}}
 /* a name as the game draws it (plates.js), always on something dark */
 img.plate{display:inline-block!important;flex:none!important;width:calc(var(--w)*min(var(--cap),max(var(--z),var(--n)))*1px)!important;height:calc(var(--h)*min(var(--cap),max(var(--z),var(--n)))*1px)!important;max-width:none!important;max-height:none!important;object-fit:fill!important;box-sizing:content-box;vertical-align:middle;margin:-2px 1px 0;image-rendering:pixelated}
 :root{--z:1;--cap:2}.pfaces{--cap:1}.face img.plate.plate,.tile img.plate.plate{margin:0;max-width:100%!important;height:auto!important}.face span:has(>.plate){white-space:normal;line-height:1.7}.whole{white-space:nowrap;display:inline!important}.main>.head h1,.main>.head h2{--z:2}

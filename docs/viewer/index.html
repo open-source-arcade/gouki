@@ -129,6 +129,30 @@
       <li>Moves used on a fallen opponent or out of a block are left out, because their timing includes a freeze.</li>
     </ul></details>
 </div>
+<div class="main" id="chain" hidden>
+  <div class="head">
+    <div><h1 id="ctitle"></h1></div>
+    <button id="ccopy" class="btn">Copy link</button>
+  </div>
+  <section class="card" id="cset">
+    <div class="gwho"><button class="face" id="cface" title="Choose a character"></button>
+      <div><div class="row" id="cwhere" role="group" aria-label="Where"></div>
+        <div class="route" id="croute" role="group" aria-label="The route so far"></div>
+        <div class="row" id="cedit"></div></div></div>
+  </section>
+  <div class="verdict" id="csay" aria-live="polite"></div>
+  <section class="card" id="cnext"></section>
+  <section class="card travel" id="cshow">
+    <div class="stagebox"><canvas id="ccanvas" role="img" aria-label="The route on a stage"></canvas></div>
+    <div class="nudge"><button id="cback" class="btn" aria-label="One tick back">&#9664;</button><input id="ctick" type="range" min="1" value="1" aria-label="Tick"><button id="cfore" class="btn" aria-label="One tick on">&#9654;</button></div>
+    <div id="cnow" class="faint"></div>
+    <div class="row controls"><button id="cplay" class="btn" title="Space">Pause</button>
+      <label>Speed <select id="cspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5" selected>0.5x</option><option value="1">1x</option></select></label>
+      <label>Stage <select id="cstage"></select></label>
+      <label>Size <select class="size"></select></label></div>
+  </section>
+  <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain" id="cnotes"></ul></details>
+</div>
 <div class="main" id="guard" hidden>
   <div class="head">
     <div><h1 id="gtitle"></h1></div>
@@ -263,6 +287,7 @@
 </div>
 <footer class="credit">Font: <a href="https://int10h.org/blog/2015/12/bigblue-terminal-oldschool-fixed-width-font/">BigBlue Terminal</a> by VileR, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut down to basic Latin</footer>
 <script src="plates.js"></script>
+<script src="chains.js"></script>
 <script src="gif.js"></script>
 <script src="compare.js"></script>
 <script src="speed.js"></script>
