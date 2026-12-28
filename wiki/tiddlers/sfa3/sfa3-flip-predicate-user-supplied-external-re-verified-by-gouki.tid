@@ -4,6 +4,8 @@ type: text/vnd.tiddlywiki
 created: 20260806000000000
 modified: 20260806000000000
 
+''The open questions below are answered'' in [[SFA3 in the Air: Hits, Recovery and Juggles]]: the three bits are the punches, 48 and 16 are heights in pixels above the floor and not ticks, and the two bytes are cleared when the attacker is free again, on landing, and in the falling part after being flipped upright. This text is kept as it was written.
+
 Source: ''docs/sfa3/state-model.md'' §5 (original).
 
 ''Attribution, stated plainly.'' The six-term OR anchor below is external:

@@ -73,3 +73,4 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 * <<ev OPEN>> Stage 11: asking for it on the select screen starts no round, so its layer order and camera are unknown.
 * <<ev OPEN>> Stage 3's 16 px layer: other tiles are on screen than its map has.
 * <<ev OPEN>> No sprite was held against sprite memory piece by piece yet, as `tools/xmvsf_sprite_check.py` does for the successor.
+* <<ev OPEN>> The glow around a fighter with half a meter or more (records `0x0B4252` to `0x0B434E`, one set for a full meter [MEASURED: seven amounts of meter]) is left out of the Guarding page: it was drawn there as a green swirl at the feet all the time. Its real colours are not known.

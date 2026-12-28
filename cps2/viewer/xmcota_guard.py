@@ -23,7 +23,7 @@ NOTES = [
     "One super is shown for each character, entered right after the touch. Most have only one that comes out this way.",
     "Armour holds or breaks as it did in that one exchange, begun with the armour fresh.",
     "Up close at least one fighter has other standing punches than from further away. Here are the ones that come out at the distance shown.",
-    "Both had a full meter all the time. The coloured flames around them are from that.",
+    "Both had a full meter all the time. The glow around a fighter with meter is left out: it is there whether anything touches or not.",
     "Hit sparks, flashes and shots are where the game had them.",
 ]
 ANSWERS = {"cancel": "A super move does not wait for the block to end. It needs the full motion, and the meter for it."}
@@ -37,5 +37,6 @@ def kinds(c):
     return {0x28: "down", 0x1A: "getting up", 0x16: "falling", 0x04: "landing"}.get(c) or ("attack" if c >= 0x20 else None)
 
 
-RECORDING = Recording(GUARD, WITH, kinds, {0x00, 0x02, 0x06, 0x08, 0x0A, 0x1C})      # Storm and Magneto hover a little above the ground in these
+AURA = range(0x0B4252, 0x0B4350)       # [MEASURED] none with less than half a meter, the first 16 pictures with a full one, the other 16 in between: 0xFF4000 character +0x195 set to 0, 0x20, 0x47, 0x60, 0x8D, 0x8E, 0x8F
+RECORDING = Recording(GUARD, WITH, kinds, {0x00, 0x02, 0x06, 0x08, 0x0A, 0x1C}, aura=AURA)      # Storm and Magneto hover a little above the ground in these
 exchanges, begins, side, docs, art, _aloft = RECORDING.exchanges, RECORDING.begins, RECORDING.side, RECORDING.docs, RECORDING.art, RECORDING.aloft

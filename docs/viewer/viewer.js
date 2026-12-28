@@ -550,7 +550,7 @@ const SpriteViewer = (() => {
     if (box.dataset.key !== key) {
       box.dataset.key = key; const w = document.activeElement, back = box.contains(w) && w.dataset.rate;
       box.querySelector(".pick").innerHTML = one ? "" : '<label>Game speed <select data-rate="k">' + l.list.map((s, i) => '<option value="' + i + '"' + (i === r.k ? " selected" : "") + ">" + esc(s.name) + "</option>").join("") + "</select></label>" +
-        (ok.length < 2 ? "" : '<span>Starts at place <b>' + (r.from + 1) + "</b> of " + r.speed.of + ' in the cycle</span><button class="btn" data-rate="less" aria-label="Start earlier in the cycle">&minus;</button><button class="btn" data-rate="more" aria-label="Start later in the cycle">+</button>');
+        (ok.length < 2 ? "" : '<span>Moment <b>' + (ok.indexOf(r.from) + 1) + "</b> of " + ok.length + '</span><button class="btn" data-rate="less" aria-label="Begin a moment earlier">&minus;</button><button class="btn" data-rate="more" aria-label="Begin a moment later">+</button>');
       if (back) { const e = box.querySelector('[data-rate="' + back + '"]'); if (e) e.focus(); }
     }
     const cv = box.querySelector("canvas"); cv.hidden = one; if (!one) {
@@ -833,7 +833,7 @@ const SpriteViewer = (() => {
   function renderGuard() {
     const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
     if (!V.doc.rows.some(r => r.attacks === w.attacks)) w.attacks = V.doc.rows[0].attacks;
-    if (w.again && !rowOf(V, w)) w.again = 0;
+    if (w.again && (!/^(stand|crouch)$/.test(w.stance) || !rowOf(V, w))) w.again = 0;
     V.row = rowOf(V, w) || rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }) || Guarding.find(V.doc.rows, w) || V.doc.rows.find(r => r.attacks === w.attacks);
     Object.assign(w, { stance: V.row.stance, button: V.row.button, act: V.row.act, again: V.row.again });
     const me = V.ch, it = V.other, mirror = me === it; V.chs = w.attacks ? [me, it] : [it, me];
@@ -871,7 +871,7 @@ const SpriteViewer = (() => {
     $("ganswers").innerHTML = '<span class="faint">' + esc(V.chs[1].name) + "'s answer</span>" + Guarding.ANSWERS.filter(([id]) => S.game.guards.window || id !== "push" && id !== "cancel" || (S.game.guards.answers || {})[id]).filter(([id]) => id !== "air-super" || V.doc.rows.some(r => r.attacks === w.attacks && r.act === id)).filter(([id]) => w.stance === "over" ? has(id) : id !== "stay").map(([id, text]) => { const can = has(id === "push" ? "push-m" : id) || has(id); return btn("act", id, w.stance === "over" && id === "stand" ? "Hold the other way" : (S.game.guards.name || {})[id] || text, kind === id, can, can ? "" : id.startsWith("air") || jumps && w.stance !== "jump" && id !== "crouch" ? "Not recorded with this attack" : special ? id === "crouch" || id === "stand" ? "The attack does not touch a " + (id === "crouch" ? "low" : "high") + " guard here" : V.row.needs === "nothing" ? "This attack cannot be guarded" : V.row.needs === "unknown" ? "It was never blocked in the recordings" : "Did not come out in the recordings" : jumps && id === "crouch" ? "At this moment the attack passes over a crouching guard" : "Did not come out in the recordings"); }).join("");
     $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button));
     $("gextra").innerHTML = kind === "push" && w.act !== "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
-      !special && has(w.act) && V.doc.rows.some(r => r.again && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && (r.corner || 0) === w.corner) ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (jumps ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
+      !special && !jumps && has(w.act) && V.doc.rows.some(r => r.again && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && (r.corner || 0) === w.corner) ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + "The attacker keeps pressing " + w.button.toUpperCase() + "</label>" : "";
     $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
     $("gsteps").innerHTML = V.story.steps.map((s, i) => '<li><button data-step="' + i + '"><small>' + (s.from === s.to ? "tick " + s.from : "ticks " + s.from + " to " + s.to) + "</small><b>" + esc(s.title) + "</b><span>" + esc(s.text) + "</span></button></li>").join("");
     const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + (S.game.guards.window ? ' <span><i class="dot answer"></i>answer possible</span>' : "");

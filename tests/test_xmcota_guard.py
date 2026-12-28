@@ -30,6 +30,14 @@ class TestGuard(unittest.TestCase):
     def test_every_picture_is_known(self):
         self.assertEqual(PAGE_.lost(), {})
 
+    def test_the_glow_of_a_full_meter_is_not_a_spark(self):
+        """it was on the page as a green swirl around both, all the time"""
+        texts = [f.read_text() for f in (PAGE / "data/xmcota/guard").glob("*.js")]
+        shown = [abs(q) for t in texts for r in json.loads(t[t.index("(") + 1:t.rindex(")")])["rows"] for *_, rs in r["fx"] for q, _ in rs]
+        self.assertGreater(len(shown), 10_000)
+        self.assertEqual([q for q in shown if q in xmcota_guard.AURA], [])
+        self.assertGreater(sum(q in xmcota_guard.AURA for e in ES for *_, r in e.loose for q, _ in r), 100_000)      # in the recording it is
+
     def test_a_block_ends_12_ticks_after_its_freeze(self):
         n = collections.Counter()
         for e in ES:

@@ -22,10 +22,21 @@ def code(word):
 
 class Recording:
     """path: the recording. known: number of the character on one side of all of it. kinds(code) -> what a state is: "attack", "hit", "held", "down", "getting up", "falling" (after a
-    hit), "landing" (before an attack from the air it is the crouch before the jump), or None. ground: states done on the ground, where some hover a little above it"""
+    hit), "landing" (before an attack from the air it is the crouch before the jump), or None. ground: states done on the ground, where some hover a little above it.
+    aura: the records of the glow around somebody with meter, which has nothing to do with a hit: not on the page"""
 
-    def __init__(self, path, known, kinds, ground, jumps=False, short=None):
+    def __init__(self, path, known, kinds, ground, jumps=False, short=None, aura=()):
         self.path, self.known, self.kind, self.ground, self.jumps, self.short = path, known, functools.cache(kinds), ground, jumps, short
+        self.aura = aura
+
+    def about_hits(self, loose):
+        """the loose things without the aura. One place in memory can hold an aura and then something else, so it goes by the tick"""
+        for first, a, b, x, y, r in loose:
+            on = [q not in self.aura for q, _ in r]
+            for k, here in enumerate(on):
+                if here and (k == 0 or not on[k - 1]):
+                    end = next((j for j in range(k, len(on)) if not on[j]), len(on))
+                    yield first + k, a, b, x[k:end], y[k:end], r[k:end]
 
     def attacks(self, word):
         return self.kind(code(word)) == "attack"
@@ -155,7 +166,7 @@ class Recording:
                         continue
                     by = {} if e.by is None else {"sub": [next((k + 1 for k, (q, _) in enumerate(e.sides[1]["r"]) if k + 1 >= e.cancel and q in own[int(e.by)] and q not in own[e.defender]), len(e.sides[1]["r"]) + 1), ids[int(e.by)]]} if e.by.isdigit() else {"by": e.by}
                     rows.append({"attacks": attacks, "stance": e.stance, **row, "apart": e.apart, **({"go": e.go} if e.go > 1 else {}), **({"corner": 1} if e.corner else {}), "act": e.act, "again": int(e.again), "at": e.at,
-                                 "press": e.press, "cancel": e.cancel, **by, "met": e.met, "fx": [[first, _runs(x), _runs(y), _runs([-a if t else a for a, t in r])] for first, _, _, x, y, r in e.loose],
+                                 "press": e.press, "cancel": e.cancel, **by, "met": e.met, "fx": [[first, _runs(x), _runs(y), _runs([-a if t else a for a, t in r])] for first, _, _, x, y, r in self.about_hits(e.loose)],
                                  "sides": [{"x": _runs(s["x"]), "y": _runs(s["y"]), "r": _runs([-a if t else a for a, t in s["r"]]), "p": _runs([PHASE[p] for p in self.side(e, i, follows)])} for i, s in enumerate(e.sides)]})
             if rows:
                 out[cid] = {"id": cid, "with": ids[self.known], "rows": rows}

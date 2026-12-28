@@ -17,13 +17,13 @@ const Speeds = (() => {
     const frames = ([a, b]) => a === b ? a + (a === 1 ? " frame" : " frames") : a + " to " + b + " frames", ticks = n => n + (n === 1 ? " tick" : " ticks"), out = [];
     const here = (n, r) => r[0] === r[1] ? frames(r) : n + (n === 1 ? " frame" : " frames") + " here, " + r[0] + " to " + r[1] + " depending on luck";
     if (!s.skip.length) return ["Every tick is drawn at this speed, so ticks and frames are the same."];
-    out.push("At this speed " + (s.of - s.skip.length) + " frames hold " + s.of + " ticks. The striped ticks happen, but are never drawn.");
+    out.push("At this speed " + (s.of - s.skip.length) + " frames hold " + s.of + " ticks. The striped ticks happen, but are never drawn. The skipping goes on all the time, whatever anybody does, so which ticks of a move it takes is luck: + and \u2212 show the other " + (starts(s).length - 1) + " moments the move could have begun at.");
     if (about.touch !== null && about.touch !== undefined) { const t = about.touch;
       out.push("The " + about.what + " comes after " + ticks(t) + ": " + here(count(s, from, 0, t), range(s, 0, t)) + "." + (hidden(s, from, t) ? " It falls on a tick that is never drawn: what you see first is the tick after it." : "")); }
     if (about.free && about.free[0] !== about.free[1]) { const [a, b] = [...about.free].sort((x, y) => x - y), r = range(s, a, b);
       out.push(about.names[about.free[0] < about.free[1] ? 0 : 1] + "'s " + ticks(b - a) + " of head start are " + here(count(s, from, a, b), r) + "." + (r[0] === 0 ? " When they are 0, the other side can press on the same frame." : "")); }
     for (const [side, a, b] of about.active || []) { const n = count(s, from, a, b), r = range(s, a, b);
-      if (!n) out.push(about.names[side] + "'s attack is out for " + ticks(b - a) + ", and none of it is drawn here."); else if (r[0] === 0) out.push(about.names[side] + "'s attack is out for only " + ticks(b - a) + ". Started elsewhere in the cycle, it would never be seen."); }
+      if (!n) out.push(about.names[side] + "'s attack is out for " + ticks(b - a) + ", and none of it is drawn here."); else if (r[0] === 0) out.push(about.names[side] + "'s attack is out for only " + ticks(b - a) + ". Begun at another moment, it would never be seen."); }
     if (!about.touch && about.total) out.push("All of it is " + ticks(about.total) + ": " + here(count(s, from, 0, about.total), range(s, 0, about.total)) + ".");
     return out;
   }

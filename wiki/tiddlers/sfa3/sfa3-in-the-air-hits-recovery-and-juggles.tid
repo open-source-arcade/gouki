@@ -1,0 +1,46 @@
+title: SFA3 in the Air: Hits, Recovery and Juggles
+tags: SFA3 finding ROM MEASURED invulnerability
+type: text/vnd.tiddlywiki
+
+What happens to somebody who is hit, or blocks, off the ground. Read from the program [ROM], then tried in the running game [MEASURED: Ryu against Ryu at one tick a frame, every part twice with the same result; the height limits also on characters 5 and 14]. `probes/nbneo/sfa3-air.lua` records, `python3 tools/sfa3_air.py` holds the rules against the recording, `tests/test_sfa3_air.py` shows that each can fail. `P` is a player's data.
+
+!! Two kinds of hit
+
+| |Flipped upright |Long fall |h
+|comes from |a normal on somebody who was only jumping |a counter hit, a special or super, or any hit during a long fall |
+|hit again |only on the way up; on the way down nothing touches them (`P+0xD6`) |all the way down |
+|code |`P+0x55` = 12, `P+0x54` = 6 |`P+0x55` = 13, `P+0x54` = 8, `P+0x2CA` = 1 |
+
+Decided at `0x023876`. A ''counter hit'' is a hit on somebody whose own attack has begun (`P+0xA9`, `0x023DD2`). It also does an eighth more damage (`0x0240C6`).
+
+!! Getting out of the long fall
+
+|!way |!buttons |!where |!what it does |h
+|air recovery, no direction |two punches |more than 48 pixels up |nothing touches them for 12 ticks |
+|air recovery, forward |two punches and the direction |more than 16 pixels up |10 ticks |
+|air recovery, back |two punches and the direction |more than 16 pixels up |14 ticks, further and higher |
+|ground roll |two kicks |less than 80 pixels up |up 18 ticks sooner than from lying down |
+
+* Up and down count as no direction. One punch, or kicks, do not recover.
+* Letting go of a punch counts like pressing it, and the two may come from both.
+* Two punches pressed too early are remembered for the rest of the fall (`P+0x27A`), from the end of the hit freeze on. Kicks are not remembered.
+* The code has a third height, 32, for one of the two sides. It asks a register that is always 0 there (`0x02B3B2`), so both get 16.
+* ''Not before the attacker is free.'' Every hit locks the recovery (`P+0x26A`: 12, 18 or 24, more after a counter hit). The number never counts down. It is cleared when the attacker can act again (`0x02BB5A`), on landing, or on the way down after being flipped upright. Whoever does not recover can be hit again.
+
+!! The wall ends a juggle
+
+`P+0x270` counts: 1 the falling one touches the wall, 2 the attacker is free again, 3 they are hit once more. When the attacker is free after that, nothing can touch the falling one until they are up (`P+0xD6`). Away from the wall nothing limits the hits this way: three landed in the middle of the stage before the falling one drifted to the wall.
+
+!! Blocking in the air
+
+* Hold back. X-ism cannot do it at all, and nobody can during their own V-ism mode or after a guard crush (`0x02AB24`).
+* An attack says itself from where it can be blocked: byte `0x15` of its row, bit 0 not standing, bit 1 not crouching, bit 2 not in the air (`0x023E46`). ''No normal from the ground can be blocked in the air''; all jumping normals can, apart from a few. Most specials can (348 against 217), nearly no super can (31 against 654). `python3 tools/sfa3_air.py --blocks` counts them.
+
+!! Open
+
+* [OPEN] Whether the ground roll can be hit: none of the known "cannot be hit" bytes is set during it, and nobody tried.
+* [OPEN] Where the ground roll goes: it went about 110 pixels back towards the attacker, whatever direction was held.
+* [OPEN] Other fighters: falls, the time until the attacker is free and the wall were only recorded with Ryu.
+* [OPEN] Which ways of ending an attack do not clear the lock. If one exists, juggles without a way out follow from it.
+* [OPEN] Counter hits on the ground: only read, not tried.
+* [OPEN] What the second lock byte `P+0x26B` is for: it is written with the first and cleared with it.
