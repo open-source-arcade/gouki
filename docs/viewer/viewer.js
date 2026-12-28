@@ -11,7 +11,7 @@ const SpriteViewer = (() => {
   const S = { move: "", game: null, ch: null, anim: null, k: 0, left: 0, playing: !calm, speed: 1, zoom: 3, loop: true, flip: false,
     grid: true, outline: false, roles: { hurt: true, push: true, attack: true, throw: false, throwable: false }, reach: "", pal: 0, filter: "all", q: "", hot: -1,
     section: null, place: null, scenePal: 0, sceneView: "screen", sceneZoom: 1, on: {},
-    onstage: false, wants: true, auto: null, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null, chain: null };
+    onstage: false, wants: true, auto: null, run: 0, tick: 0, moving: true, backdrop: null, back: null, path: true, poses: false, vs: null, guard: null, chain: null, scene: null };
 
   const hex = (n, w = 6) => "0x" + n.toString(16).toUpperCase().padStart(w, "0");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -293,10 +293,10 @@ const SpriteViewer = (() => {
   }
   async function backdrop(id) {
     const at = S.game.id + "/stages/" + id;
-    S.backdrop = id; S.back = null; drawTravel(); drawVersus(); drawGuard(); drawChain(); if (!id) return;
+    S.backdrop = id; S.back = null; drawTravel(); drawVersus(); drawGuard(); drawChain(); drawScene(); if (!id) return;
     try {
       waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
-      if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); drawGuard(); drawChain(); }
+      if (S.backdrop === id) { S.back = places[at]; drawTravel(); drawVersus(); drawGuard(); drawChain(); drawScene(); }
     } catch (e) { fail("This stage could not be shown: " + e.message); }
   }
   /* how far the screen has climbed on tick n when somebody is up(k) pixels high on tick k. Game.climb: its rule, nothing where it hardly climbs */
@@ -562,7 +562,7 @@ const SpriteViewer = (() => {
     const text = (one ? [l.note] : Speeds.say(r.speed, r.from, about).concat(l.note || [])).filter(Boolean).map(t => "<p>" + esc(t) + "</p>").join(""), p = box.querySelector(".words"); if (p.innerHTML !== text) p.innerHTML = text;
     return one || !r.speed.skip.length ? "" : ", frame " + Speeds.frame(r.speed, r.from, k) + (Speeds.hidden(r.speed, r.from, k) ? " (this tick is never drawn)" : "");
   }
-  const redraw = () => S.section === COMPARE ? (history.replaceState(null, "", compareLink(S.vs)), drawVersus()) : S.section === GUARD ? guardShow() || drawGuard() : S.section === CHAIN ? drawChain() : (remember(), drawTravel());
+  const redraw = () => S.section === COMPARE ? (history.replaceState(null, "", compareLink(S.vs)), drawVersus()) : S.section === GUARD ? guardShow() || drawGuard() : S.section === CHAIN ? drawChain() : S.section === sceneName() ? drawScene() : (remember(), drawTravel());
   const activeRuns = rows => { const n = (S.game.phases || []).findIndex(p => p[0] === "active"), out = []; rows.forEach((row, i) => { for (let k = 0; k < row.length; k++) if (row[k] === n) { let e = k; while (row[e] === n) e++; out.push([i, k, e]); k = e; } }); return out; };
   /* ---- the strip: a row of coloured ticks per side, what each does up to the contact and, where it was measured, until both are free ---- */
   function freeText(V) {
@@ -830,6 +830,7 @@ const SpriteViewer = (() => {
   const guards = {}, phaseOf = name => S.game.phases.findIndex(p => p[0] === name), BUTTONS = ["lp", "mp", "hp", "lk", "mk", "hk"];
   const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}), ...(V.want.corner ? { corner: 1 } : {}), ...((s => s === usual ? {} : { show: s || "none" })(SHOWN.filter(n => showing[n]).join("."))), ...(S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? { stage: S.backdrop || "none" } : {}), ...(rateLink() ? { rate: rateLink() } : {}) });
   const rowOf = (V, w) => V.doc.rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0));
+  const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
   function renderGuard() {
     const V = S.guard, w = V.want, btn = (key, value, text, on, able, title) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + (title ? ' title="' + title + '"' : "") + ">" + esc(text) + "</button>";
     if (!V.doc.rows.some(r => r.attacks === w.attacks)) w.attacks = V.doc.rows[0].attacks;
@@ -841,7 +842,6 @@ const SpriteViewer = (() => {
     const special = Guarding.isSpecial(w), jumps = Guarding.isJump(w), attack = special ? V.row.name + (V.row.strength ? " (" + V.row.strength + ")" : "") + (w.stance === "superspecial" ? " from a super jump" : w.stance === "airspecial" && !/\bair\b/i.test(V.row.name) ? " from the air" : "") : ({ stand: "Standing ", crouch: "Crouching ", over: "Cross-up ", dash: "Air dash ", float: "Floating ", twice: "Second jump ", super: "Super jump " }[w.stance] || "Jumping ") + w.button.toUpperCase();
     if (jumps) V.jump = w.stance; const jump = V.jump || "jump";
     V.story = Guarding.story(V.row, V.names, attack, phaseOf, S.game.guards, rowOf(V, { ...w, act: Guarding.plainly(w, V.doc.rows), again: 0 }));
-    const pictures = c => c.shows ||= new Map(c.anims.flatMap(a => a.frames.map(f => [f[3], [f[0], f[2]]])));
     const mid = t => t.replace(/([^.:!?]) The (attacking|guarding) /g, "$1 the $2 ");      /* two of the same character: their names begin with a word */
     V.story.say = mid(V.story.say); for (const s of V.story.steps) s.text = mid(s.text);
     /* a partner who takes over in the middle: their pictures are fetched when they are needed */
@@ -884,6 +884,12 @@ const SpriteViewer = (() => {
     document.querySelectorAll("#gshow [data-show]").forEach(b => { const on = showing[b.dataset.show]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     history.replaceState(null, "", guardLink(S.guard));
   }
+  /* what each side is doing, above its head; the two are kept apart */
+  function tagOf(cx, vw, text, x, top, struck, colour) { cx.font = "600 13px " + css("--sans"); const w = Plates.width(cx, text) + 14; return { text, w, struck, colour, x: Math.max(w / 2 + 4, Math.min(vw - w / 2 - 4, x)), y: Math.max(28, top - 6) }; }
+  function drawTags(cx, tags) {
+    if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
+    for (const g of tags) { cx.font = "600 13px " + css("--sans"); cx.fillStyle = g.struck ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = g.colour || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; Plates.write(cx, g.text, g.x - g.w / 2 + 7, g.y - 12); }
+  }
   const whoAt = (V, i, tick) => i && V.sub && tick >= V.row.sub[0] ? V.sub : V.chs[i];
   function drawGuard() {
     const V = S.guard; if (!V || !V.row || $("guard").hidden) return;
@@ -905,9 +911,8 @@ const SpriteViewer = (() => {
     if (showing.sparks) for (const o of V.loose) { const p = o.at[V.tick - o.first]; if (p) sprite(cx, p.c, p.c.loosePics ||= cache(), colours(p.c, 0), !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, p.c === V.art ? null : showing); }
     const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
     const tall = (i, p) => { const l = p.show && whoAt(V, i, V.tick).lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
-    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = whoAt(V, i, V.tick).name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = Plates.width(cx, text) + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
-    if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
-    for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; Plates.write(cx, g.text, g.x - g.w / 2 + 7, g.y - 12); }
+    const tags = [0, 1].map(i => { const p = V.sides[i][k]; return tagOf(cx, vw, whoAt(V, i, V.tick).name + ": " + doing(i), (p.x - x0) * z, (p.y + tall(i, p) - y0) * z, struck(i), S.game.phases[V.story.p[i][k]][1]); });
+    drawTags(cx, tags);
     const open = V.story.window.find(([a, b]) => V.tick >= a && V.tick <= b);
     $("gtick").value = V.tick; $("gnow").textContent = "Tick " + V.tick + " of " + V.story.length + ", " + (n => n + (n === 1 ? " pixel" : " pixels"))(Math.abs(V.sides[1][k].x - V.sides[0][k].x)) + " apart" + (open ? ", " + ticksOf(open[1] - V.tick + 1) + " left to answer" : "") + renderSpeed("g", V.story.length, k, { touch: V.row.at - 1, what: V.row.met[0][2] === "block" ? "block" : V.row.met[0][2], free: V.story.free.every(t => t <= V.story.length) ? V.story.free.map(t => t - 1) : null, names: V.names, active: activeRuns(V.story.p), total: V.story.length });
     document.querySelectorAll("#gsteps button").forEach((b, i) => { const s = V.story.steps[i], on = V.tick >= s.from && V.tick <= s.to; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
@@ -926,43 +931,48 @@ const SpriteViewer = (() => {
     for (const m of V.row.met) line(m[0], css("--attack"));
     line(V.tick, css("--text"));
   }
-  /* ---- chains: the rule is chains.js. C: { game, doc, ch, where, route, times, spots: the route tick by tick, tick, wait, playing, speed } ---- */
-  const EARLY = 7, linked = {}, WHERE = { ground: "On the ground", jump: "In a jump", super: "In a super jump" };
-  const chainLink = C => "#" + S.game.id + "/chains?who=" + C.ch.id + (C.where === "ground" ? "" : "&where=" + C.where) + "&route=" + (Chains.write(C.route) || "none") + (S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + (S.backdrop || "none") : "");
+  /* ---- chains: the rules and the player are chains.js. C: { game, doc, ch, foe, where, route, waits, gap, play: what the player says, sides, tick, wait, playing, speed } ---- */
+  const linked = {}, WHERE = { ground: "On the ground", jump: "In a jump", super: "In a super jump" }, GAP = 45;
+  const chainLink = C => "#" + S.game.id + "/chains?who=" + C.ch.id + (C.where === "ground" ? "" : "&where=" + C.where) + "&route=" + (Chains.write(C.route) || "none") + (C.gap === GAP ? "" : "&apart=" + C.gap) + (C.waits.some(Boolean) ? "&wait=" + C.waits.slice(0, C.route.length - 1).map(w => w || 0).join(".") : "") + (S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + (S.backdrop || "none") : "");
   const stepName = (C, s) => (C.where !== "ground" ? "Jumping " : s.low ? "Crouching " : "Standing ") + s.b.toUpperCase();
-  function chainRun(C, s) {                                                /* the recording that shows a step: the near one where near and far differ, as the chains were tried up close */
+  function chainRun(C, s) {                                                /* the recording that shows a step on its tile: the near one where near and far differ, as the chains were tried up close */
     const m = C.ch.moves.find(m => m.id === stepName(C, s).toLowerCase().replace(" ", "-")), able = m ? m.performed.filter(fit) : [];
     return (C.where === "super" && able.find(p => /super jump/.test(p.label))) || able.find(p => !p.apart || p.apart[0] <= 45 && p.apart[1] >= 45) || able[0] || null;
   }
-  /* the attacks one after another. On the ground each goes on from where the last one was; in the air the first one's flight goes on, and the others lend it their pictures */
-  function chainSpots(C) {
-    const runs = C.route.map(s => chainRun(C, s)); if (!runs.length || runs.some(r => !r)) return [];
-    const air = C.where !== "ground", arc = spots((runs[0].lead || []).concat(runs[0].path)), out = [], before = runs.map((r, i) => { const t = C.times[i], n = lengthOf(r.path); return t.to === null ? n : Math.min(n, t.touch - t.from); });
-    let x = 0, flown = air ? Math.max(Math.min(EARLY, arc.length - 1), Math.min(lengthOf(runs[0].lead || []), arc.length - before.reduce((a, b) => a + b, 0))) : 0;      /* early enough in the jump for all of them, if they fit */
-    runs.forEach((r, i) => {
-      const t = C.times[i], own = spots(r.path), n = t.to === null ? 1e9 : t.to - t.from, touch = t.to === null ? 1e9 : t.touch - t.from; let k = 0;
-      for (let j = 0; j < n && k < own.length; j++) { const p = own[k], at = air ? arc[flown] : null; if (air && !at) return; out.push([air ? at[0] : x + p[0] - own[0][0], air ? at[1] : p[1], p[2], p[3], 1, 0, p[6], i]); if (j < touch) { k++; flown++; } }
-      const last = own[Math.min(k, own.length - 1)]; x += last[0] - own[0][0];
-    });
-    return out;
+  function chainPlay(C) {
+    const both = [C.ch, C.foe].map(pictures), look = (side, r) => { const at = both[side].get(r); return at ? [C.ch, C.foe][side].boxes[at[1]] : []; };
+    C.play = C.route.length ? Chains.play(C.doc, C.ch.id, C.where, C.route, { gap: C.gap, waits: C.waits, look, strict: C.doc.strict ? 1 : 0 }) : null;
+    C.sides = C.play && C.play.sides.map((l, i) => l.map(([x, y, r, state]) => ({ x, y: -y, turned: r < 0, show: both[i].get(Math.abs(r)), state }))); C.spots = C.sides ? C.sides[0] : [];
+  }
+  /* what became of the route, in words */
+  function chainSaid(C) {
+    const P = C.play; if (!P) return C.route.length ? "This attack does not touch somebody at the same height." : ""; const name = i => stepName(C, C.route[i]), n = C.route.length, hit = P.steps.filter(s => s.touch !== null).length, bad = P.steps.findIndex(s => s.touch === null), lone = P.hits.find((h, k) => k && h.combo === 1 && h.step !== P.hits[k - 1].step);
+    if (bad >= 0) { const s = P.steps[bad]; return (hit ? "Only " + (hit === 1 ? "the first attack touches" : "the first " + bad + " attacks touch") + ": " : "") + name(bad) + (s.from === null ? (C.where !== "ground" ? " does not come out any more before the landing." : " does not come out: the one before it touched nobody.") : s.short > 0 ? " misses by " + s.short + (s.short === 1 ? " pixel." : " pixels.") : s.doubt ? " starts from further away than it was recorded, and whether it touches is not known." : " misses."); }
+    return n === 1 ? name(0) + " hits." : lone ? "All " + n + " touch, but " + name(lone.step) + " comes too late for a combo: the other side was free again and could block it." : "All " + n + " hit, as one combo of " + P.hits.length + " hits.";
   }
   function renderChain() {
     const C = S.chain, ways = C.doc.who[C.ch.id], again = C.doc.touch, pal = colours(C.ch, 0), next = Chains.follow(C.doc, ways, C.where, C.route), open = next.filter(n => n.ok), ring = Chains.loop(C.doc, ways, C.where), best = Chains.longest(C.doc, ways, C.where);
-    C.times = Chains.times(ways, C.where, C.route); C.spots = chainSpots(C); C.tick = 1; C.wait = 0; C.still = null; C.pics ||= cache();
+    C.times = Chains.times(ways, C.where, C.route); chainPlay(C); C.tick = 1; C.wait = 0; C.still = null; C.pics ||= cache(); C.foePics ||= cache();
     const btn = (key, value, text, on, able = true) => '<button class="btn' + (on ? " on" : "") + '" data-' + key + '="' + value + '" aria-pressed="' + !!on + '"' + (able ? "" : " disabled") + ">" + esc(text) + "</button>";
     $("ctitle").textContent = C.ch.name + "'s chains"; document.title = C.ch.name + "'s chains - Gouki viewer";
     $("cface").innerHTML = '<img alt="" src="' + S.game.characters.find(c => c.id === C.ch.id).thumb + '"><span>' + esc(C.ch.name) + "</span>";
     $("cwhere").innerHTML = Object.keys(WHERE).filter(w => w === "ground" || ways[w]).map(w => btn("where", w, WHERE[w], w === C.where)).join("");
     const tile = (s, extra, small, on) => '<button class="tile' + (on ? " on" : "") + '" ' + extra + "><canvas></canvas><span>" + esc(stepName(C, s)) + "</span><small>" + esc(small) + "</small></button>";
-    $("croute").innerHTML = C.route.map((s, i) => (i ? '<i aria-hidden="true">&#9658;</i>' : "") + tile(s, 'data-at="' + i + '" title="Show this attack"', i ? (C.times[i - 1].guess ? "not recorded" : "tick " + (C.times[i].from + 1)) : "first", false)).join("") || '<p class="faint">Pick an attack below to start with.</p>';
+    $("croute").innerHTML = C.route.map((s, i) => (i ? '<i aria-hidden="true">&#9658;</i>' : "") + tile(s, 'data-at="' + i + '" title="Show this attack"', !C.play || C.play.steps[i].from === null ? "" : i ? "tick " + (C.play.steps[i].from + 1) : "first", false)).join("") || '<p class="faint">Pick an attack below to start with.</p>';
     $("cedit").innerHTML = btn("undo", 1, "Take back the last", false, C.route.length > 0) + btn("clear", 1, "Start over", false, C.route.length > 0) + (best.length > 1 ? btn("best", 1, "Longest route", Chains.write(best) === Chains.write(C.route)) : "") + (ring ? btn("ring", 1, "Route that loops", false) : "");
     const said = C.route.map(s => (C.where === "ground" && s.low ? "crouching " : "") + s.b.toUpperCase()).join(" > "), fresh = open.filter(n => !n.again);
     const circle = ring && C.route.some((s, i) => C.route.findIndex(t => Chains.same(s, t)) < i && C.route.slice(0, i).some(t => !Chains.same(s, t)));
-    $("csay").innerHTML = "<b>" + (!C.route.length ? "Nothing pressed yet." : esc(said[0].toUpperCase() + said.slice(1)) + ".") + "</b><p>" + (!C.route.length ? "Every attack can come first." : (open.length ? (fresh.length ? fresh.length + (fresh.length === 1 ? " attack" : " attacks") + " can follow" : "Only the same button again can follow") + (open.length > fresh.length && fresh.length ? ", or the same button again" : "") + (again ? ", once this one touches." : ", even when this one misses.") : "Nothing chains from here: the route ends.")
-      + (circle ? " By the rule this can go round for ever. In a match the other side gets pushed out of reach; how many fit was not tried." : "")) + "</p>";
+    $("csay").innerHTML = "<b>" + (!C.route.length ? "Nothing pressed yet." : esc(said[0].toUpperCase() + said.slice(1)) + ".") + "</b><p>" + esc(chainSaid(C)) + "</p><p>" + (!C.route.length ? "Every attack can come first." : C.play && C.play.steps.some(s => s.touch === null) ? "" : (open.length ? (fresh.length ? fresh.length + (fresh.length === 1 ? " attack" : " attacks") + " can follow" : "Only the same button again can follow") + (open.length > fresh.length && fresh.length ? ", or the same button again" : "") + (again ? ", once this one touches." : ", even when this one misses.") : "Nothing chains from here: the route ends.")
+      + (circle ? " By the rule this can go round for ever: it ends when the other side is pushed out of reach." : "")) + "</p>";
     const row = (title, list) => "<h3>" + title + '</h3><div class="tiles across" style="--across:6">' + list.map(n => tile(n, 'data-add="' + Chains.write([n]) + '"' + (n.ok ? "" : ' disabled title="' + esc(n.why) + '"'), !n.ok ? "" : n.again ? "again" : n.untried ? "by the rule" : "", false)).join("") + "</div>";
     const reasons = [...new Set(next.filter(n => !n.ok && n.why).map(n => n.why))].map(why => { const all = next.filter(n => n.why === why).map(n => stepName(C, n)); return "<p>" + esc(all.join(", ").replace(/, ([^,]*)$/, " and $1") + ": " + why[0].toLowerCase() + why.slice(1)) + ".</p>"; }).join("");
     $("cnext").innerHTML = "<h2>" + (C.route.length ? "What can come next" : "What to start with") + "</h2>" + (C.where === "ground" ? row("Standing", next.filter(n => !n.low)) + row("Crouching", next.filter(n => n.low)) : row(C.where === "jump" ? "Jumping" : "Super jumping", next)) + reasons;
+    $("cgap").value = C.gap; $("cgaps").textContent = C.gap + " pixels"; $("cgap").setAttribute("aria-valuetext", C.gap + " pixels");
+    const step = (i, s) => { const at = Math.min(s.choices - 1, C.waits[i] || 0), one = s.choices === 1; return '<div class="when"><b>' + esc(stepName(C, C.route[i + 1])) + "</b>" + (one ? '<span class="faint">recorded with one timing only</span>' : '<input type="range" data-when="' + i + '" min="0" max="' + (s.choices - 1) + '" value="' + at + '" aria-label="When ' + esc(stepName(C, C.route[i + 1])) + ' is pressed" aria-valuetext="' + (at ? at + " ticks after the earliest" : "as early as possible") + '">')
+      + "<span>" + (at ? at + (at === 1 ? " tick" : " ticks") + " after the earliest" : "earliest") + (one ? "" : ", of " + (s.choices - 1)) + '</span><span class="faint">pressed on tick ' + (s.from + s.press + 1) + ", comes out on tick " + (s.out + 1) + "</span>" + "</div>"; };
+    const times = C.play ? C.play.steps.map((s, i) => s.press === null || i + 1 >= C.route.length ? "" : step(i, s)).join("") : "";
+    $("ctimes").hidden = !times; $("ctimes").innerHTML = "<h2>When each button is pressed</h2>" + times + '<div class="row"><button class="btn" data-all="0">All as early as possible</button><button class="btn" data-all="1">All as late as possible</button></div>';
+    document.querySelectorAll("#cshowing [data-show]").forEach(b => { const on = showing[b.dataset.show]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     document.querySelectorAll("#croute .tile").forEach((b, i) => portrait(b.querySelector("canvas"), C.ch, chainRun(C, C.route[i]), false, pal));
     document.querySelectorAll("#cnext .tile").forEach(b => portrait(b.querySelector("canvas"), C.ch, chainRun(C, Chains.read(b.dataset.add)[0]), false, pal));
     $("cnotes").innerHTML = C.doc.notes.map(t => "<li>" + esc(t) + "</li>").join("");
@@ -973,21 +983,91 @@ const SpriteViewer = (() => {
   const chainTo = tick => { const C = S.chain; C.playing = false; C.tick = Math.max(1, Math.min(C.spots.length, tick)); $("cplay").textContent = "Play"; drawChain(); };
   function drawChain() {
     const C = S.chain; if (!C || !C.spots || !C.spots.length || $("chain").hidden) return;
-    const narrow = $("ccanvas").parentElement.clientWidth < 600, now = C.spots[C.tick - 1], xs = C.spots.map(p => -p[0]), pal = colours(C.ch, 0), i = now[7], t = C.times[i];
-    if (!C.still || C.still.back !== S.back || C.still.near !== narrow) {
-      const least = narrow ? 240 : SCREEN_W; let x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 110; if (x1 - x0 < least) { x0 = Math.round((x0 + x1 - least) / 2); x1 = x0 + least; }
-      const y0 = Math.min(-150, Math.min(...C.spots.map(p => p[1])) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0;
-      still.left = Math.round(SCREEN_W / 2 - (xs[0] + xs[xs.length - 1]) / 2) + x0; still.top = S.game.floor + y0; C.still = Object.assign(still, { back: S.back, near: narrow, x0, y0 });
+    const near = $("ccanvas").parentElement.clientWidth < 600, k = C.tick - 1, all = C.sides.flat(), P = C.play, met = P.hits.find(h => h.tick === k), i = P.steps.reduce((n, s, j) => s.from !== null && s.from <= k ? j : n, 0), s = P.steps[i];
+    if (!C.still || C.still.back !== S.back || C.still.near !== near) {
+      const least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - 70, x1 = Math.max(...all.map(p => p.x)) + 80; if (x1 - x0 < least) { x0 = Math.round((x0 + x1 - least) / 2); x1 = x0 + least; }
+      const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0;
+      still.left = Math.round(SCREEN_W / 2 - (x0 + x1) / 2) + x0; still.top = S.game.floor + y0; C.still = Object.assign(still, { back: S.back, near, x0, y0 });
     }
-    behind(C.still, climbed(k => -C.spots[Math.min(k, C.spots.length - 1)][1], C.tick - 1));
-    const { x0, y0, width: w, height: h } = C.still, { cx, z, vw } = sized($("ccanvas"), w, h, -now[0] - x0, C.tick), px = (-now[0] - x0) * z, py = (now[1] - y0) * z;
-    cx.drawImage(C.still, 0, 0, vw, h * z); ruler(cx, x0, x0 + w, y0, h, z);
-    sprite(cx, C.ch, C.pics, pal, !now[6], px, py, z, now[2], now[3], 1, "attack");
-    const list = C.ch.lists[now[2]], top = list && list.p.length ? Math.min(...list.p.map(q => q[4])) : -90, text = i + 1 + ". " + stepName(C, C.route[i]); cx.font = "600 13px " + css("--sans");
-    const tw = cx.measureText(text).width + 14, bx = Math.max(4, Math.min(vw - tw - 4, px - tw / 2)), by = Math.max(4, py + top * z - 28); cx.fillStyle = "rgba(12,9,16,.85)"; cx.fillRect(bx, by, tw, 22); cx.fillStyle = "#fff"; Plates.write(cx, text, bx + 7, by + 11);
-    const waits = t.to !== null && C.tick - 1 >= t.touch;
-    $("ctick").value = C.tick; $("cnow").textContent = "Tick " + C.tick + " of " + C.spots.length + ": " + stepName(C, C.route[i]) + (C.tick === C.spots.length && i < C.route.length - 1 ? ". This jump lands before the rest" : waits ? ", touching. The next one comes out on tick " + (t.to + 1) + (t.guess ? ", a guess: this pair was not recorded" : "") : "");
-    document.querySelectorAll("#croute .tile").forEach((b, k) => b.classList.toggle("on", k === i));
+    behind(C.still, 0);
+    const [a, d] = C.sides.map(l => l[k]), { x0, y0, width: w, height: h } = C.still, { cx, z, vw } = sized($("ccanvas"), w, h, (a.x + d.x) / 2 - x0, C.tick);
+    cx.drawImage(C.still, 0, 0, vw, h * z); if (showing.ruler) ruler(cx, x0, x0 + w, y0, h, z);
+    const chs = [C.ch, C.foe], put = (n, p, red) => p.show && sprite(cx, chs[n], n ? C.foePics : C.pics, colours(chs[n], 0), p.turned === !!n ? true : false, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, showing, red);
+    put(1, d, !!met); put(0, a, false);
+    const top = (n, p) => { const l = p.show && chs[n].lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; }, count = P.hits.filter(h => h.tick <= k).pop();
+    drawTags(cx, [[0, a, i + 1 + ". " + stepName(C, C.route[i])], [1, d, met ? "hit " + met.combo : d.state ? "reeling, " + count.combo + (count.combo === 1 ? " hit" : " hits") : "free"]].map(([n, p, text]) => tagOf(cx, vw, text, (p.x - x0) * z, (p.y + top(n, p) - y0) * z, n && !!met, n && d.state ? css("--attack") : css("--accent"))));
+    $("ctick").value = C.tick; $("cnow").textContent = "Tick " + C.tick + " of " + C.spots.length + ": " + stepName(C, C.route[i]) + (met ? ", touching" : a.state === 2 ? ", both stand still for the hit" : "") + (s.out !== null && k >= s.from + s.press && k < s.out ? ". The next one is pressed and comes out on tick " + (s.out + 1) : "") + ". " + Math.round(d.x - a.x) + " pixels apart";
+    document.querySelectorAll("#croute .tile").forEach((b, j) => b.classList.toggle("on", j === i)); drawChainStrip();
+  }
+  /* above: the attacks, dark where the hit freezes them, a mark where a button goes down; below: how long the other side reels */
+  function drawChainStrip() {
+    const C = S.chain, cv = $("cstrip"), W = cv.clientWidth, H = 74, dpr = window.devicePixelRatio || 1, n = C.spots.length, z = W / n, cx = cv.getContext("2d"), P = C.play;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
+    [C.ch.name, C.foe.name].forEach((t, i) => { const y = 18 + i * 36; cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); Plates.write(cx, t, 2, y - 9, W - 4, 1, css("--pic")); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); });
+    const box = (from, to, y, colour, text) => { cx.fillStyle = colour; cx.fillRect(from * z, y, Math.max(1, (to - from) * z - 1), 18); cx.font = "600 11px " + css("--mono"); if (text && cx.measureText(text).width + 4 < (to - from) * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(text, (from + to) / 2 * z, y + 9.5); cx.textAlign = "start"; } };
+    P.steps.forEach((s, i) => { if (s.from === null) return; const next = P.steps[i + 1], end = next && next.from !== null ? next.from : C.sides[0].findLastIndex(p => p.state) + 1; box(s.from, end, 18, css("--accent"), C.route[i].b.toUpperCase()); });
+    C.sides[1].forEach((p, k) => { if (p.state) { cx.fillStyle = css("--attack"); cx.fillRect(k * z, 54, z + .5, 18); } }); C.sides[0].forEach((p, k) => { if (p.state === 2) { cx.fillStyle = "rgba(12,9,16,.45)"; cx.fillRect(k * z, 31, z + .5, 5); } });
+    const line = (t, colour, y, h) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - 2, t * z), y, 2, h); };
+    for (const s of P.steps) if (s.press !== null) line(s.from + s.press, css("--violet"), 12, 26); for (const h of P.hits) line(h.tick, css("--text"), 40, 34); line(C.tick - 1, css("--text"), 8, H - 8);
+  }
+  /* ---- situations that were recorded as a whole. The page has no words for them: they come from data/air/<game>.js (cps2/viewer/air.py has the format).
+     Q: { game, doc, chs, pick: what is chosen, case, sides, loose, tick, wait, playing, speed } ---- */
+  const filmed = {}, filmOf = G => (SpriteViewer.known.find(k => k[0] === G.id) || [])[3] || null, sceneName = () => S.game && filmOf(S.game);
+  const sceneLink = Q => "#" + S.game.id + "/scene?show=" + Q.pick + (S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? "&stage=" + (S.backdrop || "none") : "");
+  /* the case that has this choice and as many of the others as there are */
+  function nearest(doc, pick) { if (doc.cases[pick]) return pick; const want = pick.split("."), alike = k => k.split(".").reduce((n, v, i) => n * 2 + (v === want[i]), 0); return Object.keys(doc.cases).reduce((a, b) => alike(b) > alike(a) ? b : a); }
+  function renderScene() {
+    const Q = S.scene, d = Q.doc, [group, ...chosen] = Q.pick.split("."), G = d.groups.find(g => g.id === group), c = Q.case = d.cases[Q.pick], spread = Guarding.spread;
+    const btn = (pick, text, on, able = true) => '<button class="btn' + (on ? " on" : "") + '" data-pick="' + pick + '" aria-pressed="' + on + '"' + (able ? "" : " disabled") + ">" + esc(text) + "</button>";
+    const row = (label, inner) => '<div class="row" role="group" aria-label="' + esc(label) + '"><span class="faint">' + esc(label) + "</span>" + inner + "</div>";
+    $("sset").innerHTML = '<div class="row" role="group" aria-label="Situation">' + d.groups.map(g => btn(g === G ? Q.pick : nearest(d, g.id), g.title, g === G)).join("") + "</div>" +
+      G.choices.map(([label, options], i) => row(label, options.map(([id, text]) => { const pick = [group, ...chosen.map((v, k) => k === i ? id : v)].join("."); return btn(pick, text, id === chosen[i], !!d.cases[pick] || i === 0); }).join(""))).join("");
+    $("stitle").textContent = G.title; document.title = G.title + " - Gouki viewer"; $("ssay").innerHTML = "<b>" + esc(c.say) + "</b><p>" + esc(c.more) + "</p>";
+    Q.p = c.sides.map(s => spread(s.p)); Q.long = Q.p[0].length; Q.pics ||= Q.chs.map(cache); Q.pals ||= Q.chs.map(ch => colours(ch, 0)); Q.still = null; Q.tick = Math.min(Q.tick, Q.long);
+    Q.sides = c.sides.map((s, i) => { const x = spread(s.x), y = spread(s.y), shows = pictures(Q.chs[i]); return spread(s.r).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: shows.get(Math.abs(r)) })); });
+    Q.loose = c.shots.map(([first, xs, ys, rs]) => { const x = spread(xs), y = spread(ys); return { first, at: spread(rs).map((r, k) => ({ x: x[k], y: -y[k], turned: r < 0, show: pictures(Q.chs[0]).get(Math.abs(r)), ghost: Q.chs[0].anims.some(a => a.group !== "projectiles" && a.frames.some(f => f[3] === Math.abs(r))) })) }; });
+    $("ssteps").innerHTML = c.steps.map(([a, b, title, text], i) => '<li><button data-step="' + i + '"><small>' + (a === b ? "tick " + a : "ticks " + a + " to " + b) + "</small><b>" + esc(title) + "</b><span>" + esc(text) + "</span></button></li>").join("");
+    const used = new Set(Q.p.flat()); $("skey").innerHTML = d.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + (c.bar ? ' <span><i class="dot answer"></i>' + esc(c.bar[0].toLowerCase()) + "</span>" : "");
+    $("stables").innerHTML = d.tables.map(t => '<section class="card"><h2>' + esc(t.title) + '</h2><div class="wide"><table class="facts"><thead><tr>' + t.head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>" + t.rows.map(r => "<tr>" + r.map((v, i) => i ? "<td>" + esc(v) + "</td>" : "<th>" + esc(v) + "</th>").join("") + "</tr>").join("") + '</tbody></table></div><p class="faint">' + esc(t.note) + "</p></section>").join("");
+    $("snotes").innerHTML = d.notes.map(t => "<li>" + esc(t) + "</li>").join("");
+    $("stick").max = Q.long; $("splay").textContent = Q.playing ? "Pause" : "Play"; $("sspeed").value = Q.speed;
+    $("sstage").innerHTML = '<option value="">None</option>' + S.game.stages.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join(""); $("sstage").value = S.backdrop || "";
+    document.querySelectorAll("#sshow [data-show]").forEach(b => { const on = showing[b.dataset.show]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    history.replaceState(null, "", sceneLink(Q)); drawScene();
+  }
+  const sceneTo = tick => { const Q = S.scene; Q.playing = false; Q.tick = Math.max(1, Math.min(Q.long, tick)); $("splay").textContent = "Play"; drawScene(); };
+  function drawScene() {
+    const Q = S.scene; if (!Q || !Q.sides || $("film").hidden) return;
+    const c = Q.case, near = $("scanvas").parentElement.clientWidth < 600, all = Q.sides.flat(), k = Q.tick - 1, struck = c.touch.includes(Q.tick);
+    if (!Q.still || Q.still.back !== S.back || Q.still.near !== near) {
+      const room = near ? 60 : 80, least = near ? 240 : SCREEN_W; let x0 = Math.min(...all.map(p => p.x)) - room, x1 = Math.max(...all.map(p => p.x)) + room; if (x1 - x0 < least) { x0 = Math.round((x0 + x1 - least) / 2); x1 = x0 + least; }
+      if (c.wall !== null) { x1 = c.wall + 24; x0 = Math.min(x0, x1 - least); }
+      const y0 = Math.min(-150, Math.min(...all.map(p => p.y)) - 110), still = document.createElement("canvas"); still.width = x1 - x0; still.height = SCREEN_H - S.game.floor - y0;
+      still.left = Math.round(SCREEN_W / 2 - (x0 + x1) / 2) + x0; still.top = S.game.floor + y0; Q.still = Object.assign(still, { back: S.back, near, x0, y0 });
+    }
+    behind(Q.still, 0);
+    const { x0, y0, width: w, height: h } = Q.still, { cx, z, vw } = sized($("scanvas"), w, h, (Q.sides[0][k].x + Q.sides[1][k].x) / 2 - x0, Q.tick), hit = Q.sides.map((_, i) => struck && c.back.includes(Q.tick) === !i);
+    cx.drawImage(Q.still, 0, 0, vw, h * z); if (showing.ruler) ruler(cx, x0, x0 + w, y0, h, z);
+    if (c.wall !== null) { cx.fillStyle = css("--mark"); cx.fillRect(vw - 4, 0, 4, h * z); }
+    const put = (ch, pics, pal, p, solid, boxes, red) => p.show && sprite(cx, ch, pics, pal, !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], solid, boxes, red);
+    for (const o of Q.loose) { const p = o.at[Q.tick - o.first]; if (p && p.ghost) put(Q.chs[0], Q.pics[0], Q.pals[0], p, .45, null, false); }
+    for (const i of [1, 0]) put(Q.chs[i], Q.pics[i], Q.pals[i], Q.sides[i][k], 1, showing, hit[i]);
+    for (const o of Q.loose) { const p = o.at[Q.tick - o.first]; if (p && !p.ghost) put(Q.chs[0], Q.pics[0], Q.pals[0], p, 1, null, false); }
+    const top = (i, p) => { const l = p.show && Q.chs[i].lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
+    drawTags(cx, [0, 1].map(i => { const p = Q.sides[i][k], [name, colour] = Q.doc.phases[Q.p[i][k]]; return tagOf(cx, vw, Q.chs[i].name + ": " + name, (p.x - x0) * z, (p.y + top(i, p) - y0) * z, hit[i], colour); }));
+    $("stick").value = Q.tick; $("snow").textContent = "Tick " + Q.tick + " of " + Q.long + ", " + -Q.sides[1][k].y + " pixels up" + renderSpeed("s", Q.long, k, { touch: (c.touch[0] || 1) - 1, what: "hit", free: null, names: Q.chs.map(ch => ch.name), active: [], total: Q.long });
+    document.querySelectorAll("#ssteps button").forEach((b, i) => { const [from, to] = c.steps[i], on = Q.tick >= from && Q.tick <= to; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    drawSceneStrip();
+  }
+  function drawSceneStrip() {
+    const Q = S.scene, cv = $("sstrip"), bar = Q.case.bar, W = cv.clientWidth, H = bar ? 110 : 74, dpr = window.devicePixelRatio || 1, z = W / Q.long, cx = cv.getContext("2d");
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
+    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); Plates.write(cx, t, 2, y - 9, W - 4, 1, css("--pic")); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); };
+    const part = (from, n, y, colour) => { cx.fillStyle = colour; cx.fillRect(from * z, y, Math.max(1, n * z - 1), 18); cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
+    Q.case.sides.forEach((s, i) => { const y = 18 + i * 36; let at = 0; label(Q.chs[i].name, y); for (const [v, n] of s.p) { if (Q.doc.phases[v][1]) part(at, n, y, Q.doc.phases[v][1]); at += n; } });
+    if (bar) { label(bar[0], 90); for (const [a, b] of bar[1]) part(a - 1, b - a + 1, 90, css("--violet")); }
+    const line = (t, colour) => { cx.fillStyle = colour; cx.fillRect(Math.min(W - 2, (t - 1) * z), 8, 2, H - 8); };
+    for (const t of Q.case.touch) line(t, css("--attack")); line(Q.tick, css("--text"));
   }
   let then = 0, owed = 0, late = 0;
   function clock(now) {
@@ -1019,11 +1099,16 @@ const SpriteViewer = (() => {
       late += passed(dt, C.speed);
       if (late >= 1) { const n = Math.floor(late); late %= 1; if (C.tick >= C.spots.length) { C.wait += n; if (C.wait > 40) { C.wait = 0; C.tick = 1; drawChain(); } } else { C.tick = Math.min(C.spots.length, C.tick + n); drawChain(); } }
     }
+    const F = S.section && S.section === sceneName() && S.scene;
+    if (F && F.playing && F.sides) {
+      late += passed(dt, F.speed);
+      if (late >= 1) { const n = Math.floor(late); late %= 1; if (F.tick >= F.long) { F.wait += n; if (F.wait > 60 * F.speed) { F.wait = 0; F.tick = 1; drawScene(); } } else { const now = Math.min(F.long, F.tick + n), shown = 1 + onward(now - 1, F.long - 1); late -= shown - now; F.tick = shown; drawScene(); } }
+    }
     requestAnimationFrame(clock);
   }
 
   /* ---- sections: characters, art nobody owns, stages ---- */
-  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : []), ...(G.guards ? [GUARD] : []), ...((SpriteViewer.known.find(k => k[0] === G.id) || [])[2] ? [CHAIN] : [])];
+  const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : []), ...(G.guards ? [GUARD] : []), ...((SpriteViewer.known.find(k => k[0] === G.id) || [])[2] ? [CHAIN] : []), ...(filmOf(G) ? [filmOf(G)] : [])];
   function renderRoster(G, section, id) {
     document.querySelectorAll("#games .btn").forEach(b => { const on = b.dataset.g === G.id; b.classList.toggle("on", on); if (on) reveal($("games"), b); });
     $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join(""); { const at = $("sections").querySelector(".on"); if (at) reveal($("sections"), at); }
@@ -1032,9 +1117,9 @@ const SpriteViewer = (() => {
     $("roster").innerHTML = section === STAGES ? G.stages.map(x => face(x, " place", x.name)).join("") :
       G.characters.filter(x => x.section === section).map(x => face(x, section === G.characters[0].section ? "" : " place", x.name + ": " + x.anims + " animations, " + x.named + " named")).join("");
     const on = $("roster").querySelector('[data-c="' + id + '"]'); if (on) { on.classList.add("on"); reveal($("roster"), on); }
-    S.section = section; $("roster").hidden = [COMPARE, GUARD, CHAIN].includes(section); $("app").hidden = [STAGES, COMPARE, GUARD, CHAIN].includes(section); $("chain").hidden = section !== CHAIN; $("guard").hidden = section !== GUARD; $("scene").hidden = section !== STAGES; $("versus").hidden = section !== COMPARE;
+    S.section = section; $("roster").hidden = [COMPARE, GUARD, CHAIN, filmOf(G)].includes(section); $("app").hidden = [STAGES, COMPARE, GUARD, CHAIN, filmOf(G)].includes(section); $("film").hidden = section !== filmOf(G); $("chain").hidden = section !== CHAIN; $("guard").hidden = section !== GUARD; $("scene").hidden = section !== STAGES; $("versus").hidden = section !== COMPARE;
   }
-  const home = (G, s) => "#" + G.id + "/" + (s === COMPARE ? "compare" : s === GUARD ? "guard" : s === CHAIN ? "chains" : s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
+  const home = (G, s) => "#" + G.id + "/" + (s === COMPARE ? "compare" : s === GUARD ? "guard" : s === CHAIN ? "chains" : s === filmOf(G) ? "scene" : s === STAGES ? "stages/" + G.stages[0].id : G.characters.find(c => c.section === s).id);
 
   let ticket = 0;
   async function go(hash) {
@@ -1070,15 +1155,27 @@ const SpriteViewer = (() => {
       if (c === "chains" && sections(games[gid]).includes(CHAIN)) {
         const G = games[gid], want = new URLSearchParams(query || ""), at = "chains/" + gid; await (waiting[at] ||= load("data/" + at + ".js"));
         const doc = linked[gid], able = G.characters.filter(x => doc.who[x.id]), old = S.chain && S.chain.game === G && !query ? S.chain : null, ch = old ? old.ch : await person(G, (able.find(x => x.id === want.get("who")) || able[0]).id);
-        if (mine !== ticket) return;
+        const foe = await person(G, doc.other); if (mine !== ticket) return;
         if (S.game !== G) S.backdrop = S.back = null;
         S.game = G; Plates.use(G.id); S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, CHAIN, "");
         const where = want.get("where") in WHERE && doc.who[ch.id][want.get("where")] ? want.get("where") : "ground"; let route = [];      /* as much of a link's route as the game allows */
         for (const s of Chains.read(want.get("route")).slice(0, 30)) { if ((where !== "ground" && s.low) || !Chains.after(doc, doc.who[ch.id], where, route, s).ok) break; route.push(s); }
         if (!want.get("route")) route = Chains.longest(doc, doc.who[ch.id], where).slice(0, 1);
-        S.chain = old || { game: G, doc, ch, where, route, playing: !calm, speed: +$("cspeed").value };
+        const number = (v, low, high, usual) => /^\d+$/.test(v || "") ? Math.max(low, Math.min(high, +v)) : usual;
+        S.chain = old || { game: G, doc, ch, foe, where, route, gap: number(want.get("apart"), 20, 150, GAP), waits: (want.get("wait") || "").split(".").slice(0, 30).map(v => number(v, 0, 90, 0)), playing: !calm, speed: +$("cspeed").value };
         const place = want.get("stage"); if (place === "none" || G.stages.some(p => p.id === place)) backdrop(place === "none" ? "" : place); else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
         renderChain(); return;
+      }
+      const scene = filmOf(games[gid]);
+      if (c === "scene" && scene) {
+        const G = games[gid], want = new URLSearchParams(query || ""), at = "air/" + gid; await (waiting[at] ||= load("data/" + at + ".js"));
+        const doc = filmed[gid], old = S.scene && S.scene.game === G && !query ? S.scene : null, two = await Promise.all(doc.who.map(id => person(G, id)));
+        if (mine !== ticket) return;
+        if (S.game !== G) S.backdrop = S.back = null;
+        S.game = G; Plates.use(G.id); S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, scene, "");
+        S.scene = old || { game: G, doc, chs: two, pick: nearest(doc, want.get("show") || Object.keys(doc.cases)[0]), tick: 1, wait: 0, playing: !calm, speed: +$("sspeed").value };
+        const place = want.get("stage"); if (place === "none" || G.stages.some(p => p.id === place)) backdrop(place === "none" ? "" : place); else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
+        renderScene(); return;
       }
       if (c === "compare" && sections(games[gid]).includes(COMPARE)) {
         const G = games[gid], want = new URLSearchParams(query || ""), able = G.characters.filter(x => x.performed), old = S.vs && S.vs.game === G && !query ? S.vs : null;
@@ -1149,7 +1246,7 @@ const SpriteViewer = (() => {
     on("tplay", "click", () => { S.moving = !S.moving; $("tplay").textContent = S.moving ? "Pause" : "Play"; });
     on("trun", "change", e => { S.run = +e.target.value; S.tick = 0; renderTravel(); remember(); });
     document.querySelectorAll("select.size").forEach(s => { s.innerHTML = SIZES.map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join(""); s.value = size;
-      s.addEventListener("change", () => { size = s.value; document.querySelectorAll("select.size").forEach(o => { o.value = size; }); try { localStorage.stageSize = size; } catch { /* not kept then */ } drawTravel(); drawVersus(); drawGuard(); }); });
+      s.addEventListener("change", () => { size = s.value; document.querySelectorAll("select.size").forEach(o => { o.value = size; }); try { localStorage.stageSize = size; } catch { /* not kept then */ } drawTravel(); drawVersus(); drawGuard(); drawChain(); drawScene(); }); });
     on("tstage", "change", e => { backdrop(e.target.value); remember(); });
     const tick = d => { stop(); S.tick = mod(S.tick + d, stageEnd(theRun())); drawTravel(); };
     on("tback", "click", () => tick(-1)); on("tfore", "click", () => tick(1));
@@ -1213,7 +1310,10 @@ const SpriteViewer = (() => {
       $("pfaces").innerHTML = S.game.characters.filter(c => S.game.guards.with.includes(c.id)).map(c => '<button class="face' + (c.id === S.guard.doc.id ? " on" : "") + '" data-guard="' + c.id + '"><img alt="" src="' + c.thumb + '"><span>' + esc(c.name) + "</span></button>").join(""); $("picker").showModal(); });
     on("chain", "click", e => {
       const b = e.target.closest("button"), C = S.chain; if (!b || !C) return; const d = b.dataset, ways = C.doc.who[C.ch.id]; let focus = "";
-      if (d.at) return chainTo(C.times[d.at].from + 1);
+      if (d.show) { showing[d.show] = !showing[d.show]; const t = C.tick, on = C.playing; renderChain(); C.playing = on; C.tick = t; drawChain(); return; }
+      if (d.at) { const s = C.play && C.play.steps[d.at]; return s && s.from !== null ? chainTo(s.from + 1) : undefined; }
+      if (d.all) { C.waits = C.route.map(() => d.all === "1" ? 999 : 0); for (let n = 0; n < C.route.length && d.all === "1"; n++) chainPlay(C); if (d.all === "1") C.waits = C.play.steps.map(s => s.choices ? s.choices - 1 : 0); renderChain(); const b = document.querySelector('[data-all="' + d.all + '"]'); if (b) b.focus({ preventScroll: true }); return; }
+      const kept = C.route.length;
       if (d.where) { C.where = d.where; C.route = Chains.longest(C.doc, ways, C.where).slice(0, 1); focus = "#cwhere .on"; }
       else if (d.add) { C.route = [...C.route, ...Chains.read(d.add)].slice(0, 30); focus = '[data-add="' + d.add + '"]:not(:disabled), #cnext .tile:not(:disabled), #cedit .btn'; }
       else if (d.undo) { C.route = C.route.slice(0, -1); focus = "[data-undo]:not(:disabled), #cnext .tile"; }
@@ -1221,9 +1321,21 @@ const SpriteViewer = (() => {
       else if (d.best) { C.route = Chains.longest(C.doc, ways, C.where); focus = "[data-best]"; }
       else if (d.ring) { const [a, b] = Chains.loop(C.doc, ways, C.where); C.route = [a, b, a, b]; focus = "[data-ring]"; }
       else return;
+      if (!d.add) C.waits = d.undo ? C.waits.slice(0, Math.max(0, kept - 2)) : [];
       const y = $("cnext").getBoundingClientRect().top; if (!calm) C.playing = true; renderChain(); const n = document.querySelector(focus); if (n) n.focus({ preventScroll: true });
       if (d.add) scrollBy(0, $("cnext").getBoundingClientRect().top - y);      /* the route grew above: the attacks stay under the finger */
     });
+    on("sset", "click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; const Q = S.scene, i = [...document.querySelectorAll("#sset .row")].indexOf(b.closest(".row")); Q.pick = nearest(Q.doc, b.dataset.pick); Q.tick = 1; Q.wait = 0; renderScene(); const on = document.querySelectorAll("#sset .row")[i].querySelector(".on"); if (on) on.focus({ preventScroll: true }); });
+    on("ssteps", "click", e => { const b = e.target.closest("[data-step]"); if (b) sceneTo(S.scene.case.steps[b.dataset.step][0]); });
+    on("sshow", "click", e => { const b = e.target.closest("[data-show]"); if (b) { showing[b.dataset.show] = !showing[b.dataset.show]; renderScene(); } });
+    on("splay", "click", () => { const Q = S.scene; Q.playing = !Q.playing; $("splay").textContent = Q.playing ? "Pause" : "Play"; });
+    on("sback", "click", () => sceneTo(S.scene.tick - 1)); on("sfore", "click", () => sceneTo(S.scene.tick + 1)); on("stick", "input", e => sceneTo(+e.target.value)); on("sspeed", "change", e => { S.scene.speed = +e.target.value; });
+    on("sstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", sceneLink(S.scene)); });
+    const onStrip = e => { const b = $("sstrip").getBoundingClientRect(); sceneTo(1 + Math.floor((e.clientX - b.left) / b.width * S.scene.long)); };
+    on("sstrip", "pointerdown", e => { onStrip(e); $("sstrip").setPointerCapture(e.pointerId); }); on("sstrip", "pointermove", e => { if (e.buttons) onStrip(e); });
+    on("ctimes", "input", e => { const i = e.target.dataset.when; if (i === undefined) return; const C = S.chain; C.waits[i] = +e.target.value; for (let k = 0; k < C.route.length; k++) C.waits[k] ||= 0; renderChain(); const r = document.querySelector('[data-when="' + i + '"]'); if (r) r.focus({ preventScroll: true }); });
+    on("cgap", "input", e => { S.chain.gap = +e.target.value; renderChain(); });
+    on("cstrip", "pointerdown", e => { const b = $("cstrip").getBoundingClientRect(); chainTo(1 + Math.floor((e.clientX - b.left) / b.width * S.chain.spots.length)); });
     on("cplay", "click", () => { const C = S.chain; C.playing = !C.playing; $("cplay").textContent = C.playing ? "Pause" : "Play"; });
     on("cback", "click", () => chainTo(S.chain.tick - 1)); on("cfore", "click", () => chainTo(S.chain.tick + 1)); on("ctick", "input", e => chainTo(+e.target.value)); on("cspeed", "change", e => { S.chain.speed = +e.target.value; });
     on("cstage", "change", e => { backdrop(e.target.value); history.replaceState(null, "", chainLink(S.chain)); });
@@ -1262,15 +1374,17 @@ const SpriteViewer = (() => {
       try { await navigator.clipboard.writeText(location.href); $(id).textContent = "Copied"; } catch { $(id).textContent = "Copy it from the address bar"; }
       setTimeout(() => { $(id).textContent = "Copy link"; }, 1600);
     });
-    copy("copy"); copy("scenecopy"); copy("vcopy"); copy("gcopy"); copy("ccopy");
-    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.section === CHAIN ? drawChain() : draw(); });
-    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.section === CHAIN ? drawChain() : S.anim && (draw(), drawTravel()));
+    copy("copy"); copy("scenecopy"); copy("vcopy"); copy("gcopy"); copy("ccopy"); copy("scopy");
+    on("theme", "click", () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light"; try { localStorage.theme = r.dataset.theme; } catch { /* not kept then */ } S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.section === CHAIN ? drawChain() : S.section === sceneName() ? drawScene() : draw(); });
+    addEventListener("hashchange", () => go(location.hash)); addEventListener("resize", () => S.section === STAGES ? drawPlace() : S.section === COMPARE ? drawVersus() : S.section === GUARD ? drawGuard() : S.section === CHAIN ? drawChain() : S.section === sceneName() ? drawScene() : S.anim && (draw(), drawTravel()));
     addEventListener("keydown", e => {
       if ($("picker").open || $("pool").open || e.target.tagName === "BUTTON" && e.key === " ") return;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
       const duel = S.section === COMPARE && S.vs && { " ": () => $("vplay").click(), ArrowLeft: () => rest(S.vs.tick - 1), ArrowRight: () => rest(S.vs.tick + 1) }[e.key];
       const guard = S.section === GUARD && S.guard && { " ": () => $("gplay").click(), ArrowLeft: () => hold(S.guard.tick - 1), ArrowRight: () => hold(S.guard.tick + 1) }[e.key];
       const chain = S.section === CHAIN && S.chain && S.chain.spots.length && { " ": () => $("cplay").click(), ArrowLeft: () => chainTo(S.chain.tick - 1), ArrowRight: () => chainTo(S.chain.tick + 1) }[e.key];
+      const film = S.section && S.section === sceneName() && S.scene && { " ": () => $("splay").click(), ArrowLeft: () => sceneTo(S.scene.tick - 1), ArrowRight: () => sceneTo(S.scene.tick + 1) }[e.key];
+      if (film) { e.preventDefault(); return film(); }
       if (chain) { e.preventDefault(); return chain(); }
       if (guard) { e.preventDefault(); return guard(); }
       if (duel) { e.preventDefault(); return duel(); }
@@ -1284,7 +1398,7 @@ const SpriteViewer = (() => {
 
   return {
     known: [],
-    games(list) { this.known = list; }, palettes(file) { pool.file = file; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; Plates.keep(c.game, [...c.moves.map(m => m.name), ...c.anims.flatMap(a => a.names.map(n => n[0] || n.name || ""))]); }, chains(d) { linked[d.game] = d; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; Plates.keep(d.game, d.rows.map(r => r.name || "")); }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
+    games(list) { this.known = list; }, palettes(file) { pool.file = file; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; Plates.keep(c.game, [...c.moves.map(m => m.name), ...c.anims.flatMap(a => a.names.map(n => n[0] || n.name || ""))]); }, chains(d) { linked[d.game] = d; }, scenes(d) { filmed[d.game] = d; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; Plates.keep(d.game, d.rows.map(r => r.name || "")); }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
     state: S,
     async start() {
       try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }

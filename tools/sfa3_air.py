@@ -168,7 +168,7 @@ def blocks():
 
 
 def gather(paths):
-    keep = ["# Alpha 3 in the air and its isms: probes/nbneo/sfa3-air.lua, the parts and isms (attacker's, victim's) at the start of each line; Ryu against Ryu. Made by tools/sfa3_air.py --gather"]
+    keep = ["# Alpha 3 in the air and its isms: probes/nbneo/sfa3-air.lua, the parts and isms (attacker's, victim's) at the start of each line; Akuma against Akuma (id 2). Made by tools/sfa3_air.py --gather"]
     for p in sorted(map(Path, paths)):
         last, lines = None, p.read_text().splitlines()
         short = p.stem.startswith(("exact", "floor", "inputs"))              # of these only the first line of a case, the recovery or roll, and the last

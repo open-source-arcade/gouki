@@ -2,7 +2,7 @@ title: SFA3 in the Air: Hits, Recovery and Juggles
 tags: SFA3 finding ROM MEASURED invulnerability
 type: text/vnd.tiddlywiki
 
-What happens to somebody who is hit, or blocks, off the ground. Read from the program [ROM], then tried in the running game [MEASURED: Ryu against Ryu at one tick a frame, every part twice with the same result; the height limits also on characters 5 and 14]. `probes/nbneo/sfa3-air.lua` records, `python3 tools/sfa3_air.py` holds the rules against the recording, `tests/test_sfa3_air.py` shows that each can fail. `P` is a player's data.
+What happens to somebody who is hit, or blocks, off the ground. Read from the program [ROM], then tried in the running game [MEASURED: Akuma against Akuma at one tick a frame, and the situations of the viewer's page Ryu against Ken, every part twice with the same result; the height limits also on characters 5 and 14]. `probes/nbneo/sfa3-air.lua` records, `python3 tools/sfa3_air.py` holds the rules against the recording, `tests/test_sfa3_air.py` shows that each can fail. `P` is a player's data.
 
 !! Two kinds of hit
 
@@ -36,11 +36,16 @@ Decided at `0x023876`. A ''counter hit'' is a hit on somebody whose own attack h
 * Hold back. X-ism cannot do it at all, and nobody can during their own V-ism mode or after a guard crush (`0x02AB24`).
 * An attack says itself from where it can be blocked: byte `0x15` of its row, bit 0 not standing, bit 1 not crouching, bit 2 not in the air (`0x023E46`). ''No normal from the ground can be blocked in the air''; all jumping normals can, apart from a few. Most specials can (348 against 217), nearly no super can (31 against 654). `python3 tools/sfa3_air.py --blocks` counts them.
 
+!! To look at
+
+The viewer plays these tick by tick under ''Air and isms'': `probes/nbneo/sfa3-air.lua` with `PROBE_PART=page`, `games/sfa3/sources/air-page.txt`, `tests/test_air_page.py`. The screen's edge counts as the wall: hits in the open pushed Ken there, and the wall rule ended that juggle after five hits.
+
 !! Open
 
 * [OPEN] Whether the ground roll can be hit: none of the known "cannot be hit" bytes is set during it, and nobody tried.
 * [OPEN] Where the ground roll goes: it went about 110 pixels back towards the attacker, whatever direction was held.
-* [OPEN] Other fighters: falls, the time until the attacker is free and the wall were only recorded with Ryu.
+* [OPEN] Other fighters: falls, the time until the attacker is free and the wall were only recorded with Akuma against Akuma and Ryu against Ken. Ken falls a little slower: the same two kicks came two pixels too high for his roll.
+* [OPEN] The viewer's page ''Air and isms'' (`cps2/viewer/air.py`): no hit sparks were recorded; the stage pictures end about 215 pixels up, so a high fall has nothing behind it.
 * [OPEN] Which ways of ending an attack do not clear the lock. If one exists, juggles without a way out follow from it.
 * [OPEN] Counter hits on the ground: only read, not tried.
 * [OPEN] What the second lock byte `P+0x26B` is for: it is written with the first and cleared with it.

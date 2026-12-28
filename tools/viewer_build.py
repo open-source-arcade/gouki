@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from cps2 import atlas, gfx, png, sprites, viewer  # noqa: E402
-from cps2.viewer import chains, stages  # noqa: E402
+from cps2.viewer import air, chains, stages  # noqa: E402
 from cps2.gamepack import load_pack  # noqa: E402
 from tools import name_plates, viewer_frame  # noqa: E402
 
@@ -227,10 +227,19 @@ def linked(g):
     return int(bool(doc))
 
 
+def scenes(g):
+    """write data/air/<game>.js; the name of its section, or "" when there is none"""
+    doc = air.doc(load_pack(g))
+    if doc:
+        (DATA / "air").mkdir(exist_ok=True)
+        (DATA / "air" / (g + ".js")).write_text("SpriteViewer.scenes(%s);\n" % json.dumps(doc, separators=(",", ":")))
+    return doc["section"] if doc else ""
+
+
 def index():
     built = sorted(p.parent.name for p in DATA.glob("*/game.js"))
     titles = {p.id: p.get("game.title") for p in packs()}
-    (DATA / "games.js").write_text("SpriteViewer.games(%s);\n" % json.dumps([[g, titles.get(g, g), linked(g)] for g in built]))
+    (DATA / "games.js").write_text("SpriteViewer.games(%s);\n" % json.dumps([[g, titles.get(g, g), linked(g), scenes(g)] for g in built]))
     drawn = {g: {n: [atlas.data_uri(viewer_frame.png([["%02x%02x%02x" % tuple(c) if c else None for c in r] for r in rows])), w, h, name_plates.LARGER.get(g, 1)]
                  for n, (w, h, rows) in name_plates.pictures(g).items()} for g in built if name_plates.path(g).is_file()}
     (DATA / "names.js").write_text("Plates.add(%s);\n" % json.dumps(drawn, separators=(",", ":")))

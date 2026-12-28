@@ -6,10 +6,11 @@ from __future__ import annotations
 
 from cps2 import anim, gfx, roms
 from cps2.viewer import speeds
-from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, Piece, Reach, stages
+from cps2.viewer import Anim, Box, Character, Frame, Game, Palette, Name, Piece, Reach, stages
 from tools import anim_from_rom as A
 from tools import sfa3_throws
 
+FIREBALL = 0x14B09E                                     # Ryu's, the first of ten frame records; the last goes back to the third
 ROLE = {"vuln": "hurt", "push": "push", "atk": "attack"}
 
 
@@ -38,6 +39,17 @@ def _throws(code, rom):
         boxes = [(label, A.box_entry(rom, tables["attack"], row, "attack")) for row, label in names.items()]
         out[who] = [Reach(label, Box("throw", x, -y, rx, ry)) for label, (x, y, rx, ry) in boxes if rx and ry]
     return out
+
+
+def _pieces(page, sprites):
+    return tuple(Piece(page + tile, (size & 15) + 1, (size >> 4) + 1, x, y, (k >> 5) & 3, k & 0x1F) for tile, size, x, y, k in sprites)
+
+
+def _fireball(c, tables, rom):
+    """the one projectile that was recorded [MEASURED, games/sfa3/sources/air-page.txt]: no table points to its frames. Its obj+0x0C is negative and obj+0x0D 0: the thrower's own colours"""
+    page = next(t["page"] for t in tables if t["character"] == "Ryu")
+    frames = [Frame(f["addr"], f["duration"], _pieces(page, [[p[k] for k in ("tile", "size", "x", "y", "ctrl")] for p in f["sprite_list_decoded"]["pieces"]])) for f in A.decode_animation(rom, FIREBALL)]
+    c.anims.append(Anim("projectiles", 0, FIREBALL, frames, ("loop", 2), names=[Name("Fireball", "MEASURED", "seen in the running game")]))
 
 
 def load(pack) -> Game:
@@ -76,8 +88,7 @@ def load(pack) -> Game:
                 elif not f["pieces"]:
                     fr.note = "this frame draws nothing"
                 else:
-                    fr.pieces = tuple(Piece(t["page"] + tile, (size & 15) + 1, (size >> 4) + 1, x, y, (k >> 5) & 3, k & 0x1F)
-                                      for tile, size, x, y, k in f["pieces"])
+                    fr.pieces = _pieces(t["page"], f["pieces"])
                 frames.append(fr)
             end = ("hold",)
             if e["decodeError"] or not frames:
@@ -89,6 +100,8 @@ def load(pack) -> Game:
             elif not e["frames"][-1]["end"]:
                 end = ("broken", "the walk found no end record")
             c.anims.append(Anim(gid, e["i"], e["addr"], frames, end))
+    _fireball(chars["Ryu"], tables, rom)
+    groups["projectiles"] = (99, False, "Projectiles")
     for c in chars.values():
         c.start = next((a.id for a in c.anims if a.frames and a.frames[0].pieces and a.frames[0].boxes), None) \
             or next((a.id for a in c.anims if a.frames and a.frames[0].pieces), None)

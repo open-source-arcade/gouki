@@ -66,6 +66,17 @@ Which normal attack can be cancelled into which. The rules are read from each pr
 * The ranks of Apocalypse are from the ROM alone: nobody can pick them.
 * The viewer's Chains page shows all of this with pictures: <a href="../docs/viewer/index.html#vsav/chains">Vampire Savior</a>, <a href="../docs/viewer/index.html#xmcota/chains">Children of the Atom</a>, <a href="../docs/viewer/index.html#xmvsf/chains">X-Men vs. Street Fighter</a>. Pick an attack, see what can follow, and play the route. `cps2/viewer/chains.py` writes its data from the recordings; a pair that was not tried is answered by the rule and marked so.
 * Akuma in Children of the Atom can go round: his crouching ranks (7 to 12) are all above his standing ones (1 to 6), and the rank asked for is the one in the old attack's stance. Standing LP > crouching LK and crouching LK > standing LP both came out [MEASURED]. Nobody else in the three games has such a pair [ROM].
-* <<ev OPEN>> How many rounds of Akuma's loop fit before the other side is pushed out of reach. Whole routes were not played in the game: the page puts pairs together.
+!! Whole routes against somebody
+
+The Chains page plays a route against somebody who stands there, with the distance and the tick of every press to choose. It is put together from single attacks recorded with `probes/nbneo/chain-hits.lua` into `games/<game>/sources/chain-hits.txt` (`cps2/viewer/chain_hits.py`, `play` in `docs/viewer/chains.js`).
+
+* A button works from the tick of the touch on, all through the hit freeze: the next attack comes when the freeze is over. How long after that it still works differs by attack [MEASURED].
+* A chained attack does not begin like the same attack alone: in Vampire Savior 0 to 2 ticks after the game chains, and now and then its first picture is skipped [MEASURED].
+* Many standing attacks of Vampire Savior, and a few in the other two, have a close and a far version. After the first hit pushed the other side away the far one comes out [MEASURED].
+* In Children of the Atom nobody can be hit while they fall from a sweep [OBSERVED in the routes].
+* Scored with `python3 tools/chain_routes.py` on random routes played in the game, half of them after the page was finished: the same attacks touch, each within a tick, in 83% of 334 (Vampire Savior), 85% of 273 (Children of the Atom) and 90% of 397 (X-Men vs. Street Fighter) [MEASURED].
+* <<ev OPEN>> The rest: later hits of one attack after the other side slid away, second hits in a jump, Psylocke, Magneto and Akuma more than others. Why is not known.
+* <<ev OPEN>> How far shots reach (Storm, Cyclops, Iceman): recorded from one distance only, the page says that it does not know.
+* <<ev OPEN>> Corners, somebody who crouches, jumps or is another character than the recorded one, and what the attacker's own slide back does. How many rounds of Akuma's loop fit.
 * <<ev OPEN>> The page draws a super jump at the height of an ordinary jump, and leaves out what an attack throws.
-* <<ev OPEN>> The first and last tick on which a button still chains, chains into special moves, and what a chain costs the other side are not measured in any of the three games.
+* <<ev OPEN>> Chains into special moves, and what a chain costs the other side.

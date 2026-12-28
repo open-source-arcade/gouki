@@ -6,25 +6,30 @@ ways: stand, crouch, stand>crouch, crouch>stand, jump, super. Cells go by first 
 A cell is [state, tick the second came out, tick of the first touch]; state 0 = does not chain, 1 = chains, 2 = the same light attack again, 3 = a special move came out instead, 4 = the rule has it and it did not come out;
 ten more = nobody tried it, the rule says so. The ticks are left out where nothing came out.
 """
-from cps2.viewer import slug
+from cps2.viewer import chain_hits, slug
 from tools import marvel_chains, vsav_chains
 
 BUTTONS = ("LP", "MP", "HP", "LK", "MK", "HK")
 WAYS = {"vsav": ("stand", "crouch", "stand>crouch", "crouch>stand", "jump"), "xmcota": ("stand", "crouch", "stand>crouch", "crouch>stand", "jump", "super")}
 WAYS["xmvsf"] = WAYS["xmcota"]
-TRIED = "Every pair of buttons was tried in the running game, against somebody who was kept close by. Whether a whole route still reaches, once the hits have pushed the other side away, was not tried."
+TRIED = "Every pair of buttons was tried in the running game, against somebody who was kept close by."
+RIGHT = {"vsav": "eight", "xmcota": "more than eight", "xmvsf": "nine"}      # tests/test_chain_hits.py holds them to it
 SUPER = "A super jump is drawn as high as an ordinary jump here: the attacks were recorded in one of those."
-SHOWN = "The stage puts the recorded attacks one after another, each at the tick it came out. In the game both sides freeze at a touch; here the picture waits there until the next attack. What an attack throws is not drawn, and neither is the other side."
+SHOWN = ["The other side stands still and does not guard. In a jump they jump along at the same height until the first touch.",
+         "The route is put together from recordings of single attacks: when it touches, how long both stand still, how far the other side slides or falls, and on which ticks the next button works. Whether an attack reaches is worked out from its boxes.",
+         "It is close, not exact. Random routes with random timing were played in the running game and compared: in %s of ten the same attacks touched, each within a tick. An attack that just reaches or just misses here can do the other in the game.",
+         "The other side is always the same character. Others have other hurt boxes, and heavier or lighter ones may slide differently.",
+         "There are no corners here: in one, the attacker is pushed back instead. Hit sparks and shots are not drawn, and how far a shot reaches is not known here."]
 NOTES = {
     "vsav": ["The order is the same for everybody: light, medium, heavy, and punch before kick. Any step may be left out, and standing and crouching may be mixed.",
              "The attack has to touch first, hit or blocked. Some light attacks on the ground can also be repeated, even when they miss: which ones differs by fighter, and is as recorded.",
-             TRIED, SHOWN, "Attacks out of a dash are not here: for many they do not chain, and why is not known yet. Neither are chains into special moves."],
+             TRIED, *SHOWN, "Attacks out of a dash are not here: for many they do not chain, and why is not known yet. Neither are chains into special moves."],
     "xmcota": ["Every attack has a rank, by fighter and stance. Another attack comes out of it when its rank is higher.",
                "The attack does not have to touch: this works on a miss as well, on the frames of an attack that allow it.",
                "A plain jump has room for one punch and one kick. A super jump has no such limit.",
-               TRIED, SHOWN, SUPER, "Chains into special moves are not here."],
+               TRIED, *SHOWN, SUPER, "Chains into special moves are not here."],
     "xmvsf": ["Every attack has a rank, by fighter and stance. Another attack comes out of it when its rank is higher.",
-              "The attack has to touch first, hit or blocked.", TRIED, SHOWN, SUPER, "Chains into special moves are not here."]}
+              "The attack has to touch first, hit or blocked.", TRIED, *SHOWN, SUPER, "Chains into special moves are not here."]}
 
 
 def _vsav(names):
@@ -68,7 +73,13 @@ def doc(pack):
     if game not in WAYS:
         return None
     who = _vsav(_names()) if game == "vsav" else _marvel(game, pack.get("viewer.characters"))
-    return {"game": game, "touch": game != "xmcota", "once": ["jump"] if game == "xmcota" else [], "notes": NOTES[game],
+    if game == "vsav":
+        ids = {slug(n).replace("-", ""): slug(n) for n in _names()}
+        name, other = ids.get, "morrigan"
+    else:
+        named = pack.get("viewer.characters")
+        name, other = (lambda w: slug(named[int(w)])), slug(named[chain_hits.other(game)])
+    return {"other": other, "strict": game != "vsav", "fades": game == "vsav", **chain_hits.pages(game, name), "game": game, "touch": game != "xmcota", "once": ["jump"] if game == "xmcota" else [], "notes": [n.replace("%s", RIGHT[game]) for n in NOTES[game]],
             "who": {c: {w: [ways[w][a, b] for a in BUTTONS for b in BUTTONS] for w in WAYS[game]} for c, ways in who.items()}}
 
 

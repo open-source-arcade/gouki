@@ -2,13 +2,13 @@ title: SFA3: the Three Isms, and the V-ism Mode
 tags: SFA3 finding ROM MEASURED
 type: text/vnd.tiddlywiki
 
-`P+0x132` holds the ism: 0 A, 1 V, -1 X. Read from the program [ROM] and tried with Ryu [MEASURED], by the same probe, tool and test as [[SFA3 in the Air: Hits, Recovery and Juggles]].
+`P+0x132` holds the ism: 0 A, 1 V, -1 X. Read from the program [ROM] and tried with Akuma [MEASURED], by the same probe, tool and test as [[SFA3 in the Air: Hits, Recovery and Juggles]].
 
 | |A-ism |V-ism |X-ism |h
 |damage |as the attack says |a fifth less |a fifth more, except for supers |
-|a medium punch of Ryu |13 |11 |15 |
+|a medium punch of Akuma |13 |11 |15 |
 |the same punch taken |13 |13 |14 |
-|guard meter, Ryu |60 |60 |76 |
+|guard meter, Akuma |60 |60 |76 |
 |blocks in the air |yes |yes, not in the mode |no |
 |meter for a super |48, 96 or 144: three levels |none, it has the mode |144: all of it |
 |meter for the mode | |72 or more | |
@@ -30,6 +30,6 @@ The fifth is the table at `0x0241B8`. The meter is `P+0x11E`, 144 when full. Eve
 
 * [OPEN] The shadows: how far behind they are and what they hit with.
 * [OPEN] Which cancels the mode allows. The attack code asks for it in several places (`P+0xB9`); none was followed.
-* [OPEN] Meter gain. The code gives X-ism more (`0x02EF80`), but V-ism's and X-ism's Ryu got the same out of the same hit.
+* [OPEN] Meter gain. The code gives X-ism more (`0x02EF80`), but V-ism's and X-ism's Akuma got the same out of the same hit.
 * [OPEN] Two byte checks for V-ism only, at `0x02343C` and `0x023488`, on attacks that catch another attack.
-* [OPEN] The other isms' damage was tried with Ryu's light and medium attacks and the fireball. Their hard ones are other attacks.
+* [OPEN] The other isms' damage was tried with Akuma's light and medium attacks and the fireball. Their hard ones are other attacks.

@@ -139,19 +139,51 @@
       <div><div class="row" id="cwhere" role="group" aria-label="Where"></div>
         <div class="route" id="croute" role="group" aria-label="The route so far"></div>
         <div class="row" id="cedit"></div></div></div>
+    <label class="slide">Distance <input id="cgap" type="range" min="20" max="150" step="1"><output id="cgaps"></output></label>
   </section>
   <div class="verdict" id="csay" aria-live="polite"></div>
-  <section class="card" id="cnext"></section>
   <section class="card travel" id="cshow">
-    <div class="stagebox"><canvas id="ccanvas" role="img" aria-label="The route on a stage"></canvas></div>
+    <div class="stagebox"><canvas id="ccanvas" role="img" aria-label="The route on a stage, against somebody who stands there"></canvas></div>
     <div class="nudge"><button id="cback" class="btn" aria-label="One tick back">&#9664;</button><input id="ctick" type="range" min="1" value="1" aria-label="Tick"><button id="cfore" class="btn" aria-label="One tick on">&#9654;</button></div>
+    <canvas id="cstrip" role="img" aria-label="What both sides do, tick by tick"></canvas>
     <div id="cnow" class="faint"></div>
+    <div class="row" id="cshowing"><button class="btn" data-show="hurt">Hurt boxes</button><button class="btn" data-show="attack">Attack boxes</button><button class="btn" data-show="push">Push boxes</button></div>
     <div class="row controls"><button id="cplay" class="btn" title="Space">Pause</button>
       <label>Speed <select id="cspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5" selected>0.5x</option><option value="1">1x</option></select></label>
       <label>Stage <select id="cstage"></select></label>
       <label>Size <select class="size"></select></label></div>
   </section>
+  <section class="card" id="ctimes"></section>
+  <section class="card" id="cnext"></section>
   <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain" id="cnotes"></ul></details>
+</div>
+<div class="main" id="film" hidden>
+  <div class="head">
+    <div><h1 id="stitle"></h1></div>
+    <button id="scopy" class="btn">Copy link</button>
+  </div>
+  <section class="card" id="sset"></section>
+  <div class="verdict" id="ssay" aria-live="polite"></div>
+  <section class="card travel">
+    <div class="stagebox"><canvas id="scanvas" role="img" aria-label="Both sides on a stage"></canvas></div>
+    <div class="nudge"><button id="sback" class="btn" aria-label="One tick back">&#9664;</button><input id="stick" type="range" min="1" value="1" aria-label="Tick"><button id="sfore" class="btn" aria-label="One tick on">&#9654;</button></div>
+    <div id="snow" class="faint"></div>
+    <canvas id="sstrip" role="img" aria-label="What both sides do on every tick"></canvas>
+    <div id="srate" class="rate"><canvas role="img" aria-label="Which ticks share a frame"></canvas><div class="row controls pick"></div><div class="faint words"></div></div>
+    <div id="skey" class="faint legend"></div>
+    <div class="row controls"><button id="splay" class="btn" title="Space">Pause</button>
+      <label>Speed <select id="sspeed"><option value="0.1">0.1x</option><option value="0.25">0.25x</option><option value="0.5" selected>0.5x</option><option value="1">1x</option></select></label>
+      <label>Stage <select id="sstage"></select></label>
+      <label>Size <select class="size"></select></label></div>
+    <div class="row controls" id="sshow" role="group" aria-label="What is drawn"><span class="faint">Show</span>
+      <button class="btn" data-show="hurt"><i class="dot hurt"></i>Hurt boxes</button>
+      <button class="btn" data-show="push"><i class="dot push"></i>Push boxes</button>
+      <button class="btn" data-show="attack"><i class="dot attack"></i>Attack boxes</button>
+      <button class="btn" data-show="ruler">Ruler</button></div>
+  </section>
+  <ol id="ssteps" class="gsteps" aria-label="Step by step"></ol>
+  <div id="stables"></div>
+  <details class="card fold"><summary><h2>What this shows and what it leaves out</h2></summary><ul class="plain" id="snotes"></ul></details>
 </div>
 <div class="main" id="guard" hidden>
   <div class="head">
