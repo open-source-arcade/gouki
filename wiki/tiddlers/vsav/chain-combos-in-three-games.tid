@@ -1,0 +1,67 @@
+title: Chain Combos in Vampire Savior, X-Men: Children of the Atom and X-Men vs. Street Fighter
+tags: findings
+type: text/vnd.tiddlywiki
+
+Which normal attack can be cancelled into which. The rules are read from each program [ROM] and every pair of buttons was then tried in the game, after a touch and after a miss [MEASURED]: `tools/vsav_chains.py` and `tools/marvel_chains.py` hold the two against each other.
+
+| |Vampire Savior |Children of the Atom |X-Men vs. Street Fighter |h
+|the rule |one list for everybody |a rank for every attack, by fighter and stance: any higher rank |the same design, other ranks |
+|has the attack to touch? |yes, hit or block (`+0x39`) |''no'': it is the animation frame that allows it (`+0x40` bit 7) |yes (`+0x84`) |
+|in the air |the same list |a plain jump has one punch and one kick; a super jump has no such limit |the same ranks or longer ones, no limit found |
+|the same button again |light attacks on the ground, touched or not (renda) |no |no |
+|decided at |0x028E6E, list 0x028F36 |0x00BD0E, ranks 0x0C2014 |0x01304C, ranks 0x08BF52 |
+|tried |5,328 pairs on the ground and in a jump, 7 not as the list says [OPEN] |5,325 pairs, all as the ranks say, and 37 more that became a special move |7,248 pairs, all as the ranks say |
+
+!! Vampire Savior
+* LP > LK > MP > MK > HP > HK, any step may be left out, standing and crouching may be mixed, the same for all 15 characters [ROM 0x028F36] [MEASURED].
+* Renda came out for LP and LK only, never in a jump, and also after a miss [MEASURED]. The code does not ask for the strength; it is the animation that has the permission.
+* Chains are forbidden in an air dash for Zabel and Lei-Lei: `+0x1B2` is 1 there and nowhere else [MEASURED]. The two places that write it are 0x036464 and 0x04B098 [ROM].
+* Q-Bee and Anakaris did not chain out of 66 in a jump either, with `+0x1B2` at 0, so for another reason. <<ev OPEN>>
+* Attacks out of a ground dash did not chain for Anakaris, Aulbath, Bishamon, Bulleta, Lilith, Q-Bee, Sasquatch, Victor and Zabel, and did for Lei-Lei [MEASURED]. Why is not read from the ROM yet, and Demitri, Felicia, Gallon, Jedah and Morrigan are not tried: their attack did not come out or did not touch. <<ev OPEN>>
+* HP did not go into HK for Aulbath standing, Felicia and Q-Bee crouching, and Lei-Lei in a jump. <<ev OPEN>>
+* Anakaris' attacks in a jump are not tried. <<ev OPEN>>
+
+!! Children of the Atom
+"any kick > any punch" = one step only. A slash = these do not chain into each other.
+|Fighter |Ground |Jump |Super jump |h
+|Wolverine |any kick > any punch |any kick > any punch |six buttons, kick first |
+|Psylocke |six buttons |six buttons |six buttons |
+|Colossus |LP/LK > MP/MK/HP/HK |any kick > any punch |any kick > any punch |
+|Cyclops |LP/LK > MP/MK > HP/HK |LP/LK > MP/MK > HP/HK |LP/LK > MP/MK > HP/HK |
+|Storm |any punch > any kick |six buttons |six buttons |
+|Iceman |any punch > any kick |any punch > any kick |six buttons |
+|Spiral |any kick > any punch |any kick > any punch |six buttons, kick first |
+|Silver Samurai |LP/LK > MP/MK/HP/HK |LP/LK > MP/MK/HP/HK |LP/LK > MP/MK/HP/HK |
+|Omega Red |any punch > any kick |any punch > any kick |six buttons |
+|Sentinel |LP/LK > MP/MK/HP/HK |any kick > any punch |six buttons, kick first |
+|Juggernaut |any kick > any punch |any kick > any punch |six buttons, kick first |
+|Magneto |six buttons |six buttons |six buttons |
+|Akuma |six buttons, crouching six buttons, kick first |six buttons |six buttons |
+
+* The rank asked for is the one the new button has in the ''old'' attack's stance; then the attack takes the rank of its own stance [ROM 0x00BF48, 0x00BEF4].
+* In a plain jump two punches or two kicks do not follow each other, whatever the ranks say (`+0x107`) [ROM 0x00BD80].
+* Storm and Iceman: punch and kick of the same strength within a few ticks is Lightning Attack or Avalanche, and that comes out in place of the chain. Later it chains [MEASURED].
+
+!! X-Men vs. Street Fighter
+|Fighter |Ground |Jump |Super jump |h
+|Wolverine |six buttons |six buttons |six buttons |
+|Cyclops |six buttons |six buttons |six buttons |
+|Storm |six buttons |six buttons |six buttons |
+|Rogue |six buttons |six buttons |six buttons |
+|Gambit |six buttons |six buttons |six buttons |
+|Sabretooth |LP/LK > MP/MK/HP/HK |six buttons |six buttons |
+|Juggernaut |none |none |six buttons |
+|Magneto |LP/LK > MP/MK/HP/HK |six buttons |six buttons |
+|Apocalypse |LP/LK > MP/MK/HP/HK |LP/LK > MP/MK/HP/HK |six buttons |
+|Ryu |six buttons |six buttons |six buttons |
+|Ken |six buttons |six buttons |six buttons |
+|Chun-Li |six buttons |six buttons |six buttons |
+|Dhalsim |none |LP/LK > MP/MK > HP/HK |six buttons |
+|Zangief |none |none |LP/LK > MP/MK > HP/HK |
+|M. Bison |LP/LK > MP/MK/HP/HK |LP/LK > MP/MK > HP/HK |LP/LK > MP/MK > HP/HK |
+|Akuma |six buttons |six buttons |six buttons |
+|Charlie |LP/LK > MP/MK > HP/HK |six buttons |six buttons |
+|Cammy |LP/LK > MP/MK > HP/HK |six buttons |six buttons |
+
+* The ranks of Apocalypse are from the ROM alone: nobody can pick them.
+* <<ev OPEN>> The first and last tick on which a button still chains, chains into special moves, and what a chain costs the other side are not measured in any of the three games.

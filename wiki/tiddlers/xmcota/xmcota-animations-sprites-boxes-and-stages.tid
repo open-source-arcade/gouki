@@ -51,6 +51,7 @@ is `cps2/viewer/xmcota.py`. The game is built like its successor, see [[XvSF: An
 
 !! Open
 
+* ''Chains'': every attack has a rank by fighter and stance, and any higher rank may follow; one punch and one kick in a plain jump, and no touch needed [ROM] [MEASURED]. `python3 tools/marvel_chains.py --game xmcota --show` prints them.
 * <<ev OPEN>> Attacks with a direction and a button that are not in the viewer by name, found in the trees: Wolverine's crouching HP with forward (22-3) and MK in the air with down (22-5), Colossus' HP with forward (22-4), Storm's MP in the air with up or down (22-7, 22-6), Juggernaut's HP in the air with down (22-6), Cyclops' LK with forward (22-2) and Sentinel's (22-18, 22-25 and others). Not recorded on a stage, and not in Compare.
 * <<ev OPEN>> Which attack comes out: a check that compares two fields is not worked out (Cyclops 0x01DF92, Sentinel 0x02BDE4).
 * <<ev OPEN>> Dashes, and what the other groups hold. Cyclops' Dashing Tackle begins when his dash reaches somebody, so it is not on a stage: there the opponent is kept away.

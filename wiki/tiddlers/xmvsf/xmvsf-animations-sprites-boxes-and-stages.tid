@@ -93,6 +93,7 @@ What the Guarding page shows. `probes/nbneo/xmvsf-guard.lua` (with `lib/marvel-g
 * ''Tag counter'': back, down-back, down and HP+HK during a block. The partner jumps in and attacks in place of the one who blocked. It costs one level and needs one. No other motion or button came out of a block, tried with three fighters [MEASURED].
 * ''In the air the guard stops attacks from the ground too'': 208 of 209 [MEASURED].
 * ''A super freezes the screen before it arrives, and during that nobody can start to guard'', so the guard has to be held earlier [MEASURED].
+* ''Chains'': every attack has a rank by fighter and stance, and any higher rank may follow; only once the attack has touched [ROM] [MEASURED]. `python3 tools/marvel_chains.py --game xmvsf --show` prints them.
 * <<ev OPEN>> The tag counter was recorded entered so that it comes out 8 ticks after the touch. On some other ticks it failed (the fourth, for one), and why is not known.
 * <<ev OPEN>> Push block with the three punches pressed one after the other and held: did not work the one time it was tried.
 * <<ev OPEN>> Not recorded: attacks out of super jumps, second jumps, dashes in the air and flights, jumps backward or straight up, special moves against somebody who guards in the air, other partners than Cyclops, Wolverine and Ken. Compare has neither push block nor tag counter.
