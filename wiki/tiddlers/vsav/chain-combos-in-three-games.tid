@@ -74,8 +74,12 @@ The Chains page plays a route against somebody who stands there, with the distan
 * A chained attack does not begin like the same attack alone: in Vampire Savior 0 to 2 ticks after the game chains, and now and then its first picture is skipped [MEASURED].
 * Many standing attacks of Vampire Savior, and a few in the other two, have a close and a far version. After the first hit pushed the other side away the far one comes out [MEASURED].
 * In Children of the Atom nobody can be hit while they fall from a sweep [OBSERVED in the routes].
-* Scored with `python3 tools/chain_routes.py` on random routes played in the game, half of them after the page was finished: the same attacks touch, each within a tick, in 83% of 334 (Vampire Savior), 85% of 273 (Children of the Atom) and 90% of 397 (X-Men vs. Street Fighter) [MEASURED].
-* <<ev OPEN>> The rest: later hits of one attack after the other side slid away, second hits in a jump, Psylocke, Magneto and Akuma more than others. Why is not known.
+* An attack that touches several times does so from its own tick each time, and freezes both sides anew. One of them falling short does not stop the later ones: Q-Bee's standing HP touches four times, Omega Red's crouching HP six times [MEASURED].
+* Scored with `python3 tools/chain_routes.py` on random routes played in the game: the same attacks touch, each within a tick, in 86% of 444 (Vampire Savior), 86% of 362 (Children of the Atom) and 90% of 532 (X-Men vs. Street Fighter). On 334 of them, played fresh after every touch was recorded on its own: 89, 85 and 89% [MEASURED].
+* The attacks that touch several times, alone and from six distances: 116 of 129, 56 of 56 and 47 of 48 plays come out as in the game (`games/<game>/sources/chain-distances.txt`) [MEASURED].
+* <<ev OPEN>> Of those, Anakaris' crouching MP touches again 3 or 4 ticks sooner than on the page, Q-Bee's standing HK touches more often from the middle distance, Bulleta's two HPs once more from close up. Why is not known.
+* <<ev OPEN>> A few multi-hit attacks still differ late in a route: Bulleta's standing HP, Lilith's and Morrigan's standing HK after another attack, Ryu's standing MK (X-Men vs. Street Fighter), Akuma's standing HK (Children of the Atom).
+* <<ev OPEN>> The rest: chained attacks that touch two ticks earlier in the game than on the page, second hits in a jump, Psylocke, Magneto and Akuma more than others. Why is not known.
 * <<ev OPEN>> How far shots reach (Storm, Cyclops, Iceman): recorded from one distance only, the page says that it does not know.
 * <<ev OPEN>> Corners, somebody who crouches, jumps or is another character than the recorded one, and what the attacker's own slide back does. How many rounds of Akuma's loop fit.
 * <<ev OPEN>> The page draws a super jump at the height of an ordinary jump, and leaves out what an attack throws.

@@ -3,7 +3,7 @@ button may be pressed. Recorded by probes/nbneo/chain-hits.lua into games/<game>
 
     python3 -m cps2.viewer.chain_hits --gather <game> <file of each fighter ...>      # writes the source; python3 -m unittest tests.test_chain_hits checks it
 
-hits(game) -> {who: {way: {button: [version]}}}, one or a close and a far version: [first tick it touched, gap, me, it, [from, to pixels apart]]; way: stand, crouch, air. A side is [x, height, record, frozen, reeling] as runs [value, ticks];
+hits(game) -> {who: {way: {button: [version]}}}, one or a close and a far version: [first tick it touched, gap, me, it, [from, to pixels apart], every tick it touched]; way: stand, crouch, air. A side is [x, height, record, frozen, reeling] as runs [value, ticks];
     x from where the attacker began, a negative record is turned round. Tick 1 = the first of the attack. The first is None where nothing touched
 least(game) -> {who: {way: pixels apart at the least}}
 pairs(game) -> {who: {way: {first: {second: [[press after the touch, ticks from the game's word to the true beginning of the second, or less than 0: so many of its ticks are skipped]]}}}}
@@ -75,8 +75,8 @@ def _read(game):
         elif kind == "least":
             mine[w[0]] = int(w[1])
         elif kind == "hits":
-            way, button, gap, touch, a, d, apart = w
-            mine.setdefault(way, {}).setdefault(button, []).append([None if touch == "none" else int(touch), int(gap), a and _side(a), d and _side(d), list(map(int, apart.split("-")))])
+            way, button, gap, touch, a, d, apart, *every = w
+            mine.setdefault(way, {}).setdefault(button, []).append([None if touch == "none" else int(touch), int(gap), a and _side(a), d and _side(d), list(map(int, apart.split("-"))), [int(t) for t in " ".join(every).split()]])
         elif kind == "windows":
             way, a, _, touch, presses = w
             mine.setdefault(way, {})[a] = [None if touch == "-" else int(touch), _presses(presses)]
@@ -128,21 +128,28 @@ def _pack(values):
 
 
 def card(h, trip=None):
-    """one attack as the page plays it, without the freeze of its first touch, ticks counted from 0:
-    {at: the tick it touches, apart: pixels between the two then, stops: ticks that freezes the attacker, more: [ticks after the first touch it touches again], me: [x, height, record],
-    before: the other one's records until the touch, from, to: pixels apart at the start this version is for, it: [x, height, record, reeling] from the touch on, with everything the later
-    touches do, x from where they were on the tick before, falls: they are thrown off their feet}"""
-    touch, gap, me, it, (low, high) = h
+    """one attack as the page plays it, its freezes taken out, ticks counted from 0:
+    {at: the tick it touches, apart: pixels between the two then, touches: [[own tick, where in `it` that begins, ticks it freezes the attacker]], me: [x, height, record],
+    before: the other one's records until the touch, from, to: pixels apart at the start this version is for, it: [x, height, record, reeling] from the first touch on, x from where they
+    were on the tick before, falls: they are thrown off their feet}"""
+    touch, gap, me, it, (low, high), every = h
     if touch is None:
         return {"from": low, "to": high, "none": True}
     x, y, r, frozen, _ = map(_spread, me)
-    dx, dy, dr, stuck, reels = map(_spread, it)
-    at, last = touch - 1, max(touch - 2, 0)
-    stops = next((n for n, f in enumerate(frozen[at:]) if not f), len(frozen) - at)
-    own = [v[:at + 1] + v[at + max(stops, 1):] for v in (x, y, r)]
-    more = [k - at for k in range(at + 1, len(stuck)) if stuck[k] and not stuck[k - 1]]
-    return {"from": low, "to": high, "at": at, "apart": dx[last] - x[last], "stops": stops, "more": more, "falls": dr[at] == trip or dy[last] == dy[0] and max(dy[at:]) > dy[last] + 20,
-            "me": [_pack(v) for v in own], "before": _pack(dr[:max(at, 1)]), "it": [_pack([v - dx[last] for v in dx[at:]]), _pack(dy[at:]), _pack(dr[at:]), _pack(reels[at:])]}
+    dx, dy, dr, _, reels = map(_spread, it)
+    at, last, every = touch - 1, max(touch - 2, 0), [t - 1 for t in every]
+    own, when = [], []                                             # when: the own tick of every tick of the recording
+    for k, f in enumerate(frozen):
+        if not f or not k or not frozen[k - 1]:
+            own.append(k)
+        when.append(len(own) - 1)
+    touches = []
+    for n, t in enumerate(every):
+        end = every[n + 1] if n + 1 < len(every) else len(frozen)
+        touches.append([when[t], t - at, next((k - t for k in range(t, end) if not frozen[k]), end - t)])
+    return {"from": low, "to": high, "at": at, "apart": dx[last] - x[last], "touches": touches, "falls": dr[at] == trip or dy[last] == dy[0] and max(dy[at:]) > dy[last] + 20,
+            "me": [_pack([v[k] for k in own]) for v in (x, y, r)], "before": _pack(dr[:max(at, 1)]),
+            "it": [_pack([v - dx[last] for v in dx[at:]]), _pack(dy[at:]), _pack(dr[at:]), _pack(reels[at:])]}
 
 
 def trip(game):

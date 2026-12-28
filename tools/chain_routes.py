@@ -3,6 +3,7 @@
 
     python3 tools/chain_routes.py --write <game> <directory> [routes a fighter] [seed]     # one file of routes a fighter, for probes/nbneo/chain-hits.lua PROBE_PART=routes PROBE_ROUTES=<file>, and predicted.json
     python3 tools/chain_routes.py --gather <game> <directory ...>                         # with what it wrote (<name>.txt) -> games/<game>/sources/chain-routes.txt
+    python3 tools/chain_routes.py --distances <game> <directory>                          # the same files with every attack that touches several times, alone, from six distances; gathered with --gather-distances into chain-distances.txt
     python3 tools/chain_routes.py [--wrong]                                              # score, with the viewer's data built. PASS: "ok" for each game
 """
 import json
@@ -14,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from cps2.gamepack import load_pack  # noqa: E402
-from cps2.viewer import chains, slug  # noqa: E402
+from cps2.viewer import chain_hits, chains, slug  # noqa: E402
 
 GAMES = ("vsav", "xmcota", "xmvsf")
 
@@ -48,25 +49,43 @@ def write(game, where, count=12, seed=1):
     return by
 
 
-def gather(game, *wheres):
+def distances(game, where):
+    where, i = Path(where), 0
+    where.mkdir(parents=True, exist_ok=True)
+    for who, name in names(game).items():
+        asked, routes = [], []
+        for way in ("stand", "crouch"):
+            for b, versions in chain_hits.hits(game).get(name, {}).get(way, {}).items():
+                for gap in (30, 52, 63, 72, 83, 96) if any(len(v[5]) > 1 for v in versions) else ():
+                    s = ("c" if way == "crouch" else "") + b.lower()
+                    asked.append(json.dumps({"who": who, "where": "ground", "gap": gap, "waits": [], "route": s, "at": [0]}))
+                    routes.append("%d|%s|%s|%d|%s@0" % (i, name, way, gap, s))
+                    i += 1
+        if asked:
+            (where / ("%s-%s.routes" % (game, name))).write_text("\n".join(routes) + "\n")
+            (where / ("%s-%s.asked" % (game, name))).write_text("\n".join(asked) + "\n")
+    print(i, "plays")
+
+
+def gather(game, *wheres, to="chain-routes.txt"):
     out = ["# Random routes played in the running game (probes/nbneo/chain-hits.lua, PROBE_PART=routes): what was asked for | tick each attack came, c = chained (VSAV also has the start of the attack that follows, without a c) | tick:pixels apart:height at every touch. Made by tools/chain_routes.py --gather"]
     for asked in [f for w in wheres for f in sorted(Path(w).glob(game + "-*.asked"))]:
         ids = [int(x.split("|")[0]) for x in asked.with_suffix(".routes").read_text().splitlines()]
         came = {int(p[2]): p[3:] for p in (x.split("|") for x in asked.with_suffix(".txt").read_text().splitlines()) if p[1] == "routes"}
         out += ["%s|%s" % (q, "|".join(came[i])) for i, q in zip(ids, asked.read_text().splitlines())]
-    (ROOT / "games" / game / "sources/chain-routes.txt").write_text("\n".join(out) + "\n")
+    (ROOT / "games" / game / "sources" / to).write_text("\n".join(out) + "\n")
 
 
-def played(game):
-    for line in (ROOT / "games" / game / "sources/chain-routes.txt").read_text().splitlines():
+def played(game, file="chain-routes.txt"):
+    for line in (ROOT / "games" / game / "sources" / file).read_text().splitlines():
         if line[0] != "#":
             q, came, met = line.split("|")
             yield json.loads(q), [int(t.rstrip("c")) for i, t in enumerate(came.split()) if not i or t[-1] == "c"], [tuple(map(int, m.split(":"))) for m in met.split()]
 
 
-def score(game, change=None):
+def score(game, change=None, file="chain-routes.txt"):
     """(counts, [routes it had wrong]). A route is right when the same attacks touch the same number of times, each within a tick"""
-    rows, c, wrong = list(played(game)), Counter(), []
+    rows, c, wrong = list(played(game, file)), Counter(), []
     asked = [change(dict(q)) if change else q for q, _, _ in rows]
     for (q, came, met), r in zip(rows, node(game, "-", lines="\n".join(map(json.dumps, asked)))):
         mine, ours = [s["from"] for s in r["steps"] if s["from"] is not None], [(h["tick"], r["x"][h["tick"]]) for h in r["hits"]]
@@ -94,6 +113,10 @@ def main():
         print(sum(map(len, write(a[1], a[2], *map(int, a[3:])).values())), "routes")
     elif a and a[0] == "--gather":
         gather(*a[1:])
+    elif a and a[0] == "--distances":
+        distances(*a[1:])
+    elif a and a[0] == "--gather-distances":
+        gather(*a[1:], to="chain-distances.txt")
     else:
         for game in GAMES:
             c, wrong = score(game)

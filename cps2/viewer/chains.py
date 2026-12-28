@@ -13,7 +13,7 @@ BUTTONS = ("LP", "MP", "HP", "LK", "MK", "HK")
 WAYS = {"vsav": ("stand", "crouch", "stand>crouch", "crouch>stand", "jump"), "xmcota": ("stand", "crouch", "stand>crouch", "crouch>stand", "jump", "super")}
 WAYS["xmvsf"] = WAYS["xmcota"]
 TRIED = "Every pair of buttons was tried in the running game, against somebody who was kept close by."
-RIGHT = {"vsav": "eight", "xmcota": "more than eight", "xmvsf": "nine"}      # tests/test_chain_hits.py holds them to it
+RIGHT = {"vsav": "eight", "xmcota": "eight", "xmvsf": "nine"}      # tests/test_chain_hits.py holds them to it
 SUPER = "A super jump is drawn as high as an ordinary jump here: the attacks were recorded in one of those."
 SHOWN = ["The other side stands still and does not guard. In a jump they jump along at the same height until the first touch.",
          "The route is put together from recordings of single attacks: when it touches, how long both stand still, how far the other side slides or falls, and on which ticks the next button works. Whether an attack reaches is worked out from its boxes.",
@@ -79,7 +79,7 @@ def doc(pack):
     else:
         named = pack.get("viewer.characters")
         name, other = (lambda w: slug(named[int(w)])), slug(named[chain_hits.other(game)])
-    return {"other": other, "strict": game != "vsav", "fades": game == "vsav", **chain_hits.pages(game, name), "game": game, "touch": game != "xmcota", "once": ["jump"] if game == "xmcota" else [], "notes": [n.replace("%s", RIGHT[game]) for n in NOTES[game]],
+    return {"other": other, "strict": game != "vsav", **chain_hits.pages(game, name), "game": game, "touch": game != "xmcota", "once": ["jump"] if game == "xmcota" else [], "notes": [n.replace("%s", RIGHT[game]) for n in NOTES[game]],
             "who": {c: {w: [ways[w][a, b] for a in BUTTONS for b in BUTTONS] for w in WAYS[game]} for c, ways in who.items()}}
 
 

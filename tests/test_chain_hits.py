@@ -23,7 +23,7 @@ class ChainHits(unittest.TestCase):
                 self.assertEqual({w: len(b) for w, b in ways.items()}, {"stand": 6, "crouch": 6, "air": 6}, (game, who))
 
     def test_cards(self):
-        """taking the first freeze out loses nothing: what is left and what was taken add up to the recording"""
+        """taking the freezes out loses nothing: what is left and what was taken add up to the recording"""
         for game in FIGHTERS:
             for who, ways in chain_hits.hits(game).items():
                 for way, bs in ways.items():
@@ -32,7 +32,10 @@ class ChainHits(unittest.TestCase):
                         for h in versions:
                             c = chain_hits.card(h)
                             if "none" not in c:
-                                self.assertEqual(sum(n for _, n in c["me"][0]), sum(n for _, n in h[2][0]) - max(c["stops"], 1) + 1, (game, who, way, b))
+                                frozen = [v for v, n in h[2][3] for _ in range(n)]
+                                self.assertEqual(sum(n for _, n in c["me"][0]), len(frozen) - sum(1 for p, q in zip(frozen, frozen[1:]) if p and q), (game, who, way, b))
+                                self.assertEqual((h[5][0], [t - h[0] for t in h[5]]), (h[0], [t[1] for t in c["touches"]]), (game, who, way, b))
+                                self.assertTrue(all(p[0] < q[0] for p, q in zip(c["touches"], c["touches"][1:])), (game, who, way, b, c["touches"]))
                                 self.assertTrue(c["it"][3][0][0] == 1, (game, who, way, b))
 
     def test_where_a_chained_attack_begins(self):
@@ -54,7 +57,7 @@ class ChainHits(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node") and all((DATA / "chains" / (g + ".js")).is_file() and (DATA / g).is_dir() for g in FIGHTERS), "needs node and the built data")
 class Routes(unittest.TestCase):
-    LEAST = {"vsav": .8, "xmcota": .83, "xmvsf": .88}       # share of the routes that touch as often as in the game and each time within a tick [MEASURED 2026-12-28: .83, .85, .90]
+    LEAST = {"vsav": .84, "xmcota": .84, "xmvsf": .88}       # share of the routes that touch as often as in the game and each time within a tick [MEASURED 2026-12-28: .86, .86, .90]
 
     def test_routes_against_the_game(self):
         for game, least in self.LEAST.items():
@@ -62,6 +65,13 @@ class Routes(unittest.TestCase):
             self.assertGreater(c["routes"], 100, game)
             self.assertGreaterEqual(c["touched"] / c["routes"], least, (game, c))
             self.assertGreater(c["near"] / c["routes"], .65, (game, c))      # and the two are as far apart, within 6 pixels
+
+    def test_attacks_that_touch_several_times(self):
+        """alone, from six distances [MEASURED 2026-12-28: .90, 1.0, .98; the page before that knew the touches one by one: .81, .93, .90]"""
+        for game, least in {"vsav": .88, "xmcota": .98, "xmvsf": .95}.items():
+            c, _ = chain_routes.score(game, file="chain-distances.txt")
+            self.assertGreater(c["routes"], 40, game)
+            self.assertGreaterEqual(c["touched"] / c["routes"], least, (game, c))
 
     def test_that_can_fail(self):
         """the same routes from 40 pixels further away are not what was played"""

@@ -1,0 +1,139 @@
+# Random routes played in the running game (probes/nbneo/chain-hits.lua, PROBE_PART=routes): what was asked for | tick each attack came, c = chained (VSAV also has the start of the attack that follows, without a c) | tick:pixels apart:height at every touch. Made by tools/chain_routes.py --gather
+{"who": "anakaris", "where": "ground", "gap": 30, "waits": [], "route": "cmp", "at": [0]}|0|
+{"who": "anakaris", "where": "ground", "gap": 52, "waits": [], "route": "cmp", "at": [0]}|0|5:52:0 23:78:0
+{"who": "anakaris", "where": "ground", "gap": 63, "waits": [], "route": "cmp", "at": [0]}|0|5:63:0 22:83:0
+{"who": "anakaris", "where": "ground", "gap": 72, "waits": [], "route": "cmp", "at": [0]}|0|5:72:0 22:92:0
+{"who": "anakaris", "where": "ground", "gap": 83, "waits": [], "route": "cmp", "at": [0]}|0|5:83:0 22:103:0
+{"who": "anakaris", "where": "ground", "gap": 96, "waits": [], "route": "cmp", "at": [0]}|0|5:96:0 22:116:0
+{"who": "aulbath", "where": "ground", "gap": 30, "waits": [], "route": "mp", "at": [0]}|0|6:43:0 20:50:0
+{"who": "aulbath", "where": "ground", "gap": 52, "waits": [], "route": "mp", "at": [0]}|0|6:52:0 20:59:0
+{"who": "aulbath", "where": "ground", "gap": 63, "waits": [], "route": "mp", "at": [0]}|0|6:63:0 20:70:0
+{"who": "aulbath", "where": "ground", "gap": 72, "waits": [], "route": "mp", "at": [0]}|0|6:72:0 20:79:0
+{"who": "aulbath", "where": "ground", "gap": 83, "waits": [], "route": "mp", "at": [0]}|0|6:83:0 20:90:0
+{"who": "aulbath", "where": "ground", "gap": 96, "waits": [], "route": "mp", "at": [0]}|0|6:96:0 20:103:0
+{"who": "aulbath", "where": "ground", "gap": 30, "waits": [], "route": "cmp", "at": [0]}|0|6:43:0 22:58:0
+{"who": "aulbath", "where": "ground", "gap": 52, "waits": [], "route": "cmp", "at": [0]}|0|6:52:0 22:67:0
+{"who": "aulbath", "where": "ground", "gap": 63, "waits": [], "route": "cmp", "at": [0]}|0|6:63:0 22:78:0
+{"who": "aulbath", "where": "ground", "gap": 72, "waits": [], "route": "cmp", "at": [0]}|0|6:72:0 22:87:0
+{"who": "aulbath", "where": "ground", "gap": 83, "waits": [], "route": "cmp", "at": [0]}|0|6:83:0 22:98:0
+{"who": "aulbath", "where": "ground", "gap": 96, "waits": [], "route": "cmp", "at": [0]}|0|6:96:0 22:111:0
+{"who": "aulbath", "where": "ground", "gap": 30, "waits": [], "route": "chp", "at": [0]}|0|7:43:0 24:73:0
+{"who": "aulbath", "where": "ground", "gap": 52, "waits": [], "route": "chp", "at": [0]}|0|7:52:0 24:82:0
+{"who": "aulbath", "where": "ground", "gap": 63, "waits": [], "route": "chp", "at": [0]}|0|7:63:0 24:93:0
+{"who": "aulbath", "where": "ground", "gap": 72, "waits": [], "route": "chp", "at": [0]}|0|7:72:0 24:102:0
+{"who": "aulbath", "where": "ground", "gap": 83, "waits": [], "route": "chp", "at": [0]}|0|7:83:0 24:113:0
+{"who": "aulbath", "where": "ground", "gap": 96, "waits": [], "route": "chp", "at": [0]}|0|7:96:0 24:126:0
+{"who": "aulbath", "where": "ground", "gap": 30, "waits": [], "route": "cmk", "at": [0]}|0|7:43:0 21:50:0
+{"who": "aulbath", "where": "ground", "gap": 52, "waits": [], "route": "cmk", "at": [0]}|0|7:52:0 21:59:0
+{"who": "aulbath", "where": "ground", "gap": 63, "waits": [], "route": "cmk", "at": [0]}|0|7:63:0 21:70:0
+{"who": "aulbath", "where": "ground", "gap": 72, "waits": [], "route": "cmk", "at": [0]}|0|7:72:0 21:79:0
+{"who": "aulbath", "where": "ground", "gap": 83, "waits": [], "route": "cmk", "at": [0]}|0|7:83:0 21:90:0
+{"who": "aulbath", "where": "ground", "gap": 96, "waits": [], "route": "cmk", "at": [0]}|0|7:96:0 21:103:0
+{"who": "bishamon", "where": "ground", "gap": 30, "waits": [], "route": "mp", "at": [0]}|0|10:44:0 23:47:0 36:50:0
+{"who": "bishamon", "where": "ground", "gap": 52, "waits": [], "route": "mp", "at": [0]}|0|10:52:0 23:55:0 36:58:0
+{"who": "bishamon", "where": "ground", "gap": 63, "waits": [], "route": "mp", "at": [0]}|0|10:63:0 23:66:0 36:69:0
+{"who": "bishamon", "where": "ground", "gap": 72, "waits": [], "route": "mp", "at": [0]}|0|10:72:0 23:75:0 36:78:0
+{"who": "bishamon", "where": "ground", "gap": 83, "waits": [], "route": "mp", "at": [0]}|0|12:83:0 25:86:0
+{"who": "bishamon", "where": "ground", "gap": 96, "waits": [], "route": "mp", "at": [0]}|0|12:96:0 25:99:0
+{"who": "bishamon", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|8:44:0 22:53:0 36:62:0
+{"who": "bishamon", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|8:52:0 22:61:0 36:70:0
+{"who": "bishamon", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|8:63:0 22:72:0 36:81:0
+{"who": "bishamon", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|8:72:0 22:81:0 36:90:0
+{"who": "bishamon", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|8:83:0 22:92:0
+{"who": "bishamon", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|11:96:0
+{"who": "bishamon", "where": "ground", "gap": 30, "waits": [], "route": "cmk", "at": [0]}|0|6:44:0 28:88:0
+{"who": "bishamon", "where": "ground", "gap": 52, "waits": [], "route": "cmk", "at": [0]}|0|6:52:0 28:96:0
+{"who": "bishamon", "where": "ground", "gap": 63, "waits": [], "route": "cmk", "at": [0]}|0|6:63:0 28:107:0
+{"who": "bishamon", "where": "ground", "gap": 72, "waits": [], "route": "cmk", "at": [0]}|0|6:72:0 28:116:0
+{"who": "bishamon", "where": "ground", "gap": 83, "waits": [], "route": "cmk", "at": [0]}|0|6:83:0 28:127:0
+{"who": "bishamon", "where": "ground", "gap": 96, "waits": [], "route": "cmk", "at": [0]}|0|6:96:0
+{"who": "bulleta", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|9:32:0 15:54:0 21:76:0 27:98:0 33:120:0
+{"who": "bulleta", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|9:52:0 15:74:0 21:96:0 27:118:0
+{"who": "bulleta", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|9:63:0 15:85:0 21:107:0 27:129:0
+{"who": "bulleta", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|9:72:0 15:94:0 21:116:0
+{"who": "bulleta", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|9:83:0 15:105:0 21:127:0
+{"who": "bulleta", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|9:96:0 15:118:0
+{"who": "bulleta", "where": "ground", "gap": 30, "waits": [], "route": "chp", "at": [0]}|0|9:32:0 15:54:0 21:76:0 27:98:0 33:120:0
+{"who": "bulleta", "where": "ground", "gap": 52, "waits": [], "route": "chp", "at": [0]}|0|9:52:0 15:74:0 21:96:0 27:118:0
+{"who": "bulleta", "where": "ground", "gap": 63, "waits": [], "route": "chp", "at": [0]}|0|9:63:0 15:85:0 21:107:0 27:129:0
+{"who": "bulleta", "where": "ground", "gap": 72, "waits": [], "route": "chp", "at": [0]}|0|9:72:0 15:94:0 21:116:0
+{"who": "bulleta", "where": "ground", "gap": 83, "waits": [], "route": "chp", "at": [0]}|0|9:83:0 15:105:0 21:127:0
+{"who": "bulleta", "where": "ground", "gap": 96, "waits": [], "route": "chp", "at": [0]}|0|9:96:0 15:118:0
+{"who": "felicia", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|9:40:0 23:49:0
+{"who": "felicia", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|7:52:0 22:67:0 36:76:0
+{"who": "felicia", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|7:63:0 22:78:0 36:87:0
+{"who": "felicia", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|7:72:0 22:87:0 36:96:0
+{"who": "felicia", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|7:83:0 22:98:0 36:107:0
+{"who": "felicia", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|7:96:0 22:111:0 36:120:0
+{"who": "felicia", "where": "ground", "gap": 30, "waits": [], "route": "hk", "at": [0]}|0|7:40:0
+{"who": "felicia", "where": "ground", "gap": 52, "waits": [], "route": "hk", "at": [0]}|0|7:52:0
+{"who": "felicia", "where": "ground", "gap": 63, "waits": [], "route": "hk", "at": [0]}|0|8:63:0 26:101:0
+{"who": "felicia", "where": "ground", "gap": 72, "waits": [], "route": "hk", "at": [0]}|0|8:72:0 26:110:0
+{"who": "felicia", "where": "ground", "gap": 83, "waits": [], "route": "hk", "at": [0]}|0|8:83:0 26:121:0
+{"who": "felicia", "where": "ground", "gap": 96, "waits": [], "route": "hk", "at": [0]}|0|8:96:0 26:134:0
+{"who": "gallon", "where": "ground", "gap": 30, "waits": [], "route": "hk", "at": [0]}|0|7:40:0
+{"who": "gallon", "where": "ground", "gap": 52, "waits": [], "route": "hk", "at": [0]}|0|7:52:0
+{"who": "gallon", "where": "ground", "gap": 63, "waits": [], "route": "hk", "at": [0]}|0|9:63:0 23:93:0 38:131:0
+{"who": "gallon", "where": "ground", "gap": 72, "waits": [], "route": "hk", "at": [0]}|0|9:72:0 23:102:0 38:140:0
+{"who": "gallon", "where": "ground", "gap": 83, "waits": [], "route": "hk", "at": [0]}|0|9:83:0 23:113:0 38:151:0
+{"who": "gallon", "where": "ground", "gap": 96, "waits": [], "route": "hk", "at": [0]}|0|9:96:0 23:126:0
+{"who": "jedah", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|9:42:0 17:64:0 25:86:0
+{"who": "jedah", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|9:52:0 17:74:0 25:96:0
+{"who": "jedah", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|9:63:0 17:85:0 25:107:0
+{"who": "jedah", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|9:72:0 17:94:0 25:116:0
+{"who": "jedah", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|9:83:0 17:105:0 25:127:0
+{"who": "jedah", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|9:96:0 17:118:0 25:140:0
+{"who": "jedah", "where": "ground", "gap": 30, "waits": [], "route": "chp", "at": [0]}|0|10:42:0 18:64:0 26:86:0
+{"who": "jedah", "where": "ground", "gap": 52, "waits": [], "route": "chp", "at": [0]}|0|10:52:0 18:74:0 26:96:0
+{"who": "jedah", "where": "ground", "gap": 63, "waits": [], "route": "chp", "at": [0]}|0|10:63:0 18:85:0 26:107:0
+{"who": "jedah", "where": "ground", "gap": 72, "waits": [], "route": "chp", "at": [0]}|0|10:72:0 18:94:0 26:116:0
+{"who": "jedah", "where": "ground", "gap": 83, "waits": [], "route": "chp", "at": [0]}|0|10:83:0 18:105:0 26:127:0
+{"who": "jedah", "where": "ground", "gap": 96, "waits": [], "route": "chp", "at": [0]}|0|10:96:0 18:118:0 26:140:0
+{"who": "lei-lei", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|7:38:0
+{"who": "lei-lei", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|7:52:0
+{"who": "lei-lei", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|7:63:0
+{"who": "lei-lei", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|11:72:0 19:87:0 27:102:0
+{"who": "lei-lei", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|11:83:0 19:98:0 27:113:0
+{"who": "lei-lei", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|11:96:0 19:111:0 27:126:0
+{"who": "lilith", "where": "ground", "gap": 30, "waits": [], "route": "hk", "at": [0]}|0|8:32:0 19:41:0 30:50:0 41:59:0
+{"who": "lilith", "where": "ground", "gap": 52, "waits": [], "route": "hk", "at": [0]}|0|8:52:0 19:61:0 30:70:0 41:79:0
+{"who": "lilith", "where": "ground", "gap": 63, "waits": [], "route": "hk", "at": [0]}|0|20:63:0 34:72:0
+{"who": "lilith", "where": "ground", "gap": 72, "waits": [], "route": "hk", "at": [0]}|0|20:72:0 34:81:0
+{"who": "lilith", "where": "ground", "gap": 83, "waits": [], "route": "hk", "at": [0]}|0|20:83:0 34:92:0
+{"who": "lilith", "where": "ground", "gap": 96, "waits": [], "route": "hk", "at": [0]}|0|23:96:0
+{"who": "morrigan", "where": "ground", "gap": 30, "waits": [], "route": "hk", "at": [0]}|0|8:32:0 22:41:0 36:50:0 50:59:0
+{"who": "morrigan", "where": "ground", "gap": 52, "waits": [], "route": "hk", "at": [0]}|0|8:52:0 22:61:0 36:70:0 50:79:0
+{"who": "morrigan", "where": "ground", "gap": 63, "waits": [], "route": "hk", "at": [0]}|0|11:63:0
+{"who": "morrigan", "where": "ground", "gap": 72, "waits": [], "route": "hk", "at": [0]}|0|11:72:0
+{"who": "morrigan", "where": "ground", "gap": 83, "waits": [], "route": "hk", "at": [0]}|0|11:83:0
+{"who": "morrigan", "where": "ground", "gap": 96, "waits": [], "route": "hk", "at": [0]}|0|11:96:0
+{"who": "morrigan", "where": "ground", "gap": 30, "waits": [], "route": "clp", "at": [0]}|0|5:32:0 19:40:0
+{"who": "morrigan", "where": "ground", "gap": 52, "waits": [], "route": "clp", "at": [0]}|0|5:52:0 19:60:0
+{"who": "morrigan", "where": "ground", "gap": 63, "waits": [], "route": "clp", "at": [0]}|0|5:63:0 19:71:0
+{"who": "morrigan", "where": "ground", "gap": 72, "waits": [], "route": "clp", "at": [0]}|0|5:72:0 19:80:0
+{"who": "morrigan", "where": "ground", "gap": 83, "waits": [], "route": "clp", "at": [0]}|0|
+{"who": "morrigan", "where": "ground", "gap": 96, "waits": [], "route": "clp", "at": [0]}|0|
+{"who": "q-bee", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|
+{"who": "q-bee", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|13:52:0 16:52:0 20:52:0 24:52:0
+{"who": "q-bee", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|13:63:0 16:63:0 20:63:0 24:63:0
+{"who": "q-bee", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|13:72:0 16:72:0 20:72:0 24:72:0
+{"who": "q-bee", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|13:83:0 16:83:0 20:83:0 24:83:0
+{"who": "q-bee", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|13:96:0 16:96:0 20:96:0 24:96:0
+{"who": "q-bee", "where": "ground", "gap": 30, "waits": [], "route": "hk", "at": [0]}|0|9:32:0 13:36:0 21:60:0 26:69:0
+{"who": "q-bee", "where": "ground", "gap": 52, "waits": [], "route": "hk", "at": [0]}|0|9:32:0 13:36:0 21:60:0 26:69:0
+{"who": "q-bee", "where": "ground", "gap": 63, "waits": [], "route": "hk", "at": [0]}|0|9:32:0 13:36:0 21:60:0 26:69:0
+{"who": "q-bee", "where": "ground", "gap": 72, "waits": [], "route": "hk", "at": [0]}|0|9:40:0 13:44:0 24:91:0
+{"who": "q-bee", "where": "ground", "gap": 83, "waits": [], "route": "hk", "at": [0]}|0|9:51:0 13:55:0
+{"who": "q-bee", "where": "ground", "gap": 96, "waits": [], "route": "hk", "at": [0]}|0|11:64:0
+{"who": "q-bee", "where": "ground", "gap": 30, "waits": [], "route": "chp", "at": [0]}|0|11:32:0 16:32:0 21:32:0
+{"who": "q-bee", "where": "ground", "gap": 52, "waits": [], "route": "chp", "at": [0]}|0|11:52:0 16:52:0 21:52:0
+{"who": "q-bee", "where": "ground", "gap": 63, "waits": [], "route": "chp", "at": [0]}|0|11:63:0 16:63:0 21:63:0
+{"who": "q-bee", "where": "ground", "gap": 72, "waits": [], "route": "chp", "at": [0]}|0|11:72:0 16:72:0 21:72:0
+{"who": "q-bee", "where": "ground", "gap": 83, "waits": [], "route": "chp", "at": [0]}|0|11:83:0 16:83:0 21:83:0
+{"who": "q-bee", "where": "ground", "gap": 96, "waits": [], "route": "chp", "at": [0]}|0|13:96:0 16:96:0 21:96:0
+{"who": "zabel", "where": "ground", "gap": 30, "waits": [], "route": "hp", "at": [0]}|0|7:40:0 18:78:0
+{"who": "zabel", "where": "ground", "gap": 52, "waits": [], "route": "hp", "at": [0]}|0|7:52:0 18:90:0
+{"who": "zabel", "where": "ground", "gap": 63, "waits": [], "route": "hp", "at": [0]}|0|7:63:0 18:101:0
+{"who": "zabel", "where": "ground", "gap": 72, "waits": [], "route": "hp", "at": [0]}|0|7:72:0 18:110:0
+{"who": "zabel", "where": "ground", "gap": 83, "waits": [], "route": "hp", "at": [0]}|0|7:83:0 18:121:0
+{"who": "zabel", "where": "ground", "gap": 96, "waits": [], "route": "hp", "at": [0]}|0|7:96:0 18:134:0

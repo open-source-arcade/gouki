@@ -5,7 +5,7 @@
 -- ch|who|<character>|<the other one>
 -- ch|hits|way|button|gap|first tick it touched|sides       way: stand, crouch, air. Tick 1 = the first of the attack. A side is x,height,record,frozen,stuck: runs of value*ticks; x from where the attacker began, record ~ = turned round
 --   air: both jump, and the other one is kept at the same height until the touch; from then on it falls by itself. gap: pixels apart at the first tick
---   and which pixels apart this version of the attack is for: some have a close and a far one
+--   and which pixels apart this version of the attack is for: some have a close and a far one; and every tick it touched, the first and later ones
 -- ch|windows|way|first|second|tick it touched|press:came out ...      the second button is pressed once, for two ticks, on that tick of the first attack; only presses out of which it came. The other one is kept near. way+: the first one's far version
 -- ch|pairs|way|first|second|tick it touched|press:tick:records on 14 ticks from there,...    the same for every pair, pressed three times: tools find in it on which tick the second attack really began
 -- ch|least|way|pixels apart at the least, the other one standing
@@ -23,12 +23,12 @@ local function set16(a, v) nb.mem.set_u16(W, a - B, v % 65536) end
 local G, NS
 if GAME == 'vsav' then
   NS = dofile(here .. 'normal-speed.lua')
-  G = {P = {0xFF8400, 0xFF8800}, x = 0x10, y = 0x14, up = 1, rec = 0x1C, face = 0x0B, floor = 40, fight = ('fixtures/vsavj/vsavj_p1_%s.nbs'):format(os.getenv('PROBE_ONLY')), who = function(p) return u8(p + 0x382) end,
+  G = {P = {0xFF8400, 0xFF8800}, freeze = 0x5C, x = 0x10, y = 0x14, up = 1, rec = 0x1C, face = 0x0B, floor = 40, fight = ('fixtures/vsavj/vsavj_p1_%s.nbs'):format(os.getenv('PROBE_ONLY')), who = function(p) return u8(p + 0x382) end,
     frozen = function(p) return u8(p + 0x5C) > 0 end, stuck = function(p) return u8(p + 5) == 2 end, busy = function(p) return u8(p + 5) == 0 and u8(p + 6) == 0x0A or u8(p + 5) == 0 and u8(p + 6) == 6 and u8(p + 0x105) > 0 end,
     first = {0x027EB8}, next = {0x028ED0, 0x028FF0}, before = function(P) set8(0xFF8116, 0); for _, p in ipairs(P) do set16(p + 0x50, 288); set16(p + 0x52, 288) end end, from = 400}
 else
   local cota = GAME == 'xmcota'; local at = cota and 0x20 or 0x28
-  G = {P = {0xFF4000, 0xFF4400}, x = 0x0C, y = 0x10, up = -1, rec = 0x34, face = cota and 0x4D or 0x4B, floor = cota and 468 or 472, fight = os.getenv('PROBE_TMP') .. '/fight.nbs', who = function(p) return u16(p + (cota and 0x50 or 0x52)) / 2 end,
+  G = {P = {0xFF4000, 0xFF4400}, freeze = cota and 0x82 or 0x85, x = 0x0C, y = 0x10, up = -1, rec = 0x34, face = cota and 0x4D or 0x4B, floor = cota and 468 or 472, fight = os.getenv('PROBE_TMP') .. '/fight.nbs', who = function(p) return u16(p + (cota and 0x50 or 0x52)) / 2 end,
     frozen = function(p) return u8(p + (cota and 0x82 or 0x85)) > 0 end, stuck = cota and function(p) return u8(p + 6) * 256 + u8(p + 7) >= 8 end or function(p) return u8(p + 0xA0) == 0x36 or u8(p + 0xA0) == 0x34 end, attacking = at,
     choose = cota and 0x00BE8A or 0x013128, from = 300,
     before = cota and function(P) set8(0xFF4824, 0); for _, p in ipairs(P) do set8(p + 0x195, 0x8E); set8(p + 0x191, 0x8F) end end or function(P) set8(0xFF5118, 0); for _, p in ipairs(P) do set8(p + 0x214, 3); set8(p + 0x211, 0x90); set8(p + 0x213, 0) end end}
@@ -65,14 +65,15 @@ function PARTS.hits() learn()
   for _, way in ipairs({'stand', 'crouch', 'jump'}) do for b = 1, 6 do for _, v in ipairs(FIRST[way .. b]) do local got
     local gaps = {}; for _, g in ipairs({45, 30, 60, 75, 90, 105}) do if g >= v[2] and g <= v[3] then gaps[#gaps + 1] = g end end; if v[2] > 45 then table.insert(gaps, 1, v[2] + 2) elseif v[3] < 45 then table.insert(gaps, v[3]) end
     for _, gap in ipairs(gaps) do if not got then local at, w = ready(way, gap); events, now = {}, 0; hold(w[1], {'p1 fire ' .. b}); G.air = w[3]; near = gap
-      local s, x0, face = {{x = {}, y = {}, r = {}, f = {}, k = {}}, {x = {}, y = {}, r = {}, f = {}, k = {}}}, nil, {u8(P[1] + G.face), u8(P[2] + G.face)}; local touch, n, calm = nil, 0, 0
+      local s, x0, face = {{x = {}, y = {}, r = {}, f = {}, k = {}}, {x = {}, y = {}, r = {}, f = {}, k = {}}}, nil, {u8(P[1] + G.face), u8(P[2] + G.face)}; local touch, n, calm, left, all = nil, 0, 0, 0, {}
       for t = 1, 200 do if t == 3 then hold(w[1]) end; if not touch and w[3] then near = gap else near = nil end; step()
         if events[1] then x0 = x0 or s16(P[1] + G.x); n = n + 1
           for i, p in ipairs(P) do local q = s[i]; q.x[n] = s16(p + G.x) - x0; q.y[n] = high(p); q.r[n] = (u8(p + G.face) ~= face[i] and '~' or '') .. ('%X'):format(record(p)); q.f[n] = G.frozen(p) and 1 or 0; q.k[n] = i == 2 and (G.stuck(p) and 1 or 0) or 0 end
           if not touch and s[2].k[n] == 1 then touch = n end
+          local f = u8(P[2] + G.freeze); if touch and (f > left or n == touch) then all[#all + 1] = n end; left = f
           calm = touch and s[2].k[n] == 0 and high(P[2]) <= 0 and calm + 1 or 0; if calm > 3 or not touch and n > 45 then break end
         elseif t > 12 then break end end
-      if touch then got = true; local o = {}; for i = 1, 2 do local q = s[i]; o[i] = table.concat({runs(q.x), runs(q.y), runs(q.r), runs(q.f), runs(q.k)}, ',') end; say('hits', w[3] and 'air' or way, KEYS[b], gap, touch, o[1], o[2], v[2] .. '-' .. v[3]) end end end
+      if touch then got = true; local o = {}; for i = 1, 2 do local q = s[i]; o[i] = table.concat({runs(q.x), runs(q.y), runs(q.r), runs(q.f), runs(q.k)}, ',') end; say('hits', w[3] and 'air' or way, KEYS[b], gap, touch, o[1], o[2], v[2] .. '-' .. v[3], table.concat(all, ' ')) end end end
     if not got then say('hits', way == 'jump' and 'air' or way, KEYS[b], 0, 'none', '', '', v[2] .. '-' .. v[3]) end end end end
 end
 -- a, then b on tick `down` of a, the two kept `gap` apart. -> the tick the game chains, the tick a touched, and with look the attacker's records on 14 ticks from there
@@ -101,7 +102,7 @@ function PARTS.routes()
       hold(list[1][3], {'p1 fire ' .. list[1][1]}); local out, was, first, came, trace = {}, false, nil, {}, {{}, {}, {}, {}}
       for t = 1, 260 do local rel = first and now - first; if t == 3 then hold(list[1][3]) end
         for i = 2, #list do if rel == list[i][2] then hold(list[i][3], {'p1 fire ' .. list[i][1]}) elseif rel == list[i][2] + 2 then hold(list[i][3]) end end
-        if w[3] then near = #out == 0 and tonumber(gap) or nil end; local before = u8(P[2] + (NS and 0x5C or G.floor == 468 and 0x82 or 0x85)); step(); first = first or events[1] and events[1].t; local v = u8(P[2] + (NS and 0x5C or G.floor == 468 and 0x82 or 0x85))
+        if w[3] then near = #out == 0 and tonumber(gap) or nil end; local before = u8(P[2] + G.freeze); step(); first = first or events[1] and events[1].t; local v = u8(P[2] + G.freeze)
         if first and now - first <= 150 then local n = #trace[1] + 1; trace[1][n], trace[2][n], trace[3][n], trace[4][n] = ('%X'):format(u32(P[1] + G.rec) % 0x1000000), ('%X'):format(u32(P[2] + G.rec) % 0x1000000), s16(P[2] + G.x) - s16(P[1] + G.x), high(P[2]) end
         if first and v > before and G.stuck(P[2]) then out[#out + 1] = ('%d:%d:%d'):format(now - first, s16(P[2] + G.x) - s16(P[1] + G.x), high(P[2])) end end
       for _, e in ipairs(events) do came[#came + 1] = e.t - (first or 0) .. (e.chained and 'c' or '') end
