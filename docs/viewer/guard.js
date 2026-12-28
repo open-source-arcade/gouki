@@ -1,11 +1,11 @@
 /* Guarding, explained on recordings: nothing here is predicted, every tick was played by the game. This file turns one recorded exchange into the steps
-   and sentences of the page (story), and knows the lessons. The view is in viewer.js. It must never learn which game it shows.
+   and sentences of the page (story). The view is in viewer.js. It must never learn which game it shows.
    A row: { attacks, stance (stand, crouch; jump = forward and pressed late, and the other jumps in JUMPS; special, airspecial, superspecial = out of a super jump), button (of a special: its number and button, with name, strength and needs: the guard that stops it, "stand", "crouch", "nothing", "unknown" when only one was touched, or "" for either), apart, go: the first tick of the attack when a jump comes before it, corner: 1 = the back of the one who guards is to the wall, act, again, at, press: [presses, tick], cancel: tick, turn: jumped over, the last tick to change direction on, met: [[tick, "a" or "d", "block", "hit", "grab" or "armour" (it took health and nothing else)]], sides: [attacker, defender] },
    a side: { x, y, r, p } runs of [value, ticks]; r = the animation record, negative = turned round; p = index into Game.phases.
    rules: Game.guards. window, soonest, odds, push: of push blocks and guard cancels, absent = the game has neither, and nothing is said of them. answers: { push, cancel: what is said of them } in a game without such a clock; name: { cancel: another word for it }. tight: 1 = a
    contact shows on the tick after it. quick: 1 = somebody who acts at once has no free tick in between. aloft: 1 = a guard in the air stops attacks from the ground too, and goes on after landing.
    middle: x of the middle of the stage, when the rows have its coordinates.
-   A row's sub: [tick, id of the partner who takes over then], by: the name of the move a cancel brought out. throws: why holding back does not stop a throw here. lessons: { title: other text, or null = not for this game }. */
+   A row's sub: [tick, id of the partner who takes over then], by: the name of the move a cancel brought out. throws: why holding back does not stop a throw here. */
 "use strict";
 const Guarding = (() => {
   const spread = runs => runs.flatMap(([v, n]) => Array(n).fill(v));
@@ -15,37 +15,17 @@ const Guarding = (() => {
   const isJump = r => r.stance in JUMPS, isSpecial = r => r.stance === "special" || r.stance === "airspecial" || r.stance === "superspecial";
   const ANSWERS = [["stay", "Keep holding"], ["crouch", "Guard low"], ["stand", "Guard high"], ["air", "Guard in the air"], ["air-super", "Guard in a super jump"], ["push", "Push block"], ["cancel", "Guard cancel"], ["strike", "Hit back"]];
   const PUSH = [["push-l", "light"], ["push-m", "medium"], ["push-h", "heavy"]];
-  const LESSONS = [
-    { title: "What a block is", text: "Hold back when an attack arrives and you block it. Both sides freeze for a moment, then you slide back, stuck. Watch who gets to move first.", want: { button: "hp", stance: "stand", act: "crouch" } },
-    { title: "High and low", text: "A low attack goes under a standing guard. Guarding crouching stops nearly everything that comes along the ground, which is why most people do that. A few attacks are high and beat it, and so does nearly everything from the air.", want: { button: "mk", stance: "crouch", act: "stand" } },
-    { title: "Jumping in", text: "An attack from the air beats a low guard, so guard it standing. It holds you only as long as a light attack, but the attacker can press again on the very tick they land, while you are still stuck. Here a low kick follows, so you guard high, then low.", want: { button: "hk", stance: "jump", act: "stand", again: 1 } },
-    { title: "Early or late", text: "The same jump, with the attack pressed as early as still touches. It holds just as long from the touch on, but the landing is further away, and every tick of that is taken from the attacker's head start. Compare it with Forward, late.", want: { button: "hk", stance: "early", act: "stand" } },
-    { title: "Cross-ups", text: "Some jumping attacks touch from behind, after the jump has passed over you. Back is the other direction by then. Keep holding the old one and you are hit; change too early or too late and you are hit as well.", want: { button: "mk", stance: "over", act: "stay" } },
-    { title: "Guarding in the air", text: "In a jump you can guard too, but only against someone who is in the air as well. Nothing done from the ground can be blocked up there, and while you block there is no push block and no guard cancel.", want: { button: "mp", stance: "stand", act: "air" } },
-    { title: "Is it my turn yet?", text: "The attacker presses again as fast as they can. An empty stretch between your two blocks is a gap: you were free there and could have acted. No gap means you have to keep guarding. Switch to Hit back to see who wins when you press into it.", want: { button: "lk", stance: "crouch", act: "crouch", again: 1 } },
-    { title: "Hitting back", text: "The moment you are free you press a quick kick. It is only a sure hit when the attacker is still recovering, and only when it reaches: every block pushes you away.", want: { button: "hk", stance: "stand", act: "strike" } },
-    { title: "In the corner", text: "With your back to the wall you cannot slide away. The attacker slides instead, by the same distance, so you are stuck for just as long but gain no ground.", want: { button: "hp", stance: "stand", act: "crouch", corner: 1 } },
-    { title: "Grabs", text: "A grab does not care about guarding, high or low. You have to not be there: jump, or hit first. That is what makes guarding risky up close.", want: { stance: "special", act: "crouch", grab: 1 } },
-    { title: "Shots", text: "The attacker does not freeze with you when a shot touches, and has often recovered before it arrives. So the further away it was thrown, the better it is for them.", want: { stance: "special", act: "crouch", shot: 1 } },
-    { title: "Push block", text: "Tap attack buttons one after the other right after the touch. It throws the attacker back and ends your stun early. The first two presses never work, the sixth always does. So it never comes out right away, and presses from before the touch do not count.", want: { button: "mp", stance: "stand", act: "push-h" } },
-    { title: "Guard cancel", text: "Enter your character's guard cancel right after the touch, and a special move comes out in the middle of the block, often while the attacker is still stuck.", want: { button: "hp", stance: "stand", act: "cancel" } },
-  ];
-  /* a special that grabs or that is a shot is found by what happens: want.grab, want.shot (the attacker is never held by the freeze) */
-  const when = (runs, t) => { for (const [v, n] of runs) if ((t -= n) < 1) return v; }, shot = r => r.met[0][2] === "block" && when(r.sides[0].p, r.at) !== when(r.sides[1].p, r.at);
-  /* the row that shows a lesson: the attack asked for, or the first of the others that reaches */
   /* the plain guard against it, the one that works: standing against an attack from the air. rows: only needed for a special, which can be of either kind, or touch one of the two only */
   const plainly = (w, rows) => { if (!isSpecial(w)) return isJump(w) ? "stand" : "crouch";
     const of = act => rows.find(r => r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && (r.corner || 0) === (w.corner || 0) && r.act === act), low = of("crouch"), high = of("stand");
     return !low || low.needs === "stand" ? high ? "stand" : "crouch" : "crouch"; };
+  /* the row asked for, or the first of the others that is nearest to it */
   function find(rows, w) {
-    const fits = rows.filter(r => r.attacks === w.attacks && (r.act === w.act || w.act === "push-h" && r.act === "push") && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (isJump(w) || isSpecial(w) ? r.stance === w.stance : !isJump(r) && !isSpecial(r)) && (!w.grab || r.met[0][2] === "grab") && (!w.shot || shot(r)));
-    if (w.grab) return fits.find(r => r.button !== "throw") || fits[0] || null;                /* a plain throw only when there is no other */
+    const fits = rows.filter(r => r.attacks === w.attacks && (r.act === w.act || w.act === "push-h" && r.act === "push") && r.again === (w.again || 0) && (r.corner || 0) === (w.corner || 0) && (isJump(w) || isSpecial(w) ? r.stance === w.stance : !isJump(r) && !isSpecial(r)));
     if (isSpecial(w)) return fits.find(r => r.button === w.button) || fits[0] || null;
     return fits.find(r => r.button === w.button && r.stance === w.stance) || fits.find(r => r.stance === w.stance && r.button[1] === w.button[1]) || fits.find(r => r.button[1] === w.button[1]) || fits[0] || null;
   }
 
-  /* the lessons of a game, each with the place it has in LESSONS */
-  const lessons = rules => LESSONS.map((l, i) => ({ ...l, i, text: rules.lessons && l.title in rules.lessons ? rules.lessons[l.title] : l.text })).filter(l => l.text !== null);
   /* names: [attacker, defender]; attack: its name; phase: name -> index; rules: Game.guards; back(row): the same attack only held back against, for comparison.
      -> { say, steps: [{ from, to, title, text }], free: [first free tick of each], length, gap, p: [[], []] } */
   function story(row, names, attack, phase, rules, plain) {
@@ -157,6 +137,6 @@ const Guarding = (() => {
     const end = Math.max(...free); if (clean && !row.again && row.act !== "strike" || row.press) add(Math.min(...free), end, "Free again", A + " can act on tick " + free[0] + ", " + D + " on tick " + free[1] + ". " + sooner(...free) + (p[0].includes(phase("landing")) ? " " + A + " can attack or guard from there on, but not walk until tick " + (p[0].lastIndexOf(phase("landing")) + 2) + "." : ""));
     return { say, steps, free, length, gap, p, window: !rules.window ? [] : mine.filter(m => m[2] === "block" && (!row.press || m[0] < row.press[1])).map(m => [m[0] + 1, Math.min((mine.find(q => q[0] > m[0]) || [1e9])[0], m[0] + rules.window, freed(1, m[0]) - 1, length, row.press ? row.press[1] : 1e9, row.cancel && m[0] === at ? row.cancel : 1e9)]) };
   }
-  return { ANSWERS, lessons, JUMPS, isJump, isSpecial, PUSH, LESSONS, plainly, find, story, spread };
+  return { ANSWERS, JUMPS, isJump, isSpecial, PUSH, plainly, find, story, spread };
 })();
 if (typeof module !== "undefined") module.exports = Guarding;

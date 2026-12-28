@@ -26,15 +26,9 @@ NOTES = [
     "Both had a full meter all the time. The coloured flames around them are from that.",
     "Hit sparks, flashes and shots are where the game had them.",
 ]
-LESSONS = {
-    "Grabs": "A throw comes out up close, before there is anything to guard. Holding back does not stop it: jump, stay out of reach, or hit first. Whoever is already guarding cannot be thrown, though.",
-    "Jumping in": "An attack from the air has to be guarded standing. The attacker can press again on the second tick after they land, often while you are still stuck. Here a low kick follows, so you guard high, then low.",
-    "Guarding in the air": "In a jump you can guard too, and here it also works against someone who stands on the ground. Not against everything, though: some low attacks get through. The block goes on after you land.",
-    "Early or late": None, "Cross-ups": None, "Push block": None,
-    "Guard cancel": "Enter a super move right after the touch, and it comes out in the middle of the block, often while the attacker is still stuck. Every fighter can do it, and nothing but a super works."}
 ANSWERS = {"cancel": "A super move does not wait for the block to end. It needs the full motion, and the meter for it."}
 THROWS = "Holding back does nothing against a throw from nearby: there is no attack to guard yet, so nobody is in the guard pose. Somebody who already is cannot be thrown."      # [ROM 0x0153BE to 0x0154BA: the test refuses the states 0x1C and 0x1E]
-RULES = {"middle": 448, "tight": 1, "quick": 1, "aloft": 1, "throws": THROWS, "answers": ANSWERS, "notes": NOTES, "lessons": LESSONS}
+RULES = {"middle": 448, "tight": 1, "quick": 1, "aloft": 1, "throws": THROWS, "answers": ANSWERS, "notes": NOTES}
 
 
 def kinds(c):

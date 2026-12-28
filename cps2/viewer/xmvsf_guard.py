@@ -33,12 +33,6 @@ NOTES = [
     "Armour holds or breaks as it did in that one exchange, begun with the armour fresh.",
     "Hit sparks, flashes and shots are where the game had them.",
 ]
-LESSONS = {
-    "Jumping in": "An attack from the air has to be guarded standing. The attacker can press again on the second tick after they land, often while you are still stuck. Here a low kick follows, so you guard high, then low.",
-    "Guarding in the air": "In a jump you can guard too, and here it works against everything but grabs, high or low, from the air or from the ground. In a plain jump you get one guard, and then nothing until you land.",
-    "Early or late": None, "Cross-ups": None,
-    "Push block": "Press all three punches together while you are blocking. The attacker is thrown far back. It works on any tick from the touch to the end of the block, but not before the touch. You are busy longer than with a plain block, so it is for getting room, not for hitting back.",
-    "Guard cancel": "While blocking, enter back, down-back, down and both heavy buttons. Your partner jumps in, attacks, and takes your place. It costs one level of the meter."}
 ANSWERS = {"push": "All three punches at once, on any tick from the touch to the end of the block, throw the attacker back. It starts when the freeze is over, at the earliest.",
            "cancel": "It costs one level of the meter, and works only while there is a partner. Everything stands still for a moment before the partner attacks."}
-RULES = {"middle": 384, "quick": 1, "aloft": 1, "answers": ANSWERS, "name": {"cancel": "Tag counter"}, "notes": NOTES, "lessons": LESSONS}
+RULES = {"middle": 384, "quick": 1, "aloft": 1, "answers": ANSWERS, "name": {"cancel": "Tag counter"}, "notes": NOTES}

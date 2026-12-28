@@ -1,0 +1,16 @@
+title: The Names beside the Life Bars, in Four Games
+tags: findings
+type: text/vnd.tiddlywiki
+
+Every game here draws a character's name as one sprite entry, a row of 16 pixel tiles in one palette. The viewer shows these instead of text. Recorded from running fights by `probes/nbneo/name-plates.lua`, drawn again from the ROM and compared with the emulator's picture pixel by pixel by `tools/name_plates.py`; the tiles are in `games/<id>/sources/name-plates.txt`.
+
+|Game |Where the tiles are listed |h
+|Vampire Savior |0x0898C4 for the left side, 0x089944 for the right: 8 bytes a character, tile, size and palette, x, y; tiles count from 0x13800 [ROM] [MEASURED: 15 characters] |
+|Vampire Savior 2 |0x09910E, the same form, tiles from 0x14200 [ROM]. Rows 16, 17 and 19 are Huitzil (the game writes Phobos), Pyron and Donovan. Nobody recorded them there |
+|X-Men vs. Street Fighter |0x007C58, a word a character; 0x007C32 the same for Japan, where three names differ [ROM] [MEASURED: 17 characters] |
+|X-Men: Children of the Atom |[MEASURED: 12 characters], table not looked for. Akuma has none: the entry is an empty tile |
+|Street Fighter Alpha 3 |[MEASURED: 27 characters], table not looked for [OPEN] |
+
+* The list at 0x089884 in Vampire Savior, once called the name tiles, holds the small ''portraits'': two by two tiles beside the clock [MEASURED].
+* The width of Apocalypse's name in X-Men vs. Street Fighter is the room before the next one, since nobody recorded it in a fight.
+* Vampire Savior's tables were found earlier, from the code: [[Where a Character's Name and Face Come From — the CSS Name Objects, the HUD Piece Tables, and the Portrait That Is main[0]]].

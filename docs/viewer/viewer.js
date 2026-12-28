@@ -92,7 +92,7 @@ const SpriteViewer = (() => {
     pool.exact = $("poolexact").checked; pool.shown = from + next.length; if (!more) box.innerHTML = "";
     $("poolcount").textContent = found.length + " of " + pool.all.length + " colour sets."; $("poolmore").hidden = pool.shown >= found.length; $("pooldice").disabled = !found.length;
     $("poolhow").textContent = pool.exact ? "Each colour goes where its number says. That suits the same character in two games; on others it can look wild." : "Light stays light and dark stays dark, whatever order the other game keeps its colours in.";
-    box.insertAdjacentHTML("beforeend", next.map(p => { const on = now === p.key + (pool.exact ? "/exact" : ""); return '<button class="tile' + (on ? " on" : "") + '" data-key="' + p.key + '" aria-pressed="' + on + '"><canvas></canvas><span>' + esc(p.name) + "</span><small>" + esc(p.label + ", " + p.title) + "</small></button>"; }).join("") || (found.length ? "" : '<p class="faint">Nothing matches.</p>'));
+    box.insertAdjacentHTML("beforeend", next.map(p => { const on = now === p.key + (pool.exact ? "/exact" : ""); return '<button class="tile' + (on ? " on" : "") + '" data-names="' + p.key.split("/")[0] + '" data-key="' + p.key + '" aria-pressed="' + on + '"><canvas></canvas><span>' + esc(p.name) + "</span><small>" + esc(p.label + ", " + p.title) + "</small></button>"; }).join("") || (found.length ? "" : '<p class="faint">Nothing matches.</p>'));
     next.forEach((p, i) => portrait(box.children[from + i].querySelector("canvas"), c, run, S.flip, colours({ palettes: [borrowed(c, p, pool.exact)] }, 0)));
     return found;
   }
@@ -590,7 +590,7 @@ const SpriteViewer = (() => {
     const free = names.length - 1, rows = V.rows, long = V.long = Math.max(...rows.map(r => r.length), 1), W = cv.clientWidth, H = 74, dpr = window.devicePixelRatio || 1, z = W / long, cx = cv.getContext("2d");
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
     rows.forEach((row, i) => {
-      const y = 18 + i * 36; cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(V.who[i], 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18);
+      const y = 18 + i * 36; cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); Plates.write(cx, V.who[i], 2, y - 9, W - 4, 1, css("--pic")); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18);
       for (let k = 0, n; k < row.length; k += n) {
         for (n = 1; row[k + n] === row[k];) n++;
         if (row[k] === free) continue;
@@ -634,11 +634,11 @@ const SpriteViewer = (() => {
     }
     const tags = V.ready.map((q, i) => {                                   /* a name over each side, and HIT over whoever was hit */
       const p = Matchup.at(q, V.tick)[0], list = q.ch.lists[p.list], top = list && list.p.length ? Math.min(...list.p.map(b => b[4])) : -90, text = V.who[i] + (struck(i) ? (now.hits[1 - i].grab ? ": GRABBED" : V.stops(now) ? ": BLOCKS" : ": HIT") + (now.doubts.length ? "?" : "") : "");
-      cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: cx.measureText(text).width + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
+      cx.font = (struck(i) ? "700 20px " : "600 13px ") + css("--sans"); return { text, hit: struck(i), font: cx.font, w: Plates.width(cx, text) + 16, h: struck(i) ? 30 : 22, x: (p.x - x0) * z, y: (p.y + top - y0) * z - 8 };
     });
     for (const g of tags) { g.x = Math.max(g.w / 2 + 4, Math.min(vw - g.w / 2 - 4, g.x)); g.y = Math.max(g.h + 4, g.y); }
     const [g, k] = tags; if (Math.abs(g.x - k.x) < (g.w + k.w) / 2 && Math.abs(g.y - k.y) < 32) { const up = g.y < k.y ? g : k, low = up === g ? k : g; up.y = Math.max(up.h + 4, low.y - low.h - 4); if (low.y - low.h < up.y) low.y = up.y + low.h + 4; }
-    for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - g.h / 2); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
+    for (const g of tags) { cx.font = g.font; cx.fillStyle = g.hit ? "#d11f2f" : "rgba(12,9,16,.8)"; cx.fillRect(g.x - g.w / 2, g.y - g.h, g.w, g.h); cx.fillStyle = "#fff"; Plates.write(cx, g.text, g.x - g.w / 2 + 8, g.y - g.h / 2); }
     $("vtick").value = V.tick; drawStrip();
     const safe = V.ready.map((q, i) => Matchup.at(q, V.tick)[0].safe ? titleOf(V.sides[i]) + " cannot be hit" : "").filter(Boolean);
     $("vnow").textContent = "Tick " + V.tick + " of " + end + (contact ? ": " + V.who.filter((n, i) => struck(i)).join(" and ") + (now.hits[0] && now.hits[1] ? " get hit" : now.hits.some(h => h && h.grab) ? " gets grabbed" : V.stops(now) ? " blocks" : " gets hit") : "") + (safe.length ? " (" + safe.join(", ") + ")" : "");
@@ -825,7 +825,7 @@ const SpriteViewer = (() => {
     setFrame(a.end[0] === "loop" ? a.end[1] : 0);
   }
   /* ---- guarding: recorded exchanges, explained by guard.js.
-     G: { doc: the rows of one character, other: the character on the other side, want: { attacks, stance, button, act, again }, row, story, tick, wait, playing, speed, lesson } ---- */
+     G: { doc: the rows of one character, other: the character on the other side, want: { attacks, stance, button, act, again }, row, story, tick, wait, playing, speed } ---- */
   const SHOWN = ["hurt", "push", "attack", "sparks", "ruler"], showing = { hurt: false, push: false, attack: true, sparks: true, ruler: true }, usual = "attack.sparks.ruler";
   const guards = {}, phaseOf = name => S.game.phases.findIndex(p => p[0] === name), BUTTONS = ["lp", "mp", "hp", "lk", "mk", "hk"];
   const guardLink = V => "#" + S.game.id + "/guard?" + new URLSearchParams({ who: V.doc.id, side: V.want.attacks ? "attacks" : "guards", attack: V.want.stance + "-" + V.want.button, answer: V.want.act, ...(V.want.again ? { again: 1 } : {}), ...(V.want.corner ? { corner: 1 } : {}), ...((s => s === usual ? {} : { show: s || "none" })(SHOWN.filter(n => showing[n]).join("."))), ...(S.backdrop !== null && S.backdrop !== (S.game.stages[0] || {}).id ? { stage: S.backdrop || "none" } : {}), ...(rateLink() ? { rate: rateLink() } : {}) });
@@ -872,8 +872,6 @@ const SpriteViewer = (() => {
     $("gplace").innerHTML = btn("place", 0, "In the open", !w.corner, true) + btn("place", 1, "Back to the wall", !!w.corner, V.doc.rows.some(r => r.corner && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button));
     $("gextra").innerHTML = kind === "push" && w.act !== "push" ? '<span class="faint">With presses that are</span>' + Guarding.PUSH.map(([id, text]) => btn("act", id, text, w.act === id, has(id))).join("") :
       !special && has(w.act) && V.doc.rows.some(r => r.again && r.attacks === w.attacks && r.stance === w.stance && r.button === w.button && r.act === w.act && (r.corner || 0) === w.corner) ? '<label class="faint"><input type="checkbox" id="gagain"' + (w.again ? " checked" : "") + "> " + (jumps ? "The attacker lands into a low kick" : "The attacker keeps pressing " + w.button.toUpperCase()) + "</label>" : "";
-    $("glessons").innerHTML = Guarding.lessons(S.game.guards).map(l => btn("lesson", l.i, l.title, V.lesson === l.i, !!Guarding.find(V.doc.rows, { ...l.want, attacks: w.attacks }))).join("");
-    $("glesson").textContent = V.lesson === null ? "Pick a lesson, or choose an attack and an answer yourself." : (Guarding.lessons(S.game.guards).find(l => l.i === V.lesson) || Guarding.LESSONS[V.lesson]).text;
     $("gsay").innerHTML = "<b>" + esc(V.story.say) + "</b>";
     $("gsteps").innerHTML = V.story.steps.map((s, i) => '<li><button data-step="' + i + '"><small>' + (s.from === s.to ? "tick " + s.from : "ticks " + s.from + " to " + s.to) + "</small><b>" + esc(s.title) + "</b><span>" + esc(s.text) + "</span></button></li>").join("");
     const used = new Set(V.story.p.flat()); $("gkey").innerHTML = S.game.phases.map(([name, colour], k) => colour && used.has(k) ? '<span><i class="dot" style="background:' + colour + '"></i>' + esc(name) + "</span>" : "").join(" ") + (S.game.guards.window ? ' <span><i class="dot answer"></i>answer possible</span>' : "");
@@ -907,9 +905,9 @@ const SpriteViewer = (() => {
     if (showing.sparks) for (const o of V.loose) { const p = o.at[V.tick - o.first]; if (p) sprite(cx, p.c, p.c.loosePics ||= cache(), colours(p.c, 0), !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, p.c === V.art ? null : showing); }
     const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
     const tall = (i, p) => { const l = p.show && whoAt(V, i, V.tick).lists[p.show[0]].p; return l && l.length ? Math.min(...l.map(b => b[4])) : -100; };
-    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = whoAt(V, i, V.tick).name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = cx.measureText(text).width + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
+    const tags = [0, 1].map(i => { const p = V.sides[i][k], text = whoAt(V, i, V.tick).name + ": " + doing(i); cx.font = "600 13px " + css("--sans"); const tw = Plates.width(cx, text) + 14; return { i, text, w: tw, x: Math.max(tw / 2 + 4, Math.min(vw - tw / 2 - 4, (p.x - x0) * z)), y: Math.max(28, (p.y + tall(i, p) - y0) * z - 6) }; });
     if (Math.abs(tags[0].x - tags[1].x) < (tags[0].w + tags[1].w) / 2 + 4 && Math.abs(tags[0].y - tags[1].y) < 26) { const low = tags[0].y > 54 ? 1 : 0; tags[1 - low].y = tags[low].y + (tags[low].y > 54 ? -26 : 26); }
-    for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(g.text, g.x, g.y - 12); cx.textAlign = "start"; cx.textBaseline = "alphabetic"; }
+    for (const g of tags) { const n = V.story.p[g.i][k]; cx.font = "600 13px " + css("--sans"); cx.fillStyle = struck(g.i) ? "#d11f2f" : "rgba(12,9,16,.85)"; cx.fillRect(g.x - g.w / 2, g.y - 22, g.w, 22); cx.fillStyle = S.game.phases[n][1] || "#fff"; cx.fillRect(g.x - g.w / 2, g.y - 3, g.w, 3); cx.fillStyle = "#fff"; Plates.write(cx, g.text, g.x - g.w / 2 + 7, g.y - 12); }
     const open = V.story.window.find(([a, b]) => V.tick >= a && V.tick <= b);
     $("gtick").value = V.tick; $("gnow").textContent = "Tick " + V.tick + " of " + V.story.length + ", " + (n => n + (n === 1 ? " pixel" : " pixels"))(Math.abs(V.sides[1][k].x - V.sides[0][k].x)) + " apart" + (open ? ", " + ticksOf(open[1] - V.tick + 1) + " left to answer" : "") + renderSpeed("g", V.story.length, k, { touch: V.row.at - 1, what: V.row.met[0][2] === "block" ? "block" : V.row.met[0][2], free: V.story.free.every(t => t <= V.story.length) ? V.story.free.map(t => t - 1) : null, names: V.names, active: activeRuns(V.story.p), total: V.story.length });
     document.querySelectorAll("#gsteps button").forEach((b, i) => { const s = V.story.steps[i], on = V.tick >= s.from && V.tick <= s.to; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
@@ -918,7 +916,7 @@ const SpriteViewer = (() => {
   function drawGuardStrip() {
     const V = S.guard, cv = $("gstrip"), W = cv.clientWidth, H = S.game.guards.window ? 110 : 74, dpr = window.devicePixelRatio || 1, long = V.story.length, z = W / long, cx = cv.getContext("2d"), names = S.game.phases, free = names.length - 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
-    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8, W - 4); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
+    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); Plates.write(cx, t, 2, y - 9, W - 4, 1, css("--pic")); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
     V.story.p.forEach((row, i) => { const y = 18 + i * 36; label(V.names[i], y);
       for (let k = 0, n; k < row.length; k += n) { for (n = 1; row[k + n] === row[k];) n++; if (row[k] === free) continue; cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); count(k, n, y); } });
     if (S.game.guards.window) label("Time to answer. Pale: too early for a push block to come out yet", 90);
@@ -981,7 +979,7 @@ const SpriteViewer = (() => {
         const G = games[gid], pid = (G.stages.find(x => x.id === a) || G.stages[0]).id, at = gid + "/stages/" + pid;
         waiting[at] ||= load("data/" + at + ".js").then(() => decodePlace(places[at])); await waiting[at];
         if (mine !== ticket) return;
-        S.game = G; S.place = places[at]; S.ch = S.anim = null; $("fail").hidden = true;
+        S.game = G; Plates.use(G.id); S.place = places[at]; S.ch = S.anim = null; $("fail").hidden = true;
         const want = new URLSearchParams(query || "");
         if (query || S.section !== STAGES) S.sceneView = want.get("view") === "whole" ? "whole" : "screen";
         renderRoster(G, STAGES, pid); showPlace(+want.get("colours") || 0);
@@ -994,9 +992,9 @@ const SpriteViewer = (() => {
         const [, me, art] = await Promise.all([waiting[at] ||= load("data/" + at + ".js"), person(G, id), person(G, G.guards.art)]), other = await person(G, guards[at].with);
         if (mine !== ticket) return;
         if (S.game !== G) S.backdrop = S.back = null;
-        S.game = G; S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, GUARD, "");
+        S.game = G; Plates.use(G.id); S.ch = S.anim = null; $("fail").hidden = $("gone").hidden = true; renderRoster(G, GUARD, "");
         const [stance, button] = (want.get("attack") || "stand-hp").replace(/\.-$/, "").split("-");
-        S.guard = old || { game: G, doc: guards[at], ch: me, other, art, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, lesson: query ? null : 0, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0, corner: want.get("corner") === "1" ? 1 : 0 } };
+        S.guard = old || { game: G, doc: guards[at], ch: me, other, art, tick: 1, wait: 0, playing: !calm, speed: +$("gspeed").value, want: { attacks: want.get("side") === "guards" ? 0 : 1, stance, button, act: want.get("answer") || "crouch", again: want.get("again") === "1" ? 1 : 0, corner: want.get("corner") === "1" ? 1 : 0 } };
         if (want.get("show")) { const s = want.get("show").split("."); for (const n of SHOWN) showing[n] = s.includes(n); } else if (query) for (const n of SHOWN) showing[n] = usual.split(".").includes(n);
         const place = want.get("stage"); if (place === "none" || G.stages.some(p => p.id === place)) backdrop(place === "none" ? "" : place); else if (S.backdrop === null) backdrop(G.stages.length ? G.stages[0].id : "");
         renderGuard(); return;
@@ -1010,7 +1008,7 @@ const SpriteViewer = (() => {
         if (mine !== ticket) return;
         const within = (n, lo, hi, other) => want.get(n) === null || isNaN(+want.get(n)) ? other : Math.max(lo, Math.min(hi, Math.round(+want.get(n))));
         if (S.game !== G) S.backdrop = S.back = null;
-        S.game = G; S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
+        S.game = G; Plates.use(G.id); S.ch = S.anim = null; $("fail").hidden = true; renderRoster(G, COMPARE, "");
         S.vs = old || { game: G, sides, apart: within("apart", 30, 320, 120), late: within("late", -60, 60, 0), corner: ["left", "right"].includes(want.get("corner")) ? want.get("corner") : "", blocks: want.get("block") === "1" && !!(G.phases || []).length, tick: 0, wait: 0, playing: !calm, speed: 1 };
         const odd = able.length && !old ? ["a", "b"].filter((n, i) => { const [id, move, version] = (want.get(n) || "").split("/"), s = S.vs.sides[i]; return id && (s.ch.id !== id || (move || "") && !s.ch.moves.some(m => m.id === move && usable(s.ch).includes(m) && (!version || m.performed[version - 1] && fit(m.performed[version - 1])))); }) : [];
         $("gone").hidden = !odd.length; $("gone").textContent = "This link asks for something that is not here, so " + (odd.length > 1 ? "both sides show" : "the " + (odd[0] === "a" ? "left" : "right") + " side shows") + " something else.";
@@ -1025,7 +1023,7 @@ const SpriteViewer = (() => {
       if (mine !== ticket) return;
       const changed = S.ch !== chars[key];
       if (S.game !== G) { S.backdrop = S.back = null; }
-      S.game = G; S.ch = chars[key];
+      S.game = G; Plates.use(G.id); S.ch = chars[key];
       const asked = new URLSearchParams(query || ""), pal = +asked.get("colours") || 0, move = S.ch.moves.some(m => m.id === asked.get("move")) ? asked.get("move") : "";
       if (changed) {
         const own = S.ch.palettes.filter(p => !p.wear).length; let worn = 0;
@@ -1109,7 +1107,7 @@ const SpriteViewer = (() => {
       });
     });
     const hold = tick => { const V = S.guard; V.playing = false; V.tick = Math.max(1, Math.min(V.story.length, tick)); $("gplay").textContent = "Play"; drawGuard(); };
-    const guarded = (change, focus) => { const V = S.guard; Object.assign(V.want, change); V.lesson = "lesson" in change ? V.lesson : null; V.tick = 1; V.wait = 0; renderGuard(); const b = document.querySelector(focus); if (b) b.focus({ preventScroll: true }); };
+    const guarded = (change, focus) => { const V = S.guard; Object.assign(V.want, change); V.tick = 1; V.wait = 0; renderGuard(); const b = document.querySelector(focus); if (b) b.focus({ preventScroll: true }); };
     on("guard", "click", e => {
       const b = e.target.closest("button"), V = S.guard; if (!b || !V) return; const d = b.dataset;
       if (d.role) guarded({ attacks: +d.role }, '#groles .on');
@@ -1122,7 +1120,6 @@ const SpriteViewer = (() => {
       else if (d.place) guarded({ corner: +d.place }, "#gplace .on");
       else if (d.act) guarded({ act: d.act === "push" && !(S.game.guards.answers || {}).push ? "push-m" : d.act, again: 0 }, b.closest("#gextra") ? "#gextra .on" : "#ganswers .on");
       else if (d.step) hold(V.story.steps[d.step].from);
-      else if (d.lesson) { const l = Guarding.LESSONS[d.lesson], r = Guarding.find(V.doc.rows, { ...l.want, attacks: V.want.attacks }); V.lesson = +d.lesson; V.playing = !calm; guarded({ stance: r.stance, button: r.button, act: r.act, again: r.again, corner: r.corner || 0, lesson: 1 }, "#glessons .on"); delete V.want.lesson; if (innerWidth <= 860) $("glesson").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); }
     });
     on("guard", "change", e => { if (e.target.id === "gagain") guarded({ again: e.target.checked ? 1 : 0 }, "#gagain"); });
     on("gshow", "click", e => { const b = e.target.closest("[data-show]"); if (b) { showing[b.dataset.show] = !showing[b.dataset.show]; guardShow(); drawGuard(); } });
@@ -1138,7 +1135,7 @@ const SpriteViewer = (() => {
     on("picker", "close", () => { const b = picker.faces === "guard" ? $("gface") : picker.faces ? document.querySelector('[data-side="' + (picker.right ? 0 : 1) + '"] [data-open="' + picker.part + '"]') : $("tpick"); if (b) b.focus({ preventScroll: true }); });   /* its button was drawn anew */
     on("picker", "click", async e => {
       if (e.target === $("picker")) return $("picker").close();            /* outside the panel */
-      const g = e.target.closest("[data-guard]"); if (g) { const w = new URLSearchParams(guardLink(S.guard).split("?")[1]), lesson = S.guard.lesson; w.set("who", g.dataset.guard); $("picker").close(); await go("#" + S.game.id + "/guard?" + w); S.guard.lesson = lesson; return renderGuard(); }
+      const g = e.target.closest("[data-guard]"); if (g) { const w = new URLSearchParams(guardLink(S.guard).split("?")[1]); w.set("who", g.dataset.guard); $("picker").close(); await go("#" + S.game.id + "/guard?" + w); return; }
       const c = e.target.closest("[data-ch]"), m = e.target.closest("[data-move]");
       if (m) { picker.done(null, m.dataset.move); $("picker").close(); }
       else if (c) {
@@ -1185,10 +1182,11 @@ const SpriteViewer = (() => {
 
   return {
     known: [],
-    games(list) { this.known = list; }, palettes(file) { pool.file = file; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; }, guard(d) { guards[d.game + "/guard/" + d.id] = d; }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
+    games(list) { this.known = list; }, palettes(file) { pool.file = file; }, game(g) { games[g.id] = g; }, character(c) { chars[c.game + "/" + c.id] = c; Plates.keep(c.game, [...c.moves.map(m => m.name), ...c.anims.flatMap(a => a.names.map(n => n[0] || n.name || ""))]); }, guard(d) { guards[d.game + "/guard/" + d.id] = d; Plates.keep(d.game, d.rows.map(r => r.name || "")); }, stage(p) { places[p.game + "/stages/" + p.id] = p; },
     state: S,
     async start() {
       try { await load("data/games.js"); } catch { return fail("No sprite data yet. Run: python3 tools/viewer_build.py"); }
+      await load("data/names.js").catch(() => {}); Plates.watch(document.body);      /* without them names are text */
       if (!this.known.length) return fail("No sprite data yet. Run: python3 tools/viewer_build.py");
       $("games").innerHTML = this.known.map(([id, t]) => '<button class="btn" data-g="' + esc(id) + '">' + esc(t) + "</button>").join("");
       try { if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme; } catch { /* the usual one */ }

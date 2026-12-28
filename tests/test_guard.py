@@ -405,7 +405,6 @@ console.log(JSON.stringify([all, miss]));""", str(PAGE / "data" / "vsav")], capt
         self.assertGreater(len(doc["rows"]), 12000)
         self.assertGreater(sum(r["stance"] == "special" for r in doc["rows"]), 4500)
         self.assertEqual(wrong(doc), [])
-        self.assertTrue(all(r["lessons"] >= doc["lessons"] - 4 for r in doc["rows"]))      # no cross-up for many, and one character has none of the last two and no guard in the air
 
     def test_the_sentences_can_be_wrong(self):
         text = (PAGE / "guard.js").read_text()

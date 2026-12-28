@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 from cps2 import atlas, gfx, png, sprites, viewer  # noqa: E402
 from cps2.viewer import stages  # noqa: E402
 from cps2.gamepack import load_pack  # noqa: E402
+from tools import name_plates, viewer_frame  # noqa: E402
 
 DATA = ROOT / "docs" / "viewer" / "data"
 THUMB_BG = (22, 15, 32)
@@ -221,6 +222,9 @@ def index():
     built = sorted(p.parent.name for p in DATA.glob("*/game.js"))
     titles = {p.id: p.get("game.title") for p in packs()}
     (DATA / "games.js").write_text("SpriteViewer.games(%s);\n" % json.dumps([[g, titles.get(g, g)] for g in built]))
+    drawn = {g: {n: [atlas.data_uri(viewer_frame.png([["%02x%02x%02x" % tuple(c) if c else None for c in r] for r in rows])), w, h, name_plates.LARGER.get(g, 1)]
+                 for n, (w, h, rows) in name_plates.pictures(g).items()} for g in built if name_plates.path(g).is_file()}
+    (DATA / "names.js").write_text("Plates.add(%s);\n" % json.dumps(drawn, separators=(",", ":")))
     (DATA / "palettes.js").write_text("SpriteViewer.palettes(%s);\n" % json.dumps(lent(built, titles), separators=(",", ":")))
 
 
