@@ -190,7 +190,7 @@ const SpriteViewer = (() => {
       }
     }
     if (!screen && seen) {
-      cx.strokeStyle = css("--accent"); cx.lineWidth = Math.max(1, 2 / z); cx.strokeRect(-x0 - 1, -y0 - 1, SCREEN_W + 2, SCREEN_H + 2);
+      cx.strokeStyle = css("--mark"); cx.lineWidth = Math.max(1, 2 / z); cx.strokeRect(-x0 - 1, -y0 - 1, SCREEN_W + 2, SCREEN_H + 2);
       const box = $("scenebox"), key = p.id + z + S.sceneView;
       if (box.dataset.at !== key) { box.dataset.at = key; box.scrollLeft = (-x0 + SCREEN_W / 2) * z - box.clientWidth / 2; box.scrollTop = (-y0 + SCREEN_H / 2) * z - box.clientHeight / 2; }
     } else $("scenebox").dataset.at = "";
@@ -241,7 +241,7 @@ const SpriteViewer = (() => {
     if (S.hot >= 0) cx.drawImage(paint(c, list, pal, b, S.flip, S.hot).cv, X(b[0]), Y(b[1]), pic.cv.width * z, pic.cv.height * z);
     list.p.forEach((p, n) => {
       if (!S.outline && n !== S.hot) return;
-      cx.strokeStyle = n === S.hot ? css("--accent") : css("--violet"); cx.lineWidth = n === S.hot ? 2 : 1;
+      cx.strokeStyle = n === S.hot ? css("--mark") : css("--violet"); cx.lineWidth = n === S.hot ? 2 : 1;
       cx.strokeRect(X(placeX(p, S.flip)) + .5, Y(p[4]) + .5, p[1] * TILE * z, p[2] * TILE * z);
     });
     for (const [role, bx, by, rx, ry] of boxesOf(c, f[2])) {
@@ -326,7 +326,7 @@ const SpriteViewer = (() => {
   }
   function ruler(cx, x0, x1, y0, h, z) {                                   /* pixels sideways from 0 and up from the floor, every 50 */
     cx.font = "11px " + css("--mono"); cx.lineWidth = 1;
-    const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--accent") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
+    const line = (a, b, c, d, strong) => { cx.strokeStyle = strong ? css("--mark") : css("--grid"); cx.globalAlpha = strong ? .8 : .7; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, d); cx.stroke(); cx.globalAlpha = 1; };
     const say = (t, x, y) => { cx.lineWidth = 3; cx.strokeStyle = "#000"; cx.strokeText(t, x, y); cx.fillStyle = "#fff"; cx.fillText(t, x, y); cx.lineWidth = 1; };
     const each = 50 * Math.ceil(30 / (50 * z));                            /* numbers only as close as they can be read */
     for (let v = Math.ceil(x0 / 50) * 50; v < x1; v += 50) { const px = (v - x0) * z; line(px, 0, px, h * z, !v); if (v % each === 0) say(String(Math.abs(v)), px + 3, h * z - 5); }
@@ -382,7 +382,7 @@ const SpriteViewer = (() => {
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
     const put = (p, solid, boxes) => sprite(cx, S.ch, S.pics, pal, S.flip !== !!p[6], X(p[0]), Y(p[1]), z, p[2], p[3], solid, boxes);
     if (S.poses) body.forEach((p, i) => { if (!i || body[i - 1][2] !== p[2]) put(p, .3, false); });
-    if (S.path) [[1, body, "--accent"], ...threw.map(([first, path]) => [...flight(path, S.tick + 1 - first, first), "--violet"])].forEach(([first, path, colour]) => {
+    if (S.path) [[1, body, "--mark"], ...threw.map(([first, path]) => [...flight(path, S.tick + 1 - first, first), "--violet"])].forEach(([first, path, colour]) => {
       cx.lineWidth = 2; cx.strokeStyle = cx.fillStyle = css(colour); cx.beginPath(); path.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
       path.forEach((p, i) => { if (first + i <= S.tick + 1) { cx.beginPath(); cx.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); cx.fill(); } });
     });
@@ -621,10 +621,10 @@ const SpriteViewer = (() => {
     const { x0, x1, y0, width: w, height: h } = V.still, { cx, z, vw } = sized($("vcanvas"), w, h, V.ready.reduce((n, q) => n + Matchup.at(q, V.tick)[0].x / 2, 0) - x0, V.tick);
     cx.drawImage(V.still, 0, 0, vw, h * z);
     if (S.grid) ruler(cx, x0, x1, y0, h, z);
-    if (V.ends) for (const e of V.ends) if (e === x0 || e === x1) { cx.fillStyle = css("--accent"); cx.fillRect(e === x0 ? 0 : vw - 4, 0, 4, h * z); }      /* the wall */
+    if (V.ends) for (const e of V.ends) if (e === x0 || e === x1) { cx.fillStyle = css("--mark"); cx.fillRect(e === x0 ? 0 : vw - 4, 0, 4, h * z); }      /* the wall */
     V.sides.forEach((s, i) => { const way = cameFrom(s, V.at[i]); if (!way.length) return;                                     /* the whole jump: how it got there, in dots, and what it does from there on */
       const go = [], put = l => { cx.beginPath(); l.forEach((p, n) => cx[n ? "lineTo" : "moveTo"]((p.x - x0) * z, (p.y - y0) * z)); cx.stroke(); }; for (let t = V.at[i].start; t <= end; t++) go.push(Matchup.at(V.ready[i], t)[0]);
-      cx.strokeStyle = css("--accent"); cx.fillStyle = css("--accent"); cx.lineWidth = 2; way.forEach(p => { cx.beginPath(); cx.arc((p.x - x0) * z, (p.y - y0) * z, 3, 0, 7); cx.fill(); }); put(go); cx.globalAlpha = 1; });
+      cx.strokeStyle = css("--mark"); cx.fillStyle = css("--mark"); cx.lineWidth = 2; way.forEach(p => { cx.beginPath(); cx.arc((p.x - x0) * z, (p.y - y0) * z, 3, 0, 7); cx.fill(); }); put(go); cx.globalAlpha = 1; });
     const now = V.steps.find(q => q.tick === V.tick), contact = !!now, struck = i => contact && !!now.hits[1 - i];
     [0, 1].sort((i, j) => struck(i) - struck(j)).forEach(i => Matchup.at(V.ready[i], V.tick).forEach(p =>
       sprite(cx, V.ready[i].ch, V.pics[i], V.pals[i], p.right, (p.x - x0) * z, (p.y - y0) * z, z, p.list, p.set, p.safe ? .55 : 1, true, struck(i) && !p.thing)));
@@ -902,7 +902,7 @@ const SpriteViewer = (() => {
     const { x0, x1, y0, width: w, height: h } = V.still, { cx, z, vw } = sized($("gcanvas"), w, h, (V.sides[0][k].x + V.sides[1][k].x) / 2 - x0, V.tick), met = V.row.met.filter(m => m[0] === V.tick), struck = i => met.some(m => m[1] === "ad"[i] && m[2] === "hit");
     cx.drawImage(V.still, 0, 0, vw, h * z);
     if (showing.ruler) ruler(cx, x0, x1, y0, h, z);
-    if (V.still.wall !== null) { cx.fillStyle = css("--accent"); cx.fillRect(vw - 4, 0, 4, h * z); }
+    if (V.still.wall !== null) { cx.fillStyle = css("--mark"); cx.fillRect(vw - 4, 0, 4, h * z); }
     [1, 0].forEach(i => { const p = V.sides[i][k]; const c = whoAt(V, i, V.tick); if (p.show) sprite(cx, c, c === V.chs[i] ? V.pics[i] : c.guardPics ||= cache(), c === V.chs[i] ? V.pals[i] : colours(c, 0), (i === 0) !== p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, showing, struck(i)); });
     if (showing.sparks) for (const o of V.loose) { const p = o.at[V.tick - o.first]; if (p) sprite(cx, p.c, p.c.loosePics ||= cache(), colours(p.c, 0), !p.turned, (p.x - x0) * z, (p.y - y0) * z, z, p.show[0], p.show[1], 1, p.c === V.art ? null : showing); }
     const doing = i => { const n = V.story.p[i][k]; return met.some(m => m[1] === "ad"[i]) ? (struck(i) ? "HIT" : "BLOCKS") : S.game.phases[n][0]; };
@@ -918,7 +918,7 @@ const SpriteViewer = (() => {
   function drawGuardStrip() {
     const V = S.guard, cv = $("gstrip"), W = cv.clientWidth, H = S.game.guards.window ? 110 : 74, dpr = window.devicePixelRatio || 1, long = V.story.length, z = W / long, cx = cv.getContext("2d"), names = S.game.phases, free = names.length - 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = "middle";
-    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
+    const label = (t, y) => { cx.font = "600 11px " + css("--sans"); cx.fillStyle = css("--muted"); cx.fillText(t, 2, y - 8, W - 4); cx.fillStyle = css("--grid"); cx.fillRect(0, y, W, 18); }, count = (from, n, y) => { cx.font = "600 11px " + css("--mono"); if (cx.measureText(n).width + 4 < n * z) { cx.fillStyle = "#0c0910"; cx.textAlign = "center"; cx.fillText(n, (from + n / 2) * z, y + 9.5); cx.textAlign = "start"; } };
     V.story.p.forEach((row, i) => { const y = 18 + i * 36; label(V.names[i], y);
       for (let k = 0, n; k < row.length; k += n) { for (n = 1; row[k + n] === row[k];) n++; if (row[k] === free) continue; cx.fillStyle = names[row[k]][1]; cx.fillRect(k * z, y, Math.max(1, n * z - 1), 18); count(k, n, y); } });
     if (S.game.guards.window) label("Time to answer. Pale: too early for a push block to come out yet", 90);
@@ -960,7 +960,7 @@ const SpriteViewer = (() => {
   const sections = G => [...new Set(G.characters.map(c => c.section)), ...(G.stages.length ? [STAGES] : []), ...(G.screen && G.characters.some(c => c.performed) ? [COMPARE] : []), ...(G.guards ? [GUARD] : [])];
   function renderRoster(G, section, id) {
     document.querySelectorAll("#games .btn").forEach(b => { const on = b.dataset.g === G.id; b.classList.toggle("on", on); if (on) reveal($("games"), b); });
-    $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("");
+    $("sections").innerHTML = sections(G).map(s => '<button class="btn' + (s === section ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + "</button>").join(""); { const at = $("sections").querySelector(".on"); if (at) reveal($("sections"), at); }
     const face = (x, extra, title) => '<button class="face' + extra + '" data-c="' + x.id + '" title="' + esc(title) + '">' +
       (x.thumb ? '<img alt="" src="' + x.thumb + '">' : '<div class="none"></div>') + "<span>" + esc(x.name) + "</span></button>";
     $("roster").innerHTML = section === STAGES ? G.stages.map(x => face(x, " place", x.name)).join("") :
@@ -1192,7 +1192,8 @@ const SpriteViewer = (() => {
       if (!this.known.length) return fail("No sprite data yet. Run: python3 tools/viewer_build.py");
       $("games").innerHTML = this.known.map(([id, t]) => '<button class="btn" data-g="' + esc(id) + '">' + esc(t) + "</button>").join("");
       try { if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme; } catch { /* the usual one */ }
-      wire(); await go(location.hash); requestAnimationFrame(t => { then = t; clock(t); });
+      wire(); if (document.fonts) document.fonts.ready.then(() => dispatchEvent(new Event("resize")));      /* the strips are drawn with it */
+      await go(location.hash); requestAnimationFrame(t => { then = t; clock(t); });
     },
   };
 })();

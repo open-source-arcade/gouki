@@ -18,6 +18,9 @@ Nothing to install:
 - **[Wikis](https://fractal.mom/gouki/wiki/)**: the written findings, one wiki per game
 - **[Fact database](https://fractal.mom/resavior/)**: query everything with SQL, in your browser
 
+The viewer's font is [BigBlue Terminal](https://int10h.org/blog/2015/12/bigblue-terminal-oldschool-fixed-width-font/) by VileR,
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (`docs/viewer/BigBlueTerm437.woff2`, cut down to basic Latin).
+
 New here? Open the Vampire Savior wiki and read *How to Read a Claim in This Wiki* first. Every claim says how it was
 established: read from the ROM, measured in a running game, observed, or still open.
 

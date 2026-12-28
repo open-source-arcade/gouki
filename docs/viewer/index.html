@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gouki sprite and stage viewer</title>
+<link rel="preload" href="BigBlueTerm437.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
@@ -170,7 +171,7 @@
 </div>
 <div class="app" id="app">
   <aside class="side">
-    <input id="search" type="search" placeholder="Search name, number or address" aria-label="Search animations">
+    <input id="search" type="search" placeholder="Name, number, address" aria-label="Search animations">
     <select id="move" aria-label="Move" hidden></select>
     <div class="row" id="filters">
       <button class="btn" data-filter="all">All</button>
@@ -261,6 +262,7 @@
     </div>
   </main>
 </div>
+<footer class="credit">Font: <a href="https://int10h.org/blog/2015/12/bigblue-terminal-oldschool-fixed-width-font/">BigBlue Terminal</a> by VileR, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut down to basic Latin</footer>
 <script src="gif.js"></script>
 <script src="compare.js"></script>
 <script src="speed.js"></script>

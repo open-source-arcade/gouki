@@ -4,6 +4,7 @@
 """
 import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -44,6 +45,18 @@ class TestPageIsAbstract(unittest.TestCase):
 
     def test_the_scan_can_fail(self):
         self.assertEqual(self.leaks("if (game === 'vsav') drawMorrigan(); // Morrigan"), ["morrigan", "vsav"])
+
+
+class TestLook(unittest.TestCase):
+    def test_the_frame_is_our_own_drawing(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/viewer_frame.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_the_font_is_credited_where_it_is_used(self):
+        self.assertTrue((ROOT / "docs/viewer/BigBlueTerm437.woff2").is_file())
+        for name in ("docs/viewer/index.html", "docs/viewer/viewer.css", "README.md"):
+            text = (ROOT / name).read_text()
+            self.assertTrue("VileR" in text and "CC BY-SA 4.0" in text, name)
 
 
 class TestValidator(unittest.TestCase):
